@@ -473,3 +473,15 @@ de cartões por volta de 2026-12-25; apagar pelo SQL Editor as tabelas vazias `c
 - Print da aluna conferido pela autora (2026-11-28): captura da tela inteira tirada e anexada pela aluna (o site só recebe o
   arquivo, `shared/reports.js`), com a tela de revisão, nomes de pastas de favoritos, a foto pequena do perfil do navegador e a
   barra do Windows (hora, data, clima); sem nome, e-mail ou documento. O nome fica só no report, que nunca foi público.
+
+## Revisão diária de 2026-11-28: três ajustes sobre esta auditoria
+
+| Item da revisão | Conserto | Afetou alguém? |
+|---|---|---|
+| PR #541: arquivo do Material de apoio sem extensão ou com acento não abria para a aluna (o `file_url` sai codificado, `%C3%A7`, e não batia com o nome do arquivo na regra da 153) | `supportMaterialExt` em `shared/teacher-support-materials.js`: extensão só com letras e números (até 10), senão `bin`; teste `tests/painel-materiais/test_support_ext_unit.js` 14/14 | Não: a pasta está vazia na produção (0 arquivos, 2026-11-28) |
+| PR #549: pendência do Google/Notion vencida guardava o token até a próxima ligação | `158_oauth_pending_purge`: função + cron `oauth-pending-purge` de hora em hora (minuto 17) | Não: 0 pendências abertas na produção |
+| PR #537: regras da admin com `is_admin()` calculado a cada linha | `157_admin_policies_initplan`: as 18 regras do schema public com `(select public.is_admin())`; a de `storage.objects` (prints) fica, pela permissão da ferramenta | Só desempenho |
+
+Staging (2026-11-28): 157 e 158 aplicadas; teste em transação desfeita: 0 regras no formato antigo e 18 no novo; admin lê os reports
+(1 de 1), conta comum lê 0 e não cria conquista; a limpeza tirou o token da pendência vencida e manteve a do prazo; job `17 * * * *`.
+Produção: aguardando o ok da autora.
