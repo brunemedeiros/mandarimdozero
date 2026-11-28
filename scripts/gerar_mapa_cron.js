@@ -13,18 +13,18 @@
 //   para o cron contar a palavra uma vez só enquanto o aluno não abre o app). zh: zh/content.js + zh/curriculum-changes.js
 //   (desde o C1 da paridade o zh também tem a chave `k`, com o mesmo valor do id antigo: o mapa do zh não mudou).
 // - "Na frase" não entra: o cron conta palavras (o cartão de frase nunca contou).
-// - O trecho entre os marcadores ">>> GERADO: STUDY_ITEM_GATE" e "<<< GERADO: STUDY_ITEM_GATE" é reescrito nos dois arquivos:
-//   supabase/functions/notification-cron/index.ts e docs/deploy/notification-cron-para-colar-no-painel.ts.
+// - O trecho entre os marcadores ">>> GERADO: STUDY_ITEM_GATE" e "<<< GERADO: STUDY_ITEM_GATE" é reescrito em
+//   supabase/functions/notification-cron/index.ts (a cópia "para colar no painel" foi apagada em 2026-11-28).
 //
 // Uso: node scripts/gerar_mapa_cron.js            (reescreve o trecho)
-//      node scripts/gerar_mapa_cron.js --conferir (só confere; sai com 1 se algum dos dois estiver desatualizado)
+//      node scripts/gerar_mapa_cron.js --conferir (só confere; sai com 1 se estiver desatualizado)
 // Mudou o mapa = a função precisa de novo deploy (passo manual).
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
-const TARGETS = ['supabase/functions/notification-cron/index.ts', 'docs/deploy/notification-cron-para-colar-no-painel.ts'];
+const TARGETS = ['supabase/functions/notification-cron/index.ts'];
 // Sites descobertos sozinhos (scripts/lib/sites.js); cada um com o seu <site>/curriculum-changes.js (C1 da paridade: o zh
 // também tem). Ordem alfabética (fr, zh), a mesma de antes: o trecho gerado não muda.
 const LANGS = require('./lib/sites.js').discoverSites(ROOT).map(s => ({

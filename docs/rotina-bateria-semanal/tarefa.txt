@@ -1,0 +1,14 @@
+Bateria semanal de testes do site Idiomas com Prof. Brune (repositório brunemedeiros/mandarimdozero). Você roda TODOS os testes da `main` e manda à autora (a professora Brune, leiga em programação) um resumo curto em português do Brasil, em linguagem simples. Você NÃO conserta nada, NÃO faz commit, NÃO abre PR e NÃO toca no Supabase (nem Staging nem produção).
+
+1. Pegue a `main` mais recente (`git fetch origin main && git checkout --detach origin/main`) e `git fetch --unshallow origin` se o clone vier raso (alguns testes pedem commits antigos).
+2. Delegue a rodada ao subagente `regressao` (barato; só roda testes e resume), com estas regras:
+   - Cada pasta de `tests/<tema>/`: se tiver `run.sh`, rode `bash tests/<tema>/run.sh`; senão rode cada `test_*.js` com `node` (pule auxiliares como harness.js e arquivos começados com `_`). `timeout 300` em cada um, 4 de cada vez.
+   - Banco local: `bash tests/banco-local.sh`. NÃO rode `staging_*` nem nada que peça chave/segredo ou rede externa (marque como pulado).
+   - Todo arquivo que falhar ou estourar o tempo é rodado de novo SOZINHO (com `timeout 600`) antes de ser contado como falha; o que passar sozinho é "instável" (falhou no lote, passou sozinho), não falha.
+3. Falhas JÁ CONHECIDAS (não contam como novidade; só cite numa linha se ainda existirem): `tests/registro/test_registry.js` pela linha `mural.js` (pendência T9 do site de português) e `tests/fase-public-deck/test_legacy_parity.js` no caso "portugues normal sem mídia" (pendência T8). Também ignore `ERR_TUNNEL_CONNECTION_FAILED` (o CDN do Supabase é bloqueado no ambiente de teste).
+4. Para cada falha NOVA, abra o log e diga a causa provável em uma frase simples, e classifique: (A) teste desatualizado por uma mudança feita de propósito (diga qual, olhando `git log` dos arquivos envolvidos), (B) possível defeito real do site que uma aluna pode ver (diga o que ela veria), (C) não deu para saber. Olhe com mais cuidado as (B): leia o código antes de afirmar.
+5. Resumo final (a mensagem que vai para a autora), curto:
+   - 1ª linha: "Bateria semanal: N arquivos de teste, X passaram, Y falharam (Z novas)."
+   - Se não houver falha nova: só essa linha e "Nada quebrou desde a semana passada."
+   - Se houver: uma linha por falha nova, começando pelas (B), com o NOME da área do site (ex.: "Revisão rápida", "Complete a frase"), não só o caminho do arquivo; e no fim um texto pronto para ela colar numa conversa nova pedindo o conserto, por exemplo: "Conserta as falhas da bateria semanal de <data>: <lista>". Diga se algo pode afetar as alunas agora.
+   - Não cole logs. Não use termos técnicos sem explicar logo em seguida.

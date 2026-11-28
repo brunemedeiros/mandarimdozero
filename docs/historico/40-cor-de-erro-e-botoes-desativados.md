@@ -97,3 +97,15 @@ Rodada com o subagente `regressao`: 331 arquivos, 315 passaram, 15 falharam, 1 p
   confundia a ordem; 41/41), `e4/test_lote5d_pinyin` (12/12).
 - Continuam falhando só os dois já conhecidos do site de português: `tests/registro` pela linha do Mural (T9) e
   `test_legacy_parity` (T8).
+
+## P-035, cópia obsoleta apagada e bateria semanal (2026-11-28)
+- **P-035** (revisão diária sobre o PR #551): o conserto da Revisão rápida usava `replace` do número do atalho, que apagava o 1º dígito
+  igual da própria opção ("12 ans" com o atalho "1" virava "2 ans1" e a certa deixava de ficar verde). Agora `speedOptionText(btn)`
+  (`shared/core/quase-iguais-textos.js`) junta o texto de todas as peças do botão menos a do atalho (vale também se o atalho não estiver
+  no fim). `tests/revisao-seguranca` A1 confere "12 ans", atalho no começo e botão sem atalho (16/16).
+- `docs/deploy/notification-cron-para-colar-no-painel.ts` apagado (obsoleto desde a v39; o git guarda o histórico). `scripts/gerar_mapa_cron.js`
+  passa a reescrever só `supabase/functions/notification-cron/index.ts`; `tests/curriculo-ids` 26/26 e `tests/pt-servidor` 53/53.
+- **Bateria semanal de testes**: tarefa agendada `trig_01DwzMF8pwB5srrdCMQ6UQC5`, domingos às 04h37 (Brasília), sessão nova a cada vez,
+  aviso no celular; roda todos os testes da `main` pelo subagente `regressao`, roda de novo sozinho o que falhar, separa falha nova das
+  conhecidas (T8 e T9) e manda um resumo simples com texto pronto para colar. Não conserta nada. Texto em `docs/rotina-bateria-semanal/tarefa.txt`
+  (colar de novo na tarefa se mudar). Não precisa de conectores.
