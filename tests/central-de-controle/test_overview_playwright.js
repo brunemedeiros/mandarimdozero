@@ -65,7 +65,7 @@ const ANTES = () => {
 
     // ---- Motivos de saída do e-mail de cartões (2026-11-27) ----
     const ex = await p.innerText('[data-aov="saida-motivos"]').catch(() => '');
-    L('motivos de saída: bloco com título, respostas (9), resumo semanal (2) e a nota de anonimato', ex.includes('E-mail de cartões novos: por que saem') && /Respostas\s*\n?\s*9/.test(ex) && /No resumo semanal agora\s*\n?\s*2/.test(ex) && ex.includes('anônimas'), ex.slice(0, 300));
+    L('motivos de saída: bloco com título, respostas (9), resumo semanal (2) e a nota de anonimato', ex.includes('E-mail de cartões novos: por que saem') && /Respostas\s*\n?\s*9/.test(ex) && /No resumo semanal agora\s*\n?\s*2/.test(ex) && ex.includes('anônimas') && ex.includes('somos poucas pessoas'), ex.slice(0, 300));
     L('motivos de saída: ordem do mais citado (sem tempo 5) e porcentagem', ex.indexOf('Estou sem tempo agora') < ex.indexOf('Recebo e-mails demais') && ex.includes('5 (56%)') && ex.includes('(2 escolheram o resumo semanal)'));
     L('motivos de saída: texto livre escapado (sem HTML injetado) e a função foi chamada', !(await p.$('[data-aov="saida-motivos"] img')) && ex.includes('<img src=x onerror=alert(1)>') && (await rpcs('cards_digest_exit_summary')).length >= 1, [await p.$('[data-aov="saida-motivos"] img') ? 'img' : 'sem img', ex.includes('<img src=x onerror=alert(1)>'), (await rpcs('cards_digest_exit_summary')).length]);
     L('motivos de saída: barras com largura proporcional (a maior em 100%)', await p.$$eval('[data-aov="saida-motivos"] .p-barra i', els => els.length === 6 && els.some(e => e.getAttribute('style').includes('--v:100%'))));
