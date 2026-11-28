@@ -1,14 +1,13 @@
 // E6 mínima (docs/i18n/e6-minimo-servidor-pt.md): notification-cron com português (Q1), lembrete de badge pelo idioma
 // principal (T5) e "site em inglês sem modelo em inglês ativo = sem aviso" (T1), no cron E no cliente (shared/notifications.js).
-// Roda o handler REAL do cron (supabase/functions/notification-cron/index.ts e a cópia do painel
-// docs/deploy/notification-cron-para-colar-no-painel.ts), types removidos pelo Node 22, com um banco falso em memória
+// Roda o handler REAL do cron (supabase/functions/notification-cron/index.ts, o que vai ao ar), types removidos pelo Node 22, com um banco falso em memória
 // (sem rede). Rodar: node tests/pt-servidor/test_cron_pt.js
 const fs = require('fs'), vm = require('vm'), path = require('path'), mod = require('module');
 const ROOT = path.join(__dirname, '../..');
 const SOURCES = [
   ['repo', path.join(ROOT, 'supabase/functions/notification-cron/index.ts')],
-  // A cópia "para colar no painel" (docs/deploy/notification-cron-para-colar-no-painel.ts) não é mais publicada: desde a v39
-  // (2026-11-25) a produção roda um atalho para este arquivo do repositório, fixado num commit. Saiu do teste em 2026-11-28.
+  // A cópia "para colar no painel" foi apagada em 2026-11-28: desde a v39 (2026-11-25) a produção roda um atalho para este
+  // arquivo do repositório, fixado num commit.
 ];
 let pass = 0, fail = 0;
 const t = (n, ok, x) => { if (ok) pass++; else { fail++; console.log('FALHOU', n, x !== undefined ? JSON.stringify(x) : ''); } };

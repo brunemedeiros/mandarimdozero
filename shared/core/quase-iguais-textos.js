@@ -44,6 +44,15 @@ function addXP(amount, opts){
   checkDailyMissionsBonus();
 }
 
+// Texto de uma opção sem o número do atalho (.kbd-hint): junta o texto de todas as peças do botão MENOS a do atalho.
+// Antes era um replace do número, que apagava o 1º dígito igual da própria opção ("12 ans" com o atalho "1" virava "2 ans1");
+// P-035, 2026-11-28.
+function speedOptionText(btn){
+  const hint = btn.querySelector('.kbd-hint');
+  if (!hint) return btn.textContent;
+  return Array.from(btn.childNodes).filter(n => n !== hint && !(n.contains && n.contains(hint))).map(n => n.textContent).join('');
+}
+
 function answerSpeedQuestion(isCorrect, el, chosenIdx){
   if (SPEED_STATE.answered) return;
   // A3: sessão já encerrada (a aluna saiu) nunca grava nota.
@@ -60,9 +69,7 @@ function answerSpeedQuestion(isCorrect, el, chosenIdx){
     btn.classList.add('disabled');
     // Texto da opção SEM o número do atalho (.kbd-hint, 2026-11-13): com o número, a comparação nunca batia e a opção
     // certa não ficava verde (e o acerto aparecia em vermelho). Conserto de 2026-11-28; a nota (FSRS) já vinha certa (isCorrect).
-    const hint = btn.querySelector('.kbd-hint');
-    const optText = hint ? btn.textContent.replace(hint.textContent, '') : btn.textContent;
-    if (optText === correctText) btn.classList.add('correct');
+    if (speedOptionText(btn) === correctText) btn.classList.add('correct');
     else if (i === chosenIdx) btn.classList.add('incorrect');
   });
 
