@@ -2830,7 +2830,7 @@ window.I18N_CATALOG['en'] = {
   'admin.overview.exit.more': 'Show {n} more', // ALTA
   'admin.overview.exit.weekOf': 'week of {day}', // ALTA
   'admin.overview.exit.empty': 'No answers yet. When someone leaves through the email link and picks a reason, it shows up here.', // ALTA
-  'admin.overview.exit.note': 'Anonymous answers from the "Stop receiving" page: we only save the week and the reason, never the account or the time. But we are a small group: if only one student answers in a week, you may be able to guess who it was. People who leave with the Gmail unsubscribe button, or without picking a reason, do not appear.', // ALTA
+  'admin.overview.exit.note': 'Anonymous answers from the "Stop receiving" page: we only save the week and the reason, never the account or the time.', // ALTA
   'admin.overview.empty.scope': 'No accounts for this choice.', // ALTA
   'admin.overview.error': 'Couldn\'t load the Overview.', // ALTA
   'admin.overview.retry': 'Try again', // ALTA

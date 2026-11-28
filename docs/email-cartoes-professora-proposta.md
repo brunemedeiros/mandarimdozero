@@ -74,3 +74,4 @@ Decisões da dona (conversa de 25 e 26/11, prévia `docs/email/previas/sair-cart
 - P-026, resto (2026-11-28): o aviso do Painel dizia "não dá para saber quem respondeu", o que exagera com poucas alunas (uma resposta sozinha numa
   semana pode ser reconhecida). Texto trocado para dizer isso. Endurecimento opcional, ainda não feito: guardar só contadores por semana, motivo e ação
   (sem uma linha por resposta) e o texto livre sem a semana; não resolve a resposta única, só tira a ligação do texto com a semana.
+- Nota final do Painel (dona, 2026-11-28): ficou só "Respostas anônimas da página \"Parar de receber\": guardamos só a semana e o motivo, nunca a conta nem a hora." (sem o aviso de poucas pessoas e sem a frase sobre o Gmail).
