@@ -2849,7 +2849,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'admin.overview.exit.more': 'Ver mais {n}',
   'admin.overview.exit.weekOf': 'semana de {day}',
   'admin.overview.exit.empty': 'Ninguém respondeu ainda. Quando alguém sair pelo link do e-mail e escolher um motivo, ele aparece aqui.',
-  'admin.overview.exit.note': 'Respostas anônimas da página "Parar de receber": só a semana e o motivo são guardados, nunca a conta nem a hora, então não dá para saber quem respondeu. Quem sai pelo botão de cancelar inscrição do Gmail, ou sai sem escolher motivo, não aparece.',
+  'admin.overview.exit.note': 'Respostas anônimas da página "Parar de receber": guardamos só a semana e o motivo, nunca a conta nem a hora.',
   'admin.overview.empty.scope': 'Nenhuma conta nesta escolha.',
   'admin.overview.error': 'Não foi possível carregar a Visão Geral.',
   'admin.overview.retry': 'Tentar de novo',
