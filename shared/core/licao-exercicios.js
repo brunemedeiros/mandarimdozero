@@ -185,8 +185,11 @@ function buildExerciseSet(unit){
       distractors = distractors.concat(pickUnique(shuffle(globalPool), 3 - distractors.length));
     }
 
+    // Sem 3 opções erradas diferentes no curso inteiro (só num curso muito pequeno, como o começo do site de português), este
+    // "Complete a frase" não é montado: nunca uma pergunta com menos de 4 opções (revisão diária, PR #552; 2026-11-28).
+    if (distractors.length < 3) return null;
     return { format: 'cloze', phrase: p, blankIdx, correctBlock, options: shuffle([correctBlock, ...distractors]) };
-  });
+  }).filter(Boolean);
 
   // Limita quantas frases viram exercício de "ordenar" — sem isso, toda frase
   // nova de exemplo (usadas também só pra dar contexto no card de vocabulário)
