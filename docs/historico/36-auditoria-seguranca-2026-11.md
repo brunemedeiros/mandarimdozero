@@ -505,3 +505,24 @@ Staging (2026-11-28): 157 e 158 aplicadas; teste em transação desfeita: 0 regr
 (1 de 1), conta comum lê 0 e não cria conquista; a limpeza tirou o token da pendência vencida e manteve a do prazo; job `17 * * * *`.
 Produção (2026-11-28, ok da autora): 157 (`20261128164710`) e 158 (`20261128164713`); conferido em transação desfeita: 0 regras
 no formato antigo e 18 no novo, admin lê os 38 reports, conta comum lê 0 e não cria conquista, job `17 * * * *`. Site pelo PR seguinte.
+
+## Conferência pelo vídeo "o site que o Claude fez não está seguro" (@kipperdev, 2026-11-28)
+Reel salvo pela autora (pasta "Segurança do site" no Drive) com 3 dicas e um extra. Conferido ponto a ponto contra o site; nada
+precisou de auditoria nova, porque quase tudo já estava provado nas duas rodadas acima. Próxima conversa que receber um vídeo
+desses: comparar com esta tabela antes de refazer.
+
+| Dica | Situação | Prova |
+|---|---|---|
+| 1. Variável de ambiente não é segredo | OK | Site sem Vite (sem `VITE_`); só a chave pública `anon` no navegador, feita para isso; nenhum segredo em 2481 commits (2ª rodada) |
+| 2a. IDOR/BOLA | OK | `tests/seguranca-idor/` 90/90 no Staging; 11 Edge Functions revisadas; `147_reports_insert_own` |
+| 2b. SQL Injection / XSS | OK | Sem SQL montado com texto digitado (PostgREST/RPC); `escapeHTML`/`safeMediaUrl`; CSP com teste de ataque (`tests/csp/`) |
+| 2c. SSRF / Prompt Injection | Não se aplica | Nenhuma função busca endereço vindo de fora; sem IA conversando com as alunas |
+| 2d. Senha em texto puro | OK | Senhas só no Supabase Auth (hash); mínimo de 8 (PR #526 + painel) |
+| 3a. Limite de tentativas | OK sem mexer | Supabase Auth limita login, cadastro, código e "esqueci a senha" por IP e por conta (429). O teste de nivelamento roda só no navegador e não envia nada |
+| 3b. CAPTCHA | Não ligado, de propósito | Turnstile é grátis e o Supabase aceita, mas é script de terceiro (Política de Privacidade, CSP). Recomendação: só se aparecerem cadastros falsos |
+| 3c. WAF/CDN | Em parte, pelos serviços | GitHub Pages e Supabase com proteção própria |
+| Extra: erro com detalhe técnico | Consertado | `push-send` devolvia a mensagem crua do banco e do serviço de push; agora `read_failed` e só a contagem (`errorCount`), detalhe só no registro da função. As demais funções já respondiam genérico ou exigem senha interna |
+
+- **`push-send` v14 na produção** (2026-11-28, autorizado pela autora; Staging v2 antes, mesmo código, `ezbr_sha256` `ac94a876...`):
+  `tests/push-cors/` 3/3 no Staging e 4/4 na produção. O site não lê esses campos (chamada "dispara e esquece"). Voltar atrás: v13 =
+  commit `985c118d` de `supabase/functions/push-send/index.ts`.
