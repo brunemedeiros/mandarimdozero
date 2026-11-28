@@ -503,4 +503,5 @@ jszip (importação do Anki) e o catálogo do idioma do site que não está em u
 
 Staging (2026-11-28): 157 e 158 aplicadas; teste em transação desfeita: 0 regras no formato antigo e 18 no novo; admin lê os reports
 (1 de 1), conta comum lê 0 e não cria conquista; a limpeza tirou o token da pendência vencida e manteve a do prazo; job `17 * * * *`.
-Produção: aguardando o ok da autora.
+Produção (2026-11-28, ok da autora): 157 (`20261128164710`) e 158 (`20261128164713`); conferido em transação desfeita: 0 regras
+no formato antigo e 18 no novo, admin lê os 38 reports, conta comum lê 0 e não cria conquista, job `17 * * * *`. Site pelo PR seguinte.
