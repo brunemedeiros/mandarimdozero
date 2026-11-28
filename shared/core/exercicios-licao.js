@@ -98,6 +98,8 @@ function setLessonFocusMode(active){
   // regra de CSS (ver index.html) esconder o banner sem também precisar
   // mover o elemento de lugar no HTML.
   document.body.classList.toggle('lesson-focus', active);
+  // Saiu da lição: a foto das Missões do dia tirada ao abrir a lição não serve mais (lição abandonada não anima depois).
+  if (!active && typeof STEP_STATE !== 'undefined' && STEP_STATE) STEP_STATE.missionsAtStart = null;
   // Saiu da lição: se o lembrete de revisão do dia ainda não foi visto, é a hora.
   if (!active && typeof maybeShowReviewReminder === 'function') maybeShowReviewReminder();
 }
