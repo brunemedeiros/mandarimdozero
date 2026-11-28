@@ -8,7 +8,7 @@ arquivos um a um).
 
 | Etapa | O que | Ganho (simulado) | Risco | Situação |
 |---|---|---|---|---|
-| 1 | Importar/exportar do Anki (jszip, sql.js) só quando usado | ~0,2 s | baixo | aguarda a dona |
+| 1 | Importar/exportar do Anki (jszip, sql.js) só quando usado | ~0,2 s | baixo | feita (2026-11-28, junto com a 2) |
 | 2 | Cópia publicada sem comentários e espaços (.js e .css) | ~3 s | baixo a médio | aprovada (2026-11-28) |
 | 3 | Painéis Admin/Professora só ao abrir a aba (ficam `teacher-flashcards`, `teacher-invites`, `review-bank-student`) | ~0,9 s | médio | aguarda a dona |
 | 4 | Conjugação, Ditados e Desafios (fr) e Hanzi Writer (zh) só na aba; antes resolver `courses/fr-pt-BR/layer.js` (lê dados da Conjugação ao carregar) e `HANZI_WRITER_SUPPORTED` | ~0,7 s | médio | aguarda a dona |
@@ -32,3 +32,22 @@ dos dois lados (csp 12, missoes-animadas 57, login-obrigatorio 127/168/69, anima
 amigos 210, amigos-dupla 255, deck-browser 208, janelas-topo 276, xp 10, i18n 24/20/16, desafios-modulo 75, ditado 64, conjugacao
 81, janelas-revisao 40, mural 325, painel-professora 895, checkpoint-zh 26, modo-foco 19); única diferença: `tests/e4/test_core_carregado.js`
 conta funções por início de linha no código-fonte (não se aplica à cópia limpa; o site não quebrou).
+
+## Etapa 1: Anki sob demanda (junto com a 2, pedido da dona)
+
+`jszip` e `sql-wasm` saíram do `<head>` de fr e zh (e da lista "busque já", recalculada pelo `csp-atualizar.js`). Só vêm na primeira
+importação/exportação: `carregarBibliotecasAnki()` em `shared/anki-parser.js` (uma vez só; sem internet a promessa falha, quem chama
+mostra o erro de sempre e a próxima tentativa tenta de novo), chamada em `shared/anki-import-ui.js` e `shared/anki-export.js` antes do
+`initSqlJs`. O service worker não listava esses arquivos. Teste novo `tests/publicacao-limpa/test_anki_sob_demanda.js` 14/14 (fr e
+zh: abertura sem os dois arquivos; depois da 1ª importação existem; baixados uma vez; sem internet falha e tenta de novo). Anki:
+k2f 34/34, 52/52, 32/32; anki-destino 38/38 e 30/30; i18n sem português 6/6; csp 12/12; core carregado 59/59.
+
+Achado: no navegador o jszip tira 1 número do sorteio ao carregar (polyfill de `setImmediate`); sem ele na abertura, o embaralhamento
+das opções muda. `tests/paridade-sites/test_atalhos.js` passou a recomeçar a semente depois de abrir a página, igual nas duas árvores
+(92/92; antes 26/92). Demais paridades iguais: quase iguais 2770/2770, Desafios 2333/2333, Ditados 828/828, voz 34/34, Conjugação
+344/344, módulos 90/90, motor dos Desafios 49/49, CSS 5/5; `test_gramatica_cenario.js` 44/46 igual à `main` (já falhava).
+
+## Etapas 1 e 2 juntas (medido em 2026-11-28)
+
+Abertura comprimida contra a `main`: fr 1.739 -> 1.157 KB (-33%), zh 1.568 -> 1.031 KB (-34%). Simulação HTTP/2 com 150 ms e
+1,6 Mbps: fr 9,6 -> 5,9 s, zh 8,5 -> 5,2 s, 0 erros de página. Depois de publicar: medir no ar com o 4G lento do Chrome (antes: 12,5 s).

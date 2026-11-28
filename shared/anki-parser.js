@@ -202,3 +202,24 @@ async function parseApkgFile(arrayBuffer, deps){
     zip, // pro chamador buscar bytes de mídia por índice sob demanda (zip.file(String(index)))
   };
 }
+
+
+// ---------- Bibliotecas do Anki sob demanda (Etapa 1 da abertura mais leve, dona, 2026-11-28) ----------
+// jszip e sql.js (~80 KB comprimidos) só servem para importar/exportar do Anki. Antes vinham no <head> de fr/zh e travavam a
+// abertura de todo mundo; agora são baixadas uma vez só, na primeira importação/exportação. Arquivos do próprio site (a CSP
+// aceita pelo 'self'). Sem internet nessa hora: a promessa falha e quem chamou mostra o erro de sempre.
+const ANKI_LIBS = ['../shared/vendor/jszip-3.10.1/jszip.min.js', '../shared/vendor/sqljs-1.8.0/sql-wasm.js'];
+let ankiLibsPromise = null;
+function carregarBibliotecasAnki(){
+  if (typeof JSZip !== 'undefined' && typeof initSqlJs !== 'undefined') return Promise.resolve();
+  if (ankiLibsPromise) return ankiLibsPromise;
+  const um = src => new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = new URL(src, location.href).href;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('não carregou ' + src));
+    document.head.appendChild(s);
+  });
+  ankiLibsPromise = Promise.all(ANKI_LIBS.map(um)).catch(e => { ankiLibsPromise = null; throw e; });
+  return ankiLibsPromise;
+}
