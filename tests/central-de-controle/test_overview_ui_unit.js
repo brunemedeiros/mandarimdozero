@@ -122,5 +122,37 @@ const bodyEx = run('aovBodyHTML(S, () => true)', { S: ST({ exitSummary: EXIT }) 
 check('motivos: o bloco entra na página, depois dos outros blocos e antes da nota de fuso', bodyEx.indexOf('data-aov="saida-motivos"') > bodyEx.indexOf('data-aov="engajamento"') && bodyEx.indexOf('data-aov="saida-motivos"') < bodyEx.indexOf('data-aov="fuso"'));
 check('motivos: sem resposta da função, a página não ganha o bloco', !run('aovBodyHTML(S, () => true)', { S: ST({ exitSummary: null }) }).includes('saida-motivos'));
 
+// ---- Fase 2: Precisa de você e saúde das rotinas ----
+const ATT = { counts: { reports_unanswered: 12, bank_requests: 0, bank_items_week: 11, bank_items_total: 349, classes_notion: 5, classes_gcal: 3, invites_expired: 0 },
+  routines: [
+    { key: 'bank_notebooks', source: 'own', state: 'ok', detail: null, last_run: '2026-11-28T04:50:00Z' },
+    { key: 'gcal', source: 'own', state: 'error', detail: 'reconnect', last_run: '2026-11-28T15:45:00Z' },
+    { key: 'notion', source: 'own', state: 'late', detail: 'late', last_run: '2026-11-20T10:00:00Z' },
+    { key: 'notifications', source: 'cron_http', state: 'ok', detail: null, last_run: '2026-11-27T22:00:00Z' },
+    { key: 'oauth_purge', source: 'cron_sql', state: 'off', detail: 'disabled', last_run: null },
+    { key: 'duo_weekly', source: 'own', state: 'unknown', detail: null, last_run: null },
+    { key: 'job', name: '<b>novo-job</b>', source: 'cron_sql', state: 'ok', detail: null, last_run: null }] };
+const att = run('aovAttentionHTML(A)', { A: ATT });
+check('caixa: título e 4 pendências (convites com 0 não aparecem)', att.includes('Precisa de você') && (att.match(/data-aov-ir="/g) || []).length === 4 && !att.includes('data-aov-ir="students"'));
+check('caixa: reports 12, aulas 8 com Notion e Google, itens 11 da semana com 349 no total', att.includes('>12<') && att.includes('>8<') && att.includes('5 do Notion · 3 do Google Agenda') && att.includes('>11<') && att.includes('349 no total'));
+check('caixa: cada pendência é botão com destino', att.includes('data-aov-ir="reports"') && att.includes('data-aov-ir="bank"') && att.includes('data-aov-ir="check"'));
+check('caixa: zero fica apagado (classe), não some', /aov-pend aov-pend--zero" data-aov-ir="bank"/.test(att));
+check('caixa: com pendências não diz "Tudo em dia"', !att.includes('Tudo em dia'));
+check('convites vencidos aparecem quando há', run('aovAttentionHTML(B)', { B: Object.assign({}, ATT, { counts: Object.assign({}, ATT.counts, { invites_expired: 2 }) }) }).includes('data-aov-ir="students"'));
+const clear = run('aovAttentionHTML(C)', { C: { counts: { reports_unanswered: 0, bank_requests: 0, bank_items_week: 0, bank_items_total: 300, classes_notion: 0, classes_gcal: 0, invites_expired: 0 }, routines: [] } });
+check('tudo zerado (o total antigo do Banco não impede): "Tudo em dia ✓"', clear.includes('Tudo em dia ✓'));
+const unk = run('aovAttentionHTML(D)', { D: { counts: { reports_unanswered: null, bank_requests: 0, bank_items_week: 0, bank_items_total: 0, classes_notion: 0, classes_gcal: 0, invites_expired: 0 }, routines: [] } });
+check('contagem desconhecida aparece "?" e nunca "Tudo em dia"', unk.includes('>?<') && !unk.includes('Tudo em dia'));
+check('sem dados: caixa vazia (some)', run('aovAttentionHTML(null)') === '');
+check('luzes: ok verde, erro vermelho, atrasada amarela, desligada e sem informação cinza', att.includes('data-estado="ok"') && /p-selo--erro"><span aria-hidden="true">×<\/span> Com erro/.test(att) && /p-selo--aviso"><span aria-hidden="true">!<\/span> Atrasada/.test(att) && att.includes('data-estado="off"') && att.includes('data-estado="unknown"'));
+check('luzes: estado em texto (cor nunca é a única pista)', ['Funcionando', 'Com erro', 'Atrasada', 'Desligada', 'Sem informação'].every(x => att.includes(x)));
+check('luzes: código do erro traduzido ("precisa religar a conta"), nunca o texto técnico', att.includes('precisa religar a conta') && att.includes('desligada no agendador') && !att.includes('reconnect<'));
+check('luzes: nomes das rotinas traduzidos', att.includes('Google Agenda') && att.includes('Banco: leitura dos cadernos') && att.includes('Avisos e push diários'));
+check('luzes: job fora do mapa aparece pelo nome, escapado', att.includes('&lt;b&gt;novo-job&lt;/b&gt;') && !att.includes('<b>novo-job'));
+check('luzes: horário em Brasília (04:50 UTC = 01:50)', att.includes('última vez 28/11, 01:50') || att.includes('última vez 28/11 01:50'), att.slice(att.indexOf('última vez'), att.indexOf('última vez') + 30));
+check('luzes: avisos diários marcados "só a ordem de envio" com a nota explicando', att.includes('(só a ordem de envio)') && att.includes('só dá para ver que a ordem foi enviada'));
+const page2 = run('aovPageHTML(S, () => true)', { S: ST({ attention: ATT }) });
+check('página: a caixa fica acima dos filtros', page2.indexOf('data-aov="atencao"') > -1 && page2.indexOf('data-aov="atencao"') < page2.indexOf('data-aov="filtros"'));
+
 console.log(`central-de-controle (peças da Visão Geral): ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);
