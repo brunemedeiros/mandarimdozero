@@ -155,6 +155,23 @@ Node (peças), Postgres local (RPCs), Playwright da aba, regressão de `tests/pa
 3. **Reports**: conta os abertos **sem resposta** (`admin_reply_sent_at` vazio e status aberto).
 4. **Rotinas sem registro próprio** começam com a luz "a ordem foi enviada" (pg_cron), com uma frase explicando; melhorar depois.
 
+### 6.2b Correções da revisão do plano (2026-11-28)
+- Migration **160** (159 já é `159_earned_badges_private_read`, de outra conversa). Conferir `schema_migrations` de novo antes de aplicar.
+- **10 rotinas** ao vivo (entraram `oauth-pending-purge` e `purge-bank-typed-text`); limite de "atrasada" tirado do horário de cada job
+  (`*/N` = 4N min; de hora em hora = 2 h; diária = 26 h; semanal = 8 dias). Job desligado = cinza. Job que não estiver no mapa entra pelo nome.
+- Ordem da luz: desligada/não ligada > erro > atrasada > ok > sem informação. **Agenda**: o erro também grava `last_sync_at`, então
+  `last_error` decide primeiro. **Notion**: sem ligação ou token vazio = "não ligado"; erro de reconexão = vermelho com "religar".
+- **Banco em duas luzes**: "Leitura dos cadernos" (caixa de entrada da tarefa da madrugada, 1 por dia; erro nos últimos 7 dias ou parada
+  há mais de 1 h = vermelho) e "Cartões da madrugada" (`review_bank_agent_runs`).
+- **E-mail de cartões**: atrasada pelo cron (dia sem destinatário não grava nada); erro só na última rodada.
+- **Origem da luz**: `own` (registro da própria rotina), `cron_sql` (o resultado do pg_cron é o resultado real), `cron_http` (só "a ordem foi
+  enviada": hoje só os avisos diários).
+- **Reports**: abertos = `novo`, `em_analise`, `confirmado`, `em_desenvolvimento`; sem resposta = `admin_reply_sent_at` vazio. Responder tira da
+  contagem mesmo que continue aberto. A aba Reports ganha o filtro "Abertos sem resposta", e o atalho abre nele.
+- **Itens do Banco** "da semana" = `created_at` dos últimos 7 dias (igual à mensagem da madrugada, 129); conta todas as fichas ativas da admin.
+- O servidor devolve **códigos** (`reconnect`, `sync_failed`, `stuck`, `send_failed`, `disabled`, `not_connected`, `cron_failed`); a tela traduz
+  (site em inglês sem português). Atalhos só gravam o estado e trocam de aba (sem corrida). Contagem `null` aparece "?", nunca "0".
+
 ### 6.3 Desenho
 - **Banco (migration nova, só leitura, só admin)**: `admin_attention_summary()` devolve as 5 contagens e uma lista de rotinas
   `{key, last_run, state: ok|late|error|unknown, source: own|cron, detail}`. "Atrasada" pela frequência de cada rotina (15 min:
@@ -176,3 +193,4 @@ Juntar Admin e Professora num menu lateral, como no vídeo. Só com prévia visu
 |---|---|---|
 | 2026-11-24 | Migration `146_admin_overview` (escrita como 142, depois 145) (4 funções só de leitura: `_is_study_event`, `_admin_overview_accounts` (interna, fechada), `admin_overview_stats`, `admin_overview_reviews`) | Postgres local: `tests/central-de-controle/run.sh` 29/29. **Staging**: versão `20261124023521` (gravada com o nome `142_admin_overview`) (grants conferidos; sem login = `not_authorized`). **Produção**: versão `20261125151828` (`146_admin_overview`, 2026-11-25, autorizada pela autora; grants conferidos; sem login = `not_authorized`; leitura real: 14 alunos, 8 estudaram em 30 dias). |
 | 2026-11-24 | Tela da Visão Geral (`shared/admin-overview-ui.js` peças, `shared/admin-overview.js` dados e eventos, `shared/admin-overview.css`), ligada em `fr/index.html` e `zh/index.html`; aba Badges sai (botão), `admin-panel.js` abre na Visão Geral; textos `admin.overview.*` em pt-BR e en | `tests/central-de-controle/test_overview_ui_unit.js` 41/41; `test_overview_playwright.js` 155/155 (fr e zh, claro e escuro, celular 390 px). `tests/painel-admin/test_badges_playwright.js` aposentado. Publicada pelo PR #517 (2026-11-25). |
+| 2026-11-28 | Migration `160_admin_attention_summary` (Fase 2: `admin_attention_summary`, `_aov_routine`, `_aov_cron_limit`; só leitura) | Postgres local `tests/central-de-controle/run.sh` 30/30 (com e sem pg_cron). **Staging**: aplicada em 2026-11-28 (lê o pg_cron de verdade; sem login = `not_authorized`). **Produção: NÃO aplicada.** |
