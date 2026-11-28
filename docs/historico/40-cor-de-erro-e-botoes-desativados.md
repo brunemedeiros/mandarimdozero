@@ -109,3 +109,15 @@ Rodada com o subagente `regressao`: 331 arquivos, 315 passaram, 15 falharam, 1 p
   aviso no celular; roda todos os testes da `main` pelo subagente `regressao`, roda de novo sozinho o que falhar, separa falha nova das
   conhecidas (T8 e T9) e manda um resumo simples com texto pronto para colar. Não conserta nada. Texto em `docs/rotina-bateria-semanal/tarefa.txt`
   (colar de novo na tarefa se mudar). Não precisa de conectores.
+
+## PR #554 no ar e pontos da revisão diária (2026-11-28)
+- **PR #554 publicado e conferido no ar** (Actions verde; `speedOptionText` no `shared/core/quase-iguais-textos.js` ao vivo): P-035
+  ("12 ans" fica verde), cópia obsoleta do robô de avisos apagada e bateria semanal registrada. 1ª rodada da bateria: domingo 29/11, 04h37.
+- **"Complete a frase" com menos de 4 opções** (revisão diária sobre o PR #552): hoje não acontece (fr tem 429 textos diferentes nas
+  frases e zh 154; o sorteio completa com o curso inteiro), mas poderia num curso pequeno demais (começo do site de português). Agora,
+  sem 3 opções erradas diferentes, essa pergunta não é montada (a lição segue com os outros exercícios); nunca aparece com menos de 4.
+  Teste novo `tests/complete-a-frase/test_opcoes.js` (navegador; 2.400 perguntas reais no fr e 2.160 no zh, mais um curso de mentira
+  com "Je"/"je"/"suis"): 6/6, e falha sem o conserto. Paridade 2770/2770.
+- **Cópia antiga do robô de avisos fora do teste** (mesma revisão): resolvido pelo PR #554, que apagou o arquivo.
+- **Cartão da Revisão desativado ainda parece ligado** (revisão diária sobre o PR #545): borda e sombra iguais às do cartão ligado.
+  Prévia com 3 jeitos sem cinza (A como está, B borda tracejada sem sombra, C sem borda e fundo suave) mandada à autora; aguarda a escolha.
