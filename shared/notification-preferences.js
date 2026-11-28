@@ -278,8 +278,12 @@ async function setAllCategoriesChannel(channel, enabled){
   const prefs = await ensureNotificationPreferencesLoaded();
   if (!prefs) return;
   const channels = { ...(prefs.channels || {}) };
+  // P-032: ligar o botão geral de e-mails NÃO troca a escolha de cartões da professora: quem está no resumo semanal continua nele (o semanal
+  // nunca é ligado "em massa" e o do dia só liga se o semanal estiver desligado). Desligar o geral desliga os dois.
+  const weeklyOn = notifPrefEffectiveChannels(prefs, NOTIFICATION_PREF_CATEGORIES.find(x => x.id === 'cartoes_professora_semanal')).includes('email');
   NOTIFICATION_PREF_CATEGORIES.forEach(c => {
     if (notifPrefChannelMissing(c, channel)) return;
+    if (enabled && channel === 'email' && (c.id === 'cartoes_professora_semanal' || (c.id === 'cartoes_professora' && weeklyOn))) return;
     const current = new Set(notifPrefEffectiveChannels(prefs, c));
     if (enabled) current.add(channel); else current.delete(channel);
     channels[c.id] = [...current];
