@@ -120,4 +120,5 @@ Rodada com o subagente `regressao`: 331 arquivos, 315 passaram, 15 falharam, 1 p
   com "Je"/"je"/"suis"): 6/6, e falha sem o conserto. Paridade 2770/2770.
 - **Cópia antiga do robô de avisos fora do teste** (mesma revisão): resolvido pelo PR #554, que apagou o arquivo.
 - **Cartão da Revisão desativado ainda parece ligado** (revisão diária sobre o PR #545): borda e sombra iguais às do cartão ligado.
-  Prévia com 3 jeitos sem cinza (A como está, B borda tracejada sem sombra, C sem borda e fundo suave) mandada à autora; aguarda a escolha.
+  Prévia com 3 jeitos sem cinza (A como está, B borda tracejada sem sombra, C sem borda e fundo suave). **Decisão da autora (2026-11-28): A,
+  fica como está** (só o conteúdo apagado e o motivo escrito); a revisão diária não deve voltar a apontar isso.
