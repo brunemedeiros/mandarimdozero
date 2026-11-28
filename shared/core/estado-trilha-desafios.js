@@ -364,9 +364,9 @@ function openDailyMissionTarget(id){
 // Quanto cada Missão do dia já tem agora ({ id: número }), para comparar no fim da lição.
 function missionsProgressSnapshot(){
   try {
-    const out = {};
-    todaysChallenges().forEach(c => { out[c.id] = Math.min(Number(c.get(STATE.daily)) || 0, c.target); });
-    return out;
+    const values = {};
+    todaysChallenges().forEach(c => { values[c.id] = Math.min(Number(c.get(STATE.daily)) || 0, c.target); });
+    return { date: STATE.daily && STATE.daily.date, values };
   } catch (e) { return null; }
 }
 
@@ -374,6 +374,13 @@ function missionsProgressSnapshot(){
 // que mudaram nesta lição enchem a barra, uma depois da outra (0,7 s cada); a que foi completada agora ganha borda verde,
 // o selo "✓ Concluída!" no lugar do "1/1" e um pulinho no ícone. Com menos movimento, tudo já no lugar final.
 const DC_FILL_MS = 700, DC_STAGGER_MS = 455, DC_FIRST_MS = 400;
+// O selo aparece sozinho na tela; para quem usa leitor de tela, uma região "polite" lê "Missão concluída: ...".
+function dcAnnounce(container, text){
+  if (!container || !text) return;
+  let live = container.querySelector(':scope > .dc-live');
+  if (!live){ live = document.createElement('div'); live.className = 'sr-only dc-live'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); container.appendChild(live); }
+  live.textContent = live.textContent ? live.textContent + ' ' + text : text;
+}
 function animateDailyChallenges(contentEl, list, sel){
   const S = sel || { card: '.daily-challenge-card', fill: '.daily-challenge-progress-fill', frac: '.daily-challenge-fraction', doneClass: null };
   const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -388,7 +395,10 @@ function animateDailyChallenges(contentEl, list, sel){
     const finish = () => {
       if (!card.isConnected) return;
       frac.textContent = `${after}/${c.target}`;
-      if (after >= c.target && before < c.target){ card.classList.add('dc-done-now'); if (S.doneClass) card.classList.add(S.doneClass); }
+      if (after >= c.target && before < c.target){
+        card.classList.add('dc-done-now'); if (S.doneClass) card.classList.add(S.doneClass);
+        dcAnnounce(contentEl, t('trail.dailyMissions.doneNowAria', { label: String(c.label || '').replace(/<[^>]*>/g, '') }));
+      }
     };
     if (reduce){ fill.style.width = pct(after); finish(); return; }
     setTimeout(() => {
@@ -415,7 +425,9 @@ function renderDailyChallengesScreen(){
   document.getElementById('step-progress-fill').style.width = '100%';
 
   // Antes x agora de cada missão; a foto do começo da lição é usada uma vez só (voltar a esta tela mostra o estado final).
-  const atStart = STEP_STATE.missionsAtStart || null;
+  // Só vale a foto do MESMO dia (lição que passou da meia-noite recomeça as missões: sem animação).
+  const snap = STEP_STATE.missionsAtStart || null;
+  const atStart = snap && snap.date === (STATE.daily && STATE.daily.date) ? snap.values : null;
   STEP_STATE.missionsAtStart = null;
   const dcList = todaysChallenges().map(c => {
     // Number(...)||0: um campo ausente nunca mais vira NaN silencioso
