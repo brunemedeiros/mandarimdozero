@@ -64,3 +64,48 @@ Os dois falhavam também na `main`, por mudanças posteriores a eles (nada de de
 5. **Decks, celular**: a largura da janela era medida durante a animação de entrada (cresce de 96% a 100%); mede `offsetWidth`.
 Resultados: k2f 34/34, 52/52, 32/32, 58/58, 60/60; deck-browser 208/208; revisao-ajustes 48/48, janelas-revisao 40/40,
 revisao-proposta-a 60/60, animações 40/40, quase iguais 2770/2770.
+
+## Bateria completa de testes (2026-11-28) e defeito achado
+Rodada com o subagente `regressao`: 331 arquivos, 315 passaram, 15 falharam, 1 pulado (precisa de Storage real).
+- **Defeito real consertado** (`shared/core/quase-iguais-textos.js`, `answerSpeedQuestion`): desde o número do atalho nas opções
+  (2026-11-13), a Revisão rápida comparava o texto do botão COM o número com a resposta; a opção certa nunca ficava verde e o acerto
+  aparecia em VERMELHO. A nota (FSRS) sempre esteve certa (vem de `isCorrect`). Agora compara sem o `.kbd-hint`; `tests/revisao-seguranca`
+  confere que o acerto fica verde e nunca vermelho (A1 14/14).
+- Testes que as decisões de 2026-11-27 deixaram para trás, atualizados: cadastro e janela de idade (botão sempre ligado, aviso e caixinha
+  vermelha; 168/168 e 44/44) e cascata de CSS dos Desafios (cor `--error-red-text` marcada como de propósito; 25/25).
+- `tests/k2g`: comparava o HTML do cartão com as classes de animação (`mov-entrar`/`mov-revelar`, histórico 38); agora ignora (58/58).
+- Ficaram para as conversas donas (lista para a autora): `tests/registro` (palavras de idioma fixas em `shared/admin-overview-ui.js`),
+  `tests/i18n` (chave `notif.cat.cartoes_professora_semanal` fora da lista), `tests/pt-servidor` (cópia do e-mail no painel diferente de
+  `shared/email-brand.mjs`), `tests/xp-semana` e `tests/desafios-etapa-d` (janela de idade/sequência cobre o botão), `tests/conjugacao`
+  (`.cg-verdict` some depois do erro), `tests/checkpoint-zh` (pinyin em cima do hanzi), `test_ditados_motor` (ordem do CSS),
+  `e4/test_lote5d_pinyin` (falta `wireReviewKeyboard` no teste) e `test_legacy_parity` (T8, conhecido).
+
+## Investigações e testes restantes (2026-11-28, pedido da autora)
+- **Conjugação**: não era defeito. Os atalhos 1/2 ignoram de propósito os 0,3 s iniciais de cada pergunta (tecla segurada); o teste
+  apertava a tecla antes disso. Espera 350 ms (81/81).
+- **Ponto de verificação do chinês**: o pinyin continua em cima do hanzi; desde o número do atalho os dois ficam centralizados, e o
+  teste esperava alinhamento à esquerda (agora confere o centro). **Defeito achado junto, consertado**: no "Complete a frase"
+  (`shared/core/licao-exercicios.js`, fr e zh) as opções erradas eram sorteadas sem conferir texto repetido; a mesma palavra
+  ("有", "je") podia sair duas vezes, ou uma opção "errada" igual à certa só mudando a maiúscula. Agora não repete texto (sem
+  diferença de maiúscula); o embaralhamento é o mesmo de antes (paridade 2770/2770) e só muda quando havia repetição.
+  `tests/checkpoint-zh` confere que não há opção repetida (26/26).
+- Testes consertados: `xp-semana` (janela de idade cobria o botão; 242/242), `desafios-etapa-d` (janela da sequência aparece
+  conforme a hora; o teste a fecha; 596/596), `i18n` (texto do resumo semanal, PR #546), `registro` (Visão Geral e sino da
+  professora pegam os idiomas do registro, sem mudar texto; central-de-controle 54/54 e 190/190, sino 280/280), `pt-servidor`
+  (o robô de avisos roda com o `email-brand.mjs`; a cópia "para colar no painel" saiu do teste e ganhou aviso de OBSOLETA,
+  porque desde a v39 a produção usa um atalho para o repositório; 53/53), `test_ditados_motor` (a lista "busque já" do topo
+  confundia a ordem; 41/41), `e4/test_lote5d_pinyin` (12/12).
+- Continuam falhando só os dois já conhecidos do site de português: `tests/registro` pela linha do Mural (T9) e
+  `test_legacy_parity` (T8).
+
+## P-035, cópia obsoleta apagada e bateria semanal (2026-11-28)
+- **P-035** (revisão diária sobre o PR #551): o conserto da Revisão rápida usava `replace` do número do atalho, que apagava o 1º dígito
+  igual da própria opção ("12 ans" com o atalho "1" virava "2 ans1" e a certa deixava de ficar verde). Agora `speedOptionText(btn)`
+  (`shared/core/quase-iguais-textos.js`) junta o texto de todas as peças do botão menos a do atalho (vale também se o atalho não estiver
+  no fim). `tests/revisao-seguranca` A1 confere "12 ans", atalho no começo e botão sem atalho (16/16).
+- `docs/deploy/notification-cron-para-colar-no-painel.ts` apagado (obsoleto desde a v39; o git guarda o histórico). `scripts/gerar_mapa_cron.js`
+  passa a reescrever só `supabase/functions/notification-cron/index.ts`; `tests/curriculo-ids` 26/26 e `tests/pt-servidor` 53/53.
+- **Bateria semanal de testes**: tarefa agendada `trig_01DwzMF8pwB5srrdCMQ6UQC5`, domingos às 04h37 (Brasília), sessão nova a cada vez,
+  aviso no celular; roda todos os testes da `main` pelo subagente `regressao`, roda de novo sozinho o que falhar, separa falha nova das
+  conhecidas (T8 e T9) e manda um resumo simples com texto pronto para colar. Não conserta nada. Texto em `docs/rotina-bateria-semanal/tarefa.txt`
+  (colar de novo na tarefa se mudar). Não precisa de conectores.

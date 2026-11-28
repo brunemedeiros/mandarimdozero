@@ -478,3 +478,17 @@ quase todo esse tempo é DOWNLOAD (CPU normal dá o mesmo): ~1,7 MB a 1,6 Mbps (
 limite de velocidade, como 4G bom ou Wi-Fi). Celular real: a dona abriu no Opera (Android) depois do #534 e disse "Abriu rápido e
 com o B" (2026-11-27), sem cronômetro. Próximo passo possível (não feito, depende da dona): carregar só quando usados o sql.js e o
 jszip (importação do Anki) e o catálogo do idioma do site que não está em uso, para baixar menos na abertura.
+
+## Levantamento dos acessos aos prints dos reports (2026-11-28, para o advogado)
+
+- Pasta `report-screenshots` pública de 2026-09-10 (migration 021) até 2026-11-23 (139). 16 prints: 15 da conta da autora
+  (testes, 10 a 14/09) e 1 de uma aluna (report 37, categoria tradução, 24/10, sem e-mail).
+- `edge_logs` guardados desde 2026-09-10; os 75 dias conferidos (subagente, só leitura), incluindo downloads servidos do cache
+  (`cf_cache_status` HIT aparece nos registros). Acessos: a autora (envio e Painel, mesma rede e navegador), a aluna (só o envio),
+  a auditoria (listagem em 19 e 23/11). Nenhum outro acesso, listagem ou envio. O print da aluna não foi aberto entre 24/10 e 23/11.
+  `storage.objects.last_accessed_at` não serve como prova (fica igual à hora do envio mesmo depois de aberto pelo Painel).
+- Registrado na aba "Auditoria de segurança" do documento do advogado (https://claude.ai/artifact/GCZFie5fbCT2rKW4nKUfuq),
+  com 4 perguntas de LGPD (comunicação à ANPD e à aluna, registro interno, prazo de guarda dos prints).
+- Print da aluna conferido pela autora (2026-11-28): captura da tela inteira tirada e anexada pela aluna (o site só recebe o
+  arquivo, `shared/reports.js`), com a tela de revisão, nomes de pastas de favoritos, a foto pequena do perfil do navegador e a
+  barra do Windows (hora, data, clima); sem nome, e-mail ou documento. O nome fica só no report, que nunca foi público.

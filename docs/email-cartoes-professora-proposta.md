@@ -71,3 +71,7 @@ Decisões da dona (conversa de 25 e 26/11, prévia `docs/email/previas/sair-cart
   `notification_preferences.updated_at`. Agora `cards_digest_exit_answers` guarda só `week_of` (segunda-feira, horário de Brasília), um id aleatório
   (uuid) e as respostas; sem conta, e-mail nem hora. Limite que continua: o texto livre do "Outro motivo" é o que a pessoa escrever, e os registros
   da plataforma do Supabase guardam o endereço do POST (que leva a conta) por tempo limitado; as tabelas antigas ficam vazias e sem uso (apagar depois pelo SQL Editor).
+- P-026, resto (2026-11-28): o aviso do Painel dizia "não dá para saber quem respondeu", o que exagera com poucas alunas (uma resposta sozinha numa
+  semana pode ser reconhecida). Texto trocado para dizer isso. Endurecimento opcional, ainda não feito: guardar só contadores por semana, motivo e ação
+  (sem uma linha por resposta) e o texto livre sem a semana; não resolve a resposta única, só tira a ligação do texto com a semana.
+- Nota final do Painel (dona, 2026-11-28): ficou só "Respostas anônimas da página \"Parar de receber\": guardamos só a semana e o motivo, nunca a conta nem a hora." (sem o aviso de poucas pessoas e sem a frase sobre o Gmail).
