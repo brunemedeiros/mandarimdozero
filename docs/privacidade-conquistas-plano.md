@@ -1,4 +1,7 @@
-# Conquistas de perfis privados no banco (plano, 2026-11-28; NADA aplicado)
+# Conquistas de perfis privados no banco (plano, 2026-11-28; APLICADO no Staging e na produção em 2026-11-28)
+
+**Status:** autorizado pela autora em 2026-11-28 ("Turma não vê"); migration `shared/supabase_migrations/159_earned_badges_private_read.sql`
+no Staging (`20261128173856`) e na produção (`20261128173955`). Registro e conferências: `docs/historico/08-*`, seção 159.
 
 Origem: revisão diária P-023 (2026-11-28). A tela já foi consertada pelo PR #561 (perfil privado visto por estranho não mostra
 a lista de conquistas nem as datas). Falta o banco: hoje a regra `earned_badges_public_read` (017, alterada pela 080 só para
@@ -13,7 +16,7 @@ aceita, professora/aluno com vínculo ativo; é a função `_profile_full_access
 idiomas e Decks).
 
 ```sql
--- 159 -- conquistas (earned_badges) seguem a privacidade do perfil (P-023, decisão da autora em AAAA-MM-DD).
+-- 159 -- conquistas (earned_badges) seguem a privacidade do perfil (P-023, decisão da autora em 2026-11-28).
 create or replace function public._earned_badges_visible(p_owner uuid)
 returns boolean language sql stable security definer set search_path = public as $$
   select auth.uid() is not null and p_owner is not null and (
@@ -48,6 +51,6 @@ Staging primeiro (conferir as consultas acima com contas de teste), depois produ
 `docs/historico/08-*`. Desfazer: `alter policy earned_badges_public_read on public.earned_badges using (true);`.
 
 ## Perguntas para a autora
-1. Colegas da mesma **turma** (sem amizade) devem ver as conquistas de uma conta privada? Na proposta, não (turma não entra
+1. (Respondida em 2026-11-28: **não**.) Colegas da mesma **turma** (sem amizade) devem ver as conquistas de uma conta privada? Na proposta, não (turma não entra
    em `_profile_full_access`; a aba Turma do Ranking usa funções próprias e não muda).
-2. Aplicar no Staging e, se os testes passarem, já na produção na mesma rodada?
+2. (Respondida: sim, Staging e, passando, produção na mesma rodada.) Aplicar no Staging e, se os testes passarem, já na produção na mesma rodada?
