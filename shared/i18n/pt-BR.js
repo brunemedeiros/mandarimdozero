@@ -2880,6 +2880,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'admin.overview.att.detail.disabled': 'desligada no agendador',
   'admin.overview.att.detail.not_connected': 'não ligada',
   'admin.overview.att.detail.cron_failed': 'a última rodada falhou',
+  'admin.overview.att.detail.some_failed': 'algumas contas deram erro',
   'admin.overview.att.rot.bank_notebooks': 'Banco: leitura dos cadernos',
   'admin.overview.att.rot.bank_cards': 'Banco: cartões da madrugada',
   'admin.overview.att.rot.bank_sweep': 'Banco: fila da rotina',

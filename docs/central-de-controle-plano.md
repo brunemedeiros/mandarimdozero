@@ -183,6 +183,15 @@ Node (peças), Postgres local (RPCs), Playwright da aba, regressão de `tests/pa
   vermelha, cinza para "sem informação"), com a última vez em horário de Brasília e texto para leitor de tela (a cor nunca é a única pista).
 - Textos em pt-BR e en; `shared/`, fr e zh. Grátis x Premium: só admin.
 
+### 6.4 Luz dos avisos diários confiável (pedido da autora, 2026-11-28)
+- Migration `161_notification_cron_runs`: tabela `notification_cron_runs` (só contagens, sem dado pessoal; só o service role grava; o site
+  não lê) e `admin_attention_summary()` relida: a luz "Avisos e push diários" passa a usar a última rodada que TERMINOU bem; erro se a última
+  rodada deu erro; "parada" se ficou começada há mais de 1 hora; "algumas contas deram erro" se terminou com erros por conta. Com a tabela
+  vazia continua como antes ("só a ordem de envio").
+- `notification-cron`: `cronRunStart`/`cronRunFinish` (marcas `>>> REGISTRO DA RODADA`); nunca derruba a rotina (sem a tabela, só não registra).
+  Nunca grava a lista de erros (pode citar contas). Teste `tests/central-de-controle/test_cron_runs_unit.js`.
+- A tabela ganha 1 linha por dia; sem limpeza por enquanto (cerca de 365 linhas por ano).
+
 ## 7. Fase 3: menu lateral único (depois de usar a Visão Geral)
 
 Juntar Admin e Professora num menu lateral, como no vídeo. Só com prévia visual aprovada.
@@ -195,3 +204,4 @@ Juntar Admin e Professora num menu lateral, como no vídeo. Só com prévia visu
 | 2026-11-24 | Tela da Visão Geral (`shared/admin-overview-ui.js` peças, `shared/admin-overview.js` dados e eventos, `shared/admin-overview.css`), ligada em `fr/index.html` e `zh/index.html`; aba Badges sai (botão), `admin-panel.js` abre na Visão Geral; textos `admin.overview.*` em pt-BR e en | `tests/central-de-controle/test_overview_ui_unit.js` 41/41; `test_overview_playwright.js` 155/155 (fr e zh, claro e escuro, celular 390 px). `tests/painel-admin/test_badges_playwright.js` aposentado. Publicada pelo PR #517 (2026-11-25). |
 | 2026-11-28 | Migration `160_admin_attention_summary` (Fase 2: `admin_attention_summary`, `_aov_routine`, `_aov_cron_limit`; só leitura) | Postgres local `tests/central-de-controle/run.sh` 30/30 (com e sem pg_cron). **Staging**: `20261128203840` (lê o pg_cron de verdade; sem login = `not_authorized`). **Produção**: `20261128230245` (2026-11-28, autorizada pela autora; leitura real conferida contra as tabelas: 12 reports, 6 Notion, 4 Google; 11 rotinas verdes). |
 | 2026-11-28 | Tela da Fase 2: caixa "Precisa de você" acima dos filtros (`aovAttentionHTML` em `shared/admin-overview-ui.js`; `adminOverviewLoadAttention`/`adminOverviewGo` em `shared/admin-overview.js`; CSS em `shared/admin-overview.css`), luzes com os selos do painel e ícone + texto; atalhos para Reports (filtro novo "Abertos sem resposta" em `shared/admin-reports*.js`), Banco de Revisão, Aulas > Para conferir e Alunos; textos `admin.overview.att.*` em pt-BR e en | `test_overview_ui_unit.js` 71/71; `test_overview_playwright.js` 230/230 (fr e zh, claro e escuro, celular); Reports 196/196; regressão de 20 suítes sem falha. Publicada pelo PR da Fase 2 (2026-11-28). |
+| 2026-11-28 | Migration `161_notification_cron_runs` + registro da rodada no `notification-cron` | Postgres local 11/11 (e 29/29, 30/30); `test_cron_runs_unit.js` 11/11; 7 testes antigos da rotina verdes; peças 72/72. **Staging**: `20261128232642` (service role grava, site não lê). **Produção: NÃO aplicada; função NÃO publicada.** |
