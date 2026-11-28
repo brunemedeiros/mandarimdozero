@@ -49,6 +49,15 @@ jobs:
         run: |
           sed -i "s/__BUILD_ID__/${GITHUB_SHA::7}/" fr/service-worker.js zh/service-worker.js shared/pwa.js
 
+      # Cópia que vai ao ar sem comentários e espaços nos .js e .css (Etapa 2 do plano de abertura mais leve, aprovada
+      # pela dona em 2026-11-28; docs/historico/41-abertura-mais-leve.md): ~31% a menos para baixar na 1ª visita, sem trocar
+      # nomes. O repositório continua com os comentários; só esta cópia de trabalho muda. Se algum arquivo não puder ser
+      # lido, o passo falha e nada é publicado (o site no ar continua o anterior).
+      - name: Limpa a cópia que vai ao ar (comentários e espaços)
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/minif" esbuild@0.24.2
+          NODE_PATH="$RUNNER_TEMP/minif/node_modules" node scripts/minificar-publicacao.js
+
       # Lista do que as páginas principais podem carregar (CSP por <meta>; auditoria de segurança de 2026-11,
       # docs/historico/36-auditoria-seguranca-2026-11.md). Recalcula as impressões digitais do código solto de
       # index.html, fr/index.html e zh/index.html: se alguém mudou esse código e esqueceu de rodar o script,
@@ -56,7 +65,7 @@ jobs:
       - name: Atualiza a lista de segurança das páginas (CSP)
         run: node scripts/csp-atualizar.js
 
-      - name: Empacota o site (sem build -- HTML/JS estático)
+      - name: Empacota o site (HTML/JS estático, já limpo)
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
