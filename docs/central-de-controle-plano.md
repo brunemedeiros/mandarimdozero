@@ -135,11 +135,53 @@ Node (peças), Postgres local (RPCs), Playwright da aba, regressão de `tests/pa
 - **Filtro "Português" fica visível.** Os alunos de português vão estudar pelo site de português quando ele existir; até lá o
   filtro mostra pouco ou nada, e a tela não esconde a opção.
 
-## 6. Fase 2: "Precisa de você" e saúde das rotinas (depois da Fase 1)
+## 6. Fase 2: "Precisa de você" e saúde das rotinas (aprovada e publicada em 2026-11-28)
 
-Uma caixa no topo da Visão Geral com o que pede ação: reports abertos, pedidos de alunas no Banco (cortar, corrigir), aulas para
-conferir (Notion e Google Agenda) e itens pendentes da rotina do Banco. Mais uma luz verde/vermelha por rotina automática (rotina da
-madrugada do Banco, Google Agenda, Notion, avisos e e-mails) com a última vez que rodou certo. A autora escolhe os itens antes.
+### 6.1 Levantamento (2026-11-25, produção)
+- Pendências: 12 reports abertos sem resposta (11 "novos"); 0 pedidos de alunas no Banco; 349 itens do Banco pendentes em fichas
+  ativas (todos com nota "para conferir", 65 sensíveis, 338 há mais de 7 dias, 11 da última semana, 24 fichas); 8 aulas para
+  conferir (5 do Notion em `approval`/`review`, 3 do Google em `review`/`cancelled` sem `skipped_at`); 0 convites vencidos.
+- Rotinas (pg_cron, 8 jobs, todos "succeeded" em 7 dias): `rb-agent-nightly`, `rb-agent-sweep`, `gcal-sync`, `notion-sync`,
+  `notification-cron-diario`, `teacher-cards-digest-diario`, `duo-pair-weekly`, `purge-course-restart-backups`.
+  "succeeded" no pg_cron só prova que o pedido HTTP saiu; `net._http_response` guarda ~6 h e não diz a função.
+- Registro próprio de cada rotina (resultado de verdade): Banco = `review_bank_agent_runs.ran_at` + `review_bank_agent_inbox`
+  (`status='erro'`); Agenda = `google_calendar_connections.last_sync_at/last_error`; Notion = `notion_connections.last_sync_at/last_error`;
+  e-mail de cartões = `teacher_cards_digest_log` (`status='error'`). Sem registro próprio: `notification-cron` (só rastro em
+  `notification_events source='cron'`), `duo-pair-weekly` (`duo_pairing_runs`, fechada para o cliente) e `purge-course-restart-backups`.
+
+### 6.2 Decisões da autora (2026-11-28)
+1. Os 5 itens entram: reports, pedidos do Banco, itens do Banco, aulas para conferir e convites vencidos; **convites só aparecem quando houver**.
+2. **Itens do Banco**: em destaque os que chegaram **nos últimos 7 dias**; o total pendente aparece pequeno ao lado.
+3. **Reports**: conta os abertos **sem resposta** (`admin_reply_sent_at` vazio e status aberto).
+4. **Rotinas sem registro próprio** começam com a luz "a ordem foi enviada" (pg_cron), com uma frase explicando; melhorar depois.
+
+### 6.2b Correções da revisão do plano (2026-11-28)
+- Migration **160** (159 já é `159_earned_badges_private_read`, de outra conversa). Conferir `schema_migrations` de novo antes de aplicar.
+- **10 rotinas** ao vivo (entraram `oauth-pending-purge` e `purge-bank-typed-text`); limite de "atrasada" tirado do horário de cada job
+  (`*/N` = 4N min; de hora em hora = 2 h; diária = 26 h; semanal = 8 dias). Job desligado = cinza. Job que não estiver no mapa entra pelo nome.
+- Ordem da luz: desligada/não ligada > erro > atrasada > ok > sem informação. **Agenda**: o erro também grava `last_sync_at`, então
+  `last_error` decide primeiro. **Notion**: sem ligação ou token vazio = "não ligado"; erro de reconexão = vermelho com "religar".
+- **Banco em duas luzes**: "Leitura dos cadernos" (caixa de entrada da tarefa da madrugada, 1 por dia; erro nos últimos 7 dias ou parada
+  há mais de 1 h = vermelho) e "Cartões da madrugada" (`review_bank_agent_runs`).
+- **E-mail de cartões**: atrasada pelo cron (dia sem destinatário não grava nada); erro só na última rodada.
+- **Origem da luz**: `own` (registro da própria rotina), `cron_sql` (o resultado do pg_cron é o resultado real), `cron_http` (só "a ordem foi
+  enviada": hoje só os avisos diários).
+- **Reports**: abertos = `novo`, `em_analise`, `confirmado`, `em_desenvolvimento`; sem resposta = `admin_reply_sent_at` vazio. Responder tira da
+  contagem mesmo que continue aberto. A aba Reports ganha o filtro "Abertos sem resposta", e o atalho abre nele.
+- **Itens do Banco** "da semana" = `created_at` dos últimos 7 dias (igual à mensagem da madrugada, 129); conta todas as fichas ativas da admin.
+- O servidor devolve **códigos** (`reconnect`, `sync_failed`, `stuck`, `send_failed`, `disabled`, `not_connected`, `cron_failed`); a tela traduz
+  (site em inglês sem português). Atalhos só gravam o estado e trocam de aba (sem corrida). Contagem `null` aparece "?", nunca "0".
+
+### 6.3 Desenho
+- **Banco (migration nova, só leitura, só admin)**: `admin_attention_summary()` devolve as 5 contagens e uma lista de rotinas
+  `{key, last_run, state: ok|late|error|unknown, source: own|cron, detail}`. "Atrasada" pela frequência de cada rotina (15 min:
+  mais de 1 h; de hora em hora: mais de 2 h; diária: mais de 26 h; semanal: mais de 8 dias). Leitura de `cron.*` só se o esquema existir
+  (no Postgres local de teste não existe: a função não pode quebrar). Mesmo padrão de segurança da 146.
+- **Tela**: caixa no topo da Visão Geral, ACIMA dos filtros e independente deles (busca à parte; falha = caixa some, nunca derruba a
+  Visão Geral, como os blocos de XP e de motivos de saída). Cada item é um botão que leva à aba certa (Reports; Banco de Revisão;
+  Aulas > Para conferir; Alunos). Sem nada pendente: linha curta "Tudo em dia ✓". Rotinas numa linha de luzes (verde, amarela,
+  vermelha, cinza para "sem informação"), com a última vez em horário de Brasília e texto para leitor de tela (a cor nunca é a única pista).
+- Textos em pt-BR e en; `shared/`, fr e zh. Grátis x Premium: só admin.
 
 ## 7. Fase 3: menu lateral único (depois de usar a Visão Geral)
 
@@ -151,3 +193,5 @@ Juntar Admin e Professora num menu lateral, como no vídeo. Só com prévia visu
 |---|---|---|
 | 2026-11-24 | Migration `146_admin_overview` (escrita como 142, depois 145) (4 funções só de leitura: `_is_study_event`, `_admin_overview_accounts` (interna, fechada), `admin_overview_stats`, `admin_overview_reviews`) | Postgres local: `tests/central-de-controle/run.sh` 29/29. **Staging**: versão `20261124023521` (gravada com o nome `142_admin_overview`) (grants conferidos; sem login = `not_authorized`). **Produção**: versão `20261125151828` (`146_admin_overview`, 2026-11-25, autorizada pela autora; grants conferidos; sem login = `not_authorized`; leitura real: 14 alunos, 8 estudaram em 30 dias). |
 | 2026-11-24 | Tela da Visão Geral (`shared/admin-overview-ui.js` peças, `shared/admin-overview.js` dados e eventos, `shared/admin-overview.css`), ligada em `fr/index.html` e `zh/index.html`; aba Badges sai (botão), `admin-panel.js` abre na Visão Geral; textos `admin.overview.*` em pt-BR e en | `tests/central-de-controle/test_overview_ui_unit.js` 41/41; `test_overview_playwright.js` 155/155 (fr e zh, claro e escuro, celular 390 px). `tests/painel-admin/test_badges_playwright.js` aposentado. Publicada pelo PR #517 (2026-11-25). |
+| 2026-11-28 | Migration `160_admin_attention_summary` (Fase 2: `admin_attention_summary`, `_aov_routine`, `_aov_cron_limit`; só leitura) | Postgres local `tests/central-de-controle/run.sh` 30/30 (com e sem pg_cron). **Staging**: `20261128203840` (lê o pg_cron de verdade; sem login = `not_authorized`). **Produção**: `20261128230245` (2026-11-28, autorizada pela autora; leitura real conferida contra as tabelas: 12 reports, 6 Notion, 4 Google; 11 rotinas verdes). |
+| 2026-11-28 | Tela da Fase 2: caixa "Precisa de você" acima dos filtros (`aovAttentionHTML` em `shared/admin-overview-ui.js`; `adminOverviewLoadAttention`/`adminOverviewGo` em `shared/admin-overview.js`; CSS em `shared/admin-overview.css`), luzes com os selos do painel e ícone + texto; atalhos para Reports (filtro novo "Abertos sem resposta" em `shared/admin-reports*.js`), Banco de Revisão, Aulas > Para conferir e Alunos; textos `admin.overview.att.*` em pt-BR e en | `test_overview_ui_unit.js` 71/71; `test_overview_playwright.js` 230/230 (fr e zh, claro e escuro, celular); Reports 196/196; regressão de 20 suítes sem falha. Publicada pelo PR da Fase 2 (2026-11-28). |
