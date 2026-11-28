@@ -469,5 +469,7 @@ de cartões por volta de 2026-12-25; apagar pelo SQL Editor as tabelas vazias `c
   a auditoria (listagem em 19 e 23/11). Nenhum outro acesso, listagem ou envio. O print da aluna não foi aberto entre 24/10 e 23/11.
   `storage.objects.last_accessed_at` não serve como prova (fica igual à hora do envio mesmo depois de aberto pelo Painel).
 - Registrado na aba "Auditoria de segurança" do documento do advogado (https://claude.ai/artifact/GCZFie5fbCT2rKW4nKUfuq),
-  com 4 perguntas de LGPD (comunicação à ANPD e à aluna, registro interno, prazo de guarda dos prints). Falta a autora
-  descrever o que aparece no print da aluna.
+  com 4 perguntas de LGPD (comunicação à ANPD e à aluna, registro interno, prazo de guarda dos prints).
+- Print da aluna conferido pela autora (2026-11-28): captura da tela inteira tirada e anexada pela aluna (o site só recebe o
+  arquivo, `shared/reports.js`), com a tela de revisão, nomes de pastas de favoritos, a foto pequena do perfil do navegador e a
+  barra do Windows (hora, data, clima); sem nome, e-mail ou documento. O nome fica só no report, que nunca foi público.
