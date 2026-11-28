@@ -459,3 +459,22 @@ Testes de regressão que ficam: `tests/seguranca-idor/` (90/90), `tests/push-cor
 Acompanhar: aparelhos inscritos no push por volta de 2026-12-10 (tarefa agendada); tirar a conferência dos links antigos do e-mail
 de cartões por volta de 2026-12-25; apagar pelo SQL Editor as tabelas vazias `cards_digest_exit_reasons` e `teacher_cards_digest_prefs`
 (de outra conversa).
+
+### Medida mais fiel da abertura depois do #534 (2026-11-28, pendência da revisão diária)
+
+A revisão diária apontou que o "~30 s para ~6 s" do #534 veio de rede simulada só com atraso (150 ms por arquivo), sem celular real.
+Nova medida com a rede "4G lento" do próprio Chrome (150 ms de ida e volta, 1,6 Mbps de download, 750 kbps de upload) e CPU 4x mais
+lenta (celular médio), aparelho Pixel 7, 3 vezes cada, mediana da página pronta (DOMContentLoaded):
+
+| | fr | zh |
+|---|---|---|
+| antes do #534 (servidor local, 6 arquivos por vez) | 62,9 s | 57,3 s |
+| depois do #534 (mesmo servidor local) | 32,6 s | 29,6 s |
+| site no ar (GitHub, muitos arquivos por vez), 2026-11-28 | 12,5 s | 12,5 s |
+| site no ar, só a rede lenta (CPU normal) | 12,7 s | - |
+
+Leitura: o #534 cortou o tempo pela metade no mesmo servidor; no site de verdade, em 4G lento, a página fica pronta em ~12,5 s, e
+quase todo esse tempo é DOWNLOAD (CPU normal dá o mesmo): ~1,7 MB a 1,6 Mbps (o "~6 s" anterior valia para rede com atraso mas sem
+limite de velocidade, como 4G bom ou Wi-Fi). Celular real: a dona abriu no Opera (Android) depois do #534 e disse "Abriu rápido e
+com o B" (2026-11-27), sem cronômetro. Próximo passo possível (não feito, depende da dona): carregar só quando usados o sql.js e o
+jszip (importação do Anki) e o catálogo do idioma do site que não está em uso, para baixar menos na abertura.
