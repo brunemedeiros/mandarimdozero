@@ -72,8 +72,15 @@ const SEED = () => {
     await shot('desempenho', '#rb-student');
     // Ver item: vai para Itens, filtra e destaca
     await page.click('.rb-struggle [data-rb="goto-item"]');
-    const go = await ev(() => ({ tab: RB.tab, items: [...document.querySelectorAll('#rb-list .rb-item')].map(x => x.dataset.item), focus: !!document.querySelector('.rb-item.is-focus[data-item="i1"]') }));
+    const go = await ev(() => ({ tab: RB.tab, q: RB.q, box: (document.getElementById('rb-search') || {}).value, items: [...document.querySelectorAll('#rb-list .rb-item')].map(x => x.dataset.item), focus: !!document.querySelector('.rb-item.is-focus[data-item="i1"]') }));
     L('Ver item: abre Itens com o item em destaque', go.tab === 'itens' && go.items.includes('i1') && go.focus, go);
+    L('Ver item: a busca fica vazia e a lista mostra todos os itens', go.q === '' && go.box === '' && go.items.length === 3, go);
+    // item além dos 60 primeiros: a lista cresce até ele aparecer
+    await ev(() => { const it = RB.itemsBy.S1; for (let k = 0; k < 80; k++) it.unshift(Object.assign({}, it[it.length - 1], { id: 'x' + k, question: 'extra ' + k })); RB.tab = 'desempenho'; RB.limit = 60; rbRender(); });
+    await page.click('.rb-struggle [data-rb="goto-item"]');
+    const far = await ev(() => ({ shown: document.querySelectorAll('#rb-list .rb-item').length, focus: !!document.querySelector('.rb-item.is-focus[data-item="i1"]') }));
+    L('Ver item: item depois dos 60 primeiros também aparece em destaque', far.focus && far.shown > 60, far);
+    await ev(() => { RB.itemsBy.S1 = RB.itemsBy.S1.filter(i => !String(i.id).startsWith('x')); RB.limit = 60; });
     // Itens: todos
     await ev(() => { RB.q = ''; RB.filter = 'todos'; rbRender(); });
     const it = await ev(() => { const g = id => document.querySelector(`.rb-item[data-item="${id}"]`);

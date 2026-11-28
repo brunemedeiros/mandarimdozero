@@ -52,10 +52,15 @@ const { withPage, realErrors, close, check, summary } = require('./harness');
         res.speedOptionsNoTags = [...document.querySelectorAll('.speed-option')].every(b => b.querySelector('img,b,i') === null);
         // Acertar continua marcando a opção certa (answerSpeedQuestion compara textContent com o texto do cartão).
         const card = SPEED_STATE.queue[SPEED_STATE.index];
-        const semNum = (b) => { const k = b.querySelector('.kbd-hint'); return k ? b.textContent.replace(k.textContent, '') : b.textContent; }; // sem o número do atalho (2026-11-13)
+        const semNum = (b) => speedOptionText(b); // o mesmo texto que o site usa (sem o número do atalho)
         const right = [...document.querySelectorAll('.speed-option')].find(b => semNum(b) === cardAnswerText(card));
         res.rightFound = !!right;
-        if (right){ right.click(); await new Promise(r => setTimeout(r, 50)); res.rightMarked = right.classList.contains('correct') && !right.classList.contains('incorrect'); } // acerto: verde, nunca vermelho (2026-11-28)
+        if (right){ right.click(); await new Promise(r => setTimeout(r, 50)); res.rightMarked = right.classList.contains('correct') && !right.classList.contains('incorrect'); }
+        // P-035 (2026-11-28): opção com dígito igual ao atalho ("12 ans" no botão 1) e o atalho no meio também.
+        const mk = (html) => { const b = document.createElement('button'); b.innerHTML = html; return b; };
+        res.digitOk = speedOptionText(mk('12 ans<span class="kbd-hint">1</span>')) === '12 ans'
+          && speedOptionText(mk('<span class="kbd-hint">2</span>2 ou 3')) === '2 ou 3'
+          && speedOptionText(mk('sem atalho 1')) === 'sem atalho 1'; // acerto: verde, nunca vermelho (2026-11-28)
         backToReviewModeSelect();
         res.err = err;
         return res;
@@ -69,6 +74,7 @@ const { withPage, realErrors, close, check, summary } = require('./harness');
     check(`${site}: Revisão rápida não executa HTML do texto`, r.afterSpeed === 0, r.afterSpeed);
     check(`${site}: Revisão rápida sem tags vindas do texto`, r.speedPromptNoTags && r.speedOptionsNoTags, r);
     check(`${site}: opção certa continua marcada`, r.rightFound && r.rightMarked, r);
+    check(`${site}: opção com o mesmo dígito do atalho ("12 ans") é lida inteira (P-035)`, r.digitOk === true, r);
     check(`${site}: sem erro de página`, !r.err && r.errors.length === 0, [r.err, r.errors]);
   }
   await close();

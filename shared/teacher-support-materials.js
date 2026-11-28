@@ -67,9 +67,17 @@ async function fetchSupportMaterialsForCurrentStudent(languageAppKey){
 // uploadFlashcardMedia (que separa image/audio), aqui é só "um arquivo
 // anexo", o nome original fica salvo (`fileName`) pra exibir na lista já
 // que a URL pública é um path opaco.
+// Extensão segura para o caminho no Storage (revisão diária, 2026-11-28): sem extensão, `split('.').pop()` devolvia o nome
+// inteiro ("Lição 3"), com espaço e acento; o endereço gravado em file_url saía codificado (%C3%A7) e não batia com o nome
+// do arquivo na regra de leitura da aluna (153), então o material não abria para ela. Só letras e números, até 10; senão `bin`.
+function supportMaterialExt(name){
+  const m = String(name || '').trim().match(/\.([A-Za-z0-9]{1,10})$/);
+  return m ? m[1].toLowerCase() : 'bin';
+}
+
 async function uploadSupportMaterialFile(file){
   if (!CURRENT_USER) return { ok: false, error: t('ownFlashcards.err.loginRequired') };
-  const ext = (file.name.split('.').pop() || 'bin').toLowerCase();
+  const ext = supportMaterialExt(file.name);
   const path = `${CURRENT_USER.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const { error } = await supabaseClient.storage
     .from('support-materials')
