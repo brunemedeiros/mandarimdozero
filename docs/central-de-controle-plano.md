@@ -221,6 +221,8 @@ conversa refazer trabalho. **Não colar os pedidos 1 e 2 daquele resumo** (refar
   aparece uma vez.
 - Produção, Meus alunos, 90 dias (2026-11-29): terça 1,38 por dia; quinta 1,08; sexta 1,00; segunda e quarta 0,92; sábado 0,77; domingo 0,58.
   Números pequenos (14 alunos): sinal fraco, olhar de novo com mais alunos. Os avisos diários saem às 19h de Brasília todos os dias.
+  Todas as contas (sem admin/professora), 90 dias: terça 2,46; quinta 1,85; quarta 1,46; segunda e sexta 1,23; sábado 0,92; domingo 0,83.
+  O bloco segue o filtro "Quem" da página (Meus alunos, Outras contas, Todas as contas).
 
 ### 9.2 Plano: Atividade recente (aguarda a autora)
 - O quê: uma linha do tempo na Visão Geral com o que os seus alunos fizeram nos últimos 7 dias, **agrupada por aluno e por dia** para não
@@ -229,8 +231,8 @@ conversa refazer trabalho. **Não colar os pedidos 1 e 2 daquele resumo** (refar
 - De onde: `usage_events` (lições, revisões, desafios, ditados, conjugação, recomeço), `teacher_students` (vínculo aceito), `profiles`
   (conta nova), `reports`. Migration nova só de leitura (`admin_overview_activity`), só admin, só "Meus alunos" no começo, até 50 linhas.
 - Cada linha com "Abrir ficha". Sem texto do aluno (nunca o conteúdo do report, só "mandou um report").
-- Decisões para a autora: (a) quais eventos entram; (b) agrupar por dia ou mostrar cada evento; (c) só Meus alunos ou também Outras contas;
-  (d) onde fica (depois do Precisa de você ou no fim).
+- **Decisões da autora (2026-11-29)**: agrupado por aluno e por dia; seletor próprio **Meus alunos | Todos**; seletor de período próprio
+  **7 dias | 15 dias | 1 mês** (no lugar de "só 7 dias"); fica logo depois do Precisa de você. Falta escolher os eventos (proposta acima).
 
 ### 9.3 Plano: lembrete escolhido pela professora (aguarda a autora)
 - O quê: nas listas da faixa "Nenhum" e da Situação "Parado", um botão "Escrever lembrete" por aluno. Abre uma janela com um rascunho na
@@ -240,8 +242,8 @@ conversa refazer trabalho. **Não colar os pedidos 1 e 2 daquele resumo** (refar
 - Cuidados: (1) não mandar em cima do automático: se a aluna recebeu "sentimos sua falta" nos últimos 3 dias, a janela avisa; (2) respeitar a
   preferência: quem desligou os e-mails em Configurações > Notificações não recebe (a janela diz isso); (3) no máximo 1 lembrete manual por
   aluna por semana; (4) nunca envio em massa.
-- Decisões para a autora: (a) só e-mail ou também aviso no sino/push; (b) texto padrão do rascunho; (c) limite por semana; (d) se quem
-  desligou e-mails pode receber mesmo assim (recomendação: não).
+- **Decisões da autora (2026-11-29)**: só e-mail; no máximo 1 por aluno por semana; quem desligou os e-mails não recebe. Texto do
+  rascunho: proposta mostrada em 2026-11-29, aguarda a escolha dela.
 
 ## 8. Registro de entregas
 
@@ -252,4 +254,4 @@ conversa refazer trabalho. **Não colar os pedidos 1 e 2 daquele resumo** (refar
 | 2026-11-28 | Migration `160_admin_attention_summary` (Fase 2: `admin_attention_summary`, `_aov_routine`, `_aov_cron_limit`; só leitura) | Postgres local `tests/central-de-controle/run.sh` 30/30 (com e sem pg_cron). **Staging**: `20261128203840` (lê o pg_cron de verdade; sem login = `not_authorized`). **Produção**: `20261128230245` (2026-11-28, autorizada pela autora; leitura real conferida contra as tabelas: 12 reports, 6 Notion, 4 Google; 11 rotinas verdes). |
 | 2026-11-28 | Tela da Fase 2: caixa "Precisa de você" acima dos filtros (`aovAttentionHTML` em `shared/admin-overview-ui.js`; `adminOverviewLoadAttention`/`adminOverviewGo` em `shared/admin-overview.js`; CSS em `shared/admin-overview.css`), luzes com os selos do painel e ícone + texto; atalhos para Reports (filtro novo "Abertos sem resposta" em `shared/admin-reports*.js`), Banco de Revisão, Aulas > Para conferir e Alunos; textos `admin.overview.att.*` em pt-BR e en | `test_overview_ui_unit.js` 71/71; `test_overview_playwright.js` 230/230 (fr e zh, claro e escuro, celular); Reports 196/196; regressão de 20 suítes sem falha. Publicada pelo PR da Fase 2 (2026-11-28). |
 | 2026-11-28 | Migration `161_notification_cron_runs` + registro da rodada no `notification-cron` | Postgres local 11/11 (e 29/29, 30/30); `test_cron_runs_unit.js` 11/11; 7 testes antigos da rotina verdes; peças 72/72. **Staging**: `20261128232642` (service role grava, site não lê). **Produção**: `20261129002213` (2026-11-29, autorizada). `notification-cron` v41 publicado pelo PR #566 (voltar atrás = commit `33be805`, v40). |
-| 2026-11-29 | Dia da semana com mais estudo na Visão Geral (`aovWeekdayHTML`; sem migration) | Peças 79/79; navegador 235/235; textos 2333/2333. Aguarda publicação. |
+| 2026-11-29 | Dia da semana com mais estudo na Visão Geral (`aovWeekdayHTML`; sem migration) | Peças 79/79; navegador 235/235; textos 2333/2333. Publicado em 2026-11-29 (autorizado). |
