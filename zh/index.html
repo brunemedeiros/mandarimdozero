@@ -3862,6 +3862,8 @@ body.hide-pinyin .prompt-pinyin{
 .review-settings-modal .review-settings-panel .section-label:first-child,
 .review-settings-modal #review-origin-select-wrap:not([hidden]) > .section-label{ margin-top:0; }
 .review-settings-modal .review-settings-select{ max-width:none; font-size:14px; padding:10px 12px; }
+/* Celular: 44 px de altura e letra de 16 px (com menos, o iPhone dá zoom ao tocar). Regra 1 de .claude/rules/menus-suspensos.md. */
+@media (max-width:899px){ .review-settings-select, .review-settings-modal .review-settings-select{ min-height:44px; font-size:16px; } }
 @container (min-width: 440px){
   .review-settings-modal .review-settings-panel{ grid-template-columns:minmax(0, .8fr) minmax(0, 1.2fr); column-gap:18px; row-gap:14px; align-items:center; }
   .review-settings-modal .review-settings-panel .section-label,
