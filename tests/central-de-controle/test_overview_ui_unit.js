@@ -156,5 +156,18 @@ check('avisos diários com registro próprio (161): sem a nota "só a ordem de e
 const page2 = run('aovPageHTML(S, () => true)', { S: ST({ attention: ATT }) });
 check('página: a caixa fica acima dos filtros', page2.indexOf('data-aov="atencao"') > -1 && page2.indexOf('data-aov="atencao"') < page2.indexOf('data-aov="filtros"'));
 
+// ---- dia da semana (2026-11-29) ----
+// 2026-11-02 é segunda. Segundas com 4 e 2 estudando (média 3), terças com 1, o resto 0.
+const SW = [{ day: '2026-11-02', active: 4 }, { day: '2026-11-09', active: 2 }, { day: '2026-11-03', active: 1 }, { day: '2026-11-04', active: 0 }];
+const ws = run('aovWeekdayStats(X)', { X: SW });
+check('dia da semana: começa na segunda e termina no domingo', ws[0].dow === 1 && ws[6].dow === 0, ws.map(r => r.dow));
+check('dia da semana: média por dia (segunda = 3, terça = 1; dia sem registro = 0)', ws[0].avg === 3 && ws[0].n === 2 && ws[1].avg === 1 && ws[3].n === 0);
+const wh = run('aovWeekdayHTML({series: X}, 30)', { X: SW });
+check('dia da semana: 7 barras, nome no idioma do site, segunda com o selo "mais estudo"', (wh.match(/data-aov-dia="/g) || []).length === 7 && wh.includes('Segunda-feira') && /data-aov-dia="1"[^]*?mais estudo/.test(wh) && (wh.match(/mais estudo/g) || []).length === 1);
+check('dia da semana: barra da maior média = 100% e texto equivalente para leitor de tela', wh.includes('--v:100%') && wh.includes('aria-label="Segunda-feira: 3 por dia, em média"'));
+check('dia da semana: com 7 dias, avisa que cada dia aparece uma vez', run('aovWeekdayHTML({series: X}, 7)', { X: SW }).includes('cada dia da semana aparece uma vez'));
+check('dia da semana: sem estudo no período = "Nada neste período"', run('aovWeekdayHTML({series: []}, 30)').includes('Nada neste período'));
+check('dia da semana: entra na página depois dos gráficos', (b => b.indexOf('data-aov="dia-semana"') > b.indexOf('data-aov-grafico="cadastros"'))(run('aovBodyHTML(S, () => true)', { S: ST() })));
+
 console.log(`central-de-controle (peças da Visão Geral): ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

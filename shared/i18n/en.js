@@ -2835,6 +2835,11 @@ window.I18N_CATALOG['en'] = {
   'admin.overview.empty.scope': 'No accounts for this choice.', // ALTA
   'admin.overview.error': 'Couldn\'t load the Overview.', // ALTA
   'admin.overview.retry': 'Try again', // ALTA
+  'admin.overview.week.title': 'Which day of the week people study most', // ALTA
+  'admin.overview.week.avg': '{n} per day on average', // ALTA
+  'admin.overview.week.top': 'most study', // ALTA
+  'admin.overview.week.note': 'Average number of people who studied on each weekday in the chosen period (Brasília time). Helps decide when to send notices.', // ALTA
+  'admin.overview.week.noteShort': 'With 7 days, each weekday appears only once. Choose 30 or 90 days to see a more reliable pattern.', // ALTA
   'admin.overview.att.title': 'Needs your attention', // ALTA
   'admin.overview.att.allClear': 'All caught up ✓', // ALTA
   'admin.overview.att.reports': 'Unanswered reports', // ALTA
