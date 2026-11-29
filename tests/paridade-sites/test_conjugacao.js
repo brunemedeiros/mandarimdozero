@@ -287,6 +287,9 @@ async function fingerprint(browser, root){
       // Painel de resposta único (2026-11-11): a tradução e o 🔊 saíram do quadro de cima (foram para o painel).
       [/<button type=\\"button\\" class=\\"audio-btn cg-listen\\"[\s\S]*?<\/button>/g, ''],
       [/<p class=\\"cg-tr\\"[^>]*>[^<]*<\/p>/g, '<p class=\\"cg-tr\\"></p>'],
+      // Tu ou vous (decisão da autora, 2026-11-24, docs/voz-falas-jogos-expressoes.md): a tradução de "Madame, vous pouvez
+      // répéter..." trocou "Professora" por "Senhora".
+      [/(Professora|Senhora), pode repetir, por favor\?/g, 'TRAD_MADAME'],
       // Etapa 7 (2026-10-31, vocabulário aprovado pela dona): textos das Missões do dia guardados no estado
       // (ver etapa7-neutro.js, aplicado em norm)
     ];
