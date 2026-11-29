@@ -122,3 +122,6 @@ Rodada com o subagente `regressao`: 331 arquivos, 315 passaram, 15 falharam, 1 p
 - **Cartão da Revisão desativado ainda parece ligado** (revisão diária sobre o PR #545): borda e sombra iguais às do cartão ligado.
   Prévia com 3 jeitos sem cinza (A como está, B borda tracejada sem sombra, C sem borda e fundo suave). **Decisão da autora (2026-11-28): A,
   fica como está** (só o conteúdo apagado e o motivo escrito); a revisão diária não deve voltar a apontar isso.
+- **PR #558 publicado e conferido no ar** (2026-11-28; Actions verde; `if (distractors.length < 3) return null;` em
+  `shared/core/licao-exercicios.js` ao vivo): "Complete a frase" nunca com menos de 4 opções. Para fr e zh nada muda hoje (opções
+  de sobra); a proteção vale para o começo do site de português. Os cartões da Revisão ficaram como estão (opção A), sem código.

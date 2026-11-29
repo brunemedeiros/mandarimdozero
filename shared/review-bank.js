@@ -208,7 +208,7 @@ function rbLinkLineHTML(s){
   const taken = new Set(RB.students.filter(x => x.linked_student_id && x.language_app_key === s.language_app_key).map(x => x.linked_student_id));
   const cands = RB.links.filter(l => l.language_app_key === s.language_app_key && !taken.has(l.student_id));
   const pick = cands.length
-    ? `<select id="rb-link-pick" aria-label="${rbH(rbt('linkPick'))}">${cands.map(l => `<option value="${rbH(l.student_id)}">${l.display_name ? rbH(l.display_name) + ' ' : ''}@${rbH(l.username || '?')}</option>`).join('')}</select> <button class="rb-btn" data-rb="link" data-id="${rbH(s.id)}">${rbH(rbt('link'))}</button>`
+    ? `<select id="rb-link-pick" data-p-busca aria-label="${rbH(rbt('linkPick'))}">${cands.map(l => `<option value="${rbH(l.student_id)}">${l.display_name ? rbH(l.display_name) + ' ' : ''}@${rbH(l.username || '?')}</option>`).join('')}</select> <button class="rb-btn" data-rb="link" data-id="${rbH(s.id)}">${rbH(rbt('link'))}</button>`
     : `<span>${rbH(rbt('noLinkable'))}</span>`;
   const rooms = RB.classrooms.filter(c => c.language_app_key === s.language_app_key);
   const classPick = rooms.length

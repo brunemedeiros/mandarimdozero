@@ -13,7 +13,9 @@
 .painel .aulas-corpo > * { margin: 0; }
 .painel .aulas-atalhos { display: flex; gap: 1rem; font-size: .9rem; font-weight: 700; }
 .painel .aulas-lista { display: flex; flex-direction: column; max-height: 15rem; overflow-y: auto; border: 1px solid var(--p-linha); border-radius: 12px; padding: .25rem .75rem; }
-.painel .aulas-opcao { display: flex; align-items: center; gap: .6rem; margin: 0; padding: .45rem 0; cursor: pointer; border-bottom: 1px solid var(--p-linha); }
+.painel .aulas-opcao { display: flex; align-items: center; gap: .6rem; width: 100%; box-sizing: border-box; margin: 0; padding: .45rem 0; cursor: pointer; border-bottom: 1px solid var(--p-linha); }
+/* A linha separadora vai de ponta a ponta: o Pico põe width: fit-content em label com caixinha (.painel label:has([type=checkbox])). */
+.painel .aulas-lista > label.aulas-opcao { width: 100%; }
 .painel .aulas-opcao:last-child { border-bottom: 0; }
 .painel .aulas-opcao input[type=checkbox] { margin: 0; flex: 0 0 auto; }
 .painel .aulas-opcao small { font-size: .85em; }
@@ -107,3 +109,20 @@
 .painel .aulas-mais { margin: .25rem 0 1rem; }
 .painel .aulas-mais > summary { cursor: pointer; font-weight: 700; color: var(--p-tinta-suave); font-size: .92rem; padding: .35rem 0; }
 .painel .aulas-mais[open] > summary { margin-bottom: .5rem; }
+
+/* "Para quem" como menu suspenso (2026-11-29, .claude/rules/menus-suspensos.md): botão do tamanho de um campo; a lista abre
+   por cima do resto, com a altura limitada à tela e rolagem própria. Peça base: details.p-popover (painel-ui.js fecha com Esc e clique fora). */
+.painel .aulas-quem-menu { display: block; width: 100%; }
+.painel .aulas-quem-menu > summary.aulas-quem-gatilho { display: flex; align-items: center; gap: .6rem; min-height: 2.8rem; padding: .5rem 1rem; border: 1px solid var(--p-borda-campo); border-radius: 999px; background: var(--p-elevado); color: var(--p-tinta); font-weight: 700; cursor: pointer; }
+.painel .aulas-quem-menu > summary.aulas-quem-gatilho > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.painel .aulas-quem-menu > summary.aulas-quem-gatilho::after { display: inline; content: "\2304"; color: var(--p-tinta-suave); background: none; width: auto; height: auto; transform: none; margin: 0; }
+.painel .aulas-quem-menu > summary.aulas-quem-gatilho:hover, .painel .aulas-quem-menu[open] > summary.aulas-quem-gatilho { border-color: var(--p-marca-escura); }
+.painel .aulas-quem-menu .aulas-quem-corpo { left: 0; right: 0; min-width: 0; max-height: min(70vh, 34rem); overflow-y: auto; }
+.painel .aulas-quem-corpo .aulas-lista { max-height: none; overflow: visible; }
+.painel .aulas-quem-rodape { display: flex; justify-content: flex-end; position: sticky; bottom: -1rem; margin: 0 -1rem -1rem; padding: .6rem 1rem; background: var(--p-elevado); border-top: 1px solid var(--p-linha); }
+.painel .aulas-quem-rodape button { width: auto; margin: 0; }
+@media (max-width: 899px) {
+  .painel .aulas-opcao { min-height: 44px; }
+  .painel .aulas-quem-menu > summary.aulas-quem-gatilho { min-height: 44px; }
+  .painel .aulas-quem-rodape button { min-height: 44px; }
+}

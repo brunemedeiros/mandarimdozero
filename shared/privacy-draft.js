@@ -75,7 +75,7 @@ const PRIVACY_DRAFT = {
  ],
  [
   "li",
-  "Os cartões que ela cria para você, inclusive os gerados a partir das anotações das aulas, e as suas respostas a eles: acertou ou errou, quando, se foi em aula ou em casa e se digitou a resposta."
+  "Os cartões que ela cria para você, inclusive os gerados a partir das anotações das aulas, e as suas respostas a eles: acertou ou errou, quando, se foi em aula ou em casa e se digitou a resposta. Quando você erra um cartão de digitar estudando em casa, também o que você digitou (apagado depois de 180 dias)."
  ],
  [
   "li",
