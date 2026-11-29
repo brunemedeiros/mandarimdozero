@@ -38,12 +38,13 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
         return { data: null, error: { message: 'rpc?' } };
       },
       from: (table) => ({ update: (patch) => ({ eq: async (k, v) => { S.rows.filter(r => r[k] === v).forEach(r => Object.assign(r, patch, { _table: table })); return { error: null }; } }) }),
-      auth: { admin: { getUserById: async (id) => ({ data: { user: S.emails[id] ? { email: S.emails[id] } : null }, error: null }) } },
+      auth: { admin: { getUserById: async (id) => (S.userErr ? { data: null, error: { message: 'auth fora' } } : { data: { user: S.emails[id] ? { email: S.emails[id] } : null }, error: null }) } },
     };
   };
   globalThis.fetch = async (url, init) => {
     S.sent.push({ url, headers: init.headers, body: JSON.parse(init.body) });
     if (S.resend.mode === 'throw') throw new Error('timeout');
+    if (S.resend.mode === '503') return { ok: false, status: 503, json: async () => ({}), text: async () => 'x' };
     if (S.resend.mode === 'fail') return { ok: false, status: 422, json: async () => ({}), text: async () => 'x' };
     return { ok: true, status: 200, json: async () => ({ id: 're_123' }), text: async () => '' };
   };
@@ -84,7 +85,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   check('para a aluna', m && m.body.to === 'ana@x.invalid');
   check('reply_to contato@', m && m.body.reply_to === 'contato@profbrune.com.br');
   check('remetente do secret', m && m.body.from === ENV.RESEND_FROM_EMAIL);
-  check('Idempotency-Key pelo registro', m && m.headers['Idempotency-Key'] === 'teacher-reminder-7');
+  check('Idempotency-Key pelo registro', m && m.headers['Idempotency-Key'] === 'teacher-reminder-p-7');
   check('List-Unsubscribe de 1 clique', m && /^<https:\/\/p\.supabase\.co\/functions\/v1\/admin-send-reminder\?u=/.test(m.body.headers['List-Unsubscribe']) && m.body.headers['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click');
   check('link de sair no e-mail vai para a página do site', m && m.body.html.includes('https://app.profbrune.com.br/sair-lembretes/?u=' + SID));
   check('e-mail em pt com botão B', m && m.body.html.includes('Ver meus cartões') && m.body.html.includes('Recado da professora'));
@@ -94,7 +95,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   // idioma da aluna vem do servidor
   reset(); S.claim.ui_lang = 'en'; S.claim.variant = 'A';
   await post(ADMIN, body({ subject: 'Ana, just saying hi', body: 'Hi, Ana!' }));
-  check('site em inglês: moldura em inglês', S.sent[0] && S.sent[0].body.html.includes('A note from your teacher') && S.sent[0].body.html.includes('Back to studying') && !S.sent[0].body.html.includes('Recado'));
+  check('site em inglês: moldura em inglês', S.sent[0] && S.sent[0].body.html.includes('A note from your teacher') && S.sent[0].body.html.includes('Get back to studying') && !S.sent[0].body.html.includes('Recado'));
   check('site em inglês: link de sair com l=en', S.sent[0] && S.sent[0].body.html.includes('l=en'));
 
   // Resend com erro / sem resposta
@@ -104,6 +105,14 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   reset(); S.resend.mode = 'throw';
   r = await J(await post(ADMIN)); check('sem resposta: 202 unknown', r.s === 202 && r.j.status === 'unknown', r);
   check('registro unknown (conta no limite)', S.rows[0].status === 'unknown', S.rows[0]);
+
+  reset(); S.resend.mode = '503';
+  r = await J(await post(ADMIN)); check('Resend 503: unknown (não libera de novo)', r.s === 202 && r.j.status === 'unknown' && S.rows[0].status === 'unknown', r);
+
+  // falha passageira ao ler a conta não vira "sem e-mail"
+  reset(); S.userErr = true;
+  r = await J(await post(ADMIN)); check('falha ao ler a conta: 500 server', r.s === 500 && r.j.error === 'server' && S.sent.length === 0, r);
+  S.userErr = false;
 
   // conta sem e-mail
   reset(); delete S.emails[SID];
@@ -116,7 +125,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   const tok = await C.signUnsubscribe(SIGKEY, SID);
   reset();
   r = await J(await handler(new Request(`${FN}?u=${SID}&t=${tok}&l=pt`, { method: 'POST', body: 'List-Unsubscribe=One-Click' })));
-  check('sair (POST): ok', r.s === 200 && r.j.ok, r);
+  check('sair (POST): ok e mudou', r.s === 200 && r.j.ok && r.j.changed === true, r);
   check('sair: desligou a conta certa', S.unsub.length === 1 && S.unsub[0] === SID, S.unsub);
   r = await J(await handler(new Request(`${FN}?u=${SID}&t=errado&l=pt`, { method: 'POST', body: '' })));
   check('sair com assinatura errada: 400', r.s === 400 && r.j.error === 'invalid_link', r);
@@ -124,6 +133,9 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   const g = await handler(new Request(`${FN}?u=${SID}&t=${tok}&l=en`, { method: 'GET' }));
   check('GET redireciona para a página do site', g.status === 302 && g.headers.get('Location') === `https://app.profbrune.com.br/sair-lembretes/?u=${SID}&t=${tok}&l=en`, g.headers.get('Location'));
   check('GET não desliga sozinho', S.unsub.length === 1);
+  const g2 = await handler(new Request(`${FN}?u=${SID}&t=quebrado&l=pt`, { method: 'GET' }));
+  check('GET com link quebrado vai para a página (sem u e t)', g2.status === 302 && g2.headers.get('Location') === 'https://app.profbrune.com.br/sair-lembretes/?l=pt', g2.headers.get('Location'));
+  check('GET quebrado não desliga', S.unsub.length === 1);
   const o = await handler(new Request(FN, { method: 'OPTIONS' }));
   check('OPTIONS com CORS', o.status === 200 && o.headers.get('Access-Control-Allow-Origin') === '*');
 

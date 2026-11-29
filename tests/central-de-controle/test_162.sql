@@ -1,4 +1,4 @@
--- 162 (lembrete escolhido pela professora). Transação + ROLLBACK, Postgres LOCAL (nunca produção).
+-- 162 + 163 (lembrete escolhido pela professora). Transação + ROLLBACK, Postgres LOCAL (nunca produção).
 begin;
 create temp table r(ok boolean, name text) on commit drop;
 grant all on r to public;
@@ -73,7 +73,7 @@ insert into r select (admin_reminder_context('16200000-0000-0000-0000-0000000000
 -- envio: assunto limpo, grava pending, segundo pedido barrado
 insert into r select pg_temp.try('select admin_reminder_claim(''16200000-0000-0000-0000-0000000000a1'', ''frances'', ''   '')') = 'invalid_subject', 'assunto vazio recusado';
 insert into r select pg_temp.try('select admin_reminder_claim(''16200000-0000-0000-0000-0000000000a1'', ''frances'', repeat(''x'', 121))') = 'invalid_subject', 'assunto longo recusado';
-insert into r select (admin_reminder_claim('16200000-0000-0000-0000-0000000000a1', 'frances', E'Ana,\r\n oi') ->> 'subject') = 'Ana,  oi', 'quebra de linha some do assunto';
+insert into r select (admin_reminder_claim('16200000-0000-0000-0000-0000000000a1', 'frances', E'Ana,\r\n oi\x01\x0b!') ->> 'subject') = 'Ana, oi !', 'quebra de linha e controle somem do assunto (163)';
 insert into r select (admin_reminder_claim('16200000-0000-0000-0000-0000000000a1', 'frances', 'de novo') ->> 'reason') = 'weekly_limit', 'pending recente: barra o segundo';
 insert into r select (admin_reminder_claim('16200000-0000-0000-0000-0000000000a6', 'frances', 'oi') ->> 'reason') = 'not_linked', 'claim sem vínculo: recusado';
 insert into r select (admin_reminder_claim('16200000-0000-0000-0000-0000000000a4', 'frances', 'oi') ->> 'reason') = 'email_off', 'claim com e-mail desligado: recusado';
@@ -91,7 +91,7 @@ insert into r select (admin_reminder_context('16200000-0000-0000-0000-0000000000
 reset role;
 update teacher_reminders set status = 'pending', created_at = now() - interval '20 minutes' where student_id = '16200000-0000-0000-0000-0000000000a1';
 set local role authenticated;
-insert into r select (admin_reminder_context('16200000-0000-0000-0000-0000000000a1', 'frances') ->> 'can_send')::boolean, 'pending vencido: libera';
+insert into r select (admin_reminder_context('16200000-0000-0000-0000-0000000000a1', 'frances') ->> 'reason') = 'weekly_limit', 'pending antigo (resultado não gravado) conta no limite (163)';
 reset role;
 update teacher_reminders set status = 'sent', sent_at = now() - interval '6 days 23 hours', created_at = now() - interval '6 days 23 hours'
  where student_id = '16200000-0000-0000-0000-0000000000a1';

@@ -17,14 +17,14 @@ const T = {
     code: 'pt-BR', brand: 'IDIOMAS COM PROF BRUNE', label: 'Recado da professora', tag: 'aulas de idiomas online',
     bye: 'Te espero lá!', sig: 'Brune, sua professora de idiomas',
     button: { A: 'Voltar a estudar', B: 'Ver meus cartões', C: 'Começar a estudar' },
-    footer: 'Você recebeu este recado porque estuda com a professora Brune. Se quiser me responder, é só responder este e-mail.',
+    footer: 'Você recebeu este recado porque estuda comigo. Se quiser falar comigo, é só responder este e-mail.',
     stop: 'Parar de receber lembretes por e-mail',
   },
   en: {
     code: 'en', brand: 'LANGUAGES WITH PROF BRUNE', label: 'A note from your teacher', tag: 'online language classes',
     bye: 'See you there!', sig: 'Brune, your language teacher',
-    button: { A: 'Back to studying', B: 'See my cards', C: 'Start studying' },
-    footer: 'You got this note because you study with Prof Brune. If you want to write back, just reply to this email.',
+    button: { A: 'Get back to studying', B: 'See my cards', C: 'Start studying' },
+    footer: 'You\'re getting this because you study with me. Want to write back? Just reply to this email.',
     stop: 'Stop reminder emails',
   },
 };
@@ -42,7 +42,8 @@ export function validateInput(p) {
   const x = p && typeof p === 'object' ? p : {};
   const student = String(x.student_id || '').trim();
   const language = String(x.language || '').trim();
-  const subject = String(x.subject == null ? '' : x.subject).replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  // eslint-disable-next-line no-control-regex
+  const subject = String(x.subject == null ? '' : x.subject).replace(/[\u0000-\u001f\u007f\u0085\u2028\u2029]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
   const body = String(x.body == null ? '' : x.body).replace(/\r\n?/g, '\n').trim();
   if (!UUID.test(student)) return { ok: false, error: 'invalid_student' };
   if (!SITE_OF[language]) return { ok: false, error: 'invalid_language' };
@@ -90,10 +91,18 @@ export async function verifyUnsubscribe(secret, userId, token) {
   return safeEq(await signUnsubscribe(secret, userId), String(token));
 }
 
-// Resultado da chamada ao Resend -> situação gravada. Erro claro = 'error' (libera novo envio); sem resposta = 'unknown' (pode ter saído).
+// Resultado da chamada ao Resend -> situação gravada. Só recusa clara (4xx) = 'error' (libera novo envio). Sem resposta, erro do lado do
+// Resend (5xx), 408 e 409 (pedido igual ainda em andamento) = 'unknown': o e-mail pode ter saído, então conta no limite e não duplica.
 export function outcomeOf({ httpStatus, threw }) {
   if (threw) return 'unknown';
   if (httpStatus >= 200 && httpStatus < 300) return 'sent';
-  if (httpStatus === 408 || httpStatus === 504) return 'unknown';
+  if (httpStatus >= 500 || httpStatus === 408 || httpStatus === 409) return 'unknown';
   return 'error';
+}
+
+// Chave contra envio duplicado: projeto + registro (Staging e produção começam os dois no id 1).
+export function idempotencyKey(supabaseUrl, id) {
+  let ref = 'projeto';
+  try { ref = new URL(supabaseUrl).hostname.split('.')[0] || ref; } catch (_) { /* fica o padrão */ }
+  return `teacher-reminder-${ref}-${id}`;
 }

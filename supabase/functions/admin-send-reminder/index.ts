@@ -10,7 +10,7 @@
 // Resend: Idempotency-Key por registro (nunca duplica), reply_to contato@, versão em texto puro. Erro claro = 'error' (pode tentar de
 // novo); sem resposta = 'unknown' (conta no limite). Respostas de erro só com código, sem detalhe técnico. Núcleo: core.mjs.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { APP_URL, REPLY_TO, langOf, outcomeOf, renderReminder, signUnsubscribe, validateInput, verifyUnsubscribe } from './core.mjs';
+import { APP_URL, REPLY_TO, idempotencyKey, langOf, outcomeOf, renderReminder, signUnsubscribe, validateInput, verifyUnsubscribe } from './core.mjs';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -36,14 +36,18 @@ async function unsubscribe(req: Request, url: URL): Promise<Response> {
   const u = url.searchParams.get('u') || '', t = url.searchParams.get('t') || '';
   let key = '';
   try { key = await signingKey(sb); } catch (_) { return json(500, { ok: false, error: 'server' }); }
-  if (!(await verifyUnsubscribe(key, u, t))) return json(400, { ok: false, error: 'invalid_link' });
+  const valid = await verifyUnsubscribe(key, u, t);
   if (req.method === 'GET') {
+    // GET nunca desliga nada (antivírus abrem links). Link quebrado também vai para a página, que mostra "link não é válido".
     const l = url.searchParams.get('l') === 'en' ? 'en' : 'pt';
-    return new Response(null, { status: 302, headers: { ...CORS, Location: `${APP_URL}sair-lembretes/?u=${encodeURIComponent(u)}&t=${encodeURIComponent(t)}&l=${l}` } });
+    const q = valid ? `u=${encodeURIComponent(u)}&t=${encodeURIComponent(t)}&l=${l}` : `l=${l}`;
+    return new Response(null, { status: 302, headers: { ...CORS, Location: `${APP_URL}sair-lembretes/?${q}` } });
   }
-  const { error } = await sb.rpc('_teacher_reminder_unsubscribe', { p_user: u });
+  if (!valid) return json(400, { ok: false, error: 'invalid_link' });
+  const { data, error } = await sb.rpc('_teacher_reminder_unsubscribe', { p_user: u });
   if (error) { console.error('admin-send-reminder: falha ao desligar o e-mail de lembretes'); return json(500, { ok: false, error: 'server' }); }
-  return json(200, { ok: true });
+  // sem linha de preferências = e-mail já desligado (é opt-in): "pronto" continua verdade; changed diz se mudou algo
+  return json(200, { ok: true, changed: data === true });
 }
 
 async function callResend(id: number, to: string, mail: { subject: string; html: string; text: string }, unsub: string) {
@@ -52,7 +56,7 @@ async function callResend(id: number, to: string, mail: { subject: string; html:
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST', signal: ctrl.signal,
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${resendApiKey}`, 'Idempotency-Key': `teacher-reminder-${id}` },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${resendApiKey}`, 'Idempotency-Key': idempotencyKey(supabaseUrl, id) },
       body: JSON.stringify({ from: resendFrom, to, reply_to: REPLY_TO, subject: mail.subject, html: mail.html, text: mail.text,
         headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } }),
     });
@@ -95,11 +99,16 @@ async function send(req: Request): Promise<Response> {
   const mark = async (status: string, resendId: string | null) => {
     const patch: Record<string, unknown> = { status, resend_id: resendId };
     if (status === 'sent') patch.sent_at = new Date().toISOString();
-    const { error } = await sb.from('teacher_reminders').update(patch).eq('id', id);
-    if (error) console.error('admin-send-reminder: falha ao registrar o resultado', id);
+    // Se não gravar, a linha fica "pending" e conta no limite da semana mesmo assim (migration 163): tenta mais uma vez.
+    for (let i = 0; i < 2; i++) {
+      const { error } = await sb.from('teacher_reminders').update(patch).eq('id', id);
+      if (!error) return;
+    }
+    console.error('admin-send-reminder: falha ao registrar o resultado', id);
   };
 
-  const { data: u } = await sb.auth.admin.getUserById(student);
+  const { data: u, error: uErr } = await sb.auth.admin.getUserById(student);
+  if (uErr) { await mark('error', null); console.error('admin-send-reminder: falha ao ler a conta'); return json(500, { ok: false, error: 'server' }); }
   const to = u?.user?.email || '';
   if (!to) { await mark('error', null); return json(422, { ok: false, error: 'no_email' }); }
 

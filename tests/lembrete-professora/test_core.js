@@ -13,6 +13,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   const ok = C.validateInput({ student_id: UID, language: 'frances', subject: ' Ana,\r\n oi 👋 ', body: 'Oi!\r\n\r\nTudo bem?' });
   check('pedido válido', ok.ok, ok);
   check('assunto sem quebra de linha', ok.value && ok.value.subject === 'Ana, oi 👋', ok.value);
+  check('assunto sem caractere de controle', C.validateInput({ student_id: UID, language: 'frances', subject: 'a\u0000b\u000bc\u2028d', body: 'x' }).value.subject === 'a b c d');
   check('mensagem com \\n', ok.value && ok.value.body === 'Oi!\n\nTudo bem?', ok.value);
   check('aluna inválida', C.validateInput({ student_id: 'x', language: 'frances', subject: 'a', body: 'b' }).error === 'invalid_student');
   check('Português recusado', C.validateInput({ student_id: UID, language: 'portugues', subject: 'a', body: 'b' }).error === 'invalid_language');
@@ -34,6 +35,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   check('pt: botão leva ao fr com UTM', pt.html.includes('https://app.profbrune.com.br/fr/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=lembrete_professora'));
   check('pt: texto escapado', pt.html.includes('&lt;b&gt;Faz&lt;/b&gt;') && !pt.html.includes('<b>Faz</b>'));
   check('pt: 2 parágrafos', (pt.html.match(/<p style="margin:0 0 18px;font-size:16px;line-height:1.65">/g) || []).length === 2);
+  check('pt: rodapé em primeira pessoa', pt.html.includes('porque estuda comigo'));
   check('pt: link de sair', pt.html.includes('Parar de receber lembretes por e-mail') && pt.html.includes('sair-lembretes/?u=' + UID));
   check('pt: assinatura com foto', pt.html.includes('brune-email.jpg') && pt.html.includes('Brune, sua professora de idiomas'));
   check('pt: html lang', pt.html.includes('<html lang="pt-BR">'));
@@ -51,7 +53,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
 
   const en = C.renderReminder({ uiLang: 'en', language: 'frances', variant: 'B', subject: 'Ana, I miss you in French', body: 'Hi, Ana! It has been 9 days.\n\nI set aside some cards for you.', unsubscribeUrl: unsub.replace('l=pt', 'l=en') });
   check('en: etiqueta', en.html.includes('A note from your teacher'));
-  check('en: botão', en.html.includes('See my cards'));
+  check('en: botão', en.html.includes('See my cards') && en.html.includes('study with me'));
   check('en: html lang', en.html.includes('<html lang="en">'));
   check('en: sair', en.html.includes('Stop reminder emails') && en.text.includes('Stop reminder emails: '));
   // nada de português no e-mail em inglês (moldura inteira; o corpo é da professora)
@@ -74,7 +76,12 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   // ---- resultado do Resend ----
   check('200 = sent', C.outcomeOf({ httpStatus: 200 }) === 'sent');
   check('422 = error', C.outcomeOf({ httpStatus: 422 }) === 'error');
-  check('500 = error', C.outcomeOf({ httpStatus: 500 }) === 'error');
+  check('500 = unknown (pode ter saído)', C.outcomeOf({ httpStatus: 500 }) === 'unknown');
+  check('503 = unknown', C.outcomeOf({ httpStatus: 503 }) === 'unknown');
+  check('409 = unknown', C.outcomeOf({ httpStatus: 409 }) === 'unknown');
+  check('429 = error', C.outcomeOf({ httpStatus: 429 }) === 'error');
+  check('chave contra duplicado com o projeto', C.idempotencyKey('https://abcxyz.supabase.co', 7) === 'teacher-reminder-abcxyz-7');
+  check('chave com endereço ruim não quebra', C.idempotencyKey('x', 3) === 'teacher-reminder-projeto-3');
   check('504 = unknown', C.outcomeOf({ httpStatus: 504 }) === 'unknown');
   check('sem resposta = unknown', C.outcomeOf({ threw: true }) === 'unknown');
 

@@ -26,7 +26,7 @@ check('B pt: assunto com o idioma', d.subject === 'Ana, sinto falta de você no 
 check('B pt: 1 dia no singular', d.body.includes('Faz 1 dia que você não aparece'), d.body);
 check('B pt: cartões na Revisão', d.body.includes('eles estão te esperando na Revisão'));
 d = run('remDraft(X)', { X: C({ variant: 'C', days: null }) });
-check('C pt: sem "faz N dias"', d.subject === 'Ana, seu francês está te esperando' && !/\bdias?\b/.test(d.body) && d.body.includes('ainda não começou a estudar francês'), d);
+check('C pt: sem "faz N dias"', d.subject === 'Ana, seu francês está te esperando' && !/\bdias?\b/.test(d.body) && d.body.includes('ainda não começou a estudar francês pelo site'), d);
 d = run('remDraft(X)', { X: C({ display_name: '' }) });
 check('sem nome: "Oi!" e assunto sem vírgula', d.body.startsWith('Oi!\n\n') && d.subject === 'Passei para dar um oi 👋', d);
 d = run('remDraft(X)', { X: C({ display_name: '@bia_s' }) });
@@ -37,8 +37,8 @@ for (const v of ['A', 'B', 'C']){
   check(`${v} en: sem português`, !NO_PT.test(d.subject + ' ' + d.body), (d.subject + d.body).match(NO_PT));
   check(`${v} en: começa com Hi`, d.body.startsWith('Hi, Ana!'));
 }
-check('en: French e 9 days', run('remDraft(X).body', { X: C({ ui_lang: 'en', days: 9 }) }).includes('it has been 9 days since you last studied French'));
-check('en: Mandarin Chinese', run('remDraft(X).subject', { X: C({ ui_lang: 'en', variant: 'B', language: 'mandarim' }) }) === 'Ana, I miss you in our Mandarin Chinese lessons');
+check('en: French e 9 days', run('remDraft(X).body', { X: C({ ui_lang: 'en', days: 9 }) }).includes("it's been 9 days since you last studied French"));
+check('en: Mandarin Chinese', run('remDraft(X).subject', { X: C({ ui_lang: 'en', variant: 'B', language: 'mandarim' }) }) === 'Ana, I miss seeing you study Mandarin Chinese');
 
 // ---- janela ----
 let h = run('remFormHTML(X, remDraft(X))', { X: C({ display_name: '<i>Ana</i>' }) });

@@ -3,8 +3,8 @@
 // Só peças puras (dado -> string), testadas em Node: tests/lembrete-professora/test_ui_unit.js. Dados e eventos: shared/admin-reminder.js.
 //
 // Os RASCUNHOS abaixo não passam por t() de propósito: são o texto que a ALUNA recebe, no idioma do site DELA (ctx.ui_lang, lido no
-// servidor), e não no idioma do site da professora. Textos A e B aprovados pela autora em 2026-11-29; C (nunca estudou) aprovado na ideia
-// e revisado na prévia. A = sem cartões da professora; B = com cartões; C = nunca estudou pelo site.
+// servidor), e não no idioma do site da professora. Textos A e B em pt-BR aprovados pela autora em 2026-11-29; C (nunca estudou) e o inglês
+// revisados pelo agente revisor-conteudo (2026-11-29), aguardam a autora na prévia. A = sem cartões da professora; B = com cartões; C = nunca estudou pelo site.
 // O resto da janela (rótulos, avisos, botões) é da professora e passa por t() (chaves admin.overview.rem.*).
 
 const REM_DRAFTS = {
@@ -16,17 +16,17 @@ const REM_DRAFTS = {
     B: { subject: '{nome}, sinto falta de você no {idioma}',
       body: 'Oi, {nome}!\n\nFaz {dias} que você não aparece por aqui, e eu queria saber como você está. Separei uns cartões com o que vimos nas nossas aulas, eles estão te esperando na Revisão.\n\nSe a rotina apertou, tudo bem: até uma revisão de 5 minutos já faz diferença. Me conta se precisar de ajuda com alguma coisa.' },
     C: { subject: '{nome}, seu {idioma} está te esperando',
-      body: 'Oi, {nome}!\n\nVi que você ainda não começou a estudar {idioma} por aqui. Está tudo pronto, é só entrar.\n\nQue tal 5 minutinhos hoje? A primeira lição é rapidinha. Me conta se precisar de ajuda para começar.' },
+      body: 'Oi, {nome}!\n\nVi que você ainda não começou a estudar {idioma} pelo site. Está tudo pronto, é só entrar.\n\nQue tal 5 minutinhos hoje? Dá para começar com uma lição rapidinha. Me conta se precisar de ajuda para começar.' },
   },
   en: {
     lang: { frances: 'French', mandarim: 'Mandarin Chinese' },
     days: (n) => (n === 1 ? '1 day' : `${n} days`),
     A: { subject: '{nome}, just stopping by to say hi 👋',
-      body: 'Hi, {nome}!\n\nI noticed it has been {dias} since you last studied {idioma} here. No pressure at all, life happens. Your progress is saved, right where you left it.\n\nHow about 5 minutes today? A quick review already helps you remember.' },
-    B: { subject: '{nome}, I miss you in our {idioma} lessons',
-      body: 'Hi, {nome}!\n\nIt has been {dias} since you last stopped by, and I wanted to check in on you. I set aside some cards with what we covered in our classes, and they are waiting for you in Review.\n\nIf things got busy, that is okay: even a 5-minute review makes a difference. Let me know if you need help with anything.' },
+      body: 'Hi, {nome}!\n\nI noticed it\'s been {dias} since you last studied {idioma} here. No pressure at all, life happens. Your progress is saved, right where you left it.\n\nHow about 5 minutes today? Even a quick review helps it stick.' },
+    B: { subject: '{nome}, I miss seeing you study {idioma}',
+      body: 'Hi, {nome}!\n\nIt\'s been {dias} since you last stopped by, and I wanted to see how you\'re doing. I put together some cards with what we covered in class, and they\'re waiting for you in Review.\n\nIf life got busy, that\'s okay: even a 5-minute review makes a difference. Let me know if you need help with anything.' },
     C: { subject: '{nome}, your {idioma} is waiting for you',
-      body: 'Hi, {nome}!\n\nI noticed you have not started studying {idioma} here yet. Everything is ready, you just need to log in.\n\nHow about 5 minutes today? The first lesson is quick. Let me know if you need any help getting started.' },
+      body: 'Hi, {nome}!\n\nI noticed you haven\'t started studying {idioma} on the site yet. Everything\'s ready, just log in.\n\nHow about 5 minutes today? You can start with a quick lesson. Let me know if you need any help getting started.' },
   },
 };
 
