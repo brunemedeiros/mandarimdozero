@@ -25,3 +25,12 @@ e tirar o comentário "ARQUIVADO" do painel. `switchSettingsSection` e `wireAnki
 
 Com a aba arquivada, o subtítulo de Configurações (`settings.subtitle`) deixou de citar exportação. Aprovado pela autora em 2026-10-23:
 pt-BR "Suas informações e preferências de conta"; en "Your account information and preferences".
+
+## Correção de 2026-11-29: seletor em português no site em inglês
+
+O teste de paridade (`tests/paridade-sites/test_quase_iguais.js`) acusava 6 cenas diferentes nas Configurações do site em inglês (fr e zh).
+Causa: `renderExportDeckSelect` era chamado só no boot (`loadStateAndRender`), antes de o catálogo `shared/i18n/en.js` e o `content.en.js`
+chegarem; conforme a corrida, o seletor ficava com "Unidade", "Todas as unidades" e os nomes das unidades em português. Nenhum aluno via,
+porque o painel está arquivado. Conserto: `repaintExportForUiLanguage` (`shared/anki-export.js`), chamado pelo `onApplied` do
+`CONTENT_I18N` de cada site (como a trilha); mantém a unidade escolhida. Teste novo: `tests/configuracoes/test_exportar_idioma_playwright.js`
+(12/12; sem o conserto, 0/12). Neutralização do seletor no `test_quase_iguais.js` (a árvore antiga tem o defeito).

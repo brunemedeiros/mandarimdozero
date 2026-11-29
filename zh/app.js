@@ -353,7 +353,7 @@ const CONTENT_I18N = ContentI18n.create({
   units: UNITS, levels: LEVELS, stories: STORIES, hanzi: HANZI_LESSONS,
   overlayUrl: (lang) => `content.${lang}.js`,
   getLang: () => (typeof getUiLang === 'function' ? getUiLang() : 'pt-BR'),
-  onApplied: () => { refreshStudyCardTexts(); if (typeof applyProfilePlaceholders === 'function') applyProfilePlaceholders(); if (typeof repaintTrailForUiLanguage === 'function') repaintTrailForUiLanguage(); }
+  onApplied: () => { refreshStudyCardTexts(); if (typeof applyProfilePlaceholders === 'function') applyProfilePlaceholders(); if (typeof repaintTrailForUiLanguage === 'function') repaintTrailForUiLanguage(); if (typeof repaintExportForUiLanguage === 'function') repaintExportForUiLanguage(); }
 });
 wireContentI18nSync(); // shared/core/app-comum.js
 
