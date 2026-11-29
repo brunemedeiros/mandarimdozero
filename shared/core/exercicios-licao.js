@@ -98,6 +98,8 @@ function setLessonFocusMode(active){
   // regra de CSS (ver index.html) esconder o banner sem também precisar
   // mover o elemento de lugar no HTML.
   document.body.classList.toggle('lesson-focus', active);
+  // Saiu da lição: a foto das Missões do dia tirada ao abrir a lição não serve mais (lição abandonada não anima depois).
+  if (!active && typeof STEP_STATE !== 'undefined' && STEP_STATE) STEP_STATE.missionsAtStart = null;
   // Saiu da lição: se o lembrete de revisão do dia ainda não foi visto, é a hora.
   if (!active && typeof maybeShowReviewReminder === 'function') maybeShowReviewReminder();
 }
@@ -313,7 +315,7 @@ function clearKeyboardOptions(){ KEYBOARD_OPTION_MAP = null; }
 //   direita, 3=inferior esquerda, 4=inferior direita).
 // mode 'sequential': 1 = primeira opção na ordem de leitura, 2 = segunda...
 // badgeSelector: elemento QUE JÁ EXISTE dentro do botão pra escrever o
-//   número (ex. ".scenario-option-num", que já aparece na tela) -- evita
+//   número que já exista dentro do botão -- evita
 //   duplicar um indicador onde a interface já mostra a posição.
 function wireKeyboardOptions(buttons, { mode = 'sequential', badgeSelector = null } = {}){
   const list = Array.from(buttons);

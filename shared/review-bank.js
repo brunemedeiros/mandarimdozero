@@ -106,7 +106,7 @@ async function renderReviewBankView(){
   }
   if (!wrap.dataset.rbWired){ wrap.dataset.rbWired = '1'; rbWire(wrap); }
   if (!RB.ready){
-    wrap.innerHTML = loadingHTML();
+    wrap.innerHTML = loadingHTML(t('loading.reviewBank'));
     try { await rbLoadBase(); }
     catch (e){ console.error('Banco de Revisão:', e); wrap.innerHTML = `<p class="profile-empty-note">${rbH(rbt('loadError'))}</p>`; return; }
     const saved = rbLs.get('cur');
@@ -208,7 +208,7 @@ function rbLinkLineHTML(s){
   const taken = new Set(RB.students.filter(x => x.linked_student_id && x.language_app_key === s.language_app_key).map(x => x.linked_student_id));
   const cands = RB.links.filter(l => l.language_app_key === s.language_app_key && !taken.has(l.student_id));
   const pick = cands.length
-    ? `<select id="rb-link-pick" aria-label="${rbH(rbt('linkPick'))}">${cands.map(l => `<option value="${rbH(l.student_id)}">${l.display_name ? rbH(l.display_name) + ' ' : ''}@${rbH(l.username || '?')}</option>`).join('')}</select> <button class="rb-btn" data-rb="link" data-id="${rbH(s.id)}">${rbH(rbt('link'))}</button>`
+    ? `<select id="rb-link-pick" data-p-busca aria-label="${rbH(rbt('linkPick'))}">${cands.map(l => `<option value="${rbH(l.student_id)}">${l.display_name ? rbH(l.display_name) + ' ' : ''}@${rbH(l.username || '?')}</option>`).join('')}</select> <button class="rb-btn" data-rb="link" data-id="${rbH(s.id)}">${rbH(rbt('link'))}</button>`
     : `<span>${rbH(rbt('noLinkable'))}</span>`;
   const rooms = RB.classrooms.filter(c => c.language_app_key === s.language_app_key);
   const classPick = rooms.length
@@ -233,7 +233,7 @@ function rbStudentPanelHTML(s){
     ${ready.length && rbHasTarget(s) ? `<div class="rb-ready"><span>${rbH(rbt('readyBanner', { n: ready.length }))}</span><button class="rb-btn rb-btn-blue" data-rb="generate-ready" data-id="${rbH(s.id)}">${rbH(rbt('generateReady'))}</button></div>` : ''}
     <div class="rb-counts" aria-live="polite">${counts.map(([v, k]) => `<div class="rb-count"><b>${v}</b><span>${rbH(rbt(k))}</span></div>`).join('')}</div>
     <div class="rb-tabs" role="tablist" aria-label="${rbH(rbt('tabsAria'))}">${['desempenho', 'aulas', 'itens'].map(k => `<button class="rb-fchip" role="tab" data-rb="tab" data-t="${k}" aria-selected="${RB.tab === k}" aria-pressed="${RB.tab === k}">${rbH(rbt('tab.' + k))}</button>`).join('')}</div>
-    ${RB.tab === 'desempenho' ? rbStatsHTML(s) : ''}
+    ${RB.tab === 'desempenho' ? rbStruggleHTML(s) + rbStatsHTML(s) : ''}
     ${RB.tab === 'aulas' ? rbRecapHTML(s) + rbLessonsHTML(s) : ''}
     ${RB.tab !== 'itens' ? '' : `<section style="display:flex;flex-direction:column;gap:12px;">
       <div class="rb-toolbar" role="group" aria-label="${rbH(rbt('filterAria'))}">
@@ -291,7 +291,8 @@ function rbItemHTML(i, s){
         ${i.class_date ? `<span class="rb-meta">${rbH(rbt('classOf', { d: rbDateFmt(i.class_date) }))}</span>` : ''}
         ${i.status === 'pendente' ? `<span class="rb-tag is-pend">${rbH(rbt('st.pendente'))}</span>` : i.status === 'cortado' ? `<span class="rb-tag">${rbH(rbt('st.cortado'))}</span>` : ''}
         ${i.sensitive ? `<span class="rb-tag is-pend" title="${rbH(rbt('sensitiveHint'))}">${rbH(rbt('sensitiveTag'))}</span>` : ''}
-        ${i.teacher_flashcard_id ? `<span class="rb-tag is-card" title="${rbH(rbt('cardDelivered'))}">${rbH(rbt('cardTag'))}</span>` : ''}</div>
+        ${i.teacher_flashcard_id ? `<span class="rb-tag is-card" title="${rbH(rbt('cardDelivered'))}">${rbH(rbt('cardTag'))}</span>` : ''}
+        ${rbStreakTagHTML(i)}</div>
       <div class="rb-q">${rbH(i.question)}</div>
       ${i.wrong_form ? `<div class="rb-wrong">${rbH(i.wrong_form)}</div>` : ''}
       <div class="rb-a">${rbH(i.answer)}</div>
@@ -299,6 +300,7 @@ function rbItemHTML(i, s){
       ${i.check_note ? `<div class="rb-doubt"><strong>${rbH(rbt('toCheckColon'))}</strong> ${rbH(i.check_note)}</div>` : ''}
       ${prop ? rbProposalHTML(i, prop) : ''}
       ${rbRequestsHTML(i)}
+      ${rbTypedHTML(i)}
     </div>
     <div class="rb-actions">
       ${i.status !== 'aprovado' ? `<button class="rb-btn rb-btn-ok" data-rb="approve" data-id="${rbH(i.id)}">${rbH(rbt('approve'))}</button>` : `<button class="rb-btn" data-rb="unapprove" data-id="${rbH(i.id)}">${rbH(rbt('backToPending'))}</button>`}
@@ -311,6 +313,50 @@ function rbItemHTML(i, s){
           ${i.teacher_flashcard_id ? `<span class="rb-meta">${rbH(rbt('itemHasCardHint'))}</span>` : `<button class="rb-btn rb-btn-cut" data-rb="item-delete" data-id="${rbH(i.id)}">${rbH(rbt('itemDelete'))}</button>`}
         </div></details>
     </div>${rbMovePanelHTML(i)}</article>`;
+}
+
+// ---------- Etapa 3 (143): o que foi digitado ao errar e itens com erros seguidos ----------
+// Compara pela forma do idioma do ALUNO (o painel do fr mostra alunos de português; o do zh, de francês).
+function rbTypedAttemptHTML(typed, expected, lang){
+  if (typeof typedAttemptHTML !== 'function') return `<div class="typed-attempt">${rbH(typed)}</div>`;
+  const form = lang === 'mandarim' && typeof pinyinAttemptDisplayForm === 'function' ? pinyinAttemptDisplayForm : (x => x);
+  return typedAttemptHTML(typed, expected, form) || `<div class="typed-attempt">${rbH(typed)}</div>`;
+}
+function rbStreakTagHTML(i){
+  const n = rbMissStreak(RB.reviewsBy[i.bank_student_id] || [], i.id);
+  return n >= RB_MISS_STREAK_ALERT ? `<span class="rb-tag is-bad" title="${rbH(rbt('struggle.hint'))}">${rbH(rbt('streakTag', { n }))}</span>` : '';
+}
+function rbTypedListHTML(i, limit){
+  const s = rbStudentById(i.bank_student_id), group = !!(s && s.classroom_id);
+  const exp = rbTypedExpected(i);
+  return `<ul class="rb-typed-list">${rbTypedAttempts(RB.reviewsBy[i.bank_student_id] || [], i.id, limit).map(r => `<li>
+    <span class="rb-meta">${rbH(rbDateFmt(r.review_date || String(r.created_at || '').slice(0, 10)))}${group ? ' · ' + rbH(rbPersonLabel(r.student_id, i.language_app_key)) : ''}</span>
+    ${rbTypedAttemptHTML(r.typed_text, exp, i.language_app_key)}</li>`).join('')}</ul>`;
+}
+function rbTypedHTML(i){
+  const revs = RB.reviewsBy[i.bank_student_id] || [];
+  const n = rbItemReviews(revs, i.id).filter(r => r.typed_text).length;
+  if (!n) return '';
+  const open = rbMissStreak(revs, i.id) >= RB_MISS_STREAK_ALERT;
+  return `<details class="rb-typed"${open ? ' open' : ''}><summary>${rbH(rbt('typed.title', { n }))}</summary>
+    ${rbTypedListHTML(i, 5)}
+    <p class="rb-meta rb-typed-exp">${rbH(rbt('typed.expected'))} <strong class="rb-a">${rbH(rbTypedExpected(i))}</strong></p>
+    <p class="rb-meta rb-typed-note">${rbH(rbt('typed.note'))}</p></details>`;
+}
+// Aba Desempenho: itens errados nas últimas 3 vezes ou mais (some quando não há nenhum).
+function rbStruggleHTML(s){
+  const list = rbStrugglingItems(RB.itemsBy[s.id] || [], RB.reviewsBy[s.id] || []);
+  if (!list.length) return '';
+  return `<section class="rb-struggle" aria-labelledby="rb-struggle-h">
+    <h4 id="rb-struggle-h">${rbH(rbt('struggle.title', { n: list.length }))}</h4>
+    <p class="rb-meta">${rbH(rbt('struggle.hint'))}</p>
+    <div class="rb-list">${list.slice(0, 8).map(({ item: it, streak }) => `<div class="rb-struggle-item">
+      <div class="rb-struggle-top"><span class="rb-tag is-bad">${rbH(rbt('streakTag', { n: streak }))}</span><span class="rb-tag">${rbH(rbt('type.' + it.item_type))}</span></div>
+      ${it.wrong_form ? `<div class="rb-wrong">${rbH(it.wrong_form)}</div>` : `<div class="rb-q">${rbH(it.question)}</div>`}
+      <div class="rb-a">${rbH(it.answer)}</div>
+      ${rbTypedAttempts(RB.reviewsBy[s.id] || [], it.id, 1).length ? `<div class="rb-struggle-typed"><span class="rb-meta">${rbH(rbt('struggle.lastTyped'))}</span>${rbTypedListHTML(it, 2)}</div>` : ''}
+      <div><button class="rb-btn" data-rb="goto-item" data-id="${rbH(it.id)}">${rbH(rbt('struggle.see'))}</button></div></div>`).join('')}</div>
+  </section>`;
 }
 
 // Pedidos das alunas (114): cada um com as ações certas para o tipo. Cortar vale para todos; recusar devolve o cartão dela.
@@ -501,7 +547,10 @@ function rbDupHTML(){
       <button class="rb-link" data-rb="dup-swap">${rbH(rbt('dupSwap'))}</button>
       <div class="rb-dupprev"><b>${rbH(rbt('dupPreview'))}</b><br>${!pv ? '…' : pv.blocked
         ? rbH(rbt('dupBlocked', { why: rbt('err.' + pv.blocked) }))
-        : rbH(rbt('dupLine', { moved: pv.items_moved, dup: pv.items_duplicate, rm: pv.recaps_moved, rd: pv.recaps_duplicate })) + '<br><span class="rb-meta">' + rbH(rbt('dupNoLoss')) + '</span>'}</div>
+        : rbH(rbt('dupLine', { moved: pv.items_moved, dup: pv.items_duplicate, rm: pv.recaps_moved, rd: pv.recaps_duplicate }))
+          + ((pv.reviews_moved || 0) + (pv.requests_moved || 0) ? '<br>' + rbH(rbt('dupHistory', { rv: pv.reviews_moved || 0, rq: pv.requests_moved || 0 })) : '')
+          + (pv.link_moves ? '<br>' + rbH(rbt('dupLink')) : '')
+          + '<br><span class="rb-meta">' + rbH(rbt('dupNoLoss')) + '</span>'}</div>
       <div class="rb-edit-actions"><button class="rb-btn rb-btn-ok" data-rb="dup-confirm"${pv && !pv.blocked ? '' : ' disabled'}>${rbH(rbt('dupConfirm'))}</button><button class="rb-btn" data-rb="dup-cancel">${rbH(rbt('dupCancel'))}</button></div></div>`;
   }
   const pairs = rbDuplicatePairs(RB.students, rbDismissedPairs());
@@ -642,8 +691,12 @@ async function rbSaveStudent(box){
   const cols = { name, reference_language: f.reference_language, agent_managed: !!f.agent_managed, lesson_dates: cur.lesson_dates || [], updated_at: new Date().toISOString() };
   let r;
   if (cur.id){
-    cols.agenda_names = (cur.agenda_names || []).slice();
-    cols.last_entry_read = f.last_entry_read || null;
+    // Só grava o que a professora MUDOU na tela: a rotina da madrugada atualiza datas das aulas, nomes da agenda e a última leitura, e o
+    // formulário aberto guarda os valores de quando foi aberto (gravar tudo faria a "última leitura" voltar atrás).
+    delete cols.lesson_dates;
+    if (JSON.stringify((cur.lesson_dates || []).slice().sort()) !== cur.dates_orig) cols.lesson_dates = (cur.lesson_dates || []).slice();
+    if (JSON.stringify(cur.agenda_names || []) !== cur.agenda_orig) cols.agenda_names = (cur.agenda_names || []).slice();
+    if ((f.last_entry_read || null) !== (cur.last_orig || null)) cols.last_entry_read = f.last_entry_read || null;
     if ((cur.notebook_id || null) !== (cur.notebook_orig || null)) cols.notebook_id = cur.notebook_id || null; // caderno só muda se a professora trocou pela tela e confirmou
   }
   if (cur.id){ cols.status = f.status || 'ativo'; if (!box.querySelector('[data-f=language_app_key]').disabled) cols.language_app_key = f.language_app_key; r = await supabaseClient.from('review_bank_students').update(cols).eq('id', cur.id).select().maybeSingle(); }
@@ -797,6 +850,10 @@ function rbWire(wrap){
       else if (a === 'filter'){ RB.sel = {}; RB.filter = b.dataset.f; RB.limit = 60; rbRender(); }
       else if (a === 'more'){ RB.limit += 60; document.getElementById('rb-list').innerHTML = rbListHTML(rbStudentById(RB.cur)); }
       else if (a === 'item-new'){ RB.adding = true; RB.editingId = null; rbRender(); }
+      else if (a === 'goto-item'){ const it = rbFindItem(id); if (!it) return; RB.tab = 'itens'; rbLs.set('student-tab', RB.tab); RB.filter = 'todos'; RB.type = ''; RB.q = ''; RB.editingId = null; RB.adding = false;
+        // Sem busca (antes enchia a busca com a pergunta e a lista ficava presa num item só): a lista mostra o bastante para incluir o item.
+        const at = rbFilteredItems(rbStudentById(RB.cur)).findIndex(x => x.id === id); RB.limit = Math.max(60, at + 1); rbRender();
+        const el = document.querySelector('.rb-item[data-item="' + id + '"]'); if (el){ el.classList.add('is-focus'); el.scrollIntoView({ block: 'center' }); } }
       else if (a === 'item-edit'){ RB.editingId = id; RB.adding = false; rbRender(); }
       else if (a === 'item-cancel'){ RB.editingId = null; RB.adding = false; rbRender(); }
       else if (a === 'item-save'){ b.disabled = true; await rbSaveItem(b.closest('[data-form=item]'), !!b.dataset.approve); }
@@ -815,7 +872,7 @@ function rbWire(wrap){
       else if (a === 'link-class'){ const pick = document.getElementById('rb-class-pick'); if (!pick) return; const { data, error } = await supabaseClient.rpc('link_review_bank_classroom', { p_bank_student_id: id, p_classroom_id: Number(pick.value) }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.classroom_id = Number(pick.value); s.linked_student_id = null; await rbReloadCur(); rbRender(); showToast(rbt('linkedClassDone', { n: data || 0 })); }
       else if (a === 'unlink'){ const { error } = await supabaseClient.rpc('unlink_review_bank_student', { p_bank_student_id: id }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.linked_student_id = null; s.classroom_id = null; rbRender(); showToast(rbt('unlinkedDone')); }
       else if (a === 'student-new'){ RB.studentForm = { id: null, name: '', language_app_key: 'portugues', reference_language: 'en', agent_managed: false, lesson_dates: [] }; rbRender(); }
-      else if (a === 'student-edit'){ const s = rbStudentById(id); RB.studentForm = { id: s.id, name: s.name, language_app_key: s.language_app_key, reference_language: s.reference_language, status: s.status, agent_managed: !!s.agent_managed, lesson_dates: (s.lesson_dates || []).slice(), notebook_id: s.notebook_id || null, notebook_orig: s.notebook_id || null, agenda_names: (s.agenda_names || []).slice(), last_entry_read: s.last_entry_read || '', nbEditing: false }; RB.deleting = null; rbRender(); }
+      else if (a === 'student-edit'){ const s = rbStudentById(id); RB.studentForm = { id: s.id, name: s.name, language_app_key: s.language_app_key, reference_language: s.reference_language, status: s.status, agent_managed: !!s.agent_managed, lesson_dates: (s.lesson_dates || []).slice(), notebook_id: s.notebook_id || null, notebook_orig: s.notebook_id || null, agenda_names: (s.agenda_names || []).slice(), last_entry_read: s.last_entry_read || '', last_orig: s.last_entry_read || null, agenda_orig: JSON.stringify(s.agenda_names || []), dates_orig: JSON.stringify((s.lesson_dates || []).slice().sort()), nbEditing: false }; RB.deleting = null; rbRender(); }
       else if (a === 'student-cancel'){ RB.studentForm = null; rbRender(); }
       else if (a === 'student-save'){ b.disabled = true; await rbSaveStudent(b.closest('[data-form=student]')); }
       else if (a === 'date-add'){ const inp = document.getElementById('rb-date-add'); if (inp && inp.value && !RB.studentForm.lesson_dates.includes(inp.value)){ RB.studentForm.lesson_dates.push(inp.value); document.getElementById('rb-datechips').innerHTML = rbDateChipsHTML(RB.studentForm.lesson_dates); inp.value = ''; } }

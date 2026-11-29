@@ -34,7 +34,7 @@ async function boot(browser, port){
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
-  await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase/, r => r.fulfill({ contentType: 'text/javascript', body: STUB }));
+  await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase|\/shared\/vendor\/supabase-js/, r => r.fulfill({ contentType: 'text/javascript', body: STUB }));
   await page.addInitScript(() => { try { sessionStorage.setItem('guest_mode', '1'); localStorage.setItem('frances_cloze_mode', 'type'); } catch (e) {} });
   await page.goto(`http://127.0.0.1:${port}/fr/index.html`);
   await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false, null, { timeout: 20000 });
@@ -72,7 +72,7 @@ async function clozeType(page, blockF, typed){
     document.getElementById('cloze-input').value = typed;
     document.getElementById('cloze-verify-btn').click();
     await new Promise(r => setTimeout(r, 700));
-    const out = { score: STEP_STATE.exerciseScore, almost: !!box.querySelector('.review-almost'), correctPanel: !!box.querySelector('.correct-feedback'),
+    const out = { score: STEP_STATE.exerciseScore, almost: !!box.querySelector('.review-almost'), note: (box.querySelector('.review-almost') || {}).textContent || '', correctPanel: !!box.querySelector('.correct-feedback'),
       blankClass: document.getElementById('cloze-blank').className };
     box.remove();
     return out;
@@ -103,7 +103,11 @@ async function clozeType(page, blockF, typed){
   r = await clozeType(page, "l'école", 'l’école');
   check('lacuna (c): apóstrofo curvo do celular = acerto (antes: erro)', r.score === 1 && !r.almost && /correct/.test(r.blankClass), r);
   r = await clozeType(page, 'école', 'ecole');
-  check('lacuna: sem acento continua acerto (acento não conta)', r.score === 1 && !r.almost, r);
+  check('lacuna: sem acento = Quase com aviso dos acentos (2026-11-29; antes não contava)', r.score === 0.5 && r.almost && r.correctPanel && /acentos/.test(r.note), r);
+  r = await clozeType(page, "l'âge", "l'age");
+  check('lacuna: "l\'age" por "l\'âge" = Quase (caso da autora, 2026-11-29)', r.score === 0.5 && r.almost && /acentos/.test(r.note), r);
+  r = await clozeType(page, 'sœur', 'soeur');
+  check('lacuna: ligadura "soeur" continua Quase com o aviso genérico (sem falar de acento)', r.score === 0.5 && r.almost && !/acentos/.test(r.note), r);
   r = await clozeType(page, 'école', 'chat');
   check('lacuna: palavra errada = erro', r.score === 0 && /incorrect/.test(r.blankClass), r);
 

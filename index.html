@@ -2,6 +2,23 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-scCBNw3edls3RZfmpGBbOGpmW4ZS3/H0gFhMCOgx5Ss=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
+<!-- preload:scripts/csp-atualizar.js -->
+<link rel="preload" as="script" href="shared/anti-moldura.js">
+<link rel="preload" as="script" href="shared/consent.js">
+<link rel="preload" as="script" href="shared/vendor/supabase-js-2.119.2/supabase.js">
+<link rel="preload" as="script" href="shared/emoji-icons.js">
+<link rel="preload" as="script" href="languages/registry.js">
+<link rel="preload" as="script" href="languages/index.js">
+<link rel="preload" as="script" href="shared/app-identity.js">
+<link rel="preload" as="script" href="shared/utils.js">
+<link rel="preload" as="script" href="shared/theme.js">
+<link rel="preload" as="script" href="shared/supabase-client.js">
+<link rel="preload" as="script" href="shared/language-pref.js">
+<link rel="preload" as="script" href="shared/i18n/i18n.js">
+<link rel="preload" as="script" href="shared/i18n/pt-BR.js">
+<!-- /preload -->
+<script src="shared/anti-moldura.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Idiomas com Prof. Brune</title>
 <!-- Nunito de verdade: antes o @font-face só usava local('Nunito'), então quase
@@ -39,7 +56,7 @@ try{
   }
 }catch(e){ /* localStorage indisponível — cai na preferência do sistema */ }
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="shared/vendor/supabase-js-2.119.2/supabase.js"></script>
 <link rel="preload" href="shared/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="shared/fonts/nunito.css">
 <style>
@@ -62,6 +79,7 @@ try{
   --borda-campo: color-mix(in srgb, var(--paper-line), var(--ink-soft) 60%);
   --ouro: #D99A1E;
   --marca-texto: var(--accent-dark);
+  --disabled-fill: #E4DED3; --on-disabled-fill: #5E566B; /* botão desativado: cinza sólido + texto 5,2:1 (decisão da autora, 2026-11-27) */
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -69,6 +87,7 @@ try{
     --paper-line: #362F44; --shadow-card: 0 2px 10px rgba(0,0,0,0.35); --shadow-lift: 0 14px 34px rgba(0,0,0,0.45);
     --success: #6FD495; --danger: #FF8A80;
     --elevado: color-mix(in srgb, var(--paper-warm), white 8%); --marca-texto: var(--accent);
+    --disabled-fill: #2B2636; --on-disabled-fill: #A69FB6; /* botão desativado: cinza sólido + texto 5,8:1 (decisão da autora, 2026-11-27) */
   }
 }
 :root[data-theme="dark"]{
@@ -76,6 +95,7 @@ try{
   --paper-line: #362F44; --shadow-card: 0 2px 10px rgba(0,0,0,0.35); --shadow-lift: 0 14px 34px rgba(0,0,0,0.45);
   --success: #6FD495; --danger: #FF8A80;
   --elevado: color-mix(in srgb, var(--paper-warm), white 8%); --marca-texto: var(--accent);
+  --disabled-fill: #2B2636; --on-disabled-fill: #A69FB6; /* botão desativado: cinza sólido + texto 5,8:1 (decisão da autora, 2026-11-27) */
 }
 *{ box-sizing:border-box; }
 html,body{ margin:0; padding:0; }
@@ -128,7 +148,8 @@ h1{
   font-size:16px; cursor:pointer; transition:transform .1s ease, filter .15s ease, background .15s ease;
 }
 .btn:active{ transform:scale(.98); }
-.btn:disabled{ opacity:.6; cursor:default; }
+/* Desativado = cinza sólido + texto cinza legível (decisão da autora, 2026-11-27). */
+.btn:disabled, .btn:disabled:hover{ background:var(--disabled-fill); color:var(--on-disabled-fill); border-color:var(--disabled-fill); box-shadow:none; opacity:1; transform:none; cursor:not-allowed; }
 .btn-block{ width:100%; }
 .btn-primary{ background:var(--brand-fill); color:var(--on-brand-fill); }
 .btn-primary:hover{ filter:brightness(1.06); }
@@ -147,9 +168,53 @@ h1{
   background:var(--elevado); font-family:'Nunito', sans-serif; font-size:15px; color:var(--ink); box-sizing:border-box;
 }
 .gate-input:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+/* Campo com erro (pedido da autora, 2026-11-25): borda vermelha também com o cursor dentro (antes ficava azul) e ícone antes da
+   mensagem, para o erro não depender só da cor. --danger já é o vermelho escuro (claro) e o suave (escuro), fáceis de ler. */
+.gate-input[aria-invalid="true"], .gate-input[aria-invalid="true"]:focus{ border-color:var(--danger); box-shadow:inset 0 0 0 1px var(--danger); }
+.gate-input[aria-invalid="true"]:focus{ box-shadow:inset 0 0 0 1px var(--danger), 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent); }
+.gate-note.err::before{ content:""; display:inline-block; width:1.05em; height:1.05em; margin-right:.35em; vertical-align:-.18em; background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='black' stroke-width='2.2'/%3E%3Crect x='10.9' y='6.5' width='2.2' height='7.5' rx='1.1'/%3E%3Ccircle cx='12' cy='17.2' r='1.35'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='black' stroke-width='2.2'/%3E%3Crect x='10.9' y='6.5' width='2.2' height='7.5' rx='1.1'/%3E%3Ccircle cx='12' cy='17.2' r='1.35'/%3E%3C/svg%3E") center/contain no-repeat; }
 .jp-campo{ position:relative; }
 .jp-campo-ico{ position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:1.1rem; line-height:1; pointer-events:none; }
 .jp-campo .gate-input{ padding-left:2.8rem; }
+/* ---------- Esqueceu a senha, versão C (2026-11-16): carta com faixa de correio aéreo (azul do fr, vermelho do zh) ---------- */
+.fp-card{ position:relative; overflow:hidden; }
+.fp-topo{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.fp-topo--direita{ justify-content:flex-end; }
+.fp-topo .cad-voltar{ margin:0; }
+.fp-marca{ display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:13px; color:var(--ink-soft); }
+.fp-cabeca{ margin-top:18px; }
+.fp-cabeca--carta{ margin-top:6px; }
+.fp-form{ display:grid; gap:12px; }
+.fp-form .gate-note:empty{ display:none; }
+.fp-passos{ display:flex; gap:6px; justify-content:center; margin-top:2px; }
+.fp-passos i{ width:22px; height:5px; border-radius:99px; background:var(--paper-line); }
+.fp-passos i.on{ background:var(--accent); }
+.fp-envelope{ position:relative; background:var(--elevado); border:1px solid var(--paper-line); border-radius:14px;
+  padding:22px 18px 18px; box-shadow:var(--shadow-card); overflow:hidden; text-align:left; }
+.fp-envelope::before{ content:''; position:absolute; left:0; right:0; top:0; height:7px;
+  background:repeating-linear-gradient(135deg, var(--accent) 0 12px, transparent 12px 19px, #C0231F 19px 31px, transparent 31px 38px); }
+.fp-selo{ position:absolute; right:16px; top:20px; width:58px; height:66px; border-radius:6px; display:grid; place-items:center;
+  background:var(--paper); border:1px solid var(--paper-line); outline:3px dotted var(--elevado); outline-offset:-3px; box-shadow:var(--shadow-card); }
+.fp-carimbo{ position:absolute; z-index:2; right:62px; top:24px; width:70px; height:70px; border:2.5px solid var(--accent); border-radius:50%;
+  color:var(--accent); display:grid; place-items:center; text-align:center; transform:rotate(-14deg); font-weight:900; font-size:11px;
+  letter-spacing:.06em; line-height:1.15; text-transform:uppercase; padding:0 8px; background:color-mix(in srgb, var(--paper) 50%, transparent); }
+.fp-carimbo::after{ content:''; position:absolute; inset:5px; border:1px solid currentColor; border-radius:50%; opacity:.6; }
+.fp-carimbo.cai{ animation:fpCai .5s cubic-bezier(.2,.9,.3,1.3) .15s both; }
+@keyframes fpCai{ 0%{ opacity:0; transform:rotate(-30deg) scale(1.8); } 70%{ opacity:1; } 100%{ opacity:1; transform:rotate(-14deg) scale(1); } }
+@media (prefers-reduced-motion: reduce){ .fp-carimbo.cai{ animation:none; } }
+.fp-envelope p{ margin:0; }
+.fp-de{ font-size:13px; color:var(--ink-soft); font-weight:700; line-height:1.4; margin-top:4px !important; }
+.fp-de b{ display:block; color:var(--ink); font-size:15px; font-weight:800; }
+.fp-para{ font-size:13px; color:var(--ink-soft); font-weight:800; margin-top:38px !important; }
+.fp-endereco{ font-size:18px; font-weight:900; overflow-wrap:anywhere; line-height:1.3; margin-top:2px !important; color:var(--ink); }
+.fp-linhas{ margin-top:12px; height:22px; background:repeating-linear-gradient(to bottom, transparent 0 10px, var(--paper-line) 10px 11px); }
+.fp-texto{ text-align:center; text-wrap:pretty; margin:0 !important; }
+.fp-texto b{ color:var(--ink); white-space:nowrap; }
+#gate-forgot-sent-note{ text-align:center; margin:0; }
+.fp-acoes{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-top:10px; border-top:1px solid var(--paper-line); }
+#gate-forgot-sent-title:focus{ outline:none; }
 .gate-link-btn{
   background:none; border:none; padding:0; font-family:'Nunito', sans-serif; font-size:13px;
   font-weight:800; color:var(--marca-texto); cursor:pointer; text-decoration:underline;
@@ -203,6 +268,8 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
 .site-lang-menu button[aria-checked="true"] .ck{ visibility:visible; }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .site-lang-menu button[aria-checked="true"]{ color:var(--accent); } }
 :root[data-theme="dark"] .site-lang-menu button[aria-checked="true"]{ color:var(--accent); }
+/* Celular: botão do idioma com 44 px (regra 1 de .claude/rules/menus-suspensos.md). */
+@media (max-width:899px){ .site-lang-btn{ min-height:44px; } }
 @media (max-width:480px){ .site-lang{ right:66px; } .site-lang-lbl{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; } }
 
 /* ---------- "Eu falo..." na escolha do curso (igual ao de Adicionar curso) ---------- */
@@ -234,7 +301,8 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
 /* Confirmação de idade no passo 2 (Fase P, 136): sem marcar, os dois botões ficam apagados. */
 .cad-idade{ display:flex; align-items:flex-start; gap:10px; margin:4px 0 14px; padding:12px 14px; border:1px solid var(--paper-line); border-radius:12px; background:var(--paper); font-size:14.5px; line-height:1.4; color:var(--ink); text-align:left; cursor:pointer; }
 .cad-idade input{ width:20px; height:20px; margin:1px 0 0; flex:0 0 auto; accent-color:var(--accent); cursor:pointer; }
-#gate-signup-method .gate-oauth-btn:disabled, #gate-signup-method .cad-email-btn:disabled{ opacity:.45; cursor:not-allowed; }
+.cad-idade.is-invalid{ border-color:var(--danger); box-shadow:0 0 0 1px var(--danger); }
+.cad-idade.is-invalid input{ outline:2px solid var(--danger); outline-offset:1px; }
 .cad-arroba{ position:relative; }
 .cad-arroba .pre{ position:absolute; left:14px; top:50%; transform:translateY(-50%); font-weight:800; font-size:15px; color:var(--ink-soft); pointer-events:none; }
 .cad-arroba .gate-input{ padding-left:2rem; padding-right:2.6rem; }
@@ -334,11 +402,11 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
       <p class="sub" data-i18n="gate.signup.methodSub">É grátis. Escolha como prefere entrar.</p>
     </div>
     <label class="cad-idade" for="signup-age-ack"><input type="checkbox" id="signup-age-ack"><span data-i18n="gate.signup.ageAck">Tenho 18 anos ou mais, ou tenho autorização do meu responsável para usar o site.</span></label>
-    <button class="gate-oauth-btn" id="signup-google-btn" disabled>
+    <button class="gate-oauth-btn" id="signup-google-btn">
       <svg width="18" height="18" viewBox="0 0 18 18" style="flex-shrink:0;"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84c-.21 1.13-.84 2.09-1.8 2.73v2.27h2.91c1.7-1.57 2.69-3.88 2.69-6.64z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.91-2.27c-.81.54-1.84.86-3.05.86-2.35 0-4.34-1.58-5.05-3.71H.96v2.34C2.44 15.98 5.48 18 9 18z"/><path fill="#FBBC05" d="M3.95 10.7c-.18-.54-.28-1.11-.28-1.7s.1-1.16.28-1.7V4.96H.96C.35 6.17 0 7.55 0 9s.35 2.83.96 4.04l2.99-2.34z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.51.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0 5.48 0 2.44 2.02.96 4.96l2.99 2.34C4.66 5.16 6.65 3.58 9 3.58z"/></svg>
       <span data-i18n="gate.login.google">Continuar com Google</span>
     </button>
-    <button type="button" class="btn btn-primary btn-block cad-email-btn" id="signup-email-btn" disabled><span class="cad-email-ico" aria-hidden="true">📧</span><span data-i18n="gate.signup.withEmail">Continuar com e-mail</span></button>
+    <button type="button" class="btn btn-primary btn-block cad-email-btn" id="signup-email-btn"><span class="cad-email-ico" aria-hidden="true">📧</span><span data-i18n="gate.signup.withEmail">Continuar com e-mail</span></button>
     <p class="gate-note" id="signup-method-note" role="status"></p>
     <p class="cad-alt"><span data-i18n="gate.signup.haveAccount">Já tem conta?</span> <button type="button" class="gate-link-btn cad-alt-link" data-goto-login data-i18n="gate.signup.loginLink">Entrar</button></p>
   </div>
@@ -373,7 +441,7 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
       </div>
       <div class="cad-campo">
         <label for="signup-password" data-i18n="gate.login.passwordLabel">Senha</label>
-        <div class="jp-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="signup-password" class="gate-input" autocomplete="new-password" minlength="6" placeholder="Crie uma senha (mínimo 6 caracteres)" data-i18n-attr="placeholder:gate.signup.passwordPh"></div>
+        <div class="jp-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="signup-password" class="gate-input" autocomplete="new-password" minlength="8" placeholder="Crie uma senha (mínimo 8 caracteres)" data-i18n-attr="placeholder:gate.signup.passwordPh"></div>
       </div>
       <button type="submit" class="btn btn-primary btn-block" id="signup-submit" data-i18n="gate.login.signupSubmit">Criar conta grátis</button>
     </form>
@@ -424,6 +492,61 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
   </div>
 </div>
 
+<!-- Esqueceu a senha (2026-11-16, pedido da dona): tela de "Confira seu e-mail" depois do envio, no estilo da do código do
+     cadastro. Antes só aparecia uma linha pequena embaixo do botão; a pessoa clicava de novo, o Supabase recusava (espera de
+     60 s) e o erro apagava o "Enviamos um link". -->
+<!-- Esqueceu a senha (versão C, aprovada pela dona em 2026-11-16): passo 1 só com o e-mail, passo 2 com a carta (envelope com
+     faixa de correio aéreo azul e vermelha, as cores do fr e do zh, selo do logo e carimbo que cai uma vez). Protótipos e as
+     versões A e B: docs/prototipos/esqueci-senha/. -->
+<div class="wrap" id="gate-forgot" style="display:none;">
+  <div class="gate-card fp-card">
+    <div class="fp-topo">
+      <button type="button" class="cad-voltar" id="gate-forgot-cancel"><span aria-hidden="true">‹</span> <span data-i18n="gate.signup.back">Voltar</span></button>
+      <span class="fp-marca"><img src="shared/brand/logo-mark.svg" alt="" width="18" height="21"><span data-i18n="gate.brand">Idiomas com Prof.&nbsp;Brune</span></span>
+    </div>
+    <div class="er-head fp-cabeca">
+      <span class="jp-icone jp-icone--grande" aria-hidden="true">✉️</span>
+      <h1 data-i18n="gate.forgotAsk.title">Esqueceu a senha?</h1>
+      <p class="sub" data-i18n="gate.forgotAsk.sub">Sem problema. Digite o e-mail da sua conta e eu mando um link para você criar uma senha nova.</p>
+    </div>
+    <form id="gate-forgot-form" novalidate class="fp-form">
+      <div class="cad-campo">
+        <label for="gate-forgot-email" data-i18n="gate.login.emailLabel">E-mail</label>
+        <div class="jp-campo"><span class="jp-campo-ico" aria-hidden="true">✉️</span><input type="email" id="gate-forgot-email" class="gate-input" placeholder="seu@email.com" data-i18n-attr="placeholder:gate.login.emailPh" autocomplete="email" required></div>
+      </div>
+      <p class="gate-note" id="gate-forgot-note" role="status"></p>
+      <button type="submit" class="btn btn-primary btn-block" id="gate-forgot-send-btn" data-i18n="gate.forgotAsk.submit">Enviar link</button>
+    </form>
+    <div class="fp-passos" aria-hidden="true"><i class="on"></i><i></i></div>
+  </div>
+</div>
+
+<div class="wrap" id="gate-forgot-sent" style="display:none;">
+  <div class="gate-card fp-card">
+    <div class="fp-topo fp-topo--direita">
+      <span class="fp-marca"><img src="shared/brand/logo-mark.svg" alt="" width="18" height="21"><span data-i18n="gate.brand">Idiomas com Prof.&nbsp;Brune</span></span>
+    </div>
+    <div class="er-head fp-cabeca fp-cabeca--carta">
+      <h1 id="gate-forgot-sent-title" tabindex="-1" data-i18n="gate.forgotSent.title">Link a caminho!</h1>
+    </div>
+    <div class="fp-envelope">
+      <span class="fp-selo" aria-hidden="true"><img src="shared/brand/logo-mark.svg" alt="" width="28" height="32"></span>
+      <span class="fp-carimbo" id="gate-forgot-carimbo" aria-hidden="true" data-i18n="gate.forgotSent.stamp">Enviado agora</span>
+      <p class="fp-de"><span data-i18n="gate.forgotSent.from">De</span><b data-i18n="gate.forgotSent.sender">Prof. Brune</b></p>
+      <p class="fp-para" data-i18n="gate.forgotSent.to">Para</p>
+      <p class="fp-endereco" id="gate-forgot-sent-email"></p>
+      <div class="fp-linhas" aria-hidden="true"></div>
+    </div>
+    <p class="sub fp-texto"><span data-i18n="gate.forgotSent.bodyBefore">Abra o e-mail e toque em </span><b data-i18n="gate.forgotSent.bodyButton">Criar nova senha</b><span data-i18n="gate.forgotSent.bodyAfter">. O link vale por 1 hora.</span></p>
+    <p class="gate-note" id="gate-forgot-sent-note" role="status" data-i18n="gate.forgotSent.note">Não chegou em alguns minutos? Olhe a caixa de spam ou peça outro link.</p>
+    <div class="fp-acoes">
+      <button type="button" class="gate-link-btn" id="gate-forgot-resend-btn">Reenviar link</button>
+      <button type="button" class="gate-link-btn" id="gate-forgot-back-btn" data-i18n="gate.forgotSent.back">Voltar para entrar</button>
+    </div>
+    <div class="fp-passos" aria-hidden="true"><i class="on"></i><i class="on"></i></div>
+  </div>
+</div>
+
 <div class="wrap" id="gate-confirm-link" style="display:none;">
   <div class="gate-card">
     <div class="er-head">
@@ -445,9 +568,9 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
     </div>
     <form id="gate-new-password-form">
       <label class="sr-only" for="gate-new-password-input" style="position:absolute;left:-9999px;" data-i18n="gate.newPass.label">Senha nova</label>
-      <div class="jp-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="gate-new-password-input" class="gate-input" placeholder="Senha nova (mínimo 6 caracteres)" data-i18n-attr="placeholder:gate.newPass.ph" autocomplete="new-password" required minlength="6"></div>
+      <div class="jp-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="gate-new-password-input" class="gate-input" placeholder="Senha nova (mínimo 8 caracteres)" data-i18n-attr="placeholder:gate.newPass.ph" autocomplete="new-password" required minlength="8"></div>
       <label class="sr-only" for="gate-new-password-confirm" style="position:absolute;left:-9999px;" data-i18n="gate.newPass.repeat">Repita a senha nova</label>
-      <div class="jp-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="gate-new-password-confirm" class="gate-input" placeholder="Repita a senha nova" data-i18n-attr="placeholder:gate.newPass.repeat" autocomplete="new-password" required minlength="6"></div>
+      <div class="jp-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="gate-new-password-confirm" class="gate-input" placeholder="Repita a senha nova" data-i18n-attr="placeholder:gate.newPass.repeat" autocomplete="new-password" required minlength="8"></div>
       <button type="submit" class="btn btn-primary btn-block" id="gate-new-password-btn" data-i18n="gate.newPass.submit">Salvar senha nova</button>
     </form>
     <p class="gate-note" id="gate-new-password-note" role="status"></p>
@@ -516,7 +639,7 @@ function gateSiteLang(){ return getUiLang() === 'en' ? 'en' : 'pt-BR'; }
 const GUEST_MODE_FLAG = 'guest_mode'; // mesma chave usada por shared/auth.js dentro de cada idioma
 
 function showOnly(id){
-  ['gate-loading', 'gate-login', 'gate-signup-course', 'gate-signup-method', 'gate-signup-data', 'gate-signup-retry', 'gate-verify',
+  ['gate-loading', 'gate-login', 'gate-signup-course', 'gate-signup-method', 'gate-signup-data', 'gate-signup-retry', 'gate-verify', 'gate-forgot', 'gate-forgot-sent',
    'gate-confirm-link', 'gate-new-password', 'gate-choose-language', 'gate-choose-experience'].forEach(x => {
     document.getElementById(x).style.display = (x === id) ? '' : 'none';
   });
@@ -624,7 +747,21 @@ async function afterAuthResolved(user){
     return;
   }
   showOnly('gate-choose-language');
-  renderLanguageChoices((langId) => finishCoursePick(user, langId, gateSpeak), 'lang-grid');
+  // Conta NOVA que entrou pelo "Entrar com Google" da tela de Entrar (sem passar pelo cadastro): também conta como
+  // cadastro no GA4 (pedido da dona, 2026-11-24). "Nova" = criada há menos de 30 minutos; conta antiga sem curso não conta.
+  const brandNew = isBrandNewAccount(user);
+  renderLanguageChoices((langId) => {
+    if (brandNew){ try { if (window.ProfBruneConsent) window.ProfBruneConsent.signUp(accountProvider(user), langId); } catch (e) {} }
+    finishCoursePick(user, langId, gateSpeak);
+  }, 'lang-grid');
+}
+function isBrandNewAccount(user){
+  const t = user && user.created_at ? Date.parse(user.created_at) : NaN;
+  return Number.isFinite(t) && Date.now() - t < 30 * 60 * 1000;
+}
+function accountProvider(user){
+  const p = user && user.app_metadata && user.app_metadata.provider;
+  return p === 'google' ? 'google' : 'email';
 }
 
 // O curso sai no idioma de "Eu falo...": vira o idioma do site, e o app grava na conta nova (shared/auth.js lê
@@ -789,18 +926,107 @@ document.getElementById('gate-email-form').addEventListener('submit', async (e) 
   if (error){
     note.textContent = t('gate.login.wrong');
     note.className = 'gate-note err';
+    // O servidor não diz qual dos dois está errado: os dois ficam marcados; o cursor vai para a senha.
+    gateMarkFieldError(document.getElementById('gate-email'), 'gate-login-note');
+    gateMarkFieldError(document.getElementById('gate-password'), 'gate-login-note');
+    document.getElementById('gate-password').focus();
     return;
   }
   await afterAuthResolved(data.user);
 });
 
-document.getElementById('gate-forgot-btn').addEventListener('click', async () => {
+// Esqueceu a senha: trava o botão enquanto envia e, enviado, mostra a tela "Confira seu e-mail" (gate-forgot-sent).
+// O Supabase só aceita um pedido por minuto para o mesmo e-mail (429, "after N seconds"): nesse caso o e-mail anterior
+// já saiu, então também vai para a tela, com a contagem que falta.
+let gateForgotEmail = '', gateForgotLeft = 0, gateForgotTimer = null, gateForgotBusy = false;
+function gateForgotWaitSeconds(error){
+  const m = /after (\d+) seconds?/i.exec(String((error && error.message) || ''));
+  if (m) return Math.max(1, Math.min(120, parseInt(m[1], 10)));
+  // 429 sem "after N seconds" (outro limite do Supabase, ex.: e-mails por hora do projeto): não dá para dizer que o
+  // link saiu, então mostra gate.forgot.failed (pedido da dona, PR #516).
+  return 0;
+}
+function paintForgotResend(){
+  const btn = document.getElementById('gate-forgot-resend-btn');
+  btn.textContent = gateForgotLeft > 0 ? t('gate.forgotSent.resendIn', { s: gateForgotLeft }) : t('gate.forgotSent.resend');
+  btn.disabled = gateForgotLeft > 0 || gateForgotBusy;
+}
+function startForgotCooldown(seconds){
+  gateForgotLeft = seconds;
+  clearInterval(gateForgotTimer);
+  paintForgotResend();
+  gateForgotTimer = setInterval(() => {
+    gateForgotLeft--;
+    if (gateForgotLeft <= 0){ clearInterval(gateForgotTimer); gateForgotLeft = 0; }
+    paintForgotResend();
+  }, 1000);
+}
+// Carimbo "Enviado agora" cai uma vez a cada envio (sem animação para quem pediu menos movimento: CSS).
+function forgotStamp(){ const c = document.getElementById('gate-forgot-carimbo'); if (!c) return; c.classList.remove('cai'); void c.offsetWidth; c.classList.add('cai'); }
+function showForgotSent(email, wait, noteKey){
+  gateForgotEmail = email;
+  document.getElementById('gate-forgot-sent-email').textContent = email;
+  const n = document.getElementById('gate-forgot-sent-note');
+  n.textContent = t(noteKey || 'gate.forgotSent.note'); n.className = 'gate-note';
+  showOnly('gate-forgot-sent');
+  startForgotCooldown(wait || 60);
+  forgotStamp();
+  document.getElementById('gate-forgot-sent-title').focus();
+}
+async function sendForgotEmail(email){
+  if (gateForgotBusy) return { busy: true };
+  gateForgotBusy = true;
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: cleanRedirectURL() });
+    return { error };
+  } finally { gateForgotBusy = false; }
+}
+// "Esqueceu sua senha?" abre a tela só com o e-mail (já preenchido com o que estiver no login).
+function showForgotRequest(){
   const email = document.getElementById('gate-email').value.trim();
-  const note = document.getElementById('gate-login-note');
-  if (!email){ note.textContent = t('gate.forgot.needEmail'); note.className = 'gate-note'; return; }
-  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: cleanRedirectURL() });
-  note.textContent = error ? t('gate.forgot.failed') : t('gate.forgot.sent');
-  note.className = error ? 'gate-note err' : 'gate-note';
+  const input = document.getElementById('gate-forgot-email');
+  if (email && !input.value) input.value = email;
+  const n = document.getElementById('gate-forgot-note'); n.textContent = ''; n.className = 'gate-note';
+  showOnly('gate-forgot');
+  input.focus();
+}
+document.getElementById('gate-forgot-btn').addEventListener('click', showForgotRequest);
+document.getElementById('gate-forgot-cancel').addEventListener('click', () => {
+  const email = document.getElementById('gate-forgot-email').value.trim();
+  if (email && !document.getElementById('gate-email').value) document.getElementById('gate-email').value = email;
+  showLoginScreen();
+});
+document.getElementById('gate-forgot-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('gate-forgot-send-btn');
+  const email = document.getElementById('gate-forgot-email').value.trim();
+  const note = document.getElementById('gate-forgot-note');
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ note.textContent = t('gate.forgotAsk.needEmail'); note.className = 'gate-note err'; const fe = document.getElementById('gate-forgot-email'); gateMarkFieldError(fe, 'gate-forgot-note'); fe.focus(); return; }
+  if (gateForgotBusy) return;
+  btn.disabled = true; btn.textContent = t('gate.forgot.sending');
+  note.textContent = ''; note.className = 'gate-note';
+  const { error, busy } = await sendForgotEmail(email);
+  btn.disabled = false; btn.textContent = t('gate.forgotAsk.submit');
+  if (busy) return;
+  const wait = error ? gateForgotWaitSeconds(error) : 60;
+  if (!error || wait){ showForgotSent(email, wait); return; }
+  note.textContent = t('gate.forgot.failed'); note.className = 'gate-note err';
+});
+document.getElementById('gate-forgot-resend-btn').addEventListener('click', async () => {
+  if (gateForgotLeft > 0 || !gateForgotEmail) return;
+  const n = document.getElementById('gate-forgot-sent-note');
+  paintForgotResend();
+  const { error, busy } = await sendForgotEmail(gateForgotEmail);
+  if (busy) return;
+  const wait = error ? gateForgotWaitSeconds(error) : 60;
+  if (!error){ n.textContent = t('gate.forgotSent.resent'); n.className = 'gate-note'; startForgotCooldown(60); forgotStamp(); return; }
+  if (wait){ startForgotCooldown(wait); n.textContent = t('gate.forgotSent.note'); n.className = 'gate-note'; return; }
+  n.textContent = t('gate.forgot.failed'); n.className = 'gate-note err'; paintForgotResend();
+});
+document.getElementById('gate-forgot-back-btn').addEventListener('click', () => {
+  clearInterval(gateForgotTimer); gateForgotLeft = 0;
+  if (gateForgotEmail) document.getElementById('gate-email').value = gateForgotEmail;
+  showLoginScreen();
 });
 
 document.getElementById('gate-verify-form').addEventListener('submit', async (e) => {
@@ -808,7 +1034,7 @@ document.getElementById('gate-verify-form').addEventListener('submit', async (e)
   const token = document.getElementById('gate-code').value.replace(/\D/g, '');
   const note = document.getElementById('gate-verify-note');
   const btn = document.getElementById('gate-verify-btn');
-  if (token.length < 6){ note.textContent = t('gate.verify.incomplete'); note.className = 'gate-note err'; return; }
+  if (token.length < 6){ note.textContent = t('gate.verify.incomplete'); note.className = 'gate-note err'; gateMarkFieldError(document.getElementById('gate-code'), 'gate-verify-note'); return; }
   btn.disabled = true;
   const { data, error } = await supabaseClient.auth.verifyOtp({ email: gateVerifyEmail, token, type: 'email' });
   if (error || !data || !data.user){
@@ -817,6 +1043,7 @@ document.getElementById('gate-verify-form').addEventListener('submit', async (e)
     // O Supabase usa a mesma mensagem ("expired or invalid") para código vencido e código errado.
     note.textContent = t('gate.verify.invalid');
     note.className = 'gate-note err';
+    gateMarkFieldError(document.getElementById('gate-code'), 'gate-verify-note');
     return;
   }
   btn.disabled = false;
@@ -836,12 +1063,14 @@ document.getElementById('gate-new-password-form').addEventListener('submit', asy
   const again = document.getElementById('gate-new-password-confirm').value;
   const note = document.getElementById('gate-new-password-note');
   const btn = document.getElementById('gate-new-password-btn');
-  if (pass !== again){ note.textContent = t('gate.newPass.mismatch'); note.className = 'gate-note err'; return; }
+  const passEl = document.getElementById('gate-new-password-input'), againEl = document.getElementById('gate-new-password-confirm');
+  if (pass !== again){ note.textContent = t('gate.newPass.mismatch'); note.className = 'gate-note err'; gateMarkFieldError(againEl, 'gate-new-password-note'); againEl.focus(); return; }
+  if (pass.length < 8){ note.textContent = t('gate.signup.shortPassword'); note.className = 'gate-note err'; gateMarkFieldError(passEl, 'gate-new-password-note'); gateMarkFieldError(againEl, 'gate-new-password-note'); passEl.focus(); return; }
   btn.disabled = true;
   const { data, error } = await supabaseClient.auth.updateUser({ password: pass });
   btn.disabled = false;
   if (error){
-    note.textContent = /same|different/i.test(error.message || '') ? t('gate.newPass.same') : t('gate.newPass.failed');
+    note.textContent = /same|different/i.test(error.message || '') ? t('gate.newPass.same') : /password.*(at least|characters|weak)/i.test(error.message || '') ? t('gate.signup.shortPassword') : t('gate.newPass.failed');
     note.className = 'gate-note err';
     return;
   }
@@ -953,18 +1182,29 @@ document.querySelectorAll('.cad-voltar').forEach(b => b.addEventListener('click'
 }));
 // Caixinha de idade (Fase P, migration 136; decisão da dona em 2026-11-15): sem marcar, não dá para seguir por
 // nenhum dos dois caminhos. A marcação viaja no signup-intent e afterAuthResolved grava a data (ack_my_age).
+// Os botões ficam sempre ligados (decisão da autora, 2026-11-27): tocar sem a caixinha marcada diz o que falta e
+// marca a caixinha em vermelho, em vez de um botão apagado que não explica nada.
 const signupAgeAck = document.getElementById('signup-age-ack');
-function syncSignupAgeAck(){
-  const on = !!signupAgeAck.checked;
-  document.getElementById('signup-google-btn').disabled = !on;
-  document.getElementById('signup-email-btn').disabled = !on;
+function signupAgeAckMissing(){
+  if (signupAgeAck.checked) return false;
+  const note = document.getElementById('signup-method-note');
+  note.textContent = t('gate.signup.ageAckRequired'); note.className = 'gate-note err';
+  signupAgeAck.closest('.cad-idade').classList.add('is-invalid');
+  signupAgeAck.setAttribute('aria-invalid', 'true');
+  try { signupAgeAck.focus({ preventScroll: false }); } catch (e) {}
+  return true;
 }
-signupAgeAck.addEventListener('change', syncSignupAgeAck);
-syncSignupAgeAck();
-document.getElementById('signup-email-btn').addEventListener('click', () => { if (signupAgeAck.checked) showSignupData(); });
+signupAgeAck.addEventListener('change', () => {
+  if (!signupAgeAck.checked) return;
+  signupAgeAck.closest('.cad-idade').classList.remove('is-invalid');
+  signupAgeAck.removeAttribute('aria-invalid');
+  const note = document.getElementById('signup-method-note');
+  if (note.textContent === t('gate.signup.ageAckRequired')){ note.textContent = ''; note.className = 'gate-note'; }
+});
+document.getElementById('signup-email-btn').addEventListener('click', () => { if (!signupAgeAckMissing()) showSignupData(); });
 document.getElementById('signup-google-btn').addEventListener('click', async () => {
   const note = document.getElementById('signup-method-note');
-  if (!signupAgeAck.checked) return;
+  if (signupAgeAckMissing()) return;
   saveSignupIntent({ lang: gateSignupLang, speak: gateSpeak || gateSiteLang(), ageAck: true });
   note.textContent = t('gate.login.googleRedirect'); note.className = 'gate-note';
   const { error } = await supabaseClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: cleanRedirectURL() } });
@@ -1076,10 +1316,18 @@ document.getElementById('signup-name').addEventListener('input', (e) => {
   if (!signupUser.st.touched) signupUser.set(gateUsernameSlug(e.target.value));
 });
 
+// Campo com erro: borda vermelha (CSS .gate-input[aria-invalid]) e a mensagem ligada ao campo para leitor de tela; some ao
+// voltar a digitar. O campo do @ tem a própria marcação (.cad-arroba), então não entra aqui.
+function gateMarkFieldError(el, noteId){
+  if (!el || el.closest('.cad-arroba')) return;
+  el.setAttribute('aria-invalid', 'true');
+  if (noteId) el.setAttribute('aria-describedby', noteId);
+  el.addEventListener('input', () => { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }, { once: true });
+}
 function signupError(text, focusEl){
   const note = document.getElementById('signup-note');
   note.textContent = text; note.className = 'gate-note err';
-  if (focusEl) focusEl.focus();
+  if (focusEl){ gateMarkFieldError(focusEl, 'signup-note'); focusEl.focus(); }
 }
 document.getElementById('signup-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -1098,14 +1346,15 @@ document.getElementById('signup-form').addEventListener('submit', async (e) => {
     const email = emailEl.value.trim();
     if (!email || !emailEl.checkValidity()) return signupError(t('gate.signup.badEmail'), emailEl);
     const password = passEl.value;
-    if (password.length < 6) return signupError(t('gate.signup.shortPassword'), passEl);
+    // Mínimo 8 (decisão da autora, 2026-11-25: o tamanho protege mais que obrigar maiúscula/número; histórico 36).
+    if (password.length < 8) return signupError(t('gate.signup.shortPassword'), passEl);
     const username = signupUser.st.value;
     if (!signupAgeAck.checked){ showSignupMethod(); return; }
     saveSignupIntent({ lang: gateSignupLang, speak: gateSpeak || gateSiteLang(), username, name, ageAck: true });
     gatePendingPassword = password;
     const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { ui_language: gateUiLanguage(), full_name: name } } });
     if (error){
-      return signupError(error.message === 'User already registered' ? t('gate.login.alreadyRegistered') : t('gate.login.signupFailed'));
+      return signupError(error.message === 'User already registered' ? t('gate.login.alreadyRegistered') : /password.*(at least|characters|weak)/i.test(error.message || '') ? t('gate.signup.shortPassword') : t('gate.login.signupFailed'));
     }
     if (data.user && !data.session){ showVerify(email); return; }
     if (data.session){ await afterAuthResolved(data.user); }

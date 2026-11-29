@@ -1,13 +1,13 @@
 // E6 mínima (docs/i18n/e6-minimo-servidor-pt.md): notification-cron com português (Q1), lembrete de badge pelo idioma
 // principal (T5) e "site em inglês sem modelo em inglês ativo = sem aviso" (T1), no cron E no cliente (shared/notifications.js).
-// Roda o handler REAL do cron (supabase/functions/notification-cron/index.ts e a cópia do painel
-// docs/deploy/notification-cron-para-colar-no-painel.ts), types removidos pelo Node 22, com um banco falso em memória
+// Roda o handler REAL do cron (supabase/functions/notification-cron/index.ts, o que vai ao ar), types removidos pelo Node 22, com um banco falso em memória
 // (sem rede). Rodar: node tests/pt-servidor/test_cron_pt.js
 const fs = require('fs'), vm = require('vm'), path = require('path'), mod = require('module');
 const ROOT = path.join(__dirname, '../..');
 const SOURCES = [
   ['repo', path.join(ROOT, 'supabase/functions/notification-cron/index.ts')],
-  ['painel', path.join(ROOT, 'docs/deploy/notification-cron-para-colar-no-painel.ts')],
+  // A cópia "para colar no painel" foi apagada em 2026-11-28: desde a v39 (2026-11-25) a produção roda um atalho para este
+  // arquivo do repositório, fixado num commit.
 ];
 let pass = 0, fail = 0;
 const t = (n, ok, x) => { if (ok) pass++; else { fail++; console.log('FALHOU', n, x !== undefined ? JSON.stringify(x) : ''); } };
@@ -48,6 +48,9 @@ function fakeDb(tables, users) {
 const CRON_TOKEN = 'teste-token-do-agendamento-1234567890';
 function loadCron(file, envOver) {
   let src = fs.readFileSync(file, 'utf8').replace(/^import .*$/mg, '');
+  // A peça do e-mail no visual Prof Brune (email-brand.mjs, importada pelo index.ts desde a v39) entra junto, sem os "export".
+  const brand = path.join(path.dirname(file), 'email-brand.mjs');
+  if (fs.existsSync(brand) && /from '\.\/email-brand\.mjs'/.test(fs.readFileSync(file, 'utf8'))) src = fs.readFileSync(brand, 'utf8').replace(/^import .*$/mg, '').replace(/^export /mg, '') + '\n' + src;
   const js = mod.stripTypeScriptTypes(src);
   const ctx = { console: { log() {}, error() {} }, TextEncoder, Date, Object, Number, Array, Promise, Map, Set, JSON, String, Math, Response: class { constructor(b, init) { this.body = b; this.status = (init && init.status) || 200; } },
     fetch: async () => ({ ok: true }), webpush: { setVapidDetails() {}, sendNotification: async () => {} },
@@ -55,7 +58,7 @@ function loadCron(file, envOver) {
     createClient: () => ctx.__db,
   };
   vm.createContext(ctx);
-  vm.runInContext(js + '\nthis.__B = blockForLanguage; this.__P = primaryLanguageAppKey; this.__L = LANGUAGES; this.__T = typeof templateLangsFor === "function" ? templateLangsFor : () => null;', ctx);
+  vm.runInContext(js + '\nthis.__B = blockForLanguage; this.__P = primaryLanguageAppKey; this.__L = LANGUAGES; this.__T = typeof templateLangsFor === "function" ? templateLangsFor : () => null; this.__M = computeMissionProgress;', ctx);
   return ctx;
 }
 
@@ -92,6 +95,32 @@ const events = (tables, user) => (tables.notification_events || []).filter((n) =
       curto.__db = fakeDb({ notification_rules: RULES }, {});
       const r503b = await curto.__handler(cronReq('curto'));
       t(L('senha: secret ausente ou curto = recusa tudo (503)'), r503.status === 503 && r503b.status === 503);
+    }
+    {
+      // Missões do dia (2026-11-23): 'Ganhe 50 XP hoje' (xp50) quebrava o cron em 10 contas; missão desconhecida é pulada.
+      const st = (missions, daily) => ({ daily: Object.assign({ date: '2026-11-23', missions }, daily || {}) });
+      const m1 = ctx.__M(st([{ id: 'xp50', target: 50 }, { id: 'reviews15', target: 15 }], { xp: 30, reviewsDone: 20 }));
+      t(L('missões: xp50 mede o XP do dia (30 de 50) e as outras seguem iguais'), JSON.stringify(m1) === JSON.stringify([{ current: 30, target: 50 }, { current: 15, target: 15 }]), m1);
+      let m2, erro = null;
+      try { m2 = ctx.__M(st([{ id: 'missaoQueAindaNaoExiste', target: 3 }, { id: 'xp50', target: 50 }], { xp: 60 })); } catch (e) { erro = String(e); }
+      t(L('missões: missão desconhecida é pulada sem erro'), !erro && JSON.stringify(m2) === JSON.stringify([{ current: 50, target: 50 }]), erro || m2);
+    }
+    if (label === 'repo') {
+      // Missões do dia só de HOJE (2026-11-24): antes o cron avisava "faltam N missões" todo dia sobre missões congeladas
+      // de dias antigos, para quem nem abriu o site.
+      const hojeUTC = new Date().toISOString().slice(0, 10);
+      const ontemUTC = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      const comMissoes = (date) => ({ streak: 0, daily: { date, missions: [{ id: 'xp50', target: 50 }, { id: 'reviews15', target: 15 }], xp: 20, reviewsDone: 0 } });
+      const tabM = {
+        notification_rules: RULES,
+        notification_templates: [tpl('daily_missions_reminder', 'frances', 'pt-BR', 'Faltam {{missing}} missões')],
+        progress: [{ user_id: U(30), data: { frances: comMissoes(ontemUTC) } }, { user_id: U(31), data: { frances: comMissoes(hojeUTC) } }],
+        profiles: [], badge_grants: [], teacher_students: [], weekly_xp: [], push_subscriptions: [], notification_preferences: [],
+      };
+      await runCron(ctx, tabM);
+      const lembrete = (u) => notif(tabM, u).filter((n) => n.event_type === 'daily_missions_reminder');
+      t(L('missões de ontem (site não aberto hoje): sem aviso de missões'), lembrete(U(30)).length === 0, notif(tabM, U(30)));
+      t(L('missões de hoje começadas e não terminadas: avisa uma vez, com o que falta'), lembrete(U(31)).length === 1 && lembrete(U(31))[0].body === 'Faltam 2 missões', lembrete(U(31)));
     }
     t(L('LANGUAGES tem portugues'), ctx.__L.some((l) => l.appKey === 'portugues' && l.id === 'pt'));
     t(L('bloco portugues@en é achado'), ctx.__B({ 'portugues@en': { a: 1 } }, 'portugues')?.a === 1);
@@ -182,13 +211,7 @@ const events = (tables, user) => (tables.notification_events || []).filter((n) =
     t(`regra do bloco (${c.site ? 'course-storage.js' : 'cron'}): ${c.name}`, JSON.stringify(got ?? null) === JSON.stringify(c.expect), got);
   }
 
-  // ---------- código igual nos dois arquivos (o do painel só tem comentários encurtados) ----------
-  const norm = (f) => fs.readFileSync(f, 'utf8').split('\n')
-    .map((l) => l.replace(/\s+\/\/ [^'"`]*$/, '').trimEnd())
-    .filter((l) => l.trim() && !/^\s*\/\//.test(l)).join('\n');
-  const a = norm(SOURCES[0][1]).split('\n'), b = norm(SOURCES[1][1]).split('\n');
-  const firstDiff = a.findIndex((l, i) => l !== b[i]);
-  t('cópia do painel tem o MESMO código do repo (sem contar comentários)', a.length === b.length && firstDiff === -1, firstDiff >= 0 ? { repo: a[firstDiff], painel: b[firstDiff] } : { a: a.length, b: b.length });
+  // (A comparação com a cópia do painel saiu em 2026-11-28: a cópia não é mais publicada, ver SOURCES.)
 
   // ---------- cliente: shared/notifications.js pickNotificationTemplate ----------
   const nsrc = fs.readFileSync(path.join(ROOT, 'shared/notifications.js'), 'utf8');

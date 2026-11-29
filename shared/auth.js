@@ -290,8 +290,12 @@ async function onUserLoggedIn(user){
   if (typeof maybeShowAgeAckBanner === 'function') maybeShowAgeAckBanner().catch(() => {});
   // GA4 (shared/consent.js): só mede depois de saber quem está logado; professora/admin não são medidas.
   if (window.ProfBruneConsent && typeof ensureProfileLoaded === 'function'){
-    ensureProfileLoaded().catch(() => null).then(() => {
-      const staff = (typeof isTeacherOrAdmin === 'function' && isTeacherOrAdmin()) || (typeof isAdminUser === 'function' && isAdminUser());
+    // Só com o perfil de fato carregado (revisão diária, 2026-11-24): sem perfil não dá para saber se é professora, então
+    // nada é medido. A admin é reconhecida pelo e-mail mesmo sem perfil e marca o aparelho para não contar.
+    ensureProfileLoaded().catch(() => null).then((profile) => {
+      const admin = typeof isAdminUser === 'function' && isAdminUser();
+      if (!profile){ if (admin) window.ProfBruneConsent.setContext({ staff: true }); return; }
+      const staff = admin || (typeof isTeacherOrAdmin === 'function' && isTeacherOrAdmin());
       window.ProfBruneConsent.setContext({ staff: !!staff });
     });
   }
@@ -369,11 +373,48 @@ document.getElementById('admin-mode-toggle-btn')?.addEventListener('click', asyn
 // index.html), só que também precisa acender/apagar o backdrop atrás
 // dela. #mais-btn não existe em toda página antiga, daí o ?. -- nada
 // quebra se faltar.
+// Teclado (regra 3 de .claude/rules/menus-suspensos.md): setas andam entre os
+// itens visíveis, Home/End vão às pontas, Esc fecha e devolve o foco ao botão
+// que abriu. aria-expanded acompanha o estado nos dois botões.
+let USER_MENU_TRIGGER = null;
+function userMenuSetExpanded(isOpen){
+  ['user-menu-btn', 'mais-btn'].forEach(id => document.getElementById(id)?.setAttribute('aria-expanded', isOpen ? 'true' : 'false'));
+}
+function closeUserMenuDropdown(returnFocus){
+  const dd = document.getElementById('user-menu-dropdown');
+  if (!dd || !dd.classList.contains('open')) return;
+  dd.classList.remove('open');
+  document.getElementById('mais-backdrop')?.classList.remove('open');
+  userMenuSetExpanded(false);
+  if (returnFocus && USER_MENU_TRIGGER && typeof USER_MENU_TRIGGER.focus === 'function') USER_MENU_TRIGGER.focus();
+}
+function userMenuItems(){
+  const dd = document.getElementById('user-menu-dropdown');
+  return dd ? [...dd.querySelectorAll('.user-dropdown-item')].filter(b => !b.disabled && b.getClientRects().length > 0) : [];
+}
 function toggleUserMenuDropdown(e){
   if (e) e.stopPropagation();
   const isOpen = document.getElementById('user-menu-dropdown').classList.toggle('open');
   document.getElementById('mais-backdrop')?.classList.toggle('open', isOpen);
+  userMenuSetExpanded(isOpen);
+  if (isOpen) USER_MENU_TRIGGER = (e && e.currentTarget) || document.getElementById('user-menu-btn');
 }
+document.addEventListener('keydown', (e) => {
+  const dd = document.getElementById('user-menu-dropdown');
+  if (!dd || !dd.classList.contains('open')) return;
+  if (e.key === 'Escape'){ e.preventDefault(); closeUserMenuDropdown(true); return; }
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+  const items = userMenuItems();
+  if (!items.length) return;
+  e.preventDefault();
+  const i = items.indexOf(document.activeElement);
+  let next;
+  if (e.key === 'Home') next = 0;
+  else if (e.key === 'End') next = items.length - 1;
+  else if (i < 0) next = e.key === 'ArrowDown' ? 0 : items.length - 1;
+  else next = (i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+  items[next].focus();
+});
 document.getElementById('user-menu-btn').addEventListener('click', toggleUserMenuDropdown);
 // O rótulo "Convidado"/"Minha conta" é gravado por t() na entrada; se o catálogo do
 // idioma do site chegar depois (site em inglês), repinta para não ficar em português.
@@ -384,10 +425,8 @@ if (typeof window.addEventListener === 'function') window.addEventListener('i18n
   else if (CURRENT_USER && !CURRENT_USER.user_metadata?.full_name && !CURRENT_USER.email) el.textContent = t('auth.myAccount');
 });
 document.getElementById('mais-btn')?.addEventListener('click', toggleUserMenuDropdown);
-document.addEventListener('click', () => {
-  document.getElementById('user-menu-dropdown').classList.remove('open');
-  document.getElementById('mais-backdrop')?.classList.remove('open');
-});
+document.addEventListener('click', () => closeUserMenuDropdown(false));
+userMenuSetExpanded(false);
 
 document.getElementById('logout-btn').addEventListener('click', async () => {
   if (CURRENT_USER){

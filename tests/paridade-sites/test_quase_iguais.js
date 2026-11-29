@@ -31,7 +31,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
 // nas duas árvores para a comparação provar que o resto não mudou: o último cartão de palavra diz "Continuar →"; o XP usa
 // ⭐ (o ⚡ ficou só no Combo); e a janela da sequência (agora depois do Continuar) limpa os avisos "+N XP" da tela, então
 // numa cena a árvore nova pode ter a lista de avisos vazia onde a antiga ainda tinha avisos.
-const ETAPA6 = (v) => etapa7(PROGRESSO_ORDEM(FAIXA_CONVIDADO(v))).split('Ver o que você aprendeu →').join('Continuar →').split('See what you learned →').join('Continue →')
+const ETAPA6 = (v) => etapa7(PROGRESSO_ORDEM(FAIXA_CONVIDADO(SELOS_PERFIL(v)))).split('Ver o que você aprendeu →').join('Continuar →').split('See what you learned →').join('Continue →')
   .replace(/26a1\.svg(&quot;\);\\?">)⚡/g, '2b50.svg$1⭐')
   // Recomeçar o curso (2026-10-30, migration 123): caixa nova e vazia (hidden) em Configurações > Geral, montada por shared/recomecar-curso.js.
   .replace(/<!-- Recomeçar este curso.*?-->(\\n|\n)\s*<article id=\\?"settings-restart-box\\?"[^>]*><\/article>(\\n|\n)\s*/g, '')
@@ -50,6 +50,9 @@ const ETAPA6 = (v) => etapa7(PROGRESSO_ORDEM(FAIXA_CONVIDADO(v))).split('Ver o q
   .replace(/(<button class=\\?"grade-btn [^>]*>(?:(?!<\/button>).)*?)<span class=\\?"kbd-hint\\?">[1-4]<\/span>/g, '$1')
   .replace(/(<button class=\\?"mc-option[^>]*>(?:(?!<\/button>).)*?)<span class=\\?"kbd-hint\\?">[1-4]<\/span>/g, '$1')
   .replace(/(<button class=\\?"speed-option[^>]*>(?:(?!<\/button>).)*?)<span class=\\?"kbd-hint\\?">[1-4]<\/span>/g, '$1') // Revisão rápida (2026-11-13): número nas 4 opções
+  // Exercício de cenário (2026-11-24, decisão da autora): a bolinha própria (.scenario-option-num) saiu e o número vem do quadrado comum (.kbd-hint).
+  .replace(/(?:\\n|\n)\s*<span class=\\?"scenario-option-num\\?">\d+<\/span>/g, '')
+  .replace(/(<button class=\\?"scenario-option[^>]*>(?:(?!<\/button>)[\s\S])*?)<span class=\\?"kbd-hint\\?">[1-4]<\/span>/g, '$1')
   .replace(/<span class=\\?"hint-touch\\?">([^<]*)<\/span><span class=\\?"hint-kbd\\?">[^<]*<\/span>/g, '$1')
   .replace(/<span class=\\?"key-enter-hint\\?" aria-hidden=\\?"true\\?">Enter<\/span>/g, '')
   .replace(/(\.(?:grade-btn\.grade-\w+|mc-option|speed-option(?:\.\w+)?)\[[^\]]*?)[1-4]\]/g, '$1]')
@@ -67,8 +70,29 @@ const ETAPA6 = (v) => etapa7(PROGRESSO_ORDEM(FAIXA_CONVIDADO(v))).split('Ver o q
   .replace(/<div class=(\\*)"lesson-focus-bar activity-lesson-bar\1">[\s\S]*?id=\1"review-back-to-modes\1"[^>]*display:none;[^>]*>[^<]*<\/button>/g, 'MOLDURA_REVISAO')
   .replace(/MOLDURA_REVISAO(?:\\n|\n)\s*/g, 'MOLDURA_REVISAO')
   .replace(/(review-session-wrap(\\*)" style=\2"display:block;\2">)(?:\\n|\n)\s*MOLDURA/g, '$1MOLDURA')
+  // Animações (2026-11-25, pedido da dona; docs/historico/38-animacoes.md): o cartão da Revisão ganhou a classe de movimento
+  // mov-entrar (cartão novo) ou mov-revelar (resposta). Só a classe sai; o cartão continua comparado.
+  .replace(/ mov-(?:entrar|revelar|liberada)(?=\\*")/g, '')
+  .replace(/\.mov-(?:entrar|revelar|liberada)(?=[.\[#:\s])/g, '') // e no nome da cena (seletor do elemento clicado)
   // Palavra dona do progresso no save (2026-11-11, defeito 1 da varredura; ver também quase-iguais-harness.js): só a árvore nova tem.
-  .replace(/,(\\*)"variantWord\1":\1"[^"\\]*\1"/g, '');
+  .replace(/,(\\*)"variantWord\1":\1"[^"\\]*\1"/g, '')
+  // Cartão desativado da Revisão escreve o motivo no lugar da descrição (decisão da autora, 2026-11-27): nas duas árvores, a descrição
+  // e o motivo de cada modo viram o mesmo marcador.
+  .replace(/(class=(\\*)"desc\2">)(?:As que você mais erra|Ainda não tem cartões difíceis|The ones you miss most|No hard words yet)</g, '$1DESC_DIFICEIS<')
+  .replace(/(class=(\\*)"desc\2">)(?:Contra o relógio|Nenhum cartão para hoje|Against the clock|No cards for today)</g, '$1DESC_RAPIDA<')
+  .replace(/(class=(\\*)"desc\2">)(?:Jogo de pares|Precisa de 10 palavras|Pairs game|Needs 10 words)</g, '$1DESC_COMBINAR<');
+// Passaporte e selos do Perfil (decisão da autora, 2026-11-24; shared/selos.js): a Visão geral foi redesenhada e a medalha do
+// cartão da trilha (Progresso) virou o selo pequeno. Nas duas árvores, o trecho redesenhado vira um marcador; o resto das telas
+// continua comparado. O desenho novo é conferido em tests/selos/test_selos_playwright.js.
+const SELOS_PERFIL = (v) => {
+  const ini = [v.indexOf('<div class=\\"profile-identity profile-hero\\">'), v.indexOf('<section class=\\"pp profile-hero\\"')].filter(i => i >= 0)[0];
+  const fim = v.indexOf('id=\\"profile-badges-link\\"');
+  if (ini != null && fim > ini) v = v.slice(0, ini) + 'PERFIL-REDESENHADO ' + v.slice(fim);
+  return v
+    .replace(/(<div class=\\?"track-card[^>]*>)[\s\S]*?(<div class=\\?"track-body\\?">)/g, '$1MEDALHA$2')
+    .replace(/ style=\\?"background:var\(--selo-[a-z]+-2\);color:var\(--on-selo-[a-z]+\)\\?"/g, '')
+    .replace(/(<div class=\\?"track-showcase)[^>]*>[\s\S]*?(<\/div><\/div>)/g, '$1\\">CLASSICAS$2');
+};
 // Faixa do modo convidado (conserto de 2026-11-10, pedido da dona): a frase ganhou um <span class="guest-warning-text"> em volta,
 // para o "não" em negrito não ganhar o espaço do flex; e "username" virou "nome de usuário". Na comparação, a etiqueta sai das duas árvores; o texto continua comparado.
 const FAIXA_CONVIDADO = (v) => v.replace(/<span class=\\?"guest-warning-text\\?">([\s\S]*?)<\/span>(?=(\\n|\n)\s*<button class=\\?"guest-warning-link)/g, '$1')

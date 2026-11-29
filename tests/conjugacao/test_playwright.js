@@ -71,7 +71,7 @@ async function bootPage(browser, lang, port, theme, viewport){
   page.on('pageerror', e => errors.push(e.message));
   page.on('dialog', d => d.accept());
   await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
-  await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase/, r => r.fulfill({ contentType: 'text/javascript', body: STUB }));
+  await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase|\/shared\/vendor\/supabase-js/, r => r.fulfill({ contentType: 'text/javascript', body: STUB }));
   await page.addInitScript(() => { try { sessionStorage.setItem('guest_mode', '1'); } catch (e) {} });
   await page.goto(`http://127.0.0.1:${port}/${lang}/index.html`);
   await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false, null, { timeout: 15000 });
@@ -249,6 +249,9 @@ async function fill(page, wrongIdx){
     const res = await page.evaluate(() => ({ items: document.querySelectorAll('.conj-review-list li').length, btn: !!document.getElementById('conj-practice-mistakes-btn'),
       first: document.querySelector('.conj-review-list li').textContent.replace(/\s+/g, ' ').trim() }));
     check('fim da sessão lista as formas para revisar (1 de parler + 6 vazias de avoir)', res.items === 7 && res.btn && res.first.includes('parler') && res.first.includes('parles'), res);
+    // Resumo mostra o XP SOMADO da sessão (decisão da autora, 2026-11-24): parler é regular, 5 formas certas = 5 XP.
+    const xpRes = await page.evaluate(() => ({ xp: CONJ_STATE.xp, vals: [...document.querySelectorAll('.conj-session-result .lc-stat-value')].map(e => e.textContent.trim()) }));
+    check('resumo da Conjugação soma o XP da sessão (+5) ao lado do placar', xpRes.xp === 5 && xpRes.vals.length === 2 && /\+5/.test(xpRes.vals[1]), xpRes);
     await page.click('#conj-practice-mistakes-btn');
     await page.waitForSelector('.conj-tense-box');
     const again = await page.evaluate(() => ({ q: CONJ_STATE.verbQueue.join(), t: CONJ_STATE.sessionTenses.join() }));
@@ -290,7 +293,9 @@ async function fill(page, wrongIdx){
     check('Enter vira chip; sem resultado avisa', s3.chips.join() === 'manger,être' && s3.empty === 'Esse verbo ainda não está na lista.', s3);
     check('com chips, filtros ficam de lado e a conta usa os 2 verbos', s3.off && s3.dis && /12/.test(s3.hint), s3);
     await page.keyboard.press('Escape');
-    check('Esc limpa e fecha a lista', await page.evaluate(() => document.getElementById('conj-search-list').hidden && !document.getElementById('conj-search-input').value));
+    check('1º Esc fecha a lista e guarda o texto', await page.evaluate(() => document.getElementById('conj-search-list').hidden && document.getElementById('conj-search-input').value === 'xyzw' && document.getElementById('conj-search-input').getAttribute('aria-expanded') === 'false'));
+    await page.keyboard.press('Escape');
+    check('2º Esc apaga o texto', await page.evaluate(() => document.getElementById('conj-search-list').hidden && !document.getElementById('conj-search-input').value));
     await page.click('#conj-search-input'); await page.keyboard.type('fin');
     await page.click('#conj-search-list .conj-search-opt[data-verb="finir"]');
     await page.click('.conj-chip-x[data-verb="manger"]');
@@ -348,6 +353,7 @@ async function fill(page, wrongIdx){
         noSpoil: !document.querySelector('.cg-listen') && document.querySelector('.cg-panel .cg-tr').hidden }));
       check('partida com 10 frases, em modo foco, lacuna e 2 opções; sem 🔊 nem tradução antes de responder', q.n === 10 && q.focus === 'conjugaison' && q.blank && q.choices === 2 && q.noSpoil, q);
       const right = await page.evaluate(() => CONJ_GAMES_UI.state.order[0].ans);
+      await page.waitForTimeout(350); // os atalhos ignoram de propósito os 0,3 s iniciais de cada pergunta (tecla segurada); 2026-11-28
       await page.keyboard.press(right === 'a' ? '2' : '1'); // tecla escolhe (errada, de propósito)
       await page.waitForTimeout(60);
       const f = await page.evaluate(() => ({ verdict: (document.querySelector('.painel-resposta.is-ok') ? 'ok' : 'no'), fill: document.querySelector('.cg-sentence .cg-fill').textContent,

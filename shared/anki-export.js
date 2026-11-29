@@ -252,7 +252,8 @@ async function generateApkg(config){
   statusEl.className = 'export-status';
 
   try{
-    const SQL = await initSqlJs({ locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/${file}` });
+    await carregarBibliotecasAnki(); // jszip e sql.js só agora (Etapa 1 da abertura mais leve)
+    const SQL = await initSqlJs({ locateFile: file => new URL('../shared/vendor/sqljs-1.8.0/' + file, location.href).href });
     const db = new SQL.Database();
 
     // ---- Schema mínimo do Anki (col, notes, cards, graves, revlog) ----

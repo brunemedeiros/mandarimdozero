@@ -31,7 +31,9 @@ const STUB = `(function(){
 // Funções que rodam DENTRO da página (iguais nas duas árvores).
 const PAGE_LIB = () => {
   window.__h = (s) => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16); };
-  window.__vis = (el) => { if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(); if (r.width === 0 && r.height === 0) return false; const s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none'; };
+  window.__vis = (el) => { if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(); if (r.width === 0 && r.height === 0) return false; const s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none' && !el.matches('.match-tile.matched'); };
+  // Par certo do jogo de pares (2026-11-25, animações): agora some em 0,2 s em vez de na hora; durante a saída ele já não aceita clique
+  // (pointer-events:none), então conta como invisível, igual a antes.
   // estado salvo, sem o que depende do relógio de parede de verdade (nada: o relógio é falso), resumido por hash + campos-chave
   window.__estado = () => {
     // conjGames (Jogos da Conjugação, etapa 1, 2026-11-06): campo novo do save, fora do hash nas duas árvores (mudança de propósito).
@@ -76,7 +78,11 @@ const PAGE_LIB = () => {
     });
     return out;
   };
-  window.__desc = (el) => (el.id ? '#' + el.id : '') + '.' + String(el.className || '').split(/\s+/).slice(0, 2).join('.') + '[' + (el.textContent || '').trim().slice(0, 30) + ']';
+  // O texto do nome da cena não conta o número da tecla (.kbd-hint) nem a bolinha antiga do cenário (.scenario-option-num): 2026-11-24, número
+  // à esquerda nas opções do site; sem isso o corte em 30 letras muda o nome da cena de uma árvore para a outra.
+  window.__txtSemNumero = (el) => { const c = el.cloneNode(true); c.querySelectorAll('.kbd-hint, .scenario-option-num').forEach(n => n.remove()); return (c.textContent || ''); };
+  window.__desc = (el) => (el.id ? '#' + el.id : '') + '.' + String(el.className || '').split(/\s+/).slice(0, 2).join('.') + '[' + __txtSemNumero(el).trim().replace(/^(Praticar mais|Practice more|Continuar revisando|Keep reviewing)$/, 'CONTINUAR_REVISANDO').slice(0, 30) + ']'; // "Praticar mais" virou "Continuar revisando" de propósito (2026-11-10); o nome da cena não muda
+
   // uma ação: devolve a descrição (ou null se não há o que fazer)
   window.__acao = (rootSel, r) => {
     const root = document.querySelector(rootSel);
@@ -110,7 +116,7 @@ async function abrir(browser, port, site, { lang = 'pt-BR', width = 1200, theme 
   page.on('pageerror', e => errors.push(String(e.message || e) + ' @ ' + String(e.stack || '').split('\n').slice(1, 3).join(' | ').replace(/http:\/\/127\.0\.0\.1:\d+/g, '')));
   await page.clock.install({ time: new Date('2026-10-14T12:00:00Z') });
   await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
-  await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase/, r => r.fulfill({ contentType: 'text/javascript', body: STUB }));
+  await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase|\/shared\/vendor\/supabase-js/, r => r.fulfill({ contentType: 'text/javascript', body: STUB }));
   await page.addInitScript(([lang, theme]) => {
     try { sessionStorage.setItem('guest_mode', '1'); localStorage.setItem('ui-language', lang); localStorage.setItem('match-with-audio', '0'); /* Combinar com áudio (2026-11-14): a comparação antes x depois roda sem as cartas de áudio, que são novas */ if (theme) localStorage.setItem('theme', theme); } catch (e) {}
     let s = 12345; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -158,7 +164,8 @@ async function sequencia(browser, root, site, lang, opts = {}){
   const cenas = [];
   // style="display:none;" (escrito no HTML) e style="display: none;" (o mesmo valor regravado pelo JS) são o mesmo CSS
   const norm = (s) => String(s).replace(/127\.0\.0\.1:\d+/g, 'HOST').replace(/ tc-sticky/g, '').replace(/style=\\+"([^"\\]*)\\+"/g, (m, css) => m.replace(css, css.replace(/:\s+/g, ':')));
-  const html = (sel) => page.evaluate((s) => { const e = document.querySelector(s); return e ? e.innerHTML : null; }, sel);
+  // Tela de conclusão única (2026-11-10, decisão da autora): as telas de conclusão trocaram de marcação DE PROPÓSITO (shared/core/conclusao.js); o antes (várias marcações) e o depois (.conclusao) viram o mesmo marcador nos dois lados. O resto da tela continua comparado.
+  const html = (sel) => page.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const c = e.cloneNode(true); c.querySelectorAll('.conclusao, .speed-gameover, .conj-session-result, .challenge-queue-interstitial, .review-empty:has(.review-complete-actions), .story-complete, .exercise-result').forEach(n => n.replaceWith(document.createComment('CONCLUSAO'))); /* Missões do dia animadas (2026-11-27, decisão da autora): a barra agora começa no valor do começo da lição e enche depois (a cena é tirada antes), e a missão completada ganha um selo; nos dois lados a barra e o número ficam no valor final e saem o selo e as marcas novas. */ /* 2026-11-28: o card "Missões do dia" da Trilha ganhou a mesma animação; mesma neutralização. */ c.querySelectorAll('.daily-challenge-card, .dcs-card[data-dc]').forEach((card, i, todos) => { const dcs = card.classList.contains('dcs-card'); if (dcs) i = [...todos].filter(x => x.classList.contains('dcs-card') && x.parentNode === card.parentNode).indexOf(card); card.removeAttribute('data-dc'); if (card.classList.contains('dc-done-now')) card.classList.remove('dc-done-now'); card.querySelectorAll('.dc-done-pill').forEach(x => { const prev = x.previousSibling; if (prev && prev.nodeType === 3 && !prev.textContent.trim()) prev.remove(); x.remove(); }); const ch = (typeof todaysChallenges === 'function' ? todaysChallenges() : [])[i]; if (ch){ const fim = Math.min(Number(ch.get(STATE.daily)) || 0, ch.target); const f = card.querySelector(dcs ? '.dcs-fill' : '.daily-challenge-progress-fill'); if (f){ f.style.width = Math.round((fim / ch.target) * 100) + '%'; if (f.classList.contains('dc-anim')) f.classList.remove('dc-anim'); } if (dcs && card.classList.contains('done') !== (fim >= ch.target)) card.classList.toggle('done', fim >= ch.target); const fr = card.querySelector(dcs ? '.dcs-fraction' : '.daily-challenge-fraction'); if (fr) fr.textContent = fim + '/' + ch.target; } }); return c.innerHTML.replace(/\s*<!--CONCLUSAO-->\s*/g, '<!--CONCLUSAO-->'); }, sel);
   const cena = async (n, extra) => {
     const v = await page.evaluate(() => ({ e: __estado(), audio: window.__audio.splice(0).join(',') }));
     cenas.push({ n, v: norm(JSON.stringify(Object.assign(v, extra || {}))) });
