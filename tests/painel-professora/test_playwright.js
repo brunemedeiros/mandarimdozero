@@ -290,7 +290,13 @@ const PANEL_STUB = (who) => {
       L('aulas: Presença com Sem registro, Presente e Faltou', await ev(() => [...document.querySelectorAll('[data-class-log-extras="new"] .att-choice')].map(l => l.textContent.trim()).join('|') === `${t('panel.classLog.attendanceNone')}|Presente|Faltou`));
       L('aulas: 7 Competências', await ev(() => document.querySelectorAll('[data-class-log-extras="new"] input[data-skill]').length === 7));
       L('aulas: turma aparece para escolher', await ev(() => !!document.querySelector('[data-classlog-classroom-checkbox][value="501"]')));
+      // "Para quem" virou menu suspenso (2026-11-29): fechado mostra o convite; aberto, a lista com busca.
+      L('Para quem: menu fechado com o convite para escolher', await ev(() => { const m = document.querySelector('[data-classlog-who-menu]'); return !!m && !m.open && document.querySelector('[data-classlog-who-trigger]').textContent === t('panel.classLog.whoPlaceholder'); }));
+      await ev(() => { document.querySelector('[data-classlog-who]').open = true; document.querySelector('[data-classlog-who-menu]').open = true; });
       await page.check('[data-classlog-student-checkbox][value="S"]');
+      L('Para quem: o botão do menu mostra o nome escolhido na hora', await ev(() => /Sofia|S/.test(document.querySelector('[data-classlog-who-trigger]').textContent) && document.querySelector('[data-classlog-who-trigger]').textContent !== t('panel.classLog.whoPlaceholder')));
+      await page.click('[data-classlog-who-done]');
+      L('Para quem: Pronto fecha o menu e devolve o foco', await ev(() => !document.querySelector('[data-classlog-who-menu]').open && document.activeElement === document.querySelector('[data-classlog-who-menu] > summary')));
       await page.check('[data-class-log-extras="new"] input[name="new-att"][value="61"]');
       await page.check('[data-class-log-extras="new"] input[data-skill][value="gramatica"]');
       await page.check('[data-class-log-extras="new"] input[data-skill][value="escuta"]');
@@ -304,10 +310,11 @@ const PANEL_STUB = (who) => {
       // Proposta 3 (2026-11-10): Alunos + Turmas viraram "Para quem"; com alguém escolhido, a caixa volta fechada e mostra o nome.
       L('Para quem: depois de registrar fica fechado, numa linha, com o nome escolhido', await ev(() => { const d = document.querySelector('[data-classlog-who]'); return !!d && !d.open && /Sofia|S/.test(document.getElementById('admin-classlog-who-names').textContent) && !!d.querySelector('[data-classlog-classroom-checkbox]'); }), await ev(() => document.getElementById('admin-classlog-who-names').textContent));
       L('Nova aula: Tópico e Lição de casa lado a lado; Observações e Notas em Mais campos (fechado)', await ev(() => { const c = document.querySelector('#admin-create-class-log-form .aulas-colunas'); const m = document.querySelector('#admin-create-class-log-form details.aulas-mais'); return !!c && !!c.querySelector('#admin-class-log-topic') && !!c.querySelector('#admin-class-log-homework') && !!m && !m.open && !!m.querySelector('#admin-class-log-observations') && !!m.querySelector('#admin-class-log-notes'); }));
-      await ev(() => { document.querySelector('[data-classlog-who]').open = true; });
+      await ev(() => { document.querySelector('[data-classlog-who]').open = true; document.querySelector('[data-classlog-who-menu]').open = true; });
       // só Presença (Faltou), para a turma
       await page.uncheck('[data-classlog-student-checkbox][value="S"]');
       await page.check('[data-classlog-classroom-checkbox][value="501"]');
+      await ev(() => { document.querySelector('[data-classlog-who-menu]').open = false; });
       await page.check('[data-class-log-extras="new"] input[name="new-att"][value="62"]');
       await page.click('#admin-create-class-log-btn');
       await page.waitForFunction(() => window.__DB.teacher_class_logs.length === 2);
@@ -319,8 +326,9 @@ const PANEL_STUB = (who) => {
       await page.waitForFunction(() => document.querySelectorAll('#admin-classlogs-list-box [data-edit-class-log]').length === 2);
       L('aulas: a aba Aulas lista as aulas do aluno e da turma juntas', true);
       L('painel: abas Alunos, Cartões, Mural, Aulas e Materiais; Aulas ativa', await ev(() => [...document.querySelectorAll('[data-teacher-section]')].map(b => b.dataset.teacherSection).join() === 'students,flashcards,mural,classlogs,materials' && document.querySelector('[data-teacher-section="classlogs"]').classList.contains('is-active') && document.getElementById('admin-mural-shell').style.display === 'none' && document.getElementById('admin-materials-content').style.display === 'none'));
-      await ev(() => { document.querySelector('[data-classlog-who]').open = true; });
+      await ev(() => { document.querySelector('[data-classlog-who]').open = true; document.querySelector('[data-classlog-who-menu]').open = true; });
       await page.check('[data-classlog-classroom-checkbox][value="501"]');
+      await ev(() => { document.querySelector('[data-classlog-who-menu]').open = false; });
       L('aulas: em Todos, marcar a turma no formulário não esconde as outras aulas', await ev(() => document.querySelectorAll('#admin-classlogs-list-box [data-edit-class-log]').length === 2));
       if (SHOTS && width === 1200) await page.screenshot({ path: `${SHOTS}/${lang}-${theme}-${width}-aba-registrar-inteira.png`, fullPage: true });
       if (SHOTS) await page.addStyleTag({ content: '#toast-layer, .topbar{ visibility:hidden !important; }' });
@@ -357,9 +365,10 @@ const PANEL_STUB = (who) => {
       L('rótulos: o texto digitado sobreviveu a tudo', await ev(() => document.getElementById('admin-class-log-topic').value === 'Texto que não pode sumir'));
       // 101: horário, repetir toda semana e calendário
       await page.fill('#admin-class-log-topic', '');
-      await ev(() => { document.querySelector('[data-classlog-who]').open = true; });
+      await ev(() => { document.querySelector('[data-classlog-who]').open = true; document.querySelector('[data-classlog-who-menu]').open = true; });
       await page.check('[data-classlog-student-checkbox][value="S"]');
       await page.uncheck('[data-classlog-classroom-checkbox][value="501"]');
+      await ev(() => { document.querySelector('[data-classlog-who-menu]').open = false; });
       const startDay = await ev(() => { const d = new Date(); d.setDate(d.getDate() + 2); return classLogLocalYMD(d); });
       const untilDay = await ev(() => { const d = new Date(); d.setDate(d.getDate() + 16); return classLogLocalYMD(d); });
       await page.fill('#admin-class-log-date', startDay);

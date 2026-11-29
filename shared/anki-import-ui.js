@@ -105,6 +105,7 @@ async function handleAnkiImportFileSelected(file){
 
   let SQL;
   try {
+    await carregarBibliotecasAnki(); // jszip e sql.js só agora (Etapa 1 da abertura mais leve)
     SQL = await initSqlJs({ locateFile: f => new URL('../shared/vendor/sqljs-1.8.0/' + f, location.href).href });
   } catch (e) {
     body.innerHTML = ankiImportErrorHTML(t('ankiImport.err.loadDb'));

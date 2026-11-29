@@ -115,10 +115,18 @@ function latinaFr(){
 }
 
 // Exercícios de digitar da trilha ("Digite o que ouviu" e a lacuna digitada): 'ok' | 'quase' | 'errou'.
-// Acento não conta (como sempre); "oe" por "œ" = 'quase' (decisão da dona, 2026-10-15); o apóstrofo
+// Falta ou troca de acento = 'quase' no fr (decisão da autora, 2026-11-29; antes não contava) e no pt; "oe" por "œ" = 'quase' (decisão da dona, 2026-10-15); o apóstrofo
 // curvo do celular (’) é ignorado nos dois exercícios (antes só no "Digite o que ouviu").
 function lessonTypedAnswerResult(typed, expected){
   return latinaFr().avaliarRespostaDigitada(typed, expected, FamiliaLatina.PONTUACAO_VOCAB_RE);
 }
 
 // END accent-answer-logic
+
+// Por que foi 'quase' na trilha: 'accent' (a palavra certa só com acento a mais, a menos ou trocado: "l'age" por "l'âge") ou null
+// (ligadura "soeur" por "sœur": mensagem genérica). Usado só para escolher o texto do aviso.
+function lessonTypedAlmostKind(typed, expected){
+  const strip = (s) => FamiliaLatina.normalizarFrouxo(s).replace(FamiliaLatina.PONTUACAO_VOCAB_RE, '').trim();
+  const t = strip(typed);
+  return t && FamiliaLatina.formasAceitas(expected).some(f => strip(f) === t) ? 'accent' : null;
+}

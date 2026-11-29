@@ -252,6 +252,7 @@ async function generateApkg(config){
   statusEl.className = 'export-status';
 
   try{
+    await carregarBibliotecasAnki(); // jszip e sql.js só agora (Etapa 1 da abertura mais leve)
     const SQL = await initSqlJs({ locateFile: file => new URL('../shared/vendor/sqljs-1.8.0/' + file, location.href).href });
     const db = new SQL.Database();
 

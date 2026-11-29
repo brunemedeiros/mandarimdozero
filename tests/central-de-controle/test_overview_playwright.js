@@ -30,6 +30,12 @@ const ANTES = () => {
     students: [{ user_id: 's1', display_name: 'Marina Alves', username: 'marina.alves', home: 100, class: 20 }, { user_id: 's2', display_name: 'Rafael Costa', username: 'rafa.costa', home: 30, class: 4 }] });
   window.__RPC.get_teacher_student_overview = (a) => window.__OV(a.p_student_id);
   window.__RPC.get_teacher_student_restarts = () => ({ restarts: [] });
+  // Fase 2 (migration 160): Precisa de você e saúde das rotinas
+  window.__RPC.admin_attention_summary = () => ({
+    counts: { reports_unanswered: 12, bank_requests: 0, bank_items_week: 11, bank_items_total: 349, classes_notion: 5, classes_gcal: 3, invites_expired: 0 },
+    routines: [{ key: 'bank_notebooks', source: 'own', state: 'ok', detail: null, last_run: new Date(Date.now() - 3 * 3600e3).toISOString() },
+      { key: 'gcal', source: 'own', state: 'error', detail: 'reconnect', last_run: new Date().toISOString() },
+      { key: 'notifications', source: 'cron_http', state: 'ok', detail: null, last_run: new Date(Date.now() - 20 * 3600e3).toISOString() }] });
   // XP fora do normal (migration 152, 2026-11-27)
   window.__RPC.admin_xp_alerts = () => ({ threshold: 3000, cap: 8000, rows: [
     { user_id: 's1', display_name: 'Marina Alves', username: 'marina.alves', language_app_key: 'frances', week_start: day(3), amount: 8000, capped: true },
@@ -56,7 +62,22 @@ const ANTES = () => {
     L('só a Visão Geral aparece (o antigo contêiner de Badges fica escondido)', await p.$eval('#admin-overview-content', e => e.style.display !== 'none') && await p.$eval('#admin-badges-content', e => e.style.display === 'none'));
     L('abre em Meus alunos, 30 dias, todos os idiomas', JSON.stringify((await rpcs('admin_overview_stats'))[0]) === JSON.stringify({ p_days: 30, p_scope: 'mine', p_language: 'all' }), await rpcs('admin_overview_stats'));
 
-    // ---- XP fora do normal (opção D, 2026-11-27) ----
+    // ---- dia da semana (2026-11-29) ----
+    L('dia da semana: 7 barras depois dos gráficos; selo "mais estudo" em cada dia empatado no topo (barra cheia)', (await p.$$eval('[data-aov="dia-semana"] [data-aov-dia]', l => l.length)) === 7
+      && await p.$$eval('[data-aov="dia-semana"] [data-aov-dia]', l => l.filter(e => e.querySelector('.p-selo')).length >= 1 && l.every(e => !!e.querySelector('.p-selo') === (e.querySelector('.p-barra i').style.getPropertyValue('--v').trim() === '100%')))
+      && await p.evaluate(() => !!(document.querySelector('[data-aov-grafico="cadastros"]').compareDocumentPosition(document.querySelector('[data-aov="dia-semana"]')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+    // ---- Fase 2: Precisa de você ----
+    await p.waitForSelector('[data-aov="atencao"]');
+    L('caixa "Precisa de você" acima dos filtros', await p.evaluate(() => { const a = document.querySelector('[data-aov="atencao"]'), f = document.querySelector('[data-aov="filtros"]'); return !!(a.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING); }));
+    L('caixa: 4 pendências (convites com 0 não aparecem) e 3 rotinas com estado em texto', (await p.$$eval('[data-aov-ir]', l => l.length)) === 4 && (await p.$$eval('[data-aov-rot]', l => l.length)) === 3 && (await p.innerText('[data-aov="rotinas"]')).includes('Com erro'));
+    const attCalls = (await rpcs('admin_attention_summary')).length;
+    L('caixa: uma chamada por desenho da aba, sem parâmetros', attCalls >= 1 && (await rpcs('admin_attention_summary')).every(x => x === undefined || Object.keys(x || {}).length === 0), await rpcs('admin_attention_summary'));
+    await p.click('[data-aov-periodo="7"]'); await p.waitForFunction(() => document.querySelectorAll('[data-aov-grafico="atividade"] table tbody tr').length === 7);
+    L('trocar o período não recarrega nem apaga a caixa', (await rpcs('admin_attention_summary')).length === attCalls && !!(await p.$('[data-aov="atencao"]')));
+    await p.click('[data-aov-periodo="30"]'); await p.waitForFunction(() => document.querySelectorAll('[data-aov-grafico="atividade"] table tbody tr').length === 30);
+    await shot('precisa-de-voce');
+
+
     const xp = await p.innerText('[data-aov="xp-alerta"]').catch(() => '');
     L('XP fora do normal: aviso no topo com a conta no teto e a outra', xp.includes('XP fora do normal') && xp.includes('Marina Alves') && xp.includes('8.000 XP') && xp.includes('chegou ao teto') && xp.includes('3.400 XP'), xp);
     L('XP fora do normal: nome vindo do banco escapado', !(await p.$('[data-aov="xp-alerta"] script')) && xp.includes('<script>x</script>'));
@@ -134,6 +155,28 @@ const ANTES = () => {
     await p.click('[data-aov-faixa-lista="medio"] [data-aov-ficha="s1"]');
     await p.waitForSelector('[data-tsu="ficha"]', { timeout: 5000 }).catch(() => {});
     L('"Abrir ficha" leva à ficha da aluna na aba Alunos', await p.evaluate(() => document.getElementById('view-teacher-panel').classList.contains('active') && !!document.querySelector('[data-tsu="ficha"]') && document.querySelector('[data-tsu="ficha"] h2').textContent.includes('Marina')));
+
+    // ---- Fase 2: atalhos da caixa ----
+    const voltar = async () => { await p.evaluate(() => { switchTab('admin-badges'); switchAdminPanelSection('overview'); }); await p.waitForSelector('[data-aov="atencao"] [data-aov-ir]'); };
+    await voltar();
+    await p.click('[data-aov-ir="bank"] >> nth=0');
+    await p.waitForFunction(() => document.getElementById('view-teacher-panel').classList.contains('active'), null, { timeout: 5000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    L('atalho do Banco abre Professora > Cartões > Banco de Revisão', await p.evaluate(() => document.getElementById('view-teacher-panel').classList.contains('active') && TEACHER_PANEL_STATE.section === 'flashcards' && TEACHER_PANEL_STATE.cardsSub === 'bank' && document.getElementById('admin-reviewbank-content').style.display !== 'none'));
+    await voltar();
+    await p.click('[data-aov-ir="check"]');
+    await p.waitForFunction(() => document.getElementById('view-teacher-panel').classList.contains('active') && ADMIN_CLASS_LOGS_STATE.view === 'check', null, { timeout: 5000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    L('atalho das aulas abre Aulas > Para conferir', await p.evaluate(() => TEACHER_PANEL_STATE.section === 'classlogs' && ADMIN_CLASS_LOGS_STATE.view === 'check' && document.getElementById('admin-classlogs-check') && !document.getElementById('admin-classlogs-check').hidden));
+    await voltar();
+    await p.click('[data-aov-ir="reports"]');
+    await p.waitForSelector('[data-reports-status]');
+    L('atalho dos reports abre Reports filtrado em "Abertos sem resposta"', await p.$eval('[data-admin-section="reports"]', b => b.classList.contains('is-active')) && (await p.inputValue('[data-reports-status]')) === 'open_unanswered'
+      && (await p.$eval('[data-reports-status] option[value="open_unanswered"]', o => o.textContent)) === 'Abertos sem resposta');
+    await p.evaluate(() => { ADMIN_REPORTS_STATE.statusFilter = 'all'; window.__falha = { rpc: 'admin_attention_summary' }; switchAdminPanelSection('overview'); });
+    await p.waitForSelector('[data-aov="numeros"]');
+    await p.waitForTimeout(200);
+    L('caixa com falha no banco: some, e o resto da Visão Geral continua', !(await p.$('[data-aov="atencao"]')) && !!(await p.$('[data-aov="numeros"]')));
 
     // ---- sem ser admin ----
     await p.evaluate(() => { isAdminUser = () => false; window.__rpcLog = []; renderAdminOverviewView(); });
