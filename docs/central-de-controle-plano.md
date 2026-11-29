@@ -296,6 +296,24 @@ peças da janela e do e-mail (A/B, pt e en, escapar texto, nada de português no
 **9. Ordem**: (1) migration e testes locais; (2) Staging; (3) tela + função + testes; (4) prévia do e-mail para a autora (A e B, pt e en);
 (5) produção da 162 e deploy da função só com autorização; (6) primeiro envio real feito pela própria autora.
 
+**Correções do revisor de planos (2026-11-29, aceitas)**:
+- Limite seguro contra dois cliques: uma RPC única `admin_reminder_claim` (chamada com o token de quem clicou) faz `is_admin()`, confere o
+  vínculo ativo, trava por aluna (`pg_advisory_xact_lock`), reconfere o limite e grava `pending` na mesma transação. Conta no limite:
+  `pending`, `sent` e `unknown`; `error` não conta. `pending` com mais de 15 min vale como vencido. Limite = por aluna em qualquer idioma,
+  7 x 24 h corridas (liberação mostrada em hora de Brasília). Teto extra: 15 lembretes por dia no total.
+- Resend: erro claro = `error` (libera de novo); tempo esgotado = `unknown` (conta no limite, a tela diz "não deu para confirmar");
+  cabeçalho `Idempotency-Key: teacher-reminder-<id>`; `reply_to` = `contato@`; remetente do secret `RESEND_FROM_EMAIL`; versão em texto puro.
+- A tela nunca recebe o e-mail (a resposta é só `{ ok, status, sent_at }`, nada de `to`); nunca logar o endereço.
+- Dias sem estudar = a MESMA conta da Situação (`lastStudyDay` do bloco do idioma, dia de Brasília), para o número da janela bater com o da lista.
+- Texto B só quando a aluna tem cartão da professora visível para ela; senão A.
+- Tudo da moldura (etiqueta, botão, assinatura, rodapé, nome do idioma) sai pelo `_ui_lang` lido no servidor; a janela avisa "Vai em inglês" e tem
+  "Restaurar rascunho"; teste varre o e-mail em inglês atrás de português.
+- Moldura: tipo novo `recado` e parágrafos (cada `\n\n` vira um `<p>`) num núcleo próprio da função (molde do `teacher-cards-digest`), sem mexer no
+  `email-brand.mjs` do `notification-cron` (assim a v41 não muda). Assunto sem quebra de linha, até 120 caracteres; mensagem até 2.000.
+- Tabela com `on delete cascade` nas duas contas (excluir conta não trava); RLS sem nenhuma policy; RPCs com revoke de public/anon.
+- Janela mostra também a data da última aula (só aviso).
+- Volta atrás: esconder o botão e apagar a função; a tabela e as funções saem pelo SQL Editor da autora (tem DROP).
+
 **Fica para depois**: link direto para a Revisão dos cartões da professora; lembrete por push/aviso no site; estatística de quem voltou
 depois do lembrete (dá para medir pelo UTM no GA4).
 
