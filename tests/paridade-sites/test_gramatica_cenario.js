@@ -187,7 +187,10 @@ function respostas(ex){
   check('fr: cena (bandeira em SVG ou emoji) igual', !flags.length, flags);
 }
 
-// Montagem dos exercícios (buildExerciseSet), mesma semente nos dois lados
+// Montagem dos exercícios (buildExerciseSet), mesma semente nos dois lados.
+// As OPÇÕES do Complete a frase não são comparadas pelo texto (só pela quantidade): desde o PR do "Complete a frase sem opção repetida"
+// (commit 217be65, 2026-11-28) e do mínimo de 4 opções (05d8689) elas mudam DE PROPÓSITO (o REF antigo repetia "coûte"); o resto da
+// montagem (formato, modo, frase, blocos, lacuna) continua comparado. Teste das opções: tests/complete-a-frase/test_opcoes.js.
 {
   const semente = (ctx, s) => { let x = s; ctx.Math = Object.create(Math); ctx.Math.random = () => (x = (x * 16807) % 2147483647) / 2147483647; };
   let n = 0, diff = [], cenarios = 0;
@@ -195,7 +198,7 @@ function respostas(ex){
     const r = [A, B].map(ctx => {
       semente(ctx, s);
       vm.runInContext('var __set = buildExerciseSet(UNITS.find(x => x.id === ' + JSON.stringify(u.id) + '));', ctx);
-      return JSON.stringify(ctx.__set.map(e => [e.format, e.mode, e.phrase && e.phrase.f, (e.options || []).map(o => o.f), (e.shuffledBlocks || []).map(b => b.f), e.blankIdx]));
+      return JSON.stringify(ctx.__set.map(e => [e.format, e.mode, e.phrase && e.phrase.f, (e.options || []).length, (e.shuffledBlocks || []).map(b => b.f), e.blankIdx]));
     });
     n++;
     cenarios += (r[1].match(/"scenario"/g) || []).length;
@@ -302,7 +305,7 @@ check('fr/app.js sem SCENARIO_FLAG_SVG próprio', !/^const SCENARIO_FLAG_SVG/m.t
   for (const u of zhUnits) for (const sd of [3, 99]) {
     const r = [ZA, ZB].map(ctx => { let x = sd; ctx.Math = Object.create(Math); ctx.Math.random = () => (x = (x * 16807) % 2147483647) / 2147483647;
       vm.runInContext('var __set = buildExerciseSet(UNITS.find(x => x.id === ' + JSON.stringify(u.id) + '));', ctx);
-      return JSON.stringify(ctx.__set.map(e => [e.format, e.mode, e.phrase && e.phrase.c, (e.options || []).map(o => o.c), (e.shuffledBlocks || []).map(b => b.c), e.blankIdx])); });
+      return JSON.stringify(ctx.__set.map(e => [e.format, e.mode, e.phrase && e.phrase.c, (e.options || []).length, (e.shuffledBlocks || []).map(b => b.c), e.blankIdx])); });
     n++;
     if (r[0] !== r[1] && diff.length < 2) diff.push({ u: u.id, a: r[0].slice(0, 300), b: r[1].slice(0, 300) });
   }
