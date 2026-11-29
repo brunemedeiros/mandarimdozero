@@ -2878,6 +2878,52 @@ window.I18N_CATALOG['en'] = {
   'admin.overview.att.rot.purge_restart': 'Cleanup of course restart copies', // ALTA
   'admin.overview.att.rot.purge_typed': 'Cleanup of text typed in the Review Bank', // ALTA
   'admin.overview.att.rot.oauth_purge': 'Cleanup of pending connections (Google and Notion)', // ALTA
+  // Escrever lembrete (Visão Geral, migration 162, 2026-11-29)
+  'admin.overview.rem.list.button': 'Write a reminder', // ALTA
+  'admin.overview.rem.list.sent': 'Reminder sent on {date}', // ALTA
+  'admin.overview.rem.title': 'Reminder for {name}', // ALTA
+  'admin.overview.rem.title.loading': 'Reminder', // ALTA
+  'admin.overview.rem.loadError': 'Could not open the reminder right now. Please try again in a moment.', // ALTA
+  'admin.overview.rem.info.days': { one: '{n} day without studying', other: '{n} days without studying' }, // ALTA
+  'admin.overview.rem.info.never': 'Has never studied on the site', // ALTA
+  'admin.overview.rem.info.emailPt': 'Email in Portuguese', // ALTA
+  'admin.overview.rem.info.emailEn': 'Email in English', // ALTA
+  'admin.overview.rem.info.variantA': 'Text A (no cards from you)', // ALTA
+  'admin.overview.rem.info.variantB': 'Text B (has cards from you)', // ALTA
+  'admin.overview.rem.info.variantC': 'Text C (has not started yet)', // ALTA
+  'admin.overview.rem.info.lastClass': 'Last class on record: {date}.', // ALTA
+  'admin.overview.rem.warn.english': "{name}'s site is in English, so the email goes out in English. If you edit the text, write it in English.", // ALTA
+  'admin.overview.rem.warn.auto': '{name} got the automatic "we miss you" notice on {date}.', // ALTA
+  'admin.overview.rem.field.subject': 'Subject', // ALTA
+  'admin.overview.rem.field.body': 'Message', // ALTA
+  'admin.overview.rem.field.note': 'The email button, your signature with photo and the unsubscribe link are added automatically. Replies go to the contato@ inbox.', // ALTA
+  'admin.overview.rem.restore': 'Restore draft', // ALTA
+  'admin.overview.rem.cancel': 'Cancel', // ALTA
+  'admin.overview.rem.send': 'Send', // ALTA
+  'admin.overview.rem.sending': 'Sending…', // ALTA
+  'admin.overview.rem.confirm.title': 'Send the reminder to {name}?', // ALTA
+  'admin.overview.rem.confirm.desc': 'The email goes to the account address. Once sent, it cannot be undone.', // ALTA
+  'admin.overview.rem.done.sent': 'Reminder sent to {name} on {date} ✓', // ALTA
+  'admin.overview.rem.done.unknown': 'Could not confirm whether the email went out. So it does not arrive twice, this reminder counts as sent.', // ALTA
+  'admin.overview.rem.why.email_off': '{name} turned off reminder emails in Settings, so it cannot be sent.', // ALTA
+  'admin.overview.rem.why.weekly_limit': 'You already sent {name} a reminder on {date}. The next one is available on {next}.', // ALTA
+  'admin.overview.rem.why.daily_cap': 'You already sent 15 reminders today. More are available tomorrow.', // ALTA
+  'admin.overview.rem.why.no_email': 'This account has no email.', // ALTA
+  'admin.overview.rem.why.language_unavailable': 'The Portuguese site is not open yet.', // ALTA
+  'admin.overview.rem.why.not_linked': 'This account is no longer linked to you in this language.', // ALTA
+  'admin.overview.rem.why.other': 'It cannot be sent right now.', // ALTA
+  'admin.overview.rem.err.weekly_limit': 'A reminder already went to this person in the last 7 days.', // ALTA
+  'admin.overview.rem.err.email_off': 'Reminder emails are turned off for this account.', // ALTA
+  'admin.overview.rem.err.daily_cap': 'You already sent 15 reminders today. More are available tomorrow.', // ALTA
+  'admin.overview.rem.err.no_email': 'This account has no email.', // ALTA
+  'admin.overview.rem.err.language_unavailable': 'The Portuguese site is not open yet.', // ALTA
+  'admin.overview.rem.err.not_linked': 'This account is no longer linked to you in this language.', // ALTA
+  'admin.overview.rem.err.invalid_subject': 'Write a subject (up to 120 characters).', // ALTA
+  'admin.overview.rem.err.invalid_body': 'Write the message (up to 2,000 characters).', // ALTA
+  'admin.overview.rem.err.forbidden': 'Only the admin can send reminders.', // ALTA
+  'admin.overview.rem.err.resend_failed': 'The email did not go out. Please try again in a moment.', // ALTA
+  'admin.overview.rem.err.email_not_configured': 'Email sending is not set up on the server.', // ALTA
+  'admin.overview.rem.err.generic': 'Could not send. Please try again in a moment.', // ALTA
   'reports.filter.openUnanswered': 'Open, unanswered', // ALTA
   'panel.tab.notifications': 'Notifications', // ALTA
   'panel.tab.reports': 'Reports', // ALTA
