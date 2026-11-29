@@ -4736,4 +4736,5 @@ window.I18N_CATALOG['en'] = {
   'publicProfile.footer.cta': 'Create my account →', // ALTA
   'publicDeck.modal.title': 'Public Deck', // ALTA
   'painel.busca.vazio': 'Nothing matches those letters.', // ALTA
+  'panel.classLog.whoPlaceholder': 'Choose students or a class', // ALTA
 };

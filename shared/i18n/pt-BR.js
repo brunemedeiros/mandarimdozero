@@ -4755,4 +4755,5 @@ window.I18N_CATALOG['pt-BR'] = {
   'publicProfile.footer.cta': 'Criar minha conta →',
   'publicDeck.modal.title': 'Deck público',
   'painel.busca.vazio': 'Nada encontrado com essas letras.',
+  'panel.classLog.whoPlaceholder': 'Escolher alunos ou turma',
 };

@@ -40,3 +40,19 @@ Fica de fora por decisão da autora: escolha de deck (árvore, poucos itens por 
 ## Pendências de fora do repositório
 - Central de Respostas e Jogo de Conjugações (artefatos): auditar depois.
 - Design system da marca fora do site (Canva/artefato): registrar as 5 regras quando a autora disser onde fica.
+
+## "Para quem" (Aulas) como menu suspenso (2026-11-29, pedido da autora; prévia antes de mesclar)
+- A lista sempre aberta (filtro de curso, busca, Selecionar todos, Alunos, Turmas) foi para dentro de um `details.p-popover`
+  (`[data-classlog-who-menu]`, `shared/admin-class-logs.js`); fechado, o botão mostra os nomes escolhidos ou "Escolher alunos ou turma".
+- Botão Pronto fecha e devolve o foco; a lista para antes da barra de abas do celular (altura calculada ao abrir).
+- Linhas com 44 px no celular e linha separadora de ponta a ponta (o Pico punha `width: fit-content`). CSS em `shared/aulas-painel.css`.
+
+## Outras listas sempre abertas (levantamento de 2026-11-29, aguarda decisão da autora)
+Candidatas a menu suspenso: Mural "Turma ou aluno:" (chips sem limite), Mural "Alunos da turma", Banco de Revisão aba Alunos (lista
+que cresce), Painel de cartões "Tags", Google Agenda "Agendas". Ficam abertas: Presença, Competências, tipos de cartão, filtros curtos,
+listas de trabalho com ações em lote. Já são suspensas (modelo): "Escolher pessoas" em Cartões e "Quem vai receber" em Material de apoio.
+
+## Artifacts (auditoria de 2026-11-29, sem alterar)
+- Jogo de Conjugações: nenhum menu suspenso.
+- Central da Prof Brune (a autora confirma se é a "Central de Respostas"): ~35 menus comuns; letra de 15 px (zoom no iPhone);
+  escolha de aluno no Financeiro e no lançamento sem busca. Regras 2, 3 e 5 já cumpridas pelo menu do aparelho.
