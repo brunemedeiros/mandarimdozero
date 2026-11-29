@@ -343,3 +343,7 @@
 .rb-struggle-typed .rb-typed-list{ margin:0; }
 .rb-item.is-focus{ outline:2px solid var(--rb-bad); outline-offset:2px; }
 @media (max-width: 600px){ .rb-struggle .rb-btn{ min-height:44px; } }
+/* Busca do menu de alunos (painel-ui.js): o campo fica sem a borda dos campos do Banco (.rb input[type=text] logo acima), senão aparece caixa dentro de caixa. */
+.rb .p-busca-select .p-grupo-entrada input{ border:0; border-radius:0; background:transparent; box-shadow:none; padding:.55rem 0; max-width:none; }
+.rb .p-busca-select .p-grupo-entrada input:focus-visible{ outline:none; } /* o anel de foco é o da caixa redonda (.p-grupo-entrada:focus-within) */
+@media (max-width: 899px){ .rb .p-busca-select .p-grupo-entrada input{ font-size:16px; } }
