@@ -26,11 +26,14 @@ Feito em 2026-11-29 (prévia aprovada antes do resto):
 - Guia de estilo do Painel: seção "Menu suspenso: as 5 regras" (`#menu-suspenso`).
 - ⋯ do Painel (`details.p-menu`) abre para cima quando não cabe embaixo e cabe em cima (`posicionarMenu` em `shared/painel/painel-ui.js`, marca `data-abre="acima"`, CSS em `painel-componentes.css`). Teste em `tests/menus-suspensos/`.
 
-Falta (aguarda a autora aprovar a prévia):
-- Abrir para cima: ⋯ do cartão de amigo (`.friend-card-menu`), `.deck-more-menu`.
+Itens 1, 3 e 4 (aprovados em 2026-11-29):
+- Peça comum nova `shared/menus.js` (`MenusSuspensos.setas` e `MenusSuspensos.abrirAcima`) + `shared/menus.css`, ligadas no fr e no zh.
+- Abrir para cima: ⋯ do cartão de amigo e ⋯ dos Decks.
+- Setas/Home/End: ⋯ dos Decks (seta no botão abre), ⋯ do cartão de amigo, menu da bandeira (seta no botão abre; Esc devolve o foco).
+- 44 px no celular: botão e itens do ⋯ do Painel, itens do ⋯ do amigo, botão de idioma da página de entrada.
+
+Item 2 (busca nas listas que crescem): prévia mostrada em 2026-11-29, aguarda aprovação.
 - Busca nos `<select>` que crescem: aluno em Cartões (`teacher-cards-ui.js`), Material de apoio (`teacher-materials-ui.js`) e Mural (`mural.js`); decks (`deck-browser.js`, `my-flashcards.js`); vínculo no Banco (`review-bank.js`); contas (`teacher-students-ui.js`).
-- 44 px no celular: ⋯ do Painel (~30 px, itens ~36 px), botão de idioma da página inicial (38 px).
-- Setas do teclado: `.deck-more-menu`, `.friend-card-menu`, `.lang-switcher-dropdown`.
 
 ## Pendências de fora do repositório
 - Central de Respostas e Jogo de Conjugações (artefatos): auditar depois.

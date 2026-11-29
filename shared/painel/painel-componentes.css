@@ -370,6 +370,11 @@
 .painel details.p-menu > summary::after{ display: none; }
 .painel details.p-menu[data-alinhar="fim"] > .p-menu-lista{ left: auto; right: 0; }
 .painel details.p-menu[data-abre="acima"] > .p-menu-lista{ top: auto; bottom: calc(100% + .4rem); } /* posto pelo painel-ui.js quando não cabe embaixo */
+/* Celular: botão ⋯ e itens com 44 px (regra 1 de .claude/rules/menus-suspensos.md), inclusive o botão pequeno das linhas de tabela. */
+@media (max-width: 899px){
+  .painel details.p-menu > summary, .painel details.p-menu > summary.p-pequeno{ min-height: 44px; min-width: 44px; }
+  .painel .p-menu-lista .p-menu-item{ min-height: 44px; }
+}
 
 /* ---------- Tecla (KBD do shadcn) ---------- */
 .painel kbd{ display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.5rem; padding: 0 .4rem; border: 1px solid var(--p-linha); border-bottom-width: 2px; border-radius: 6px; background: var(--p-superficie); color: var(--p-tinta-suave); font-family: inherit; font-size: .75rem; font-weight: 800; line-height: 1; }

@@ -85,8 +85,57 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
     await sum.evaluate(el => { const r = el.getBoundingClientRect(); window.scrollBy(0, r.top - 300); }); await sleep(200);
     await sum.click(); await sleep(200);
     L(`guia ${w}: com espaço embaixo, abre para baixo como antes`, await p.evaluate(() => !document.querySelector('#menu-acoes details.p-menu').hasAttribute('data-abre')));
+    if (w < 500){
+      const alt = await p.evaluate(() => { const d = document.querySelector('#menu-acoes details.p-menu'); return { s: d.querySelector('summary').getBoundingClientRect().height, i: [...d.querySelectorAll('.p-menu-item')].filter(x => x.getClientRects().length).map(x => x.getBoundingClientRect().height) }; });
+      L(`guia ${w}: no celular, botão e itens do ⋯ com 44 px`, alt.s >= 44 && alt.i.length > 0 && alt.i.every(x => x >= 44), alt);
+    }
     L(`guia ${w}: sem erros de JS`, h.errors.length === 0, h.errors);
     await h.close();
   }
+  // ---- Menu de idioma do topo (bandeira): teclado
+  for (const lang of ['fr', 'zh']) {
+    const h = await abrir({ lang, width: 1280, height: 900 }); const p = h.page;
+    await p.focus('#lang-switcher-btn'); await p.keyboard.press('ArrowDown'); await sleep(100);
+    const itens = await p.evaluate(() => [...document.querySelectorAll('#lang-switcher-dropdown .lang-switcher-item')].filter(i => i.getClientRects().length).length);
+    const a = await p.evaluate(() => ({ open: document.getElementById('lang-switcher-dropdown').classList.contains('open'), foco: document.activeElement.classList.contains('lang-switcher-item'), exp: document.getElementById('lang-switcher-btn').getAttribute('aria-expanded') }));
+    L(`${lang} bandeira: seta abre e vai ao 1º item`, itens > 0 && a.open && a.foco && a.exp === 'true', [itens, a]);
+    await p.keyboard.press('End');
+    const fim = await p.evaluate(() => { const l = [...document.querySelectorAll('#lang-switcher-dropdown .lang-switcher-item')].filter(i => i.getClientRects().length); return document.activeElement === l[l.length - 1]; });
+    L(`${lang} bandeira: End vai ao último`, fim);
+    await p.keyboard.press('Escape'); await sleep(100);
+    L(`${lang} bandeira: Esc fecha e devolve o foco`, await p.evaluate(() => !document.getElementById('lang-switcher-dropdown').classList.contains('open') && document.activeElement.id === 'lang-switcher-btn'));
+    L(`${lang} bandeira: sem erros de JS`, h.errors.length === 0, h.errors);
+    await h.close();
+  }
+  // ---- Menus do app perto do fim da tela abrem para cima (regra 2): ⋯ do cartão de amigo e ⋯ dos Decks, com o CSS real
+  for (const lang of ['fr', 'zh']) {
+    const h = await abrir({ lang, width: 390, height: 700 }); const p = h.page;
+    const r = await p.evaluate(() => {
+      const caixa = document.createElement('div');
+      caixa.innerHTML = `<div class="friend-card" style="position:fixed;left:10px;right:10px;bottom:10px;height:60px"><button type="button" class="friend-card-more" data-friend-menu="x">⋯</button><div class="friend-card-menu" role="menu"><button>Um</button><button>Dois</button><button>Três</button></div></div>
+        <details class="deck-more-menu" open style="position:fixed;right:10px;bottom:10px"><summary>⋯</summary><div class="deck-more-menu-list" role="menu"><button role="menuitem">A</button><button role="menuitem">B</button></div></details>`;
+      document.body.appendChild(caixa);
+      const fm = caixa.querySelector('.friend-card-menu'), dm = caixa.querySelector('.deck-more-menu');
+      const antes = { f: fm.getBoundingClientRect().bottom, d: dm.querySelector('.deck-more-menu-list').getBoundingClientRect().bottom };
+      MenusSuspensos.abrirAcima(fm, caixa.querySelector('.friend-card-more'), fm);
+      MenusSuspensos.abrirAcima(dm, dm.querySelector('summary'), dm.querySelector('.deck-more-menu-list'));
+      const fr = fm.getBoundingClientRect(), dr = dm.querySelector('.deck-more-menu-list').getBoundingClientRect();
+      const out = { vh: innerHeight, antes, f: [fm.getAttribute('data-abre'), fr.top, fr.bottom], d: [dm.getAttribute('data-abre'), dr.top, dr.bottom],
+        alt: [...fm.querySelectorAll('button')].map(b => b.getBoundingClientRect().height) };
+      caixa.remove(); return out;
+    });
+    L(`${lang}: os dois menus estavam cortados antes`, r.antes.f > r.vh && r.antes.d > r.vh, r);
+    L(`${lang}: ⋯ do amigo abre para cima e cabe`, r.f[0] === 'acima' && r.f[1] >= 0 && r.f[2] <= r.vh, r.f);
+    L(`${lang}: ⋯ dos Decks abre para cima e cabe`, r.d[0] === 'acima' && r.d[1] >= 0 && r.d[2] <= r.vh, r.d);
+    L(`${lang}: itens do ⋯ do amigo com 44 px no celular`, r.alt.every(x => x >= 44), r.alt);
+    L(`${lang}: sem erros de JS (menus do app)`, h.errors.length === 0, h.errors);
+    await h.close();
+  }
+  // ---- Página de entrada: botão de idioma com 44 px no celular
+  { const h = await abrir({ lang: 'fr', width: 390, height: 800 }); const p = h.page;
+    await p.goto(new URL(p.url()).origin + '/index.html'); await sleep(800);
+    const alt = await p.evaluate(() => { const b = document.querySelector('.site-lang-btn'); return b ? b.getBoundingClientRect().height : -1; });
+    L('entrada: botão de idioma com 44 px no celular', alt >= 44, alt);
+    await h.close(); }
   console.log(`menus-suspensos: ${ok}/${ok + bad} checks`); if (bad) process.exit(1);
 })().catch(e => { console.error(e); process.exit(1); });
