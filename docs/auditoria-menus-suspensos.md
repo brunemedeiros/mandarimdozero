@@ -21,8 +21,13 @@ Método: leitura do código (subagente) + medição no navegador (fr e zh, 390 p
 
 Correção da estimativa: a auditoria por leitura do código dizia 35 a 40 px nos menus da Revisão; medido no navegador eram 43 px.
 
-## Etapa 2 (pendente, só com autorização)
-- Abrir para cima perto do fim da tela: ⋯ do Painel (`.p-menu-lista`), ⋯ do cartão de amigo (`.friend-card-menu`), `.deck-more-menu`.
+## Etapa 2
+Feito em 2026-11-29 (prévia aprovada antes do resto):
+- Guia de estilo do Painel: seção "Menu suspenso: as 5 regras" (`#menu-suspenso`).
+- ⋯ do Painel (`details.p-menu`) abre para cima quando não cabe embaixo e cabe em cima (`posicionarMenu` em `shared/painel/painel-ui.js`, marca `data-abre="acima"`, CSS em `painel-componentes.css`). Teste em `tests/menus-suspensos/`.
+
+Falta (aguarda a autora aprovar a prévia):
+- Abrir para cima: ⋯ do cartão de amigo (`.friend-card-menu`), `.deck-more-menu`.
 - Busca nos `<select>` que crescem: aluno em Cartões (`teacher-cards-ui.js`), Material de apoio (`teacher-materials-ui.js`) e Mural (`mural.js`); decks (`deck-browser.js`, `my-flashcards.js`); vínculo no Banco (`review-bank.js`); contas (`teacher-students-ui.js`).
 - 44 px no celular: ⋯ do Painel (~30 px, itens ~36 px), botão de idioma da página inicial (38 px).
 - Setas do teclado: `.deck-more-menu`, `.friend-card-menu`, `.lang-switcher-dropdown`.

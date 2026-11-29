@@ -132,6 +132,21 @@
   });
   document.addEventListener('submit', function(e){ if (e.target.matches && e.target.matches('form.p-questionario')) e.preventDefault(); });
 
+  /* ---------- Menu de ações: abre para cima quando não cabe embaixo (regra 2 de .claude/rules/menus-suspensos.md) ---------- */
+  var FOLGA = 8; // px de respiro até a borda da tela
+  function posicionarMenu(d){
+    var lista = d.querySelector(':scope > .p-menu-lista'); if (!lista) return;
+    d.removeAttribute('data-abre');
+    var r = lista.getBoundingClientRect(), gatilho = d.querySelector(':scope > summary').getBoundingClientRect();
+    var faltaEmbaixo = r.bottom > window.innerHeight - FOLGA, cabeEmCima = gatilho.top - r.height - FOLGA >= FOLGA;
+    if (faltaEmbaixo && cabeEmCima) d.setAttribute('data-abre', 'acima');
+  }
+  // O evento toggle não borbulha, por isso a captura.
+  document.addEventListener('toggle', function(e){
+    var d = e.target; if (!d.matches || !d.matches('details.p-menu')) return;
+    if (d.open) posicionarMenu(d); else d.removeAttribute('data-abre');
+  }, true);
+
   /* ---------- Menu de navegação e Barra de menus: um aberto por vez, teclado e troca ao passar o mouse ---------- */
   function barraDe(d){ return d.closest('.p-menunav, .p-barramenus'); }
   // O evento toggle não borbulha, por isso a captura.

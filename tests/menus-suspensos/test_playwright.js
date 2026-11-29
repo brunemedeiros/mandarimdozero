@@ -69,5 +69,24 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
     L(`${lang} computador: sem erros de JS`, h.errors.length === 0, h.errors);
     await h.close();
   }
+  // ---- Painel: menu de ações perto do fim da tela abre para cima (regra 2), no guia de estilo
+  for (const [w, hh] of [[1280, 720], [390, 700]]) {
+    const h = await abrir({ lang: 'fr', width: w, height: hh });
+    const p = h.page;
+    await p.goto(new URL(p.url()).origin + '/shared/painel/guia-de-estilo.html#menu-acoes'); await sleep(800);
+    L(`guia ${w}: seção "Menu suspenso: as 5 regras" existe`, (await p.locator('#menu-suspenso li').count()) === 5);
+    const sum = p.locator('#menu-acoes details.p-menu > summary').first();
+    await sum.evaluate(el => { const r = el.getBoundingClientRect(); window.scrollBy(0, r.top - (innerHeight - r.height - 24)); }); await sleep(200);
+    await sum.click(); await sleep(200);
+    const pos = await p.evaluate(() => { const d = document.querySelector('#menu-acoes details.p-menu'), r = d.querySelector('.p-menu-lista').getBoundingClientRect(); return { abre: d.getAttribute('data-abre'), top: r.top, bottom: r.bottom, vh: innerHeight }; });
+    L(`guia ${w}: perto do fim, abre para cima e cabe na tela`, pos.abre === 'acima' && pos.top >= 0 && pos.bottom <= pos.vh, pos);
+    await p.keyboard.press('Escape'); await sleep(100);
+    L(`guia ${w}: ao fechar, a marca some`, await p.evaluate(() => !document.querySelector('#menu-acoes details.p-menu').hasAttribute('data-abre')));
+    await sum.evaluate(el => { const r = el.getBoundingClientRect(); window.scrollBy(0, r.top - 300); }); await sleep(200);
+    await sum.click(); await sleep(200);
+    L(`guia ${w}: com espaço embaixo, abre para baixo como antes`, await p.evaluate(() => !document.querySelector('#menu-acoes details.p-menu').hasAttribute('data-abre')));
+    L(`guia ${w}: sem erros de JS`, h.errors.length === 0, h.errors);
+    await h.close();
+  }
   console.log(`menus-suspensos: ${ok}/${ok + bad} checks`); if (bad) process.exit(1);
 })().catch(e => { console.error(e); process.exit(1); });
