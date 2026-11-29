@@ -191,6 +191,7 @@ Node (peças), Postgres local (RPCs), Playwright da aba, regressão de `tests/pa
 - `notification-cron`: `cronRunStart`/`cronRunFinish` (marcas `>>> REGISTRO DA RODADA`); nunca derruba a rotina (sem a tabela, só não registra).
   Nunca grava a lista de erros (pode citar contas). Teste `tests/central-de-controle/test_cron_runs_unit.js`.
 - A tabela ganha 1 linha por dia; sem limpeza por enquanto (cerca de 365 linhas por ano).
+- **1ª rodada registrada conferida (2026-11-29, só leitura na produção)**: `notification_cron_runs` id 1, começou 22:00:05 UTC e terminou 22:00:24, `ok`, 44 contas lidas, 29 avisos, 0 erros; `cron.job_run_details` do `notification-cron-diario` = `succeeded`; luz `notifications` em `admin_attention_summary()` = `ok` com `source: own` (registro próprio). A v41 fica; não precisa voltar para a v40.
 
 ## 7. Fase 3: menu lateral único (depois de usar a Visão Geral)
 
