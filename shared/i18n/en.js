@@ -4735,4 +4735,5 @@ window.I18N_CATALOG['en'] = {
   'publicProfile.footer.askZh': 'Want to study Mandarin too?', // ALTA
   'publicProfile.footer.cta': 'Create my account →', // ALTA
   'publicDeck.modal.title': 'Public Deck', // ALTA
+  'painel.busca.vazio': 'Nothing matches those letters.', // ALTA
 };

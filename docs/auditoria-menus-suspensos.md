@@ -32,8 +32,10 @@ Itens 1, 3 e 4 (aprovados em 2026-11-29):
 - Setas/Home/End: ⋯ dos Decks (seta no botão abre), ⋯ do cartão de amigo, menu da bandeira (seta no botão abre; Esc devolve o foco).
 - 44 px no celular: botão e itens do ⋯ do Painel, itens do ⋯ do amigo, botão de idioma da página de entrada.
 
-Item 2 (busca nas listas que crescem): prévia mostrada em 2026-11-29, aguarda aprovação.
-- Busca nos `<select>` que crescem: aluno em Cartões (`teacher-cards-ui.js`), Material de apoio (`teacher-materials-ui.js`) e Mural (`mural.js`); decks (`deck-browser.js`, `my-flashcards.js`); vínculo no Banco (`review-bank.js`); contas (`teacher-students-ui.js`).
+Item 2 (aprovado em 2026-11-29, só no Painel): `<select data-p-busca>` com mais de 10 opções ganha busca com lista
+(`buscaEmSelect` em `shared/painel/painel-ui.js`; o select fica escondido como fonte do valor; "Todos os alunos" vira a 1ª linha e
+o texto de ajuda; apagar o texto volta para ele). Ligado em: aluno em Cartões, Material de apoio e Mural; vínculo de conta no Banco.
+Fica de fora por decisão da autora: escolha de deck (árvore, poucos itens por aluna). Ainda sem busca: contas em `teacher-students-ui.js`.
 
 ## Pendências de fora do repositório
 - Central de Respostas e Jogo de Conjugações (artefatos): auditar depois.

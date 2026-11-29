@@ -432,6 +432,11 @@
 .painel .p-combo-lista li[aria-selected="true"]::after{ content: "\2713"; color: var(--p-marca-escura); font-weight: 800; }
 .painel .p-combo-vazio{ margin: 0; padding: .6rem .7rem; color: var(--p-tinta-suave); font-size: .88rem; }
 .painel .p-combo-vazio[hidden]{ display: none; }
+/* Busca em menu comum (select[data-p-busca], painel-ui.js): ocupa o lugar do select; fora do painel a própria caixa é .painel. */
+.p-busca-select{ display: inline-block; vertical-align: middle; width: 100%; max-width: 22rem; min-width: 12rem; }
+.painel.p-busca-select{ background: transparent; }
+.p-busca-select .p-combo-lista li{ font-weight: 600; }
+@media (max-width: 899px){ .p-busca-select .p-grupo-entrada{ min-height: 44px; } .p-busca-select input{ font-size: 16px; } .p-busca-select .p-combo-lista li{ min-height: 44px; } }
 
 /* ---------- Bloco que abre e fecha (Collapsible do shadcn) ---------- */
 .painel .p-colapsavel{ display: grid; gap: .5rem; max-width: 26rem; margin: 0; }

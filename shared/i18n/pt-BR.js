@@ -4754,4 +4754,5 @@ window.I18N_CATALOG['pt-BR'] = {
   'publicProfile.footer.askZh': 'Quer estudar mandarim também?',
   'publicProfile.footer.cta': 'Criar minha conta →',
   'publicDeck.modal.title': 'Deck público',
+  'painel.busca.vazio': 'Nada encontrado com essas letras.',
 };

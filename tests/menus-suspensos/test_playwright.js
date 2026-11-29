@@ -131,6 +131,52 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
     L(`${lang}: sem erros de JS (menus do app)`, h.errors.length === 0, h.errors);
     await h.close();
   }
+  // ---- Busca em menu comum (regra 4): select[data-p-busca] com mais de 10 opções, dentro e fora do painel
+  for (const [w, hh] of [[1280, 900], [390, 800]]) {
+    const h = await abrir({ lang: 'fr', width: w, height: hh }); const p = h.page;
+    await p.evaluate(() => {
+      const nomes = ['Ana Beatriz Lopes', 'Bruno Carvalho', 'Camila Ferraz', 'Daniel Moreira', 'Eduarda Pires', 'Felipe Andrade', 'Gabriela Souto', 'Helena Duarte', 'Igor Matos', 'Júlia Ramos', 'Mariana Alves', 'Mário Neves'];
+      const sel = (extra) => `<select aria-label="Aluno" ${extra}><option value="">Todos os alunos</option>${nomes.map((n, i) => `<option value="id${i}">${n}</option>`).join('')}</select>`;
+      const d = document.createElement('div'); d.id = 'teste-busca'; d.style.cssText = 'position:fixed;top:60px;left:10px;right:10px;z-index:99999;background:#fff;padding:10px';
+      d.innerHTML = `<div class="painel"><div class="p-ferramentas" id="tb-dentro">${sel('data-p-busca data-teste="dentro"')}</div></div>
+        <div id="tb-fora"><label>${sel('data-p-busca data-teste="fora"')}</label></div>
+        <div id="tb-curto"><select data-p-busca data-teste="curto"><option value="">Todos</option><option value="a">A</option></select></div>`;
+      document.body.appendChild(d);
+      window.__mud = [];
+      d.addEventListener('change', e => window.__mud.push(e.target.dataset.teste + ':' + e.target.value));
+    });
+    await sleep(150);
+    const est = await p.evaluate(() => ({ dentro: !!document.querySelector('#tb-dentro .p-combo'), fora: !!document.querySelector('#tb-fora .p-busca-select.painel .p-combo'),
+      curto: !!document.querySelector('#tb-curto .p-combo'), selEscondido: document.querySelector('[data-teste="dentro"]').hidden,
+      ph: document.querySelector('#tb-dentro input').placeholder }));
+    L(`busca ${w}: select longo vira busca (dentro e fora do painel); curto fica como está`, est.dentro && est.fora && !est.curto && est.selEscondido, est);
+    L(`busca ${w}: "Todos os alunos" vira o texto de ajuda`, est.ph === 'Todos os alunos', est.ph);
+    for (const lugar of ['dentro', 'fora']) {
+      const inp = `#tb-${lugar} .p-combo input`;
+      await p.click(inp); await sleep(80);
+      const todas = await p.evaluate(s => [...document.querySelectorAll(s.replace('input', 'li[role=option]'))].filter(l => !l.hidden).length, inp);
+      L(`busca ${w} ${lugar}: sem nada digitado mostra a lista inteira (13)`, todas === 13, todas);
+      await p.keyboard.type('mar'); await sleep(80);
+      const vis = await p.evaluate(s => [...document.querySelectorAll(s.replace('input', 'li[role=option]'))].filter(l => !l.hidden).map(l => l.textContent), inp);
+      L(`busca ${w} ${lugar}: "mar" acha Mariana e Mário`, vis.join('|') === 'Mariana Alves|Mário Neves', vis);
+      await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await sleep(80);
+      const esc = await p.evaluate(([s, l]) => ({ v: document.querySelector(`[data-teste="${l}"]`).value, txt: document.querySelector(s).value, mud: window.__mud.slice(-1)[0] }), [inp, lugar]);
+      L(`busca ${w} ${lugar}: seta + Enter escolhe Mário e avisa a tela (change)`, esc.v === 'id11' && esc.txt === 'Mário Neves' && esc.mud === lugar + ':id11', esc);
+      await p.click(inp); await p.keyboard.press('Control+A'); await p.keyboard.press('Backspace'); await sleep(80);
+      const volta = await p.evaluate(l => ({ v: document.querySelector(`[data-teste="${l}"]`).value, mud: window.__mud.slice(-1)[0] }), lugar);
+      L(`busca ${w} ${lugar}: apagar o texto volta para "Todos"`, volta.v === '' && volta.mud === lugar + ':', volta);
+      await p.keyboard.press('Escape');
+    }
+    if (w < 500) {
+      const alt = await p.evaluate(() => { const i = document.querySelector('#tb-dentro .p-combo input'); return { caixa: i.closest('.p-grupo-entrada').getBoundingClientRect().height, fs: parseFloat(getComputedStyle(i).fontSize) }; });
+      L('busca celular: campo com 44 px e letra de 16 px', alt.caixa >= 44 && alt.fs >= 16, alt);
+    }
+    await p.evaluate(() => { const c = document.querySelector('#tb-dentro .p-combo'); c.closest('.p-ferramentas').innerHTML = c.closest('.p-ferramentas').innerHTML.replace(/<div class="p-busca-select[\s\S]*$/, ''); });
+    await sleep(150);
+    L(`busca ${w}: tela redesenhada ganha a busca de novo`, await p.evaluate(() => document.querySelectorAll('#tb-dentro .p-combo').length === 1));
+    L(`busca ${w}: sem erros de JS`, h.errors.length === 0, h.errors);
+    await h.close();
+  }
   // ---- Página de entrada: botão de idioma com 44 px no celular
   { const h = await abrir({ lang: 'fr', width: 390, height: 800 }); const p = h.page;
     await p.goto(new URL(p.url()).origin + '/index.html'); await sleep(800);
