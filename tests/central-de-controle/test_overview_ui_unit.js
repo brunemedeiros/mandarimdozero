@@ -151,6 +151,8 @@ check('luzes: nomes das rotinas traduzidos', att.includes('Google Agenda') && at
 check('luzes: job fora do mapa aparece pelo nome, escapado', att.includes('&lt;b&gt;novo-job&lt;/b&gt;') && !att.includes('<b>novo-job'));
 check('luzes: horário em Brasília (04:50 UTC = 01:50)', att.includes('última vez 28/11, 01:50') || att.includes('última vez 28/11 01:50'), att.slice(att.indexOf('última vez'), att.indexOf('última vez') + 30));
 check('luzes: avisos diários marcados "só a ordem de envio" com a nota explicando', att.includes('(só a ordem de envio)') && att.includes('só dá para ver que a ordem foi enviada'));
+const own = run('aovAttentionHTML(E)', { E: { counts: ATT.counts, routines: [{ key: 'notifications', source: 'own', state: 'error', detail: 'some_failed', last_run: '2026-11-28T22:00:30Z' }] } });
+check('avisos diários com registro próprio (161): sem a nota "só a ordem de envio", com "algumas contas deram erro"', !own.includes('só a ordem de envio') && !own.includes('só dá para ver') && own.includes('algumas contas deram erro'));
 const page2 = run('aovPageHTML(S, () => true)', { S: ST({ attention: ATT }) });
 check('página: a caixa fica acima dos filtros', page2.indexOf('data-aov="atencao"') > -1 && page2.indexOf('data-aov="atencao"') < page2.indexOf('data-aov="filtros"'));
 

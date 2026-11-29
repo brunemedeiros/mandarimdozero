@@ -2861,6 +2861,7 @@ window.I18N_CATALOG['en'] = {
   'admin.overview.att.detail.disabled': 'turned off in the scheduler', // ALTA
   'admin.overview.att.detail.not_connected': 'not connected', // ALTA
   'admin.overview.att.detail.cron_failed': 'the last run failed', // ALTA
+  'admin.overview.att.detail.some_failed': 'some accounts failed', // ALTA
   'admin.overview.att.rot.bank_notebooks': 'Review Bank: reading the notebooks', // ALTA
   'admin.overview.att.rot.bank_cards': 'Review Bank: overnight cards', // ALTA
   'admin.overview.att.rot.bank_sweep': 'Review Bank: routine queue', // ALTA
