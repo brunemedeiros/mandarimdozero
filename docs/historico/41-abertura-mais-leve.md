@@ -51,3 +51,12 @@ das opções muda. `tests/paridade-sites/test_atalhos.js` passou a recomeçar a 
 
 Abertura comprimida contra a `main`: fr 1.739 -> 1.157 KB (-33%), zh 1.568 -> 1.031 KB (-34%). Simulação HTTP/2 com 150 ms e
 1,6 Mbps: fr 9,6 -> 5,9 s, zh 8,5 -> 5,2 s, 0 erros de página. Depois de publicar: medir no ar com o 4G lento do Chrome (antes: 12,5 s).
+
+## No ar (PR #562, mesclado em 2026-11-29)
+
+Publicação conferida: código no ar sem comentários e a abertura sem jszip/sql.js. Medida no site de verdade com o "4G lento" do Chrome
+(150 ms, 1,6 Mbps, CPU 4x, Pixel 7, 3 vezes, mediana da página pronta): fr 12,5 -> 10,4 s (-17%), zh 12,5 -> 9,7 s (-22%). O ganho
+no ar é menor que o da simulação HTTP/2 (-38%): a medida do Chrome põe 150 ms em CADA um dos ~220 pedidos e o HTML de cada página
+(~95 KB comprimidos, com o CSS escrito dentro) não foi limpo. No ar, depois de publicar: `tests/missoes-animadas/` 57/57 e
+`tests/publicacao-limpa/test_anki_sob_demanda.js` 14/14 apontados para app.profbrune.com.br; 0 erros de página e 0 bloqueios da CSP.
+Próximas etapas (3 a 5) e o CSS de dentro do HTML (`docs/css-comum/plano.md`) continuam esperando a dona.
