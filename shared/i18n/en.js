@@ -3713,6 +3713,10 @@ window.I18N_CATALOG['en'] = {
   'rb.skip': 'Skip', // ALTA
   'rb.statsEmpty': 'No answers recorded yet. Numbers show up after the next class mode.', // ALTA
   'rb.studentsAria': 'Students', // ALTA
+  'rb.pickAria': 'Choose a student', // ALTA
+  'rb.pickPend': '{n} to check', // ALTA
+  'rb.archivedTag': 'archived', // ALTA
+  'rb.nothingToCheck': 'Nothing to check', // ALTA
   'rb.toCheck': 'To check', // ALTA
   'rb.toCheckColon': 'To check:', // ALTA
   'rb.today': 'Today', // ALTA

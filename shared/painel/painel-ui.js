@@ -297,6 +297,12 @@
     var inp = c.querySelector('input'), q = (c._rotulo && inp.value === c._rotulo) ? '' : semAcento(inp.value), visiveis = 0;   // com o escolhido no campo, mostra todos
     comboItens(c).forEach(function(i){ var ok = !q || semAcento(i.textContent).indexOf(q) >= 0; i.hidden = !ok; if (ok) visiveis++; i.classList.remove('p-ativo'); });
     var vazio = c.querySelector('.p-combo-vazio'); if (vazio) vazio.hidden = visiveis > 0;
+    // Título de grupo (<optgroup>): só aparece se sobrou alguma opção dele.
+    Array.prototype.forEach.call(c.querySelectorAll('.p-combo-grupo'), function(g){
+      var n = g.nextElementSibling, algum = false;
+      while (n && !n.classList.contains('p-combo-grupo')){ if (n.getAttribute('role') === 'option' && !n.hidden){ algum = true; break; } n = n.nextElementSibling; }
+      g.hidden = !algum;
+    });
     var primeiro = comboItens(c).filter(function(i){ return !i.hidden; })[0]; if (primeiro) comboAtivar(c, primeiro);
   }
   function comboAtivar(c, item){
@@ -334,7 +340,7 @@
      Fora de uma área .painel (Mural, Banco), a caixa leva a classe painel para receber o estilo. Telas que se redesenham: o
      MutationObserver aplica de novo. */
   var LIMITE_BUSCA = 10;
-  function assinatura(sel){ return Array.prototype.map.call(sel.options, function(o){ return o.value + '\u0001' + o.textContent + (o.disabled ? '\u0002' : ''); }).join('\u0003'); }
+  function assinatura(sel){ return Array.prototype.map.call(sel.options, function(o){ return o.value + '\u0001' + o.textContent + (o.disabled ? '\u0002' : '') + (o.parentNode.nodeName === 'OPTGROUP' ? '\u0004' + o.parentNode.label : ''); }).join('\u0003'); }
   function buscaEmSelect(sel){
     var ass = assinatura(sel);
     if (sel._pBusca){
@@ -352,8 +358,12 @@
     inp.setAttribute('aria-controls', id); inp.setAttribute('autocomplete', 'off'); inp.type = 'text';
     inp.setAttribute('aria-label', sel.getAttribute('aria-label') || (sel.options[0] && sel.options[0].textContent) || '');
     var ul = document.createElement('ul'); ul.className = 'p-combo-lista'; ul.id = id; ul.setAttribute('role', 'listbox'); ul.hidden = true;
-    var vazioOpt = null, ajuda = '';
+    var vazioOpt = null, ajuda = '', grupoAtual = null;
     Array.prototype.forEach.call(sel.options, function(o){
+      if (o.parentNode.nodeName === 'OPTGROUP' && o.parentNode !== grupoAtual && !o.disabled){   // <optgroup>: título da seção, não clicável
+        grupoAtual = o.parentNode;
+        var gh = document.createElement('li'); gh.className = 'p-combo-grupo'; gh.setAttribute('role', 'presentation'); gh.textContent = grupoAtual.label; ul.appendChild(gh);
+      }
       if (o.disabled){ if (o.value === '' && !ajuda) ajuda = o.textContent.trim(); return; }   // "Selecione uma conta": só texto de ajuda
       var li = document.createElement('li'); li.setAttribute('role', 'option'); li.setAttribute('data-valor', o.value); li.textContent = o.textContent.trim();
       li.setAttribute('aria-selected', String(o.selected)); ul.appendChild(li);
