@@ -368,6 +368,30 @@ function rbMissStreak(reviews, itemId){
   Object.values(by).forEach(list => { let n = 0; for (const r of list){ if (r.outcome !== 'errou') break; n++; } if (n > best) best = n; });
   return best;
 }
+// Aba Erros (decisão da autora, 2026-10-19): o item sai de Erros só depois de 2 acertos seguidos (aula e casa juntas).
+// Entra se, para alguma pessoa, o último erro ainda não foi seguido de 2 'acertou' (Com ajuda quebra a sequência: só contam
+// os acertos mais novos que ela). Item sem respostas gravadas mas com last_result 'errou' (importado) continua em Erros.
+const RB_ERRORS_CLEAR_HITS = 2;
+function rbInErros(reviews, item){
+  const mine = rbItemReviews(reviews, item.id);
+  if (!mine.length) return item.last_result === 'errou';
+  const by = {};
+  mine.forEach(r => { const k = r.student_id || '-'; (by[k] = by[k] || []).push(r); });
+  return Object.values(by).some(list => {
+    let hits = 0, broken = false;
+    for (const r of list){
+      if (r.outcome === 'errou') return hits < RB_ERRORS_CLEAR_HITS;
+      if (r.outcome === 'ajuda') broken = true;
+      else if (r.outcome === 'acertou' && !broken) hits++;
+    }
+    return false;
+  });
+}
+function rbErrosItems(items, reviews, limit){
+  return (items || []).filter(i => i.status === 'aprovado' && rbInErros(reviews, i))
+    .sort((a, b) => String(b.last_review_date || '').localeCompare(String(a.last_review_date || '')))
+    .slice(0, limit || 30);
+}
 const RB_MISS_STREAK_ALERT = 3;
 // Itens não cortados que a aluna errou as últimas 3 vezes ou mais (pode ser o cartão que está mal feito), mais erros primeiro.
 function rbStrugglingItems(items, reviews, min){
