@@ -234,10 +234,12 @@ conversa refazer trabalho. **Não colar os pedidos 1 e 2 daquele resumo** (refar
 - **Decisões da autora (2026-11-29)**: agrupado por aluno e por dia; seletor próprio **Meus alunos | Todos**; seletor de período próprio
   **7 dias | 15 dias | 1 mês** (no lugar de "só 7 dias"); fica logo depois do Precisa de você. Falta escolher os eventos (proposta acima).
 
-### 9.3 Plano: lembrete escolhido pela professora (plano completo, aguarda aprovação da autora)
+### 9.3 Plano: lembrete escolhido pela professora (aprovado em 2026-11-29)
 
 **Decisões da autora (2026-11-29)**: só e-mail; no máximo 1 por aluno por semana; quem desligou os e-mails não recebe; texto **B** para
 aluno com cartões da professora, **A** para quem não tem. Nunca envio em massa; nada sai sem o clique em "Enviar".
+Respostas às perguntas (2026-11-29): botão do B leva à página inicial do curso; respostas da aluna chegam em `contato@` (responder-para);
+botão só nas listas "Nenhum" e "Parado" (não em "Atenção").
 
 **Dados reais (produção, 2026-11-29)**: 14 alunos com vínculo ativo; os 14 com o e-mail de "Lembretes para voltar" (categoria
 `reengajamento`) ligado; 9 têm cartões da professora (`teacher_flashcards`), então 9 recebem o B e 5 o A.
