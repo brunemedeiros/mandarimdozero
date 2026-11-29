@@ -711,7 +711,7 @@ async function renderTeacherMuralSection(){
           ${st.tab !== 'mural' ? muralChipHTML('data-mural-sel="all"', t('mural.pick.all'), 0, st.sel === 'all') : ''}
           ${classrooms.map(c => muralChipHTML(`data-mural-sel="c:${c.id}"`, c.name, cUnread(c), st.sel === 'c:' + c.id)).join('')}
           ${roster.length ? `<label class="mc-student-pick"><span class="sr-only">${t('mural.pick.student')}</span>
-            <select class="profile-edit-input${studentSel ? ' is-active' : ''}" data-mural-student-select>
+            <select class="profile-edit-input${studentSel ? ' is-active' : ''}" data-mural-student-select data-p-busca>
               <option value="">${t('mural.pick.student')}</option>
               ${roster.map(s => `<option value="${escapeHTML(s.id)}"${s.id === studentSel ? ' selected' : ''}>${escapeHTML(s.name || '')}${s.unread ? ` (${s.unread})` : ''}</option>`).join('')}
             </select></label>` : ''}

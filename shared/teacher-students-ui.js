@@ -181,7 +181,7 @@ function tsuLinkDialogHTML(a){
   return `<dialog id="dlg-vincular-aluno" class="p-dialogo" aria-labelledby="dlg-vincular-aluno-t"><article>
     <header><button type="button" rel="prev" aria-label="${tsuEsc(t('common.close'))}" data-fechar-dialogo></button><h3 id="dlg-vincular-aluno-t">${tsuEsc(t('admin.students.linkTitle'))}</h3></header>
     <form id="admin-assign-student-form">
-      <label>${tsuEsc(t('admin.students.accountLabel'))}<select id="admin-student-username"><option value="" disabled selected>${tsuEsc(t('admin.students.selectAccount'))}</option>${a.options}</select></label>
+      <label>${tsuEsc(t('admin.students.accountLabel'))}<select id="admin-student-username" data-p-busca><option value="" disabled selected>${tsuEsc(t('admin.students.selectAccount'))}</option>${a.options}</select></label>
       <label>${tsuEsc(t('fieldEditor.field.language'))}<select id="admin-student-language">${a.languages}</select></label>
       <small>${tsuEsc(t('students.dialog.hint'))}</small>
       <p class="profile-edit-error" id="admin-assign-student-error" role="alert"></p>

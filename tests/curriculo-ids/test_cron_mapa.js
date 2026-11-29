@@ -1,7 +1,7 @@
 // Etapa 0b do currículo (docs/i18n/curriculo/04-lacunas-e-propostas-fr.md 2.4 e 2.6 item 7): o notification-cron conta
 // "N palavras prontas para revisar" pelo mapa GERADO STUDY_ITEM_GATE (scripts/gerar_mapa_cron.js), não mais por regex no
 // id + LESSON_VOCAB_MAP feito à mão.
-//   1. o trecho gerado dos dois arquivos (repo e cópia do painel) está em dia com o conteúdo (--conferir)
+//   1. o trecho gerado do arquivo do robô (repo) está em dia com o conteúdo (--conferir)
 //   2. ANTES x DEPOIS: a contagem nova é igual à da v25 (cópia congelada em cron_v25_referencia.js) para os saves
 //      simulados (fr e zh), em vários "agora", com o save cru, o save depois de uma ida e volta (com `released`) e o
 //      formato antigo (objeto inteiro com unitId/vocabIdx)
@@ -17,7 +17,7 @@ const G = require('../../scripts/gerar_mapa_cron.js');
 const ROOT = L.ROOT;
 const SOURCES = [
   ['repo', 'supabase/functions/notification-cron/index.ts'],
-  ['painel', 'docs/deploy/notification-cron-para-colar-no-painel.ts'],
+  // A cópia "para colar no painel" foi apagada em 2026-11-28 (obsoleta desde a v39: a produção roda um atalho para o arquivo do repositório).
 ];
 const DAY = 86400000;
 const NOWS = [Date.UTC(2026, 9, 10), Date.UTC(2026, 10, 1), Date.UTC(2027, 5, 1)];
@@ -72,7 +72,6 @@ console.log('== mapa gerado');
   const zwords = zctx.buildCardsFromUnits(zctx.UNITS).filter(c => c.origin === 'study' && c.vocabIdx != null);
   check('zh: toda palavra tem entrada (regra antiga de id)', zwords.length > 0 && zwords.every(c => gate.mandarim[c.id.replace(/-b$/, '')] && gate.mandarim[c.id.replace(/-b$/, '')][0] === String(c.unitId)));
   check('pt: sem mapa (sem trilha publicada)', !gate.portugues);
-  check('mapa igual nos dois arquivos', JSON.stringify(loadNew(SOURCES[1][1]).GATE) === JSON.stringify(gate));
 }
 
 // ============ 2. antes x depois ============

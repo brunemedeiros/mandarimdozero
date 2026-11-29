@@ -152,6 +152,7 @@ window.I18N_CATALOG['en'] = {
   'restart.modal.check': 'I understand: my {course} progress goes back to zero.', // ALTA
   'restart.modal.cancel': 'Cancel', // ALTA
   'restart.modal.yes': 'Restart from zero', // ALTA
+  'restart.modal.hint': 'Tick the box above to unlock the button.', // ALTA
   'restart.modal.working': 'Just a moment...', // ALTA
   'restart.err.generic': 'Could not restart right now. Nothing changed in your progress. Please try again in a moment.', // ALTA
   'restart.done': 'Done! The course restarted from zero. Enjoy the journey!', // ALTA
@@ -181,6 +182,7 @@ window.I18N_CATALOG['en'] = {
   'accountDelete.modal.label': 'Type your email to confirm', // ALTA
   'accountDelete.modal.cancel': 'Cancel', // ALTA
   'accountDelete.modal.yes': 'Delete forever', // ALTA
+  'accountDelete.modal.hint': 'Type your email above to unlock the button.', // ALTA
   'accountDelete.err.mismatch': 'The email does not match.', // ALTA
   'accountDelete.err.teacher': 'Teacher and administrator accounts cannot be deleted here. Please contact the administrator.', // ALTA
   'accountDelete.err.generic': 'We could not delete it right now. Please try again in a moment.', // ALTA
@@ -257,6 +259,7 @@ window.I18N_CATALOG['en'] = {
   'notif.cat.sistema': '⚙️ System', // ALTA
   'notif.cat.amigos': '👥 Friends', // ALTA
   'notif.cat.cartoes_professora': '📚 New cards from your teacher', // ALTA
+  'notif.cat.cartoes_professora_semanal': '📚 Weekly cards summary (Sunday morning)', // ALTA
   'notif.pref.inAppOnly': 'Friends only has in-app notifications', // ALTA
   'notif.pref.noEmail': 'Friends has no email notifications', // ALTA
   'notif.pref.emailOnly': 'This notice only exists by email', // ALTA
@@ -286,6 +289,28 @@ window.I18N_CATALOG['en'] = {
   'notif.pref.push.blocked': 'Notifications are blocked in your browser settings. Allow them there and try again.', // ALTA
   'notif.pref.push.denied': 'You did not allow notifications. You can try again whenever you like.', // ALTA
   'notif.pref.push.error': 'Could not turn on right now. Please try again.', // ALTA
+  // Ajuda e convite para ativar os alertas no celular (plano B e A, 2026-11-25, shared/push-convite.js)
+  'push.help.ios.title': 'On iPhone, one more step', // ALTA
+  'push.help.ios.intro': 'Apple only sends alerts from sites on your Home Screen. It takes 10 seconds:', // ALTA
+  'push.help.ios.step1': 'Tap ⬆️ <strong>Share</strong> in the Safari toolbar', // ALTA
+  'push.help.ios.step2': 'Scroll and tap <strong>Add to Home Screen</strong> → <strong>Add</strong>', // ALTA
+  'push.help.ios.step3': 'Open the site from the <strong>new icon</strong> and turn on alerts in Settings → Notifications', // ALTA
+  'push.help.blocked.title': 'Your phone blocked alerts from this site', // ALTA
+  'push.help.blocked.titleDesktop': 'Your browser blocked alerts from this site', // ALTA
+  'push.help.blocked.intro': 'The site can\'t ask again. Just allow it there, once:', // ALTA
+  'push.help.android.step1': 'Open the <strong>browser</strong> you installed the site with (Chrome, Opera, Samsung Internet...) and go to <strong>app.profbrune.com.br</strong>', // ALTA
+  'push.help.android.step2': 'Tap the <strong>lock</strong> next to the address (in Opera, the <strong>green shield</strong>) → <strong>Permissions</strong> (or <strong>Site settings</strong>) → <strong>Notifications</strong>', // ALTA
+  'push.help.android.step3': 'Choose <strong>Allow</strong>, then close the site and open it again', // ALTA
+  'push.help.android.appIcon': 'Tip: the small symbol on the corner of the site icon shows which browser installed it (the red "O" is Opera). If you can\'t find the lock or the shield, look in that browser\'s <strong>Settings</strong> → <strong>Site settings</strong> → <strong>Notifications</strong>.', // ALTA
+  'push.help.desktop.step1': 'Click the <strong>lock</strong> next to the site address', // ALTA
+  'push.help.desktop.step2': 'Under <strong>Notifications</strong>, choose <strong>Allow</strong> and reload the page', // ALTA
+  'push.help.retry': 'I allowed it, try again', // ALTA
+  'push.help.stillBlocked': 'Still blocked. Check the steps above, close the site and open it again.', // ALTA
+  'push.invite.title': 'Want a reminder so you don\'t lose your streak?', // ALTA
+  'push.invite.text': 'We\'ll let you know when today\'s review is ready or when your streak is at risk. You choose which alerts you want and can turn them off anytime.', // ALTA
+  'push.invite.enable': 'Turn on reminders', // ALTA
+  'push.invite.later': 'Not now', // ALTA
+  'push.invite.ok': 'Got it', // ALTA
   'notif.pref.titleMatrixInApp': 'In the app', // ALTA
   'notif.pref.titleMatrixPush': 'Push', // ALTA
   'notif.pref.titleMatrixEmail': 'Email', // ALTA
@@ -334,7 +359,7 @@ window.I18N_CATALOG['en'] = {
   'streakPop.friends.manyActiveNoName': '{k} active. Longest: {days}', // ALTA
   'streakPop.friends.none': 'Study on the same day and your streak together begins.', // ALTA
   'streakPop.friends.noFriends': 'Studying with someone helps you keep the rhythm.', // ALTA
-  'streakPop.friends.loading': 'Loading...', // ALTA
+  'streakPop.friends.loading': "Loading your friends' streaks...", // ALTA
   'streakPop.friends.error': 'Couldn\'t load your friends right now.', // ALTA
   'streakPop.friends.see': 'See friends', // ALTA
   'streakPop.friends.invite': 'Invite friends', // ALTA
@@ -367,6 +392,9 @@ window.I18N_CATALOG['en'] = {
   'review.mode.hard.desc': 'The ones you miss most', // ALTA
   'review.mode.match.name': 'Match', // MÉDIA -- nome do jogo; alternativa: "Matching"
   'review.mode.match.desc': 'Pairs game', // ALTA
+  'review.mode.speed.empty': 'No cards for today', // ALTA
+  'review.mode.hard.empty': 'No hard words yet', // ALTA
+  'review.mode.match.needWords': 'Needs {n} words', // ALTA
   'review.insufficientTitle': 'Not enough vocabulary yet', // ALTA
   'review.match.insufficientMin': 'The Match game needs at least {n} words already seen in completed lessons.', // ALTA
   'review.match.insufficientSome': 'The Match game needs at least a few words you have already studied successfully in Study.', // ALTA
@@ -435,6 +463,8 @@ window.I18N_CATALOG['en'] = {
   'trail.levelReview.title': '{level} Review', // ALTA
   'trail.levelReview.goal': 'Dictations that bring together everything you learned across the level. Optional.', // ALTA
   'trail.dailyMissions.caption': '🎯 Daily missions', // ALTA
+  'trail.dailyMissions.doneNow': '✓ Done!', // ALTA
+  'trail.dailyMissions.doneNowAria': 'Mission complete: {label}', // ALTA
   'trail.levelPreparing': 'The content for level {level} is still being prepared.', // ALTA
   'trail.module.label': 'Module {n} · {title}', // ALTA
   'trail.levelTest.eyebrow': 'Level test', // ALTA
@@ -905,7 +935,7 @@ window.I18N_CATALOG['en'] = {
   'review.deck.moreOptions': 'More options: import and export', // ALTA -- Revisão nova
   'review.deck.importFile': 'Import file (.apkg or .json)', // ALTA -- Revisão nova
   'review.deck.export': 'Export', // ALTA -- Revisão nova
-  'review.deck.loadingDecks': 'Loading your Decks…', // ALTA -- Revisão nova
+  'review.deck.loadingDecks': 'Loading your Decks...', // ALTA -- Revisão nova
   'review.deck.expand': 'Expand', // ALTA -- Revisão nova
   'review.deck.collapse': 'Collapse', // ALTA -- Revisão nova
   'review.deck.createLink': '+ Create Deck', // ALTA -- Revisão nova
@@ -948,7 +978,6 @@ window.I18N_CATALOG['en'] = {
   'review.deck.isPublic': '🌐 Public', // ALTA -- Revisão nova
   'review.deck.publish': '🔒 Private', // ALTA -- Revisão nova
   'review.deck.delete': 'Delete', // ALTA -- Revisão nova
-  'review.deck.loading': 'Loading…', // ALTA -- Revisão nova
   'review.deck.loadError': 'Couldn\'t load. Try again.', // ALTA -- Revisão nova
   'review.deck.createdCount.one': '✓ {n} created', // ALTA -- Revisão nova
   'review.deck.createdCount.other': '✓ {n} created', // ALTA -- Revisão nova
@@ -1105,6 +1134,7 @@ window.I18N_CATALOG['en'] = {
   'supportMaterials.loginRequired': 'Sign in to your account to see your support material.', // ALTA
   'supportMaterials.openLink': '🔗 Open link', // ALTA
   'supportMaterials.downloadFile': 'Download file', // ALTA
+  'supportMaterials.fileError': 'Could not open the file right now. Please try again.', // ALTA
   'supportMaterials.sentOn': 'sent on {date}', // ALTA
   'supportMaterials.empty': "Your teacher hasn't sent any support material yet. When she sends something (a summary, a link, a file), it will show up here.", // ALTA
   'wizard.day.mon': 'Mon', // ALTA
@@ -1210,6 +1240,8 @@ window.I18N_CATALOG['en'] = {
   'profile.streakLabel': 'day streak', // ALTA
   'profile.xpLabel': 'Total XP', // ALTA
   'profile.statsLink': 'View full statistics →', // ALTA
+  'profile.passport.nextLevel': 'On the way to the next level', // ALTA
+  'profile.passport.stampAria': '{lang}: {level}', // ALTA
   'profile.sectionBadges': 'Achievements', // ALTA
   'profile.badgesLink': 'View all →', // ALTA
   'profile.featuredNone': 'None', // ALTA
@@ -2504,6 +2536,8 @@ window.I18N_CATALOG['en'] = {
   'badge.track.comeback.1': 'Back in the Game', // ALTA
   'badge.track.comeback.goal.1': 'Come back to studying a few days after stopping', // ALTA
   'badge.ui.levelOf': 'Level {n} of {total}', // ALTA
+  'badge.stamp.max': 'Max level', // ALTA
+  'badge.stamp.toNext': '{pct}% of the way to level {n}', // ALTA
   'badge.ui.locked': 'Locked', // ALTA
   'badge.ui.maxLevel': 'Max level', // ALTA
   'badge.ui.classic': 'Classic', // ALTA
@@ -2560,7 +2594,6 @@ window.I18N_CATALOG['en'] = {
   'friends.section.friends': 'Your friends', // ALTA
   'friends.btn.remove': 'Unfriend', // ALTA
   'friends.section.outgoing': 'Sent requests', // ALTA
-  'friends.loadingShort': 'Loading...', // ALTA
   'friends.scopeAll': 'All', // ALTA
   'friends.scopeAria': 'Friends\' ranking language', // ALTA
   'friends.rank.miniError': 'Couldn\'t load the ranking right now.', // ALTA
@@ -2716,9 +2749,136 @@ window.I18N_CATALOG['en'] = {
   'friends.joint.aria': { one: 'You both studied {n} day in a row', other: 'You both studied {n} days in a row' }, // ALTA
   'friends.suggest.reason.mutual': { one: '{n} mutual friend', other: '{n} mutual friends' }, // ALTA
   'profile.tabFriends': 'Friends', // ALTA
-  'panel.admin.sub': 'Badges, metrics, notifications, reports and plans.', // ALTA
+  'panel.admin.sub': 'Overview, metrics, notifications, reports and plans.', // ALTA
   'panel.tab.badges': 'Badges', // ALTA
   'panel.tab.analytics': 'Analytics', // ALTA
+  'panel.tab.overview': 'Overview', // ALTA
+  'admin.overview.title': 'Overview', // ALTA
+  'admin.overview.sub': 'How accounts and your students are doing, all in one place.', // ALTA
+  'admin.overview.filter.period': 'Period', // ALTA
+  'admin.overview.period.7': '7 days', // ALTA
+  'admin.overview.period.30': '30 days', // ALTA
+  'admin.overview.period.90': '90 days', // ALTA
+  'admin.overview.filter.scope': 'Who', // ALTA
+  'admin.overview.scope.mine': 'My students', // ALTA
+  'admin.overview.scope.others': 'Other accounts', // ALTA
+  'admin.overview.scope.all': 'All accounts', // ALTA
+  'admin.overview.filter.language': 'Language', // ALTA
+  'admin.overview.lang.all': 'All', // ALTA
+  'admin.overview.kpi.students': 'Students', // ALTA
+  'admin.overview.kpi.accounts': 'Accounts', // ALTA
+  'admin.overview.kpi.active': 'Studied in the period', // ALTA
+  'admin.overview.kpi.activeDetail': 'At least 1 day with study', // ALTA
+  'admin.overview.kpi.engagement': 'Average engagement', // ALTA
+  'admin.overview.kpi.engagementDetail': 'Days with study in the last 7 days', // ALTA
+  'admin.overview.kpi.new': 'New sign-ups', // ALTA
+  'admin.overview.kpi.premium': 'Premium', // ALTA
+  'admin.overview.chart.activity.title': 'Visits and study per day', // ALTA
+  'admin.overview.chart.sessions': 'Visits', // ALTA
+  'admin.overview.chart.active': 'Studied', // ALTA
+  'admin.overview.chart.signups.title': 'Sign-ups per day', // ALTA
+  'admin.overview.chart.signups': 'Sign-ups', // ALTA
+  'admin.overview.chart.aria': '{title}: from {from} to {to}, at most {max} in one day.', // ALTA
+  'admin.overview.chart.tableCaption': '{title}: values per day', // ALTA
+  'admin.overview.chart.col.day': 'Day', // ALTA
+  'admin.overview.chart.empty': 'Nothing in this period.', // ALTA
+  'admin.overview.eng.title': 'Engagement in the last 7 days', // ALTA
+  'admin.overview.eng.note': 'Counts days with real study (lesson, review, challenge, dictation, conjugation) today and in the 6 days before, whatever period is chosen. Just opening the site doesn\'t count. Click a band to see who is in it.', // ALTA
+  'admin.overview.band.nenhum': 'None', // ALTA
+  'admin.overview.band.baixo': 'Low', // ALTA
+  'admin.overview.band.medio': 'Medium', // ALTA
+  'admin.overview.band.alto': 'High', // ALTA
+  'admin.overview.band.altissimo': 'Very high', // ALTA
+  'admin.overview.bandRange.nenhum': '0 days', // ALTA
+  'admin.overview.bandRange.baixo': '1 day', // ALTA
+  'admin.overview.bandRange.medio': '2 to 3 days', // ALTA
+  'admin.overview.bandRange.alto': '4 to 5 days', // ALTA
+  'admin.overview.bandRange.altissimo': '6 to 7 days', // ALTA
+  'admin.overview.list.people': { one: '{n} person', other: '{n} people' }, // ALTA
+  'admin.overview.list.days': { one: '{n} day with study', other: '{n} days with study' }, // ALTA
+  'admin.overview.list.newAccount': 'new account (less than 7 days)', // ALTA
+  'admin.overview.list.openFicha': 'Open details', // ALTA
+  'admin.overview.list.empty': 'No one here.', // ALTA
+  'admin.overview.sit.title': 'Students\' status', // ALTA
+  'admin.overview.sit.note': 'Challenges and Dictations don\'t count here yet (only in engagement), so someone can be "High" in engagement and "Stopped" in status.', // ALTA
+  'admin.overview.sit.failed': { one: 'Couldn\'t read {n} student right now; they are left out of the count.', other: 'Couldn\'t read {n} students right now; they are left out of the count.' }, // ALTA
+  'admin.overview.rev.title': 'Reviews done in the period', // ALTA
+  'admin.overview.rev.home': 'At home', // ALTA
+  'admin.overview.rev.class': 'In class', // ALTA
+  'admin.overview.rev.col.student': 'Student', // ALTA
+  'admin.overview.rev.note': 'At home = cards the student answered on the site. In class = cards from Class mode. A review is never counted in both.', // ALTA
+  'admin.overview.rev.error': 'Couldn\'t load the reviews.', // ALTA
+  'admin.overview.plans.title': 'Plan', // ALTA
+  'admin.overview.plans.free': 'Free', // ALTA
+  'admin.overview.plans.premium': 'Premium', // ALTA
+  'admin.overview.plans.note': 'You (admin and teacher) are left out of the counts. Cancelled, expired and pending payment will show up here once there are sales on the site.', // ALTA
+  'admin.overview.foot.tz': 'Days are counted in Brasília time. Analytics still counts in London time (UTC), so the daily numbers there may differ a little.', // ALTA
+  'admin.overview.xp.title': 'Unusual XP', // ALTA
+  'admin.overview.xp.note': 'Accounts with {limit} XP or more in a week, over the last 2 weeks (the real record is about 2,000). The site caps XP at {cap} per week for each language. It may just be a lot of studying; worth a look.', // ALTA
+  'admin.overview.xp.amount': '{n} XP in the week of {week}', // ALTA
+  'admin.overview.xp.capped': 'hit the cap', // ALTA
+  'admin.overview.exit.title': 'New-cards email: why people leave', // ALTA
+  'admin.overview.exit.kpi.total': 'Answers', // ALTA
+  'admin.overview.exit.kpi.weekly': 'On the weekly summary now', // ALTA
+  'admin.overview.exit.reason.muitos_emails': 'I get too many emails', // ALTA
+  'admin.overview.exit.reason.sem_tempo': 'I have no time right now', // ALTA
+  'admin.overview.exit.reason.cartoes_nao_servem': 'The cards are not useful to me', // ALTA
+  'admin.overview.exit.reason.sem_interesse': 'I am no longer interested', // ALTA
+  'admin.overview.exit.reason.prefiro_site': 'I prefer to see everything on the site', // ALTA
+  'admin.overview.exit.reason.outro': 'Another reason', // ALTA
+  'admin.overview.exit.weeklyOf': '({n} chose the weekly summary)', // ALTA
+  'admin.overview.exit.others': 'What they wrote under "Another reason"', // ALTA
+  'admin.overview.exit.more': 'Show {n} more', // ALTA
+  'admin.overview.exit.weekOf': 'week of {day}', // ALTA
+  'admin.overview.exit.empty': 'No answers yet. When someone leaves through the email link and picks a reason, it shows up here.', // ALTA
+  'admin.overview.exit.note': 'Anonymous answers from the "Stop receiving" page: we only save the week and the reason, never the account or the time.', // ALTA
+  'admin.overview.empty.scope': 'No accounts for this choice.', // ALTA
+  'admin.overview.error': 'Couldn\'t load the Overview.', // ALTA
+  'admin.overview.retry': 'Try again', // ALTA
+  'admin.overview.week.title': 'Which day of the week people study most', // ALTA
+  'admin.overview.week.avg': '{n} per day on average', // ALTA
+  'admin.overview.week.top': 'most study', // ALTA
+  'admin.overview.week.note': 'Average number of people who studied on each weekday in the chosen period (Brasília time). Helps decide when to send notices.', // ALTA
+  'admin.overview.week.noteShort': 'With 7 days, each weekday appears only once. Choose 30 or 90 days to see a more reliable pattern.', // ALTA
+  'admin.overview.att.title': 'Needs your attention', // ALTA
+  'admin.overview.att.allClear': 'All caught up ✓', // ALTA
+  'admin.overview.att.reports': 'Unanswered reports', // ALTA
+  'admin.overview.att.requests': 'Student requests in the Review Bank', // ALTA
+  'admin.overview.att.bankItems': 'Review Bank items to check (last 7 days)', // ALTA
+  'admin.overview.att.bankTotal': '{n} in total', // ALTA
+  'admin.overview.att.classes': 'Classes to check', // ALTA
+  'admin.overview.att.classesDetail': '{notion} from Notion · {gcal} from Google Calendar', // ALTA
+  'admin.overview.att.invites': 'Expired student invites', // ALTA
+  'admin.overview.att.routinesTitle': 'Automatic routines', // ALTA
+  'admin.overview.att.last': 'last run {when}', // ALTA
+  'admin.overview.att.tzNote': 'Times in Brasília time.', // ALTA
+  'admin.overview.att.sentOnly': '(only the send order)', // ALTA
+  'admin.overview.att.sentOnlyNote': 'For the daily notices we can only see that the order was sent, not whether it finished well.', // ALTA
+  'admin.overview.att.state.ok': 'Working', // ALTA
+  'admin.overview.att.state.late': 'Late', // ALTA
+  'admin.overview.att.state.error': 'Error', // ALTA
+  'admin.overview.att.state.off': 'Off', // ALTA
+  'admin.overview.att.state.unknown': 'No information', // ALTA
+  'admin.overview.att.detail.reconnect': 'the account needs to be reconnected', // ALTA
+  'admin.overview.att.detail.sync_failed': 'the last sync failed', // ALTA
+  'admin.overview.att.detail.stuck': 'a run got stuck', // ALTA
+  'admin.overview.att.detail.send_failed': 'there was a sending error', // ALTA
+  'admin.overview.att.detail.disabled': 'turned off in the scheduler', // ALTA
+  'admin.overview.att.detail.not_connected': 'not connected', // ALTA
+  'admin.overview.att.detail.cron_failed': 'the last run failed', // ALTA
+  'admin.overview.att.detail.some_failed': 'some accounts failed', // ALTA
+  'admin.overview.att.rot.bank_notebooks': 'Review Bank: reading the notebooks', // ALTA
+  'admin.overview.att.rot.bank_cards': 'Review Bank: overnight cards', // ALTA
+  'admin.overview.att.rot.bank_sweep': 'Review Bank: routine queue', // ALTA
+  'admin.overview.att.rot.gcal': 'Google Calendar', // ALTA
+  'admin.overview.att.rot.notion': 'Notion', // ALTA
+  'admin.overview.att.rot.cards_digest': 'New cards email', // ALTA
+  'admin.overview.att.rot.notifications': 'Daily notices and push', // ALTA
+  'admin.overview.att.rot.duo_weekly': 'Weekly pair (Friends)', // ALTA
+  'admin.overview.att.rot.purge_restart': 'Cleanup of course restart copies', // ALTA
+  'admin.overview.att.rot.purge_typed': 'Cleanup of text typed in the Review Bank', // ALTA
+  'admin.overview.att.rot.oauth_purge': 'Cleanup of pending connections (Google and Notion)', // ALTA
+  'reports.filter.openUnanswered': 'Open, unanswered', // ALTA
   'panel.tab.notifications': 'Notifications', // ALTA
   'panel.tab.reports': 'Reports', // ALTA
   'panel.tab.plans': 'Plans', // ALTA
@@ -2764,7 +2924,7 @@ window.I18N_CATALOG['en'] = {
   'myClassLogs.empty': 'Your teacher hasn\'t logged any classes yet.', // ALTA
   'plans.title': 'Plans', // ALTA
   'plans.sub': 'Who has which plan and what each plan unlocks. Changes apply right away for Free, Student and Premium.', // ALTA
-  'plans.loading': 'Loading…', // ALTA
+  'plans.loading': 'Loading plans...', // ALTA
   'plans.confirm.cancel': 'Cancel', // ALTA
   'plans.confirm.revoke.title': 'Remove {role} from @{username}?', // ALTA
   'plans.confirm.revoke.text': 'The account loses what this plan unlocks right away. You can give the plan back anytime.', // ALTA
@@ -2774,7 +2934,7 @@ window.I18N_CATALOG['en'] = {
   'plans.confirm.perm.confirm': 'Turn off', // ALTA
   'notifications.title': 'Notifications', // ALTA
   'notifications.sub': 'The texts people get for each event. Each time, the site picks one active variant; the more variants, the less repetitive it feels.', // ALTA -- Etapa 7 lote 1b (needs_review)
-  'notifications.loading': 'Loading notifications…', // ALTA
+  'notifications.loading': 'Loading notifications...', // ALTA
   'notifications.menu': 'Actions', // ALTA
   'notifications.delete': 'Delete', // ALTA
   'notifications.lang.fr': 'French', // ALTA
@@ -2797,7 +2957,7 @@ window.I18N_CATALOG['en'] = {
   'notifications.delete.confirm': 'Delete variant', // ALTA
   'badges.title': 'Badges', // ALTA
   'badges.sub': 'Create special badges and choose who gets them. They show up on the winner\'s profile.', // ALTA
-  'badges.loading': 'Loading badges…', // ALTA
+  'badges.loading': 'Loading badges...', // ALTA
   'badges.menu': 'Actions', // ALTA
   'badges.edit': 'Edit', // ALTA
   'badges.delete': 'Delete', // ALTA
@@ -2828,7 +2988,7 @@ window.I18N_CATALOG['en'] = {
   'badges.delete.confirm': 'Delete badge', // ALTA
   'badges.toast.revoked': '✓ Badge revoked.', // ALTA
   'reports.title': 'Reports', // ALTA
-  'reports.loading': 'Loading reports…', // ALTA
+  'reports.loading': 'Loading reports...', // ALTA
   'reports.menu': 'Actions', // ALTA
   'reports.row.replied': 'replied', // ALTA
   'reports.row.repliedTitle': 'You already replied by email', // ALTA
@@ -2852,7 +3012,7 @@ window.I18N_CATALOG['en'] = {
   'reports.reply.confirm.cancel': 'Back', // ALTA
   'analytics.title': 'Analytics', // ALTA
   'analytics.sub': 'How people use the site: who studies, what they do and where they get stuck. Only student accounts are counted; yours is left out.', // ALTA -- Etapa 7 lote 1b (needs_review)
-  'analytics.loading': 'Loading numbers…', // ALTA
+  'analytics.loading': 'Loading numbers...', // ALTA
   'analytics.custom.from': 'From', // ALTA
   'analytics.custom.to': 'To', // ALTA
   'analytics.delta.flatAria': 'No change from the previous period', // ALTA
@@ -2939,7 +3099,7 @@ window.I18N_CATALOG['en'] = {
   'students.empty.title': 'No students linked yet', // ALTA
   'students.empty.text': 'Once you link someone, their progress shows up here.', // ALTA
   'students.empty.filtered': 'No students match these filters.', // ALTA
-  'students.loading': 'Loading students…', // ALTA
+  'students.loading': 'Loading students...', // ALTA
   'students.loading.count': '{done} of {total}', // ALTA
   'students.error.partial': { one: 'Could not load the data of {n} student. They appear without a status.', other: 'Could not load the data of {n} students. They appear without a status.' }, // ALTA
   'students.dialog.hint': 'A link applies to one course. The same person can be linked to another course later.', // ALTA
@@ -3069,7 +3229,7 @@ window.I18N_CATALOG['en'] = {
   'classlogs.empty.filtered': 'No classes match these filters.', // ALTA
   'classlogs.noStudents.title': 'No students linked yet', // ALTA
   'classlogs.noStudents.text': 'Link a student in the Students tab to log classes for them.', // ALTA
-  'classlogs.loading': 'Loading classes…', // ALTA
+  'classlogs.loading': 'Loading classes...', // ALTA
   'classlogs.fail': 'Could not load the classes right now.', // ALTA
   'classlogs.form.title': 'Log a class', // ALTA
   'classlogs.form.who': 'Who had the class', // ALTA
@@ -3117,7 +3277,7 @@ window.I18N_CATALOG['en'] = {
   'materials.empty.filtered': 'No material matches these filters.', // ALTA
   'materials.noStudents.title': 'No students linked yet', // ALTA
   'materials.noStudents.text': 'Link a student in the Students tab to send them material.', // ALTA
-  'materials.loading': 'Loading materials…', // ALTA
+  'materials.loading': 'Loading materials...', // ALTA
   'materials.fail': 'Could not load the materials right now.', // ALTA
   'materials.form.title': 'Send material', // ALTA
   'materials.form.who': 'Who will get it', // ALTA
@@ -3200,7 +3360,7 @@ window.I18N_CATALOG['en'] = {
   'cards.page.prev': 'Previous', // ALTA
   'cards.page.next': 'Next', // ALTA
   'cards.page.range': '{from} to {to} of {total}', // ALTA
-  'cards.loading': 'Loading cards…', // ALTA
+  'cards.loading': 'Loading cards...', // ALTA
   'cards.fail': 'Could not load the cards right now.', // ALTA
   'cards.edit.title': 'Edit card', // ALTA
   'cards.edit.for': 'Card for {name}', // ALTA
@@ -3384,7 +3544,7 @@ window.I18N_CATALOG['en'] = {
   'rb.linkedAccount': 'Linked account', // ALTA
   'rb.linkedDone': 'Student linked.', // ALTA
   'rb.loadError': 'Could not load the Review Bank. Reload the page.', // ALTA
-  'rb.loading': 'Loading…', // ALTA
+  'rb.loading': 'Loading...', // ALTA
   'rb.manualEdit': 'Edit manual', // ALTA
   'rb.manualEmpty': 'There is no manual yet. Click "Edit manual" to write your note-taking rules.', // ALTA
   'rb.manualHint': 'Write in simple markdown: headings with #, lists with -, **bold** and tables with |.', // ALTA
@@ -3443,6 +3603,14 @@ window.I18N_CATALOG['en'] = {
   'rb.sTip': '{d}: {a} correct, {h} with help, {e} mistakes', // ALTA
   'rb.sNote': 'In class: answers given in Class mode. At home: answers from when the student reviews the cards on the site (recorded since 10/19/2026; anything earlier is not shown here).', // ALTA
   'rb.sTitle': 'Performance (class and home)', // ALTA
+  'rb.typed.title': 'What was typed when wrong ({n})', // ALTA
+  'rb.typed.expected': 'Card answer:', // ALTA
+  'rb.typed.note': 'Only home study keeps the text, and only when the answer is wrong. It is deleted after 180 days.', // ALTA
+  'rb.streakTag': 'Missed the last {n}', // ALTA
+  'rb.struggle.title': 'Items missed in a row ({n})', // ALTA
+  'rb.struggle.hint': 'Missed the last 3 times or more. It may just be hard, or the card may be asking for something else: check what was typed.', // ALTA
+  'rb.struggle.lastTyped': 'Last typed answers:', // ALTA
+  'rb.struggle.see': 'See item', // ALTA
   'rb.sTop': 'Most missed', // ALTA
   'rb.sTotal': 'answers', // ALTA
   'rb.sWrong': 'missed', // ALTA
@@ -3517,7 +3685,10 @@ window.I18N_CATALOG['en'] = {
   'rb.dupSwap': 'Swap which one stays', // ALTA
   'rb.dupPreview': 'What happens when merging', // ALTA
   'rb.dupLine': 'Items moving to the record that stays: {moved}. Already there (ignored): {dup}. Recaps moving: {rm}. Already there: {rd}.', // ALTA
-  'rb.dupNoLoss': 'Memory progress and cards already delivered do not change; nothing is deleted from any student.', // ALTA
+  'rb.dupNoLoss': 'Cards already delivered do not change and item memory is kept. Answers and requests of the repeated items move to the item that stays: nothing is lost.', // ALTA
+  'rb.dupLink': 'The linked account of the record that leaves moves to the record that stays.', // ALTA
+  'rb.dupHistory': 'Moving to the item that stays: {rv} class-mode answers and {rq} student requests.', // ALTA
+  'rb.err.different_targets': 'the two records have different accounts or classes. Unlink one of them before merging.', // ALTA
   'rb.dupConfirm': 'Merge now', // ALTA
   'rb.dupCancel': 'Cancel', // ALTA
   'rb.dupDone': 'Records merged.', // ALTA
@@ -3687,7 +3858,7 @@ window.I18N_CATALOG['en'] = {
   'panel.notion.recent': { one: '{n} lesson updated from Notion in the last 7 days', other: '{n} lessons updated from Notion in the last 7 days' }, // ALTA
   'panel.notion.counts': '{linked} linked lessons · {approval} to approve · {review} to review · {waiting} waiting for an account', // ALTA
   'panel.notion.syncNow': 'Read now', // ALTA
-  'panel.notion.reading': 'Reading Notion…', // ALTA
+  'panel.notion.reading': 'Reading Notion...', // ALTA
   'panel.notion.synced': 'Notion read.', // ALTA
   'panel.notion.editColumns': 'Columns', // ALTA
   'panel.notion.otherDatabase': 'Change database', // ALTA
@@ -3742,6 +3913,7 @@ window.I18N_CATALOG['en'] = {
   'panel.notion.r.noName': 'Row without a student.', // ALTA
   'panel.notion.connectedToast': 'Notion connected.', // ALTA
   'panel.notion.cancelledToast': 'Notion connection cancelled.', // ALTA
+  'panel.notion.confirmFailed': "We couldn't confirm the Notion connection. Start again in the same browser where you're signed in to the site.", // ALTA
   'panel.gcal.more': 'More Google Calendar options', // ALTA
   'panel.gcal.on': 'Connected', // ALTA
   'panel.gcal.toReview': '{n} to review', // ALTA
@@ -3808,13 +3980,14 @@ window.I18N_CATALOG['en'] = {
   'panel.gcal.sortLabel': 'Order', // ALTA
   'panel.gcal.tabSkipped': 'Skipped ({n})', // ALTA
   'panel.gcal.tabOpen': 'To review ({n})', // ALTA
-  'panel.gcal.reading': 'Reading your calendar…', // ALTA
+  'panel.gcal.reading': 'Reading your calendar...', // ALTA
   'panel.gcal.synced': 'Calendar read.', // ALTA
   'panel.gcal.loadError': 'Couldn\'t load the Google connection right now.', // ALTA
   'panel.gcal.errReconnect': 'Google asked you to connect again. Click "Connect again" (nothing is lost).', // ALTA
   'panel.gcal.errGeneric': 'Something went wrong with Google Calendar. Please try again in a moment.', // ALTA
   'panel.gcal.connectedToast': 'Google Calendar connected. Now choose the calendars with your lessons.', // ALTA
   'panel.gcal.cancelledToast': 'Google connection canceled.', // ALTA
+  'panel.gcal.confirmFailed': "We couldn't confirm the Google Calendar connection. Start again in the same browser where you're signed in to the site.", // ALTA
   'panel.gcal.timeFromGoogle': 'Time comes from Google Calendar: to change it, change it there.', // ALTA
   'myClassLogs.feed.title': 'See your lessons in your calendar (Google, Apple, Outlook)', // ALTA
   'myClassLogs.feed.intro': 'Subscribe to this link once and your lessons show up in your calendar on their own, in your time zone. When a lesson changes here, your calendar follows.', // ALTA
@@ -4097,6 +4270,24 @@ window.I18N_CATALOG['en'] = {
   'gate.forgot.needEmail': 'Type your email in the field above first.', // ALTA
   'gate.forgot.failed': 'Couldn\'t send the email right now.', // ALTA
   'gate.forgot.sent': 'We sent you a link to reset your password.', // ALTA
+  'gate.forgot.sending': 'Sending...', // ALTA (needs_review)
+  'gate.forgotAsk.title': 'Forgot your password?', // ALTA (needs_review)
+  'gate.forgotAsk.sub': 'No problem. Type your account\'s email and I\'ll send you a link to create a new password.', // ALTA (needs_review)
+  'gate.forgotAsk.submit': 'Send link', // ALTA (needs_review)
+  'gate.forgotAsk.needEmail': 'Type a valid email.', // ALTA (needs_review)
+  'gate.forgotSent.title': 'Link on its way!', // ALTA (needs_review)
+  'gate.forgotSent.from': 'From', // ALTA (needs_review)
+  'gate.forgotSent.sender': 'Prof. Brune', // ALTA (needs_review)
+  'gate.forgotSent.to': 'To', // ALTA (needs_review)
+  'gate.forgotSent.stamp': 'Sent now', // ALTA (needs_review)
+  'gate.forgotSent.bodyBefore': 'Open the email and tap ', // ALTA (needs_review)
+  'gate.forgotSent.bodyButton': 'Create new password', // ALTA (needs_review)
+  'gate.forgotSent.bodyAfter': '. The link is valid for 1 hour.', // ALTA (needs_review)
+  'gate.forgotSent.note': 'Didn\'t get it in a few minutes? Check your spam folder or ask for another link.', // ALTA (needs_review)
+  'gate.forgotSent.resend': 'Resend link', // ALTA (needs_review)
+  'gate.forgotSent.resendIn': 'Resend link in {s} s', // ALTA (needs_review)
+  'gate.forgotSent.back': 'Back to sign in', // ALTA (needs_review)
+  'gate.forgotSent.resent': 'We sent a new link. Use the most recent email.', // ALTA (needs_review)
   'gate.verify.title': 'Confirm your email', // ALTA
   'gate.verify.subBefore': 'We sent a code to ', // ALTA
   'gate.verify.subAfter': '. Enter it here to activate your account.', // ALTA
@@ -4115,7 +4306,7 @@ window.I18N_CATALOG['en'] = {
   'gate.newPass.title': 'Create a new password', // ALTA
   'gate.newPass.sub': 'Choose the password you\'ll use from now on.', // ALTA
   'gate.newPass.label': 'New password', // ALTA
-  'gate.newPass.ph': 'New password (at least 6 characters)', // ALTA
+  'gate.newPass.ph': 'New password (at least 8 characters)', // ALTA
   'gate.newPass.repeat': 'Repeat the new password', // ALTA
   'gate.newPass.submit': 'Save new password', // ALTA
   'gate.newPass.mismatch': 'The two passwords don\'t match.', // ALTA
@@ -4160,6 +4351,7 @@ window.I18N_CATALOG['en'] = {
   'gate.signup.methodTitle': 'Create your account and start learning {lang}', // ALTA
   'gate.signup.methodSub': 'It\'s free. Choose how you\'d like to sign up.', // ALTA
   'gate.signup.ageAck': 'I\'m 18 or older, or I have my parent or guardian\'s permission to use the site.', // ALTA
+  'gate.signup.ageAckRequired': 'Tick the box to continue.', // ALTA
   'consent.title': 'Cookies', // ALTA
   'consent.text': 'This site uses cookies to improve your experience and measure visits.', // ALTA
   'consent.policy': 'Cookie policy', // ALTA
@@ -4186,6 +4378,7 @@ window.I18N_CATALOG['en'] = {
   'ageAck.label': 'I\'m 18 or older, or I have my parent or guardian\'s permission to use the site.', // ALTA
   'ageAck.thanks': 'Thanks, all set!', // ALTA
   'ageAck.error': 'We couldn\'t save it right now. Please try again in a moment.', // ALTA
+  'ageAck.required': 'Tick the box to continue.', // ALTA
   'gate.signup.withEmail': 'Continue with email', // ALTA
   'gate.signup.dataTitle': 'Your details', // ALTA
   'gate.signup.dataSub': 'Your name and your @ appear on your profile.', // ALTA
@@ -4204,11 +4397,11 @@ window.I18N_CATALOG['en'] = {
   'gate.signup.userPickFree': 'Pick an available @.', // ALTA
   'gate.signup.needName': 'Enter your name.', // ALTA
   'gate.signup.badEmail': 'Check the email address.', // ALTA
-  'gate.signup.shortPassword': 'The password needs at least 6 characters.', // ALTA
+  'gate.signup.shortPassword': 'The password needs at least 8 characters.', // ALTA
   'gate.signup.retryTitle': 'Choose another @', // ALTA
   'gate.signup.retrySub': 'Someone took @{u} while you were creating your account. Pick another one to continue.', // ALTA
   'gate.signup.retrySave': 'Save and continue', // ALTA
-  'gate.signup.passwordPh': 'Create a password (at least 6 characters)', // ALTA
+  'gate.signup.passwordPh': 'Create a password (at least 8 characters)', // ALTA
   // Etapa 3, lote A (2026-10-19): trilha, cartão Continuar, Revisão do módulo e mapa da trilha. needs_review:
   // tradução nova, ainda não revisada pela dona; confiança no comentário de cada linha. Antes estes textos
   // apareciam em português também no site em inglês.
@@ -4342,6 +4535,11 @@ window.I18N_CATALOG['en'] = {
   'loading.publishOptions': 'Loading sharing options...', // ALTA
   'loading.reviewBank': 'Loading the Review Bank...', // ALTA
   'loading.notifPrefs': 'Loading preferences...', // ALTA
+  'loading.friendsWeek': "Loading this week's challenge...", // ALTA
+  'loading.friendsNews': "Loading your friends' news...", // ALTA
+  'loading.friendsPrefs': 'Loading Friends preferences...', // ALTA
+  'loading.cardEditor': 'Opening the card editor...', // ALTA
+  'loading.card': 'Loading the card...', // ALTA
   'zh.hanzi.radicals': '🧬 Radicals', // ALTA (achado extra: botão e título da tela de Radicais)
   // Etapa 3, lote C (2026-10-19): gerenciador de Tags, excluir Deck, importação cortada, Meus cartões, validação de
   // tags, novo editor, importação .apkg e Decks públicos. Texto pt idêntico ao que estava escrito direto no JS/HTML.
@@ -4370,7 +4568,7 @@ window.I18N_CATALOG['en'] = {
   'tagManager.rename': 'Rename', // ALTA
   'tagManager.delete.title': 'Delete tag', // ALTA
   'tagManager.delete.aria': 'Delete tag {tag}', // ALTA
-  'tagManager.loading': 'Loading tags…', // ALTA
+  'tagManager.loading': 'Loading tags...', // ALTA
   'tagManager.hint.teacher': 'Tags on your student cards (all students and languages). Renaming or deleting applies to all of them.', // ALTA
   'tagManager.hint.own': 'Tags on your own cards. Tags on your teacher\'s cards don\'t show up here and you can\'t change them.', // ALTA
   'tagManager.retry': 'Try again', // ALTA
@@ -4537,4 +4735,6 @@ window.I18N_CATALOG['en'] = {
   'publicProfile.footer.askZh': 'Want to study Mandarin too?', // ALTA
   'publicProfile.footer.cta': 'Create my account →', // ALTA
   'publicDeck.modal.title': 'Public Deck', // ALTA
+  'painel.busca.vazio': 'Nothing matches those letters.', // ALTA
+  'panel.classLog.whoPlaceholder': 'Choose students or a class', // ALTA
 };

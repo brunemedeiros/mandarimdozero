@@ -51,7 +51,8 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     return b;
   };
   const EMAILS = {};
-  globalThis.__sb = { from: builder, auth: { admin: { getUserById: async (id) => ({ data: { user: EMAILS[id] ? { email: EMAILS[id] } : null }, error: null }) } } };
+  const SIGKEY = 'chave-propria-da-assinatura-com-mais-de-32-caracteres';
+  globalThis.__sb = { from: builder, rpc: async (name) => (name === 'cards_digest_signing_key' ? { data: SIGKEY, error: null } : { data: null, error: { message: 'rpc?' } }), auth: { admin: { getUserById: async (id) => ({ data: { user: EMAILS[id] ? { email: EMAILS[id] } : null }, error: null }) } } };
 
   const SECRET = 'segredo-de-teste-com-mais-de-24-caracteres';
   const sent = [];
@@ -90,25 +91,30 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   // teste: só as 2 alunas da lista; novos para a ativa, lembrete para a parada; "outra" e "semmail" ficam de fora
   DB.teacher_cards_digest_settings[0].mode = 'teste';
   r = await run({ dry_run: true });
-  check('dry_run: planeja sem enviar e sem gravar', sent.length === 0 && !(DB.teacher_cards_digest_log || []).length && by(r, 'ativa').kind === 'novos' && by(r, 'ativa').n === 2 && by(r, 'parada').kind === 'lembrete' && by(r, 'parada').n === 2, r);
+  check('dry_run: planeja sem enviar e sem gravar (parada há dias mas sem cartões novos: nada, o lembrete saiu)', sent.length === 0 && !(DB.teacher_cards_digest_log || []).length && by(r, 'ativa').kind === 'novos' && by(r, 'ativa').n === 2 && by(r, 'parada').skipped === 'nada_a_avisar', r);
   check('modo teste: só entra quem está na lista de teste', !by(r, 'outra').student && !by(r, 'semmail').student && !by(r, 'saiu').student, r);
   r = await run({});
-  check('modo teste: envia 2 e-mails (ativa e parada)', sent.length === 2 && sent.map(m => m.to).sort().join() === 'ana@x.test,carol@x.test', sent.map(m => m.to));
-  const mAtiva = sent.find(m => m.to === 'ana@x.test'), mParada = sent.find(m => m.to === 'carol@x.test');
+  check('modo teste: envia 1 e-mail (só a ativa, que tem cartões novos); a parada fica sem e-mail', sent.length === 1 && sent[0].to === 'ana@x.test', sent.map(m => m.to));
+  const mAtiva = sent.find(m => m.to === 'ana@x.test');
+  check('e-mail: o link "Parar de receber" (html e texto) aponta para a página do SITE; o cabeçalho de 1 clique continua na função', mAtiva.html.includes('https://app.profbrune.com.br/sair-cartoes/?u=ativa&amp;t=') || mAtiva.html.includes('https://app.profbrune.com.br/sair-cartoes/?u=ativa&t='), mAtiva.html.match(/href="[^"]*sair[^"]*"/));
+  check('e-mail: texto puro também leva o link do site', /app\.profbrune\.com\.br\/sair-cartoes\/\?u=ativa&t=[0-9a-f]{64}&l=pt/.test(mAtiva.text));
+  check('e-mail: botão "abrir o site" com UTM cartoes_novos (html e texto)', mAtiva.html.includes('href="https://app.profbrune.com.br/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=cartoes_novos"') && mAtiva.text.includes('?utm_source=email&utm_medium=email&utm_campaign=cartoes_novos'));
+  const tokAtiva = (/[?&]t=([0-9a-f]{64})/.exec(mAtiva.headers['List-Unsubscribe']) || [])[1];
+  const corex = await import(coreSrc);
+  check('link de sair do e-mail é assinado com a chave PRÓPRIA (não com a senha do agendamento)', !!tokAtiva && await corex.verifyUnsubscribe(SIGKEY, 'ativa', tokAtiva) === true && await corex.verifyUnsubscribe(SECRET, 'ativa', tokAtiva) === false);
   check('e-mail da ativa: "novos" com 2 cartões, nome, de remetente certo, texto puro e cabeçalhos de sair em 1 clique', mAtiva.subject === 'Você tem 2 cartões novos da sua professora' && mAtiva.html.includes('Oi, Ana!') && mAtiva.text.length > 20 && mAtiva.from.startsWith('Prof Brune') && mAtiva.headers['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click' && /teacher-cards-digest\?u=ativa&t=[0-9a-f]{64}&l=pt/.test(mAtiva.headers['List-Unsubscribe']), mAtiva.headers);
-  check('e-mail da parada: lembrete', mParada.subject === 'Seus cartões estão te esperando, Carol');
   const log = DB.teacher_cards_digest_log;
-  check('registro: 1 linha por aluna, enviadas', log.length === 2 && log.every(l => l.status === 'sent' && l.sent_on === today), log);
+  check('registro: 1 linha (a ativa), enviada', log.length === 1 && log.every(l => l.status === 'sent' && l.sent_on === today), log);
   r = await run({});
-  check('mesmo dia de novo: não envia de novo (1 por dia)', sent.length === 2 && by(r, 'ativa').skipped === 'ja_enviado_hoje' && by(r, 'parada').skipped === 'ja_enviado_hoje', r);
+  check('mesmo dia de novo: não envia de novo (1 por dia)', sent.length === 1 && by(r, 'ativa').skipped === 'ja_enviado_hoje', r);
 
   // dia seguinte: lembrete só depois de 7 dias; "novos" só com cartão entregue depois do último "novos"
   DB.teacher_cards_digest_log.forEach(l => { l.sent_on = '2000-01-01'; l.created_at = new Date(Date.now() + 1000).toISOString(); });
   r = await run({});
-  check('dia seguinte: nada novo e lembrete de ontem (menos de 7 dias): não envia', sent.length === 2 && by(r, 'ativa').skipped === 'nada_a_avisar' && by(r, 'parada').skipped === 'nada_a_avisar', r);
+  check('dia seguinte: nada novo: não envia', sent.length === 1 && by(r, 'ativa').skipped === 'nada_a_avisar' && by(r, 'parada').skipped === 'nada_a_avisar', r);
   DB.teacher_flashcards.push({ student_id: 'ativa', teacher_id: T, status: 'active', bank_item_id: 'b', created_at: new Date(Date.now() + 5000).toISOString() });
   r = await run({});
-  check('cartão entregue depois do último e-mail: novo "novos" com 1 cartão', sent.length === 3 && sent[2].subject === 'Você tem 1 cartão novo da sua professora', sent.map(m => m.subject));
+  check('cartão entregue depois do último e-mail: novo "novos" com 1 cartão', sent.length === 2 && sent[1].subject === 'Você tem 1 cartão novo da sua professora', sent.map(m => m.subject));
 
   // todos: inclui inglês, sem e-mail e vínculo removido; respeita "parar de receber"
   seed(); DB.teacher_cards_digest_settings[0].mode = 'todos';
@@ -117,23 +123,100 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   check('modo todos: quem desligou não recebe; sem e-mail e vínculo removido ficam de fora', by(r, 'ativa').skipped === 'desligou' && by(r, 'semmail').skipped === 'sem_email' && !by(r, 'saiu').student, r);
   const bia = sent.find(m => m.to === 'bia@x.test');
   check('site em inglês: e-mail em inglês, sem português', bia && bia.subject === 'You have 1 new card from your teacher' && !/você|cartão|Revisão/i.test(bia.html.replace(/<style[\s\S]*?<\/style>/, '')) && /&l=en/.test(bia.headers['List-Unsubscribe']), bia && bia.subject);
-  check('modo todos: quem tem preferência salva com e-mail ou sem nada recebe', sent.some(m => m.to === 'carol@x.test') && !sent.some(m => m.to === 'ana@x.test'));
+  check('modo todos: só recebe quem tem cartão novo e não desligou (a desligou e a parada sem cartões novos ficam de fora)', sent.length === 1 && sent[0].to === 'bia@x.test');
 
-  // sair: link assinado
+  // sair: GET só confirma, POST grava; chave própria; link antigo (senha do agendamento) continua valendo
   seed();
   const core = await import(coreSrc);
-  const tk = await core.signUnsubscribe(SECRET, 'ativa');
-  const ok = await handler(new Request(`https://p.supabase.co/functions/v1/teacher-cards-digest?u=ativa&t=${tk}&l=pt`));
-  check('sair: link válido desliga só a categoria e mostra a página', ok.status === 200 && (await ok.text()).includes('Pronto!') && JSON.stringify(DB.notification_preferences) === JSON.stringify([{ user_id: 'ativa', channels: { cartoes_professora: [] } }]), DB.notification_preferences);
-  DB.notification_preferences[0].channels.estudo = ['email'];
-  const ok2 = await handler(new Request(`https://p.supabase.co/functions/v1/teacher-cards-digest?u=ativa&t=${tk}&l=en`, { method: 'POST' }));
-  check('sair por POST (1 clique do Gmail) e sem apagar as outras preferências', ok2.status === 200 && DB.notification_preferences[0].channels.estudo[0] === 'email' && Array.isArray(DB.notification_preferences[0].channels.cartoes_professora));
-  const bad = await handler(new Request(`https://p.supabase.co/functions/v1/teacher-cards-digest?u=outra&t=${tk}`));
-  check('sair: assinatura de outra conta é recusada e nada muda', bad.status === 400 && DB.notification_preferences.length === 1);
+  const tk = await core.signUnsubscribe(SIGKEY, 'ativa'), tkOld = await core.signUnsubscribe(SECRET, 'ativa');
+  const U = 'https://p.supabase.co/functions/v1/teacher-cards-digest';
+  const g = await handler(new Request(`${U}?u=ativa&t=${tk}&l=pt`), );
+  check('sair: GET redireciona (302) para a página do SITE com u, t e l, e NÃO grava nada (o Supabase mostraria HTML como texto cru)', g.status === 302 && g.headers.get('location') === `https://app.profbrune.com.br/sair-cartoes/?u=ativa&t=${tk}&l=pt` && !(DB.notification_preferences || []).length, g.headers.get('location'));
+  const gEn = await handler(new Request(`${U}?u=ativa&t=${tk}&l=en`));
+  check('sair: GET em inglês leva l=en', gEn.status === 302 && /&l=en$/.test(gEn.headers.get('location')));
+  const ok = await handler(new Request(`${U}?u=ativa&t=${tk}&l=pt`, { method: 'POST' }));
+  const okJ = await ok.json();
+  check('sair: POST válido desliga só a categoria e responde JSON ok (a página do site mostra "Pronto!")', ok.status === 200 && okJ.ok === true && /json/.test(ok.headers.get('content-type')) && ok.headers.get('access-control-allow-origin') === '*' && JSON.stringify(DB.notification_preferences) === JSON.stringify([{ user_id: 'ativa', channels: { cartoes_professora: [], cartoes_professora_semanal: [] } }]), DB.notification_preferences);
+  DB.notification_preferences[0].channels.estudo = ['email']; DB.notification_preferences[0].channels.cartoes_professora = ['email'];
+  const ok2 = await handler(new Request(`${U}?u=ativa&t=${tk}&l=en`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'List-Unsubscribe=One-Click' }));
+  check('sair por POST de 1 clique (Gmail) sem apagar as outras preferências', ok2.status === 200 && DB.notification_preferences[0].channels.estudo[0] === 'email' && Array.isArray(DB.notification_preferences[0].channels.cartoes_professora) && DB.notification_preferences[0].channels.cartoes_professora.length === 0);
+  DB.notification_preferences[0].channels.cartoes_professora = ['email'];
+  const okOld = await handler(new Request(`${U}?u=ativa&t=${tkOld}&l=pt`, { method: 'POST' }));
+  check('link antigo (assinado com a senha do agendamento) ainda vale no POST', okOld.status === 200 && DB.notification_preferences[0].channels.cartoes_professora.length === 0);
+  DB.notification_preferences[0].channels.cartoes_professora = ['email'];
+  const bad = await handler(new Request(`${U}?u=outra&t=${tk}`, { method: 'POST' }));
+    check('sair: assinatura de outra conta é recusada no POST (400, JSON) e nada muda', bad.status === 400 && (await bad.json()).error === 'invalid_link' && DB.notification_preferences[0].channels.cartoes_professora[0] === 'email');
+
+  // ações da página nova: semanal, motivo, voltar
+  const form = (extra, l = 'pt') => handler(new Request(`${U}?u=ativa&t=${tk}&l=${l}`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(extra).toString() }));
+  seed();
+  const rs = await form({ a: 'semanal', r: 'sem_tempo' });
+  const rsJ = await rs.json();
+  check('semanal: desliga o aviso do dia, guarda frequência semanal e 1 motivo ANÔNIMO (sem conta nem e-mail)', rs.status === 200 && rsJ.ok && rsJ.action === 'semanal' && DB.notification_preferences[0].channels.cartoes_professora.length === 0 && DB.notification_preferences[0].channels.cartoes_professora_semanal[0] === 'email' && DB.cards_digest_exit_answers.length === 1 && DB.cards_digest_exit_answers[0].reason === 'sem_tempo' && DB.cards_digest_exit_answers[0].action === 'semanal' && DB.cards_digest_exit_answers[0].lang === 'pt' && !Object.keys(DB.cards_digest_exit_answers[0]).some(k => /user|email|student|hora|time/.test(k)), DB.cards_digest_exit_answers);
+  await form({ a: 'sair', r: 'outro', o: '  não   faz   sentido   ' }, 'en');
+  check('sair com "outro": guarda o texto livre limpo e o idioma; frequência volta a diário', DB.cards_digest_exit_answers[1].reason === 'outro' && DB.cards_digest_exit_answers[1].other_text === 'não faz sentido' && DB.cards_digest_exit_answers[1].lang === 'en' && (DB.notification_preferences[0].channels.cartoes_professora_semanal || []).length === 0, DB.cards_digest_exit_answers);
+  await form({ a: 'sair', r: 'inventado', o: 'x' });
+  await form({ a: 'sair', r: 'prefiro_site', o: 'texto que só vale no outro' });
+  check('motivo fora da lista é ignorado; texto livre só vale no "outro"', DB.cards_digest_exit_answers.length === 3 && DB.cards_digest_exit_answers[2].reason === 'prefiro_site' && DB.cards_digest_exit_answers[2].other_text === null, DB.cards_digest_exit_answers);
+  await form({ a: 'sair', r: 'outro', o: 'y'.repeat(500) });
+  check('texto livre limitado a 200 caracteres', DB.cards_digest_exit_answers[3].other_text.length === 200);
+  check('motivo anônimo (P-026): só reason, other_text, action e lang são enviados ao banco (a semana e o id vêm do banco; nada de conta, e-mail ou hora)', JSON.stringify(Object.keys(DB.cards_digest_exit_answers[0]).filter(k => k !== 'id' && k !== 'created_at').sort()) === JSON.stringify(['action', 'lang', 'other_text', 'reason']), Object.keys(DB.cards_digest_exit_answers[0]));
+  // P-025: o resumo semanal mora na mesma matriz do aviso do dia
+  await form({ a: 'semanal' });
+  const chSem = DB.notification_preferences[0].channels;
+  check('P-025 semanal: liga só o semanal (o do dia desliga)', chSem.cartoes_professora.length === 0 && chSem.cartoes_professora_semanal[0] === 'email', chSem);
+  await form({ a: 'sair' });
+  const chSai = DB.notification_preferences[0].channels;
+  check('P-025 sair depois do semanal: desliga os DOIS (não sobra resumo escondido)', chSai.cartoes_professora.length === 0 && chSai.cartoes_professora_semanal.length === 0, chSai);
+  await form({ a: 'semanal' }); await form({ a: 'voltar' });
+  const chVolta = DB.notification_preferences[0].channels;
+  check('P-025 voltar depois do semanal: volta o aviso do dia e o semanal desliga (nunca os dois ligados)', chVolta.cartoes_professora[0] === 'email' && chVolta.cartoes_professora_semanal.length === 0, chVolta);
+  const nR = DB.cards_digest_exit_answers.length;
+  const rv = await form({ a: 'voltar', r: 'muitos_emails' });
+  check('voltar: religa o aviso do dia, frequência diária, e NÃO grava motivo', rv.status === 200 && (await rv.json()).action === 'voltar' && DB.notification_preferences[0].channels.cartoes_professora[0] === 'email' && (DB.notification_preferences[0].channels.cartoes_professora_semanal || []).length === 0 && DB.cards_digest_exit_answers.length === nR);
+  const rb = await handler(new Request(`${U}?u=ativa&t=errado&l=pt`, { method: 'POST', body: new URLSearchParams({ a: 'voltar' }).toString() }));
+  check('voltar com assinatura errada: recusa e nada muda', rb.status === 400);
+  DB.notification_preferences[0].channels.cartoes_professora = ['email'];
+  await handler(new Request(`${U}?u=ativa&t=${tk}&l=pt`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'List-Unsubscribe=One-Click' }));
+  check('POST de 1 clique do Gmail: sai, sem motivo e sem resumo semanal', DB.notification_preferences[0].channels.cartoes_professora.length === 0 && (DB.notification_preferences[0].channels.cartoes_professora_semanal || []).length === 0 && DB.cards_digest_exit_answers.length === nR);
+
+  // resumo semanal: só quem escolheu, só aos domingos
+  const RealDate = Date, setNow = (iso) => { globalThis.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(iso); } static now() { return new RealDate(iso).getTime(); } }; };
+  try {
+    setNow('2026-11-29T14:00:00Z'); // domingo, 11h em Brasília
+    seed();
+    DB.teacher_cards_digest_settings[0].mode = 'teste'; DB.teacher_cards_digest_settings[0].test_student_ids = ['ativa', 'parada', 'outra'];
+    DB.notification_preferences = [{ user_id: 'ativa', channels: { cartoes_professora: [], cartoes_professora_semanal: ['email'] } }, { user_id: 'parada', channels: { cartoes_professora: [] } }];
+    sent.length = 0;
+    r = await run({});
+    const wk = sent.find(m => m.to === 'ana@x.test');
+    check('domingo: quem escolheu o resumo semanal recebe 1 e-mail "Seu resumo da semana", com UTM semanal e o link de sair do site', wk && wk.subject === 'Seu resumo da semana: 2 cartões novos' && wk.html.includes('utm_campaign=cartoes_semanal') && /sair-cartoes\/\?u=ativa/.test(wk.html) && by(r, 'ativa').frequency === 'semanal', sent.map(m => m.subject));
+    check('domingo: quem desligou sem escolher o semanal continua sem nada; o diário de quem não desligou segue normal', by(r, 'parada').skipped === 'desligou' && !sent.some(m => m.to === 'carol@x.test') && sent.some(m => m.to === 'bia@x.test'), r);
+    check('o log do resumo semanal fica marcado como semanal (1 por dia)', DB.teacher_cards_digest_log.find(x => x.student_id === 'ativa').frequency === 'semanal' && DB.teacher_cards_digest_log.find(x => x.student_id === 'outra').frequency === 'diario');
+    reset(); seed();
+    DB.teacher_cards_digest_settings[0].mode = 'teste'; DB.teacher_cards_digest_settings[0].test_student_ids = ['ativa'];
+    DB.notification_preferences = [{ user_id: 'ativa', channels: { cartoes_professora: [], cartoes_professora_semanal: ['email'] } }];
+    setNow('2026-11-25T14:00:00Z'); // quarta
+    r = await run({});
+    check('fora do domingo: quem escolheu o semanal NÃO recebe nada', sent.length === 0 && by(r, 'ativa').skipped === 'semanal_so_domingo', r);
+    setNow('2026-11-29T14:00:00Z'); // domingo, mas sem cartão novo na semana
+    reset(); seed();
+    DB.teacher_cards_digest_settings[0].mode = 'teste'; DB.teacher_cards_digest_settings[0].test_student_ids = ['parada'];
+    DB.notification_preferences = [{ user_id: 'parada', channels: { cartoes_professora: [], cartoes_professora_semanal: ['email'] } }];
+    r = await run({});
+    check('domingo sem cartão novo na semana: não manda e-mail vazio', sent.length === 0 && by(r, 'parada').skipped === 'nada_a_avisar', r);
+    reset(); seed();
+    DB.teacher_cards_digest_settings[0].mode = 'teste'; DB.teacher_cards_digest_settings[0].test_student_ids = ['outra'];
+    DB.notification_preferences = [{ user_id: 'outra', channels: { cartoes_professora: [], cartoes_professora_semanal: ['email'] } }];
+    r = await run({});
+    const wkEn = sent.find(m => m.to === 'bia@x.test');
+    check('resumo semanal em inglês: assunto e texto em inglês, sem português', wkEn && wkEn.subject === 'Your weekly summary: 1 new card' && !/você|cartão|Revisão|semana/i.test(wkEn.html.replace(/<style[\s\S]*?<\/style>/, '').replace(/utm_campaign=\w+/g, '')), wkEn && wkEn.subject);
+  } finally { globalThis.Date = RealDate; }
 
   // e-mail de teste para a dona
+  seed();
   sent.length = 0;
-  const tr = await post({ test_to: 'dona@x.test', test_kind: 'lembrete', test_lang: 'en', test_name: 'Marina', test_n: 5 });
+  const tr = await post({ test_to: 'dona@x.test', test_lang: 'en', test_name: 'Marina', test_n: 5 });
   check('e-mail de teste: vai só para o endereço pedido, com TEST no assunto', tr.status === 200 && sent.length === 1 && sent[0].to === 'dona@x.test' && sent[0].subject.startsWith('TEST: ') && !(DB.teacher_cards_digest_log || []).length, sent);
 
   console.log(`Função teacher-cards-digest: ${passed}/${passed + failed} verificações${failed ? ' — ' + failed + ' FALHAS' : ' — OK'}`);

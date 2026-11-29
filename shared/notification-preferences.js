@@ -42,7 +42,23 @@ const NOTIFICATION_PREF_CATEGORIES = [
   // Cartões novos da professora (e-mail diário da Edge Function teacher-cards-digest, migration 141): só e-mail, ligado
   // por padrão para quem tem professora (decisão da dona, 2026-11-23). Sem preferência salva o servidor envia.
   { id: 'cartoes_professora', labelKey: 'notif.cat.cartoes_professora', emailOnly: true, defaultChannels: ['email'] },
+  // Resumo semanal dos cartões (domingo de manhã): quem sai do aviso do dia pela página "Parar de receber" pode escolher 1 e-mail por semana
+  // (P-025, 2026-11-27). Fica na mesma matriz para as Configurações mostrarem a escolha certa e o "desligar e-mails" desligar os dois.
+  // Desligado por padrão; ligado só por escolha. O do dia e o semanal nunca ficam ligados juntos (ver notifPrefExclusiveDigest).
+  { id: 'cartoes_professora_semanal', labelKey: 'notif.cat.cartoes_professora_semanal', emailOnly: true, defaultChannels: [] },
 ];
+
+// Aviso do dia e resumo semanal dos cartões são escolhas que se excluem: `prefer` diz qual ficou por último ('cartoes_professora' ou
+// 'cartoes_professora_semanal'); sem `prefer`, o do dia vence (mesma regra do servidor, teacher-cards-digest).
+function notifPrefExclusiveDigest(channels, prefer){
+  const daily = Array.isArray(channels.cartoes_professora) ? channels.cartoes_professora.includes('email') : true;
+  const weekly = Array.isArray(channels.cartoes_professora_semanal) && channels.cartoes_professora_semanal.includes('email');
+  if (daily && weekly){
+    if (prefer === 'cartoes_professora_semanal') channels.cartoes_professora = [];
+    else channels.cartoes_professora_semanal = [];
+  }
+  return channels;
+}
 
 // Canais efetivos de uma categoria: o que está salvo; para categoria só-in_app
 // sem nada salvo, o padrão do servidor (ligado) -- evita mostrar desmarcado
@@ -87,6 +103,13 @@ async function renderNotificationPreferencesView(){
   // migration 010).
   const localPushSubscription = typeof getLocalPushSubscription === 'function' ? await getLocalPushSubscription() : null;
   const pushSubscribedHere = !!localPushSubscription;
+  // Plano B (2026-11-25, shared/push-convite.js): caixa fixa com o passo a passo quando o interruptor não tem como
+  // funcionar aqui: iPhone/iPad sem o site na Tela de Início, ou o navegador guardou "Bloquear" para o site.
+  let pushHelpKind = '';
+  if (typeof pushHelpHTML === 'function' && !pushSubscribedHere){
+    if (typeof pushSupported === 'function' && !pushSupported()) pushHelpKind = (pushPlatform() === 'ios' && !pushIsStandalone()) ? 'ios' : '';
+    else if (typeof Notification !== 'undefined' && Notification.permission === 'denied') pushHelpKind = 'blocked';
+  }
 
   const anyInAppOn = NOTIFICATION_PREF_CATEGORIES.some(c => notifPrefEffectiveChannels(prefs, c).includes('in_app'));
   const anyEmailOn = NOTIFICATION_PREF_CATEGORIES.filter(c => !c.inAppOnly && !c.noEmail).some(c => notifPrefEffectiveChannels(prefs, c).includes('email') || (prefs.channels?.[c.id] || []).includes('email'));
@@ -123,6 +146,7 @@ async function renderNotificationPreferencesView(){
       <header><h3>${t('notif.pref.sectionTitle')}</h3></header>
       ${switchRow('notif-pref-inapp-switch', 'notif.pref.inApp.title', 'notif.pref.inApp.sub', anyInAppOn)}
       ${switchRow('notif-pref-push-switch', 'notif.pref.push.title', 'notif.pref.push.sub', pushSubscribedHere)}
+      <div id="notif-pref-push-help" class="push-help-slot"${pushHelpKind ? '' : ' hidden'}>${pushHelpKind ? pushHelpHTML(pushHelpKind) : ''}</div>
       ${switchRow('notif-pref-email-switch', 'notif.pref.email.title', 'notif.pref.email.sub', anyEmailOn)}
     </article>
 
@@ -174,7 +198,16 @@ async function renderNotificationPreferencesView(){
     if (turningOn){
       const result = await subscribeToPush();
       if (!result.ok){
-        showToast(notificationPushErrorMessage(result.reason));
+        // Plano B: bloqueado/recusado (ou iPhone fora da Tela de Início) mostra a caixa com o passo a passo, que fica.
+        const helpSlot = document.getElementById('notif-pref-push-help');
+        const kind = (result.reason === 'blocked' || result.reason === 'denied') ? 'blocked'
+          : (result.reason === 'unsupported' && typeof pushPlatform === 'function' && pushPlatform() === 'ios' && !pushIsStandalone()) ? 'ios' : '';
+        if (kind && helpSlot && typeof pushHelpHTML === 'function'){
+          helpSlot.innerHTML = pushHelpHTML(kind);
+          helpSlot.hidden = false;
+        } else {
+          showToast(notificationPushErrorMessage(result.reason));
+        }
         input.checked = false;
         input.disabled = false;
         return;
@@ -230,19 +263,32 @@ async function setCategoryChannel(category, channel, enabled){
   const current = new Set(cat ? notifPrefEffectiveChannels(prefs, cat) : (channels[category] || []));
   if (enabled) current.add(channel); else current.delete(channel);
   channels[category] = [...current];
+  notifPrefExclusiveDigest(channels, category);
   await saveNotificationPreferenceChannels(channels);
+  if (category === 'cartoes_professora' || category === 'cartoes_professora_semanal'){
+    // O do dia e o semanal se excluem: a caixinha do outro acompanha (sem redesenhar a tela, para o foco não pular).
+    ['cartoes_professora', 'cartoes_professora_semanal'].forEach(id => {
+      const box = document.querySelector(`input[data-pref-category="${id}"][data-pref-channel="email"]`), c = NOTIFICATION_PREF_CATEGORIES.find(x => x.id === id);
+      if (box && c) box.checked = notifPrefEffectiveChannels({ channels }, c).includes('email');
+    });
+  }
 }
 
 async function setAllCategoriesChannel(channel, enabled){
   const prefs = await ensureNotificationPreferencesLoaded();
   if (!prefs) return;
   const channels = { ...(prefs.channels || {}) };
+  // P-032: ligar o botão geral de e-mails NÃO troca a escolha de cartões da professora: quem está no resumo semanal continua nele (o semanal
+  // nunca é ligado "em massa" e o do dia só liga se o semanal estiver desligado). Desligar o geral desliga os dois.
+  const weeklyOn = notifPrefEffectiveChannels(prefs, NOTIFICATION_PREF_CATEGORIES.find(x => x.id === 'cartoes_professora_semanal')).includes('email');
   NOTIFICATION_PREF_CATEGORIES.forEach(c => {
     if (notifPrefChannelMissing(c, channel)) return;
+    if (enabled && channel === 'email' && (c.id === 'cartoes_professora_semanal' || (c.id === 'cartoes_professora' && weeklyOn))) return;
     const current = new Set(notifPrefEffectiveChannels(prefs, c));
     if (enabled) current.add(channel); else current.delete(channel);
     channels[c.id] = [...current];
   });
+  notifPrefExclusiveDigest(channels);
   await saveNotificationPreferenceChannels(channels);
 }
 
