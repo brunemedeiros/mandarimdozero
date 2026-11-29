@@ -26,7 +26,7 @@ check('vocab: apóstrofo curvo do celular ignorado no vocabulário ("l’école"
 check('genérica com a lista antiga da lacuna: o apóstrofo curvo não é ignorado', FL.respostaDigitadaCerta('l’école', "l'école", FL.PONTUACAO_LACUNA_RE), false);
 check('fr (a): "la soeur" por "la sœur" = quase no vocabulário e na lacuna digitados', FR.avaliarRespostaDigitada('la soeur', 'la sœur'), 'quase');
 check('fr (a): "Coeur" por "cœur" = quase', FR.avaliarRespostaDigitada('Coeur', 'cœur'), 'quase');
-check('fr: "etudiant" por "étudiant" continua ok (acento não conta)', FR.avaliarRespostaDigitada('etudiant', 'étudiant'), 'ok');
+check('fr: "etudiant" por "étudiant" = quase (2026-11-29: falta de acento é Quase; antes não contava)', FR.avaliarRespostaDigitada('etudiant', 'étudiant'), 'quase');
 check('fr: "prennons" por "prenons" continua errado', FR.avaliarRespostaDigitada('prennons', 'prenons'), 'errou');
 check('fr (c): "l’école" na lacuna digitada = ok (mesma lista do vocabulário)', FR.avaliarRespostaDigitada('l’école', "l'école"), 'ok');
 check('gramática: "soixante dix" = "soixante-dix"', FR.avaliarComSeparadores('soixante dix', ['soixante-dix']), 'ok');
@@ -75,7 +75,8 @@ check('ditado (d): texto com "trente" e aluna digita "30" continua 100 com a not
 check('ditado (d): texto com "30" e aluna digita "trente" continua troca (sem inventar)', FR.avaliarDitado('Il fait 30 degrés.', 'il fait trente degrés.').score < 100, true);
 // (f) 2026-10-16: alvo com duas formas ("allemand / allemande"): o texto inteiro digitado também vale
 check('fr (f): "allemand / allemande" por "allemand / allemande" = ok (antes: errou)', FR.avaliarRespostaDigitada('allemand / allemande', 'allemand / allemande'), 'ok');
-check('fr (f): sem espaços em volta da barra e sem acento = ok', FR.avaliarRespostaDigitada('Francais/francaise', 'français / française'), 'ok');
+check('fr (f): sem espaços em volta da barra e sem acento = quase (2026-11-29: falta de acento é Quase)', FR.avaliarRespostaDigitada('Francais/francaise', 'français / française'), 'quase');
+check('fr (f): sem espaços em volta da barra COM acento = ok', FR.avaliarRespostaDigitada('Français/française', 'français / française'), 'ok');
 check('fr (f): só uma das formas continua ok', FR.avaliarRespostaDigitada('allemande', 'allemand / allemande'), 'ok');
 check('fr (f): vírgula no lugar da barra = ok', FR.avaliarRespostaDigitada('allemand, allemande', 'allemand / allemande'), 'ok');
 check('fr (f): ordem trocada = errou', FR.avaliarRespostaDigitada('allemande / allemand', 'allemand / allemande'), 'errou');
