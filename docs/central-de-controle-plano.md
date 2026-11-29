@@ -196,6 +196,53 @@ Node (peças), Postgres local (RPCs), Playwright da aba, regressão de `tests/pa
 
 Juntar Admin e Professora num menu lateral, como no vídeo. Só com prévia visual aprovada.
 
+## 9. Comparação com o resumo do vídeo e próximas ideias (2026-11-29)
+
+A autora colou um resumo automático do mesmo vídeo (catálogo de vídeos salvos). Comparação com o que já existe, para nenhuma
+conversa refazer trabalho. **Não colar os pedidos 1 e 2 daquele resumo** (refariam a Fase 1 com outras regras).
+
+| Ideia do resumo | Situação |
+|---|---|
+| Visão Geral com ativos, gráfico por dia e faixas de engajamento | Feita (Fase 1): 5 faixas, dias com estudo nos últimos 7 dias (decisão da autora), não 4 faixas em 4 semanas |
+| Rosca de status das contas | Feita como Situação (Em dia/Atenção/Parado/Sem estudo) + Plano (Grátis x Premium) |
+| Alertas e pendências | Feita (Fase 2: Precisa de você + luzes das rotinas) |
+| Alunos sem revisar há 7 dias | Faixa "Nenhum" e Situação "Parado", com "Abrir ficha" |
+| E-mail de lembrete para quem sumiu | Automático já existe ("sentimos sua falta" nos dias 9, 15, 20 e 30, `notification-cron`, visual Prof Brune); falta o lembrete escolhido pela professora (9.3) |
+| Equipe e Permissões | Existe (075/076) |
+| Atividade recente | Não existe na Visão Geral (só na ficha do aluno) — plano em 9.2 |
+| Desafio mensal com datas | Não existe; é funcionalidade de aluno, projeto à parte (decidir grátis x Premium) |
+| Dia da semana com mais estudo | **Feito em 2026-11-29** (9.1) |
+| Webhook Hotmart / modo teste | Só quando houver venda (pendência do Stripe) |
+
+### 9.1 Dia da semana com mais estudo (feito)
+- Bloco "Em que dia da semana mais estudam" depois dos gráficos: média de pessoas que estudaram em cada dia da semana no período escolhido
+  (dia de São Paulo), segunda a domingo, selo "mais estudo" no(s) dia(s) de maior média (empate = todos). Sem dado novo do banco: usa a
+  série diária que a 146 já devolve (`aovWeekdayStats`/`aovWeekdayHTML` em `shared/admin-overview-ui.js`). Com 7 dias avisa que cada dia
+  aparece uma vez.
+- Produção, Meus alunos, 90 dias (2026-11-29): terça 1,38 por dia; quinta 1,08; sexta 1,00; segunda e quarta 0,92; sábado 0,77; domingo 0,58.
+  Números pequenos (14 alunos): sinal fraco, olhar de novo com mais alunos. Os avisos diários saem às 19h de Brasília todos os dias.
+
+### 9.2 Plano: Atividade recente (aguarda a autora)
+- O quê: uma linha do tempo na Visão Geral com o que os seus alunos fizeram nos últimos 7 dias, **agrupada por aluno e por dia** para não
+  virar ruído ("Ana: 2 lições e 34 cartões revisados · hoje"), mais marcos soltos (aceitou o convite, terminou um módulo, recomeçou o curso,
+  mandou um report, conta nova).
+- De onde: `usage_events` (lições, revisões, desafios, ditados, conjugação, recomeço), `teacher_students` (vínculo aceito), `profiles`
+  (conta nova), `reports`. Migration nova só de leitura (`admin_overview_activity`), só admin, só "Meus alunos" no começo, até 50 linhas.
+- Cada linha com "Abrir ficha". Sem texto do aluno (nunca o conteúdo do report, só "mandou um report").
+- Decisões para a autora: (a) quais eventos entram; (b) agrupar por dia ou mostrar cada evento; (c) só Meus alunos ou também Outras contas;
+  (d) onde fica (depois do Precisa de você ou no fim).
+
+### 9.3 Plano: lembrete escolhido pela professora (aguarda a autora)
+- O quê: nas listas da faixa "Nenhum" e da Situação "Parado", um botão "Escrever lembrete" por aluno. Abre uma janela com um rascunho na
+  voz da Brune, no idioma do site da aluna, com o nome dela; a autora edita e só então clica "Enviar". Nada sai sem esse clique.
+- Como sai: e-mail no visual Prof Brune (mesma moldura do "sentimos sua falta", `email-brand.mjs`), por uma Edge Function nova
+  (`admin-send-reminder`, só admin) pelo Resend; registro do envio na ficha.
+- Cuidados: (1) não mandar em cima do automático: se a aluna recebeu "sentimos sua falta" nos últimos 3 dias, a janela avisa; (2) respeitar a
+  preferência: quem desligou os e-mails em Configurações > Notificações não recebe (a janela diz isso); (3) no máximo 1 lembrete manual por
+  aluna por semana; (4) nunca envio em massa.
+- Decisões para a autora: (a) só e-mail ou também aviso no sino/push; (b) texto padrão do rascunho; (c) limite por semana; (d) se quem
+  desligou e-mails pode receber mesmo assim (recomendação: não).
+
 ## 8. Registro de entregas
 
 | Data | O quê | Onde |
@@ -205,3 +252,4 @@ Juntar Admin e Professora num menu lateral, como no vídeo. Só com prévia visu
 | 2026-11-28 | Migration `160_admin_attention_summary` (Fase 2: `admin_attention_summary`, `_aov_routine`, `_aov_cron_limit`; só leitura) | Postgres local `tests/central-de-controle/run.sh` 30/30 (com e sem pg_cron). **Staging**: `20261128203840` (lê o pg_cron de verdade; sem login = `not_authorized`). **Produção**: `20261128230245` (2026-11-28, autorizada pela autora; leitura real conferida contra as tabelas: 12 reports, 6 Notion, 4 Google; 11 rotinas verdes). |
 | 2026-11-28 | Tela da Fase 2: caixa "Precisa de você" acima dos filtros (`aovAttentionHTML` em `shared/admin-overview-ui.js`; `adminOverviewLoadAttention`/`adminOverviewGo` em `shared/admin-overview.js`; CSS em `shared/admin-overview.css`), luzes com os selos do painel e ícone + texto; atalhos para Reports (filtro novo "Abertos sem resposta" em `shared/admin-reports*.js`), Banco de Revisão, Aulas > Para conferir e Alunos; textos `admin.overview.att.*` em pt-BR e en | `test_overview_ui_unit.js` 71/71; `test_overview_playwright.js` 230/230 (fr e zh, claro e escuro, celular); Reports 196/196; regressão de 20 suítes sem falha. Publicada pelo PR da Fase 2 (2026-11-28). |
 | 2026-11-28 | Migration `161_notification_cron_runs` + registro da rodada no `notification-cron` | Postgres local 11/11 (e 29/29, 30/30); `test_cron_runs_unit.js` 11/11; 7 testes antigos da rotina verdes; peças 72/72. **Staging**: `20261128232642` (service role grava, site não lê). **Produção**: `20261129002213` (2026-11-29, autorizada). `notification-cron` v41 publicado pelo PR #566 (voltar atrás = commit `33be805`, v40). |
+| 2026-11-29 | Dia da semana com mais estudo na Visão Geral (`aovWeekdayHTML`; sem migration) | Peças 79/79; navegador 235/235; textos 2333/2333. Aguarda publicação. |

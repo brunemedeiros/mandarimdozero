@@ -62,6 +62,10 @@ const ANTES = () => {
     L('só a Visão Geral aparece (o antigo contêiner de Badges fica escondido)', await p.$eval('#admin-overview-content', e => e.style.display !== 'none') && await p.$eval('#admin-badges-content', e => e.style.display === 'none'));
     L('abre em Meus alunos, 30 dias, todos os idiomas', JSON.stringify((await rpcs('admin_overview_stats'))[0]) === JSON.stringify({ p_days: 30, p_scope: 'mine', p_language: 'all' }), await rpcs('admin_overview_stats'));
 
+    // ---- dia da semana (2026-11-29) ----
+    L('dia da semana: 7 barras depois dos gráficos; selo "mais estudo" em cada dia empatado no topo (barra cheia)', (await p.$$eval('[data-aov="dia-semana"] [data-aov-dia]', l => l.length)) === 7
+      && await p.$$eval('[data-aov="dia-semana"] [data-aov-dia]', l => l.filter(e => e.querySelector('.p-selo')).length >= 1 && l.every(e => !!e.querySelector('.p-selo') === (e.querySelector('.p-barra i').style.getPropertyValue('--v').trim() === '100%')))
+      && await p.evaluate(() => !!(document.querySelector('[data-aov-grafico="cadastros"]').compareDocumentPosition(document.querySelector('[data-aov="dia-semana"]')) & Node.DOCUMENT_POSITION_FOLLOWING)));
     // ---- Fase 2: Precisa de você ----
     await p.waitForSelector('[data-aov="atencao"]');
     L('caixa "Precisa de você" acima dos filtros', await p.evaluate(() => { const a = document.querySelector('[data-aov="atencao"]'), f = document.querySelector('[data-aov="filtros"]'); return !!(a.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING); }));

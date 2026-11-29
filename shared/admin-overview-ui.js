@@ -125,6 +125,38 @@ function aovChartsHTML(stats){
   </div>`;
 }
 
+// ---- Dia da semana com mais estudo (pedido da autora, 2026-11-29: ajuda a escolher o horário dos avisos) ----
+// Sem dado novo do banco: média, por dia da semana, de quantas pessoas estudaram (série diária que já vem em stats.series, dia de
+// São Paulo). Segunda a domingo; nomes pelo Intl no idioma do site. O dia com a maior média leva o selo "mais estudo".
+const AOV_WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+function aovWeekdayName(dow){
+  const ref = new Date(2026, 10, 1 + ((dow - 0 + 7) % 7)); // 01/11/2026 foi domingo
+  const txt = fmtDate(ref, { weekday: 'long' });
+  return txt ? txt.charAt(0).toUpperCase() + txt.slice(1) : String(dow);
+}
+function aovWeekdayStats(series){
+  const acc = {}; AOV_WEEK_ORDER.forEach(d => { acc[d] = { sum: 0, n: 0 }; });
+  (series || []).forEach(s => {
+    const d = aovParseDay(s.day); if (!d) return;
+    const a = acc[d.getDay()]; a.sum += Number(s.active) || 0; a.n += 1;
+  });
+  return AOV_WEEK_ORDER.map(dow => ({ dow, n: acc[dow].n, avg: acc[dow].n ? acc[dow].sum / acc[dow].n : 0 }));
+}
+function aovWeekdayHTML(stats, days){
+  const rows = aovWeekdayStats(stats && stats.series);
+  const max = Math.max(0, ...rows.map(r => r.avg));
+  const fmt = (v) => typeof fmtNumber === 'function' ? fmtNumber(v, { maximumFractionDigits: 1 }) : String(Math.round(v * 10) / 10);
+  const body = max === 0 ? `<p class="p-subtitulo p-nota">${aovEsc(t('admin.overview.chart.empty'))}</p>`
+    : `<div class="p-barras">${rows.map(r => {
+        const pct = Math.round(r.avg / max * 100), top = r.avg === max;
+        const name = aovWeekdayName(r.dow);
+        return `<div class="p-barra-linha${top ? ' aov-dia--top' : ''}" data-aov-dia="${r.dow}"><div class="p-barra-topo"><span>${aovEsc(name)}${top ? ` <span class="p-selo p-selo--ok">${aovEsc(t('admin.overview.week.top'))}</span>` : ''}</span><span>${aovEsc(t('admin.overview.week.avg', { n: fmt(r.avg) }))}</span></div>
+          <div class="p-barra" role="img" aria-label="${aovEsc(`${name}: ${t('admin.overview.week.avg', { n: fmt(r.avg) })}`)}"><i style="--v:${pct}%"></i></div></div>`;
+      }).join('')}</div>`;
+  return `<article data-aov="dia-semana"><header><h3>${aovEsc(t('admin.overview.week.title'))}</h3></header>${body}
+    <small class="p-subtitulo p-nota">${aovEsc(t(Number(days) <= 7 ? 'admin.overview.week.noteShort' : 'admin.overview.week.note'))}</small></article>`;
+}
+
 // ---- engajamento (faixas clicáveis) ----
 // people = [{ user_id, display_name, username, days, new_account }]; openable(id) diz se dá para abrir a ficha (só Meus alunos).
 function aovPersonHTML(p, opts){
@@ -342,6 +374,7 @@ function aovBodyHTML(st, openable){
   const mine = st.scope === 'mine';
   return `${aovXpAlertsHTML(st.xpAlerts)}${aovKpisHTML(st.stats, st.scope)}
     ${aovChartsHTML(st.stats)}
+    ${aovWeekdayHTML(st.stats, st.days)}
     <div class="p-grade-2 aov-blocos">
       ${aovEngagementHTML(st.stats, st.openBand, openable)}
       ${mine ? aovSituationHTML(st.situation, st.openSit) : aovPlansHTML(st.stats)}
