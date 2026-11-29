@@ -163,7 +163,7 @@ function tccFiltersHTML(students, f){
   const seen = new Set(), opts = [];
   students.forEach(s => { if (!seen.has(s.student_id)){ seen.add(s.student_id); opts.push(s); } });
   return `<div class="p-ferramentas">
-    <select aria-label="${tccEsc(t('cards.list.studentAria'))}" data-cards-aluno><option value="">${tccEsc(t('cards.list.studentAll'))}</option>${opts.map(s => `<option value="${tccEsc(s.student_id)}"${f.aluno === s.student_id ? ' selected' : ''}>${tccEsc(tccName(s))}</option>`).join('')}</select>
+    <select aria-label="${tccEsc(t('cards.list.studentAria'))}" data-cards-aluno data-p-busca><option value="">${tccEsc(t('cards.list.studentAll'))}</option>${opts.map(s => `<option value="${tccEsc(s.student_id)}"${f.aluno === s.student_id ? ' selected' : ''}>${tccEsc(tccName(s))}</option>`).join('')}</select>
     <select aria-label="${tccEsc(t('cards.list.statusAria'))}" data-cards-status><option value="active"${f.status !== 'archived' ? ' selected' : ''}>${tccEsc(t('cards.list.statusActive'))}</option><option value="archived"${f.status === 'archived' ? ' selected' : ''}>${tccEsc(t('cards.list.statusArchived'))}</option></select>
     <input class="p-cresce" type="search" placeholder="${tccEsc(t('cards.list.search'))}" aria-label="${tccEsc(t('cards.list.searchAria'))}" value="${tccEsc(f.busca || '')}" data-cards-busca>
   </div>`;

@@ -1,0 +1,205 @@
+// Menus suspensos, Etapa 1 (2026-11-29; regras em .claude/rules/menus-suspensos.md, auditoria em docs/auditoria-menus-suspensos.md).
+// fr e zh, no navegador real: teclado do "Mais" (celular e barra lateral), aria-expanded, letra de 16 px e 44 px nos menus
+// da Revisão e do idioma no celular (computador sem mudança) e menus pequenos abrindo em 150 ms.
+// Rodar: node tests/menus-suspensos/test_playwright.js
+const { abrir } = require('../painel-alunos/harness.js');
+let ok = 0, bad = 0;
+const L = (n, c, i) => { if (c) ok++; else { bad++; console.log('FALHOU:', n, i === undefined ? '' : JSON.stringify(i)); } };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const aberto = (p, id) => p.evaluate(i => document.getElementById(i).classList.contains('open'), id);
+const foco = p => p.evaluate(() => { const a = document.activeElement; return a ? (a.id || a.dataset.tab || a.textContent.trim()) : null; });
+(async () => {
+  for (const lang of ['fr', 'zh']) {
+    // ---- Celular: "Mais" da barra de baixo
+    let h = await abrir({ lang, width: 390, height: 844 });
+    let p = h.page;
+    L(`${lang} celular: aria-expanded começa false`, (await p.getAttribute('#mais-btn', 'aria-expanded')) === 'false');
+    await p.focus('#mais-btn'); await p.keyboard.press('Enter'); await sleep(100);
+    L(`${lang} celular: Enter abre o "Mais"`, await aberto(p, 'user-menu-dropdown'));
+    L(`${lang} celular: aria-expanded vira true`, (await p.getAttribute('#mais-btn', 'aria-expanded')) === 'true');
+    const itens = await p.evaluate(() => [...document.querySelectorAll('#user-menu-dropdown .user-dropdown-item')].filter(b => b.getClientRects().length).map(b => b.id));
+    await p.keyboard.press('ArrowDown');
+    L(`${lang} celular: seta para baixo vai ao 1º item`, (await foco(p)) === itens[0], [await foco(p), itens[0]]);
+    await p.keyboard.press('ArrowDown');
+    L(`${lang} celular: seta de novo vai ao 2º`, (await foco(p)) === itens[1]);
+    await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowUp');
+    L(`${lang} celular: seta para cima no 1º volta ao último`, (await foco(p)) === itens[itens.length - 1]);
+    await p.keyboard.press('Home');
+    L(`${lang} celular: Home vai ao 1º`, (await foco(p)) === itens[0]);
+    await p.keyboard.press('Escape'); await sleep(100);
+    L(`${lang} celular: Esc fecha`, !(await aberto(p, 'user-menu-dropdown')));
+    L(`${lang} celular: fundo escuro some`, await p.evaluate(() => !document.getElementById('mais-backdrop')?.classList.contains('open')));
+    L(`${lang} celular: foco volta ao "Mais"`, (await foco(p)) === 'mais-btn');
+    L(`${lang} celular: aria-expanded volta a false`, (await p.getAttribute('#mais-btn', 'aria-expanded')) === 'false');
+    await p.click('#mais-btn'); await sleep(100); await p.click('body', { position: { x: 200, y: 120 } }); await sleep(100);
+    L(`${lang} celular: clique fora ainda fecha`, !(await aberto(p, 'user-menu-dropdown')));
+    // Menus da Revisão e do idioma: 16 px e >= 44 px no celular
+    await p.evaluate(() => openReviewSettingsModal()); await sleep(400);
+    const rev = await p.evaluate(() => [...document.querySelectorAll('.review-settings-modal select')].filter(s => s.getClientRects().length).map(s => ({ id: s.id, fs: parseFloat(getComputedStyle(s).fontSize), h: s.getBoundingClientRect().height })));
+    L(`${lang} celular: menus da Revisão visíveis`, rev.length >= 3, rev);
+    L(`${lang} celular: menus da Revisão com 16 px`, rev.every(r => r.fs >= 16), rev);
+    L(`${lang} celular: menus da Revisão com 44 px ou mais`, rev.every(r => r.h >= 44), rev);
+    const idi = await p.evaluate(() => { const s = document.getElementById('ui-language-select'); const cs = getComputedStyle(s); return { fs: parseFloat(cs.fontSize), mh: parseFloat(cs.minHeight) }; });
+    L(`${lang} celular: "Idioma da interface" com 16 px e min 44 px`, idi.fs >= 16 && idi.mh >= 44, idi);
+    L(`${lang} celular: sem erros de JS`, h.errors.length === 0, h.errors);
+    await h.close();
+
+    // ---- Computador: barra lateral, pílula da conta, tempos e selects sem mudança
+    h = await abrir({ lang, width: 1280, height: 900 });
+    p = h.page;
+    await p.focus('#sidebar-mais-btn'); await p.keyboard.press('ArrowDown'); await sleep(50);
+    const lat = await p.evaluate(() => [...document.querySelectorAll('#sidebar-mais-menu [role="menuitem"]')].map(i => i.dataset.tab || i.id));
+    L(`${lang} computador: seta no "Mais" abre e vai ao 1º item`, await aberto(p, 'sidebar-mais') && (await foco(p)) === lat[0], [await foco(p), lat]);
+    await p.keyboard.press('ArrowDown');
+    L(`${lang} computador: seta anda para o 2º item`, (await foco(p)) === lat[1]);
+    await p.keyboard.press('ArrowDown');
+    L(`${lang} computador: seta no último volta ao 1º`, (await foco(p)) === lat[0]);
+    await p.keyboard.press('End');
+    L(`${lang} computador: End vai ao último`, (await foco(p)) === lat[lat.length - 1]);
+    await p.keyboard.press('Escape'); await sleep(50);
+    L(`${lang} computador: Esc fecha e foco volta`, !(await aberto(p, 'sidebar-mais')) && (await foco(p)) === 'sidebar-mais-btn');
+    // (a pílula da conta fica escondida no computador: a barra lateral faz o papel dela)
+    await p.hover('#sidebar-mais-btn'); await sleep(250);
+    const durLat = await p.evaluate(() => getComputedStyle(document.getElementById('sidebar-mais-menu')).animationDuration);
+    L(`${lang} computador: "Mais" lateral abre em 150 ms`, durLat === '0.15s', durLat);
+    await p.mouse.move(700, 400); await sleep(300);
+    await p.evaluate(() => openReviewSettingsModal()); await sleep(400);
+    const fsPc = await p.evaluate(() => [...document.querySelectorAll('.review-settings-modal select')].filter(s => s.getClientRects().length).map(s => getComputedStyle(s).fontSize));
+    L(`${lang} computador: menus da Revisão mantêm a letra de antes (14 px)`, fsPc.length >= 3 && fsPc.every(f => f === '14px'), fsPc);
+    L(`${lang} computador: sem erros de JS`, h.errors.length === 0, h.errors);
+    await h.close();
+  }
+  // ---- Painel: menu de ações perto do fim da tela abre para cima (regra 2), no guia de estilo
+  for (const [w, hh] of [[1280, 720], [390, 700]]) {
+    const h = await abrir({ lang: 'fr', width: w, height: hh });
+    const p = h.page;
+    await p.goto(new URL(p.url()).origin + '/shared/painel/guia-de-estilo.html#menu-acoes'); await sleep(800);
+    L(`guia ${w}: seção "Menu suspenso: as 5 regras" existe`, (await p.locator('#menu-suspenso li').count()) === 5);
+    const sum = p.locator('#menu-acoes details.p-menu > summary').first();
+    await sum.evaluate(el => { const r = el.getBoundingClientRect(); window.scrollBy(0, r.top - (innerHeight - r.height - 24)); }); await sleep(200);
+    await sum.click(); await sleep(200);
+    const pos = await p.evaluate(() => { const d = document.querySelector('#menu-acoes details.p-menu'), r = d.querySelector('.p-menu-lista').getBoundingClientRect(); return { abre: d.getAttribute('data-abre'), top: r.top, bottom: r.bottom, vh: innerHeight }; });
+    L(`guia ${w}: perto do fim, abre para cima e cabe na tela`, pos.abre === 'acima' && pos.top >= 0 && pos.bottom <= pos.vh, pos);
+    await p.keyboard.press('Escape'); await sleep(100);
+    L(`guia ${w}: ao fechar, a marca some`, await p.evaluate(() => !document.querySelector('#menu-acoes details.p-menu').hasAttribute('data-abre')));
+    await sum.evaluate(el => { const r = el.getBoundingClientRect(); window.scrollBy(0, r.top - 300); }); await sleep(200);
+    await sum.click(); await sleep(200);
+    L(`guia ${w}: com espaço embaixo, abre para baixo como antes`, await p.evaluate(() => !document.querySelector('#menu-acoes details.p-menu').hasAttribute('data-abre')));
+    if (w < 500){
+      const alt = await p.evaluate(() => { const d = document.querySelector('#menu-acoes details.p-menu'); return { s: d.querySelector('summary').getBoundingClientRect().height, i: [...d.querySelectorAll('.p-menu-item')].filter(x => x.getClientRects().length).map(x => x.getBoundingClientRect().height) }; });
+      L(`guia ${w}: no celular, botão e itens do ⋯ com 44 px`, alt.s >= 44 && alt.i.length > 0 && alt.i.every(x => x >= 44), alt);
+    }
+    L(`guia ${w}: sem erros de JS`, h.errors.length === 0, h.errors);
+    await h.close();
+  }
+  // ---- Menu de idioma do topo (bandeira): teclado
+  for (const lang of ['fr', 'zh']) {
+    const h = await abrir({ lang, width: 1280, height: 900 }); const p = h.page;
+    await p.focus('#lang-switcher-btn'); await p.keyboard.press('ArrowDown'); await sleep(100);
+    const itens = await p.evaluate(() => [...document.querySelectorAll('#lang-switcher-dropdown .lang-switcher-item')].filter(i => i.getClientRects().length).length);
+    const a = await p.evaluate(() => ({ open: document.getElementById('lang-switcher-dropdown').classList.contains('open'), foco: document.activeElement.classList.contains('lang-switcher-item'), exp: document.getElementById('lang-switcher-btn').getAttribute('aria-expanded') }));
+    L(`${lang} bandeira: seta abre e vai ao 1º item`, itens > 0 && a.open && a.foco && a.exp === 'true', [itens, a]);
+    await p.keyboard.press('End');
+    const fim = await p.evaluate(() => { const l = [...document.querySelectorAll('#lang-switcher-dropdown .lang-switcher-item')].filter(i => i.getClientRects().length); return document.activeElement === l[l.length - 1]; });
+    L(`${lang} bandeira: End vai ao último`, fim);
+    await p.keyboard.press('Escape'); await sleep(100);
+    L(`${lang} bandeira: Esc fecha e devolve o foco`, await p.evaluate(() => !document.getElementById('lang-switcher-dropdown').classList.contains('open') && document.activeElement.id === 'lang-switcher-btn'));
+    L(`${lang} bandeira: sem erros de JS`, h.errors.length === 0, h.errors);
+    await h.close();
+  }
+  // ---- Menus do app perto do fim da tela abrem para cima (regra 2): ⋯ do cartão de amigo e ⋯ dos Decks, com o CSS real
+  for (const lang of ['fr', 'zh']) {
+    const h = await abrir({ lang, width: 390, height: 700 }); const p = h.page;
+    const r = await p.evaluate(() => {
+      const caixa = document.createElement('div');
+      caixa.innerHTML = `<div class="friend-card" style="position:fixed;left:10px;right:10px;bottom:10px;height:60px"><button type="button" class="friend-card-more" data-friend-menu="x">⋯</button><div class="friend-card-menu" role="menu"><button>Um</button><button>Dois</button><button>Três</button></div></div>
+        <details class="deck-more-menu" open style="position:fixed;right:10px;bottom:10px"><summary>⋯</summary><div class="deck-more-menu-list" role="menu"><button role="menuitem">A</button><button role="menuitem">B</button></div></details>`;
+      document.body.appendChild(caixa);
+      const fm = caixa.querySelector('.friend-card-menu'), dm = caixa.querySelector('.deck-more-menu');
+      const antes = { f: fm.getBoundingClientRect().bottom, d: dm.querySelector('.deck-more-menu-list').getBoundingClientRect().bottom };
+      MenusSuspensos.abrirAcima(fm, caixa.querySelector('.friend-card-more'), fm);
+      MenusSuspensos.abrirAcima(dm, dm.querySelector('summary'), dm.querySelector('.deck-more-menu-list'));
+      const fr = fm.getBoundingClientRect(), dr = dm.querySelector('.deck-more-menu-list').getBoundingClientRect();
+      const out = { vh: innerHeight, antes, f: [fm.getAttribute('data-abre'), fr.top, fr.bottom], d: [dm.getAttribute('data-abre'), dr.top, dr.bottom],
+        alt: [...fm.querySelectorAll('button')].map(b => b.getBoundingClientRect().height) };
+      caixa.remove(); return out;
+    });
+    L(`${lang}: os dois menus estavam cortados antes`, r.antes.f > r.vh && r.antes.d > r.vh, r);
+    L(`${lang}: ⋯ do amigo abre para cima e cabe`, r.f[0] === 'acima' && r.f[1] >= 0 && r.f[2] <= r.vh, r.f);
+    L(`${lang}: ⋯ dos Decks abre para cima e cabe`, r.d[0] === 'acima' && r.d[1] >= 0 && r.d[2] <= r.vh, r.d);
+    L(`${lang}: itens do ⋯ do amigo com 44 px no celular`, r.alt.every(x => x >= 44), r.alt);
+    L(`${lang}: sem erros de JS (menus do app)`, h.errors.length === 0, h.errors);
+    await h.close();
+  }
+  // ---- Busca em menu comum (regra 4): select[data-p-busca] com mais de 10 opções, dentro e fora do painel
+  for (const [w, hh] of [[1280, 900], [390, 800]]) {
+    const h = await abrir({ lang: 'fr', width: w, height: hh }); const p = h.page;
+    await p.evaluate(() => {
+      const nomes = ['Ana Beatriz Lopes', 'Bruno Carvalho', 'Camila Ferraz', 'Daniel Moreira', 'Eduarda Pires', 'Felipe Andrade', 'Gabriela Souto', 'Helena Duarte', 'Igor Matos', 'Júlia Ramos', 'Mariana Alves', 'Mário Neves'];
+      const sel = (extra) => `<select aria-label="Aluno" ${extra}><option value="">Todos os alunos</option>${nomes.map((n, i) => `<option value="id${i}">${n}</option>`).join('')}</select>`;
+      const d = document.createElement('div'); d.id = 'teste-busca'; d.style.cssText = 'position:fixed;top:60px;left:10px;right:10px;z-index:99999;background:#fff;padding:10px';
+      d.innerHTML = `<div class="painel"><div class="p-ferramentas" id="tb-dentro">${sel('data-p-busca data-teste="dentro"')}</div></div>
+        <div id="tb-fora"><label>${sel('data-p-busca data-teste="fora"')}</label></div>
+        <div id="tb-curto"><select data-p-busca data-teste="curto"><option value="">Todos</option><option value="a">A</option></select></div>`;
+      document.body.appendChild(d);
+      window.__mud = [];
+      d.addEventListener('change', e => window.__mud.push(e.target.dataset.teste + ':' + e.target.value));
+    });
+    await sleep(150);
+    const est = await p.evaluate(() => ({ dentro: !!document.querySelector('#tb-dentro .p-combo'), fora: !!document.querySelector('#tb-fora .p-busca-select.painel .p-combo'),
+      curto: !!document.querySelector('#tb-curto .p-combo'), selEscondido: document.querySelector('[data-teste="dentro"]').hidden,
+      ph: document.querySelector('#tb-dentro input').placeholder }));
+    L(`busca ${w}: select longo vira busca (dentro e fora do painel); curto fica como está`, est.dentro && est.fora && !est.curto && est.selEscondido, est);
+    L(`busca ${w}: "Todos os alunos" vira o texto de ajuda`, est.ph === 'Todos os alunos', est.ph);
+    for (const lugar of ['dentro', 'fora']) {
+      const inp = `#tb-${lugar} .p-combo input`;
+      await p.click(inp); await sleep(80);
+      const todas = await p.evaluate(s => [...document.querySelectorAll(s.replace('input', 'li[role=option]'))].filter(l => !l.hidden).length, inp);
+      L(`busca ${w} ${lugar}: sem nada digitado mostra a lista inteira (13)`, todas === 13, todas);
+      await p.keyboard.type('mar'); await sleep(80);
+      const vis = await p.evaluate(s => [...document.querySelectorAll(s.replace('input', 'li[role=option]'))].filter(l => !l.hidden).map(l => l.textContent), inp);
+      L(`busca ${w} ${lugar}: "mar" acha Mariana e Mário`, vis.join('|') === 'Mariana Alves|Mário Neves', vis);
+      await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await sleep(80);
+      const esc = await p.evaluate(([s, l]) => ({ v: document.querySelector(`[data-teste="${l}"]`).value, txt: document.querySelector(s).value, mud: window.__mud.slice(-1)[0] }), [inp, lugar]);
+      L(`busca ${w} ${lugar}: seta + Enter escolhe Mário e avisa a tela (change)`, esc.v === 'id11' && esc.txt === 'Mário Neves' && esc.mud === lugar + ':id11', esc);
+      await p.click(inp); await p.keyboard.press('Control+A'); await p.keyboard.press('Backspace'); await sleep(80);
+      const volta = await p.evaluate(l => ({ v: document.querySelector(`[data-teste="${l}"]`).value, mud: window.__mud.slice(-1)[0] }), lugar);
+      L(`busca ${w} ${lugar}: apagar o texto volta para "Todos"`, volta.v === '' && volta.mud === lugar + ':', volta);
+      await p.keyboard.press('Escape');
+    }
+    if (w < 500) {
+      const alt = await p.evaluate(() => { const i = document.querySelector('#tb-dentro .p-combo input'); return { caixa: i.closest('.p-grupo-entrada').getBoundingClientRect().height, fs: parseFloat(getComputedStyle(i).fontSize) }; });
+      L('busca celular: campo com 44 px e letra de 16 px', alt.caixa >= 44 && alt.fs >= 16, alt);
+    }
+    await p.evaluate(() => { const c = document.querySelector('#tb-dentro .p-combo'); c.closest('.p-ferramentas').innerHTML = c.closest('.p-ferramentas').innerHTML.replace(/<div class="p-busca-select[\s\S]*$/, ''); });
+    await sleep(150);
+    L(`busca ${w}: tela redesenhada ganha a busca de novo`, await p.evaluate(() => document.querySelectorAll('#tb-dentro .p-combo').length === 1));
+    // Escolha de conta (Alunos > Vincular): 1ª opção desabilitada vira só texto de ajuda; a tela troca as opções e a busca se refaz
+    const conta = await p.evaluate(async () => {
+      const n = []; for (let i = 0; i < 14; i++) n.push(`<option value="u${i}">Conta ${i} (@conta${i})</option>`);
+      const d = document.createElement('div'); d.className = 'painel'; d.id = 'tb-conta';
+      d.innerHTML = `<label>Conta<select id="tb-conta-sel" data-p-busca><option value="" disabled selected>Selecione uma conta</option>${n.join('')}</select></label>`;
+      document.body.appendChild(d); await new Promise(r => setTimeout(r, 50));
+      const r1 = { ph: d.querySelector('.p-combo input').placeholder, itens: d.querySelectorAll('.p-combo li[role=option]').length };
+      document.getElementById('tb-conta-sel').innerHTML = '<option value="" disabled selected>Selecione uma conta</option>' + n.slice(0, 12).map(x => x.replace('Conta', 'Outra')).join('');
+      await new Promise(r => setTimeout(r, 50));
+      const r2 = { caixas: d.querySelectorAll('.p-combo').length, itens: d.querySelectorAll('.p-combo li[role=option]').length, primeiro: d.querySelector('.p-combo li[role=option]').textContent };
+      document.getElementById('tb-conta-sel').innerHTML = '<option value="" disabled selected>Selecione</option><option value="a">A</option>';
+      await new Promise(r => setTimeout(r, 50));
+      const r3 = { caixas: d.querySelectorAll('.p-combo').length, selVisivel: !document.getElementById('tb-conta-sel').hidden };
+      d.remove(); return { r1, r2, r3 };
+    });
+    L(`busca ${w}: conta: "Selecione uma conta" vira texto de ajuda, fora da lista`, conta.r1.ph === 'Selecione uma conta' && conta.r1.itens === 14, conta.r1);
+    L(`busca ${w}: conta: a tela troca as opções e a busca se refaz`, conta.r2.caixas === 1 && conta.r2.itens === 12 && conta.r2.primeiro.startsWith('Outra'), conta.r2);
+    L(`busca ${w}: conta: com 10 ou menos opções volta o menu comum`, conta.r3.caixas === 0 && conta.r3.selVisivel, conta.r3);
+    L(`busca ${w}: sem erros de JS`, h.errors.length === 0, h.errors);
+    await h.close();
+  }
+  // ---- Página de entrada: botão de idioma com 44 px no celular
+  { const h = await abrir({ lang: 'fr', width: 390, height: 800 }); const p = h.page;
+    await p.goto(new URL(p.url()).origin + '/index.html'); await sleep(800);
+    const alt = await p.evaluate(() => { const b = document.querySelector('.site-lang-btn'); return b ? b.getBoundingClientRect().height : -1; });
+    L('entrada: botão de idioma com 44 px no celular', alt >= 44, alt);
+    await h.close(); }
+  console.log(`menus-suspensos: ${ok}/${ok + bad} checks`); if (bad) process.exit(1);
+})().catch(e => { console.error(e); process.exit(1); });

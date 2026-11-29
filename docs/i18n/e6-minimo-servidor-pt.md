@@ -192,7 +192,7 @@ Autorizado pela dona: Q1, Q2, Q3, T1 (decisão: site em inglês sem modelo em in
   (`shared/course-storage.js`); `get_teacher_student_metrics` e `get_teacher_student_deck_counts` leem o bloco por ela;
   `_studied_languages(conta)` + `_friends_notify`/`_friends_notify_msg` gravam o aviso de Amigos só nos idiomas com bloco
   (conta sem bloco: 1 linha, no idioma atual ou em `frances`).
-- `notification-cron` (repo e `docs/deploy/notification-cron-para-colar-no-painel.ts`, que vira a v25 quando colado):
+- `notification-cron` (repo e a cópia para colar no painel, que virou a v25; a cópia foi apagada em 2026-11-28, ver `docs/historico/40-*`):
   `portugues` em `LANGUAGES`; `templateLangsFor` (en só en, pt-BR só pt-BR, também no e-mail); lembrete de badge pelo idioma
   principal. A cópia do painel ganhou também os 3 textos em inglês que já estavam no repo e faltavam na v24 (rodapé do e-mail,
   título do push, alerta da professora).

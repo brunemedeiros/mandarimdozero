@@ -3,7 +3,28 @@
 // Testes: node tests/email-cartoes-professora/test_core.js. A Edge Function (index.ts) só liga isto ao banco e ao Resend.
 
 export const CATEGORY = 'cartoes_professora';
+// Resumo semanal (P-025): fica na MESMA matriz de preferências (notification_preferences.channels), ao lado do aviso do dia, para as
+// Configurações mostrarem a escolha certa e qualquer "desligar e-mails" desligar os dois. ['email'] = ligado.
+export const WEEKLY_CATEGORY = 'cartoes_professora_semanal';
 export const APP_URL = 'https://app.profbrune.com.br/';
+// Link do botão com UTM (padrão do site; o GA4 só guarda depois do "Aceitar").
+export const BUTTON_URL = APP_URL + '?utm_source=email&utm_medium=email&utm_campaign=cartoes_novos';
+export const BUTTON_URL_WEEKLY = APP_URL + '?utm_source=email&utm_medium=email&utm_campaign=cartoes_semanal';
+
+// Resumo semanal (escolha de quem sai do aviso diário): sempre aos domingos, no mesmo agendamento das 11h UTC (8h de Brasília).
+export const isSunday = ymd => new Date(String(ymd) + 'T12:00:00Z').getUTCDay() === 0;
+
+// Motivos de saída aceitos (a mesma lista da tela e do check da migration 149).
+export const EXIT_REASONS = ['muitos_emails', 'sem_tempo', 'cartoes_nao_servem', 'sem_interesse', 'prefiro_site', 'outro'];
+// Lê o que a página do site (ou o "cancelar inscrição" do Gmail) manda no POST: a = sair | semanal | voltar; r = motivo; o = texto do "outro".
+// Sem nada (POST de 1 clique do Gmail: `List-Unsubscribe=One-Click`) = sair, sem motivo.
+export function parseExitForm(...sources) {
+  const g = k => { for (const sp of sources) { const v = sp && sp.get && sp.get(k); if (v != null && v !== '') return v; } return ''; };
+  const a = g('a'), action = a === 'semanal' || a === 'voltar' ? a : 'sair';
+  const r = g('r'), reason = action !== 'voltar' && EXIT_REASONS.includes(r) ? r : null;
+  const other = reason === 'outro' ? g('o').replace(/\s+/g, ' ').trim().slice(0, 200) : '';
+  return { action, reason, other: other || null };
+}
 
 const T = {
   pt: {
@@ -16,6 +37,15 @@ const T = {
       body: (n, nome) => `${nome ? `Oi, ${nome}!` : 'Oi!'} Separei ${n === 1 ? '1 cartão novo' : `${n} cartões novos`} para você revisar, com o que a gente viu nas últimas aulas.`,
       box: n => [n === 1 ? '1 cartão novo na sua Revisão' : `${n} cartões novos na sua Revisão`, 'Leva poucos minutos por dia', 'Quanto mais você revisa, mais fácil fica lembrar na hora de falar'],
       button: 'Revisar meus cartões', bye: 'Até já!',
+    },
+    semanal: {
+      subject: n => (n === 1 ? 'Seu resumo da semana: 1 cartão novo' : `Seu resumo da semana: ${n} cartões novos`),
+      pre: 'Os cartões novos da semana, num só e-mail.',
+      label: 'Resumo da semana',
+      titleA: n => (n === 1 ? '1 cartão novo' : `${n} cartões novos`), titleB: 'nesta semana!',
+      body: (n, nome) => `${nome ? `Oi, ${nome}!` : 'Oi!'} Este é o seu resumo de domingo: ${n === 1 ? '1 cartão novo' : `${n} cartões novos`} para você revisar, com o que a gente viu nas aulas da semana.`,
+      box: n => [n === 1 ? '1 cartão novo na sua Revisão' : `${n} cartões novos na sua Revisão`, 'Leva poucos minutos por dia', 'Um e-mail por semana, sempre aos domingos'],
+      button: 'Revisar meus cartões', bye: 'Boa semana!',
     },
     footer: 'Você recebe este aviso porque é aluno(a) da professora Brune.', stop: 'Parar de receber estes e-mails', sig: 'Brune, sua professora de idiomas', tag: 'aulas de idiomas online',
     test: 'TESTE: ',
@@ -30,6 +60,15 @@ const T = {
       body: (n, nome) => `${nome ? `Hi, ${nome}!` : 'Hi!'} I added ${n === 1 ? '1 new card' : `${n} new cards`} to your Review, based on what we covered in our latest classes.`,
       box: n => [n === 1 ? '1 new card in your Review' : `${n} new cards in your Review`, 'Only a few minutes a day', 'The more you review, the easier it is to remember when you speak'],
       button: 'Review my cards', bye: 'See you soon!',
+    },
+    semanal: {
+      subject: n => (n === 1 ? 'Your weekly summary: 1 new card' : `Your weekly summary: ${n} new cards`),
+      pre: 'This week\'s new cards, in a single email.',
+      label: 'Weekly summary',
+      titleA: n => (n === 1 ? '1 new card' : `${n} new cards`), titleB: 'this week!',
+      body: (n, nome) => `${nome ? `Hi, ${nome}!` : 'Hi!'} This is your Sunday summary: ${n === 1 ? '1 new card' : `${n} new cards`} to review, based on what we covered in this week's classes.`,
+      box: n => [n === 1 ? '1 new card in your Review' : `${n} new cards in your Review`, 'Only a few minutes a day', 'One email a week, always on Sundays'],
+      button: 'Review my cards', bye: 'Have a great week!',
     },
     footer: 'You get this notice because you are a student of Prof Brune.', stop: 'Stop receiving these emails', sig: 'Brune, your language teacher', tag: 'online language classes',
     test: 'TEST: ',
@@ -58,6 +97,12 @@ export function allowsDigest(channels) {
   const c = channels && channels[CATEGORY];
   if (!Array.isArray(c)) return true;
   return c.includes('email');
+}
+
+// Quem escolheu o resumo semanal (e não está no aviso do dia: o diário vence se os dois estiverem ligados).
+export function allowsWeekly(channels) {
+  const c = channels && channels[WEEKLY_CATEGORY];
+  return Array.isArray(c) && c.includes('email');
 }
 
 async function hmacHex(secret, message) {
@@ -115,32 +160,7 @@ export function renderEmail({ lang, kind, nome, n, unsubscribeUrl, test }) {
   const subject = (test ? L.test : '') + K.subject(count, nome);
   const body = K.body(count, nome), box = K.box(count);
   const stop = unsubscribeUrl ? `<a href="${esc(unsubscribeUrl)}" style="color:#5d4f72">${esc(L.stop)}</a>` : '';
-  const html = brandEmailHtml({ langCode: L.lang, brand: L.brand, subject, pre: K.pre, label: K.label, titleA: K.titleA(count), titleB: K.titleB, body, box, button: K.button, buttonUrl: APP_URL, bye: K.bye, sig: L.sig, tag: L.tag, footerHtml: `${esc(L.footer)}${stop ? ' ' + stop : ''}` });
-  const text = [body, '', ...box.map(x => '- ' + x), '', `${K.button}: ${APP_URL}`, '', `${K.bye} ${L.sig}`, '', L.footer + (unsubscribeUrl ? ` ${L.stop}: ${unsubscribeUrl}` : '')].join('\n');
+  const html = brandEmailHtml({ langCode: L.lang, brand: L.brand, subject, pre: K.pre, label: K.label, titleA: K.titleA(count), titleB: K.titleB, body, box, button: K.button, buttonUrl: kind === 'semanal' ? BUTTON_URL_WEEKLY : BUTTON_URL, bye: K.bye, sig: L.sig, tag: L.tag, footerHtml: `${esc(L.footer)}${stop ? ' ' + stop : ''}` });
+  const text = [body, '', ...box.map(x => '- ' + x), '', `${K.button}: ${kind === 'semanal' ? BUTTON_URL_WEEKLY : BUTTON_URL}`, '', `${K.bye} ${L.sig}`, '', L.footer + (unsubscribeUrl ? ` ${L.stop}: ${unsubscribeUrl}` : '')].join('\n');
   return { subject, html, text };
-}
-
-// Página do GET do link de sair: SÓ pergunta; quem grava é o POST (do botão desta página ou do "cancelar inscrição" do Gmail).
-// Assim antivírus e pré-visualizadores de link, que abrem links sozinhos, não desligam o aviso de ninguém.
-export function unsubscribeConfirmPage(lang, postUrl) {
-  const en = lang === 'en';
-  const title = en ? 'Stop receiving these emails?' : 'Parar de receber estes e-mails?';
-  const msg = en ? 'You will no longer get the email about new cards from your teacher.' : 'Você não vai mais receber o e-mail de cartões novos da sua professora.';
-  const btn = en ? 'Yes, stop receiving' : 'Sim, parar de receber';
-  const keep = en ? 'Keep receiving' : 'Continuar recebendo';
-  return `<!doctype html><html lang="${en ? 'en' : 'pt-BR'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title></head>
-<body style="margin:0;background:#FAF5EA;font-family:'Nunito','Helvetica Neue',Arial,sans-serif;color:#22113f"><div style="max-width:480px;margin:48px auto;padding:0 20px"><div style="background:#fff;border-radius:22px;padding:28px"><h1 style="margin:0 0 12px;font-size:26px">${esc(title)}</h1><p style="margin:0 0 20px;line-height:1.6">${esc(msg)}</p>
-<form method="post" action="${esc(postUrl)}" style="margin:0 0 14px"><button type="submit" style="font:inherit;font-weight:900;color:#22113f;background:#E36BCA;border:2px solid #22113f;box-shadow:4px 4px 0 #22113f;border-radius:999px;padding:13px 26px;cursor:pointer">${esc(btn)}</button></form>
-<a href="${APP_URL}" style="color:#1d6fa5">${esc(keep)}</a></div></div></body></html>`;
-}
-
-// Página mostrada depois de "Parar de receber".
-export function unsubscribePage(lang, ok) {
-  const en = lang === 'en';
-  const title = ok ? (en ? 'Done!' : 'Pronto!') : (en ? 'This link is not valid' : 'Este link não é válido');
-  const msg = ok
-    ? (en ? 'You will no longer get the email about new cards from your teacher. To turn it back on, go to Settings > Notifications in the app.' : 'Você não vai mais receber o e-mail de cartões novos da sua professora. Para voltar a receber, ligue em Configurações > Notificações, dentro do site.')
-    : (en ? 'Open the app and turn this email off in Settings > Notifications.' : 'Abra o site e desligue este e-mail em Configurações > Notificações.');
-  return `<!doctype html><html lang="${en ? 'en' : 'pt-BR'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title></head>
-<body style="margin:0;background:#FAF5EA;font-family:'Nunito','Helvetica Neue',Arial,sans-serif;color:#22113f"><div style="max-width:480px;margin:48px auto;padding:0 20px"><div style="background:#fff;border-radius:22px;padding:28px"><h1 style="margin:0 0 12px;font-size:26px">${esc(title)}</h1><p style="margin:0 0 20px;line-height:1.6">${esc(msg)}</p><a href="${APP_URL}" style="color:#1d6fa5">app.profbrune.com.br</a></div></div></body></html>`;
 }

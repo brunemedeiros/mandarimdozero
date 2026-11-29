@@ -900,7 +900,9 @@ function wireConjugationScreen(){
         e.preventDefault(); e.stopPropagation();
         if (open && CONJ_STATE.searchActive >= 0) pickConjVerb(CONJ_STATE.searchHits[CONJ_STATE.searchActive].verb);
       }
-      else if (e.key === 'Escape' && !list.hidden){ e.preventDefault(); input.value = ''; renderConjSearchList(); }
+      // Esc: o 1º fecha a lista e guarda o que foi digitado; com a lista já fechada, apaga o texto.
+      else if (e.key === 'Escape' && !list.hidden){ e.preventDefault(); list.hidden = true; input.setAttribute('aria-expanded', 'false'); }
+      else if (e.key === 'Escape' && input.value){ e.preventDefault(); input.value = ''; renderConjSearchList(); }
       else if (e.key === 'Backspace' && !input.value && CONJ_STATE.pickedVerbs.length){
         CONJ_STATE.pickedVerbs.pop(); renderConjPicked();
       }

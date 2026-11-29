@@ -51,3 +51,35 @@ Números = itens da lista entregue à dona.
 - De propósito sem animação: sidebar, pulso no nó atual do mapa, acordeões, troca de tema.
 
 Prévia (privada): https://claude.ai/artifact/VWz2PXPd3Z1VVaGu2muVYw
+
+## Missões do dia animadas (2026-11-27)
+
+Pedido da dona: na tela das Missões do dia (depois de "Unidade concluída!") as barras apareciam já cheias, sem dizer o que a lição
+mudou. Prévia aprovada (velocidade média, selo sem número). Ao abrir a lição, `missionsProgressSnapshot()` guarda quanto cada missão
+tinha (`STEP_STATE.missionsAtStart`, `shared/core/trilha-licao.js`); a tela (`renderDailyChallengesScreen`,
+`shared/core/estado-trilha-desafios.js`) desenha a barra nesse valor e `animateDailyChallenges` enche só as que mudaram, uma depois da
+outra (0,4 s de espera, 0,7 s por barra, 0,455 s entre elas), contando o número junto; a completada agora ganha borda verde, o selo
+"✓ Concluída!" (`trail.dailyMissions.doneNow`, en "✓ Done!") no lugar do "1/1" e um pulinho no ícone. A foto é usada uma vez só
+(voltar à tela mostra o final). Menos movimento: tudo já no final. CSS em `shared/movimento.css`. Tudo grátis; fr, zh e pt.
+Testes: `tests/missoes-animadas/test_playwright.js` 29/29 (fr e zh; capturas claro/escuro conferidas); paridade "quase iguais"
+2770/2770 (harness neutraliza a tela das Missões: barra no valor final e sem o selo nos dois lados); i18n 2333/2333; xp 10/10, 19/19,
+10/10, 9/9; xp-semana cálculo 15/15 (o de navegador dá timeout também na `main`); animações 40/40.
+
+### Card "Missões do dia" da Trilha (2026-11-28)
+
+Pedido da dona: animar o card das Missões da Trilha do mesmo jeito. Como o card é redesenhado toda vez que a aluna volta à Trilha,
+ele anima quando a missão ANDOU desde a última vez que o card apareceu (valores guardados na aba, `sessionStorage` `dcs-seen`, com a
+data do dia); a 1ª vez na sessão não anima; a tela do fim da lição grava o que mostrou, então o card não repete; recolhido ou com
+menos movimento, já no final. Completada agora: borda verde, "✓ Concluída!" no lugar do número e pulinho no ícone; na volta seguinte,
+verde com o número. Mesma função `animateDailyChallenges` (agora recebe os seletores), CSS em `shared/movimento.css`. Testes:
+`tests/missoes-animadas/` 49/49 (20 novos do card); paridade 2770/2770 (harness neutraliza também o card); amigos 210/210, amigos em
+dupla 255/255; atalhos 92/92; animações 40/40; xp 10/10; i18n 2333/2334 (a 1 falha é de outra sessão, igual sem esta mudança).
+
+### Ajustes da revisão diária no #540 (2026-11-28)
+
+1. A foto das Missões tirada ao abrir a lição agora é limpa ao sair da lição (`setLessonFocusMode(false)`,
+   `shared/core/exercicios-licao.js`) e guarda a data do dia (`{ date, values }`): lição abandonada ou que passou da meia-noite
+   não anima com valores velhos. 2. Leitor de tela: ao completar uma missão, uma região invisível `role="status"`
+   `aria-live="polite"` (`.dc-live`, `dcAnnounce`) lê "Missão concluída: <nome>" (`trail.dailyMissions.doneNowAria`, en
+   "Mission complete: {label}"); vale na tela do fim da lição e no card da Trilha. Testes: `tests/missoes-animadas/` 57/57 (8 novos);
+   paridade 2770/2770; atalhos 92/92; i18n 2333/2334 (a 1 falha é de outra sessão).

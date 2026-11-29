@@ -829,6 +829,29 @@ async function processTeacherStudentAlerts(
   return created;
 }
 
+// >>> REGISTRO DA RODADA (migration 161)
+// Cada rodada grava uma linha em notification_cron_runs: "running" ao começar e "ok"/"error" ao terminar, com as contagens.
+// A luz "Avisos e push diários" da Visão Geral do Painel de Admin (admin_attention_summary) lê daqui, em vez de só saber que o
+// pg_cron mandou a ordem. Nunca derruba a rotina: sem a tabela (migration ainda não aplicada) o registro só não acontece.
+// Linha que ficou em "running" (a rotina caiu no meio) vira "parada" na luz depois de 1 hora.
+async function cronRunStart(supabase: any): Promise<number | null> {
+  try {
+    const { data, error } = await supabase.from('notification_cron_runs').insert({ status: 'running' }).select('id').single();
+    if (error) { console.warn('notification-cron: registro da rodada indisponível:', error.message); return null; }
+    return data?.id ?? null;
+  } catch (_e) { return null; }
+}
+async function cronRunFinish(supabase: any, runId: number | null, status: 'ok' | 'error', s: any): Promise<void> {
+  if (runId === null || runId === undefined) return;
+  try {
+    await supabase.from('notification_cron_runs').update({
+      status, finished_at: new Date().toISOString(),
+      users_scanned: s?.usersScanned ?? null, notifications_created: s?.notificationsCreated ?? null, error_count: s?.errorCount ?? null,
+    }).eq('id', runId);
+  } catch (_e) { /* sem registro, a rotina segue */ }
+}
+// <<< REGISTRO DA RODADA
+
 Deno.serve(async (req: Request) => {
   if (cronToken.length < 24) {
     console.error('notification-cron: secret NOTIFICATION_CRON_TOKEN ausente ou curto; recusando');
@@ -838,10 +861,12 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({ ok: false, error: 'unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json' } });
   }
   const supabase = createClient(supabaseUrl, serviceRoleKey);
+  const runId = await cronRunStart(supabase);
 
   const rulesResult = await supabase.from('notification_rules').select('*');
   if (rulesResult.error) {
     console.error('notification-cron: falha ao ler notification_rules', rulesResult.error);
+    await cronRunFinish(supabase, runId, 'error', null);
     return new Response(JSON.stringify({ ok: false, error: rulesResult.error.message }), { status: 500, headers: { 'Content-Type': 'application/json' } });
   }
   const rules = new Map<string, any>(rulesResult.data.map((r: any) => [r.category, r]));
@@ -851,6 +876,7 @@ Deno.serve(async (req: Request) => {
   const progressResult = await supabase.from('progress').select('user_id, data');
   if (progressResult.error) {
     console.error('notification-cron: falha ao ler progress', progressResult.error);
+    await cronRunFinish(supabase, runId, 'error', null);
     return new Response(JSON.stringify({ ok: false, error: progressResult.error.message }), { status: 500, headers: { 'Content-Type': 'application/json' } });
   }
 
@@ -924,6 +950,7 @@ Deno.serve(async (req: Request) => {
   };
 
   console.log('notification-cron summary:', JSON.stringify(summary));
+  await cronRunFinish(supabase, runId, 'ok', summary);
 
   return new Response(JSON.stringify(summary), { status: 200, headers: { 'Content-Type': 'application/json' } });
 });

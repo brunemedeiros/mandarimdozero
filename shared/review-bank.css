@@ -19,7 +19,7 @@
 /* botões */
 .rb-btn{ font:inherit; font-weight:800; font-size:13px; border-radius:999px; padding:7px 14px; cursor:pointer; border:1px solid var(--paper-line); background:var(--paper); color:var(--ink); white-space:nowrap; }
 .rb-btn:hover{ background:var(--paper-warm); }
-.rb-btn:disabled{ opacity:.5; cursor:default; }
+.rb-btn:disabled, .rb-btn:disabled:hover{ background:var(--disabled-fill, #E4DED3); color:var(--on-disabled-fill, #5E566B); border-color:var(--disabled-fill, #E4DED3); box-shadow:none; opacity:1; transform:none; cursor:not-allowed; }
 .rb-btn-blue{ background:var(--rb-box); border-color:var(--rb-box); color:var(--rb-on-box); font-weight:800; }
 .rb-btn-blue:hover{ background:var(--rb-box); filter:brightness(1.12); }
 .rb-btn-ok{ background:var(--success-fill); border-color:var(--success-fill); color:var(--on-success-fill); }
@@ -279,7 +279,7 @@
 .review-peek-note{ margin:14px 0 0; font-size:13px; font-weight:700; color:var(--ink-soft); text-align:center; }
 .review-peek-locked{ margin-top:8px; font-size:13px; color:var(--ink-soft); text-align:center; }
 .review-peek-grades .grade-btn.is-current{ outline:3px solid var(--ink); outline-offset:2px; }
-.review-peek-grades .grade-btn:disabled{ opacity:.5; cursor:not-allowed; }
+.review-peek-grades .grade-btn:disabled{ background:var(--disabled-fill, #E4DED3); color:var(--on-disabled-fill, #5E566B); border-color:var(--disabled-fill, #E4DED3); box-shadow:none; opacity:1; transform:none; cursor:not-allowed; }
 .review-peek .btn-block{ margin-top:16px; }
 
 /* Faixa "cartões da sua professora para hoje" (Revisão e Estudo) */
@@ -319,3 +319,23 @@
 .rb-more > summary::-webkit-details-marker{ display:none; }
 .rb-more-menu{ display:flex; flex-direction:column; gap:6px; margin-top:6px; padding:8px; background:var(--paper); border:1px solid var(--paper-line); border-radius:12px; }
 .rb-line input[type=date]{ flex:0 0 auto; width:190px; }
+
+/* Etapa 3 (143): o que foi digitado ao errar e itens com erros seguidos. Vermelho = --rb-wrong/--rb-bad (iguais no fr e no zh). */
+.rb-tag.is-bad{ color:var(--rb-wrong); border-color:var(--rb-bad); }
+.rb-typed{ margin-top:4px; border-top:1px dashed var(--paper-line); padding-top:8px; }
+.rb-typed > summary{ cursor:pointer; font-size:13px; font-weight:800; color:var(--ink-soft); min-height:32px; display:flex; align-items:center; }
+.rb-typed-list{ list-style:none; margin:6px 0 0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.rb-typed-list li{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; }
+.rb-typed-list li > .rb-meta{ min-width:52px; }
+.rb-typed-list .typed-attempt{ font-size:15px; line-height:1.6; color:var(--ink); }
+.rb-typed-exp{ margin:8px 0 0; }
+.rb-typed-note{ margin:4px 0 0; font-size:12px; }
+.rb-struggle{ border:1px solid var(--rb-bad); border-radius:var(--radius); padding:14px 16px; background:var(--paper); display:flex; flex-direction:column; gap:10px; }
+.rb-struggle h4{ margin:0; font-size:15px; font-weight:800; color:var(--ink); }
+.rb-struggle > p{ margin:0; }
+.rb-struggle-item{ background:var(--paper-warm); border:1px solid var(--paper-line); border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:6px; }
+.rb-struggle-top{ display:flex; flex-wrap:wrap; gap:6px; }
+.rb-struggle-typed{ display:flex; flex-direction:column; gap:2px; }
+.rb-struggle-typed .rb-typed-list{ margin:0; }
+.rb-item.is-focus{ outline:2px solid var(--rb-bad); outline-offset:2px; }
+@media (max-width: 600px){ .rb-struggle .rb-btn{ min-height:44px; } }

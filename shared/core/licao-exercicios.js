@@ -171,16 +171,25 @@ function buildExerciseSet(unit){
       : Math.floor(Math.random() * blocks.length);
     const correctBlock = blocks[blankIdx];
 
+    // Opções sem repetir texto (2026-11-28): a mesma palavra aparece em várias frases ("有", "je"), e antes podia sair duas vezes
+    // entre as opções, ou uma opção "errada" igual à certa só mudando a maiúscula. Compara sem maiúscula e sem espaço nas pontas.
+    const optKey = (b) => String(LANG_HOOKS.textOf(b) || '').trim().toLowerCase();
+    const taken = new Set([optKey(correctBlock)]);
+    // Mesma lista e mesmo embaralhamento de antes (o sorteio não muda quando não há repetição); a repetição só é tirada depois.
+    const pickUnique = (shuffled, n) => { const out = []; for (const b of shuffled){ if (out.length >= n) break; const k = optKey(b); if (!k || taken.has(k)) continue; taken.add(k); out.push(b); } return out; };
     const unitBlockPool = (unit.phrases || []).flatMap(ph => ph.blocks || []).filter(b => LANG_HOOKS.textOf(b) !== LANG_HOOKS.textOf(correctBlock));
-    let distractors = shuffle(unitBlockPool).slice(0, 3);
+    let distractors = pickUnique(shuffle(unitBlockPool), 3);
     if (distractors.length < 3){
       const globalPool = UNITS.flatMap(u2 => (u2.phrases || []).flatMap(ph => ph.blocks || []))
         .filter(b => LANG_HOOKS.textOf(b) !== LANG_HOOKS.textOf(correctBlock) && !distractors.includes(b));
-      distractors = distractors.concat(shuffle(globalPool).slice(0, 3 - distractors.length));
+      distractors = distractors.concat(pickUnique(shuffle(globalPool), 3 - distractors.length));
     }
 
+    // Sem 3 opções erradas diferentes no curso inteiro (só num curso muito pequeno, como o começo do site de português), este
+    // "Complete a frase" não é montado: nunca uma pergunta com menos de 4 opções (revisão diária, PR #552; 2026-11-28).
+    if (distractors.length < 3) return null;
     return { format: 'cloze', phrase: p, blankIdx, correctBlock, options: shuffle([correctBlock, ...distractors]) };
-  });
+  }).filter(Boolean);
 
   // Limita quantas frases viram exercício de "ordenar" — sem isso, toda frase
   // nova de exemplo (usadas também só pra dar contexto no card de vocabulário)
@@ -325,7 +334,7 @@ function renderVocabTypeExercise(ex, contentEl, nextBtn, total){
       addStudyMinutes();
       // Detalhe extra vale a pena aqui -- o exercício testou só o som da
       // palavra, a forma escrita em francês nunca apareceu na tela antes.
-      setTimeout(() => showCorrectFeedbackPanel(contentEl, `${v.ptBr ? typedPtBrNoteHTML(v.ptBr) : almost ? `<div class="review-almost">${escapeHTML(t('review.almost'))}</div>` : ''}<strong>${LANG_HOOKS.textOf(ex.item)}</strong> ${audioBtnHTML(LANG_HOOKS.textOf(ex.item))}`), 500);
+      setTimeout(() => showCorrectFeedbackPanel(contentEl, `${v.ptBr ? typedPtBrNoteHTML(v.ptBr) : almost ? `<div class="review-almost">${escapeHTML(t(v.almostKind === 'accent' ? 'review.almost.accent' : 'review.almost'))}</div>` : ''}<strong>${LANG_HOOKS.textOf(ex.item)}</strong> ${audioBtnHTML(LANG_HOOKS.textOf(ex.item))}`), 500);
     } else {
       // A resposta certa já aparece dentro do próprio painel de resultado
       // (answerExplanationHTML mostra a palavra) -- sem repetir aqui como um
@@ -423,7 +432,7 @@ function renderClozeExercise(ex, contentEl, nextBtn, total){
       addXP(exerciseXP(ex, almost ? EXERCISE_XP_ALMOST : EXERCISE_XP_PRODUCE));
       addStudyMinutes();
       setTimeout(() => showCorrectFeedbackPanel(contentEl, almost
-        ? `${v.ptBr ? typedPtBrNoteHTML(v.ptBr) : `<div class="review-almost">${escapeHTML(t('review.almost'))}</div>`}${clozeFeedbackDetailHTML(ex, true)}`
+        ? `${v.ptBr ? typedPtBrNoteHTML(v.ptBr) : `<div class="review-almost">${escapeHTML(t(v.almostKind === 'accent' ? 'review.almost.accent' : 'review.almost'))}</div>`}${clozeFeedbackDetailHTML(ex, true)}`
         : clozeFeedbackDetailHTML(ex, false)), 500);
     } else {
       setTimeout(() => showWrongAnswerPanel(contentEl, ex, { toneOnly: v.toneOnly, attemptHTML: typedAttemptHTML(typed, LANG_HOOKS.typedAnswer.expected(ex.correctBlock)) }), 500);

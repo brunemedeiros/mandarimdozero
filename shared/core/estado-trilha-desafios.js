@@ -361,29 +361,96 @@ function openDailyMissionTarget(id){
   }
 }
 
+// Quanto cada Missão do dia já tem agora ({ id: número }), para comparar no fim da lição.
+function missionsProgressSnapshot(){
+  try {
+    const values = {};
+    todaysChallenges().forEach(c => { values[c.id] = Math.min(Number(c.get(STATE.daily)) || 0, c.target); });
+    return { date: STATE.daily && STATE.daily.date, values };
+  } catch (e) { return null; }
+}
+
+// Animação da tela das Missões do dia (dona, 2026-11-27, prévia aprovada: velocidade média, selo sem número): só as missões
+// que mudaram nesta lição enchem a barra, uma depois da outra (0,7 s cada); a que foi completada agora ganha borda verde,
+// o selo "✓ Concluída!" no lugar do "1/1" e um pulinho no ícone. Com menos movimento, tudo já no lugar final.
+const DC_FILL_MS = 700, DC_STAGGER_MS = 455, DC_FIRST_MS = 400;
+// O selo aparece sozinho na tela; para quem usa leitor de tela, uma região "polite" lê "Missão concluída: ...".
+function dcAnnounce(container, text){
+  if (!container || !text) return;
+  let live = container.querySelector(':scope > .dc-live');
+  if (!live){ live = document.createElement('div'); live.className = 'sr-only dc-live'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); container.appendChild(live); }
+  live.textContent = live.textContent ? live.textContent + ' ' + text : text;
+}
+function animateDailyChallenges(contentEl, list, sel){
+  const S = sel || { card: '.daily-challenge-card', fill: '.daily-challenge-progress-fill', frac: '.daily-challenge-fraction', doneClass: null };
+  const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let delay = DC_FIRST_MS;
+  list.forEach(({ c, before, after }, i) => {
+    if (after === before) return;
+    const card = contentEl.querySelector(`${S.card}[data-dc="${i}"]`);
+    if (!card) return;
+    const fill = card.querySelector(S.fill);
+    const frac = card.querySelector(S.frac);
+    const pct = v => Math.round((v / c.target) * 100) + '%';
+    const finish = () => {
+      if (!card.isConnected) return;
+      frac.textContent = `${after}/${c.target}`;
+      if (after >= c.target && before < c.target){
+        card.classList.add('dc-done-now'); if (S.doneClass) card.classList.add(S.doneClass);
+        dcAnnounce(contentEl, t('trail.dailyMissions.doneNowAria', { label: String(c.label || '').replace(/<[^>]*>/g, '') }));
+      }
+    };
+    if (reduce){ fill.style.width = pct(after); finish(); return; }
+    setTimeout(() => {
+      if (!card.isConnected) return;
+      fill.classList.add('dc-anim');
+      fill.style.width = pct(after);
+      const t0 = performance.now();
+      const step = now => {
+        if (!card.isConnected) return;
+        const k = Math.min(1, (now - t0) / DC_FILL_MS);
+        frac.textContent = `${Math.round(before + (after - before) * k)}/${c.target}`;
+        if (k < 1) requestAnimationFrame(step); else finish();
+      };
+      requestAnimationFrame(step);
+    }, delay);
+    delay += DC_STAGGER_MS;
+  });
+}
+
 function renderDailyChallengesScreen(){
   const contentEl = document.getElementById('step-content');
   const nextBtn = document.getElementById('step-next-btn');
   document.getElementById('step-back-btn').style.display = 'none';
   document.getElementById('step-progress-fill').style.width = '100%';
 
+  // Antes x agora de cada missão; a foto do começo da lição é usada uma vez só (voltar a esta tela mostra o estado final).
+  // Só vale a foto do MESMO dia (lição que passou da meia-noite recomeça as missões: sem animação).
+  const snap = STEP_STATE.missionsAtStart || null;
+  const atStart = snap && snap.date === (STATE.daily && STATE.daily.date) ? snap.values : null;
+  STEP_STATE.missionsAtStart = null;
+  const dcList = todaysChallenges().map(c => {
+    // Number(...)||0: um campo ausente nunca mais vira NaN silencioso
+    // (ver auditoria "O problema dos 100%") -- current fica sempre um
+    // número válido entre 0 e c.target.
+    const after = Math.min(Number(c.get(STATE.daily)) || 0, c.target);
+    const b = atStart && typeof atStart[c.id] === 'number' ? atStart[c.id] : after;
+    return { c, before: Math.min(b, after), after };
+  });
   contentEl.innerHTML = `
     <div class="challenges-screen">
       <h2>${t('trail.dailyMissions.caption')}</h2>
-      ${todaysChallenges().map((c, i) => {
-        // Number(...)||0: um campo ausente nunca mais vira NaN silencioso
-        // (ver auditoria "O problema dos 100%") -- current fica sempre um
-        // número válido entre 0 e c.target.
-        const current = Math.min(Number(c.get(STATE.daily)) || 0, c.target);
+      ${dcList.map(({ c, before: current }, i) => {
         const pct = Math.round((current / c.target) * 100);
         return `
-          <div class="daily-challenge-card">
+          <div class="daily-challenge-card" data-dc="${i}">
             <div class="daily-challenge-icon-sq slot-${i}">${c.icon}</div>
             <div class="daily-challenge-body">
               <div class="daily-challenge-label">${c.label}</div>
               <div class="daily-challenge-progress-row">
                 <div class="daily-challenge-progress-track"><div class="daily-challenge-progress-fill" style="width:${pct}%"></div></div>
                 <div class="daily-challenge-fraction">${current}/${c.target}</div>
+                <span class="dc-done-pill">${t('trail.dailyMissions.doneNow')}</span>
               </div>
             </div>
           </div>
@@ -393,6 +460,8 @@ function renderDailyChallengesScreen(){
   `;
   nextBtn.textContent = t('common.continueArrow');
   nextBtn.style.display = 'flex';
+  animateDailyChallenges(contentEl, dcList);
+  { const v = {}; dcList.forEach(({ c, after }) => { v[c.id] = after; }); dcsSeenWrite(v); }
 
   // BUG real corrigido aqui (relatado pela autora, 2026-09-15): esta tela é
   // SEMPRE a próxima depois de "Unidade concluída!" (renderUnitCompleteScreen,
@@ -550,6 +619,17 @@ function isDailyChallengesStripCollapsed(){
 // botão de recolher/expandir. Renderiza no MESMO markup em dois lugares
 // (Trilha no mobile + card da sidebar no desktop, Fase 3): CSS decide qual
 // dos dois fica visível conforme a largura da tela, nunca os dois juntos.
+// Quanto o card "Missões do dia" da Trilha mostrou da última vez (dona, 2026-11-28: animar o card como a tela do fim da lição).
+// Guardado na aba (sessionStorage) com a data: a 1ª vez na sessão não anima; a tela do fim da lição grava o valor final, então
+// o card não repete o que ela acabou de mostrar.
+const DCS_SEEN_KEY = 'dcs-seen';
+function dcsSeenRead(){
+  try { const o = JSON.parse(sessionStorage.getItem(DCS_SEEN_KEY) || 'null'); return o && o.date === (STATE.daily && STATE.daily.date) ? (o.values || {}) : null; } catch (e) { return null; }
+}
+function dcsSeenWrite(values){
+  try { sessionStorage.setItem(DCS_SEEN_KEY, JSON.stringify({ date: STATE.daily && STATE.daily.date, values })); } catch (e) {}
+}
+
 function renderDailyChallengesStrip(){
   const targets = ['daily-challenges-strip', 'side-missions-body']
     .map(id => document.getElementById(id))
@@ -557,21 +637,29 @@ function renderDailyChallengesStrip(){
   if (!targets.length) return;
   ensureDailyBucket();
   const collapsed = isDailyChallengesStripCollapsed();
-  const cardsHTML = todaysChallenges().map((c, i) => {
+  const seen = dcsSeenRead();
+  const dcsList = todaysChallenges().map(c => {
     // Number(...)||0: um campo ausente nunca mais vira NaN silencioso (ver
     // auditoria "O problema dos 100%") -- current fica sempre um número
     // válido entre 0 e c.target.
-    const current = Math.min(Number(c.get(STATE.daily)) || 0, c.target);
+    const after = Math.min(Number(c.get(STATE.daily)) || 0, c.target);
+    const b = seen && typeof seen[c.id] === 'number' && !collapsed ? Math.min(seen[c.id], after) : after;
+    return { c, before: b, after };
+  });
+  const nowSeen = {}; dcsList.forEach(({ c, after }) => { nowSeen[c.id] = after; });
+  dcsSeenWrite(nowSeen);
+  const cardsHTML = dcsList.map(({ c, before: current }, i) => {
     const pct = Math.round((current / c.target) * 100);
     const done = current >= c.target;
     return `
-      <button type="button" class="dcs-card ${done ? 'done' : ''}" data-mission-go="${escapeAttr(String(c.id || ''))}">
+      <button type="button" class="dcs-card ${done ? 'done' : ''}" data-mission-go="${escapeAttr(String(c.id || ''))}" data-dc="${i}">
         <div class="dcs-icon-sq slot-${i}">${c.icon}</div>
         <div class="dcs-body">
           <div class="dcs-card-label">${c.label}</div>
           <div class="dcs-progress-row">
             <div class="dcs-track"><div class="dcs-fill" style="width:${pct}%"></div></div>
             <div class="dcs-fraction">${current}/${c.target}</div>
+            <span class="dc-done-pill">${t('trail.dailyMissions.doneNow')}</span>
           </div>
         </div>
       </button>
@@ -591,6 +679,7 @@ function renderDailyChallengesStrip(){
       renderDailyChallengesStrip();
     });
     strip.querySelectorAll('[data-mission-go]').forEach(card => card.addEventListener('click', () => openDailyMissionTarget(card.dataset.missionGo)));
+    if (!collapsed) animateDailyChallenges(strip, dcsList, { card: '.dcs-card', fill: '.dcs-fill', frac: '.dcs-fraction', doneClass: 'done' });
   });
 }
 
@@ -1150,7 +1239,7 @@ function renderProgressView(){
   const badgeGridEl = document.getElementById('badge-grid');
   badgeGridEl.classList.add('has-tracks');
   badgeGridEl.innerHTML = trackViews.map(badgeTrackCardHTML).join('')
-    + (classics.length ? `<div class="track-classics"><div class="track-classics-title">${t('badge.ui.classicTitle')}</div><div class="track-showcase">${classics.map(badgeShowcaseItemHTML).join('')}</div></div>` : '');
+    + (classics.length ? `<div class="track-classics"><div class="track-classics-title">${t('badge.ui.classicTitle')}</div><div class="track-showcase selos-pagina">${classics.map(v => (typeof seloHTML === 'function' ? seloHTML(v) : badgeShowcaseItemHTML(v))).join('')}</div></div>` : '');
   wireTrackChips(badgeGridEl, trackViews.concat(classics));
 }
 

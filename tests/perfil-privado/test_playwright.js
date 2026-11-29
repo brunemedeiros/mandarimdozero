@@ -57,10 +57,25 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
         if (n === 'get_profile_card') return { data: { user_id: 'P', username: 'paula', display_name: 'Paula', avatar_url: null, bio: null, featured_badge_id: null, is_public: false, full_access: false }, error: null };
         if (n === 'get_public_profile_stats') return { data: { error: 'not_public' }, error: null };
         return orig(n, a); };
+      // conquistas da Paula: uma ganha depois do registro em lote (com data, se aparecesse)
+      fetchUserEarnedBadges = async () => [Object.assign(describeBadgeId('streak.2'), { earnedAt: '2026-11-20T10:00:00Z' })];
       const host = document.createElement('div'); document.body.prepend(host);
       await renderPublicProfileInto(host, 'paula');
       out.profileText = host.innerText;
       out.hasImg = !!host.querySelector('img.public-profile-avatar');
+      // P-023 (revisão diária, 2026-11-28): perfil privado para estranho não mostra a lista de conquistas nem as datas
+      out.privConquistas = host.querySelectorAll('.public-profile-conquests, .public-profile-conquests-section').length;
+      out.privSelos = host.querySelectorAll('.selo').length;
+      out.privDatas = host.querySelectorAll('.selo-data').length;
+      // o mesmo perfil liberado (público, ou visto por amiga/professora): conquistas e data aparecem
+      supabaseClient.rpc = async (n, a) => {
+        if (n === 'get_profile_card') return { data: { user_id: 'P', username: 'paula', display_name: 'Paula', avatar_url: null, bio: null, featured_badge_id: null, is_public: true, full_access: true }, error: null };
+        if (n === 'get_public_profile_stats') return { data: { languages: [] }, error: null };
+        return orig(n, a); };
+      const host2 = document.createElement('div'); document.body.prepend(host2);
+      await renderPublicProfileInto(host2, 'paula');
+      out.pubSelos = host2.querySelectorAll('.public-profile-conquests .selo').length;
+      out.pubDatas = host2.querySelectorAll('.public-profile-conquests .selo-data').length;
       return out;
     });
     L('Deck à mão em conta pública nasce público', r.manualPublic.is_public === true && r.manualPublic.public_id === 'pid-' + r.manualPublic.id, r.manualPublic);
@@ -70,6 +85,8 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     L('profile_cards cai na leitura antiga sem a 080', r.cards.length === 1 && r.cards[0].username === 'xis', r.cards);
     L('perfil privado para estranho: nome e @, sem foto', r.profileText.includes('Paula') && r.profileText.includes('@paula') && !r.hasImg, r.profileText);
     L('perfil privado para estranho: aviso de privado', /privad/i.test(r.profileText), r.profileText);
+    L('perfil privado para estranho: sem a lista de conquistas e sem datas (P-023)', r.privConquistas === 0 && r.privSelos === 0 && r.privDatas === 0, r);
+    L('perfil liberado (público, amiga ou professora): conquistas com data', r.pubSelos === 1 && r.pubDatas === 1, r);
     L('sem erros de página', errors.length === 0, errors);
     await ctx.close();
   }

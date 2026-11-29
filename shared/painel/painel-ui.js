@@ -132,6 +132,21 @@
   });
   document.addEventListener('submit', function(e){ if (e.target.matches && e.target.matches('form.p-questionario')) e.preventDefault(); });
 
+  /* ---------- Menu de ações: abre para cima quando não cabe embaixo (regra 2 de .claude/rules/menus-suspensos.md) ---------- */
+  var FOLGA = 8; // px de respiro até a borda da tela
+  function posicionarMenu(d){
+    var lista = d.querySelector(':scope > .p-menu-lista'); if (!lista) return;
+    d.removeAttribute('data-abre');
+    var r = lista.getBoundingClientRect(), gatilho = d.querySelector(':scope > summary').getBoundingClientRect();
+    var faltaEmbaixo = r.bottom > window.innerHeight - FOLGA, cabeEmCima = gatilho.top - r.height - FOLGA >= FOLGA;
+    if (faltaEmbaixo && cabeEmCima) d.setAttribute('data-abre', 'acima');
+  }
+  // O evento toggle não borbulha, por isso a captura.
+  document.addEventListener('toggle', function(e){
+    var d = e.target; if (!d.matches || !d.matches('details.p-menu')) return;
+    if (d.open) posicionarMenu(d); else d.removeAttribute('data-abre');
+  }, true);
+
   /* ---------- Menu de navegação e Barra de menus: um aberto por vez, teclado e troca ao passar o mouse ---------- */
   function barraDe(d){ return d.closest('.p-menunav, .p-barramenus'); }
   // O evento toggle não borbulha, por isso a captura.
@@ -312,6 +327,69 @@
     document.querySelectorAll('.p-combo').forEach(function(c){ if (!c.contains(e.target) && !c.querySelector('.p-combo-lista').hidden) comboFechar(c); });
   });
 
+  /* ---------- Busca em menu comum (regra 4 de .claude/rules/menus-suspensos.md) ----------
+     <select data-p-busca> com mais de LIMITE_BUSCA opções ganha, ao lado, um campo com busca e lista (o Combobox acima). O select
+     continua na página, escondido, como fonte do valor: o código da tela segue lendo .value e ouvindo 'change'. A opção de valor
+     vazio ("Todos os alunos") vira a primeira linha e o texto de ajuda do campo; apagar o texto volta para ela.
+     Fora de uma área .painel (Mural, Banco), a caixa leva a classe painel para receber o estilo. Telas que se redesenham: o
+     MutationObserver aplica de novo. */
+  var LIMITE_BUSCA = 10;
+  function assinatura(sel){ return Array.prototype.map.call(sel.options, function(o){ return o.value + '\u0001' + o.textContent + (o.disabled ? '\u0002' : ''); }).join('\u0003'); }
+  function buscaEmSelect(sel){
+    var ass = assinatura(sel);
+    if (sel._pBusca){
+      if (sel._pBusca.ass === ass && sel._pBusca.caixa.isConnected) return;
+      sel._pBusca.caixa.remove(); sel._pBusca = null; sel.hidden = false; sel.removeAttribute('tabindex'); sel.removeAttribute('aria-hidden');   // opções trocadas pela tela: refaz
+    }
+    var escolhiveis = Array.prototype.filter.call(sel.options, function(o){ return !o.disabled; });
+    if (escolhiveis.length <= LIMITE_BUSCA) return;
+    var id = 'p-busca-' + Math.random().toString(36).slice(2, 8);
+    var caixa = document.createElement('div'); caixa.className = 'p-busca-select' + (sel.closest('.painel') ? '' : ' painel');
+    var c = document.createElement('div'); c.className = 'p-combo';
+    var ge = document.createElement('div'); ge.className = 'p-grupo-entrada';
+    var inp = document.createElement('input');
+    inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-expanded', 'false'); inp.setAttribute('aria-autocomplete', 'list');
+    inp.setAttribute('aria-controls', id); inp.setAttribute('autocomplete', 'off'); inp.type = 'text';
+    inp.setAttribute('aria-label', sel.getAttribute('aria-label') || (sel.options[0] && sel.options[0].textContent) || '');
+    var ul = document.createElement('ul'); ul.className = 'p-combo-lista'; ul.id = id; ul.setAttribute('role', 'listbox'); ul.hidden = true;
+    var vazioOpt = null, ajuda = '';
+    Array.prototype.forEach.call(sel.options, function(o){
+      if (o.disabled){ if (o.value === '' && !ajuda) ajuda = o.textContent.trim(); return; }   // "Selecione uma conta": só texto de ajuda
+      var li = document.createElement('li'); li.setAttribute('role', 'option'); li.setAttribute('data-valor', o.value); li.textContent = o.textContent.trim();
+      li.setAttribute('aria-selected', String(o.selected)); ul.appendChild(li);
+      if (o.value === '' && !vazioOpt) vazioOpt = li;
+    });
+    var vazio = document.createElement('li'); vazio.className = 'p-combo-vazio'; vazio.setAttribute('role', 'presentation'); vazio.hidden = true;
+    vazio.textContent = typeof window.t === 'function' ? window.t('painel.busca.vazio') : ''; ul.appendChild(vazio);
+    inp.placeholder = vazioOpt ? vazioOpt.textContent : ajuda;
+    var atual = sel.options[sel.selectedIndex];
+    c._rotulo = atual && atual.value !== '' && !atual.disabled ? atual.textContent.trim() : '';
+    inp.value = c._rotulo;
+    ge.appendChild(inp); c.appendChild(ge); c.appendChild(ul); caixa.appendChild(c);
+    var ancora = sel.closest('label') && sel.closest('label').contains(sel) ? sel.closest('label') : sel;
+    ancora.insertAdjacentElement('afterend', caixa);
+    sel.hidden = true; sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    sel._pBusca = { ass: ass, caixa: caixa };
+    function mudar(v){ if (sel.value !== v){ sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true })); } }
+    c.addEventListener('p-combo:escolheu', function(){
+      var li = ul.querySelector('li[aria-selected="true"]'), v = li ? li.getAttribute('data-valor') : '';
+      if (v === ''){ c._rotulo = ''; inp.value = ''; }
+      mudar(v);
+    });
+    if (vazioOpt) inp.addEventListener('input', function(){
+      if (inp.value !== '') return;
+      Array.prototype.forEach.call(ul.querySelectorAll('li[role="option"]'), function(i){ i.setAttribute('aria-selected', String(i === vazioOpt)); });
+      c._rotulo = ''; mudar('');
+    });
+  }
+  function aplicarBuscas(raiz){ (raiz || document).querySelectorAll('select[data-p-busca]').forEach(buscaEmSelect); }
+  var buscaPendente = false;
+  if (window.MutationObserver) new MutationObserver(function(){
+    if (buscaPendente) return; buscaPendente = true;
+    Promise.resolve().then(function(){ buscaPendente = false; aplicarBuscas(); });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ aplicarBuscas(); }); else aplicarBuscas();
+
   /* ---------- Escolher data (calendário em português) ---------- */
   var SEMANA = ['Do', 'Se', 'Te', 'Qu', 'Qu', 'Se', 'Sá'];
   function iso(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -446,5 +524,5 @@
   function iniciar(raiz){ (raiz || document).querySelectorAll('form.p-questionario').forEach(iniciarQuestionario); (raiz || document).querySelectorAll('.p-conversa').forEach(iniciarConversa); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ iniciar(); }); else iniciar();
 
-  window.PainelUI = { toast: toast, mensagem: mensagem, confirmar: confirmar, anexo: anexo, iniciar: iniciar };
+  window.PainelUI = { aplicarBuscas: aplicarBuscas, toast: toast, mensagem: mensagem, confirmar: confirmar, anexo: anexo, iniciar: iniciar };
 })();

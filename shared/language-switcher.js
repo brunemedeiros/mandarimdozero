@@ -59,7 +59,7 @@ function renderLanguageSwitcher(){
 
   // O menu "Meus cursos" é pintado ao carregar o script, antes do login resolver (só o curso atual aparece). Ao abrir,
   // pinta de novo: aí a conta já está carregada e os outros cursos aparecem.
-  const refreshCourses = () => { if (CourseStorage.isPerSiteLanguage() && typeof paintCourseMenu === 'function') paintCourseMenu(btn, dropdown); };
+  const refreshCourses = () => (CourseStorage.isPerSiteLanguage() && typeof paintCourseMenu === 'function') ? paintCourseMenu(btn, dropdown) : null;
 
   btn.setAttribute('aria-haspopup', 'true');
   btn.setAttribute('aria-expanded', 'false');
@@ -82,7 +82,27 @@ function renderLanguageSwitcher(){
     dropdown.addEventListener('mouseleave', later);
   }
   document.addEventListener('click', closeDropdown);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDropdown(); });
+  // Teclado (regra 3 de .claude/rules/menus-suspensos.md): seta no botão abre e vai ao 1º item; setas andam; Esc fecha e devolve o foco.
+  btn.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault(); e.stopPropagation();
+    let pintando = null;
+    if (!dropdown.classList.contains('open')){ pintando = refreshCourses(); dropdown.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
+    const focar = () => {
+      const itens = [...dropdown.querySelectorAll('.lang-switcher-item')].filter(i => i.getClientRects().length > 0);
+      if (itens.length) itens[e.key === 'ArrowDown' ? 0 : itens.length - 1].focus();
+    };
+    focar();
+    // "Meus cursos" se pinta de novo quando a conta termina de carregar: o item focado some; foca de novo se o foco caiu.
+    if (pintando && typeof pintando.then === 'function') pintando.then(() => {
+      if (dropdown.classList.contains('open') && !dropdown.contains(document.activeElement) && document.activeElement === document.body) focar();
+    }).catch(() => {});
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!dropdown.classList.contains('open')) return;
+    if (e.key === 'Escape'){ const tinhaFoco = dropdown.contains(document.activeElement); closeDropdown(); if (tinhaFoco) btn.focus(); return; }
+    if (dropdown.contains(document.activeElement)) window.MenusSuspensos?.setas(e, dropdown.querySelectorAll('.lang-switcher-item'));
+  });
 }
 
 async function switchLanguage(newLangId){
