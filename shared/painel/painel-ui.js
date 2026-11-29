@@ -334,9 +334,15 @@
      Fora de uma área .painel (Mural, Banco), a caixa leva a classe painel para receber o estilo. Telas que se redesenham: o
      MutationObserver aplica de novo. */
   var LIMITE_BUSCA = 10;
+  function assinatura(sel){ return Array.prototype.map.call(sel.options, function(o){ return o.value + '\u0001' + o.textContent + (o.disabled ? '\u0002' : ''); }).join('\u0003'); }
   function buscaEmSelect(sel){
-    if (sel._pBusca || sel.options.length <= LIMITE_BUSCA) return;
-    sel._pBusca = true;
+    var ass = assinatura(sel);
+    if (sel._pBusca){
+      if (sel._pBusca.ass === ass && sel._pBusca.caixa.isConnected) return;
+      sel._pBusca.caixa.remove(); sel._pBusca = null; sel.hidden = false; sel.removeAttribute('tabindex'); sel.removeAttribute('aria-hidden');   // opções trocadas pela tela: refaz
+    }
+    var escolhiveis = Array.prototype.filter.call(sel.options, function(o){ return !o.disabled; });
+    if (escolhiveis.length <= LIMITE_BUSCA) return;
     var id = 'p-busca-' + Math.random().toString(36).slice(2, 8);
     var caixa = document.createElement('div'); caixa.className = 'p-busca-select' + (sel.closest('.painel') ? '' : ' painel');
     var c = document.createElement('div'); c.className = 'p-combo';
@@ -346,22 +352,24 @@
     inp.setAttribute('aria-controls', id); inp.setAttribute('autocomplete', 'off'); inp.type = 'text';
     inp.setAttribute('aria-label', sel.getAttribute('aria-label') || (sel.options[0] && sel.options[0].textContent) || '');
     var ul = document.createElement('ul'); ul.className = 'p-combo-lista'; ul.id = id; ul.setAttribute('role', 'listbox'); ul.hidden = true;
-    var vazioOpt = null;
+    var vazioOpt = null, ajuda = '';
     Array.prototype.forEach.call(sel.options, function(o){
+      if (o.disabled){ if (o.value === '' && !ajuda) ajuda = o.textContent.trim(); return; }   // "Selecione uma conta": só texto de ajuda
       var li = document.createElement('li'); li.setAttribute('role', 'option'); li.setAttribute('data-valor', o.value); li.textContent = o.textContent.trim();
       li.setAttribute('aria-selected', String(o.selected)); ul.appendChild(li);
       if (o.value === '' && !vazioOpt) vazioOpt = li;
     });
     var vazio = document.createElement('li'); vazio.className = 'p-combo-vazio'; vazio.setAttribute('role', 'presentation'); vazio.hidden = true;
     vazio.textContent = typeof window.t === 'function' ? window.t('painel.busca.vazio') : ''; ul.appendChild(vazio);
-    if (vazioOpt) inp.placeholder = vazioOpt.textContent;
+    inp.placeholder = vazioOpt ? vazioOpt.textContent : ajuda;
     var atual = sel.options[sel.selectedIndex];
-    c._rotulo = atual && atual.value !== '' ? atual.textContent.trim() : '';
+    c._rotulo = atual && atual.value !== '' && !atual.disabled ? atual.textContent.trim() : '';
     inp.value = c._rotulo;
     ge.appendChild(inp); c.appendChild(ge); c.appendChild(ul); caixa.appendChild(c);
     var ancora = sel.closest('label') && sel.closest('label').contains(sel) ? sel.closest('label') : sel;
     ancora.insertAdjacentElement('afterend', caixa);
     sel.hidden = true; sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    sel._pBusca = { ass: ass, caixa: caixa };
     function mudar(v){ if (sel.value !== v){ sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true })); } }
     c.addEventListener('p-combo:escolheu', function(){
       var li = ul.querySelector('li[aria-selected="true"]'), v = li ? li.getAttribute('data-valor') : '';

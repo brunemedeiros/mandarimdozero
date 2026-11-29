@@ -35,7 +35,7 @@ Itens 1, 3 e 4 (aprovados em 2026-11-29):
 Item 2 (aprovado em 2026-11-29, só no Painel): `<select data-p-busca>` com mais de 10 opções ganha busca com lista
 (`buscaEmSelect` em `shared/painel/painel-ui.js`; o select fica escondido como fonte do valor; "Todos os alunos" vira a 1ª linha e
 o texto de ajuda; apagar o texto volta para ele). Ligado em: aluno em Cartões, Material de apoio e Mural; vínculo de conta no Banco.
-Fica de fora por decisão da autora: escolha de deck (árvore, poucos itens por aluna). Ainda sem busca: contas em `teacher-students-ui.js`.
+Fica de fora por decisão da autora: escolha de deck (árvore, poucos itens por aluna). Escolha de conta em Alunos > Vincular (`teacher-students-ui.js`) também, desde 2026-11-29: a opção desabilitada "Selecione uma conta" vira só texto de ajuda e a busca se refaz quando a tela troca as opções (troca de curso).
 
 ## Pendências de fora do repositório
 - Central de Respostas e Jogo de Conjugações (artefatos): auditar depois.

@@ -174,6 +174,24 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
     await p.evaluate(() => { const c = document.querySelector('#tb-dentro .p-combo'); c.closest('.p-ferramentas').innerHTML = c.closest('.p-ferramentas').innerHTML.replace(/<div class="p-busca-select[\s\S]*$/, ''); });
     await sleep(150);
     L(`busca ${w}: tela redesenhada ganha a busca de novo`, await p.evaluate(() => document.querySelectorAll('#tb-dentro .p-combo').length === 1));
+    // Escolha de conta (Alunos > Vincular): 1ª opção desabilitada vira só texto de ajuda; a tela troca as opções e a busca se refaz
+    const conta = await p.evaluate(async () => {
+      const n = []; for (let i = 0; i < 14; i++) n.push(`<option value="u${i}">Conta ${i} (@conta${i})</option>`);
+      const d = document.createElement('div'); d.className = 'painel'; d.id = 'tb-conta';
+      d.innerHTML = `<label>Conta<select id="tb-conta-sel" data-p-busca><option value="" disabled selected>Selecione uma conta</option>${n.join('')}</select></label>`;
+      document.body.appendChild(d); await new Promise(r => setTimeout(r, 50));
+      const r1 = { ph: d.querySelector('.p-combo input').placeholder, itens: d.querySelectorAll('.p-combo li[role=option]').length };
+      document.getElementById('tb-conta-sel').innerHTML = '<option value="" disabled selected>Selecione uma conta</option>' + n.slice(0, 12).map(x => x.replace('Conta', 'Outra')).join('');
+      await new Promise(r => setTimeout(r, 50));
+      const r2 = { caixas: d.querySelectorAll('.p-combo').length, itens: d.querySelectorAll('.p-combo li[role=option]').length, primeiro: d.querySelector('.p-combo li[role=option]').textContent };
+      document.getElementById('tb-conta-sel').innerHTML = '<option value="" disabled selected>Selecione</option><option value="a">A</option>';
+      await new Promise(r => setTimeout(r, 50));
+      const r3 = { caixas: d.querySelectorAll('.p-combo').length, selVisivel: !document.getElementById('tb-conta-sel').hidden };
+      d.remove(); return { r1, r2, r3 };
+    });
+    L(`busca ${w}: conta: "Selecione uma conta" vira texto de ajuda, fora da lista`, conta.r1.ph === 'Selecione uma conta' && conta.r1.itens === 14, conta.r1);
+    L(`busca ${w}: conta: a tela troca as opções e a busca se refaz`, conta.r2.caixas === 1 && conta.r2.itens === 12 && conta.r2.primeiro.startsWith('Outra'), conta.r2);
+    L(`busca ${w}: conta: com 10 ou menos opções volta o menu comum`, conta.r3.caixas === 0 && conta.r3.selVisivel, conta.r3);
     L(`busca ${w}: sem erros de JS`, h.errors.length === 0, h.errors);
     await h.close();
   }
