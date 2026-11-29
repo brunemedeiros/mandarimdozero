@@ -234,16 +234,68 @@ conversa refazer trabalho. **Não colar os pedidos 1 e 2 daquele resumo** (refar
 - **Decisões da autora (2026-11-29)**: agrupado por aluno e por dia; seletor próprio **Meus alunos | Todos**; seletor de período próprio
   **7 dias | 15 dias | 1 mês** (no lugar de "só 7 dias"); fica logo depois do Precisa de você. Falta escolher os eventos (proposta acima).
 
-### 9.3 Plano: lembrete escolhido pela professora (aguarda a autora)
-- O quê: nas listas da faixa "Nenhum" e da Situação "Parado", um botão "Escrever lembrete" por aluno. Abre uma janela com um rascunho na
-  voz da Brune, no idioma do site da aluna, com o nome dela; a autora edita e só então clica "Enviar". Nada sai sem esse clique.
-- Como sai: e-mail no visual Prof Brune (mesma moldura do "sentimos sua falta", `email-brand.mjs`), por uma Edge Function nova
-  (`admin-send-reminder`, só admin) pelo Resend; registro do envio na ficha.
-- Cuidados: (1) não mandar em cima do automático: se a aluna recebeu "sentimos sua falta" nos últimos 3 dias, a janela avisa; (2) respeitar a
-  preferência: quem desligou os e-mails em Configurações > Notificações não recebe (a janela diz isso); (3) no máximo 1 lembrete manual por
-  aluna por semana; (4) nunca envio em massa.
-- **Decisões da autora (2026-11-29)**: só e-mail; no máximo 1 por aluno por semana; quem desligou os e-mails não recebe. Texto do
-  rascunho: proposta mostrada em 2026-11-29, aguarda a escolha dela.
+### 9.3 Plano: lembrete escolhido pela professora (plano completo, aguarda aprovação da autora)
+
+**Decisões da autora (2026-11-29)**: só e-mail; no máximo 1 por aluno por semana; quem desligou os e-mails não recebe; texto **B** para
+aluno com cartões da professora, **A** para quem não tem. Nunca envio em massa; nada sai sem o clique em "Enviar".
+
+**Dados reais (produção, 2026-11-29)**: 14 alunos com vínculo ativo; os 14 com o e-mail de "Lembretes para voltar" (categoria
+`reengajamento`) ligado; 9 têm cartões da professora (`teacher_flashcards`), então 9 recebem o B e 5 o A.
+
+**1. Onde aparece**: botão "Escrever lembrete" ao lado de cada aluno nas listas que se abrem da faixa "Nenhum" (engajamento) e da
+Situação "Parado", só com o seletor em **Meus alunos** (conta sem vínculo nunca ganha o botão).
+
+**2. A janela** (`<dialog class="p-dialogo">`, montada pela tela):
+- topo: nome, idioma estudado, dias sem estudar, idioma do e-mail ("Vai em português" / "Vai em inglês") e qual texto (A ou B);
+- assunto e mensagem editáveis, já preenchidos no idioma do site da aluna (`ui_lang`); o botão do e-mail não se edita;
+- avisos (não travam, só informam): "Ela recebeu o automático 'sentimos sua falta' há N dias" (se foi nos últimos 3 dias);
+- bloqueios (botão "Enviar" desativado com a linha `.btn-motivo` explicando): e-mail desligado em Configurações; lembrete manual já
+  enviado nos últimos 7 dias (mostra a data e quando libera); conta sem e-mail;
+- "Enviar" pede confirmação (`PainelUI.confirmar`) e mostra "Enviado ✓" com a data; o botão da lista vira "Lembrete enviado em DD/MM".
+
+**3. Textos** (rascunhos aprovados; versão em inglês no mesmo PR, revisada pelo agente revisor-conteudo):
+- **A** (sem cartões): assunto "{Nome}, passei para dar um oi 👋"; corpo "Oi, {Nome}! Vi que faz {N} dias que você não estuda {idioma}
+  por aqui. Sem cobrança nenhuma, a vida acontece. Seu progresso está guardadinho, do jeitinho que você deixou. Que tal 5 minutinhos
+  hoje? Uma revisão rápida já ajuda a não esquecer." Botão [Voltar a estudar].
+- **B** (com cartões): assunto "{Nome}, sinto falta de você no {idioma}"; corpo "Oi, {Nome}! Faz {N} dias que você não aparece por aqui,
+  e eu queria saber como você está. Separei uns cartões com o que vimos nas nossas aulas, eles estão te esperando na Revisão. Se a rotina
+  apertou, tudo bem: até uma revisão de 5 minutos já faz diferença. Me conta se precisar de ajuda com alguma coisa." Botão [Ver meus cartões].
+- Assinatura dos dois: "Te espero lá! Brune, sua professora de idiomas" (foto, Instagram, endereço do site).
+
+**4. Visual do e-mail**: moldura Prof Brune de `email-brand.mjs` (faixa roxa, título Anton, botão rosa, assinatura com foto), com um
+tipo novo `recado` (etiqueta da faixa "RECADO DA PROFESSORA" / "A NOTE FROM YOUR TEACHER"). Botão leva a `app.profbrune.com.br/<site>/`
+com UTM `utm_source=email&utm_medium=email&utm_campaign=lembrete_professora` (mesmo destino do "cartões novos"; a faixa "N cartões da
+sua professora para hoje" já aparece ao entrar). Link direto para a Revisão fica como melhoria futura. Rodapé com "Parar de receber"
+levando a Configurações > Notificações.
+
+**5. Banco (migration `162_teacher_reminders`, número conferido livre em todas as branches)**:
+- tabela `teacher_reminders` (id, teacher_id, student_id, language_app_key, variant 'A'/'B', status 'pending'/'sent'/'error',
+  created_at, sent_at, resend_id); guarda só o registro, **não** o texto nem o e-mail; RLS ligada, nenhum acesso pelo site
+  (só a função da admin e o service role);
+- RPC `admin_reminder_context(p_student uuid, p_language text)` (security definer, `is_admin()` + vínculo ativo da admin):
+  nome, `ui_lang`, dias sem estudar (mesma conta de "estudo de verdade" da 146), `has_teacher_cards`, `email_allowed`
+  (`channels.reengajamento` contém 'email'), último "sentimos sua falta" automático, último lembrete manual, `can_send` e motivo;
+- RPC `admin_reminders_recent(p_language)` para a lista mostrar "Lembrete enviado em DD/MM";
+- a regra de 1 por semana é conferida no servidor (a tela só mostra).
+
+**6. Edge Function nova `admin-send-reminder`** (`verify_jwt:true`, CORS, molde da `report-reply-send`):
+- confere a admin com o token de quem chamou; relê o contexto no servidor (nunca confia no que a tela mandou sobre e-mail, idioma ou
+  limite); o e-mail da aluna é lido no servidor (`auth.users`) e nunca vai para a tela;
+- recebe só aluno, idioma, assunto e mensagem (limites de tamanho; texto escapado; sem HTML da tela);
+- grava `pending`, envia pelo Resend (`nao-responda@`, responder-para `contato@`), marca `sent`/`error`; erro genérico para a tela;
+- e-mail real só depois de deploy autorizado.
+
+**7. Grátis x Premium**: ferramenta só da admin; para a aluna é um e-mail, igual para grátis e Premium.
+
+**8. Testes**: SQL local (contexto, limite semanal, e-mail desligado, sem vínculo = recusado, sem login = `not_authorized`); Node das
+peças da janela e do e-mail (A/B, pt e en, escapar texto, nada de português no inglês); Playwright (fr e zh, claro e escuro, celular
+390 px, bloqueios e aviso); teste da função com Resend simulado; i18n.
+
+**9. Ordem**: (1) migration e testes locais; (2) Staging; (3) tela + função + testes; (4) prévia do e-mail para a autora (A e B, pt e en);
+(5) produção da 162 e deploy da função só com autorização; (6) primeiro envio real feito pela própria autora.
+
+**Fica para depois**: link direto para a Revisão dos cartões da professora; lembrete por push/aviso no site; estatística de quem voltou
+depois do lembrete (dá para medir pelo UTM no GA4).
 
 ## 8. Registro de entregas
 
