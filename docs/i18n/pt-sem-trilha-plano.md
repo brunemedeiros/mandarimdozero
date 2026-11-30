@@ -114,3 +114,4 @@ Ordem importante: o aluno só é arquivado no artifact **depois** de exportar o 
 5. Etapa 4 (o cartão nasce com o progresso da aula, também no francês): a dona pediu explicação melhor (dada no chat em 2026-11-30); aguardando.
 6. Ícone: é o mesmo "B" em todos os sites (fr e zh só mudam o fundo); o `/pt` usa o mesmo.
 7. E-mails bilíngues do Supabase Auth: **já colados** pela dona.
+8. Primeira tela do `/pt` = **opção A** (dona, 2026-11-30): a própria Trilha, com a faixa da professora no alto e o bloco "Coming soon" embaixo, sem o cartão "Continue de onde parou". Nenhuma peça nova de "aba inicial".
