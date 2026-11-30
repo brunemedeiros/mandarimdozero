@@ -111,6 +111,8 @@ paths:
 - **Erro e Continuar** (decisão da autora, 2026-11-15, todos os sites): "errado" usa `--error-red`/`--error-red-text`, nunca a cor da
   marca; Continuar do acerto/erro com `--success-fill`/`--error-fill` (texto `--on-*-fill`) e degrau num tom mais escuro do próprio
   botão; rótulo do painel de erro em cinza. Celular: topo só com o logo. Guarda: `tests/paridade-sites/test_visual_licao_topo.js`.
+- **Revisão e Decks** (total de hoje, faixa da professora, navegador de Decks, janelas da Revisão): CSS em `shared/revisao-decks.css`, ligado no meio do
+  3º `<style>` de cada site (etapa 2a do plano `docs/css-comum/plano.md`); nunca copiar regra dessas telas para um `index.html`.
 - **Telas com "cara de jogo"** (Perfil, Progresso, Conquistas com níveis, Ranking, Amigos, lista do sino): CSS em `shared/telas-jogo.css`, ligado logo
   depois do 3º `<style>` de cada site (etapa 1 do plano `docs/css-comum/plano.md`); nunca copiar regra dessas telas para um `index.html`.
 - **Paridade**: CSS de classe usada por `shared/` vai para um `.css` de `shared/` (não colar nos `index.html`; ver `onde-fica-cada-coisa.md`) no mesmo PR;

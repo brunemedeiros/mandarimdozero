@@ -27,6 +27,8 @@ fs.mkdirSync(OUT, { recursive: true });
     const foto = async (nome, alvo) => {
       const arq = `${site}-${theme}-${width}-${nome}.png`;
       await tick(100);
+      // Espera as imagens (ícones do Fluent) terminarem de carregar: na etapa 2a uma foto saiu com 2 ícones ainda vazios.
+      await page.waitForFunction(() => [...document.images].every(i => i.complete), null, { timeout: 5000 }).catch(() => {});
       if (alvo){ const el = await page.$(alvo); if (!el) return; await el.screenshot({ path: path.join(OUT, arq) }); }
       else await page.screenshot({ path: path.join(OUT, arq), fullPage: true });
       indice.push(arq); total++;
