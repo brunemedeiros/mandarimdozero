@@ -142,4 +142,17 @@ check('Erros: novo erro depois de sair volta', inE([rv('errou', '2026-01-05'), r
 check('Erros: só acertos = fora; sem respostas usa last_result', inE([rv('acertou', '2026-01-01')]) === false && inE([], 'errou') === true && inE([], 'acertou') === false);
 check('Erros: turma, o erro de uma não some porque a outra acertou', inE([rv('acertou', '2026-01-04', 'b'), rv('acertou', '2026-01-03', 'b'), rv('errou', '2026-01-01', 'a')]) === true);
 
+// --- Récap sem teto, Mais 5 e categorias (2026-11-30)
+const mkI = (id, o) => ({ id, status: 'aprovado', item_type: 'vocabulario', level: 0, due_date: '2026-01-01', last_review_date: '2025-12-01', last_result: 'acertou', ...o });
+const due31 = Array.from({ length: 31 }, (_, k) => mkI('d' + k, { due_date: '2026-01-' + String(1 + (k % 9)).padStart(2, '0') }));
+const new14 = Array.from({ length: 14 }, (_, k) => mkI('n' + k, { due_date: null, last_review_date: null }));
+const fut = Array.from({ length: 5 }, (_, k) => mkI('f' + k, { due_date: '2026-03-01' }));
+const allI = due31.concat(new14, fut);
+const rcAll = J(R('rbSelectRecap(__a, "2026-02-01").map(i => i.id)', { a: allI }));
+check('Récap: 31 vencidos + 10 novos = 41, sem teto de 8', rcAll.length === 41 && rcAll.filter(x => x[0] === 'n').length === 10 && rcAll.filter(x => x[0] === 'd').length === 31);
+check('Récap: item que ainda não vence nunca entra', !rcAll.some(x => x[0] === 'f'));
+const moreI = J(R('rbSelectMore(__a, "2026-02-01", __e, 5).map(i => i.id)', { a: allI, e: rcAll }));
+check('Mais 5: só o que venceu e ficou de fora (os 4 novos), nunca adianta', moreI.length === 4 && moreI.every(x => x[0] === 'n') && !moreI.some(x => rcAll.includes(x)));
+check('categorias: vocabulário, estrutura+verbo, pronúncia, erro', ['vocabulario', 'estrutura', 'verbo', 'pronuncia', 'erro'].map(t => R('rbItemCategory({ item_type: __t })', { t })).join() === 'palavras,gramatica,gramatica,pronuncia,erros');
+
 summary();

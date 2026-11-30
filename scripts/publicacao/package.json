@@ -1,0 +1,8 @@
+{
+  "name": "publicacao-limpa",
+  "private": true,
+  "description": "Ferramenta da publicação (scripts/minificar-publicacao.js). Versão fixa e travada pelo package-lock.json (P-049, revisão diária de 2026-11-30): npm ci confere a impressão digital (integrity) de cada pacote.",
+  "dependencies": {
+    "esbuild": "0.24.2"
+  }
+}

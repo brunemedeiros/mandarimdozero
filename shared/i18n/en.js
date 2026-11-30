@@ -918,6 +918,17 @@ window.I18N_CATALOG['en'] = {
   'games.intro.fresh': 'This game has {total} sentences.', // ALTA
   'games.intro.rule': 'To complete it: go through all of them and get at least {pct}% right.', // ALTA
   'games.intro.mapAria': '{seen} of {total} sentences seen, {right} right', // ALTA
+  // Level review and alternative answers (Games, stage 8, author's decisions of 2026-11-30)
+  'games.mix.title': '{level} review', // ALTA
+  'games.mix.blurb': 'Mixes {list}.', // ALTA
+  'games.mix.and': ' and ', // ALTA
+  'games.mix.lede': 'Mixed sentences from the {level} games. At the end, find the mistake: it can come from any of the rules.', // ALTA
+  'games.mix.locked': 'Complete the {n} {level} games to unlock', // ALTA
+  'games.mix.lockedProgress': '{done} of {n} completed', // ALTA
+  'games.mix.shortSub': 'Starts with the sentences you got wrong', // ALTA
+  'games.mix.fullSub': 'Sentences from all the level games, mixed', // ALTA
+  'games.alt.title': 'Also correct!', // ALTA
+  'games.alt.worked': 'The form practiced here is {form}.', // ALTA
   'fr.dictation.levelReviewTitle': 'Level {level} review', // ALTA
   'fr.challenges.title': 'Challenges', // ALTA
   'fr.challenges.sub': 'Practice real French: expressions, listening comprehension and spelling.', // ALTA
@@ -2906,7 +2917,7 @@ window.I18N_CATALOG['en'] = {
   'admin.overview.att.detail.disabled': 'turned off in the scheduler', // ALTA
   'admin.overview.att.detail.not_connected': 'not connected', // ALTA
   'admin.overview.att.detail.cron_failed': 'the last run failed', // ALTA
-  'admin.overview.att.detail.some_failed': 'some accounts failed', // ALTA
+  'admin.overview.att.detail.some_failed': 'the run finished with some errors', // ALTA
   'admin.overview.att.rot.bank_notebooks': 'Review Bank: reading the notebooks', // ALTA
   'admin.overview.att.rot.bank_cards': 'Review Bank: overnight cards', // ALTA
   'admin.overview.att.rot.bank_sweep': 'Review Bank: routine queue', // ALTA
@@ -3595,6 +3606,13 @@ window.I18N_CATALOG['en'] = {
   'rb.endHelped': 'Got it with help', // ALTA
   'rb.endMissed': 'To go over again', // ALTA
   'rb.endRedo': 'Review the missed ones', // ALTA
+  'rb.endMore': '{n} more',
+  'rb.catAria': 'Categories',
+  'rb.cat.tudo': 'All',
+  'rb.cat.palavras': 'New words and expressions',
+  'rb.cat.gramatica': 'Grammar',
+  'rb.cat.pronuncia': 'Pronunciation',
+  'rb.cat.erros': 'Corrected mistakes',
   'rb.endSome': '{n} to go over again.', // ALTA
   'rb.endTitle': 'End of the round', // ALTA
   'rb.error': 'Could not finish.', // ALTA
