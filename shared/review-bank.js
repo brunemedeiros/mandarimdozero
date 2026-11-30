@@ -713,7 +713,7 @@ async function rbSaveStudent(box){
 async function rbRecapMake(sId){
   const s = rbStudentById(sId); if (!s) return;
   const items = RB.itemsBy[s.id] || [], date = rbNextLesson(s);
-  const pick = rbSelectRecap(items, date, RB_RECAP_SIZE);
+  const pick = rbSelectRecap(items, date);
   const { data, error } = await supabaseClient.from('review_bank_recaps').upsert({ teacher_id: CURRENT_USER.id, bank_student_id: s.id, language_app_key: s.language_app_key, class_date: date, item_ids: pick.map(i => i.id), student_id: s.linked_student_id || null }, { onConflict: 'bank_student_id,class_date' }).select().maybeSingle();
   if (error){ rbToastErr(error); return; }
   RB.recapBy[s.id] = data; rbRender();

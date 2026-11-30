@@ -4,7 +4,7 @@
 // item virou cartão, o app dele aplica a nota no FSRS (shared/review-bank-student.js). Sem conta: só fica o registro.
 // Depende de shared/review-bank.js (RB, rbt, rbH, helpers) e shared/review-bank-model.js.
 
-const RBC = { open: false, sid: null, mode: 'recap', slides: [], idx: 0, shown: false, results: {}, reasonFor: null, drawer: false, done: false, busy: false, editing: false };
+const RBC = { open: false, sid: null, mode: 'recap', slides: [], idx: 0, shown: false, results: {}, reasonFor: null, drawer: false, done: false, busy: false, editing: false, cat: 'tudo', more: false };
 
 function rbcItemsFor(s, mode){
   const items = (RB.itemsBy[s.id] || []).filter(i => i.status === 'aprovado');
@@ -19,9 +19,12 @@ function rbcItemsFor(s, mode){
   return rbErrosItems(items, RB.reviewsBy[s.id] || [], 30);
 }
 
+// Filtro por categoria dentro de qualquer aba (Récap, Última aula, Erros).
+function rbcFilterCat(list){ return RBC.cat === 'tudo' ? list : list.filter(i => rbItemCategory(i) === RBC.cat); }
+
 async function rbcEnsureRecap(s){
   if (RB.recapBy[s.id]) return;
-  const date = rbNextLesson(s), pick = rbSelectRecap(RB.itemsBy[s.id] || [], date, RB_RECAP_SIZE);
+  const date = rbNextLesson(s), pick = rbSelectRecap(RB.itemsBy[s.id] || [], date);
   if (!pick.length) return;
   const { data } = await supabaseClient.from('review_bank_recaps').upsert({ teacher_id: CURRENT_USER.id, bank_student_id: s.id, language_app_key: s.language_app_key, class_date: date, item_ids: pick.map(i => i.id), student_id: s.linked_student_id || null }, { onConflict: 'bank_student_id,class_date' }).select().maybeSingle();
   if (data) RB.recapBy[s.id] = data;
@@ -44,7 +47,8 @@ async function rbcLoadStudent(sid, mode){
   const s = rbStudentById(sid); if (!s) return;
   if (!RB.itemsBy[sid]) await rbLoadStudentData(sid);
   if (mode === 'recap') await rbcEnsureRecap(s);
-  Object.assign(RBC, { sid, mode, slides: rbcItemsFor(s, mode), idx: 0, shown: false, results: {}, reasonFor: null, done: false });
+  if (sid !== RBC.sid || mode !== RBC.mode) RBC.cat = 'tudo';
+  Object.assign(RBC, { sid, mode, slides: rbcFilterCat(rbcItemsFor(s, mode)), idx: 0, shown: false, results: {}, reasonFor: null, done: false, more: false });
 }
 
 function rbcClose(){
@@ -66,8 +70,10 @@ function rbcRender(){
     <div class="rb-modes" role="group" aria-label="${rbH(rbt('modesAria'))}">${modes.map(m => `<button data-c="mode" data-m="${m}" aria-pressed="${RBC.mode === m}">${rbH(rbt('mode.' + m))}</button>`).join('')}</div>
     <button class="rb-ico" data-c="fs" aria-label="${rbH(rbt('fullscreen'))}">⛶</button>
     <button class="rb-ico" data-c="close" aria-label="${rbH(rbt('backToPanel'))}">✕</button></div>`;
+  const all = rbcItemsFor(s, RBC.mode);
+  const chips = all.length ? `<div class="rb-cats" role="group" aria-label="${rbH(rbt('catAria'))}">${['tudo'].concat(RB_CATEGORIES).map(k => { const n = k === 'tudo' ? all.length : all.filter(i => rbItemCategory(i) === k).length; return (k === 'tudo' || n) ? `<button data-c="cat" data-k="${k}" aria-pressed="${RBC.cat === k}">${rbH(rbt('cat.' + k))} (${n})</button>` : ''; }).join('')}</div>` : '';
   const dots = RBC.slides.length ? `<div class="rb-dots">${RBC.slides.map((it, k) => `<span class="rb-dot ${k === RBC.idx && !RBC.done ? 'is-cur' : (RBC.results[it.id] ? 'is-' + ({ acertou: 'ok', ajuda: 'help', errou: 'bad' }[RBC.results[it.id].outcome]) : '')}"></span>`).join('')}</div>` : '';
-  el.innerHTML = bar + dots + `<main class="rb-stage" aria-live="polite">${rbcStageHTML(s)}</main>` + (RBC.drawer ? rbcDrawerHTML() : '') + (RBC.editing ? rbcEditHTML() : '');
+  el.innerHTML = bar + chips + dots + `<main class="rb-stage" aria-live="polite">${rbcStageHTML(s)}</main>` + (RBC.drawer ? rbcDrawerHTML() : '') + (RBC.editing ? rbcEditHTML() : '');
 }
 
 function rbcStageHTML(s){
@@ -126,13 +132,24 @@ async function rbcEditCut(){
   rbcRender(); showToast(rbt('cutDone'));
 }
 
+// "Mais 5": só o que já venceu e não entrou na sessão (nunca adianta). Respeita o filtro de categoria.
+function rbcMoreItems(){
+  const s = rbStudentById(RBC.sid); if (!s) return [];
+  const seen = RBC.slides.map(i => i.id);
+  return rbSelectMore(RB.itemsBy[s.id] || [], rbNextLesson(s), seen, 60).filter(i => RBC.cat === 'tudo' || rbItemCategory(i) === RBC.cat).slice(0, RB_MORE_SIZE);
+}
+function rbcMore(){
+  const add = rbcMoreItems(); if (!add.length) return;
+  RBC.slides = RBC.slides.concat(add); RBC.idx = RBC.slides.length - add.length; RBC.shown = false; RBC.reasonFor = null; RBC.done = false; rbcRender();
+}
+
 function rbcEndHTML(){
   const res = Object.values(RBC.results), ok = res.filter(r => r.outcome === 'acertou').length, wrong = RBC.slides.filter(i => RBC.results[i.id] && RBC.results[i.id].outcome === 'errou');
   const help = RBC.slides.filter(i => RBC.results[i.id] && RBC.results[i.id].outcome === 'ajuda');
   const list = (arr, title) => arr.length ? `<h3 class="rb-h">${rbH(title)}</h3>${arr.map(i => `<div class="rb-enditem"><span class="rb-q">${i.wrong_form ? '✕ ' + rbH(i.wrong_form) : rbH(i.question)}</span><br><span class="rb-a" style="font-size:18px;">${rbH(i.answer)}</span>${RBC.results[i.id].reason ? ` <span class="rb-meta">· ${rbH(rbt('reason.' + RBC.results[i.id].reason))}</span>` : ''}</div>`).join('')}` : '';
   return `<div class="rb-end"><div class="rb-kind">${rbH(rbt('endTitle'))}</div><div class="rb-score">${ok}/${RBC.slides.length}</div><div>${rbH(ok === RBC.slides.length ? rbt('endAll') : rbt('endSome', { n: wrong.length + help.length }))}</div>
     <div class="rb-endlist">${list(wrong, rbt('endMissed'))}${list(help, rbt('endHelped'))}</div>
-    <div class="rb-ctrl">${wrong.length ? `<button class="rb-big is-blue" data-c="redo">${rbH(rbt('endRedo'))}</button>` : ''}<button class="rb-big" data-c="close">${rbH(rbt('backToPanel'))}</button></div></div>`;
+    <div class="rb-ctrl">${rbcMoreItems().length ? `<button class="rb-big is-blue" data-c="more">${rbH(rbt('endMore', { n: Math.min(RB_MORE_SIZE, rbcMoreItems().length) }))}</button>` : ''}${wrong.length ? `<button class="rb-big is-blue" data-c="redo">${rbH(rbt('endRedo'))}</button>` : ''}<button class="rb-big" data-c="close">${rbH(rbt('backToPanel'))}</button></div></div>`;
 }
 
 function rbcDrawerHTML(){
@@ -186,6 +203,8 @@ async function rbcClick(e){
   else if (c === 'drawer'){ RBC.drawer = !RBC.drawer; rbcRender(); }
   else if (c === 'fs'){ try { const el = document.getElementById('rb-class'); if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen(); } catch (err) {} }
   else if (c === 'mode'){ await rbcLoadStudent(RBC.sid, b.dataset.m); rbcRender(); }
+  else if (c === 'cat'){ RBC.cat = b.dataset.k; const s = rbStudentById(RBC.sid); Object.assign(RBC, { slides: rbcFilterCat(rbcItemsFor(s, RBC.mode)), idx: 0, shown: false, results: {}, reasonFor: null, done: false, more: false }); rbcRender(); }
+  else if (c === 'more'){ rbcMore(); }
   else if (c === 'student'){ RBC.drawer = false; await rbcLoadStudent(b.dataset.id, RBC.mode); rbcRender(); }
   else if (c === 'show'){ RBC.shown = true; rbcRender(); }
   else if (c === 'skip'){ rbcAdvance(); }
