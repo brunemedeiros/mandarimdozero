@@ -261,10 +261,12 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
     // PAYWALL: ponto único que trava os Jogos. Hoje isLocked devolve false (flag desligada no app.js).
     if (isLocked && isLocked(g)){ if (onLocked) onLocked(g); return; }
     if (g.mix && !mixOpen(g)) return;
-    const pool = onlyIds ? g.items.filter(it => onlyIds.includes(it.id)) : g.items;
-    let order = g.mix ? pickMix(g, roundSize() === 'full' ? MIX_FULL : g.perRound)
-      : (onlyIds ? shuffle(pool) : (roundSize() === 'full' ? shuffle(pool) : pickRound(g)));
     const typed = CONJ_GAMES_TYPED_HALF && !onlyIds;
+    // Sem parte escrita, a frase só-escrita (typeOnly) nem entra no sorteio (a partida curta continua com 10).
+    const usable = it => typed || !it.typeOnly;
+    const pool = (onlyIds ? g.items.filter(it => onlyIds.includes(it.id)) : g.items).filter(usable);
+    let order = g.mix ? pickMix(g, roundSize() === 'full' ? MIX_FULL : g.perRound, usable)
+      : (onlyIds ? shuffle(pool) : (roundSize() === 'full' ? shuffle(pool) : pickRound(g, usable)));
     // Respostas alternativas (etapa 8): frase com typeOnly (a outra forma também se aceita) nunca vai para a múltipla
     // escolha, onde a "errada" também estaria certa. Vai para o fim da parte escrita; sem parte escrita, fica de fora.
     const tOnly = order.filter(x => x.typeOnly);
@@ -323,16 +325,17 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
   const ROUND_KEY = 'conj-games-round';
   function roundSize(){ try { return localStorage.getItem(ROUND_KEY) === 'full' ? 'full' : 'short'; } catch (e) { return 'short'; } }
   function setRoundSize(v){ try { localStorage.setItem(ROUND_KEY, v); } catch (e) {} }
-  function pickRound(g){
+  function pickRound(g, usable = () => true){
     const r = conjGameRecord(g.id, false), seen = it => r && r.items[String(it.id)];
-    const unseen = g.items.filter(it => !seen(it)), wrong = g.items.filter(it => seen(it) && !seen(it).ok), right = g.items.filter(it => seen(it) && seen(it).ok);
+    const items = g.items.filter(usable);
+    const unseen = items.filter(it => !seen(it)), wrong = items.filter(it => seen(it) && !seen(it).ok), right = items.filter(it => seen(it) && seen(it).ok);
     return [].concat(shuffle(unseen), shuffle(wrong), shuffle(right)).slice(0, g.perRound);
   }
   // Revisão do nível: frases equilibradas entre os jogos (uma de cada por vez), cada jogo na ordem de prioridade da partida
   // Curta (não vistas, erradas, certas). Embaralha no fim, para os jogos não virem em sequência fixa.
-  function pickMix(m, size){
+  function pickMix(m, size, usable = () => true){
     const lists = m.sources.map(g => { const r = conjGameRecord(g.id, false), seen = it => r && r.items[String(it.id)];
-      const mine = m.items.filter(it => it._g === g);
+      const mine = m.items.filter(it => it._g === g && usable(it));
       return [].concat(shuffle(mine.filter(it => !seen(it))), shuffle(mine.filter(it => seen(it) && !seen(it).ok)), shuffle(mine.filter(it => seen(it) && seen(it).ok))); });
     const out = [];
     for (let i = 0; out.length < size && lists.some(l => l.length); i++){ const l = lists[i % lists.length]; if (l.length) out.push(l.shift()); }

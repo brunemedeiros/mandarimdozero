@@ -174,6 +174,10 @@ const T = { 'pt-BR': { title: 'Revisão A1', locked: 'Conclua os 3 jogos do A1 p
     check(L + 'título "Também correto!"', (altRes.titulo || '').trim() === tx.alt, altRes.titulo);
     check(L + 'nota da professora + forma trabalhada em azul', /Nota de teste|Test note/.test(altRes.expl) && altRes.expl.includes(tx.worked) && /class="cg-fr"/.test(altRes.expl), altRes.expl);
 
+    // Dado real aprovado pela autora (2026-11-30): "Quand j'habitais à Lyon..." aceita "j'ai habité" ao escrever.
+    const real = await page.evaluate(() => { const it = CONJ_GAMES.find(g => g.id === 'pc-imparfait').items.find(x => x.id === 22);
+      return { typeOnly: it.typeOnly, alt: (it.alt || []).map(a => a.f), notes: (it.alt || []).every(a => a.note && /\{/.test(a.note['pt-BR']) && /\{/.test(a.note.en)) }; });
+    check(L + 'Lyon: só na parte escrita, aceita "j\'ai habité", nota pt e en', real.typeOnly === true && real.alt.join() === "j'ai habité" && real.notes, real);
     check(L + 'sem erro de página', errors.length === 0, errors);
     await ctx.close();
   }

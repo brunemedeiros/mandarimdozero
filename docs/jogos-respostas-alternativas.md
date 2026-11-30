@@ -1,15 +1,19 @@
-# Jogos: respostas alternativas (proposta do revisor, aguarda a autora)
+# Jogos: respostas alternativas (decidido pela autora em 2026-11-30)
 
 Etapa 8 dos Jogos (decisão da autora, 2026-11-30): o mecanismo está pronto; as frases só mudam com a aprovação dela.
 O revisor de conteúdo passou pelas 82 frases dos 4 jogos e pelas 16 do "Corrija o erro" com critério rigoroso (só o que um nativo aceita de verdade).
 
 ## Aceitar a outra forma
 
+**Decisão da autora (2026-11-30): aceita.** Já em `fr/conj-games.js` (`typeOnly` + `alt`).
+
 - **pc-imparfait**, item 22: "Quand j'habitais à Lyon, je prenais le métro tous les jours.". Aceitar também **j'ai habité** (confiança média).
   - Nota pt-BR: {J'ai habité} mostra a temporada em Lyon como um capítulo encerrado. {J'habitais} faz dela o pano de fundo.
   - Nota en: {J'ai habité} frames the time in Lyon as a closed chapter. {J'habitais} makes it the backdrop.
 
 ## Trocar a frase (a outra forma também cabe e esvazia o exercício)
+
+**Decisão da autora (2026-11-30): manter a frase.** O vocativo "Mamie" puxa a leitura para uma pessoa só; o exercício pega justamente quem usa "vous" com a avó por achar que deve ser formal. Não levantar de novo.
 
 - **tu-vous**, item 6: "Mamie, tu viens dîner dimanche ?". Convite para jantar costuma incluir o casal: {Mamie, vous venez dîner dimanche ?} é muito natural como plural (a avó e o avô), além do vouvoiement de famílias tradicionais. Aceitar as duas esvazia o ponto do item (família = tu). Sugestão: Mamie, [tu viens] avec moi au marché ? (a: tu viens / b: vous venez). O convite só para ela tira a leitura de plural; o vous fica só como vouvoiement de família tradicional, que a explicação atual ('quase sempre é tu') já cobre. Tradução: 'Vó, você vem comigo à feira?' / 'Grandma, are you coming to the market with me?'
 
