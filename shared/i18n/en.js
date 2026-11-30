@@ -4469,6 +4469,15 @@ window.I18N_CATALOG['en'] = {
   'ageAck.thanks': 'Thanks, all set!', // ALTA
   'ageAck.error': 'We couldn\'t save it right now. Please try again in a moment.', // ALTA
   'ageAck.required': 'Tick the box to continue.', // ALTA
+  'novidades.btn.more': 'Learn more', // ALTA
+  'novidades.btn.ok': 'Got it', // ALTA
+  'novidades.cena.revisao': 'Review', // ALTA
+  'novidades.cena.caderno': 'Notebook', // ALTA
+  'novidades.cena.aula': 'Class', // ALTA
+  'novidades.muralProfessora.title': 'Meet the new Board', // ALTA
+  'novidades.muralProfessora.text': 'The Board now opens on a home screen with all your classes and students. Each class\'s students are in the People box.', // ALTA
+  'novidades.muralAluna.title': 'Your board has new shortcuts', // ALTA
+  'novidades.muralAluna.text': 'Today\'s review, your notebook and the class link now live on your board, all in one place.', // ALTA
   'gate.signup.withEmail': 'Continue with email', // ALTA
   'gate.signup.dataTitle': 'Your details', // ALTA
   'gate.signup.dataSub': 'Your name and your @ appear on your profile.', // ALTA
