@@ -40,7 +40,7 @@ reset role;
 -- rodada de hoje terminou com erros em algumas contas
 insert into notification_cron_runs(started_at, finished_at, status, error_count) values (now() - interval '2 hours', now() - interval '2 hours', 'ok', 3);
 set local role authenticated;
-insert into r select pg_temp.notif() ->> 'state' = 'error' and pg_temp.notif() ->> 'detail' = 'some_failed', 'terminou com erros por conta: "algumas contas deram erro"';
+insert into r select pg_temp.notif() ->> 'state' = 'error' and pg_temp.notif() ->> 'detail' = 'some_failed', 'terminou com alguns erros: "a rodada terminou com alguns erros"';
 reset role;
 
 -- rodada travada (começou há 2 h e não terminou)

@@ -131,4 +131,15 @@ check('entrega: aprovado ainda sem cartão entra; aprovado com cartão não', R(
 check('entrega: sensível, com dúvida, sem vínculo, mandarim e cortado ficam de fora', [{ ...pendOk, sensitive: true }, { ...pendOk, check_note: 'conferir' }, { ...pendOk, status: 'cortado' }].every(x => R('rbReadyToDeliver(__i, __s, {})', { i: x, s: okStu }) === false) && R('rbReadyToDeliver(__i, __s, {})', { i: pendOk, s: { ...okStu, linked_student_id: null } }) === false && R('rbReadyToDeliver(__i, __s, {})', { i: pendOk, s: { ...okStu, language_app_key: 'mandarim' } }) === false);
 check('entrega: geração automática desligada não entrega pendente (mas aprovado sim)', R('rbReadyToDeliver(__i, __s, { auto_generate: false })', { i: pendOk, s: okStu }) === false && R('rbReadyToDeliver(__i, __s, { auto_generate: false })', { i: { ...pendOk, status: 'aprovado' }, s: okStu }) === true);
 
+// --- Erros: sai só depois de 2 acertos seguidos
+const rv = (o, t, st) => ({ item_id: 'x', outcome: o, created_at: t, student_id: st || 'a' });
+const inE = (revs, last) => R('rbInErros(__r, __i)', { r: revs, i: { id: 'x', last_result: last || null } });
+check('Erros: errou e nada depois = entra', inE([rv('errou', '2026-01-01')]) === true);
+check('Erros: errou + 1 acerto continua', inE([rv('acertou', '2026-01-02'), rv('errou', '2026-01-01')]) === true);
+check('Erros: errou + 2 acertos seguidos sai', inE([rv('acertou', '2026-01-03'), rv('acertou', '2026-01-02'), rv('errou', '2026-01-01')]) === false);
+check('Erros: com ajuda não conta como acerto', inE([rv('acertou', '2026-01-04'), rv('ajuda', '2026-01-03'), rv('acertou', '2026-01-02'), rv('errou', '2026-01-01')]) === true);
+check('Erros: novo erro depois de sair volta', inE([rv('errou', '2026-01-05'), rv('acertou', '2026-01-04'), rv('acertou', '2026-01-03'), rv('errou', '2026-01-01')]) === true);
+check('Erros: só acertos = fora; sem respostas usa last_result', inE([rv('acertou', '2026-01-01')]) === false && inE([], 'errou') === true && inE([], 'acertou') === false);
+check('Erros: turma, o erro de uma não some porque a outra acertou', inE([rv('acertou', '2026-01-04', 'b'), rv('acertou', '2026-01-03', 'b'), rv('errou', '2026-01-01', 'a')]) === true);
+
 summary();

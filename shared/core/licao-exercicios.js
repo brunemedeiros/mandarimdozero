@@ -334,7 +334,7 @@ function renderVocabTypeExercise(ex, contentEl, nextBtn, total){
       addStudyMinutes();
       // Detalhe extra vale a pena aqui -- o exercício testou só o som da
       // palavra, a forma escrita em francês nunca apareceu na tela antes.
-      setTimeout(() => showCorrectFeedbackPanel(contentEl, `${v.ptBr ? typedPtBrNoteHTML(v.ptBr) : almost ? `<div class="review-almost">${escapeHTML(t('review.almost'))}</div>` : ''}<strong>${LANG_HOOKS.textOf(ex.item)}</strong> ${audioBtnHTML(LANG_HOOKS.textOf(ex.item))}`), 500);
+      setTimeout(() => showCorrectFeedbackPanel(contentEl, `${v.ptBr ? typedPtBrNoteHTML(v.ptBr) : almost ? `<div class="review-almost">${escapeHTML(t(v.almostKind === 'accent' ? 'review.almost.accent' : 'review.almost'))}</div>` : ''}<strong>${LANG_HOOKS.textOf(ex.item)}</strong> ${audioBtnHTML(LANG_HOOKS.textOf(ex.item))}`), 500);
     } else {
       // A resposta certa já aparece dentro do próprio painel de resultado
       // (answerExplanationHTML mostra a palavra) -- sem repetir aqui como um
@@ -432,7 +432,7 @@ function renderClozeExercise(ex, contentEl, nextBtn, total){
       addXP(exerciseXP(ex, almost ? EXERCISE_XP_ALMOST : EXERCISE_XP_PRODUCE));
       addStudyMinutes();
       setTimeout(() => showCorrectFeedbackPanel(contentEl, almost
-        ? `${v.ptBr ? typedPtBrNoteHTML(v.ptBr) : `<div class="review-almost">${escapeHTML(t('review.almost'))}</div>`}${clozeFeedbackDetailHTML(ex, true)}`
+        ? `${v.ptBr ? typedPtBrNoteHTML(v.ptBr) : `<div class="review-almost">${escapeHTML(t(v.almostKind === 'accent' ? 'review.almost.accent' : 'review.almost'))}</div>`}${clozeFeedbackDetailHTML(ex, true)}`
         : clozeFeedbackDetailHTML(ex, false)), 500);
     } else {
       setTimeout(() => showWrongAnswerPanel(contentEl, ex, { toneOnly: v.toneOnly, attemptHTML: typedAttemptHTML(typed, LANG_HOOKS.typedAnswer.expected(ex.correctBlock)) }), 500);

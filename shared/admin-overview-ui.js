@@ -159,6 +159,7 @@ function aovWeekdayHTML(stats, days){
 
 // ---- engajamento (faixas clicáveis) ----
 // people = [{ user_id, display_name, username, days, new_account }]; openable(id) diz se dá para abrir a ficha (só Meus alunos).
+// opts.remind = { lang, recent } (Escrever lembrete, só nas listas "Nenhum" e "Parado"; peça em shared/admin-reminder-ui.js).
 function aovPersonHTML(p, opts){
   const o = opts || {};
   const name = p.display_name || (p.username ? '@' + p.username : t('admin.common.removedUser'));
@@ -167,14 +168,16 @@ function aovPersonHTML(p, opts){
   if (p.new_account) extra.push(t('admin.overview.list.newAccount'));
   if (o.extra) extra.push(o.extra);
   const ficha = o.openable ? `<button type="button" class="secondary outline aov-ficha" data-aov-ficha="${aovEsc(p.user_id)}" data-aov-ficha-lang="${aovEsc(o.lang || '')}">${aovEsc(t('admin.overview.list.openFicha'))}</button>` : '';
-  return `<li class="aov-pessoa"><span><b>${aovEsc(name)}</b>${p.username && p.display_name ? ` <small>@${aovEsc(p.username)}</small>` : ''}${extra.length ? `<small class="aov-pessoa-extra">${aovEsc(extra.join(' · '))}</small>` : ''}</span>${ficha}</li>`;
+  const remind = o.remind && typeof remListButtonHTML === 'function' ? remListButtonHTML(p, o.remind) : '';
+  const acts = remind ? `<span class="aov-pessoa-acoes">${remind}${ficha}</span>` : ficha;
+  return `<li class="aov-pessoa"><span><b>${aovEsc(name)}</b>${p.username && p.display_name ? ` <small>@${aovEsc(p.username)}</small>` : ''}${extra.length ? `<small class="aov-pessoa-extra">${aovEsc(extra.join(' · '))}</small>` : ''}</span>${acts}</li>`;
 }
-function aovPeopleListHTML(people, openable){
+function aovPeopleListHTML(people, openable, remindFor){
   if (!people || !people.length) return `<p class="p-subtitulo p-nota">${aovEsc(t('admin.overview.list.empty'))}</p>`;
-  return `<ul class="aov-pessoas">${people.map(p => aovPersonHTML(p, { openable: openable && openable(p) })).join('')}</ul>`;
+  return `<ul class="aov-pessoas">${people.map(p => aovPersonHTML(p, { openable: openable && openable(p), remind: remindFor ? remindFor(p, null) : null })).join('')}</ul>`;
 }
 // open = faixa aberta (ou null). A barra de cada faixa é relativa à MAIOR faixa.
-function aovEngagementHTML(stats, open, openable){
+function aovEngagementHTML(stats, open, openable, remindFor){
   const eng = (stats && stats.engagement) || {};
   const counts = AOV_BANDS.map(b => (eng[b] || []).length);
   const max = Math.max(0, ...counts);
@@ -184,7 +187,7 @@ function aovEngagementHTML(stats, open, openable){
     const btn = `<button type="button" class="aov-faixa aov-faixa--${b}" data-aov-faixa="${b}" aria-expanded="${isOpen}" aria-controls="aov-faixa-lista-${b}"${n ? '' : ' disabled'}>
         <span class="p-barra-topo"><span>${aovEsc(label)} <small>(${aovEsc(range)})</small></span><span>${aovEsc(aovTp('admin.overview.list.people', n))}</span></span>
         <span class="p-barra" aria-hidden="true"><i style="--v:${pct}%"></i></span></button>`;
-    const list = `<div class="aov-faixa-lista" id="aov-faixa-lista-${b}" data-aov-faixa-lista="${b}"${isOpen ? '' : ' hidden'}>${isOpen ? aovPeopleListHTML(eng[b] || [], openable) : ''}</div>`;
+    const list = `<div class="aov-faixa-lista" id="aov-faixa-lista-${b}" data-aov-faixa-lista="${b}"${isOpen ? '' : ' hidden'}>${isOpen ? aovPeopleListHTML(eng[b] || [], openable, b === 'nenhum' ? remindFor : null) : ''}</div>`;
     return `<div class="p-barra-linha">${btn}${list}</div>`;
   }).join('');
   return `<article data-aov="engajamento"><header><h3>${aovEsc(t('admin.overview.eng.title'))}</h3></header>
@@ -193,7 +196,7 @@ function aovEngagementHTML(stats, open, openable){
 
 // ---- Situação (só Meus alunos; mesmas linhas da aba Alunos: tsuRowData) ----
 // sit = { loading, done, total, rows: [{ link, situation, days, failed }] } ; open = situação aberta (ou null)
-function aovSituationHTML(sit, open){
+function aovSituationHTML(sit, open, remindFor){
   const head = `<header><h3>${aovEsc(t('admin.overview.sit.title'))}</h3></header>`;
   if (!sit || sit.loading){
     const prog = sit && sit.total ? ` ${aovEsc(t('students.loading.count', { done: sit.done || 0, total: sit.total }))}` : '';
@@ -212,7 +215,7 @@ function aovSituationHTML(sit, open){
     user_id: r.link.student_id, display_name: r.link.display_name, username: r.link.username, _lang: r.link.language_app_key,
     _extra: typeof tsuDaysLabel === 'function' ? tsuDaysLabel(r.days) : '' })) : [];
   const list = `<div id="aov-sit-lista" data-aov-sit-lista${open ? '' : ' hidden'}>${open ? (people.length
-    ? `<ul class="aov-pessoas">${people.map(p => aovPersonHTML(p, { openable: true, lang: p._lang, extra: p._extra })).join('')}</ul>`
+    ? `<ul class="aov-pessoas">${people.map(p => aovPersonHTML(p, { openable: true, lang: p._lang, extra: p._extra, remind: open === 'stopped' && remindFor ? remindFor(p, p._lang) : null })).join('')}</ul>`
     : `<p class="p-subtitulo p-nota">${aovEsc(t('admin.overview.list.empty'))}</p>`) : ''}</div>`;
   const warnFailed = failed ? `<div class="p-alerta p-alerta--aviso" role="status"><span>${aovEsc(aovTp('admin.overview.sit.failed', failed))}</span></div>` : '';
   return `<article data-aov="situacao">${head}<div class="aov-sits">${btns}</div>${list}${warnFailed}
@@ -368,7 +371,7 @@ function aovExitReasonsHTML(sum){
   return `<article data-aov="saida-motivos">${head}${kpis}<div class="p-barras">${bars}</div>${othersHTML}${note}</article>`;
 }
 
-function aovBodyHTML(st, openable){
+function aovBodyHTML(st, openable, remindFor){
   if (st.statsError) return aovErrorHTML();
   if (!st.stats) return aovLoadingHTML();
   const mine = st.scope === 'mine';
@@ -376,18 +379,18 @@ function aovBodyHTML(st, openable){
     ${aovChartsHTML(st.stats)}
     ${aovWeekdayHTML(st.stats, st.days)}
     <div class="p-grade-2 aov-blocos">
-      ${aovEngagementHTML(st.stats, st.openBand, openable)}
-      ${mine ? aovSituationHTML(st.situation, st.openSit) : aovPlansHTML(st.stats)}
+      ${aovEngagementHTML(st.stats, st.openBand, openable, mine ? remindFor : null)}
+      ${mine ? aovSituationHTML(st.situation, st.openSit, remindFor) : aovPlansHTML(st.stats)}
     </div>
     ${mine ? `<div class="p-grade-2 aov-blocos">${aovReviewsHTML(st.reviews, st.reviewsError)}${aovPlansHTML(st.stats)}</div>` : ''}
     ${aovExitReasonsHTML(st.exitSummary)}
     <small class="p-subtitulo p-nota" data-aov="fuso">${aovEsc(t('admin.overview.foot.tz'))}</small>`;
 }
-function aovPageHTML(st, openable){
+function aovPageHTML(st, openable, remindFor){
   return `<div class="painel"><div class="p-pagina" data-aov="pagina">
     <header class="p-cabecalho"><div><h2>${aovEsc(t('admin.overview.title'))}</h2><span class="p-subtitulo">${aovEsc(t('admin.overview.sub'))}</span></div></header>
     <div data-aov="atencao-caixa">${aovAttentionHTML(st.attention)}</div>
     ${aovFiltersHTML(st)}
-    <div class="p-secoes" data-aov="corpo" aria-live="polite">${aovBodyHTML(st, openable)}</div>
+    <div class="p-secoes" data-aov="corpo" aria-live="polite">${aovBodyHTML(st, openable, remindFor)}</div>
   </div></div>`;
 }
