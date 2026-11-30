@@ -3,9 +3,9 @@
 Gerado por `node scripts/css-comum-mapa.js 30` em 2026-11-30 (só leitura). Plano: `docs/css-comum/plano.md`.
 As linhas mudam toda semana: gerar de novo no começo de cada etapa.
 
-- Blocos de estilo (regra, `@media` inteiro...): fr 2006, zh 2178; **1835 iguais e na mesma ordem**
-  (91.5% do fr).
-- Trechos contínuos iguais: 59; com 30 linhas ou mais: **19**, somando 2954 linhas do fr
+- Blocos de estilo (regra, `@media` inteiro...): fr 1641, zh 1813; **1470 iguais e na mesma ordem**
+  (89.6% do fr).
+- Trechos contínuos iguais: 59; com 30 linhas ou mais: **19**, somando 2442 linhas do fr
   (o resto são trechos curtos entre regras que só existem num site).
 
 | # | fr (linhas) | zh (linhas) | Blocos | Linhas | Seções |
@@ -28,4 +28,4 @@ As linhas mudam toda semana: gerar de novo no começo de cada etapa.
 | 16 | 2975-3083 (`<style>` 3) | 3194-3301 (`<style>` 3) | 40 | 109 | (sem título de seção) |
 | 17 | 3119-3166 (`<style>` 3) | 3339-3386 (`<style>` 3) | 20 | 48 | User pill / dropdown |
 | 18 | 3168-3267 (`<style>` 3) | 3416-3515 (`<style>` 3) | 30 | 100 | Sino de notificações (Fase 1) · Reportar (Fase 2 -- projeto "Report global") · Fase 3 (mobile): alvos de toque de 44px e "Prática" promovida |
-| 19 | 3318-4301 (`<style>` 3) | 3566-4548 (`<style>` 3) | 745 | 984 | Janelas da Revisão (Adicionar, Painel, Configurar, Exportar) · Janelas da Revisão no Design System do painel (Pico escopado em .painel, 2026-10 · Janelas pequenas no Design System do painel (Pico escopado em .painel, 2026-10-1 · Estética "janela rica" (padrão aprovado pela autora em 2026-10-18) |
+| 19 | 3324-3795 (`<style>` 4) | 3572-4042 (`<style>` 4) | 380 | 472 | Perfil: passada de design (Visão geral, Metas, Progresso, Amigos) · Configurações no Design System do painel (Pico escopado em .painel, 2026-10-17) · Lições: opções de múltipla escolha com o mesmo dourado das outras · Painéis (Admin, Professora, Minhas aulas): passada de design 2026-10-12 |
