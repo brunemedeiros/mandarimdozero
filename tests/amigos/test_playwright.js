@@ -198,6 +198,11 @@ async function run(browser, lang, port){
   check(`${L}: "Desfazer amizade" escondido até abrir o menu ⋯`, !(await page.locator('#friends-list [data-friend-row="caio"] [data-friend-action="remove"]').isVisible()));
   await page.click('[data-friend-menu="caio"]');
   check(`${L}: menu ⋯ abre e marca aria-expanded`, (await page.locator('#friends-list [data-friend-row="caio"] [data-friend-action="remove"]').isVisible()) && (await page.getAttribute('[data-friend-menu="caio"]', 'aria-expanded')) === 'true');
+  // Teclado (2026-11-29, .claude/rules/menus-suspensos.md): o menu abre com o foco no 1º item; setas andam e voltam ao começo.
+  const itensMenu = await page.evaluate(() => [...document.querySelectorAll('#friends-list [data-friend-row="caio"] .friend-card-menu button')].filter(b => b.getClientRects().length).length);
+  const foco1 = await page.evaluate(() => document.activeElement.textContent.trim());
+  for (let i = 0; i < itensMenu; i++) await page.keyboard.press('ArrowDown');
+  check(`${L}: setas andam no menu ⋯ e voltam ao 1º`, itensMenu >= 1 && (await page.evaluate(() => document.activeElement.textContent.trim())) === foco1, itensMenu);
   await page.keyboard.press('Escape');
   check(`${L}: Esc fecha o menu ⋯`, !(await page.locator('#friends-list [data-friend-row="caio"] [data-friend-action="remove"]').isVisible()));
   await page.click('[data-friend-menu="caio"]'); await page.click('.friends-title');

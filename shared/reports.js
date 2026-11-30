@@ -50,6 +50,7 @@ const REPORT_CATEGORIES = [
 // isso quebraria o fluxo rápido pedido na auditoria ("clicar → escolher
 // categoria → descrever → enviar").
 // Ícone e tom de cada categoria/gravidade: só aparência (estética "janela rica", 2026-10-18).
+// Ícones das categorias: fora da janela de reportar desde 2026-11-29 (só número, título e descrição); guardados para o Painel, se voltar a precisar.
 const REPORT_CATEGORY_ICONS = { bug_tecnico: ['🐞', 'rosa'], erro_conteudo: ['📄', 'marca'], traducao: ['🌐', 'marca'], audio: ['🔊', 'verde'], visual: ['🎨', 'ouro'], comportamento_inesperado: ['🔁', 'marca'], sugestao_melhoria: ['💡', 'ouro'], outro: ['💬', 'marca'] };
 const REPORT_SEVERITY_ICONS = { impede: '🚫', dificulta: '🐢', pequeno: '🔍', sugestao: '💡' };
 const REPORT_SEVERITIES = [
@@ -447,8 +448,8 @@ function populateReportOptionButtons(){
   const catWrap = document.getElementById('report-category-options');
   if (catWrap && !catWrap.dataset.built){
     catWrap.innerHTML = REPORT_CATEGORIES.map((c, i) => {
-      const [ico, tom] = REPORT_CATEGORY_ICONS[c.id] || ['💬', 'marca'];
-      return `<button type="button" class="report-option-btn jp-opcao" data-category="${c.id}" aria-pressed="false"><span class="jp-icone jp-tom-${tom}" aria-hidden="true">${ico}</span><span><b class="report-option-title">${i + 1}. ${reportT(c.labelKey, c.label)}</b><small class="report-option-desc">${reportT(c.labelKey + '.desc', '')}</small></span></button>`;
+      // Sem ícone (decisão da autora, 2026-11-29): no celular as 8 opções ocupavam espaço demais; ficam número, título e descrição.
+      return `<button type="button" class="report-option-btn jp-opcao jp-sem-icone" data-category="${c.id}" aria-pressed="false"><span><b class="report-option-title">${i + 1}. ${reportT(c.labelKey, c.label)}</b><small class="report-option-desc">${reportT(c.labelKey + '.desc', '')}</small></span></button>`;
     }).join('');
     if (window.EmojiIcons) window.EmojiIcons.scan(catWrap);
     catWrap.dataset.built = '1';

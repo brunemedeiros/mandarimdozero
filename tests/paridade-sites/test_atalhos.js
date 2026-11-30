@@ -15,6 +15,10 @@ async function rodar(browser, root, site){
   const server = H.serve(root);
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const { ctx, page, errors } = await H.abrir(browser, server.address().port, site, { lang: 'pt-BR' });
+  // Etapa 1 da abertura mais leve (2026-11-28): o jszip saiu da abertura, e no navegador ele tira 1 número do sorteio ao carregar
+  // (polyfill de setImmediate). Sem ele, o embaralhamento das opções saía outro. A semente recomeça aqui, igual nas duas árvores,
+  // depois de a página abrir: o que carrega na abertura não mexe mais na comparação (mesma ideia de quase-iguais-harness.js).
+  await page.evaluate(() => window.__seed && window.__seed(424242));
   const cenas = [];
   const foto = async (n) => cenas.push([n, (await page.evaluate(() => document.getElementById('unit-detail-wrap').innerHTML + '|' + JSON.stringify(__estado()))).replace(/127\.0\.0\.1:\d+/g, 'HOST')
     /* Etapa 6 (2026-10-26, decisão da dona): o último cartão de palavra diz "Continuar →" em vez de "Ver o que você aprendeu →" */

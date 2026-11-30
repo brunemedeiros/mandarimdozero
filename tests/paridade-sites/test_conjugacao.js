@@ -124,7 +124,9 @@ async function fingerprint(browser, root){
   out.chips_estado = await state();
   await page.keyboard.press('Backspace');
   out.chips_back = await html('#conj-picked');
-  await page.keyboard.type('fin'); await page.keyboard.press('Escape');
+  // Esc em dois toques (2026-11-29, .claude/rules/menus-suspensos.md): o 1º fecha a lista, o 2º apaga; no REF o 1º já fazia
+  // os dois e o 2º não fazia nada. Com dois toques o estado final é o mesmo nos dois lados.
+  await page.keyboard.type('fin'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
   out.esc = await html('#conj-search-list') + '|' + await page.inputValue('#conj-search-input');
   await page.evaluate(() => document.querySelector('.conj-chip-x').click());
   out.chips_x = await view();

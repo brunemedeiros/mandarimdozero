@@ -5,12 +5,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vaIS6e4qO1s+IXrruThLop9QgnsTu/f2TROQsajFxg0=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
 <!-- preload:scripts/csp-atualizar.js -->
 <link rel="preload" as="script" href="../shared/anti-moldura.js">
-<link rel="preload" as="script" href="../shared/vendor/jszip-3.10.1/jszip.min.js">
-<link rel="preload" as="script" href="../shared/vendor/sqljs-1.8.0/sql-wasm.js">
 <link rel="preload" as="script" href="../shared/vendor/supabase-js-2.119.2/supabase.js">
 <link rel="preload" as="script" href="../shared/i18n/i18n.js">
 <link rel="preload" as="script" href="../shared/i18n/pt-BR.js">
 <link rel="preload" as="script" href="../shared/content-i18n.js">
+<link rel="preload" as="script" href="../shared/menus.js">
 <link rel="preload" as="script" href="../shared/card-variants.js">
 <link rel="preload" as="script" href="../shared/translation-compare.js">
 <link rel="preload" as="script" href="../shared/core/familias/portugues-variantes.js">
@@ -226,8 +225,6 @@ try{
   }
 }catch(e){ /* localStorage indisponível — cai na preferência do sistema */ }
 </script>
-<script src="../shared/vendor/jszip-3.10.1/jszip.min.js"></script>
-<script src="../shared/vendor/sqljs-1.8.0/sql-wasm.js"></script>
 <script src="../shared/vendor/supabase-js-2.119.2/supabase.js"></script>
 <link rel="preload" href="../shared/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../shared/fonts/nunito.css">
@@ -1722,7 +1719,7 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 }
 .reorder-blocks ~ .exercise-dontknow:hover{ border-color: var(--ink-soft); color: var(--ink); background: var(--paper-warm); }
 .reorder-blocks ~ .exercise-dontknow.disabled{ display:none; }
-.reorder-final-fr{ font-size:19px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; line-height:1.35; }
+.reorder-final-fr{ font-size:19px; font-weight:800; display:flex; align-items:center; justify-content:flex-start; gap:8px; flex-wrap:wrap; line-height:1.35; }
 .reorder-final-tr{ font-size:13.5px; color: var(--ink-soft); margin-top:4px; }
 @media (hover:hover) and (pointer:fine){ .reorder-block:hover:not(.used):not(.disabled){ border-color: var(--imperial-gold); transform: translateY(-1px); } }
 .reorder-block.used{ visibility:hidden; pointer-events:none; }
@@ -3616,6 +3613,8 @@ body.lesson-focus .acq-phase-banner{ margin-bottom:10px; padding:4px 12px; }
 .review-settings-modal .review-settings-panel .section-label:first-child,
 .review-settings-modal #review-origin-select-wrap:not([hidden]) > .section-label{ margin-top:0; }
 .review-settings-modal .review-settings-select{ max-width:none; font-size:14px; padding:10px 12px; }
+/* Celular: 44 px de altura e letra de 16 px (com menos, o iPhone dá zoom ao tocar). Regra 1 de .claude/rules/menus-suspensos.md. */
+@media (max-width:899px){ .review-settings-select, .review-settings-modal .review-settings-select{ min-height:44px; font-size:16px; } }
 @container (min-width: 440px){
   .review-settings-modal .review-settings-panel{ grid-template-columns:minmax(0, .8fr) minmax(0, 1.2fr); column-gap:18px; row-gap:14px; align-items:center; }
   .review-settings-modal .review-settings-panel .section-label,
@@ -4608,6 +4607,7 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
 <!-- Selos das conquistas e passaporte do Perfil (shared/selos.js) -->
 <link rel="stylesheet" href="../shared/selos.css">
 <!-- Movimento comum (2026-11-25): por último de propósito, vale por cima das regras antigas -->
+<link rel="stylesheet" href="../shared/menus.css">
 <link rel="stylesheet" href="../shared/movimento.css">
 </head>
 <body>
@@ -5807,6 +5807,7 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
 <script src="../shared/i18n/i18n.js"></script>
 <script src="../shared/i18n/pt-BR.js"></script>
 <script src="../shared/content-i18n.js"></script>
+<script src="../shared/menus.js"></script>
 <script src="../shared/card-variants.js"></script>
 <script src="../shared/translation-compare.js"></script>
 <script src="../shared/core/familias/portugues-variantes.js"></script>
