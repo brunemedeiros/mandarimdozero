@@ -191,6 +191,7 @@ Node (peças), Postgres local (RPCs), Playwright da aba, regressão de `tests/pa
 - `notification-cron`: `cronRunStart`/`cronRunFinish` (marcas `>>> REGISTRO DA RODADA`); nunca derruba a rotina (sem a tabela, só não registra).
   Nunca grava a lista de erros (pode citar contas). Teste `tests/central-de-controle/test_cron_runs_unit.js`.
 - A tabela ganha 1 linha por dia; sem limpeza por enquanto (cerca de 365 linhas por ano).
+- **1ª rodada registrada conferida (2026-11-29, só leitura na produção)**: `notification_cron_runs` id 1, começou 22:00:05 UTC e terminou 22:00:24, `ok`, 44 contas lidas, 29 avisos, 0 erros; `cron.job_run_details` do `notification-cron-diario` = `succeeded`; luz `notifications` em `admin_attention_summary()` = `ok` com `source: own` (registro próprio). A v41 fica; não precisa voltar para a v40.
 
 ## 7. Fase 3: menu lateral único (depois de usar a Visão Geral)
 
@@ -234,16 +235,89 @@ conversa refazer trabalho. **Não colar os pedidos 1 e 2 daquele resumo** (refar
 - **Decisões da autora (2026-11-29)**: agrupado por aluno e por dia; seletor próprio **Meus alunos | Todos**; seletor de período próprio
   **7 dias | 15 dias | 1 mês** (no lugar de "só 7 dias"); fica logo depois do Precisa de você. Falta escolher os eventos (proposta acima).
 
-### 9.3 Plano: lembrete escolhido pela professora (aguarda a autora)
-- O quê: nas listas da faixa "Nenhum" e da Situação "Parado", um botão "Escrever lembrete" por aluno. Abre uma janela com um rascunho na
-  voz da Brune, no idioma do site da aluna, com o nome dela; a autora edita e só então clica "Enviar". Nada sai sem esse clique.
-- Como sai: e-mail no visual Prof Brune (mesma moldura do "sentimos sua falta", `email-brand.mjs`), por uma Edge Function nova
-  (`admin-send-reminder`, só admin) pelo Resend; registro do envio na ficha.
-- Cuidados: (1) não mandar em cima do automático: se a aluna recebeu "sentimos sua falta" nos últimos 3 dias, a janela avisa; (2) respeitar a
-  preferência: quem desligou os e-mails em Configurações > Notificações não recebe (a janela diz isso); (3) no máximo 1 lembrete manual por
-  aluna por semana; (4) nunca envio em massa.
-- **Decisões da autora (2026-11-29)**: só e-mail; no máximo 1 por aluno por semana; quem desligou os e-mails não recebe. Texto do
-  rascunho: proposta mostrada em 2026-11-29, aguarda a escolha dela.
+### 9.3 Plano: lembrete escolhido pela professora (aprovado em 2026-11-29)
+
+**Decisões da autora (2026-11-29)**: só e-mail; no máximo 1 por aluno por semana; quem desligou os e-mails não recebe; texto **B** para
+aluno com cartões da professora, **A** para quem não tem. Nunca envio em massa; nada sai sem o clique em "Enviar".
+Respostas da 2ª rodada (2026-11-29): Português sem botão até o site pt abrir; texto C para quem nunca estudou; "Parar de receber" com um clique (link assinado, desliga o e-mail de lembretes, que é o mesmo do "sentimos sua falta"); guardar só o assunto.
+Respostas às perguntas (2026-11-29): botão do B leva à página inicial do curso; respostas da aluna chegam em `contato@` (responder-para);
+botão só nas listas "Nenhum" e "Parado" (não em "Atenção").
+
+**Dados reais (produção, 2026-11-29)**: 14 alunos com vínculo ativo; os 14 com o e-mail de "Lembretes para voltar" (categoria
+`reengajamento`) ligado; 9 têm cartões da professora (`teacher_flashcards`), então 9 recebem o B e 5 o A.
+
+**1. Onde aparece**: botão "Escrever lembrete" ao lado de cada aluno nas listas que se abrem da faixa "Nenhum" (engajamento) e da
+Situação "Parado", só com o seletor em **Meus alunos** (conta sem vínculo nunca ganha o botão).
+
+**2. A janela** (`<dialog class="p-dialogo">`, montada pela tela):
+- topo: nome, idioma estudado, dias sem estudar, idioma do e-mail ("Vai em português" / "Vai em inglês") e qual texto (A ou B);
+- assunto e mensagem editáveis, já preenchidos no idioma do site da aluna (`ui_lang`); o botão do e-mail não se edita;
+- avisos (não travam, só informam): "Ela recebeu o automático 'sentimos sua falta' há N dias" (se foi nos últimos 3 dias);
+- bloqueios (botão "Enviar" desativado com a linha `.btn-motivo` explicando): e-mail desligado em Configurações; lembrete manual já
+  enviado nos últimos 7 dias (mostra a data e quando libera); conta sem e-mail;
+- "Enviar" pede confirmação (`PainelUI.confirmar`) e mostra "Enviado ✓" com a data; o botão da lista vira "Lembrete enviado em DD/MM".
+
+**3. Textos** (rascunhos aprovados; versão em inglês no mesmo PR, revisada pelo agente revisor-conteudo):
+- **A** (sem cartões): assunto "{Nome}, passei para dar um oi 👋"; corpo "Oi, {Nome}! Vi que faz {N} dias que você não estuda {idioma}
+  por aqui. Sem cobrança nenhuma, a vida acontece. Seu progresso está guardadinho, do jeitinho que você deixou. Que tal 5 minutinhos
+  hoje? Uma revisão rápida já ajuda a não esquecer." Botão [Voltar a estudar].
+- **B** (com cartões): assunto "{Nome}, sinto falta de você no {idioma}"; corpo "Oi, {Nome}! Faz {N} dias que você não aparece por aqui,
+  e eu queria saber como você está. Separei uns cartões com o que vimos nas nossas aulas, eles estão te esperando na Revisão. Se a rotina
+  apertou, tudo bem: até uma revisão de 5 minutos já faz diferença. Me conta se precisar de ajuda com alguma coisa." Botão [Revisar meus cartões] (era "Ver meus cartões"; trocado pela autora em 2026-11-30, igual ao e-mail de cartões novos).
+- Assinatura dos dois: "Te espero lá! Brune, sua professora de idiomas" (foto, Instagram, endereço do site).
+
+**4. Visual do e-mail**: moldura Prof Brune de `email-brand.mjs` (faixa roxa, título Anton, botão rosa, assinatura com foto), com um
+tipo novo `recado` (etiqueta da faixa "RECADO DA PROFESSORA" / "A NOTE FROM YOUR TEACHER"). Botão leva a `app.profbrune.com.br/<site>/`
+com UTM `utm_source=email&utm_medium=email&utm_campaign=lembrete_professora` (mesmo destino do "cartões novos"; a faixa "N cartões da
+sua professora para hoje" já aparece ao entrar). Link direto para a Revisão fica como melhoria futura. Rodapé com "Parar de receber"
+levando a Configurações > Notificações.
+
+**5. Banco (migration `162_teacher_reminders`, número conferido livre em todas as branches)**:
+- tabela `teacher_reminders` (id, teacher_id, student_id, language_app_key, variant 'A'/'B', status 'pending'/'sent'/'error',
+  created_at, sent_at, resend_id); guarda só o registro, **não** o texto nem o e-mail; RLS ligada, nenhum acesso pelo site
+  (só a função da admin e o service role);
+- RPC `admin_reminder_context(p_student uuid, p_language text)` (security definer, `is_admin()` + vínculo ativo da admin):
+  nome, `ui_lang`, dias sem estudar (mesma conta de "estudo de verdade" da 146), `has_teacher_cards`, `email_allowed`
+  (`channels.reengajamento` contém 'email'), último "sentimos sua falta" automático, último lembrete manual, `can_send` e motivo;
+- RPC `admin_reminders_recent(p_language)` para a lista mostrar "Lembrete enviado em DD/MM";
+- a regra de 1 por semana é conferida no servidor (a tela só mostra).
+
+**6. Edge Function nova `admin-send-reminder`** (`verify_jwt:true`, CORS, molde da `report-reply-send`):
+- confere a admin com o token de quem chamou; relê o contexto no servidor (nunca confia no que a tela mandou sobre e-mail, idioma ou
+  limite); o e-mail da aluna é lido no servidor (`auth.users`) e nunca vai para a tela;
+- recebe só aluno, idioma, assunto e mensagem (limites de tamanho; texto escapado; sem HTML da tela);
+- grava `pending`, envia pelo Resend (`nao-responda@`, responder-para `contato@`), marca `sent`/`error`; erro genérico para a tela;
+- e-mail real só depois de deploy autorizado.
+
+**7. Grátis x Premium**: ferramenta só da admin; para a aluna é um e-mail, igual para grátis e Premium.
+
+**8. Testes**: SQL local (contexto, limite semanal, e-mail desligado, sem vínculo = recusado, sem login = `not_authorized`); Node das
+peças da janela e do e-mail (A/B, pt e en, escapar texto, nada de português no inglês); Playwright (fr e zh, claro e escuro, celular
+390 px, bloqueios e aviso); teste da função com Resend simulado; i18n.
+
+**9. Ordem**: (1) migration e testes locais; (2) Staging; (3) tela + função + testes; (4) prévia do e-mail para a autora (A e B, pt e en);
+(5) produção da 162 e deploy da função só com autorização; (6) primeiro envio real feito pela própria autora.
+
+**Correções do revisor de planos (2026-11-29, aceitas)**:
+- Limite seguro contra dois cliques: uma RPC única `admin_reminder_claim` (chamada com o token de quem clicou) faz `is_admin()`, confere o
+  vínculo ativo, trava por aluna (`pg_advisory_xact_lock`), reconfere o limite e grava `pending` na mesma transação. Conta no limite:
+  `pending`, `sent` e `unknown`; `error` não conta. `pending` com mais de 15 min vale como vencido. Limite = por aluna em qualquer idioma,
+  7 x 24 h corridas (liberação mostrada em hora de Brasília). Teto extra: 15 lembretes por dia no total.
+- Resend: erro claro = `error` (libera de novo); tempo esgotado = `unknown` (conta no limite, a tela diz "não deu para confirmar");
+  cabeçalho `Idempotency-Key: teacher-reminder-<id>`; `reply_to` = `contato@`; remetente do secret `RESEND_FROM_EMAIL`; versão em texto puro.
+- A tela nunca recebe o e-mail (a resposta é só `{ ok, status, sent_at }`, nada de `to`); nunca logar o endereço.
+- Dias sem estudar = a MESMA conta da Situação (`lastStudyDay` do bloco do idioma, dia de Brasília), para o número da janela bater com o da lista.
+- Texto B só quando a aluna tem cartão da professora visível para ela; senão A.
+- Tudo da moldura (etiqueta, botão, assinatura, rodapé, nome do idioma) sai pelo `_ui_lang` lido no servidor; a janela avisa "Vai em inglês" e tem
+  "Restaurar rascunho"; teste varre o e-mail em inglês atrás de português.
+- Moldura: tipo novo `recado` e parágrafos (cada `\n\n` vira um `<p>`) num núcleo próprio da função (molde do `teacher-cards-digest`), sem mexer no
+  `email-brand.mjs` do `notification-cron` (assim a v41 não muda). Assunto sem quebra de linha, até 120 caracteres; mensagem até 2.000.
+- Tabela com `on delete cascade` nas duas contas (excluir conta não trava); RLS sem nenhuma policy; RPCs com revoke de public/anon.
+- Janela mostra também a data da última aula (só aviso).
+- Volta atrás: esconder o botão e apagar a função; a tabela e as funções saem pelo SQL Editor da autora (tem DROP).
+
+**Fica para depois**: link direto para a Revisão dos cartões da professora; lembrete por push/aviso no site; estatística de quem voltou
+depois do lembrete (dá para medir pelo UTM no GA4).
 
 ## 8. Registro de entregas
 
@@ -255,3 +329,6 @@ conversa refazer trabalho. **Não colar os pedidos 1 e 2 daquele resumo** (refar
 | 2026-11-28 | Tela da Fase 2: caixa "Precisa de você" acima dos filtros (`aovAttentionHTML` em `shared/admin-overview-ui.js`; `adminOverviewLoadAttention`/`adminOverviewGo` em `shared/admin-overview.js`; CSS em `shared/admin-overview.css`), luzes com os selos do painel e ícone + texto; atalhos para Reports (filtro novo "Abertos sem resposta" em `shared/admin-reports*.js`), Banco de Revisão, Aulas > Para conferir e Alunos; textos `admin.overview.att.*` em pt-BR e en | `test_overview_ui_unit.js` 71/71; `test_overview_playwright.js` 230/230 (fr e zh, claro e escuro, celular); Reports 196/196; regressão de 20 suítes sem falha. Publicada pelo PR da Fase 2 (2026-11-28). |
 | 2026-11-28 | Migration `161_notification_cron_runs` + registro da rodada no `notification-cron` | Postgres local 11/11 (e 29/29, 30/30); `test_cron_runs_unit.js` 11/11; 7 testes antigos da rotina verdes; peças 72/72. **Staging**: `20261128232642` (service role grava, site não lê). **Produção**: `20261129002213` (2026-11-29, autorizada). `notification-cron` v41 publicado pelo PR #566 (voltar atrás = commit `33be805`, v40). |
 | 2026-11-29 | Dia da semana com mais estudo na Visão Geral (`aovWeekdayHTML`; sem migration) | Peças 79/79; navegador 235/235; textos 2333/2333. Publicado em 2026-11-29 (autorizado). |
+| 2026-11-29 | Migration `162_teacher_reminders` (lembrete escolhido pela professora: tabela de registro, `_reminder_check`, `admin_reminder_context`, `admin_reminder_claim` com trava por aluna, `admin_reminders_recent`, `_teacher_reminder_unsubscribe`, chave `teacher_reminder_signing_key` no Vault) + `162b_teacher_reminders_purge` (limpeza de 12 meses, SQL Editor) | Postgres local: `tests/central-de-controle/run.sh` 37/37 + corrida 1/1 (e 29/29, 30/30, 11/11). **Staging**: 162 em `20261129032540` (RLS sem policy, grants conferidos, chave criada, sem login = `not_authorized`); 162b ainda não aplicada. Produção: pendente (só com autorização). |
+| 2026-11-29 | Lembrete escolhido pela professora: Edge Function `admin-send-reminder` (`index.ts` + `core.mjs`; `verify_jwt:false`, o envio exige o token da admin e a RPC confere tudo; o "Parar de receber" vem por link assinado), janela "Escrever lembrete" na Visão Geral (`shared/admin-reminder-ui.js`, `shared/admin-reminder.js`, botão só em Nenhum e Parado, sem Português), página `sair-lembretes/`, parâmetro `paragraphs` em `brandEmailHtml` (e-mail de cartões igual ao de antes), migration `163_teacher_reminders_fixes` (revisão de segurança: pending conta no limite, trava do dia, assunto sem caracteres de controle) | Testes `tests/lembrete-professora/`: núcleo 52/52, função 43/43, peças 49/49, navegador 131/131 (fr e zh, claro e escuro, celular), página de sair 20/20; banco 37/37 + corrida 1/1; regressão de 33 suítes sem falha. Revisões: segurança (Opus, sem falha grave; 1, 2, 3, 4, 5, 6, 7, 9 e 12 corrigidos) e conteúdo (Opus, inglês mais natural; A e B em pt-BR sem mudança). **Staging**: 163 em `20261129185239`. Prévia: `docs/email/previas/lembrete-professora-previa.html`. Produção, deploy da função e PR: pendentes (só com autorização). |
+| 2026-11-30 | Lembrete na produção (prévia aprovada pela autora; botão do B = "Revisar meus cartões") | **Produção**: `162_teacher_reminders` `20261130015321` e `163_teacher_reminders_fixes` `20261130015342` (RLS sem policy, grants conferidos, chave `teacher_reminder_signing_key` criada). `admin-send-reminder` **v1** (`verify_jwt:false`, shim no commit `1a305b24` da branch; re-fixar no commit mesclado). Conferido ao vivo sem enviar nada: OPTIONS 200, POST sem login 401, sair com assinatura errada 400, GET de link quebrado vai para `sair-lembretes/?l=pt`. Testes depois de mesclar a main: lembrete 52/43/49/131/20, Visão Geral 79/235, banco 37/37 + corrida 1/1. Tela: PR aberto. `162b` (limpeza de 12 meses) pendente no SQL Editor da autora. |

@@ -37,6 +37,14 @@
 .painel .aov-pessoa small{ color: var(--p-tinta-suave); }
 .painel .aov-pessoa-extra{ display: block; }
 .painel button.aov-ficha{ width: auto; margin: 0; padding: .3rem .8rem; font-size: .85rem; }
+/* Escrever lembrete (162): botão ao lado do "Abrir ficha" nas listas Nenhum e Parado */
+.painel .aov-pessoa-acoes{ display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .35rem .5rem; }
+.painel button.aov-lembrete{ width: auto; margin: 0; padding: .3rem .8rem; font-size: .85rem; }
+.painel .aov-lembrete-enviado{ font-size: .8rem; }
+#dlg-lembrete textarea{ min-height: 12rem; }
+#dlg-lembrete .rem-acoes{ justify-content: flex-end; margin-top: .5rem; }
+#dlg-lembrete .rem-acoes .rem-restaurar{ margin-right: auto; }
+#dlg-lembrete .btn-motivo{ margin: .5rem 0 0; color: var(--p-tinta-suave); font-size: .9rem; }
 
 .painel .aov-sits{ display: flex; flex-wrap: wrap; gap: .5rem; }
 .painel button.aov-sit{ display: inline-flex; align-items: center; gap: .5rem; width: auto; margin: 0; padding: .45rem .75rem;
@@ -73,5 +81,5 @@
 @media (max-width: 640px){
   .painel .aov-grafico svg{ height: 160px; }
   .painel [data-aov="numeros"], .painel [data-aov="revisoes"] .p-indicadores, .painel [data-aov="plano"] .p-indicadores{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
-  .painel button.aov-faixa, .painel button.aov-sit, .painel button.aov-ficha, .painel button.aov-pend, .painel .aov-filtro .p-seg button{ min-height: 44px; }
+  .painel button.aov-faixa, .painel button.aov-sit, .painel button.aov-ficha, .painel button.aov-lembrete, #dlg-lembrete .rem-acoes button, .painel button.aov-pend, .painel .aov-filtro .p-seg button{ min-height: 44px; }
 }
