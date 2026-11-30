@@ -16,7 +16,7 @@ function rbcItemsFor(s, mode){
     const last = items.map(i => i.class_date).filter(Boolean).sort().pop();
     return last ? items.filter(i => i.class_date === last) : [];
   }
-  return items.filter(i => i.last_result === 'errou').sort((a, b) => String(b.last_review_date || '').localeCompare(String(a.last_review_date || ''))).slice(0, 30);
+  return rbErrosItems(items, RB.reviewsBy[s.id] || [], 30);
 }
 
 async function rbcEnsureRecap(s){
