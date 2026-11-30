@@ -16,14 +16,14 @@ const T = {
   pt: {
     code: 'pt-BR', brand: 'IDIOMAS COM PROF BRUNE', label: 'Recado da professora', tag: 'aulas de idiomas online',
     bye: 'Te espero lá!', sig: 'Brune, sua professora de idiomas',
-    button: { A: 'Voltar a estudar', B: 'Ver meus cartões', C: 'Começar a estudar' },
+    button: { A: 'Voltar a estudar', B: 'Revisar meus cartões', C: 'Começar a estudar' },
     footer: 'Você recebeu este recado porque estuda comigo. Se quiser falar comigo, é só responder este e-mail.',
     stop: 'Parar de receber lembretes por e-mail',
   },
   en: {
     code: 'en', brand: 'LANGUAGES WITH PROF BRUNE', label: 'A note from your teacher', tag: 'online language classes',
     bye: 'See you there!', sig: 'Brune, your language teacher',
-    button: { A: 'Get back to studying', B: 'See my cards', C: 'Start studying' },
+    button: { A: 'Get back to studying', B: 'Review my cards', C: 'Start studying' },
     footer: 'You\'re getting this because you study with me. Want to write back? Just reply to this email.',
     stop: 'Stop reminder emails',
   },

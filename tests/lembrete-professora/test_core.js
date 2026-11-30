@@ -31,7 +31,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   const pt = C.renderReminder({ uiLang: 'pt-BR', language: 'frances', variant: 'B', subject: 'Ana, sinto falta de você no francês', body: 'Oi, Ana! <b>Faz</b> 9 dias.\n\nSeparei uns cartões.', unsubscribeUrl: unsub });
   check('pt: assunto é o da professora', pt.subject === 'Ana, sinto falta de você no francês');
   check('pt: etiqueta Recado da professora', pt.html.includes('Recado da professora'));
-  check('pt: botão B Ver meus cartões', pt.html.includes('Ver meus cartões'));
+  check('pt: botão B Revisar meus cartões', pt.html.includes('Revisar meus cartões'));
   check('pt: botão leva ao fr com UTM', pt.html.includes('https://app.profbrune.com.br/fr/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=lembrete_professora'));
   check('pt: texto escapado', pt.html.includes('&lt;b&gt;Faz&lt;/b&gt;') && !pt.html.includes('<b>Faz</b>'));
   check('pt: 2 parágrafos', (pt.html.match(/<p style="margin:0 0 18px;font-size:16px;line-height:1.65">/g) || []).length === 2);
@@ -39,7 +39,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   check('pt: link de sair', pt.html.includes('Parar de receber lembretes por e-mail') && pt.html.includes('sair-lembretes/?u=' + UID));
   check('pt: assinatura com foto', pt.html.includes('brune-email.jpg') && pt.html.includes('Brune, sua professora de idiomas'));
   check('pt: html lang', pt.html.includes('<html lang="pt-BR">'));
-  check('pt: texto puro com botão e sair', pt.text.includes('Ver meus cartões: https://app.profbrune.com.br/fr/?') && pt.text.includes('Parar de receber lembretes por e-mail: ' + unsub));
+  check('pt: texto puro com botão e sair', pt.text.includes('Revisar meus cartões: https://app.profbrune.com.br/fr/?') && pt.text.includes('Parar de receber lembretes por e-mail: ' + unsub));
   check('pt: texto puro sem html', !/<[a-z]/i.test(pt.text.replace('<b>Faz</b>', '')));
 
   const a = C.renderReminder({ uiLang: 'pt-BR', language: 'mandarim', variant: 'A', subject: 'Bia, passei para dar um oi 👋', body: 'Oi, Bia!' });
@@ -53,7 +53,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
 
   const en = C.renderReminder({ uiLang: 'en', language: 'frances', variant: 'B', subject: 'Ana, I miss you in French', body: 'Hi, Ana! It has been 9 days.\n\nI set aside some cards for you.', unsubscribeUrl: unsub.replace('l=pt', 'l=en') });
   check('en: etiqueta', en.html.includes('A note from your teacher'));
-  check('en: botão', en.html.includes('See my cards') && en.html.includes('study with me'));
+  check('en: botão', en.html.includes('Review my cards') && en.html.includes('study with me'));
   check('en: html lang', en.html.includes('<html lang="en">'));
   check('en: sair', en.html.includes('Stop reminder emails') && en.text.includes('Stop reminder emails: '));
   // nada de português no e-mail em inglês (moldura inteira; o corpo é da professora)

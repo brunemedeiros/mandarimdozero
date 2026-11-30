@@ -263,7 +263,7 @@ Situação "Parado", só com o seletor em **Meus alunos** (conta sem vínculo nu
   hoje? Uma revisão rápida já ajuda a não esquecer." Botão [Voltar a estudar].
 - **B** (com cartões): assunto "{Nome}, sinto falta de você no {idioma}"; corpo "Oi, {Nome}! Faz {N} dias que você não aparece por aqui,
   e eu queria saber como você está. Separei uns cartões com o que vimos nas nossas aulas, eles estão te esperando na Revisão. Se a rotina
-  apertou, tudo bem: até uma revisão de 5 minutos já faz diferença. Me conta se precisar de ajuda com alguma coisa." Botão [Ver meus cartões].
+  apertou, tudo bem: até uma revisão de 5 minutos já faz diferença. Me conta se precisar de ajuda com alguma coisa." Botão [Revisar meus cartões] (era "Ver meus cartões"; trocado pela autora em 2026-11-30, igual ao e-mail de cartões novos).
 - Assinatura dos dois: "Te espero lá! Brune, sua professora de idiomas" (foto, Instagram, endereço do site).
 
 **4. Visual do e-mail**: moldura Prof Brune de `email-brand.mjs` (faixa roxa, título Anton, botão rosa, assinatura com foto), com um

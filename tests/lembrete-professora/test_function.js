@@ -88,7 +88,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   check('Idempotency-Key pelo registro', m && m.headers['Idempotency-Key'] === 'teacher-reminder-p-7');
   check('List-Unsubscribe de 1 clique', m && /^<https:\/\/p\.supabase\.co\/functions\/v1\/admin-send-reminder\?u=/.test(m.body.headers['List-Unsubscribe']) && m.body.headers['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click');
   check('link de sair no e-mail vai para a página do site', m && m.body.html.includes('https://app.profbrune.com.br/sair-lembretes/?u=' + SID));
-  check('e-mail em pt com botão B', m && m.body.html.includes('Ver meus cartões') && m.body.html.includes('Recado da professora'));
+  check('e-mail em pt com botão B', m && m.body.html.includes('Revisar meus cartões') && m.body.html.includes('Recado da professora'));
   check('texto puro junto', m && m.body.text && m.body.text.includes('Separei uns cartões.'));
   check('registro marcado sent com id do Resend', S.rows[0].status === 'sent' && S.rows[0].resend_id === 're_123' && S.rows[0].sent_at && S.rows[0]._table === 'teacher_reminders', S.rows[0]);
 
