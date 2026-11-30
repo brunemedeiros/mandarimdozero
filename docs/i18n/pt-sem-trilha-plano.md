@@ -1,6 +1,6 @@
 # Site `/pt` sem trilha: auditoria e plano (2026-11-29)
 
-Status: **auditoria e plano prontos, aguardando a dona**. Nada de código mudou, nada foi aplicado ou publicado.
+Status: **auditoria e plano prontos; respostas da dona em 2026-11-30 (seção 4); falta a autorização para começar**. Nada de código mudou, nada foi aplicado ou publicado.
 Base: código da `main` (commit `7a2572d`), consultas só de leitura na produção (2026-11-29) e os documentos
 `docs/i18n/auditoria-app-portugues.md`, `docs/i18n/e6-minimo-servidor-pt.md`, `docs/banco-revisao-auditoria.md`,
 `docs/banco-revisao-proposta-v2.md`, `docs/historico/18-rotina-automatica-banco.md`.
@@ -14,7 +14,7 @@ que hoje estudam pelo artifact "Banco de Revisão" passarem a estudar no site, s
 |---|---|---|
 | Alunos de português no Banco | 17 ativos, 2 arquivados | Todos com `reference_language='en'` |
 | Contas vinculadas | 0 | Nenhum aluno de português tem conta no site |
-| "Atualizar automaticamente" (`agent_managed`) | **0 de 17** | O `CLAUDE.md` dizia que Justin, Maxi e Jordan estavam ligados. Último caderno lido: Justin 2026-11-06, Clare 2026-11-05, Jordan 2026-11-04 |
+| "Atualizar automaticamente" (`agent_managed`) | **0 de 17** | Certo: em 2026-11-09 a dona decidiu que o português fica no artifact (histórico 18). Clare, Jordan, Justin, Maxi e Taryn foram desligados nesse dia |
 | Itens | 1217 aprovados, 232 pendentes, 4 cortados | Todos com `level` e `due_date` (vieram da importação de 2026-10-14); 91 com `last_review_date`; 0 com `fsrs`; 0 com cartão |
 | Vínculos `teacher_students` em `portugues` | 2 ativos (criados em 2026-09-20 e 21) | Provavelmente contas de teste: conferir com a dona |
 | Blocos `portugues*` em `progress.data` | 0 | Ninguém estudou português no site ainda |
@@ -102,14 +102,15 @@ A voz gerada pelo servidor continua com a cota de hoje (Admin > Planos); os cart
 
 Ordem importante: o aluno só é arquivado no artifact **depois** de exportar o progresso de casa (Etapa 5), porque arquivado ele perde o acesso.
 
-## 4. Perguntas para a dona
-1. Justin, Maxi e Jordan estavam com "Atualizar automaticamente" ligado e hoje estão desligados (os 17 estão). Foi você? Os cadernos deles
-   não são lidos desde 4 a 6/11.
-2. Quem pode ver o `/pt`: (a) **recomendado**: só quem tem o link/convite (fica fora do portão "I speak English" e de "Meus cursos" enquanto
-   não houver trilha), ou (b) aberto no portão como `beta`? Um desconhecido que entra num curso sem aulas vê uma Revisão vazia.
-3. Os 2 vínculos de português em `teacher_students` (setembro): são contas de teste suas?
-4. Sem trilha, "Metas" e o assistente contam lições. Esconder no `/pt` (recomendado) ou mudar a meta para revisões (vale para todos os sites)?
-5. Etapa 4b muda também o francês: cartões do Banco ainda "novos" de alunos de francês passariam a nascer com o progresso da aula. Pode?
-6. Ícone do app de português: uso a mesma arte do fr com o verde da marca, ou você manda uma?
-7. Os e-mails bilíngues do Supabase Auth já foram colados no painel?
-</content>
+## 4. Respostas da dona (2026-11-30)
+1. Os alunos de português estão **só no artifact** (decisão de 2026-11-09, histórico 18). Consequência: as fichas de português no Banco do site são
+   **cópias velhas** (importação de 14/10; Clare, Jordan, Justin, Maxi e Taryn lidos pela rotina do site até 09/11). Na Etapa 4 a fonte de verdade é o
+   artifact: trazer o estado atual dele sem duplicar o que a rotina do site já tinha criado para esses 5.
+2. Curso **`beta`** (aparece no portão "I speak English"), com a trilha mostrando **"Em breve"** como o nível A2 do francês
+   (`trail.comingSoon`/`trail.levelPreparing`, `shared/core/trilha-licao.js:398-411`).
+3. Os 2 vínculos de português de setembro são provavelmente testes da dona. Não mexer.
+4. **Metas** (aba do Perfil "Minhas metas": lições por dia e data prevista) escondidas no `/pt` por enquanto. As Missões do dia são outra coisa: ficam, só com
+   missões possíveis sem lição.
+5. Etapa 4 (o cartão nasce com o progresso da aula, também no francês): a dona pediu explicação melhor (dada no chat em 2026-11-30); aguardando.
+6. Ícone: é o mesmo "B" em todos os sites (fr e zh só mudam o fundo); o `/pt` usa o mesmo.
+7. E-mails bilíngues do Supabase Auth: **já colados** pela dona.
