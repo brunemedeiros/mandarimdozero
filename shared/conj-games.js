@@ -169,7 +169,7 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
   const findGame = id => games.find(x => x.id === id) || mixes.find(x => x.id === id);
   const mixOpen = m => m.sources.every(g => conjGameStatus(g).done);
   const mixTitle = m => tt('games.mix.title', { level: m.level });
-  const mixList = m => { const n = m.sources.map(g => plain(L(g.title))); return n.slice(0, -1).join(', ') + tt('games.mix.and') + n[n.length - 1]; };
+  const mixList = m => { const n = m.sources.map(g => plain(L(g.title)).replace(/\s*\?$/, '')); // "Tu ou vous?" vira "Tu ou vous" no meio da frase return n.slice(0, -1).join(', ') + tt('games.mix.and') + n[n.length - 1]; };
 
   function mixCardHTML(m){
     const open = mixOpen(m), done = m.sources.filter(g => conjGameStatus(g).done).length;
