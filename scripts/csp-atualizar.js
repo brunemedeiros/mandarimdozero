@@ -20,6 +20,7 @@ const GA = ['https://www.googletagmanager.com', 'https://*.google-analytics.com'
 const PAGES = {
   'index.html': {},
   'fr/index.html': {},
+  'pt/index.html': {},
   // Hanzi Writer (só zh) vem do jsdelivr com versão e lacre; os desenhos dos caracteres também vêm de lá (fetch).
   'zh/index.html': { scripts: ['https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/'], connect: ['https://cdn.jsdelivr.net'] },
 };

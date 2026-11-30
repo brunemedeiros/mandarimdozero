@@ -399,6 +399,21 @@ function renderUnitsGrid(){
   // Módulo sem nenhuma unidade traduzida para o idioma do site some inteiro (isUnitAvailable em licao-base.js).
   const levelModules = modular ? modulesOfLevel(STATE.currentLevel).filter(m => moduleVisibleUnitIds(m).length) : [];
 
+  // Curso ainda sem nenhuma unidade (o /pt nasce assim; dona, 2026-11-30, opção A): o mesmo "Em breve" do nível sem módulos do fr
+  // (A2), sem o "Continue de onde parou" (não tem para onde levar) e com a faixa dos cartões da professora no alto (some sem cartões).
+  if (!availableUnits(UNITS).length){
+    grid.innerHTML = `
+      <div class="level-empty" style="grid-column: 1 / -1;">
+        <div class="big-emoji">🚧</div>
+        <h3>${t('trail.comingSoon')}</h3>
+        <p>${t('trail.levelPreparing', { level: STATE.currentLevel })}</p>
+      </div>
+    `;
+    const teacher = buildClassReviewBanner('review');
+    if (teacher){ teacher.style.gridColumn = '1 / -1'; grid.insertBefore(teacher, grid.firstChild); }
+    return;
+  }
+
   if (modular && !levelModules.length){
     grid.innerHTML = `
       <div class="level-empty" style="grid-column: 1 / -1;">
