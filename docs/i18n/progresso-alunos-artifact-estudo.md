@@ -10,7 +10,7 @@ Pedido da dona (2026-11-29): "seria uma perda enorme". Complementa `docs/i18n/pr
 
 ## L1 (aula): o que já existe e o que falta
 - `rbItemFsrsCard(item)` (`shared/review-bank-model.js:171`) já converte `level` + `last_review_date` + `last_result` num estado FSRS quando o item ainda não tem `fsrs`. Ou seja: o item importado com nível e data já vira um cartão com histórico plausível quando o aluno é vinculado ("Gerar cartões").
-- O importador (`shared/review-bank-import.js`) lê `due`, `last` e `lastResult` do arquivo; a conferir no código se `nivel` entra em `level` (a conversa anterior achou que `nivel` e `proxima` eram ignorados). Se forem ignorados, é uma correção pequena e testável (`tests/banco-revisao/test_import.js`).
+- O importador (`shared/review-bank-import.js:48-51`) já grava `level`, `due_date`, `last_review_date` e `last_result` (conferido no código; a suposição anterior de que `nivel`/`proxima` eram ignorados estava errada, a conferir só o mapeamento dos nomes do arquivo do artifact).
 - Itens de português já estão no Banco do site (rotina antiga do artifact grava via ArtifactData; migração = trazer o que falta, sem duplicar, o mais recente vence, como já foi feito com Raíssa, Sandra e Eduardo, Bea e outros).
 - Risco baixo; sem dado novo em produção além do que já é feito na migração de cada aluno (autorização por aluno).
 
