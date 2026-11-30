@@ -35,6 +35,12 @@ function finishConjGameRound(gameId){
 }
 // Status de um jogo (lista nova): seen/total frases respondidas, right = última resposta certa, pct sobre o total.
 function conjGameStatus(game){
+  // Revisão do nível (etapa 8): soma os jogos de origem (o progresso de cada frase fica no jogo de onde ela veio).
+  if (game && game.mix){
+    const st = game.sources.map(conjGameStatus);
+    const total = st.reduce((a, x) => a + x.total, 0), seen = st.reduce((a, x) => a + x.seen, 0), right = st.reduce((a, x) => a + x.right, 0);
+    return { seen, total, right, pct: total ? Math.round(100 * right / total) : 0, rounds: 0, done: st.length > 0 && st.every(x => x.done) };
+  }
   const total = game && Array.isArray(game.items) ? game.items.length : 0;
   const r = game ? conjGameRecord(game.id, false) : null;
   let seen = 0, right = 0;
@@ -148,12 +154,50 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
 
   const passes = g => listFilter === 'all' || (listFilter === 'done') === conjGameStatus(g).done;
 
+  // ---------- Revisão do nível (etapa 8, decisões da autora de 2026-11-30, docs/jogos-reformulacao-plano.md) ----------
+  // Um cartão "Revisão A1" no fim de cada nível com 2 jogos ou mais: mistura as frases (e o "Corrija o erro") de todos os
+  // jogos do nível, como o artifact de jogos. Abre só depois de CONCLUIR todos os jogos do nível; é Premium (com o bloqueio
+  // ligado, trava como os outros); cada resposta conta no jogo de origem (sem progresso próprio). Curta 10, Completa 20.
+  const MIX_FULL = 20;
+  const mixes = [...new Set(games.map(g => g.level || ''))].filter(Boolean).map(level => {
+    const sources = games.filter(g => (g.level || '') === level);
+    if (sources.length < 2) return null;
+    return { id: 'revisao-' + level.toLowerCase(), level, mix: true, free: false, sources, perRound: 10,
+      items: [].concat(...sources.map(g => g.items.map(it => Object.assign({}, it, { _g: g })))),
+      fix: [].concat(...sources.map(g => (g.fix || []).map(f => Object.assign({}, f, { _g: g })))) };
+  }).filter(Boolean);
+  const findGame = id => games.find(x => x.id === id) || mixes.find(x => x.id === id);
+  const mixOpen = m => m.sources.every(g => conjGameStatus(g).done);
+  const mixTitle = m => tt('games.mix.title', { level: m.level });
+  // "Tu ou vous?" vira "Tu ou vous" no meio da frase do cartão
+  const mixList = m => { const n = m.sources.map(g => plain(L(g.title)).replace(/\s*\?$/, '')); return n.slice(0, -1).join(', ') + tt('games.mix.and') + n[n.length - 1]; };
+
+  function mixCardHTML(m){
+    const open = mixOpen(m), done = m.sources.filter(g => conjGameStatus(g).done).length;
+    const blurb = `<span class="cg-card-sample">${esc(tt('games.mix.blurb', { list: mixList(m) }))}</span>`;
+    if (!open) return `<div class="cg-card-wrap">
+      <div class="challenge-card expr-card cg-game-card cg-mix cg-mix-locked" data-mix="${esc(m.id)}" aria-disabled="true">
+        <span class="challenge-card-expr">${esc(mixTitle(m))}</span>
+        ${blurb}
+        <span class="cg-mix-lock"><span aria-hidden="true">🔒</span> ${esc(tt('games.mix.locked', { n: m.sources.length, level: m.level }))} · ${esc(tt('games.mix.lockedProgress', { done, n: m.sources.length }))}</span>
+      </div>
+    </div>`;
+    return `<div class="cg-card-wrap">
+      <button type="button" class="challenge-card expr-card cg-game-card cg-play cg-mix" data-game="${esc(m.id)}">
+        <span class="challenge-card-expr">${esc(mixTitle(m))}</span>
+        ${blurb}
+        <span class="expr-card-foot">${premiumSealHTML(m)}</span>
+      </button>
+    </div>`;
+  }
+
   function levelSectionHTML(level){
     const all = games.filter(g => (g.level || '') === level);
     // grátis primeiro, Premium no fim (ordem do arquivo dentro de cada parte)
     const ordered = all.filter(g => g.free).concat(all.filter(g => !g.free));
     const shown = ordered.filter(passes);
     const soonHere = listFilter === 'all' ? soon.filter(g => (g.level || '') === level) : [];
+    const mixHere = listFilter === 'all' ? mixes.filter(m => m.level === level) : [];
     if (!shown.length && !soonHere.length) return '';
     const done = all.filter(g => conjGameStatus(g).done).length;
     const pct = all.length ? Math.round(100 * done / all.length) : 0;
@@ -168,7 +212,7 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
         ${all.length ? `<span class="challenges-level-count">${listFilter === 'all' ? all.length : `${shown.length}/${all.length}`}</span>` : ''}
       </button>
       <div class="cg-level-body" ${collapsed ? 'hidden' : ''}>
-        <div class="challenges-cards cg-cards">${shown.map(cardHTML).join('')}${soonHere.map(soonCardHTML).join('')}</div>
+        <div class="challenges-cards cg-cards">${shown.map(cardHTML).join('')}${mixHere.map(mixCardHTML).join('')}${soonHere.map(soonCardHTML).join('')}</div>
         ${invite}
       </div>
     </div>`;
@@ -212,22 +256,33 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
   }
 
   function start(gameId, onlyIds){
-    const g = games.find(x => x.id === gameId);
+    const g = findGame(gameId);
     if (!g) return;
     // PAYWALL: ponto único que trava os Jogos. Hoje isLocked devolve false (flag desligada no app.js).
     if (isLocked && isLocked(g)){ if (onLocked) onLocked(g); return; }
-    const pool = onlyIds ? g.items.filter(it => onlyIds.includes(it.id)) : g.items;
-    const order = onlyIds ? shuffle(pool) : (roundSize() === 'full' ? shuffle(pool) : pickRound(g));
-    const half = CONJ_GAMES_TYPED_HALF && !onlyIds ? Math.ceil(order.length / 2) : order.length;
+    if (g.mix && !mixOpen(g)) return;
+    const typed = CONJ_GAMES_TYPED_HALF && !onlyIds;
+    // Sem parte escrita, a frase só-escrita (typeOnly) nem entra no sorteio (a partida curta continua com 10).
+    const usable = it => typed || !it.typeOnly;
+    const pool = (onlyIds ? g.items.filter(it => onlyIds.includes(it.id)) : g.items).filter(usable);
+    let order = g.mix ? pickMix(g, roundSize() === 'full' ? MIX_FULL : g.perRound, usable)
+      : (onlyIds ? shuffle(pool) : (roundSize() === 'full' ? shuffle(pool) : pickRound(g, usable)));
+    // Respostas alternativas (etapa 8): frase com typeOnly (a outra forma também se aceita) nunca vai para a múltipla
+    // escolha, onde a "errada" também estaria certa. Vai para o fim da parte escrita; sem parte escrita, fica de fora.
+    const tOnly = order.filter(x => x.typeOnly);
+    order = order.filter(x => !x.typeOnly).concat(typed ? tOnly : []);
+    const half = typed ? Math.min(Math.ceil(order.length / 2), order.length - tOnly.length) : order.length;
     const stages = order.map((_, i) => (i < half ? 'choice' : 'type'));
     // Etapa 7 (aprovada em 2026-11-11): no fim, "Corrija o erro" com frases prontas do jogo (2 na Curta, 4 na Completa) e,
     // depois delas, as frases que a aluna errou na parte de ESCOLHA, preenchidas com a opção que ela marcou (ownPending:
     // entram quando a parte de escolha termina). Mesmo interruptor da metade escrita.
     const fixOn = CONJ_GAMES_TYPED_HALF && !onlyIds;
     if (fixOn && Array.isArray(g.fix) && g.fix.length){
-      shuffle(g.fix).slice(0, roundSize() === 'full' ? 4 : 2).forEach(f => { order.push(fixItem(f)); stages.push('fix'); });
+      shuffle(g.fix).slice(0, roundSize() === 'full' ? 4 : 2).forEach(f => { order.push(Object.assign(fixItem(f), { _g: f._g })); stages.push('fix'); });
     }
-    Object.assign(S, { game: g, order, gameAt: [], stages, mode: 'choice', idx: 0, hits: 0, log: [], answered: false, ownPending: fixOn });
+    // Na Revisão do nível cada frase usa as opções, a regra e o progresso do jogo de onde veio (gameAt).
+    const gameAt = g.mix ? order.map(it => it._g) : [];
+    Object.assign(S, { game: g, order, gameAt, stages, mode: 'choice', idx: 0, hits: 0, log: [], answered: false, ownPending: fixOn });
     if (typeof trackEvent === 'function') trackEvent('lesson_start', 'conj_game', { game: g.id });
     show(true);
     renderQuestion();
@@ -270,28 +325,43 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
   const ROUND_KEY = 'conj-games-round';
   function roundSize(){ try { return localStorage.getItem(ROUND_KEY) === 'full' ? 'full' : 'short'; } catch (e) { return 'short'; } }
   function setRoundSize(v){ try { localStorage.setItem(ROUND_KEY, v); } catch (e) {} }
-  function pickRound(g){
+  function pickRound(g, usable = () => true){
     const r = conjGameRecord(g.id, false), seen = it => r && r.items[String(it.id)];
-    const unseen = g.items.filter(it => !seen(it)), wrong = g.items.filter(it => seen(it) && !seen(it).ok), right = g.items.filter(it => seen(it) && seen(it).ok);
+    const items = g.items.filter(usable);
+    const unseen = items.filter(it => !seen(it)), wrong = items.filter(it => seen(it) && !seen(it).ok), right = items.filter(it => seen(it) && seen(it).ok);
     return [].concat(shuffle(unseen), shuffle(wrong), shuffle(right)).slice(0, g.perRound);
+  }
+  // Revisão do nível: frases equilibradas entre os jogos (uma de cada por vez), cada jogo na ordem de prioridade da partida
+  // Curta (não vistas, erradas, certas). Embaralha no fim, para os jogos não virem em sequência fixa.
+  function pickMix(m, size, usable = () => true){
+    const lists = m.sources.map(g => { const r = conjGameRecord(g.id, false), seen = it => r && r.items[String(it.id)];
+      const mine = m.items.filter(it => it._g === g && usable(it));
+      return [].concat(shuffle(mine.filter(it => !seen(it))), shuffle(mine.filter(it => seen(it) && !seen(it).ok)), shuffle(mine.filter(it => seen(it) && seen(it).ok))); });
+    const out = [];
+    for (let i = 0; out.length < size && lists.some(l => l.length); i++){ const l = lists[i % lists.length]; if (l.length) out.push(l.shift()); }
+    return shuffle(out);
   }
   // Tela do jogo (pedido da autora, 2026-11-08): antes da partida, título, apresentação, quanto a aluna já fez e a
   // escolha Curta x Completa (no lugar do botão que ficava em cima da 1ª frase). Jogo com perRound >= frases: um botão só.
   function openIntro(gameId){
-    const g = games.find(x => x.id === gameId);
+    const g = findGame(gameId);
     if (!g) return;
     if (isLocked && isLocked(g)){ if (onLocked) onLocked(g); return; }
+    if (g.mix && !mixOpen(g)) return;
     Object.assign(S, { game: g, order: [], gameAt: [], stages: [], mode: 'intro', idx: 0, hits: 0, log: [], answered: false });
     show(true);
     const bar = grabBar();
     const st = conjGameStatus(g), cur = roundSize(), both = g.items.length > g.perRound;
+    const fullN = g.mix ? Math.min(MIX_FULL, g.items.length) : g.items.length;
     // Mapa das frases (crítica de design, 2026-11-10): um pedaço por frase do jogo, verde = última resposta certa,
     // vermelho = errada, vazio = ainda não vista. Mostra o progresso e a regra do "Concluído" (todas + 70%) de relance.
-    const rec = conjGameRecord(g.id, false);
-    const cells = g.items.map(it => { const e = rec && rec.items[String(it.id)]; return e ? (e.ok ? 'is-right' : 'is-wrong') : 'is-new'; });
+    const recOf = it => conjGameRecord((it._g || g).id, false);
+    const cells = g.items.map(it => { const rec = recOf(it), e = rec && rec.items[String(it.id)]; return e ? (e.ok ? 'is-right' : 'is-wrong') : 'is-new'; });
     const mapLabel = tt('games.intro.mapAria', { seen: st.seen, total: st.total, right: st.right });
     const map = `<div class="cg-intro-map" role="img" aria-label="${esc(mapLabel)}" style="--n:${g.items.length}">${cells.map(c => `<span class="${c}"></span>`).join('')}</div>`;
-    const status = st.done
+    const status = g.mix
+      ? `<p class="cg-intro-rule">${esc(tt('games.intro.status', { seen: st.seen, total: st.total, pct: st.pct }))}</p>`
+      : st.done
       ? `<span class="expr-card-seal cg-intro-seal">${esc(tt('games.doneSeal', { pct: st.pct }))}</span>`
       : `<p class="cg-intro-rule">${esc(st.seen ? tt('games.intro.status', { seen: st.seen, total: st.total, pct: st.pct }) : tt('games.intro.fresh', { total: st.total }))} ${esc(tt('games.intro.rule', { pct: CONJ_GAME_DONE_PCT }))}</p>`;
     const opt = (size, n, sub, title) => `<button type="button" class="cg-intro-opt ${cur === size || !both ? 'is-current' : ''}" data-cg-start="${size}">
@@ -301,13 +371,13 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
     $(ids.content).innerHTML = `
       <div class="cg-head">
         <span class="cg-eyebrow">${esc(tt('games.tabGames'))}${g.level ? ` · ${esc(g.level)}` : ''}</span>
-        <h2 class="cg-title">${rich(L(g.title))}</h2>
+        <h2 class="cg-title">${g.mix ? esc(mixTitle(g)) : rich(L(g.title))}</h2>
       </div>
       <div class="cg-intro">
         <div class="cg-intro-progress">${map}${status}</div>
-        <p class="cg-intro-lede">${rich(L(g.lede))}</p>
+        <p class="cg-intro-lede">${g.mix ? esc(tt('games.mix.lede', { level: g.level })) : rich(L(g.lede))}</p>
         <div class="cg-intro-opts" role="group" aria-label="${esc(tt('games.intro.choose'))}">
-          ${both ? opt('short', g.perRound, 'games.intro.shortSub', 'games.intro.playShort') + opt('full', g.items.length, 'games.intro.fullSub', 'games.intro.playFull') : opt('full', g.items.length, '', 'games.intro.playFull')}
+          ${both ? opt('short', g.perRound, g.mix ? 'games.mix.shortSub' : 'games.intro.shortSub', 'games.intro.playShort') + opt('full', fullN, g.mix ? 'games.mix.fullSub' : 'games.intro.fullSub', 'games.intro.playFull') : opt('full', fullN, '', 'games.intro.playFull')}
         </div>
       </div>`;
     const btns = $(ids.content).querySelectorAll('[data-cg-start]');
@@ -334,6 +404,7 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
       const wrongForm = x.given == null ? null : (x.typed ? x.given : x.it[x.given]);
       S.order.push(Object.assign({}, x.it, { wrongForm, isFix: true, own: true }));
       S.stages.push('fix');
+      if (S.gameAt.length) S.gameAt[S.order.length - 1] = x.g;
     });
   }
 
@@ -373,12 +444,13 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
     const it = item(), g = gOf();
     S.answered = false;
     const bar = grabBar();
+    const headTitle = S.game && S.game.mix ? esc(mixTitle(S.game)) : rich(L(g.title));
     // Mesmo visual da lição (2026-10-20, pedido da autora): cabeçalho discreto, frase centralizada num painel
     // bege; depois da resposta, o 🔊 fica colado na frase e a tradução logo abaixo (como o "Na frase" da lição).
     $(ids.content).innerHTML = `
       <div class="cg-head">
         <span class="cg-eyebrow">${esc(tt('games.tabGames'))}${g.level ? ` · ${esc(g.level)}` : ''}</span>
-        <h2 class="cg-title">${rich(L(g.title))}</h2>
+        <h2 class="cg-title">${headTitle}</h2>
       </div>
       ${progressHTML()}
       <div class="cg-stage">
@@ -408,6 +480,7 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
   function renderTypeQuestion(){
     const it = item(), g = gOf();
     S.answered = false;
+    const headTitle = S.game && S.game.mix ? esc(mixTitle(S.game)) : rich(L(g.title));
     if (typeof clearKeyboardOptions === 'function') clearKeyboardOptions(); // números viram letras no campo, não atalhos
     const bar = grabBar();
     const expected = it[it.ans];
@@ -415,7 +488,7 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
     $(ids.content).innerHTML = `
       <div class="cg-head">
         <span class="cg-eyebrow">${esc(tt(S.mode === 'type' ? 'games.review.eyebrow' : 'games.tabGames'))}${g.level ? ` · ${esc(g.level)}` : ''}</span>
-        <h2 class="cg-title">${rich(L(g.title))}</h2>
+        <h2 class="cg-title">${headTitle}</h2>
       </div>
       ${progressHTML()}
       ${S.mode !== 'type' && S.stages.indexOf('type') === S.idx ? `<p class="cg-stage-intro">${esc(tt('games.type.intro'))}</p>` : ''}
@@ -467,8 +540,12 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
     const it = item(), inp = $('cg-input'), typed = revealed ? '' : (inp ? inp.value : '');
     const expected = it[it.ans];
     const norm = v => String(v || '').normalize('NFC').replace(/[’]/g, "'").trim().replace(/\s+/g, ' ').toLowerCase();
-    const verdict = revealed ? 'errou' : (typeof typedAnswerVerdictForExpected === 'function'
-      ? typedAnswerVerdictForExpected(typed, expected) : (norm(typed) === norm(expected) ? 'ok' : 'errou'));
+    const judge = exp => (typeof typedAnswerVerdictForExpected === 'function'
+      ? typedAnswerVerdictForExpected(typed, exp) : (norm(typed) === norm(exp) ? 'ok' : 'errou'));
+    const verdict = revealed ? 'errou' : judge(expected);
+    // Resposta alternativa (etapa 8): a outra forma, escrita certinha, também vale, com a nota da professora.
+    const alt = !revealed && verdict === 'errou' && Array.isArray(it.alt) ? it.alt.find(a => a && a.f && judge(a.f) === 'ok') : null;
+    if (alt) return answer(it.ans, { typed, verdict: 'ok', revealed, alt });
     answer(verdict === 'errou' ? (revealed ? null : '__typed') : it.ans, { typed, verdict, revealed });
   }
 
@@ -512,8 +589,10 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
     const regra = `<figure class="cg-timeline${SKETCH[opt.sketch] ? '' : ' cg-rule'}">${SKETCH[opt.sketch] ? `<svg viewBox="0 0 134 44" role="img" aria-label="${esc(plain(L(opt.tl)))}">${SKETCH[opt.sketch]}</svg>` : ''}<figcaption>${rich(L(opt.tl))}</figcaption></figure>`;
     const extra = almost && typeof typedAttemptHTML === 'function'
       ? `<div class="pr-sua"><span class="pr-sua-rot">${esc(tt('answerPanel.youWrote'))}</span>${typedAttemptHTML(typedInfo.typed, it[it.ans])}</div>` : '';
-    fb.innerHTML = painelRespostaHTML({ estado, frase: tidyFr(full), traducao: txt.tr || '', lang, ouvir: true, extra, regra,
-      explicacao: rich(txt.why || ''), continuar: tt(last ? 'common.seeResultArrow' : 'common.continueArrow'), idContinuar: 'cg-next' });
+    const alt = typedInfo && typedInfo.alt;
+    const explicacao = alt ? rich(`${L(alt.note)} ${tt('games.alt.worked', { form: `{${it[it.ans]}}` })}`) : rich(txt.why || '');
+    fb.innerHTML = painelRespostaHTML({ estado, titulo: alt ? tt('games.alt.title') : '', frase: tidyFr(full), traducao: txt.tr || '', lang, ouvir: true, extra, regra,
+      explicacao, continuar: tt(last ? 'common.seeResultArrow' : 'common.continueArrow'), idContinuar: 'cg-next' });
     const ouvir = fb.querySelector('[data-pr-ouvir]');
     if (ouvir) ouvir.addEventListener('click', e => { if (speak) speak(full, e.currentTarget); });
     S.shownAt = performance.now();
@@ -537,7 +616,7 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
     const bar = grabBar();
     // Sem XP (prática livre), mas o dia conta para a sequência, como a trilha (decisão da autora, 2026-10-26).
     // A revisão de erros não conta como partida (rounds), só grava as respostas.
-    if (!review) finishConjGameRound(g.id);
+    if (!review && !g.mix) finishConjGameRound(g.id);
     if (typeof registerStudyToday === 'function') registerStudyToday();
     S.dirty = false;
     if (typeof saveState === 'function') saveState(); // grava o dia e o progresso do jogo (STATE.conjGames)

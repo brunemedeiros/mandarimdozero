@@ -467,6 +467,9 @@ const CONJ_GAMES = [
           'pt-BR': { tr: 'Eu morei em Lyon por dois anos e depois fui morar em Paris.', why: "Com {pendant deux ans}, o tempo em Lyon tem começo e fim. Período fechado: {passé composé}." },
           en: { tr: 'I lived in Lyon for two years, then I moved to Paris.', why: "With {pendant deux ans}, the time in Lyon has a start and an end. A closed period: {passé composé}." } } },
       { id: 22, before: 'Quand ', after: ' à Lyon, je prenais le métro tous les jours.', verb: 'habiter', a: "j'ai habité", b: "j'habitais", ans: 'b', clue: 'je prenais le métro tous les jours',
+        // Resposta alternativa (etapa 8, aprovada pela autora em 2026-11-30; docs/jogos-respostas-alternativas.md): só na parte escrita.
+        typeOnly: true,
+        alt: [{ f: "j'ai habité", note: { 'pt-BR': "{J'ai habité} mostra a temporada em Lyon como um capítulo encerrado. {J'habitais} faz dela o pano de fundo.", en: "{J'ai habité} frames the time in Lyon as a closed chapter. {J'habitais} makes it the backdrop." } }],
         text: {
           'pt-BR': { tr: 'Quando eu morava em Lyon, eu pegava o metrô todo dia.', why: "Repare em {je prenais le métro tous les jours}: hábito de uma fase. A fase também vai no {imparfait}: {j'habitais}." },
           en: { tr: 'When I lived in Lyon, I took the metro every day.', why: "Look at {je prenais le métro tous les jours}: a habit in a period of life. So {imparfait} here too: {j'habitais}." } } }
