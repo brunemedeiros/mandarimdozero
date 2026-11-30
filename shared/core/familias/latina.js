@@ -105,6 +105,16 @@
     return 'errou';
   }
 
+  // Quando o veredito foi 'quase': foi por ACENTO? (a mesma palavra, só com acento a mais, a menos ou trocado). Vale também com
+  // as duas formas ("un / une": só uma forma, o texto inteiro, barra com ou sem espaço, vírgula no lugar da barra), as mesmas
+  // leituras que avaliarRespostaDigitada tenta. Serve para escolher o aviso ("confira os acentos" x genérico); ligadura ("soeur") dá false.
+  function acentoNoQuase(typed, expected, pontuacaoRe) {
+    var re = pontuacaoRe || PONTUACAO_VOCAB_RE;
+    var frouxo = function (s) { return normalizarFrouxo(s).replace(re, '').trim(); };
+    var formas = formasDigitaveis(expected).map(frouxo);
+    return variantesDigitadas(typed, expected).some(function (v) { var t = frouxo(v); return !!t && formas.indexOf(t) !== -1; });
+  }
+
   // 'ok' > 'quase' > 'errou' entre as leituras possíveis do que foi digitado (barra, vírgula).
   function avaliarRespostaDigitada(typed, expected, opcoes) {
     var rank = { ok: 2, quase: 1, errou: 0 }, melhor = 'errou';
@@ -582,6 +592,7 @@
     PONTUACAO_LACUNA_RE: PONTUACAO_LACUNA_RE,
     respostaDigitadaCerta: respostaDigitadaCerta,
     avaliarRespostaDigitada: avaliarRespostaDigitada,
+    acentoNoQuase: acentoNoQuase,
     avaliarComSeparadores: avaliarComSeparadores,
     normalizarParaAcentuacao: normalizarParaAcentuacao,
     acentuacaoCerta: acentuacaoCerta,

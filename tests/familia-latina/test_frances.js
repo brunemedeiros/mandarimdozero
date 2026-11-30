@@ -77,6 +77,14 @@ check('ditado (d): texto com "30" e aluna digita "trente" continua troca (sem in
 check('fr (f): "allemand / allemande" por "allemand / allemande" = ok (antes: errou)', FR.avaliarRespostaDigitada('allemand / allemande', 'allemand / allemande'), 'ok');
 check('fr (f): sem espaços em volta da barra e sem acento = quase (2026-11-29: falta de acento é Quase)', FR.avaliarRespostaDigitada('Francais/francaise', 'français / française'), 'quase');
 check('fr (f): sem espaços em volta da barra COM acento = ok', FR.avaliarRespostaDigitada('Français/française', 'français / française'), 'ok');
+// P-060 (revisão diária, 2026-11-30): o aviso "confira os acentos" também com as DUAS formas ("un / une")
+check('acento (aviso): "etudiant" por "étudiant" = acento', FL.acentoNoQuase('etudiant', 'étudiant'), true);
+check('acento (aviso): "Francais/francaise" por "français / française" (sem espaço, 2 formas) = acento', FL.acentoNoQuase('Francais/francaise', 'français / française'), true);
+check('acento (aviso): "francais, francaise" (vírgula) = acento', FL.acentoNoQuase('francais, francaise', 'français / française'), true);
+check('acento (aviso): só uma das formas sem acento ("francaise") = acento', FL.acentoNoQuase('francaise', 'français / française'), true);
+check('acento (aviso): "soeur" por "sœur" (ligadura) NÃO é acento', FL.acentoNoQuase('soeur', 'sœur'), false);
+check('acento (aviso): palavra errada NÃO é acento', FL.acentoNoQuase('chat', 'étudiant'), false);
+check('acento (aviso): vazio NÃO é acento', FL.acentoNoQuase('', 'étudiant'), false);
 check('fr (f): só uma das formas continua ok', FR.avaliarRespostaDigitada('allemande', 'allemand / allemande'), 'ok');
 check('fr (f): vírgula no lugar da barra = ok', FR.avaliarRespostaDigitada('allemand, allemande', 'allemand / allemande'), 'ok');
 check('fr (f): ordem trocada = errou', FR.avaliarRespostaDigitada('allemande / allemand', 'allemand / allemande'), 'errou');

@@ -106,6 +106,8 @@ async function clozeType(page, blockF, typed){
   check('lacuna: sem acento = Quase com aviso dos acentos (2026-11-29; antes não contava)', r.score === 0.5 && r.almost && r.correctPanel && /acentos/.test(r.note), r);
   r = await clozeType(page, "l'âge", "l'age");
   check('lacuna: "l\'age" por "l\'âge" = Quase (caso da autora, 2026-11-29)', r.score === 0.5 && r.almost && /acentos/.test(r.note), r);
+  r = await clozeType(page, 'français / française', 'francais / francaise');
+  check('lacuna com duas formas ("un / une"): sem acento = Quase com o aviso dos acentos (P-060)', r.score === 0.5 && r.almost && /acentos/.test(r.note), r);
   r = await clozeType(page, 'sœur', 'soeur');
   check('lacuna: ligadura "soeur" continua Quase com o aviso genérico (sem falar de acento)', r.score === 0.5 && r.almost && !/acentos/.test(r.note), r);
   r = await clozeType(page, 'école', 'chat');
