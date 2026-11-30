@@ -4135,6 +4135,28 @@ window.I18N_CATALOG['en'] = {
   'mural.pick.label': 'Class or student:', // ALTA
   'mural.pick.all': 'Everyone', // ALTA
   'mural.pick.student': 'Choose a student', // ALTA
+  'mural.pick.home': '🏠 Home', // ALTA
+  'mural.pick.any': 'Choose a class or student', // ALTA
+  'mural.home.unreadTitle': 'New notes', // ALTA
+  'mural.home.unreadN': { one: '{n} note from students to read', other: '{n} notes from students to read' }, // ALTA
+  'mural.home.unreadNone': 'No new notes.', // ALTA
+  'mural.home.listTitle': 'Classes and students', // ALTA
+  'mural.home.individual': 'one-on-one', // ALTA
+  'mural.home.newN': { one: '{n} new', other: '{n} new' }, // ALTA
+  'mural.home.nextLabel': 'Next lesson:', // ALTA
+  'mural.home.noLesson': 'no lesson scheduled', // ALTA
+  'mural.home.openAria': 'Open the board for {name}', // ALTA
+  'mural.home.reviewAria': 'Review Bank for {name}', // ALTA
+  'mural.home.lessonsAria': 'Lessons for {name}', // ALTA
+  'mural.home.peopleAria': 'People in {name}', // ALTA
+  'mural.people.inClass': 'In this class ({n})', // ALTA
+  'mural.people.others': 'Other active students', // ALTA
+  'mural.people.noMatch': 'No students found.', // ALTA
+  'mural.people.none': 'No students in this class', // ALTA
+  'mural.people.btnAria': 'Students in this class: {names}. Tap to change.', // ALTA
+  'mural.people.aboutTitle': 'About this student', // ALTA
+  'mural.cover.rename': 'Rename the class', // ALTA
+  'mural.cover.renameAria': 'Rename the class {name}', // ALTA
   'mural.auto.lesson': '{name} logged a lesson:', // ALTA
   'mural.auto.material': '{name} shared a material:', // ALTA
   'mural.auto.homework': 'Homework: {hw}', // ALTA

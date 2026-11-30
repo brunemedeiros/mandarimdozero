@@ -11,7 +11,7 @@ const RB = {
   summary: null, itemsBy: {}, reviewsBy: {}, recapBy: {}, reqBy: {},
   view: 'students', tab: 'aulas', cur: null, filter: 'pendente', type: '', q: '', limit: 60,
   editingId: null, adding: false, studentForm: null, manualEditing: false, importPlan: null, importOpen: false,
-  sel: {}, moving: null, deleting: null, merge: null,
+  sel: {}, moving: null, deleting: null, merge: null, openFor: null,
   overview: { ord: { k: 'pending', dir: -1 }, f: { lg: 'todos', att: '0', aula: '0', q: '' }, data: null, loading: false, at: null },
 };
 const rbt = (k, p) => t('rb.' + k, p);
@@ -115,6 +115,12 @@ async function renderReviewBankView(){
     RB.view = ['students', 'overview', 'manual'].includes(rbLs.get('view')) ? rbLs.get('view') : 'students';
     RB.tab = ['desempenho', 'aulas', 'itens'].includes(rbLs.get('student-tab')) ? rbLs.get('student-tab') : 'aulas';
     try { const f = JSON.parse(rbLs.get('ov-filters') || 'null'); if (f) Object.assign(RB.overview.f, f, { q: '' }); } catch (e) {}
+  }
+  // Atalho "Revisão" do Início do Mural (shared/mural.js): abre no aluno do Banco ligado à conta ou à turma, se houver.
+  if (RB.openFor){
+    const f = RB.openFor; RB.openFor = null;
+    const hit = RB.students.find(x => x.status !== 'arquivado' && (f.classroomId ? x.classroom_id === f.classroomId : x.linked_student_id === f.studentId));
+    if (hit){ RB.cur = hit.id; RB.view = 'students'; rbLs.set('cur', hit.id); rbLs.set('view', 'students'); }
   }
   if (RB.cur && !RB.itemsBy[RB.cur]) { try { await rbLoadStudentData(RB.cur); } catch (e) { console.error(e); } }
   rbRender();
