@@ -8,6 +8,7 @@
   --mov-surgir: 160ms;   /* algo que aparece no mesmo lugar (resposta, aba) */
   --mov-entrar: 200ms;   /* questão/cartão novo, item que sai */
   --mov-janela: 240ms;   /* janela que cobre a tela */
+  --mov-menu: 150ms;     /* menu pequeno que abre colado ao botão (regra 5 de .claude/rules/menus-suspensos.md) */
   --mov-curva-entrar: cubic-bezier(.2, .8, .2, 1);  /* começa rápido e assenta (a mesma do ranking) */
 }
 
@@ -156,9 +157,9 @@
 
 .app-modal-overlay, .manual-modal-overlay, .age-ack-overlay, .tm-backdrop, .mais-backdrop.open{ animation: mov-fundo-in var(--mov-janela) ease-out; }
 .app-modal, .manual-modal, .tpop.age-ack-pop, .tm-panel{ animation: mov-janela-in var(--mov-janela) var(--mov-curva-entrar); }
-.lang-switcher-dropdown.open, .user-dropdown.open, .deck-more-menu[open] > .deck-more-menu-list{ transform-origin: top right; animation: mov-menu-in 180ms var(--mov-curva-entrar); }
-.tpop:not(.age-ack-pop){ transform-origin: var(--caret-x, 50%) 0; animation: mov-menu-in 180ms var(--mov-curva-entrar); }
-.sidebar-mais.open .sidebar-mais-menu{ transform-origin: left top; animation: mov-menu-in 180ms var(--mov-curva-entrar); }
+.lang-switcher-dropdown.open, .user-dropdown.open, .deck-more-menu[open] > .deck-more-menu-list{ transform-origin: top right; animation: mov-menu-in var(--mov-menu) var(--mov-curva-entrar); }
+.tpop:not(.age-ack-pop){ transform-origin: var(--caret-x, 50%) 0; animation: mov-menu-in var(--mov-menu) var(--mov-curva-entrar); }
+.sidebar-mais.open .sidebar-mais-menu{ transform-origin: left top; animation: mov-menu-in var(--mov-menu) var(--mov-curva-entrar); }
 /* Painel (Admin, Professora): janela nativa do navegador. Só a entrada; ao fechar ela some na hora, como antes. */
 dialog[open]{ animation: mov-fundo-in var(--mov-janela) ease-out; }
 dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-curva-entrar); }
@@ -208,4 +209,15 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
 @media (prefers-reduced-motion: reduce){
   .daily-challenge-progress-fill.dc-anim{ transition:none; }
   .daily-challenge-card.dc-done-now .dc-done-pill, .daily-challenge-card.dc-done-now .daily-challenge-icon-sq{ animation:none; }
+}
+/* Card "Missões do dia" da Trilha (dona, 2026-11-28): mesma animação, no tamanho do card (a lógica é a mesma da tela acima). */
+.dcs-fill.dc-anim{ transition: width .7s cubic-bezier(.22,.8,.3,1); }
+.dcs-card{ transition: border-color .3s ease, background-color .3s ease; }
+.dcs-card .dc-done-pill{ font-size:10.5px; padding:4px 7px; }
+.dcs-card.dc-done-now .dc-done-pill{ display:inline-block; animation: dc-pop .38s cubic-bezier(.3,1.6,.5,1) both; }
+.dcs-card.dc-done-now .dcs-fraction{ display:none; }
+.dcs-card.dc-done-now .dcs-icon-sq{ animation: dc-bounce .5s ease both; }
+@media (prefers-reduced-motion: reduce){
+  .dcs-fill.dc-anim{ transition:none; }
+  .dcs-card.dc-done-now .dc-done-pill, .dcs-card.dc-done-now .dcs-icon-sq{ animation:none; }
 }

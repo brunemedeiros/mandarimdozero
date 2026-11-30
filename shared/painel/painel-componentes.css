@@ -369,6 +369,12 @@
 .painel details.p-menu > summary::-webkit-details-marker{ display: none; }
 .painel details.p-menu > summary::after{ display: none; }
 .painel details.p-menu[data-alinhar="fim"] > .p-menu-lista{ left: auto; right: 0; }
+.painel details.p-menu[data-abre="acima"] > .p-menu-lista{ top: auto; bottom: calc(100% + .4rem); } /* posto pelo painel-ui.js quando não cabe embaixo */
+/* Celular: botão ⋯ e itens com 44 px (regra 1 de .claude/rules/menus-suspensos.md), inclusive o botão pequeno das linhas de tabela. */
+@media (max-width: 899px){
+  .painel details.p-menu > summary, .painel details.p-menu > summary.p-pequeno{ min-height: 44px; min-width: 44px; }
+  .painel .p-menu-lista .p-menu-item{ min-height: 44px; }
+}
 
 /* ---------- Tecla (KBD do shadcn) ---------- */
 .painel kbd{ display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.5rem; padding: 0 .4rem; border: 1px solid var(--p-linha); border-bottom-width: 2px; border-radius: 6px; background: var(--p-superficie); color: var(--p-tinta-suave); font-family: inherit; font-size: .75rem; font-weight: 800; line-height: 1; }
@@ -426,6 +432,11 @@
 .painel .p-combo-lista li[aria-selected="true"]::after{ content: "\2713"; color: var(--p-marca-escura); font-weight: 800; }
 .painel .p-combo-vazio{ margin: 0; padding: .6rem .7rem; color: var(--p-tinta-suave); font-size: .88rem; }
 .painel .p-combo-vazio[hidden]{ display: none; }
+/* Busca em menu comum (select[data-p-busca], painel-ui.js): ocupa o lugar do select; fora do painel a própria caixa é .painel. */
+.p-busca-select{ display: inline-block; vertical-align: middle; width: 100%; max-width: 22rem; min-width: 12rem; }
+.painel.p-busca-select{ background: transparent; }
+.p-busca-select .p-combo-lista li{ font-weight: 600; }
+@media (max-width: 899px){ .p-busca-select .p-grupo-entrada{ min-height: 44px; } .p-busca-select input{ font-size: 16px; } .p-busca-select .p-combo-lista li{ min-height: 44px; } }
 
 /* ---------- Bloco que abre e fecha (Collapsible do shadcn) ---------- */
 .painel .p-colapsavel{ display: grid; gap: .5rem; max-width: 26rem; margin: 0; }
@@ -695,3 +706,6 @@
 .painel input[type=checkbox]:not([role=switch]):checked[disabled]{ --pico-background-color:var(--on-disabled-fill); background-color:var(--on-disabled-fill); border-color:var(--on-disabled-fill); }
 .painel input[type=checkbox][role=switch][disabled]{ --pico-background-color:var(--disabled-fill); background-color:var(--disabled-fill); border-color:var(--disabled-fill); }
 .painel input[type=checkbox][role=switch][disabled]::before{ background:var(--on-disabled-fill); opacity:.6; }
+
+/* Opção grande de janela (jp-opcao) sem o quadradinho do ícone: uma coluna só (ex.: categorias do Reportar, 2026-11-29). */
+.janela-painel.painel button.jp-opcao.jp-sem-icone{ grid-template-columns: minmax(0, 1fr); }

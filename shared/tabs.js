@@ -109,7 +109,23 @@ function createTabSwitcher({ onBeforeSwitch, tabHandlers }){
   });
   box.querySelectorAll('[role="menuitem"]').forEach(i => i.addEventListener('click', () => set(false)));
   document.addEventListener('click', (e) => { if (!box.contains(e.target)) set(false); });
+  // Teclado (regra 3 de .claude/rules/menus-suspensos.md): seta para baixo no
+  // botão abre e vai ao 1º item; setas andam entre os itens; Esc fecha.
+  const items = () => [...box.querySelectorAll('[role="menuitem"]')].filter(i => i.getClientRects().length > 0);
+  btn.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault(); e.stopPropagation(); clearTimeout(timer); pinned = true; set(true);
+    const list = items(); if (list.length) list[e.key === 'ArrowDown' ? 0 : list.length - 1].focus();
+  });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && box.classList.contains('open')){ set(false); btn.focus(); }
+    if (!box.classList.contains('open')) return;
+    if (e.key === 'Escape'){ set(false); btn.focus(); return; }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key) || !box.contains(document.activeElement)) return;
+    const list = items(); if (!list.length) return;
+    e.preventDefault();
+    const i = list.indexOf(document.activeElement);
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1
+      : i < 0 ? 0 : (i + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
+    list[next].focus();
   });
 })();

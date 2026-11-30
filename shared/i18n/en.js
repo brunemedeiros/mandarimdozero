@@ -464,6 +464,7 @@ window.I18N_CATALOG['en'] = {
   'trail.levelReview.goal': 'Dictations that bring together everything you learned across the level. Optional.', // ALTA
   'trail.dailyMissions.caption': '🎯 Daily missions', // ALTA
   'trail.dailyMissions.doneNow': '✓ Done!', // ALTA
+  'trail.dailyMissions.doneNowAria': 'Mission complete: {label}', // ALTA
   'trail.levelPreparing': 'The content for level {level} is still being prepared.', // ALTA
   'trail.module.label': 'Module {n} · {title}', // ALTA
   'trail.levelTest.eyebrow': 'Level test', // ALTA
@@ -2830,10 +2831,54 @@ window.I18N_CATALOG['en'] = {
   'admin.overview.exit.more': 'Show {n} more', // ALTA
   'admin.overview.exit.weekOf': 'week of {day}', // ALTA
   'admin.overview.exit.empty': 'No answers yet. When someone leaves through the email link and picks a reason, it shows up here.', // ALTA
-  'admin.overview.exit.note': 'Anonymous answers from the "Stop receiving" page: only the week and the reason are saved, never the account or the time, so there is no way to tell who answered. People who leave with the Gmail unsubscribe button, or without picking a reason, do not appear.', // ALTA
+  'admin.overview.exit.note': 'Anonymous answers from the "Stop receiving" page: we only save the week and the reason, never the account or the time.', // ALTA
   'admin.overview.empty.scope': 'No accounts for this choice.', // ALTA
   'admin.overview.error': 'Couldn\'t load the Overview.', // ALTA
   'admin.overview.retry': 'Try again', // ALTA
+  'admin.overview.week.title': 'Which day of the week people study most', // ALTA
+  'admin.overview.week.avg': '{n} per day on average', // ALTA
+  'admin.overview.week.top': 'most study', // ALTA
+  'admin.overview.week.note': 'Average number of people who studied on each weekday in the chosen period (Brasília time). Helps decide when to send notices.', // ALTA
+  'admin.overview.week.noteShort': 'With 7 days, each weekday appears only once. Choose 30 or 90 days to see a more reliable pattern.', // ALTA
+  'admin.overview.att.title': 'Needs your attention', // ALTA
+  'admin.overview.att.allClear': 'All caught up ✓', // ALTA
+  'admin.overview.att.reports': 'Unanswered reports', // ALTA
+  'admin.overview.att.requests': 'Student requests in the Review Bank', // ALTA
+  'admin.overview.att.bankItems': 'Review Bank items to check (last 7 days)', // ALTA
+  'admin.overview.att.bankTotal': '{n} in total', // ALTA
+  'admin.overview.att.classes': 'Classes to check', // ALTA
+  'admin.overview.att.classesDetail': '{notion} from Notion · {gcal} from Google Calendar', // ALTA
+  'admin.overview.att.invites': 'Expired student invites', // ALTA
+  'admin.overview.att.routinesTitle': 'Automatic routines', // ALTA
+  'admin.overview.att.last': 'last run {when}', // ALTA
+  'admin.overview.att.tzNote': 'Times in Brasília time.', // ALTA
+  'admin.overview.att.sentOnly': '(only the send order)', // ALTA
+  'admin.overview.att.sentOnlyNote': 'For the daily notices we can only see that the order was sent, not whether it finished well.', // ALTA
+  'admin.overview.att.state.ok': 'Working', // ALTA
+  'admin.overview.att.state.late': 'Late', // ALTA
+  'admin.overview.att.state.error': 'Error', // ALTA
+  'admin.overview.att.state.off': 'Off', // ALTA
+  'admin.overview.att.state.unknown': 'No information', // ALTA
+  'admin.overview.att.detail.reconnect': 'the account needs to be reconnected', // ALTA
+  'admin.overview.att.detail.sync_failed': 'the last sync failed', // ALTA
+  'admin.overview.att.detail.stuck': 'a run got stuck', // ALTA
+  'admin.overview.att.detail.send_failed': 'there was a sending error', // ALTA
+  'admin.overview.att.detail.disabled': 'turned off in the scheduler', // ALTA
+  'admin.overview.att.detail.not_connected': 'not connected', // ALTA
+  'admin.overview.att.detail.cron_failed': 'the last run failed', // ALTA
+  'admin.overview.att.detail.some_failed': 'some accounts failed', // ALTA
+  'admin.overview.att.rot.bank_notebooks': 'Review Bank: reading the notebooks', // ALTA
+  'admin.overview.att.rot.bank_cards': 'Review Bank: overnight cards', // ALTA
+  'admin.overview.att.rot.bank_sweep': 'Review Bank: routine queue', // ALTA
+  'admin.overview.att.rot.gcal': 'Google Calendar', // ALTA
+  'admin.overview.att.rot.notion': 'Notion', // ALTA
+  'admin.overview.att.rot.cards_digest': 'New cards email', // ALTA
+  'admin.overview.att.rot.notifications': 'Daily notices and push', // ALTA
+  'admin.overview.att.rot.duo_weekly': 'Weekly pair (Friends)', // ALTA
+  'admin.overview.att.rot.purge_restart': 'Cleanup of course restart copies', // ALTA
+  'admin.overview.att.rot.purge_typed': 'Cleanup of text typed in the Review Bank', // ALTA
+  'admin.overview.att.rot.oauth_purge': 'Cleanup of pending connections (Google and Notion)', // ALTA
+  'reports.filter.openUnanswered': 'Open, unanswered', // ALTA
   'panel.tab.notifications': 'Notifications', // ALTA
   'panel.tab.reports': 'Reports', // ALTA
   'panel.tab.plans': 'Plans', // ALTA
@@ -4690,4 +4735,6 @@ window.I18N_CATALOG['en'] = {
   'publicProfile.footer.askZh': 'Want to study Mandarin too?', // ALTA
   'publicProfile.footer.cta': 'Create my account →', // ALTA
   'publicDeck.modal.title': 'Public Deck', // ALTA
+  'painel.busca.vazio': 'Nothing matches those letters.', // ALTA
+  'panel.classLog.whoPlaceholder': 'Choose students or a class', // ALTA
 };

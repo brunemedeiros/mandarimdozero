@@ -110,8 +110,11 @@ function vocabAnswerCorrect(typed, expected){
   return lessonTypedAnswerResult(typed, expected) === 'ok';
 }
 
-check('"étudiant" vs "etudiant" (sem acento) → correto -- comportamento já existente, preservado', vocabAnswerCorrect('etudiant', 'étudiant'), true);
-check('"où" vs "ou" (sem acento) → correto -- mesmo motivo', vocabAnswerCorrect('ou', 'où'), true);
+// Decisão da autora (2026-11-29): na trilha, falta de acento = Quase (antes não contava, decisão de 2026-09-16).
+check('"étudiant" vs "etudiant" (sem acento) → Quase, não certo total (2026-11-29)', lessonTypedAnswerResult('etudiant', 'étudiant'), 'quase');
+check('"où" vs "ou" (sem acento) → Quase (2026-11-29)', lessonTypedAnswerResult('ou', 'où'), 'quase');
+check('"étudiant" exato → ok (2026-11-29)', lessonTypedAnswerResult('étudiant', 'étudiant'), 'ok');
+check('"ÉTUDIANT" (maiúscula) → ok: maiúscula não conta (2026-11-29)', lessonTypedAnswerResult('ÉTUDIANT', 'étudiant'), 'ok');
 check('maiúscula não afeta: "Étudiant" vs "étudiant" → correto', vocabAnswerCorrect('Étudiant', 'étudiant'), true);
 check('erro de verdade continua errado: "prennons" vs "prenons" → incorreto', vocabAnswerCorrect('prennons', 'prenons'), false);
 check('forma dupla aceita: "un" vs "un / une" → correto (uma das formas basta)', vocabAnswerCorrect('un', 'un / une'), true);

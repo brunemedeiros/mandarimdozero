@@ -125,6 +125,38 @@ function aovChartsHTML(stats){
   </div>`;
 }
 
+// ---- Dia da semana com mais estudo (pedido da autora, 2026-11-29: ajuda a escolher o horário dos avisos) ----
+// Sem dado novo do banco: média, por dia da semana, de quantas pessoas estudaram (série diária que já vem em stats.series, dia de
+// São Paulo). Segunda a domingo; nomes pelo Intl no idioma do site. O dia com a maior média leva o selo "mais estudo".
+const AOV_WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+function aovWeekdayName(dow){
+  const ref = new Date(2026, 10, 1 + ((dow - 0 + 7) % 7)); // 01/11/2026 foi domingo
+  const txt = fmtDate(ref, { weekday: 'long' });
+  return txt ? txt.charAt(0).toUpperCase() + txt.slice(1) : String(dow);
+}
+function aovWeekdayStats(series){
+  const acc = {}; AOV_WEEK_ORDER.forEach(d => { acc[d] = { sum: 0, n: 0 }; });
+  (series || []).forEach(s => {
+    const d = aovParseDay(s.day); if (!d) return;
+    const a = acc[d.getDay()]; a.sum += Number(s.active) || 0; a.n += 1;
+  });
+  return AOV_WEEK_ORDER.map(dow => ({ dow, n: acc[dow].n, avg: acc[dow].n ? acc[dow].sum / acc[dow].n : 0 }));
+}
+function aovWeekdayHTML(stats, days){
+  const rows = aovWeekdayStats(stats && stats.series);
+  const max = Math.max(0, ...rows.map(r => r.avg));
+  const fmt = (v) => typeof fmtNumber === 'function' ? fmtNumber(v, { maximumFractionDigits: 1 }) : String(Math.round(v * 10) / 10);
+  const body = max === 0 ? `<p class="p-subtitulo p-nota">${aovEsc(t('admin.overview.chart.empty'))}</p>`
+    : `<div class="p-barras">${rows.map(r => {
+        const pct = Math.round(r.avg / max * 100), top = r.avg === max;
+        const name = aovWeekdayName(r.dow);
+        return `<div class="p-barra-linha${top ? ' aov-dia--top' : ''}" data-aov-dia="${r.dow}"><div class="p-barra-topo"><span>${aovEsc(name)}${top ? ` <span class="p-selo p-selo--ok">${aovEsc(t('admin.overview.week.top'))}</span>` : ''}</span><span>${aovEsc(t('admin.overview.week.avg', { n: fmt(r.avg) }))}</span></div>
+          <div class="p-barra" role="img" aria-label="${aovEsc(`${name}: ${t('admin.overview.week.avg', { n: fmt(r.avg) })}`)}"><i style="--v:${pct}%"></i></div></div>`;
+      }).join('')}</div>`;
+  return `<article data-aov="dia-semana"><header><h3>${aovEsc(t('admin.overview.week.title'))}</h3></header>${body}
+    <small class="p-subtitulo p-nota">${aovEsc(t(Number(days) <= 7 ? 'admin.overview.week.noteShort' : 'admin.overview.week.note'))}</small></article>`;
+}
+
 // ---- engajamento (faixas clicáveis) ----
 // people = [{ user_id, display_name, username, days, new_account }]; openable(id) diz se dá para abrir a ficha (só Meus alunos).
 function aovPersonHTML(p, opts){
@@ -210,6 +242,70 @@ function aovPlansHTML(stats){
     <small class="p-subtitulo p-nota">${aovEsc(t('admin.overview.plans.note'))}</small></article>`;
 }
 
+// ---- Precisa de você e saúde das rotinas (Fase 2; RPC admin_attention_summary, migration 160) ----
+// att = { counts: {...}, routines: [{ key, name, source, state, detail, last_run }] }. Contagem null aparece "?", nunca "0".
+// Cada pendência é um botão (data-aov-ir) que leva à aba certa; convites vencidos só aparecem quando houver (decisão da autora).
+const AOV_ROUTINE_STATE = {
+  ok: { cls: 'p-selo--ok', icon: '✓' }, late: { cls: 'p-selo--aviso', icon: '!' }, error: { cls: 'p-selo--erro', icon: '×' },
+  off: { cls: '', icon: '–' }, unknown: { cls: '', icon: '?' },
+};
+function aovCount(v){ return v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v); }
+function aovAttItemHTML(go, n, label, detail){
+  const val = n === null ? '?' : aovNum(n);
+  const zero = n === 0 ? ' aov-pend--zero' : '';
+  return `<button type="button" class="aov-pend${zero}" data-aov-ir="${aovEsc(go)}">
+    <span class="aov-pend-num">${aovEsc(val)}</span><span class="aov-pend-txt"><b>${aovEsc(label)}</b>${detail ? `<small>${aovEsc(detail)}</small>` : ''}</span></button>`;
+}
+function aovRoutineLastHTML(iso){
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return fmtDate(d, { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+function aovRoutineName(r){
+  if (r.key === 'job') return String(r.name || '');
+  const k = `admin.overview.att.rot.${r.key}`;
+  const v = t(k);
+  return v === k ? String(r.name || r.key || '') : v;
+}
+function aovRoutineHTML(r){
+  const st = AOV_ROUTINE_STATE[r.state] ? r.state : 'unknown';
+  const meta = AOV_ROUTINE_STATE[st];
+  const detail = r.detail && r.detail !== 'late' ? t(`admin.overview.att.detail.${r.detail}`) : '';
+  const last = aovRoutineLastHTML(r.last_run);
+  const sent = r.source === 'cron_http' ? ` <small class="aov-rot-nota">${aovEsc(t('admin.overview.att.sentOnly'))}</small>` : '';
+  return `<li class="aov-rot" data-aov-rot="${aovEsc(r.key === 'job' ? r.name : r.key)}" data-estado="${st}">
+    <span class="p-selo ${meta.cls}"><span aria-hidden="true">${meta.icon}</span> ${aovEsc(t(`admin.overview.att.state.${st}`))}</span>
+    <span class="aov-rot-nome">${aovEsc(aovRoutineName(r))}${sent}</span>
+    <small class="aov-rot-quando">${last ? aovEsc(t('admin.overview.att.last', { when: last })) : ''}${detail ? `${last ? ' · ' : ''}${aovEsc(detail)}` : ''}</small></li>`;
+}
+function aovAttentionHTML(att){
+  if (!att || typeof att !== 'object') return '';
+  const c = att.counts || {};
+  const reports = aovCount(c.reports_unanswered), req = aovCount(c.bank_requests);
+  const week = aovCount(c.bank_items_week), total = aovCount(c.bank_items_total);
+  const notion = aovCount(c.classes_notion), gcal = aovCount(c.classes_gcal), invites = aovCount(c.invites_expired);
+  const classes = notion === null || gcal === null ? null : notion + gcal;
+  const items = [
+    aovAttItemHTML('reports', reports, t('admin.overview.att.reports'), ''),
+    aovAttItemHTML('bank', req, t('admin.overview.att.requests'), ''),
+    aovAttItemHTML('bank', week, t('admin.overview.att.bankItems'), total === null ? '' : t('admin.overview.att.bankTotal', { n: aovNum(total) })),
+    aovAttItemHTML('check', classes, t('admin.overview.att.classes'), notion === null || gcal === null ? '' : t('admin.overview.att.classesDetail', { notion: aovNum(notion), gcal: aovNum(gcal) })),
+  ];
+  if (invites === null || invites > 0) items.push(aovAttItemHTML('students', invites, t('admin.overview.att.invites'), ''));
+  const allClear = [reports, req, week, classes].every(n => n === 0) && (invites === 0);
+  const routines = Array.isArray(att.routines) ? att.routines : [];
+  const hasSentOnly = routines.some(r => r.source === 'cron_http');
+  return `<article class="aov-atencao" data-aov="atencao" aria-labelledby="aov-atencao-titulo">
+    <header><h3 id="aov-atencao-titulo">${aovEsc(t('admin.overview.att.title'))}</h3></header>
+    ${allClear ? `<p class="aov-tudo-em-dia" data-aov="tudo-em-dia">${aovEsc(t('admin.overview.att.allClear'))}</p>` : ''}
+    <div class="aov-pendencias">${items.join('')}</div>
+    ${routines.length ? `<h4 class="aov-rot-titulo">${aovEsc(t('admin.overview.att.routinesTitle'))}</h4>
+      <ul class="aov-rotinas" data-aov="rotinas">${routines.map(aovRoutineHTML).join('')}</ul>
+      <small class="p-subtitulo p-nota">${aovEsc(t('admin.overview.att.tzNote'))}${hasSentOnly ? ` ${aovEsc(t('admin.overview.att.sentOnlyNote'))}` : ''}</small>` : ''}
+  </article>`;
+}
+
 // ---- página ----
 function aovLoadingHTML(){
   return `<div class="p-carregando" role="status"><span class="p-spinner" aria-hidden="true"></span><span>${aovEsc(t('analytics.loading'))}</span></div>`;
@@ -278,6 +374,7 @@ function aovBodyHTML(st, openable){
   const mine = st.scope === 'mine';
   return `${aovXpAlertsHTML(st.xpAlerts)}${aovKpisHTML(st.stats, st.scope)}
     ${aovChartsHTML(st.stats)}
+    ${aovWeekdayHTML(st.stats, st.days)}
     <div class="p-grade-2 aov-blocos">
       ${aovEngagementHTML(st.stats, st.openBand, openable)}
       ${mine ? aovSituationHTML(st.situation, st.openSit) : aovPlansHTML(st.stats)}
@@ -289,6 +386,7 @@ function aovBodyHTML(st, openable){
 function aovPageHTML(st, openable){
   return `<div class="painel"><div class="p-pagina" data-aov="pagina">
     <header class="p-cabecalho"><div><h2>${aovEsc(t('admin.overview.title'))}</h2><span class="p-subtitulo">${aovEsc(t('admin.overview.sub'))}</span></div></header>
+    <div data-aov="atencao-caixa">${aovAttentionHTML(st.attention)}</div>
     ${aovFiltersHTML(st)}
     <div class="p-secoes" data-aov="corpo" aria-live="polite">${aovBodyHTML(st, openable)}</div>
   </div></div>`;

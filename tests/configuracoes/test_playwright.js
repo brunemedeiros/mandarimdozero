@@ -166,6 +166,13 @@ let ok = 0, bad = 0; const chk = (n, c) => { if (c) ok++; else { bad++; console.
     await page.evaluate(() => renderNotificationPreferencesView()); await page.waitForTimeout(300);
     await page.$eval('#notif-pref-email-switch', e => e.click()); await page.waitForTimeout(250);
     chk(lang + ': desligar os e-mails em geral desliga o semanal também (não sobra e-mail escondido)', await page.evaluate(() => { const c = window.__SAVED.at(-1); return c.cartoes_professora.length === 0 && c.cartoes_professora_semanal.length === 0; }));
+    // P-032: ligar o botão geral NÃO troca o resumo semanal pelo diário
+    await page.evaluate(() => { window.__P = { channels: { estudo: [], cartoes_professora: [], cartoes_professora_semanal: ['email'] }, quiet_hours_start: null, quiet_hours_end: null }; window.__SAVED = []; });
+    await page.evaluate(() => setAllCategoriesChannel('email', true)); await page.waitForTimeout(100);
+    chk(lang + ': ligar os e-mails em geral com o semanal escolhido mantém o semanal (o do dia continua desligado)', await page.evaluate(() => { const c = window.__SAVED.at(-1); return c.cartoes_professora_semanal[0] === 'email' && c.cartoes_professora.length === 0 && c.estudo.includes('email'); }));
+    await page.evaluate(() => { window.__P = { channels: { estudo: [], cartoes_professora: [], cartoes_professora_semanal: [] }, quiet_hours_start: null, quiet_hours_end: null }; window.__SAVED = []; });
+    await page.evaluate(() => setAllCategoriesChannel('email', true)); await page.waitForTimeout(100);
+    chk(lang + ': ligar os e-mails em geral sem o semanal liga o aviso do dia (como antes)', await page.evaluate(() => { const c = window.__SAVED.at(-1); return c.cartoes_professora[0] === 'email' && c.cartoes_professora_semanal.length === 0; }));
     chk(lang + ': caixinhas da matriz com nome acessível', await page.evaluate(() => [...document.querySelectorAll('.cfg-matriz input')].every(i => (i.getAttribute('aria-label') || '').includes(':'))));
     await ctx.close();
   }

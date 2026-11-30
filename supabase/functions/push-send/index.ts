@@ -79,7 +79,8 @@ Deno.serve(async (req: Request) => {
   const { data: subscriptions, error } = await supabase.from('push_subscriptions').select('*');
   if (error) {
     console.error('push-send: falha ao ler push_subscriptions', error);
-    return json({ ok: false, error: error.message }, 500);
+    // Resposta genérica: o detalhe do banco fica só no registro da função (auditoria, 2026-11-28).
+    return json({ ok: false, error: 'read_failed' }, 500);
   }
 
   const messagePayload = JSON.stringify({
@@ -109,10 +110,12 @@ Deno.serve(async (req: Request) => {
         removed++;
       } else {
         errors.push(String(e?.message || e));
+        console.error('push-send: falha ao enviar', e?.statusCode || '', String(e?.message || e).slice(0, 300));
       }
     }
   }
 
-  const summary = { ok: true, sent, removed, errorCount: errors.length, errors: errors.slice(0, 5) };
+  // Só a contagem volta para o navegador; as mensagens do serviço de push ficam no registro da função (auditoria, 2026-11-28).
+  const summary = { ok: true, sent, removed, errorCount: errors.length };
   return json(summary);
 });

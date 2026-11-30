@@ -292,7 +292,9 @@ async function fill(page, wrongIdx){
     check('Enter vira chip; sem resultado avisa', s3.chips.join() === 'manger,être' && s3.empty === 'Esse verbo ainda não está na lista.', s3);
     check('com chips, filtros ficam de lado e a conta usa os 2 verbos', s3.off && s3.dis && /12/.test(s3.hint), s3);
     await page.keyboard.press('Escape');
-    check('Esc limpa e fecha a lista', await page.evaluate(() => document.getElementById('conj-search-list').hidden && !document.getElementById('conj-search-input').value));
+    check('1º Esc fecha a lista e guarda o texto', await page.evaluate(() => document.getElementById('conj-search-list').hidden && document.getElementById('conj-search-input').value === 'xyzw' && document.getElementById('conj-search-input').getAttribute('aria-expanded') === 'false'));
+    await page.keyboard.press('Escape');
+    check('2º Esc apaga o texto', await page.evaluate(() => document.getElementById('conj-search-list').hidden && !document.getElementById('conj-search-input').value));
     await page.click('#conj-search-input'); await page.keyboard.type('fin');
     await page.click('#conj-search-list .conj-search-opt[data-verb="finir"]');
     await page.click('.conj-chip-x[data-verb="manger"]');

@@ -10,7 +10,7 @@
 
 const ADMIN_OVERVIEW = {
   days: 30, scope: 'mine', language: 'all',
-  stats: null, statsError: false, reviews: null, reviewsError: false, situation: null, xpAlerts: null, exitSummary: null,
+  stats: null, statsError: false, reviews: null, reviewsError: false, situation: null, xpAlerts: null, exitSummary: null, attention: null, attentionToken: 0,
   openBand: null, openSit: null,
   token: 0, bound: false,
 };
@@ -121,6 +121,7 @@ function adminOverviewBind(wrap){
     if ((el = q('[data-aov-quem]'))){ const v = el.dataset.aovQuem; if (v !== st.scope){ st.scope = v; adminOverviewRenderFilters(); adminOverviewLoad(); } return; }
     if ((el = q('[data-aov-idioma]'))){ const v = el.dataset.aovIdioma; if (v !== st.language){ st.language = v; adminOverviewRenderFilters(); adminOverviewLoad(); } return; }
     if ((el = q('[data-aov-tentar]'))){ adminOverviewLoad(); return; }
+    if ((el = q('[data-aov-ir]'))){ adminOverviewGo(el.dataset.aovIr); return; }
     if ((el = q('[data-aov-ficha]'))){ adminOverviewOpenFicha(el.dataset.aovFicha, el.dataset.aovFichaLang || ''); return; }
     if ((el = q('[data-aov-faixa]'))){
       const b = el.dataset.aovFaixa;
@@ -138,6 +139,45 @@ function adminOverviewBind(wrap){
   });
 }
 
+// ---------- Precisa de você e saúde das rotinas (Fase 2, migration 160) ----------
+// Busca à parte e independente dos filtros. Falha = a caixa some; nunca derruba a Visão Geral (mesmo padrão dos blocos de XP e
+// de motivos de saída). A tela só esconde: quem barra é a RPC (not_authorized para quem não é admin).
+async function adminOverviewFetchAttention(){
+  try {
+    const { data, error } = await supabaseClient.rpc('admin_attention_summary');
+    if (error || !data || typeof data !== 'object') return null;
+    return data;
+  } catch (e) { return null; }
+}
+async function adminOverviewLoadAttention(){
+  const st = ADMIN_OVERVIEW;
+  const token = ++st.attentionToken;
+  const data = await adminOverviewFetchAttention();
+  if (token !== st.attentionToken) return;
+  st.attention = data;
+  const box = adminOverviewWrap() && adminOverviewWrap().querySelector('[data-aov="atencao-caixa"]');
+  if (box) box.innerHTML = aovAttentionHTML(data);
+}
+
+// Atalhos da caixa: só gravam o estado da tela de destino e trocam de aba; quem desenha é o render da própria aba (sem corrida
+// com renderTeacherPanelView, que espera as permissões e chama a seção guardada).
+function adminOverviewGo(target){
+  if (target === 'reports'){
+    if (typeof ADMIN_REPORTS_STATE !== 'undefined') ADMIN_REPORTS_STATE.statusFilter = 'open_unanswered';
+    if (typeof switchAdminPanelSection === 'function') switchAdminPanelSection('reports');
+    return;
+  }
+  if (typeof TEACHER_PANEL_STATE === 'undefined' || typeof switchTab !== 'function') return;
+  if (target === 'bank'){ TEACHER_PANEL_STATE.section = 'flashcards'; TEACHER_PANEL_STATE.cardsSub = 'bank'; }
+  else if (target === 'check'){
+    TEACHER_PANEL_STATE.section = 'classlogs';
+    if (typeof ADMIN_CLASS_LOGS_STATE !== 'undefined') ADMIN_CLASS_LOGS_STATE.view = 'check';
+  }
+  else if (target === 'students') TEACHER_PANEL_STATE.section = 'students';
+  else return;
+  switchTab('teacher-panel');
+}
+
 function renderAdminOverviewView(){
   const wrap = adminOverviewWrap();
   if (!wrap) return;
@@ -146,6 +186,8 @@ function renderAdminOverviewView(){
     return;
   }
   adminOverviewBind(wrap);
+  ADMIN_OVERVIEW.attention = null;
   wrap.innerHTML = aovPageHTML(ADMIN_OVERVIEW, adminOverviewOpenable);
   adminOverviewLoad();
+  adminOverviewLoadAttention();
 }

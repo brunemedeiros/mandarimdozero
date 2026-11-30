@@ -208,7 +208,7 @@ function rbLinkLineHTML(s){
   const taken = new Set(RB.students.filter(x => x.linked_student_id && x.language_app_key === s.language_app_key).map(x => x.linked_student_id));
   const cands = RB.links.filter(l => l.language_app_key === s.language_app_key && !taken.has(l.student_id));
   const pick = cands.length
-    ? `<select id="rb-link-pick" aria-label="${rbH(rbt('linkPick'))}">${cands.map(l => `<option value="${rbH(l.student_id)}">${l.display_name ? rbH(l.display_name) + ' ' : ''}@${rbH(l.username || '?')}</option>`).join('')}</select> <button class="rb-btn" data-rb="link" data-id="${rbH(s.id)}">${rbH(rbt('link'))}</button>`
+    ? `<select id="rb-link-pick" data-p-busca aria-label="${rbH(rbt('linkPick'))}">${cands.map(l => `<option value="${rbH(l.student_id)}">${l.display_name ? rbH(l.display_name) + ' ' : ''}@${rbH(l.username || '?')}</option>`).join('')}</select> <button class="rb-btn" data-rb="link" data-id="${rbH(s.id)}">${rbH(rbt('link'))}</button>`
     : `<span>${rbH(rbt('noLinkable'))}</span>`;
   const rooms = RB.classrooms.filter(c => c.language_app_key === s.language_app_key);
   const classPick = rooms.length
@@ -850,7 +850,9 @@ function rbWire(wrap){
       else if (a === 'filter'){ RB.sel = {}; RB.filter = b.dataset.f; RB.limit = 60; rbRender(); }
       else if (a === 'more'){ RB.limit += 60; document.getElementById('rb-list').innerHTML = rbListHTML(rbStudentById(RB.cur)); }
       else if (a === 'item-new'){ RB.adding = true; RB.editingId = null; rbRender(); }
-      else if (a === 'goto-item'){ const it = rbFindItem(id); if (!it) return; RB.tab = 'itens'; rbLs.set('student-tab', RB.tab); RB.filter = 'todos'; RB.type = ''; RB.q = it.question || it.answer || ''; RB.editingId = null; RB.adding = false; rbRender();
+      else if (a === 'goto-item'){ const it = rbFindItem(id); if (!it) return; RB.tab = 'itens'; rbLs.set('student-tab', RB.tab); RB.filter = 'todos'; RB.type = ''; RB.q = ''; RB.editingId = null; RB.adding = false;
+        // Sem busca (antes enchia a busca com a pergunta e a lista ficava presa num item só): a lista mostra o bastante para incluir o item.
+        const at = rbFilteredItems(rbStudentById(RB.cur)).findIndex(x => x.id === id); RB.limit = Math.max(60, at + 1); rbRender();
         const el = document.querySelector('.rb-item[data-item="' + id + '"]'); if (el){ el.classList.add('is-focus'); el.scrollIntoView({ block: 'center' }); } }
       else if (a === 'item-edit'){ RB.editingId = id; RB.adding = false; rbRender(); }
       else if (a === 'item-cancel'){ RB.editingId = null; RB.adding = false; rbRender(); }
