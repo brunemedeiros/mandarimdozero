@@ -68,6 +68,8 @@ Se uma regra deste arquivo ficar específica de uma pasta, mova-a para `.claude/
 - **Google Analytics 4 com consentimento** (dona, 2026-11-14; substitui "sem telemetria de terceiros"): GA4 só em
   `app.profbrune.com.br` (páginas abertas e app), modo básico (o código do Google só carrega depois do "Aceitar"; confirmado em 2026-11-15), nada
   de dado pessoal nem endereço com convite/token, sem Admin. Detalhes: `docs/historico/35-google-analytics-consentimento.md`.
+- **Janela de novidades** (autora, 2026-11-30): toda mudança visível ganha janelinha (desenho do assunto, "Saiba mais" para artigo
+  da Central de Ajuda, que nasce em pt-BR e en), com prévia para a autora antes. Detalhes: `.claude/rules/novidades.md`.
 - **E-mails**: todo e-mail do site (Supabase Auth, Edge Functions, Resend) segue o padrão Prof Brune
   (`docs/email/PADRAO-EMAIL.md`, modelo `docs/email/supabase/confirmar-conta.html`; detalhes em `.claude/rules/email.md`).
 
@@ -105,7 +107,7 @@ Se uma regra deste arquivo ficar específica de uma pasta, mova-a para `.claude/
 ## Índice
 
 - Regras por área (carregam sozinhas): `.claude/rules/` -- frontend-fr-zh, flashcards-motor, decks-review,
-  supabase, i18n, conteudo-trilha, audio-tts, testes, admin-professora, painel-design-system, email, xp, onde-fica-cada-coisa, menus-suspensos.
+  supabase, i18n, conteudo-trilha, audio-tts, testes, admin-professora, painel-design-system, email, xp, onde-fica-cada-coisa, menus-suspensos, novidades.
 - Skills do projeto: `migration-supabase`, `notas-de-realidade`, `criar-desafios`, `audio-tts`,
   `teste-navegador`, `registrar-entrega`.
 - Agentes (`.claude/agents/`, `model:` pela dificuldade): `regressao` (haiku, roda testes),
