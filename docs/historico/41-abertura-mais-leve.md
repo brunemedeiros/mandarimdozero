@@ -85,3 +85,16 @@ publicada (~19% dos scripts da aluna). A dona achou que não compensa agora (gan
 - **Testes a ajustar:** painel-professora, painel-alunos, painel-cartoes, painel-materiais, painel-admin (analytics, notifications,
   planos, reports), central-de-controle, banco-revisao, banco-revisao-resposta-digitada, fase-g/h/i/k6, k10, mural, recomecar-curso;
   conferir sino-professora, menu-mais, cores-marca, consentimento, csp, e4, oauth-confirmar.
+## Revisão diária de 2026-11-30 (P-047, P-048, P-049)
+
+- **P-047** (#557): a região do leitor de tela das Missões (`.dc-live`, "Missão concluída: ...") nascia já com o texto, e leitor de
+  tela costuma não anunciar isso. Agora `dcLiveRegion` cria a região vazia no começo da animação (quando alguma missão vai ser
+  concluída) e o texto entra depois; se ela ainda não existia (menos movimento), o texto entra 150 ms depois de criá-la.
+- **P-048** (#557): a memória do card da Trilha (`dcs-seen`, `sessionStorage`) não separava conta nem curso; fr e zh ficam no mesmo
+  endereço, então um curso animava com os valores do outro. A chave agora é `dcs-seen:<curso>:<conta>` (`dcsSeenKey()`).
+- **P-049** (#562): o `npm install esbuild` da publicação não conferia o pacote. Agora `scripts/publicacao/package.json` +
+  `package-lock.json` (26 impressões digitais `integrity`) e `npm ci --prefix scripts/publicacao`, que recusa pacote diferente. Se o
+  npm estiver fora do ar, a instalação falha sem parar a publicação: o site vai ao ar sem a limpeza (com comentários) e fica um aviso no
+  registro. Simulado: com a instalação, código limpo; sem ela, pacote completo com comentários; nos dois, nada interno no pacote.
+- Testes: `tests/missoes-animadas/` 61/61 (região começa vazia; memória por conta e curso); paridade quase iguais 2770/2770;
+  `tests/publicacao/test_pacote_site.js` 39/39.
