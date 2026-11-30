@@ -247,8 +247,9 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     await hideStreak();
     await page.click('.cg-play[data-game="etre-avoir"]');
     await page.waitForSelector('.cg-intro');
+    // P-055 (2026-12-01): a regra agora diz "(14 de 19)", então "status" procura o "frases vistas" (só aparece depois de jogar)
     const t0 = await page.evaluate(() => ({ playing: !!document.querySelector('.cg-choice'), title: document.querySelector('#conj-game-content .cg-title').textContent,
-      lede: (document.querySelector('.cg-intro-lede') || {}).textContent || '', status: /frases vistas|sentences seen/.test((document.querySelector('.cg-intro-rule') || {}).textContent || ''), // P-055 (2026-12-01): a regra agora diz "(14 de 19)", então o teste procura o "vistas" mapNew: document.querySelectorAll('.cg-intro-map .is-new').length, bar: !!document.querySelector('#conj-game-wrap .activity-exit-btn'),
+      lede: (document.querySelector('.cg-intro-lede') || {}).textContent || '', status: /frases vistas|sentences seen/.test((document.querySelector('.cg-intro-rule') || {}).textContent || ''), mapNew: document.querySelectorAll('.cg-intro-map .is-new').length, bar: !!document.querySelector('#conj-game-wrap .activity-exit-btn'),
       opts: [...document.querySelectorAll('[data-cg-start]')].map(b => b.dataset.cgStart + ':' + b.classList.contains('is-current') + ':' + b.querySelector('.cg-intro-opt-title').textContent.trim()),
       total: CONJ_GAMES.find(g => g.id === 'etre-avoir').items.length, toggleOnQuestion: !!document.querySelector('.cg-round') }));
     check(L + ' cartão abre a tela do jogo (sem começar), com título, apresentação e o X', !t0.playing && /avoir/.test(t0.title) && t0.lede.length > 30 && !t0.status && t0.bar, t0);
