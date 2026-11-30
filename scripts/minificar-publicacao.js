@@ -10,7 +10,8 @@
 //   node scripts/minificar-publicacao.js [pasta]       limpa a pasta (padrão: a raiz do repositório)
 //   node scripts/minificar-publicacao.js [pasta] --check  só confere se todos os arquivos passam, sem gravar
 //
-// Precisa do esbuild (npm install --no-save esbuild@0.24.2). Ficam de fora: bibliotecas de terceiros
+// Precisa do esbuild, com versão e impressão digital travadas (scripts/publicacao/package-lock.json;
+// npm ci --prefix scripts/publicacao). Ficam de fora: bibliotecas de terceiros
 // (shared/vendor, já vêm prontas), service-worker.js (o SW compara bytes para saber se mudou de versão), testes,
 // documentação, scripts e funções do Supabase. Se algum arquivo não puder ser lido, o script PARA com erro e a
 // publicação não acontece (o site no ar continua o anterior).
