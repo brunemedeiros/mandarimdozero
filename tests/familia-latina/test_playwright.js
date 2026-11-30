@@ -91,13 +91,13 @@ async function clozeType(page, blockF, typed){
   let r = await vocabType(page, '{f}');
   check('vocab: forma exata com œ = acerto (1 ponto, sem "Quase")', r.score === 1 && !r.almost && r.correctPanel, r);
   r = await vocabType(page, '{oe}');
-  check('vocab (a): "oe" no lugar de "œ" = Quase (meio ponto, painel de acerto com "Quase lá")', r.score === 0.5 && r.almost && r.correctPanel && /Quase/.test(r.almostText), r);
+  check('vocab (a): "oe" no lugar de "œ" = acerto cheio, sem "Quase lá" (decisão da autora, 2026-11-30; era Quase)', r.score === 1 && !r.almost && r.correctPanel && !/Quase/.test(r.almostText), r);
   r = await vocabType(page, 'xyz');
   check('vocab: palavra errada continua erro (0 ponto, sem painel de acerto)', r.score === 0 && !r.correctPanel, r);
 
   // ---- (a) e (c) lacuna digitada
   r = await clozeType(page, 'sœur', 'soeur');
-  check('lacuna (a): "soeur" por "sœur" = Quase (meio ponto)', r.score === 0.5 && r.almost && r.correctPanel, r);
+  check('lacuna (a): "soeur" por "sœur" = acerto (decisão da autora, 2026-11-30; era Quase)', r.score === 1 && !r.almost && r.correctPanel, r);
   r = await clozeType(page, 'sœur', 'sœur');
   check('lacuna: "sœur" = acerto', r.score === 1 && !r.almost, r);
   r = await clozeType(page, "l'école", 'l’école');
@@ -109,7 +109,7 @@ async function clozeType(page, blockF, typed){
   r = await clozeType(page, 'français / française', 'francais / francaise');
   check('lacuna com duas formas ("un / une"): sem acento = Quase com o aviso dos acentos (P-060)', r.score === 0.5 && r.almost && /acentos/.test(r.note), r);
   r = await clozeType(page, 'sœur', 'soeur');
-  check('lacuna: ligadura "soeur" continua Quase com o aviso genérico (sem falar de acento)', r.score === 0.5 && r.almost && !/acentos/.test(r.note), r);
+  check('lacuna: ligadura "soeur" é acerto sem aviso (2026-11-30)', r.score === 1 && !r.almost && !/acentos/.test(r.note), r);
   r = await clozeType(page, 'école', 'chat');
   check('lacuna: palavra errada = erro', r.score === 0 && /incorrect/.test(r.blankClass), r);
 

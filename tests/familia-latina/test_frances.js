@@ -24,8 +24,11 @@ check('vocab: "prennons" por "prenons" = errado', FL.respostaDigitadaCerta('pren
 check('genérica respostaDigitadaCerta: "la soeur" por "la sœur" = errado (œ não é acento para o NFD)', FL.respostaDigitadaCerta('la soeur', 'la sœur'), false);
 check('vocab: apóstrofo curvo do celular ignorado no vocabulário ("l’école")', FL.respostaDigitadaCerta('l’école', "l'école"), true);
 check('genérica com a lista antiga da lacuna: o apóstrofo curvo não é ignorado', FL.respostaDigitadaCerta('l’école', "l'école", FL.PONTUACAO_LACUNA_RE), false);
-check('fr (a): "la soeur" por "la sœur" = quase no vocabulário e na lacuna digitados', FR.avaliarRespostaDigitada('la soeur', 'la sœur'), 'quase');
-check('fr (a): "Coeur" por "cœur" = quase', FR.avaliarRespostaDigitada('Coeur', 'cœur'), 'quase');
+// decisão da autora de 2026-11-30: ligadura na trilha é CERTO (era 'quase', de 2026-10-15); acento junto com a ligadura segue 'quase'
+check('fr (a): "la soeur" por "la sœur" = ok no vocabulário e na lacuna digitados (2026-11-30)', FR.avaliarRespostaDigitada('la soeur', 'la sœur'), 'ok');
+check('fr (a): "Coeur" por "cœur" = ok (2026-11-30)', FR.avaliarRespostaDigitada('Coeur', 'cœur'), 'ok');
+check('fr (a): ligadura E falta de acento ("a la soeur" por "à la sœur") = quase', FR.avaliarRespostaDigitada('a la soeur', 'à la sœur'), 'quase');
+check('fr (a): "soeurs" por "sœur" continua errado', FR.avaliarRespostaDigitada('soeurs', 'sœur'), 'errou');
 check('fr: "etudiant" por "étudiant" = quase (2026-11-29: falta de acento é Quase; antes não contava)', FR.avaliarRespostaDigitada('etudiant', 'étudiant'), 'quase');
 check('fr: "prennons" por "prenons" continua errado', FR.avaliarRespostaDigitada('prennons', 'prenons'), 'errou');
 check('fr (c): "l’école" na lacuna digitada = ok (mesma lista do vocabulário)', FR.avaliarRespostaDigitada('l’école', "l'école"), 'ok');
