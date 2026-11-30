@@ -411,6 +411,9 @@ function renderUnitsGrid(){
     `;
     const teacher = buildClassReviewBanner('review');
     if (teacher){ teacher.style.gridColumn = '1 / -1'; grid.insertBefore(teacher, grid.firstChild); }
+    // Sem unidades, o seletor de nível (vazio) e a frase "Complete uma unidade para desbloquear a próxima" não fazem sentido.
+    ['level-toggle-btn'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+    const sub = document.querySelector('#path-list-wrap .path-header'); if (sub) sub.style.display = 'none';
     return;
   }
 

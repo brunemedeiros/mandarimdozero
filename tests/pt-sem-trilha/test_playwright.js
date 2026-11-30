@@ -58,7 +58,7 @@ const TEACHER_ROWS = [
     L('sem Conjugação, Desafios, Ditados e Metas', !base.tabs.some(t => ['conjugaison', 'challenges', 'dictation', 'goals'].includes(t)) && !base.hasViews.length, base);
     L('sem seletor de idioma da interface', !base.uiSelect);
     L('trilha: "Coming soon", sem "Continue de onde parou"', /Coming soon/i.test(base.empty) && !base.continueCard, base.empty);
-    L('trilha sem cartões da professora: nenhuma faixa', await ev(() => !document.getElementById('class-review-banner')));
+    L('trilha sem cartões da professora: nenhuma faixa', await ev(() => !document.querySelector('#units-grid .class-review-banner')));
 
     // cartões da professora para hoje
     const n = await ev((rows) => {
@@ -72,7 +72,7 @@ const TEACHER_ROWS = [
     }, TEACHER_ROWS);
     await page.waitForTimeout(350);
     L('há cartões da professora para hoje', n === TEACHER_ROWS.length, n);
-    const tr = await ev(() => { const b = document.getElementById('class-review-banner'); const g = document.getElementById('units-grid');
+    const tr = await ev(() => { const g = document.getElementById('units-grid'); const b = g.querySelector('.class-review-banner'); const g2 = document.getElementById('units-grid');
       return { has: !!b, first: !!b && g.firstElementChild === b, txt: b ? b.innerText : '', btn: b ? b.querySelector('.crb-cta').offsetHeight : 0,
         cont: !!document.querySelector('.trail-continue'), soon: !!g.querySelector('.level-empty'), ov: document.documentElement.scrollWidth <= window.innerWidth + 1 }; });
     L('trilha: faixa da professora no alto, "Coming soon" embaixo, sem "Continue"', tr.has && tr.first && tr.soon && !tr.cont && tr.txt.includes(String(n)), tr);
