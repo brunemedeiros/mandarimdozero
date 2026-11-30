@@ -1,6 +1,6 @@
 # Site `/pt` sem trilha: auditoria e plano (2026-11-29)
 
-Status: **auditoria e plano prontos; respostas da dona em 2026-11-30 (seção 4); falta a autorização para começar**. Nada de código mudou, nada foi aplicado ou publicado.
+Status: **Etapas 1 e 2 feitas em 2026-11-30 (branch `claude/wizardly-planck-xevr7n`, sem PR; registro em `docs/historico/43-site-pt-sem-trilha.md`)**. Etapa 4 aprovada para todos os sites. Nada de código mudou, nada foi aplicado ou publicado.
 Base: código da `main` (commit `7a2572d`), consultas só de leitura na produção (2026-11-29) e os documentos
 `docs/i18n/auditoria-app-portugues.md`, `docs/i18n/e6-minimo-servidor-pt.md`, `docs/banco-revisao-auditoria.md`,
 `docs/banco-revisao-proposta-v2.md`, `docs/historico/18-rotina-automatica-banco.md`.
@@ -111,7 +111,7 @@ Ordem importante: o aluno só é arquivado no artifact **depois** de exportar o 
 3. Os 2 vínculos de português de setembro são provavelmente testes da dona. Não mexer.
 4. **Metas** (aba do Perfil "Minhas metas": lições por dia e data prevista) escondidas no `/pt` por enquanto. As Missões do dia são outra coisa: ficam, só com
    missões possíveis sem lição.
-5. Etapa 4 (o cartão nasce com o progresso da aula, também no francês): a dona pediu explicação melhor (dada no chat em 2026-11-30); aguardando.
+5. Etapa 4 (o cartão nasce com o progresso da aula): **aprovada para todos os sites** (2026-11-30).
 6. Ícone: é o mesmo "B" em todos os sites (fr e zh só mudam o fundo); o `/pt` usa o mesmo.
 7. E-mails bilíngues do Supabase Auth: **já colados** pela dona.
 8. Primeira tela do `/pt` = **opção A** (dona, 2026-11-30): a própria Trilha, com a faixa da professora no alto e o bloco "Coming soon" embaixo, sem o cartão "Continue de onde parou". Nenhuma peça nova de "aba inicial".
