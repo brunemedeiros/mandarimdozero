@@ -142,6 +142,7 @@ window.I18N_CATALOG['en'] = {
   'restart.zero.stories': 'Stories', // ALTA
   'restart.zero.challenges': 'Challenges', // ALTA
   'restart.zero.dictations': 'Dictations', // ALTA
+  'restart.zero.games': 'Conjugation games', // ALTA
   'restart.keep.streak': 'Your day streak and your record', // ALTA
   'restart.keep.cards': 'Your teacher\'s cards and your own, with their memory', // ALTA -- Etapa 7 (needs_review)
   'restart.keep.decks': 'Your Decks, your goal and your settings', // ALTA
@@ -860,12 +861,9 @@ window.I18N_CATALOG['en'] = {
   'games.premiumModal.title': '🔒 Premium feature', // ALTA -- Etapa 5
   'games.premiumModal.bodyHtml': 'The <strong>Conjugation Games</strong> train the choices that confuse people the most, like passé composé or imparfait and être or avoir, with an explanation and audio for every sentence. Conjugation practice stays free.', // MÉDIA -- Etapa 5
   'games.premiumModal.howTo': 'They\'re part of the Premium plan. To ask for Premium, contact Prof. Brune using the button below.', // ALTA -- Etapa 5
-  'games.perRound': '{n} sentences per round', // ALTA
   'games.play': 'Play', // ALTA
   'games.counter': 'Sentence {i} of {n}', // ALTA
   'games.right': 'Right!', // ALTA
-  'games.wrong': 'Not this time.', // ALTA
-  'games.answerWas': 'The answer is "{form}".', // ALTA
   'games.whyTense': 'Why {tense}?', // ALTA
   'games.listen': 'Listen to the sentence', // ALTA
   'games.exit': 'Leave the game', // ALTA
@@ -875,9 +873,51 @@ window.I18N_CATALOG['en'] = {
   'games.resultTitle': 'End of round', // ALTA
   'games.reviewTitle': 'Sentences to review ({n})', // ALTA
   'games.perfect': 'You got them all right!', // ALTA
-  'games.practiceMistakes': 'Practice only my mistakes', // ALTA
   'games.again': 'Play again', // ALTA
   'games.backToGames': '← Back to games', // ALTA
+  'games.summary.one': '{done} of {total} game completed', // ALTA
+  'games.summary.other': '{done} of {total} games completed', // ALTA
+  'games.hits.one': '{n} right answer', // ALTA
+  'games.hits.other': '{n} right answers', // ALTA
+  'games.doneSeal': '✓ Completed · {pct}%', // ALTA
+  'games.levelName': 'Level {level}', // ALTA
+  'games.ring.aria': '{done} of {total} games completed in this level', // ALTA
+  'games.filter.label': 'Filter games', // ALTA
+  'games.filter.all': 'All', // ALTA
+  'games.filter.pending': 'Pending', // ALTA -- como "Pendentes" das Expressões
+  'games.filter.done': 'Completed', // ALTA
+  'games.filter.none': 'No games here yet.', // ALTA
+  'games.soon': 'Coming soon', // ALTA
+  'games.premiumMore.one': 'Premium: {n} more game', // ALTA
+  'games.premiumMore.other': 'Premium: {n} more games', // ALTA
+  'games.review.btn': 'Review mistakes', // ALTA
+  'games.review.eyebrow': 'Review mistakes', // ALTA
+  'games.review.doneTitle': 'End of review', // ALTA
+  'games.type.label': 'Type the form that completes the sentence', // ALTA
+  'games.type.placeholder': 'Your answer', // ALTA
+  'games.type.check': 'Check', // ALTA
+  'games.type.intro': 'No options now: type the answer.', // ALTA
+  'games.fix.intro': 'Now find the mistake: each sentence has one wrong form. Type only that form, corrected.', // ALTA
+  'games.fix.ownIntro': 'Now the sentences you got wrong in this round: type the correct form.', // ALTA
+  'games.fix.label': 'Type the correct form', // ALTA
+  'answerPanel.right': "That's right!", // ALTA
+  'answerPanel.almost': 'Almost right!', // ALTA
+  'answerPanel.wrong': 'Almost there!', // ALTA
+  'answerPanel.teacher': 'Prof. Brune', // ALTA (nome próprio)
+  'answerPanel.youWrote': 'You wrote', // ALTA
+  'games.almost': 'Almost!', // ALTA
+  'games.youAnswered': 'You answered:', // ALTA
+  'games.dueTitle': 'Review mistakes ({n})', // ALTA
+  'games.dueSub': 'Sentences you got wrong on other days. This time, you type the answer.', // ALTA
+  'games.intro.choose': 'Choose your round', // ALTA
+  'games.intro.shortSub': 'Starts with the sentences you haven\'t seen yet', // ALTA
+  'games.intro.fullSub': 'The whole game in one go', // ALTA
+  'games.intro.status': '{seen} of {total} sentences seen, {pct}% right.', // ALTA
+  'games.intro.playShort': 'Short round', // ALTA
+  'games.intro.playFull': 'Full round', // ALTA
+  'games.intro.fresh': 'This game has {total} sentences.', // ALTA
+  'games.intro.rule': 'To complete it: go through all of them and get at least {pct}% right.', // ALTA
+  'games.intro.mapAria': '{seen} of {total} sentences seen, {right} right', // ALTA
   'fr.dictation.levelReviewTitle': 'Level {level} review', // ALTA
   'fr.challenges.title': 'Challenges', // ALTA
   'fr.challenges.sub': 'Practice real French: expressions, listening comprehension and spelling.', // ALTA

@@ -56,13 +56,25 @@ async function fingerprint(browser, root){
   });
   await page.goto(`http://127.0.0.1:${port}/fr/index.html`);
   await page.waitForFunction(() => typeof STATE !== 'undefined' && CURRENT_USER === false, null, { timeout: 20000 });
+  await page.evaluate(() => { try { CONJ_GAMES_TYPED_HALF = false; } catch (e) {} }); // etapa 6 (2026-11-10): este teste cobre só a escolha; a metade escrita é testada em tests/jogos-progresso
   await page.evaluate(() => { window.speechSynthesis && (window.speechSynthesis.speak = () => {}); HTMLMediaElement.prototype.play = function(){ return Promise.resolve(); }; });
   const out = {};
   const grab = async (name, fn, arg) => { out[name] = await page.evaluate(fn, arg); };
   const click = (sel) => page.evaluate((s) => { const e = document.querySelector(s); if (!e) throw new Error('sem ' + s); e.click(); }, sel);
   // Tela de conclusão única (2026-11-10, decisão da autora): as telas de conclusão trocaram de marcação DE PROPÓSITO (shared/core/conclusao.js); o antes (várias marcações) e o depois (.conclusao) viram o mesmo marcador nos dois lados. O resto da tela continua comparado.
   const html = (sel) => page.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const c = e.cloneNode(true); c.querySelectorAll('.conclusao, .speed-gameover, .conj-session-result, .challenge-queue-interstitial, .review-empty:has(.review-complete-actions), .story-complete, .exercise-result').forEach(n => n.replaceWith(document.createComment('CONCLUSAO'))); return c.innerHTML.replace(/\s*<!--CONCLUSAO-->\s*/g, '<!--CONCLUSAO-->'); }, sel);
-  const view = () => html('#view-conjugaison');
+  // Resposta dos Jogos no molde da trilha (pedido da autora, 2026-11-11): o painel #cg-feedback mudou de propósito; nas
+  // duas árvores ele vira só "FB:ok" ou "FB:no" (acerto ou erro), e o resto da tela continua comparado.
+  // Os nós são MOVIDOS para fora e de volta (não recriados), para os botões não perderem a ação.
+  const fbMark = () => page.evaluate(() => { const f = document.getElementById('cg-feedback'); if (!f || !f.children.length) return null;
+    const ok = !!f.querySelector('.painel-resposta.is-ok, .correct-feedback, .cg-verdict.ok'); window.__fbStash = [...f.childNodes]; f.textContent = 'FB:' + (ok ? 'ok' : 'no'); return 1; });
+  const fbBack = k => (k == null ? Promise.resolve() : page.evaluate(() => { const f = document.getElementById('cg-feedback'); f.textContent = ''; f.append(...window.__fbStash); window.__fbStash = null; }));
+  const view = () => fbMark().then(k => html('#view-conjugaison').then(v => fbBack(k).then(() => v)));
+  // Lista dos Jogos refeita de propósito (etapa 2 da reformulação, 2026-11-06, docs/jogos-reformulacao-plano.md): nas cenas da
+  // lista, o conteúdo de #conj-games-list fica de fora nas duas árvores (o resto da tela continua comparado); a lista nova
+  // tem teste próprio em tests/jogos-progresso e tests/conjugacao.
+  const viewSemLista = () => page.evaluate(() => { const l = document.getElementById('conj-games-list'); const k = l.innerHTML; l.innerHTML = ''; return k; })
+    .then(k => view().then(v => page.evaluate(k => { document.getElementById('conj-games-list').innerHTML = k; }, k).then(() => v)));
   const state = () => page.evaluate(() => JSON.stringify({ conj: Object.assign({}, CONJ_STATE, { xp: undefined }), // CONJ_STATE.xp (XP somado do resumo, 2026-11-24) não existia antes: fora da comparação
      checked: CONJ_STATE.checked ? [...CONJ_STATE.checked] : null,
     daily: STATE.daily, xp: STATE.xp, modes: STATE.modesUsed, saved: serializeState(),
@@ -198,22 +210,23 @@ async function fingerprint(browser, root){
 
   // ---- 6. Jogos: lista, selo (trava desligada e ligada), janela Premium e um jogo inteiro
   await click('#conj-mode-games');
-  out.j_lista = await view();
+  out.j_lista = await viewSemLista();
   await page.evaluate(() => { CONJ_GAMES_PAYWALL_ENABLED = true; isChallengesAdmin = () => false; setConjMode('games'); });
-  out.j_trava = await view();
+  out.j_trava = await viewSemLista();
   out.j_trava_lock = await page.evaluate(() => [isConjGameLocked(), conjGamesUnlocked()]);
-  await click('.cg-play[data-game="pc-imparfait"]');
+  // pc-imparfait virou o jogo grátis do A2 (2026-11-06): a janela Premium é testada com um jogo Premium nas duas árvores.
+  await click('.cg-play[data-game="pc-auxiliaire"]');
   out.j_janela = await page.evaluate(() => { const m = document.getElementById('premium-games-modal'); return m.style.display + '|' + m.innerHTML; });
   await click('#premium-games-modal-close');
   await page.evaluate(() => { CONJ_GAMES_PAYWALL_ENABLED = false; setConjMode('games'); __seed(31); });
-  await click('.cg-play[data-game="tu-vous"]');
+  await click('.cg-play[data-game="tu-vous"]'); await page.evaluate(() => { const b = document.querySelector('[data-cg-start="short"]') || document.querySelector('[data-cg-start]'); if (b) b.click(); }); // tela do jogo (2026-11-08): só existe na árvore nova
   for (let i = 0; i < 12; i++){
     const done = await page.evaluate(() => !document.querySelector('.cg-choice'));
     if (done) break;
     out['j_q' + i] = await html('#conj-game-content');
     await page.evaluate((i) => { const it = CONJ_GAMES_UI.state.order[CONJ_GAMES_UI.state.idx]; const k = i % 3 === 1 ? (it.ans === 'a' ? 'b' : 'a') : it.ans; document.querySelector('.cg-choice[data-k="' + k + '"]').click(); }, i);
     await page.clock.runFor(400);
-    out['j_r' + i] = await html('#conj-game-content');
+    out['j_r' + i] = await fbMark().then(k => html('#conj-game-content').then(v => fbBack(k).then(() => v))); // painel da resposta neutralizado (2026-11-11)
     await click('#cg-next');
   }
   out.j_fim = await html('#conj-game-content');
@@ -264,6 +277,19 @@ async function fingerprint(browser, root){
       [/(Ver resultado →|Ver resultado|See result →|See result)/g, 'VER_RESULTADO'],
       // o jogo agora conta o dia de estudo (registerStudyToday) ao terminar: o contador de atividade do dia sobe 1
       [/\\"activityLog\\":\{[^}]*\}/g, '\\"activityLog\\":AL'],
+      // Jogos da Conjugação, etapa 1 (2026-11-06, docs/jogos-reformulacao-plano.md): o progresso de cada jogo passou a ser salvo
+      // (STATE.conjGames, antes de progressSummary); tirado para provar que o resto do estado não mudou.
+      [/\\*"conjGames\\*":\{.*?\},(?=\\*"progressSummary)/g, ''],
+      // Jogos, etapa 4 (2026-11-08, docs/jogos-reformulacao-plano.md): o fim da partida mostra o que a aluna respondeu
+      // ("Você respondeu: ...") e o botão "Praticar só os que errei" virou "Revisar erros" (revisão escrevendo).
+      [/<span class=\\"cg-review-given\\">.*?<\/span>(?=<span class=\\"cg-review-tr)/g, ''],
+      [/(Praticar só os que errei|Practice only my mistakes|Revisar erros|Review mistakes)/g, 'REVISAR_ERROS'],
+      // Painel de resposta único (2026-11-11): a tradução e o 🔊 saíram do quadro de cima (foram para o painel).
+      [/<button type=\\"button\\" class=\\"audio-btn cg-listen\\"[\s\S]*?<\/button>/g, ''],
+      [/<p class=\\"cg-tr\\"[^>]*>[^<]*<\/p>/g, '<p class=\\"cg-tr\\"></p>'],
+      // Tu ou vous (decisão da autora, 2026-11-24, docs/voz-falas-jogos-expressoes.md): a tradução de "Madame, vous pouvez
+      // répéter..." trocou "Professora" por "Senhora".
+      [/(Professora|Senhora), pode repetir, por favor\?/g, 'TRAD_MADAME'],
       // Etapa 7 (2026-10-31, vocabulário aprovado pela dona): textos das Missões do dia guardados no estado
       // (ver etapa7-neutro.js, aplicado em norm)
     ];

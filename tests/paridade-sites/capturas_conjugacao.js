@@ -43,6 +43,7 @@ const STUB = `(function(){
     }, theme);
     await page.goto(`http://127.0.0.1:${port}/fr/index.html`);
     await page.waitForFunction(() => typeof STATE !== 'undefined' && CURRENT_USER === false, null, { timeout: 20000 });
+    await page.evaluate(() => { try { CONJ_GAMES_TYPED_HALF = false; } catch (e) {} }); // etapa 6 (2026-11-10): este teste cobre só a escolha; a metade escrita é testada em tests/jogos-progresso
     await page.evaluate((th) => document.documentElement.setAttribute('data-theme', th), theme);
     await page.addStyleTag({ content: '*{animation:none !important;transition:none !important;caret-color:transparent !important}' });
     await page.evaluate(() => { window.speechSynthesis && (window.speechSynthesis.speak = () => {}); HTMLMediaElement.prototype.play = function(){ return Promise.resolve(); }; });
@@ -90,7 +91,7 @@ const STUB = `(function(){
     await click('#conj-mode-games');
     await shot('jogos');
     await page.evaluate(() => __seed(7));
-    await click('.cg-play[data-game="pc-imparfait"]');
+    await click('.cg-play[data-game="pc-imparfait"]'); await page.evaluate(() => { const b = document.querySelector('[data-cg-start="short"]') || document.querySelector('[data-cg-start]'); if (b) b.click(); }); // tela do jogo (2026-11-08): só existe na árvore nova
     await shot('jogo-pergunta'); // (o shot avança o relógio 4 s: o 1º clique vale)
     await page.evaluate(() => { const it = CONJ_GAMES_UI.state.order[0]; document.querySelector('.cg-choice[data-k="' + (it.ans === 'a' ? 'b' : 'a') + '"]').click(); });
     await shot('jogo-resposta');
