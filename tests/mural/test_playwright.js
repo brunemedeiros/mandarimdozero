@@ -97,6 +97,13 @@ const MURAL_FAKE = (who) => {
     }
     if (name === 'mural_set_classroom_members'){ M.members = M.members.filter(m => m.c !== a.p_id).concat(a.p_student_ids.map(s => ({ c: a.p_id, s }))); return ok({ ok: true }); }
     if (name === 'mural_set_cover'){ const c = M.classrooms.find(x => x.id === a.p_id); const old = c.cover_path || null; Object.assign(c, { cover_color: a.p_color, cover_path: a.p_path }); return ok({ ok: true, old_path: old }); }
+    // Links da aula (166/167): Meet da turma e do aluno, caderno do Banco (só S tem caderno)
+    if (name === 'teacher_class_links') return ok(who !== 'P' ? { error: 'not_authorized' } : { classrooms: M.classrooms.map(c => ({ id: c.id, meet_url: (M.meetC || {})[c.id] || null, cover_color: c.cover_color || null })),
+      students: M.linked.map(x => ({ student_id: x, meet_url: (M.meetS || {})[x] || null, notebook_url: x === 'S' ? 'https://docs.google.com/document/d/nbS/edit' : null })) });
+    if (name === 'my_class_links') return ok({ notebook_url: who === 'S' ? 'https://docs.google.com/document/d/nbS/edit' : null, meet_url: (M.meetS || {})[who] || null,
+      classrooms: M.classrooms.filter(c => M.members.some(m => m.c === c.id && m.s === who)).map(c => ({ id: c.id, name: c.name, meet_url: (M.meetC || {})[c.id] || null })) });
+    if (name === 'mural_set_classroom_meet'){ if (a.p_url && !/^https:\/\//.test(a.p_url)) return ok({ error: 'invalid_url' }); (M.meetC = M.meetC || {})[a.p_id] = a.p_url || null; return ok({ ok: true, meet_url: a.p_url || null }); }
+    if (name === 'teacher_set_student_meet'){ (M.meetS = M.meetS || {})[a.p_student] = a.p_url || null; return ok({ ok: true, meet_url: a.p_url || null }); }
     if (name === 'mural_classroom_link') return ok({ ok: true, code: a.p_reset ? 'novo222cod' : 'turma11cod' });
     if (name === 'mural_delete_classroom'){ M.classrooms = M.classrooms.filter(c => c.id !== a.p_id); return ok({ ok: true, removed_paths: [] }); }
     if (name === 'classroom_code_info') return ok(a.p_code === 'turma11cod' ? { teacher_id: 'P', teacher_name: 'Carla Prof', teacher_username: 'carla.prof', teacher_avatar: null, language_app_key: lang, classroom_name: M.classrooms[0]?.name || 'Turma' } : { error: 'invalid_code' });
@@ -174,6 +181,12 @@ const MURAL_FAKE = (who) => {
     await page.waitForSelector('#admin-mural-content .mc-cover');
     L('cartão abre o mural individual, com capa', await ev(() => document.querySelector('#admin-mural-content .mc-cover-title').textContent === 'Ana Souza' && !document.querySelector('[data-mural-cover-edit]') && !document.querySelector('[data-mural-rename]')));
     L('caixa de escrever fechada', await ev(() => !document.querySelector('#admin-mural-content .mc-composer-open').hidden && document.querySelector('#admin-mural-content .mc-composer-wrap').hidden));
+    await page.waitForSelector('#admin-mural-content .mc-links-card');
+    L('mural individual: campo do Meet do aluno e link do caderno dele', await ev(() => !!document.querySelector('#admin-mural-content .mc-links-card [data-mural-meet-form="student"] input') && document.querySelector('#admin-mural-content .mc-links-card a.mc-link-row')?.getAttribute('href') === 'https://docs.google.com/document/d/nbS/edit'));
+    await page.fill('#admin-mural-content [data-mural-meet-form="student"] input', 'https://meet.google.com/ana-sou');
+    await page.click('#admin-mural-content [data-mural-meet-form="student"] button[type=submit]');
+    await page.waitForFunction(() => (window.__M.meetS || {}).S === 'https://meet.google.com/ana-sou');
+    L('professora salva o Meet do aluno individual', true);
     await page.waitForSelector('#admin-mural-content .mc-student-card');
     L('mural individual: sem Pessoas, Link nem Apagar; caixa curta do aluno com a ficha', await ev(() => !document.querySelector('#admin-mural-content .mc-people-box, #admin-mural-content .mc-link-card, [data-mural-del-classroom]') && document.querySelector('.mc-student-card').textContent.includes(t('mural.people.noRoom')) && document.querySelector('.mc-student-card [data-mural-ficha]').dataset.muralFicha === 'S'));
     await page.click('[data-mural-new]');
@@ -184,6 +197,15 @@ const MURAL_FAKE = (who) => {
     L('turma criada: abre o mural dela com a caixa Pessoas à vista', await ev((cid) => document.querySelector('#admin-mural-content .mc-cover-title').textContent.includes('Turma de quinta') && MURAL_STATE.teacher.sel === 'c:' + cid && document.querySelector('[data-mural-pick]').value === 'c:' + cid && document.activeElement === document.querySelector('.mc-pp-btn'), cid));
     L('menu do topo: duas partes, Turmas e Alunos', await ev(() => [...document.querySelectorAll('[data-mural-pick] optgroup')].map(g => g.label).join() === [t('mural.mode.classrooms'), t('mural.mode.students')].join()));
     L('coluna: Próximas aulas, Pessoas e Link da turma, nesta ordem', await ev(() => { const k = [...document.querySelectorAll('#admin-mural-content .mc-side > .mc-card')]; return k.length === 3 && k[1].classList.contains('mc-people-box') && k[2].classList.contains('mc-link-card') && !!k[2].querySelector('[data-mural-del-classroom]'); }));
+    L('caixa do Link da turma tem o campo do Meet da turma', await ev(() => !!document.querySelector('#admin-mural-content .mc-link-card [data-mural-meet-form="classroom"] input')));
+    await page.fill('#admin-mural-content [data-mural-meet-form="classroom"] input', 'javascript:alert(1)');
+    await page.click('#admin-mural-content [data-mural-meet-form="classroom"] button[type=submit]');
+    await page.waitForTimeout(150);
+    L('Meet que não é https não é gravado', await ev((cid) => !(window.__M.meetC || {})[cid], cid));
+    await page.fill('#admin-mural-content [data-mural-meet-form="classroom"] input', 'https://meet.google.com/abc-defg-hij');
+    await page.click('#admin-mural-content [data-mural-meet-form="classroom"] button[type=submit]');
+    await page.waitForFunction((cid) => (window.__M.meetC || {})[cid] === 'https://meet.google.com/abc-defg-hij', cid);
+    L('professora salva o Meet da turma', true);
     L('sem o campo "Nome da turma" (o nome muda pela capa)', await ev(() => !document.querySelector('.mural-manage-name, [id^="mural-rename-"]') && !!document.querySelector('[data-mural-rename]')));
     L('Pessoas fechado: botão com seta e aria-expanded=false', await ev(() => { const b = document.querySelector('.mc-pp-btn'); return b.getAttribute('aria-expanded') === 'false' && document.querySelector('.mc-pp-pop').hidden && !!b.querySelector('.mc-pp-caret') && b.textContent.includes(t('mural.people.none')); }));
     await page.click('.mc-pp-btn');
@@ -365,7 +387,10 @@ const MURAL_FAKE = (who) => {
     L('aluna: botão Revisar do aviso abre a revisão da professora', await ev(() => { const orig = window.startClassReviewSession; let hit = false; window.startClassReviewSession = () => { hit = true; }; document.querySelector('#my-mural-content .mc-auto-lesson [data-mural-review]').click(); window.startClassReviewSession = orig; return hit; }));
     L('aluna: capa da turma com a cor escolhida e sem botão de trocar', await ev(() => /168, 50, 38/.test(getComputedStyle(document.querySelector('#my-mural-content .mc-cover')).backgroundColor) && !document.querySelector('#my-mural-content [data-mural-cover-edit]')));
     await page.waitForSelector('#my-mural-content .mc-side .mc-card');
-    L('aluna: coluna com próxima aula e revisão de hoje', await ev(() => document.querySelectorAll('#my-mural-content .mc-side .mc-card').length === 2));
+    await page.waitForSelector('#my-mural-content .mc-links-card');
+    L('aluna: coluna com próxima aula, revisão de hoje e links da aula', await ev(() => document.querySelectorAll('#my-mural-content .mc-side .mc-card').length === 3));
+    L('aluna: Meu caderno e Entrar na aula (Meet da turma), abrindo em outra aba', await ev(() => { const a = [...document.querySelectorAll('#my-mural-content .mc-links-card a.mc-link-row')]; return a.length === 2 && a[0].href === 'https://docs.google.com/document/d/nbS/edit' && a[1].href === 'https://meet.google.com/abc-defg-hij' && a.every(x => x.target === '_blank' && /noopener/.test(x.rel)); }));
+    L('aluna: sem campo de editar o Meet', await ev(() => !document.querySelector('#my-mural-content [data-mural-meet-form]')));
     L('aluna: sem Início, Pessoas, Link, Apagar turma nem lápis no nome', await ev(() => !document.querySelector('#my-mural-content .mc-home, #my-mural-content .mc-people-box, #my-mural-content .mc-link-card, #my-mural-content [data-mural-del-classroom], #my-mural-content [data-mural-rename], #my-mural-content [data-mural-pick]')));
     L('aluna: não edita nem apaga recado da professora', await ev(() => !document.querySelector('#my-mural-content [data-mural-edit], #my-mural-content [data-mural-del-post]')));
     await page.waitForFunction(() => !document.getElementById('student-panel-btn').querySelector('.mural-count'));

@@ -626,6 +626,52 @@ function wireMuralRename(slot, c){
 // Coluna ao lado: próximas aulas (professora: desta turma/aluno; aluno: as suas) e, para o aluno, a revisão de hoje.
 // Professora (redesenho de 2026-11-30, sem a aba Pessoas): turma ganha as caixas Pessoas (menu de múltipla escolha) e
 // Link da turma (com Apagar turma no fim); mural individual ganha a caixa curta do aluno (turmas + ficha).
+// ---------- Links da aula (166/167): Meet da turma e do aluno individual, caderno do Banco ----------
+// Só aceita https (o banco também confere). Falha de rede = sem links, o mural continua.
+function muralSafeHttps(u){ return typeof u === 'string' && /^https:\/\/[^\s<>"']+$/.test(u) ? u : ''; }
+async function muralTeacherClassLinks(){
+  try {
+    const res = await muralRpc('teacher_class_links', { p_lang: APP_KEY });
+    if (!res || res.error) return {};
+    (res.classrooms || []).forEach(c => { c.meet_url = muralSafeHttps(c.meet_url); });
+    (res.students || []).forEach(x => { x.meet_url = muralSafeHttps(x.meet_url); x.notebook_url = muralSafeHttps(x.notebook_url); });
+    return res;
+  } catch (e) { return {}; }
+}
+async function muralMyClassLinks(){
+  try {
+    const res = await muralRpc('my_class_links', { p_lang: APP_KEY });
+    if (!res || res.error) return {};
+    res.meet_url = muralSafeHttps(res.meet_url); res.notebook_url = muralSafeHttps(res.notebook_url);
+    (res.classrooms || []).forEach(c => { c.meet_url = muralSafeHttps(c.meet_url); });
+    return res;
+  } catch (e) { return {}; }
+}
+// Campo do Meet (só a professora): turma ('classroom', id da turma) ou aluno individual ('student', id do aluno).
+function muralMeetFormHTML(kind, id, url){
+  return `
+      <form class="mc-meet-form" data-mural-meet-form="${kind}" data-id="${escapeHTML(String(id))}" novalidate>
+        <label class="mc-card-title" for="mc-meet-${kind}-${escapeHTML(String(id))}">${t('mural.meet.label')}</label>
+        <div class="mc-meet-row">
+          <input id="mc-meet-${kind}-${escapeHTML(String(id))}" class="profile-edit-input" type="url" inputmode="url" autocomplete="off" placeholder="https://meet.google.com/..." value="${escapeHTML(url || '')}">
+          <button type="submit" class="btn btn-secondary mural-small-btn">${t('mural.meet.save')}</button>
+        </div>
+        ${url ? `<a class="mural-text-btn mc-card-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${t('mural.links.meet')}</a>` : ''}
+      </form>`;
+}
+function wireMuralMeetForms(side){
+  side.querySelectorAll('[data-mural-meet-form]').forEach(f => f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const val = f.querySelector('input').value.trim();
+    if (val && !/^https:\/\//.test(val)){ showToast(t('mural.meet.invalid')); return; }
+    const res = f.dataset.muralMeetForm === 'classroom'
+      ? await muralRpc('mural_set_classroom_meet', { p_id: Number(f.dataset.id), p_url: val })
+      : await muralRpc('teacher_set_student_meet', { p_student: f.dataset.id, p_lang: APP_KEY, p_url: val });
+    if (!res || res.error){ showToast(res && res.error === 'invalid_url' ? t('mural.meet.invalid') : muralErrorText(res && res.error)); return; }
+    showToast(t('mural.meet.saved'));
+  }));
+}
+
 async function muralSideHTML(ctx, data){
   const parts = [];
   let next = [];
@@ -649,8 +695,10 @@ async function muralSideHTML(ctx, data){
       <button type="button" class="mural-text-btn mc-card-link" data-mural-open-lesson>${t('mural.side.seeAll')}</button>
     </section>`);
   if (data.is_teacher && ctx.classroomId && ctx.classroom){
+    const links = await muralTeacherClassLinks();
+    const room = (links.classrooms || []).find(x => x.id === ctx.classroomId) || {};
     parts.push(muralPeopleBoxHTML(ctx.classroom, ctx.roster || []));
-    parts.push(muralLinkBoxHTML(ctx.classroom));
+    parts.push(muralLinkBoxHTML(ctx.classroom, room.meet_url || ''));
   }
   if (data.is_teacher && !ctx.classroomId && ctx.studentId){
     const rooms = ctx.rooms || [];
@@ -659,6 +707,13 @@ async function muralSideHTML(ctx, data){
         <h4 class="mc-card-title">${t('mural.people.aboutTitle')}</h4>
         <p class="mural-meta">${rooms.length ? escapeHTML(t('mural.people.rooms', { list: rooms.join(', ') })) : t('mural.people.noRoom')}</p>
         <button type="button" class="mural-text-btn mc-card-link" data-mural-ficha="${escapeHTML(ctx.studentId)}">${t('mural.people.openFicha')}</button>
+      </section>`);
+    const links = await muralTeacherClassLinks();
+    const me = (links.students || []).find(x => x.student_id === ctx.studentId) || {};
+    parts.push(`
+      <section class="mc-card mc-links-card">
+        ${muralMeetFormHTML('student', ctx.studentId, me.meet_url || '')}
+        ${me.notebook_url ? `<a class="mc-link-row" href="${escapeHTML(me.notebook_url)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📓</span> ${t('mural.links.studentNotebook')} <span class="mural-meta">${t('mural.links.docs')}</span></a>` : ''}
       </section>`);
   }
   if (!data.is_teacher){
@@ -669,6 +724,16 @@ async function muralSideHTML(ctx, data){
         <h4 class="mc-card-title">${t('mural.side.review')}</h4>
         <p class="mural-meta">${n ? escapeHTML(tp('mural.side.reviewN', n, { n })) : t('mural.side.reviewNone')}</p>
         ${n ? `<button type="button" class="btn btn-primary mural-small-btn" data-mural-review>${t('mural.side.reviewCta')}</button>` : ''}
+      </section>`);
+    const my = await muralMyClassLinks();
+    const room = ctx.classroomId ? (my.classrooms || []).find(x => x.id === ctx.classroomId) : null;
+    const meet = (room && room.meet_url) || my.meet_url || '';
+    const nb = my.notebook_url || '';
+    if (meet || nb) parts.push(`
+      <section class="mc-card mc-links-card">
+        <h4 class="mc-card-title">${t('mural.links.title')}</h4>
+        ${nb ? `<a class="mc-link-row" href="${escapeHTML(nb)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📓</span> ${t('mural.links.notebook')} <span class="mural-meta">${t('mural.links.docs')}</span></a>` : ''}
+        ${meet ? `<a class="mc-link-row" href="${escapeHTML(meet)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🎥</span> ${t('mural.links.meet')} <span class="mural-meta">${t('mural.links.meetSvc')}</span></a>` : ''}
       </section>`);
   }
   return parts.join('');
@@ -681,6 +746,7 @@ function wireMuralSide(side, ctx){
   const link = side.querySelector('.mc-link-card');
   if (link && ctx.classroom) wireMuralLinkBox(link, ctx.classroom);
   side.querySelector('[data-mural-ficha]')?.addEventListener('click', (e) => muralOpenFicha(e.currentTarget.dataset.muralFicha));
+  wireMuralMeetForms(side);
   if (box && MURAL_STATE.teacher.focusPeople){
     MURAL_STATE.teacher.focusPeople = false;
     box.scrollIntoView({ block: 'center' });
@@ -800,9 +866,10 @@ function wireMuralPeopleBox(box, c){
 }
 
 // ---------- Link da turma (+ Apagar turma no fim) ----------
-function muralLinkBoxHTML(c){
+function muralLinkBoxHTML(c, meetUrl){
   return `
     <section class="mc-card mc-link-card">
+      ${muralMeetFormHTML('classroom', c.id, meetUrl)}
       <h4 class="mc-card-title">${t('mural.manage.link')}</h4>
       <p class="mural-composer-hint">${t('mural.manage.linkHint')}</p>
       <div class="mural-link-box"><button type="button" class="btn btn-secondary mural-small-btn" data-mural-link>${t('mural.manage.linkCreate')}</button></div>
@@ -985,8 +1052,9 @@ async function renderMuralHome(wrap, classrooms, roster){
   const seq = (st.homeSeq = (st.homeSeq || 0) + 1);
   if (!classrooms.length && !roster.length){ wrap.innerHTML = `<p class="profile-empty-note">${t('mural.noStudents')}</p>`; return; }
   wrap.innerHTML = loadingHTML(t('loading.mural'));
-  const lessons = await muralTeacherNextLessons();
+  const [lessons, links] = await Promise.all([muralTeacherNextLessons(), muralTeacherClassLinks()]);
   if (seq !== st.homeSeq || st.sel !== 'all') return;   // a professora já trocou de tela
+  (links.classrooms || []).forEach(c => { if (c.cover_color) st.covers[c.id] = c.cover_color; });
   const inRoom = new Set(classrooms.flatMap(c => c.members || []));
   const solo = roster.filter(s => !inRoom.has(s.id));
   const nextOf = (cid, sid) => lessons.find(l => (cid ? l.classroom_id === cid : (!l.classroom_id && l.student_id === sid)));
@@ -1085,6 +1153,7 @@ async function renderMyMuralView(){
     </div>`;
   wrap.querySelectorAll('[data-mural-key]').forEach(b => b.addEventListener('click', () => { st.key = b.dataset.muralKey; renderMyMuralView(); }));
   mountMuralBoard(wrap.querySelector('.mural-board-host'), cur.ctx, s.teacher.id);
+  if (window.Novidades?.mostrar) window.Novidades.mostrar('mural-aluna-2026-11');
 }
 
 // ---------- Link da turma (?turma=CODIGO) ----------

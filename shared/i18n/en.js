@@ -4858,4 +4858,14 @@ window.I18N_CATALOG['en'] = {
   'publicDeck.modal.title': 'Public Deck', // ALTA
   'painel.busca.vazio': 'Nothing matches those letters.', // ALTA
   'panel.classLog.whoPlaceholder': 'Choose students or a class', // ALTA
+  'mural.links.title': 'Class links', // ALTA
+  'mural.links.notebook': 'My notebook', // ALTA
+  'mural.links.studentNotebook': "Student's notebook", // ALTA
+  'mural.links.docs': '(Google Docs)', // ALTA
+  'mural.links.meet': 'Join the class', // ALTA
+  'mural.links.meetSvc': '(Google Meet)', // ALTA
+  'mural.meet.label': 'Class link (Google Meet)', // ALTA
+  'mural.meet.save': 'Save', // ALTA
+  'mural.meet.saved': 'Class link saved!', // ALTA
+  'mural.meet.invalid': 'Paste a link that starts with https://', // ALTA
 };

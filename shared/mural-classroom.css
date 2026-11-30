@@ -151,3 +151,13 @@
 /* Aulas registradas: aviso das próximas aulas escondidas (admin-class-logs.js, data-class-log-future) */
 .class-log-future-bar { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; margin: .2rem 0 .6rem; font-size: 12.5px; }
 .class-log-future-bar button { width: auto; margin: 0; padding: .35rem .8rem; font-size: 12.5px; }
+
+/* Links da aula (166): Meet da turma/aluno (a professora preenche) e "Meu caderno"/"Entrar na aula" para a aluna. */
+.mc-meet-form{ display:flex; flex-direction:column; gap:6px; margin:0 0 10px; padding:0 0 10px; border-bottom:1px solid var(--paper-line); }
+.mc-links-card .mc-meet-form:last-child{ border-bottom:0; margin-bottom:0; padding-bottom:0; }
+.mc-meet-row{ display:flex; gap:6px; align-items:center; }
+.mc-meet-row input{ flex:1 1 auto; min-width:0; margin:0; }
+.mc-link-row{ display:flex; align-items:center; gap:8px; min-height:44px; font-weight:800; color:var(--ink); text-decoration:none; border-radius:10px; }
+.mc-link-row:hover, .mc-link-row:focus-visible{ text-decoration:underline; }
+.mc-link-row .mural-meta{ margin:0; font-weight:600; }
+@media (max-width: 899px){ .mc-meet-row input{ font-size:16px; min-height:44px; } }

@@ -34,6 +34,8 @@ insert into r select (teacher_set_student_meet('16500000-0000-0000-0000-00000000
 insert into r select (teacher_set_student_meet('16500000-0000-0000-0000-0000000000b9','frances','https://meet.google.com/x')->>'error') = 'not_found', 'sem vínculo: não grava';
 insert into r select jsonb_array_length(teacher_class_links('frances')->'students') = 2, 'professora lê os links dos alunos dela';
 insert into r select (select x->>'notebook_url' from jsonb_array_elements(teacher_class_links('frances')->'students') x where x->>'student_id' = '16500000-0000-0000-0000-0000000000b1') = 'https://docs.google.com/document/d/1AbCdocid/edit', 'professora vê o caderno da aluna';
+insert into r select (select x->>'meet_url' from jsonb_array_elements(teacher_class_links('frances')->'classrooms') x) = 'https://meet.google.com/abc-defg-hij', 'professora lê o Meet da turma';
+insert into r select (teacher_class_links('frances')->'classrooms'->0) ? 'cover_color', 'professora recebe a cor da capa da turma (167)';
 -- outra professora não mexe na turma de T
 select pg_temp.as_user('16500000-0000-0000-0000-0000000000a2');
 insert into r select (mural_set_classroom_meet((select cid from ids), 'https://meet.google.com/zzz')->>'error') = 'not_found', 'outra professora não altera o Meet da turma';
