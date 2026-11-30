@@ -142,7 +142,7 @@ const MURAL_FAKE = (who) => {
     await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false, null, { timeout: 15000 });
     const ev = (fn, arg) => page.evaluate(fn, arg);
     const L = (n, c, x) => check(`${lang}-${theme}-${width} ${n}`, c, x);
-    const shot = async (name) => { if (SHOTS) { await page.waitForTimeout(400); await page.screenshot({ path: `${SHOTS}/${lang}-${theme}-${width}-${name}.png` }); } };
+    const shot = async (name) => { if (SHOTS) { await page.waitForTimeout(400); await page.evaluate(() => { const l = document.getElementById('toast-layer'); if (l) l.innerHTML = ''; }); /* avisos que o teste acumula não entram na foto */ await page.screenshot({ path: `${SHOTS}/${lang}-${theme}-${width}-${name}.png` }); } };
     L('link ?turma= guardado e tirado do endereço', await ev(() => localStorage.getItem('pendingClassroomCode') === 'turma11cod' && location.search === '?x=1'));
     await ev(() => localStorage.removeItem('pendingClassroomCode'));
     const login = async (who) => {

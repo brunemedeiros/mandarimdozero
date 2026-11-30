@@ -155,8 +155,9 @@
 /* Links da aula (166): Meet da turma/aluno (a professora preenche) e "Meu caderno"/"Entrar na aula" para a aluna. */
 .mc-meet-form{ display:flex; flex-direction:column; gap:6px; margin:0 0 10px; padding:0 0 10px; border-bottom:1px solid var(--paper-line); }
 .mc-links-card .mc-meet-form:last-child{ border-bottom:0; margin-bottom:0; padding-bottom:0; }
-.mc-meet-row{ display:flex; gap:6px; align-items:center; }
-.mc-meet-row input{ flex:1 1 auto; min-width:0; margin:0; }
+.mc-meet-row{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.mc-meet-row input{ flex:1 1 100%; min-width:0; margin:0; }
+.mc-meet-row button{ align-self:flex-start; }
 .mc-link-row{ display:flex; align-items:center; gap:8px; min-height:44px; font-weight:800; color:var(--ink); text-decoration:none; border-radius:10px; }
 .mc-link-row:hover, .mc-link-row:focus-visible{ text-decoration:underline; }
 .mc-link-row .mural-meta{ margin:0; font-weight:600; }
