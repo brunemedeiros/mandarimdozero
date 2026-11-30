@@ -1,6 +1,6 @@
 # Mapa dos trechos de CSS iguais entre fr e zh
 
-Gerado por `node scripts/css-comum-mapa.js 30` em 2026-11-29 (só leitura). Plano: `docs/css-comum/plano.md`.
+Gerado por `node scripts/css-comum-mapa.js 30` em 2026-11-30 (só leitura). Plano: `docs/css-comum/plano.md`.
 As linhas mudam toda semana: gerar de novo no começo de cada etapa.
 
 - Blocos de estilo (regra, `@media` inteiro...): fr 2006, zh 2178; **1835 iguais e na mesma ordem**
