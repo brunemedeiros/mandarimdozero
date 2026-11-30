@@ -2204,6 +2204,9 @@ const FIELD_LANG_OPTIONS = [
   { value: 'zh', labelKey: 'fieldEditor.lang.zh' },
   { value: 'zh-pinyin', labelKey: 'fieldEditor.lang.zhPinyin' },
   { value: 'pt-BR', labelKey: 'fieldEditor.lang.ptBR' },
+  // 2026-11-30 (site /pt): 'pt' = português ESTUDADO (Field do curso portugues@en); 'en' = tradução em inglês.
+  { value: 'pt', labelKey: 'fieldEditor.lang.pt' },
+  { value: 'en', labelKey: 'fieldEditor.lang.en' },
 ];
 
 function fieldLangLabel(lang){
@@ -3141,10 +3144,13 @@ function fieldIsPinyinSatellite(field, fields){
 function defaultLangForNewField(editorState, role){
   const studyLang = (typeof STUDY_LANG_FOR_APP_KEY !== 'undefined' && editorState) ? STUDY_LANG_FOR_APP_KEY[editorState.languageAppKey] : null;
   if (!studyLang) return null;
+  // Lado da tradução = 1º idioma de site do curso no registro ('pt-BR' no fr e no zh; 'en' no pt).
+  const reg = typeof LanguageRegistry !== 'undefined' && LanguageRegistry.baseTranslationLangOf;
+  const transLang = (reg && LanguageRegistry.baseTranslationLangOf(editorState.languageAppKey)) || 'pt-BR';
   if (role === 'prompt') return studyLang;
-  if (role === 'answer' || role === 'distractor') return 'pt-BR';
+  if (role === 'answer' || role === 'distractor') return transLang;
   const fields = (editorState.fields || []).filter(f => !fieldIsPinyinSatellite(f, editorState.fields));
-  return fields.length === 0 ? studyLang : 'pt-BR';
+  return fields.length === 0 ? studyLang : transLang;
 }
 
 // Cria um Field NOVO (id gerado por createFieldState, Fase 6D.1) e o
