@@ -905,18 +905,17 @@ window.I18N_CATALOG['en'] = {
   'answerPanel.wrong': 'Almost there!', // ALTA
   'answerPanel.teacher': 'Prof. Brune', // ALTA (nome próprio)
   'answerPanel.youWrote': 'You wrote', // ALTA
-  'games.almost': 'Almost!', // ALTA
   'games.youAnswered': 'You answered:', // ALTA
   'games.dueTitle': 'Review mistakes ({n})', // ALTA
   'games.dueSub': 'Sentences you got wrong on other days. This time, you type the answer.', // ALTA
   'games.intro.choose': 'Choose your round', // ALTA
   'games.intro.shortSub': 'Starts with the sentences you haven\'t seen yet', // ALTA
   'games.intro.fullSub': 'The whole game in one go', // ALTA
-  'games.intro.status': '{seen} of {total} sentences seen, {pct}% right.', // ALTA
+  'games.intro.status': '{seen} of {total} sentences seen, {right} right.', // ALTA
   'games.intro.playShort': 'Short round', // ALTA
   'games.intro.playFull': 'Full round', // ALTA
   'games.intro.fresh': 'This game has {total} sentences.', // ALTA
-  'games.intro.rule': 'To complete it: go through all of them and get at least {pct}% right.', // ALTA
+  'games.intro.rule': 'To complete it: go through all of them and get at least {pct}% right ({need} of {total}).', // ALTA
   'games.intro.mapAria': '{seen} of {total} sentences seen, {right} right', // ALTA
   // Level review and alternative answers (Games, stage 8, author's decisions of 2026-11-30)
   'games.mix.title': '{level} review', // ALTA
