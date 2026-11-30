@@ -918,6 +918,17 @@ window.I18N_CATALOG['en'] = {
   'games.intro.fresh': 'This game has {total} sentences.', // ALTA
   'games.intro.rule': 'To complete it: go through all of them and get at least {pct}% right.', // ALTA
   'games.intro.mapAria': '{seen} of {total} sentences seen, {right} right', // ALTA
+  // Level review and alternative answers (Games, stage 8, author's decisions of 2026-11-30)
+  'games.mix.title': '{level} review', // ALTA
+  'games.mix.blurb': 'Mixes {list}.', // ALTA
+  'games.mix.and': ' and ', // ALTA
+  'games.mix.lede': 'Mixed sentences from the {level} games. At the end, find the mistake: it can come from any of the rules.', // ALTA
+  'games.mix.locked': 'Complete the {n} {level} games to unlock', // ALTA
+  'games.mix.lockedProgress': '{done} of {n} completed', // ALTA
+  'games.mix.shortSub': 'Starts with the sentences you got wrong', // ALTA
+  'games.mix.fullSub': 'Sentences from all the level games, mixed', // ALTA
+  'games.alt.title': 'Also correct!', // ALTA
+  'games.alt.worked': 'The form practiced here is {form}.', // ALTA
   'fr.dictation.levelReviewTitle': 'Level {level} review', // ALTA
   'fr.challenges.title': 'Challenges', // ALTA
   'fr.challenges.sub': 'Practice real French: expressions, listening comprehension and spelling.', // ALTA

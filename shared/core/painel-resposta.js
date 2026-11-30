@@ -11,6 +11,7 @@
 //   extra: HTML opcional logo abaixo da frase (ex.: o desenho letra a letra do "quase")
 //   regra: HTML opcional em negrito no começo da fala (ex.: a regra do jogo, com desenho); explicacao: HTML da fala
 //   continuar: texto do botão; idContinuar: id do botão (quem chama liga o clique)
+//   titulo: texto no lugar do título padrão do estado (ex.: "Também correto!" da resposta alternativa dos Jogos)
 // painelRespostaRico(texto, lang): a fala com o francês entre {chaves} já escapada, com o trecho em azul (.pr-fr).
 // O símbolo ✓/✕ do título vem do CSS (escrito no texto, o shared/emoji-icons.js o trocaria por um ícone).
 (function(root){
@@ -33,7 +34,7 @@
         <div class="pr-fala"><span class="pr-nome">${esc(t0('answerPanel.teacher'))}</span>${o.regra ? `<div class="pr-regra">${o.regra}</div>` : ''}${o.explicacao ? `<p class="pr-explicacao">${o.explicacao}</p>` : ''}</div>
       </div>` : '';
     return `<div class="painel-resposta ${verde ? 'is-ok' : 'is-err'}" data-estado="${estado}">
-      <div class="pr-titulo"><span class="pr-marca" aria-hidden="true"></span>${esc(t0(TITULO[estado]))}</div>
+      <div class="pr-titulo"><span class="pr-marca" aria-hidden="true"></span>${esc(o.titulo || t0(TITULO[estado]))}</div>
       ${frase}${o.extra || ''}${fala}
       <button type="button" class="btn btn-block pr-continuar" id="${esc(o.idContinuar || 'pr-continuar')}">${esc(o.continuar || t0('common.continueArrow'))}</button>
     </div>`;
