@@ -1,9 +1,8 @@
 /* Mural no estilo Google Classroom (migration 121, shared/mural.js; decisões da autora, 2026-10-26 a 29).
    Comum a todos os sites: usa só tokens que cada index.html define (--brand-fill, --paper*, --ink*). */
 
-/* Professora: abas Mural | Aulas e materiais | Pessoas + escolha da turma ou do aluno */
+/* Professora: pílula Início + menu "Turmas | Alunos" + Nova turma (redesenho de 2026-11-30, sem a aba Pessoas) */
 .mc-shell{ display:flex; flex-direction:column; gap:12px; margin-bottom:16px; }
-.mc-tabs{ margin:0; }
 .mc-picker{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .mc-picker-label{ font-size:13.5px; font-weight:800; color:var(--ink-soft); margin-right:4px; }
 .mc-student-pick select{ width:auto; min-width:180px; max-width:260px; min-height:40px; padding:6px 12px; border-radius:999px; font-weight:700; }
@@ -60,15 +59,75 @@
 .mc-auto-bank.mural-meta{ color:var(--ink-soft); }
 .mc-auto-open{ color:var(--seal-red-dark, var(--ink)); text-decoration:none; }
 
-/* Pessoas */
-.mc-people{ display:flex; flex-direction:column; gap:12px; }
-.mc-people .panel-h{ margin:6px 0 0; }
-.mc-people-list{ list-style:none; margin:0; padding:0; border:1px solid var(--paper-line); border-radius:12px; background:var(--paper); }
-.mc-people-list li{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; padding:6px 12px; }
-.mc-people-list li + li{ border-top:1px solid var(--paper-line); }
-.mc-person{ display:flex; align-items:center; gap:12px; }
-.mc-person p{ margin:0; }
-.mc-person-btn{ display:inline-flex; align-items:center; gap:8px; }
+/* Nome da turma na capa: toca e edita (só a professora) */
+.mc-cover-name{ all:unset; cursor:pointer; display:inline; border-radius:8px; overflow-wrap:anywhere; }
+.mc-cover-name:hover .mc-cover-pencil{ opacity:1; }
+.mc-cover-name:focus-visible{ outline:3px solid currentColor; outline-offset:3px; }
+.mc-cover-pencil{ display:inline-block; margin-left:10px; font-size:0.6em; vertical-align:middle; opacity:0.85; }
+.mc-rename-form{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.mc-rename-input{ flex:1 1 220px; min-width:0; min-height:44px; padding:6px 12px; border-radius:10px; border:2px solid currentColor;
+  background:var(--paper); color:var(--ink); font:inherit; font-size:clamp(18px, 3vw, 24px); font-weight:800; box-sizing:border-box; }
+.mc-rename-btn{ min-height:44px; padding:8px 14px; border-radius:10px; border:1.5px solid currentColor; background:transparent; color:inherit;
+  font:inherit; font-size:14px; font-weight:800; cursor:pointer; }
+.mc-rename-btn:hover{ background:rgba(255,255,255,0.15); }
+
+/* Pessoas da turma: menu de múltipla escolha (regras em .claude/rules/menus-suspensos.md) */
+.mc-pp{ position:relative; }
+.mc-pp-btn{ display:flex; align-items:center; gap:8px; width:100%; min-height:40px; padding:6px 10px; box-sizing:border-box; border-radius:12px;
+  border:1px solid var(--paper-line); background:var(--paper-warm); color:var(--ink); font:inherit; font-size:14px; font-weight:700; text-align:left; cursor:pointer; }
+.mc-pp-btn:hover, .mc-pp-btn[aria-expanded="true"]{ border-color:var(--brand-fill); }
+.mc-pp-btn:focus-visible{ outline:2px solid var(--brand-fill); outline-offset:2px; }
+.mc-pp-avs{ display:inline-flex; flex:0 0 auto; }
+.mc-pp-avs > * + *{ margin-left:-6px; box-shadow:0 0 0 2px var(--paper-warm); }
+.mc-pp-names{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mc-pp-caret{ flex:0 0 auto; color:var(--ink-soft); }
+.mc-pp-pop{ position:absolute; top:calc(100% + 6px); left:0; z-index:40; width:max(100%, 300px); max-width:calc(100vw - 32px); box-sizing:border-box;
+  padding:10px; border:1px solid var(--paper-line); border-radius:14px; background:var(--paper); box-shadow:0 10px 30px rgba(0,0,0,0.18);
+  display:flex; flex-direction:column; gap:8px; transform-origin:top left; animation:mov-menu-in var(--mov-menu) var(--mov-curva-entrar); }
+.mc-pp-pop[hidden]{ display:none; }
+.mc-pp[data-abre="acima"] .mc-pp-pop{ top:auto; bottom:calc(100% + 6px); transform-origin:bottom left; }
+.mc-pp-search{ width:100%; box-sizing:border-box; }
+.mc-pp-scroll{ max-height:300px; overflow-y:auto; }
+.mc-pp-group{ margin:8px 4px 4px; font-size:12px; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; color:var(--ink-soft); }
+.mc-pp-group[hidden], .mc-pp-list[hidden], .mc-pp-nomatch[hidden]{ display:none; }
+.mc-pp-list{ list-style:none; margin:0; padding:0; }
+.mc-pp-list li + li{ border-top:1px solid var(--paper-line); }
+.mc-pp-list li[hidden]{ display:none; }
+.mc-pp-item{ border-radius:8px; }
+.mc-pp-item:hover{ background:var(--paper-warm); }
+.mc-pp-item:focus-within{ outline:2px solid var(--brand-fill); outline-offset:-2px; }
+.mc-pp-name{ font-weight:700; }
+.mc-pp-nomatch{ margin:8px 4px; }
+.mc-pp-hint{ margin:0 4px; }
+.mc-pp-save{ align-self:flex-end; }
+.mc-del-classroom{ align-self:flex-start; padding-left:0; color:var(--error-red-text, var(--error-red)); }
+.mc-link-card .tinv-link-field input{ width:100%; box-sizing:border-box; }
+.mc-link-card .tinv-link-actions{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+
+/* Início: resumos + um cartão por turma e por aluno individual (estilo Google Sala de Aula) */
+.mc-home{ display:flex; flex-direction:column; gap:14px; }
+.mc-home-sum{ display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; }
+.mc-sum{ background:var(--paper-warm); }
+.mc-home-h{ margin:6px 0 0; }
+.mc-home-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px; }
+.mc-hcard{ display:flex; flex-direction:column; border:1px solid var(--paper-line); border-radius:var(--radius, 14px); background:var(--paper); overflow:hidden; box-shadow:var(--shadow-card, none); }
+.mc-hcard:hover{ border-color:var(--brand-fill); }
+.mc-hcard-open{ all:unset; display:flex; flex-direction:column; flex:1; cursor:pointer; }
+.mc-hcard-open:focus-visible{ outline:3px solid var(--brand-fill); outline-offset:-3px; }
+.mc-hcard-cover{ position:relative; display:flex; flex-direction:column; gap:4px; min-height:84px; box-sizing:border-box; padding:14px 16px;
+  background-color:var(--brand-fill); color:var(--on-brand-fill); }
+.mc-hcard-name{ font-size:18px; font-weight:900; line-height:1.2; padding-right:70px; overflow-wrap:anywhere; }
+.mc-hcard-sub{ font-size:13px; font-weight:700; opacity:0.95; }
+.mc-hcard-new{ position:absolute; top:10px; right:10px; padding:2px 9px; border-radius:999px; background:var(--paper); color:var(--ink); font-size:12px; font-weight:800; }
+.mc-hcard-body{ padding:12px 16px; font-size:13.5px; color:var(--ink-soft); }
+.mc-hcard-body strong{ color:var(--ink); }
+.mc-hcard-foot{ display:flex; justify-content:flex-end; gap:4px; padding:4px 8px; border-top:1px solid var(--paper-line); min-height:44px; }
+.mc-hcard-ico{ width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:50%; background:none; cursor:pointer; font-size:20px; }
+.mc-hcard-ico:hover{ background:var(--paper-warm); }
+.mc-hcard-ico:focus-visible{ outline:2px solid var(--brand-fill); }
+/* 👥 do Fluent é cinza-escuro: no tema escuro some no fundo, então clareia */
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .mc-hcard-ico-people .emo{ filter:invert(1) brightness(0.9); } }
+:root[data-theme="dark"] .mc-hcard-ico-people .emo{ filter:invert(1) brightness(0.9); }
 
 /* Coluna estreita (aluno com o Ranking ao lado, celular): os cartões da lateral ficam lado a lado em cima do mural */
 @container (max-width: 620px){
@@ -80,7 +139,11 @@
   .mc-side{ max-width:none; flex-basis:100%; order:0; }
   .mc-stream{ flex-basis:100%; }
   .mc-cover{ min-height:130px; padding:18px; flex-wrap:wrap; }
-  .mc-cover-edit, .mc-student-pick select, .mc-auto-open, .mc-card-link{ min-height:44px; }
+  .mc-cover-edit, .mc-student-pick select, .mc-auto-open, .mc-card-link, .mc-pp-btn, .mc-pp-item, .mc-del-classroom, .mc-pp-save{ min-height:44px; }
+  .mc-student-pick select, .mc-pp-search, .mc-pp-btn, .mc-rename-input{ font-size:16px; }
+  .mc-student-pick, .mc-student-pick select{ max-width:100%; }
+  .mc-home-grid{ grid-template-columns:1fr; }
+  .mc-pp-pop{ width:100%; }
   .mc-auto-row{ flex-wrap:wrap; }
   .mc-auto-row .mural-post-actions{ flex-basis:100%; justify-content:flex-end; }
 }
