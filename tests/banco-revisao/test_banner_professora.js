@@ -39,7 +39,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     const n = await ev(([lang]) => {
       const target = lang === 'fr' ? 'fr' : 'zh', words = lang === 'fr' ? ['carte','pain','fromage','marché','maison','livre','chat','chien','eau','ville','rue','ami'] : ['卡片','面包','奶酪','市场','房子','书','猫','狗','水','城市','街','朋友'];
       isCardLessonCompleted = () => true;
-      words.forEach((w, i) => { const row = { id: 900 + i, teacher_id: 'A', student_id: 'S1', language_app_key: APP_KEY, status: 'active', revision: 0, note: '', tags: [], front: 'x', back_trans: 'y', card_generation_mode: 'normal', deck_id: null, fields: [
+      words.forEach((w, i) => { const row = { id: 900 + i, teacher_id: 'A', student_id: 'S1', language_app_key: APP_KEY, status: 'active', revision: 0, note: '', tags: ['tipo-' + ['vocabulario', 'estrutura', 'erro', 'vocabulario'][i % 4]], front: 'x', back_trans: 'y', card_generation_mode: 'normal', deck_id: null, fields: [
         { id: 'a', lang: 'pt', role: null, content: { value: 'palavra ' + (i + 1) }, audio: null, image: null, pinyinFieldId: null }, { id: 'b', lang: target, role: null, content: { value: w }, audio: null, image: null, pinyinFieldId: null }] };
         buildEngineCardsFromRow(row, { origin: 'teacher', appKey: APP_KEY, idPrefix: 't' }).forEach(c => STATE.cards.push(c)); });
       const past = Date.now() - 86400000;
@@ -52,6 +52,19 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     L('Revisão: faixa com o número certo, acima do resumo, botão de 44px, sem rolagem lateral', rv.has && rv.txt.includes(String(n)) && rv.before && rv.btn >= 44 && rv.ov, rv);
     await shot('revisao');
     L('Revisão: com a faixa, o botão geral vira "Estudar a trilha"', await ev(() => { const b = document.getElementById('review-study-all-btn'); return !!b && b.textContent.trim().startsWith(t('review.today.studyPath', { n: 0 }).replace(/\s*\(0\)$/, '')); }));
+    // categorias (2026-12-01): chips com contagem; tocar escolhe a categoria e a sessão abre só com ela
+    const cats = await ev(() => { const b = document.getElementById('class-review-banner'); const k = [...b.querySelectorAll('.crb-cat')]; return { n: k.length, first: k[0] && k[0].getAttribute('aria-pressed'), labels: k.map(x => x.textContent), ov: document.documentElement.scrollWidth <= window.innerWidth + 1, h: k[0] ? k[0].offsetHeight : 0 }; });
+    L('Revisão: chips Tudo + 3 categorias com cartão (palavras, gramática, erros), "Tudo" marcado, sem rolagem lateral', cats.n === 4 && cats.first === 'true' && cats.ov, cats);
+    await shot('revisao-categorias');
+    await page.click('#class-review-banner .crb-cat[data-k="gramatica"]');
+    const gram = await ev(() => ({ pressed: document.querySelector('#class-review-banner .crb-cat[aria-pressed="true"]').dataset.k, cta: document.querySelector('#class-review-banner .crb-cta').textContent, want: classReviewTodayCount('gramatica') }));
+    L('Revisão: tocar em Gramática marca o chip e o botão conta só os cartões dela', gram.pressed === 'gramatica' && gram.want >= 1 && gram.cta.includes(String(gram.want)) && gram.want < n, gram);
+    await shot('revisao-gramatica');
+    await page.click('#class-review-banner .crb-cta');
+    await page.waitForFunction(() => STATE.reviewSessionClassReview === true, null, { timeout: 5000 });
+    L('Revisão: a sessão com Gramática escolhida só tem cartões de gramática', await ev(() => STATE.reviewQueue.length > 0 && STATE.reviewQueue.every(c => c.origin === 'teacher' && classCardCategory(c) === 'gramatica')));
+    await ev(() => { STATE.reviewSessionClassReview = false; STATE.classReviewCategory = 'tudo'; switchTab('path'); switchTab('review'); });
+    await page.waitForTimeout(300);
     await page.click('#class-review-banner .crb-cta');
     await page.waitForFunction(() => STATE.reviewSessionClassReview === true, null, { timeout: 5000 });
     L('Revisão: "Revisar agora" abre a sessão só com cartões da professora', await ev(() => STATE.reviewQueue.length > 0 && STATE.reviewQueue.every(c => c.origin === 'teacher')));

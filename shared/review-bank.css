@@ -344,3 +344,9 @@
 .rb-cats{ display:flex; flex-wrap:wrap; gap:6px; padding:8px 16px 0; }
 .rb-cats button{ font:inherit; font-weight:700; font-size:13px; border:1px solid var(--paper-line); background:var(--paper-warm); color:var(--ink); padding:6px 12px; border-radius:99px; cursor:pointer; }
 .rb-cats button[aria-pressed="true"]{ background:var(--rb-box); color:var(--rb-on-box); border-color:var(--rb-box); font-weight:800; }
+
+/* Categorias na faixa da Revisão da aluna (2026-12-01): chips abaixo do texto, selecionado = caixa da marca. */
+.class-review-banner .crb-cats{ order:3; flex-basis:100%; display:flex; flex-wrap:wrap; gap:6px; }
+.class-review-banner .crb-cta{ order:4; }
+.crb-cat{ font:inherit; font-weight:700; font-size:13px; border:1px solid var(--paper-line); background:var(--paper-warm); color:var(--ink); padding:6px 12px; border-radius:99px; cursor:pointer; }
+.crb-cat[aria-pressed="true"]{ background:var(--brand-fill); color:var(--on-brand-fill); border-color:var(--brand-fill); font-weight:800; }

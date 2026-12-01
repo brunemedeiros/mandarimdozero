@@ -228,6 +228,21 @@ function buildClassReviewBanner(variant){
   el.innerHTML = `<div class="crb-ico" aria-hidden="true">👩‍🏫</div><div class="crb-txt"><strong>${escapeHTML(title)}</strong><span>${escapeHTML(t('classBanner.subReview'))}</span></div>
     <button type="button" class="btn btn-primary crb-cta">${escapeHTML(t('classBanner.cta', { n }))}</button>`;
   el.querySelector('.crb-cta').addEventListener('click', () => startClassReviewSession());
+  // Chips de categoria (só as que têm cartão hoje; some se só há uma). Tocar escolhe a categoria e o botão passa a contar só ela.
+  const counts = {}; CLASS_REVIEW_CATEGORIES.forEach(k => { counts[k] = classReviewTodayCount(k); });
+  const present = CLASS_REVIEW_CATEGORIES.filter(k => counts[k] > 0);
+  if (present.length > 1){
+    const chips = document.createElement('div');
+    chips.className = 'crb-cats'; chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', t('rb.catAria'));
+    const draw = () => {
+      const cur = classReviewCategory();
+      chips.innerHTML = ['tudo'].concat(present).map(k => `<button type="button" class="crb-cat" data-k="${k}" aria-pressed="${cur === k}">${escapeHTML(t('rb.cat.' + k))} (${k === 'tudo' ? n : counts[k]})</button>`).join('');
+      el.querySelector('.crb-cta').textContent = t('classBanner.cta', { n: cur === 'tudo' ? n : counts[cur] });
+    };
+    chips.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; STATE.classReviewCategory = b.dataset.k; draw(); });
+    el.insertBefore(chips, el.querySelector('.crb-cta'));
+    draw();
+  }
   return el;
 }
 
@@ -327,19 +342,34 @@ function effectiveReviewOriginFilter(){
   return filter === 'teacher' ? 'all' : filter;
 }
 function matchesReviewOriginFilter(card){
-  if (STATE.reviewSessionClassReview) return isActiveClassReviewCard(card);
+  if (STATE.reviewSessionClassReview) return isActiveClassReviewCard(card) && (classReviewCategory() === 'tudo' || classCardCategory(card) === classReviewCategory());
   if (isClassReviewCard(card)) return false;
   const filter = effectiveReviewOriginFilter();
   return filter === 'all' || card.origin === filter;
 }
 
 // Pool da aba Aluno > Revisão (mesma elegibilidade, só cartões da professora).
-function classReviewPool(){
-  return STATE.cards.filter(c => isActiveClassReviewCard(c) && isCardLessonCompleted(c));
+function classReviewPool(category){
+  const cat = category || 'tudo';
+  return STATE.cards.filter(c => isActiveClassReviewCard(c) && isCardLessonCompleted(c) && (cat === 'tudo' || classCardCategory(c) === cat));
+}
+// Categorias da Revisão da aluna (2026-12-01; as mesmas do Modo aula, `rbItemCategory`): o tipo do item vai no cartão como tag `tipo-<tipo>`.
+// palavras = vocabulário; gramática = estrutura + verbo; pronúncia; erros = erro corrigido. Sem tag de tipo (cartão antigo) = palavras.
+const CLASS_REVIEW_CATEGORIES = ['palavras', 'gramatica', 'pronuncia', 'erros'];
+function classCardCategory(card){
+  const tag = (Array.isArray(card && card.tags) ? card.tags : []).find(x => typeof x === 'string' && x.startsWith('tipo-')) || '';
+  const type = tag.slice(5);
+  return type === 'estrutura' || type === 'verbo' ? 'gramatica' : type === 'pronuncia' ? 'pronuncia' : type === 'erro' ? 'erros' : 'palavras';
+}
+// Categoria escolhida nos chips da faixa (só vale na sessão dos cartões da professora). Categoria sem cartão hoje volta para "tudo".
+function classReviewCategory(){
+  const c = STATE.classReviewCategory || 'tudo';
+  if (c === 'tudo') return c;
+  return classReviewTodayCount(c) > 0 ? c : 'tudo';
 }
 // +N da aba Revisão do Aluno: o que a sessão entregaria hoje (mesma fila do "Estudar tudo").
-function classReviewTodayCount(){
-  return getStudyQueue(classReviewPool(), { scope: 'due', newCardsLimit: STATE.studySettings.newCardsPerDay }).length;
+function classReviewTodayCount(category){
+  return getStudyQueue(classReviewPool(category), { scope: 'due', newCardsLimit: STATE.studySettings.newCardsPerDay }).length;
 }
 
 // Abre a sessão de Flashcard com o escopo "cartões da professora". Mesmo motor
