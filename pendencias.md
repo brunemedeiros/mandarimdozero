@@ -39,7 +39,6 @@ Atualizado em: 01/12
 - [P-053] [desde 30/11] [Leve] #580 · registro que ficou `pending` (função caiu antes de gravar o resultado) aparece como "Lembrete enviado em DD/MM" · `shared/admin-reminder-ui.js:80` · resolvido quando `pending` não contar como enviado
 - [P-054] [desde 30/11] [Severo já no ar] #580 · a Política e a Central de Ajuda ainda não citam o e-mail manual de lembrete nem o registro guardado por 12 meses · `ajuda/textos`, `shared/privacy-draft.js` · resolvido quando entrarem (junto do texto do advogado) (Severo pela regra da autora de 30/11: dado guardado ou usado sem estar descrito na Política)
 - [P-004] [desde 25/11] [Leve] #517 · a contagem "Na aula" de turma ignora a data em que a aluna entrou na turma · `shared/supabase_migrations/146_admin_overview.sql` · resolvido quando a contagem só considerar aulas a partir da entrada da aluna
-- [P-009] [desde 26/11] [Médio] #517 · com o filtro Francês, a aluna que estuda português (vínculo só em `portugues`, eventos em `frances`) cai em "Outras contas" e some de "Meus alunos"; contraria a decisão 5.6 do plano · `shared/supabase_migrations/146_admin_overview.sql:32-38` · resolvido quando "Meus alunos" considerar o vínculo ativo da admin em qualquer idioma
 - [P-010] [desde 26/11] [Leve] #517 · com o filtro Português os blocos se contradizem (Situação "Em dia", Engajamento e "Em casa" zerados, "Na aula" com números) · `shared/admin-overview.js:50` · resolvido quando houver nota na tela ou a autora decidir o comportamento
 - [P-011] [desde 26/11] [Leve] #517 · "Na aula" de aluno individual usa `r.student_id`; revisões do Modo aula feitas antes de a ficha ter conta ligada (student_id nulo) não entram · `shared/supabase_migrations/146_admin_overview.sql:150-157` · resolvido quando usar o `linked_student_id` da ficha
 - [P-012] [desde 26/11] [Leve] #517 · o número "Alunos" conta contas e a Situação conta vínculos (aluna com 2 idiomas vale 2); o plano 5.5 pede que a Situação bata 15/15 com a aba Alunos e isso não foi registrado como conferido · `shared/admin-overview.js` · resolvido quando a conferência na produção estiver registrada
@@ -76,6 +75,7 @@ Atualizado em: 01/12
 - (01/12) #591: "soeur" agora é certo na Trilha e no "Digite o que ouviu", mas continua Quase na Revisão, nos Jogos e na Acentuação; pergunta já aberta no PR.
 
 ## Resolvidas (ficam 7 dias e saem)
+- [P-009] resolvida em 01/12 · #517 · "Meus alunos" passou a considerar o vínculo da admin em qualquer idioma pela migration `164_admin_overview_mine_any_language` (Staging `20261130032411`, produção `20261130032919`); conferido pelo Claude na main a pedido da autora
 - [P-059] resolvida em 01/12 · #591 · referência do teste atualizada, 1.483.871/1.483.871
 - [P-060] resolvida em 01/12 · #591 · `acentoNoQuase()` cobre as duas formas
 - [P-051] resolvida em 01/12 · sem PR certo · a página já usa "Lembretes para voltar"
