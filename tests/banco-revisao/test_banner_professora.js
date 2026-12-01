@@ -52,22 +52,20 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     L('Revisão: faixa com o número certo, acima do resumo, botão de 44px, sem rolagem lateral', rv.has && rv.txt.includes(String(n)) && rv.before && rv.btn >= 44 && rv.ov, rv);
     await shot('revisao');
     L('Revisão: com a faixa, o botão geral vira "Estudar a trilha"', await ev(() => { const b = document.getElementById('review-study-all-btn'); return !!b && b.textContent.trim().startsWith(t('review.today.studyPath', { n: 0 }).replace(/\s*\(0\)$/, '')); }));
-    // categorias (2026-12-01): chips com contagem; tocar escolhe a categoria e a sessão abre só com ela
-    const cats = await ev(() => { const b = document.getElementById('class-review-banner'); const k = [...b.querySelectorAll('.crb-cat')]; return { n: k.length, first: k[0] && k[0].getAttribute('aria-pressed'), labels: k.map(x => x.textContent), ov: document.documentElement.scrollWidth <= window.innerWidth + 1, h: k[0] ? k[0].offsetHeight : 0 }; });
-    L('Revisão: chips Tudo + 3 categorias com cartão (palavras, gramática, erros), "Tudo" marcado, sem rolagem lateral', cats.n === 4 && cats.first === 'true' && cats.ov, cats);
-    await shot('revisao-categorias');
-    await page.click('#class-review-banner .crb-cat[data-k="gramatica"]');
-    const gram = await ev(() => ({ pressed: document.querySelector('#class-review-banner .crb-cat[aria-pressed="true"]').dataset.k, cta: document.querySelector('#class-review-banner .crb-cta').textContent, want: classReviewTodayCount('gramatica') }));
-    L('Revisão: tocar em Gramática marca o chip e o botão conta só os cartões dela', gram.pressed === 'gramatica' && gram.want >= 1 && gram.cta.includes(String(gram.want)) && gram.want < n, gram);
-    await shot('revisao-gramatica');
-    await page.click('#class-review-banner .crb-cta');
-    await page.waitForFunction(() => STATE.reviewSessionClassReview === true, null, { timeout: 5000 });
-    L('Revisão: a sessão com Gramática escolhida só tem cartões de gramática', await ev(() => STATE.reviewQueue.length > 0 && STATE.reviewQueue.every(c => c.origin === 'teacher' && classCardCategory(c) === 'gramatica')));
-    await ev(() => { STATE.reviewSessionClassReview = false; STATE.classReviewCategory = 'tudo'; switchTab('path'); switchTab('review'); });
-    await page.waitForTimeout(300);
+    // categorias (2026-12-01, v2): a faixa fica só com o total; os chips ficam DENTRO da sessão
+    L('Revisão: a faixa não tem chips de categoria (só o total e o botão)', await ev(() => !document.querySelector('#class-review-banner .crb-cat')));
     await page.click('#class-review-banner .crb-cta');
     await page.waitForFunction(() => STATE.reviewSessionClassReview === true, null, { timeout: 5000 });
     L('Revisão: "Revisar agora" abre a sessão só com cartões da professora', await ev(() => STATE.reviewQueue.length > 0 && STATE.reviewQueue.every(c => c.origin === 'teacher')));
+    const ses = await ev(() => { const el = document.getElementById('class-review-cats'); const k = el ? [...el.querySelectorAll('.crb-cat')] : []; return { n: k.length, first: k[0] && k[0].getAttribute('aria-pressed'), labels: k.map(x => x.textContent), total: STATE.reviewQueue.length, ov: document.documentElement.scrollWidth <= window.innerWidth + 1 }; });
+    L('Sessão: chips Tudo + 3 categorias com cartão (palavras, gramática, erros), "Tudo" marcado, sem rolagem lateral', ses.n === 4 && ses.first === 'true' && ses.ov, ses);
+    await shot('sessao-categorias');
+    await page.click('#class-review-cats .crb-cat[data-k="gramatica"]');
+    const gram = await ev(() => ({ pressed: document.querySelector('#class-review-cats .crb-cat[aria-pressed="true"]').dataset.k, q: STATE.reviewQueue.length, all: STATE.reviewQueue.every(c => classCardCategory(c) === 'gramatica'), want: classReviewTodayCount('gramatica'), label: document.querySelector('#class-review-cats .crb-cat[data-k="gramatica"]').textContent }));
+    L('Sessão: tocar em Gramática recomeça a fila só com cartões de gramática (e a contagem do chip não muda)', gram.pressed === 'gramatica' && gram.q === gram.want && gram.q >= 1 && gram.q < n && gram.all && gram.label.includes('(' + gram.want + ')'), gram);
+    await shot('sessao-gramatica');
+    await page.click('#class-review-cats .crb-cat[data-k="tudo"]');
+    L('Sessão: voltar para Tudo traz a fila inteira', await ev(() => STATE.reviewQueue.length === classReviewTodayCount()));
     await ev(() => { STATE.reviewSessionClassReview = false; switchTab('path'); });
     await page.waitForTimeout(400);
     const tr = await ev(() => { const row = document.querySelector('.trail-continue-row'); if (!row) return null; const [a, b] = [...row.children].map(e => e.getBoundingClientRect()); return { kids: row.children.length, sameRow: Math.abs(a.top - b.top) < 4, stacked: b.top >= a.bottom - 1, txt: row.textContent, ov: document.documentElement.scrollWidth <= window.innerWidth + 1, btn: row.querySelector('.tc-teacher .tc-cta').offsetHeight }; });

@@ -228,21 +228,6 @@ function buildClassReviewBanner(variant){
   el.innerHTML = `<div class="crb-ico" aria-hidden="true">👩‍🏫</div><div class="crb-txt"><strong>${escapeHTML(title)}</strong><span>${escapeHTML(t('classBanner.subReview'))}</span></div>
     <button type="button" class="btn btn-primary crb-cta">${escapeHTML(t('classBanner.cta', { n }))}</button>`;
   el.querySelector('.crb-cta').addEventListener('click', () => startClassReviewSession());
-  // Chips de categoria (só as que têm cartão hoje; some se só há uma). Tocar escolhe a categoria e o botão passa a contar só ela.
-  const counts = {}; CLASS_REVIEW_CATEGORIES.forEach(k => { counts[k] = classReviewTodayCount(k); });
-  const present = CLASS_REVIEW_CATEGORIES.filter(k => counts[k] > 0);
-  if (present.length > 1){
-    const chips = document.createElement('div');
-    chips.className = 'crb-cats'; chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', t('rb.catAria'));
-    const draw = () => {
-      const cur = classReviewCategory();
-      chips.innerHTML = ['tudo'].concat(present).map(k => `<button type="button" class="crb-cat" data-k="${k}" aria-pressed="${cur === k}">${escapeHTML(t('rb.cat.' + k))} (${k === 'tudo' ? n : counts[k]})</button>`).join('');
-      el.querySelector('.crb-cta').textContent = t('classBanner.cta', { n: cur === 'tudo' ? n : counts[cur] });
-    };
-    chips.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; STATE.classReviewCategory = b.dataset.k; draw(); });
-    el.insertBefore(chips, el.querySelector('.crb-cta'));
-    draw();
-  }
   return el;
 }
 
@@ -361,11 +346,33 @@ function classCardCategory(card){
   const type = tag.slice(5);
   return type === 'estrutura' || type === 'verbo' ? 'gramatica' : type === 'pronuncia' ? 'pronuncia' : type === 'erro' ? 'erros' : 'palavras';
 }
-// Categoria escolhida nos chips da faixa (só vale na sessão dos cartões da professora). Categoria sem cartão hoje volta para "tudo".
+// Categoria escolhida nos chips de dentro da sessão dos cartões da professora (volta a 'tudo' ao abrir a sessão).
 function classReviewCategory(){
-  const c = STATE.classReviewCategory || 'tudo';
-  if (c === 'tudo') return c;
-  return classReviewTodayCount(c) > 0 ? c : 'tudo';
+  return STATE.classReviewCategory || 'tudo';
+}
+// Contagem por categoria tirada ao abrir a sessão (não cai conforme ela responde): { total, counts, present }.
+function classReviewCategorySnapshot(){
+  const counts = {}; CLASS_REVIEW_CATEGORIES.forEach(k => { counts[k] = classReviewTodayCount(k); });
+  return { total: classReviewTodayCount(), counts, present: CLASS_REVIEW_CATEGORIES.filter(k => counts[k] > 0) };
+}
+// Chips de categoria no topo da sessão (só as que têm cartão hoje; somem se só há uma). Tocar recomeça a fila só com aquela categoria.
+function renderClassReviewCats(){
+  let el = document.getElementById('class-review-cats');
+  const snap = STATE.classReviewCatSnapshot;
+  if (!STATE.reviewSessionClassReview || !snap || snap.present.length < 2){ if (el) el.remove(); return; }
+  if (!el){
+    el = document.createElement('div');
+    el.id = 'class-review-cats'; el.className = 'crb-cats'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', t('rb.catAria'));
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-k]'); if (!b) return;
+      STATE.classReviewCategory = b.dataset.k; startReviewSession(); renderClassReviewCats();
+    });
+    const content = document.getElementById('review-content');
+    if (!content || !content.parentNode) return;
+    content.parentNode.insertBefore(el, content);
+  }
+  const cur = classReviewCategory();
+  el.innerHTML = ['tudo'].concat(snap.present).map(k => `<button type="button" class="crb-cat" data-k="${k}" aria-pressed="${cur === k}">${escapeHTML(t('rb.cat.' + k))} (${k === 'tudo' ? snap.total : snap.counts[k]})</button>`).join('');
 }
 // +N da aba Revisão do Aluno: o que a sessão entregaria hoje (mesma fila do "Estudar tudo").
 function classReviewTodayCount(category){
@@ -380,6 +387,8 @@ function startClassReviewSession(){
   STATE.reviewSessionDeckId = null;
   STATE.reviewSessionMilestone = null;
   STATE.reviewSessionClassReview = true;
+  STATE.classReviewCategory = 'tudo';
+  STATE.classReviewCatSnapshot = classReviewCategorySnapshot();
   STATE.reviewActiveMode = 'flashcard';
   document.getElementById('review-mode-select-wrap').style.display = 'none';
   document.getElementById('review-session-wrap').style.display = 'block';
@@ -783,6 +792,7 @@ function startReviewSession(opts){
   STATE.reviewPeek = null;
   STATE.reviewRequeued = {};
   renderReviewView();
+  renderClassReviewCats();
 }
 
 // D4 -- "integre getDeckCounts() ao domínio de Review": a única mudança
