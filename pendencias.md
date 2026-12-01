@@ -9,6 +9,7 @@ Formato de cada linha: `- [P-NNN] [desde DD/MM] [Severo já no ar | Severo corri
 Atualizado em: 01/12
 
 ## Conversa "Banco de Revisão" · https://claude.ai/code/session_01MbTyCoU1yEuwCeRkWS9maB
+- [P-067] [desde 01/12] [Médio] #590 · teste novo falhando na main: `tests/i18n/test_i18n_unit.js` "en: toda chave tem comentário de confiança" (2335/2339; antes 2336/2339); as 7 chaves `rb.endMore`, `rb.catAria`, `rb.cat.tudo/palavras/gramatica/pronuncia/erros` não têm o comentário ALTA/MÉDIA/BAIXA · `shared/i18n/en.js:3609-3615` · resolvido quando as 7 linhas ganharem o comentário e o teste voltar a 2336/2339
 - [P-063] [desde 01/12] [Leve] #590 · o "Mais 5" com categoria escolhida pega só os 60 primeiros vencidos e filtra depois: com mais de 60 vencidos fora da sessão e nenhum da categoria entre eles, o botão some mesmo havendo itens daquela categoria · `shared/review-bank-class.js:139` · resolvido quando o filtro de categoria entrar antes do limite
 - [P-064] [desde 01/12] [Leve] #590 · o "Mais 5" puxa vencidos de qualquer origem sem olhar a aba (Última aula/Erros) e o texto da tela não diz isso; `rbcMoreItems()` é chamado duas vezes na mesma renderização · `shared/review-bank-class.js:139-150` · resolvido quando a autora confirmar ou o texto explicar
 - [P-062] [desde 30/11] [Leve] #571 (mesclado em 30/11) · só as últimas 1000 respostas entram na regra dos 2 acertos; num histórico longo um erro antigo fora da janela não conta (o item sai de Erros, nunca fica preso) · `shared/review-bank.js:80` · resolvido quando a autora aceitar ou o limite subir
