@@ -14,7 +14,9 @@
      Existe porque o Supabase entrega HTML de função como texto cru. A página só PERGUNTA; quem desliga é o clique no botão (POST na função,
      que confere a assinatura do link: sem login). Desliga o e-mail da categoria "reengajamento" (lembretes), que também é a do aviso automático
      "sentimos sua falta"; a página diz isso. Voltar a receber: Configurações > Notificações. Sem Google Analytics de propósito (o endereço leva
-     a assinatura). Textos em pt-BR e en (`l=en`, sem português no inglês). Teste: tests/lembrete-professora/test_pagina_sair.js. -->
+     a assinatura). Textos em pt-BR e en (`l=en`, sem português no inglês). Teste: tests/lembrete-professora/test_pagina_sair.js.
+     Limitação conhecida (P-052, aceita): o endereço da função é sempre o da PRODUÇÃO; um e-mail de teste enviado pelo Staging leva a
+     "Este link não é válido" (a assinatura é de outra chave). Para testar o sair de ponta a ponta, usar a produção. -->
 <style>
 :root { --bg: #FAF5EA; --card: #fff; --ink: #22113f; --soft: #5d4f72; --band: #3D167B; --pink: #E36BCA; --pink-dark: color-mix(in srgb, #E36BCA 66%, #000); --box: #FAF5EA; --line: #ece4f2; --link: #1d6fa5; --chip: #fff; --chip-line: #cfc3e3; }
 @media (prefers-color-scheme: dark) { :root { --bg: #17141F; --card: #201C2B; --ink: #EEE9F5; --soft: #ADA5BE; --box: #2a2538; --line: #362F44; --link: #6CB8E6; --chip: #2a2538; --chip-line: #4a4060; } }
