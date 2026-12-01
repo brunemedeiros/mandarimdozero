@@ -39,7 +39,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     const n = await ev(([lang]) => {
       const target = lang === 'fr' ? 'fr' : 'zh', words = lang === 'fr' ? ['carte','pain','fromage','marché','maison','livre','chat','chien','eau','ville','rue','ami'] : ['卡片','面包','奶酪','市场','房子','书','猫','狗','水','城市','街','朋友'];
       isCardLessonCompleted = () => true;
-      words.forEach((w, i) => { const row = { id: 900 + i, teacher_id: 'A', student_id: 'S1', language_app_key: APP_KEY, status: 'active', revision: 0, note: '', tags: [], front: 'x', back_trans: 'y', card_generation_mode: 'normal', deck_id: null, fields: [
+      words.forEach((w, i) => { const row = { id: 900 + i, teacher_id: 'A', student_id: 'S1', language_app_key: APP_KEY, status: 'active', revision: 0, note: '', tags: ['tipo-' + ['vocabulario', 'estrutura', 'erro', 'vocabulario'][i % 4]], front: 'x', back_trans: 'y', card_generation_mode: 'normal', deck_id: null, fields: [
         { id: 'a', lang: 'pt', role: null, content: { value: 'palavra ' + (i + 1) }, audio: null, image: null, pinyinFieldId: null }, { id: 'b', lang: target, role: null, content: { value: w }, audio: null, image: null, pinyinFieldId: null }] };
         buildEngineCardsFromRow(row, { origin: 'teacher', appKey: APP_KEY, idPrefix: 't' }).forEach(c => STATE.cards.push(c)); });
       const past = Date.now() - 86400000;
@@ -52,15 +52,34 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     L('Revisão: faixa com o número certo, acima do resumo, botão de 44px, sem rolagem lateral', rv.has && rv.txt.includes(String(n)) && rv.before && rv.btn >= 44 && rv.ov, rv);
     await shot('revisao');
     L('Revisão: com a faixa, o botão geral vira "Estudar a trilha"', await ev(() => { const b = document.getElementById('review-study-all-btn'); return !!b && b.textContent.trim().startsWith(t('review.today.studyPath', { n: 0 }).replace(/\s*\(0\)$/, '')); }));
+    // categorias (2026-12-01, v2): a faixa fica só com o total; os chips ficam DENTRO da sessão
+    L('Revisão: a faixa não tem chips de categoria (só o total e o botão)', await ev(() => !document.querySelector('#class-review-banner .crb-cat')));
     await page.click('#class-review-banner .crb-cta');
     await page.waitForFunction(() => STATE.reviewSessionClassReview === true, null, { timeout: 5000 });
     L('Revisão: "Revisar agora" abre a sessão só com cartões da professora', await ev(() => STATE.reviewQueue.length > 0 && STATE.reviewQueue.every(c => c.origin === 'teacher')));
+    const ses = await ev(() => { const el = document.getElementById('class-review-cats'); const k = el ? [...el.querySelectorAll('.crb-cat')] : []; return { n: k.length, first: k[0] && k[0].getAttribute('aria-pressed'), labels: k.map(x => x.textContent), total: STATE.reviewQueue.length, ov: document.documentElement.scrollWidth <= window.innerWidth + 1 }; });
+    L('Sessão: chips Tudo + 3 categorias com cartão (palavras, gramática, erros), "Tudo" marcado, sem rolagem lateral', ses.n === 4 && ses.first === 'true' && ses.ov, ses);
+    await shot('sessao-categorias');
+    await page.click('#class-review-cats .crb-cat[data-k="gramatica"]');
+    const gram = await ev(() => ({ pressed: document.querySelector('#class-review-cats .crb-cat[aria-pressed="true"]').dataset.k, q: STATE.reviewQueue.length, all: STATE.reviewQueue.every(c => classCardCategory(c) === 'gramatica'), want: classReviewTodayCount('gramatica'), label: document.querySelector('#class-review-cats .crb-cat[data-k="gramatica"]').textContent }));
+    L('Sessão: tocar em Gramática recomeça a fila só com cartões de gramática (e a contagem do chip não muda)', gram.pressed === 'gramatica' && gram.q === gram.want && gram.q >= 1 && gram.q < n && gram.all && gram.label.includes('(' + gram.want + ')'), gram);
+    await shot('sessao-gramatica');
+    // alternar categorias não desfaz o que já foi respondido
+    const before = await ev(() => { const c = STATE.reviewQueue[0]; return { id: c.id, reps: c.reps, total: classReviewTodayCount(), xp: STATE.reviewSessionXpStart, at: STATE.reviewSessionStartedAt }; });
+    await ev(() => { gradeCurrentCard(2); });
+    await page.click('#class-review-cats .crb-cat[data-k="tudo"]');
+    const after = await ev((id) => { const c = STATE.cards.find(x => x.id === id); return { reps: c.reps, inQueue: STATE.reviewQueue.some(x => x.id === id), q: STATE.reviewQueue.length, total: classReviewTodayCount(), xp: STATE.reviewSessionXpStart, at: STATE.reviewSessionStartedAt }; }, before.id);
+    L('Sessão: responder em Gramática e voltar a Tudo mantém a resposta (cartão não volta, fila = o que ainda vence, início da sessão e XP preservados)', after.reps === before.reps + 1 && !after.inQueue && after.q === before.total - 1 && after.xp === before.xp && after.at === before.at, { before, after });
+    await page.click('#class-review-cats .crb-cat[data-k="gramatica"]');
+    L('Sessão: voltar a Gramática traz só o que falta nela (sem o cartão já respondido)', await ev((id) => STATE.reviewQueue.length === classReviewTodayCount('gramatica') && !STATE.reviewQueue.some(x => x.id === id) && STATE.reviewQueue.every(c => classCardCategory(c) === 'gramatica'), before.id));
+    await page.click('#class-review-cats .crb-cat[data-k="tudo"]');
+    L('Sessão: voltar para Tudo traz a fila inteira que ainda vence', await ev(() => STATE.reviewQueue.length === classReviewTodayCount()));
     await ev(() => { STATE.reviewSessionClassReview = false; switchTab('path'); });
     await page.waitForTimeout(400);
     const tr = await ev(() => { const row = document.querySelector('.trail-continue-row'); if (!row) return null; const [a, b] = [...row.children].map(e => e.getBoundingClientRect()); return { kids: row.children.length, sameRow: Math.abs(a.top - b.top) < 4, stacked: b.top >= a.bottom - 1, txt: row.textContent, ov: document.documentElement.scrollWidth <= window.innerWidth + 1, btn: row.querySelector('.tc-teacher .tc-cta').offsetHeight }; });
     L('Estudo: "Continue de onde parou" e a faixa da professora na mesma linha (celular: uma abaixo da outra)', tr && tr.kids === 2 && (width >= 900 ? tr.sameRow : tr.stacked), tr);
     L('celular: o botão de cada caixa fica embaixo do texto, nas duas', width >= 900 || await ev(() => [...document.querySelectorAll('.trail-continue-row .trail-continue')].every(c => c.querySelector('.tc-cta').getBoundingClientRect().top >= c.querySelector('.tc-info').getBoundingClientRect().bottom - 1)));
-    L('Estudo: faixa com o número certo, botão de 44px, sem rolagem lateral', tr && tr.txt.includes(String(n)) && tr.btn >= 44 && tr.ov, tr);
+    L('Estudo: faixa com o número certo, botão de 44px, sem rolagem lateral', tr && tr.txt.includes(String(await ev(() => classReviewTodayCount()))) && tr.btn >= 44 && tr.ov, tr);
     await shot('estudo');
     await page.click('.trail-continue-row .tc-teacher .tc-cta');
     await page.waitForFunction(() => STATE.reviewSessionClassReview === true, null, { timeout: 5000 });
