@@ -12,6 +12,7 @@
 //   regra: HTML opcional em negrito no começo da fala (ex.: a regra do jogo, com desenho); explicacao: HTML da fala
 //   continuar: texto do botão; idContinuar: id do botão (quem chama liga o clique)
 //   titulo: texto no lugar do título padrão do estado (ex.: "Também correto!" da resposta alternativa dos Jogos)
+//   dicaEnter: true mostra a etiqueta "Enter" no Continuar (telas em que Enter avança, como a Revisão)
 //   rodape: HTML no lugar do botão Continuar (ex.: os botões Bom e Fácil da Revisão, no acerto em cheio)
 // painelRespostaRico(texto, lang): a fala com o francês entre {chaves} já escapada, com o trecho em azul (.pr-fr).
 // O símbolo ✓/✕ do título vem do CSS (escrito no texto, o shared/emoji-icons.js o trocaria por um ícone).
@@ -37,7 +38,7 @@
     return `<div class="painel-resposta ${verde ? 'is-ok' : 'is-err'}" data-estado="${estado}">
       <div class="pr-titulo"><span class="pr-marca" aria-hidden="true"></span>${esc(o.titulo || t0(TITULO[estado]))}</div>
       ${frase}${o.extra || ''}${fala}
-      ${o.rodape != null ? o.rodape : `<button type="button" class="btn btn-block pr-continuar" id="${esc(o.idContinuar || 'pr-continuar')}">${esc(o.continuar || t0('common.continueArrow'))}</button>`}
+      ${o.rodape != null ? o.rodape : `<button type="button" class="btn btn-block pr-continuar" id="${esc(o.idContinuar || 'pr-continuar')}">${esc(o.continuar || t0('common.continueArrow'))}${o.dicaEnter ? '<span class="key-enter-hint" aria-hidden="true">Enter</span>' : ''}</button>`}
     </div>`;
   }
   // Texto da fala com o idioma estudado entre {chaves} (mesma convenção dos Jogos): escapa e pinta o trecho de azul.

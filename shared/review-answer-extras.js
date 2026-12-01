@@ -127,7 +127,7 @@ function reviewAnswerPanelHTML(card, o){
     acoes: o.fraseFalavel && o.frase && typeof audioBtnHTML === 'function' ? audioBtnHTML(escapeHTML(o.frase), 'audio-btn-md') : '',
     extra: (o.hint || '') + youWrote,
     explicacao: note ? painelRespostaRico(auto) : '',
-    continuar: t('common.continueArrow'), idContinuar: o.idContinuar, rodape: o.rodape,
+    continuar: t('common.continueArrow'), idContinuar: o.idContinuar, rodape: o.rodape, dicaEnter: true,
   });
 }
 function reviewTypedEstado(localState){
