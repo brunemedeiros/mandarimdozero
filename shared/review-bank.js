@@ -77,7 +77,9 @@ const rbPersonLabel = (sid, lang) => {
 async function rbLoadStudentData(id){
   const [items, reviews, recaps] = await Promise.all([
     rbFetchAll(() => supabaseClient.from('review_bank_items').select('*').eq('bank_student_id', id).order('class_date', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false })),
-    supabaseClient.from('review_bank_reviews').select('*').eq('bank_student_id', id).order('created_at', { ascending: false }).limit(1000),
+    // TODAS as respostas (P-062): a regra de Erros (2 acertos seguidos) olha o histórico inteiro do item; com só as últimas 1000 um item
+    // antigo pareceria sem respostas. Falha na leitura = sem histórico, como antes.
+    rbFetchAll(() => supabaseClient.from('review_bank_reviews').select('*').eq('bank_student_id', id).order('created_at', { ascending: false }).order('id', { ascending: false })).catch(() => []),
     supabaseClient.from('review_bank_recaps').select('*').eq('bank_student_id', id).order('class_date', { ascending: false }).limit(1),
   ]);
   RB.itemsBy[id] = items;
@@ -86,7 +88,7 @@ async function rbLoadStudentData(id){
     const rq = await supabaseClient.from('review_bank_requests').select('*').eq('bank_student_id', id).eq('status', 'pendente').order('created_at');
     RB.reqBy[id] = rq && !rq.error && rq.data ? rq.data : [];
   } catch (e) { RB.reqBy[id] = []; }
-  RB.reviewsBy[id] = (reviews && reviews.data) || [];
+  RB.reviewsBy[id] = reviews || [];
   RB.recapBy[id] = (recaps && recaps.data && recaps.data[0]) || null;
   const s = RB.summary[id] = { total: items.length, pendente: 0, aprovado: 0, cortado: 0 };
   items.forEach(i => { s[i.status]++; });

@@ -2931,6 +2931,7 @@ window.I18N_CATALOG['en'] = {
   // Escrever lembrete (Visão Geral, migration 162, 2026-11-29)
   'admin.overview.rem.list.button': 'Write a reminder', // ALTA
   'admin.overview.rem.list.sent': 'Reminder sent on {date}', // ALTA
+  'admin.overview.rem.list.unconfirmed': 'Unconfirmed send on {date}', // ALTA
   'admin.overview.rem.title': 'Reminder for {name}', // ALTA
   'admin.overview.rem.title.loading': 'Reminder', // ALTA
   'admin.overview.rem.loadError': 'Could not open the reminder right now. Please try again in a moment.', // ALTA

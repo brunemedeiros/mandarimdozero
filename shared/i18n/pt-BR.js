@@ -2950,6 +2950,7 @@ window.I18N_CATALOG['pt-BR'] = {
   // Escrever lembrete (Visão Geral, migration 162, 2026-11-29)
   'admin.overview.rem.list.button': 'Escrever lembrete',
   'admin.overview.rem.list.sent': 'Lembrete enviado em {date}',
+  'admin.overview.rem.list.unconfirmed': 'Envio sem confirmação em {date}',
   'admin.overview.rem.title': 'Lembrete para {name}',
   'admin.overview.rem.title.loading': 'Lembrete',
   'admin.overview.rem.loadError': 'Não deu para abrir o lembrete agora. Tente de novo daqui a pouco.',
