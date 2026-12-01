@@ -365,7 +365,12 @@ function renderClassReviewCats(){
     el.id = 'class-review-cats'; el.className = 'crb-cats'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', t('rb.catAria'));
     el.addEventListener('click', e => {
       const b = e.target.closest('[data-k]'); if (!b) return;
-      STATE.classReviewCategory = b.dataset.k; startReviewSession(); renderClassReviewCats();
+      // Trocar de categoria NÃO desfaz nada: cada resposta já foi gravada no cartão (FSRS e Banco); a fila só é refeita com o que ainda vence.
+      // O XP e o horário de início da sessão continuam os mesmos (o resumo do fim soma tudo).
+      const keep = { at: STATE.reviewSessionStartedAt, xp: STATE.reviewSessionXpStart };
+      STATE.classReviewCategory = b.dataset.k; startReviewSession();
+      if (keep.at) { STATE.reviewSessionStartedAt = keep.at; STATE.reviewSessionXpStart = keep.xp; }
+      renderClassReviewCats();
     });
     const content = document.getElementById('review-content');
     if (!content || !content.parentNode) return;
