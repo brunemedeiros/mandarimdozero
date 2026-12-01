@@ -12,6 +12,7 @@
 //   regra: HTML opcional em negrito no começo da fala (ex.: a regra do jogo, com desenho); explicacao: HTML da fala
 //   continuar: texto do botão; idContinuar: id do botão (quem chama liga o clique)
 //   titulo: texto no lugar do título padrão do estado (ex.: "Também correto!" da resposta alternativa dos Jogos)
+//   rodape: HTML no lugar do botão Continuar (ex.: os botões Bom e Fácil da Revisão, no acerto em cheio)
 // painelRespostaRico(texto, lang): a fala com o francês entre {chaves} já escapada, com o trecho em azul (.pr-fr).
 // O símbolo ✓/✕ do título vem do CSS (escrito no texto, o shared/emoji-icons.js o trocaria por um ícone).
 (function(root){
@@ -36,13 +37,29 @@
     return `<div class="painel-resposta ${verde ? 'is-ok' : 'is-err'}" data-estado="${estado}">
       <div class="pr-titulo"><span class="pr-marca" aria-hidden="true"></span>${esc(o.titulo || t0(TITULO[estado]))}</div>
       ${frase}${o.extra || ''}${fala}
-      <button type="button" class="btn btn-block pr-continuar" id="${esc(o.idContinuar || 'pr-continuar')}">${esc(o.continuar || t0('common.continueArrow'))}</button>
+      ${o.rodape != null ? o.rodape : `<button type="button" class="btn btn-block pr-continuar" id="${esc(o.idContinuar || 'pr-continuar')}">${esc(o.continuar || t0('common.continueArrow'))}</button>`}
     </div>`;
   }
   // Texto da fala com o idioma estudado entre {chaves} (mesma convenção dos Jogos): escapa e pinta o trecho de azul.
   function painelRespostaRico(texto, lang){
     return esc(texto).replace(/\{([^{}]+)\}/g, (m, x) => `<span class="pr-fr"${lang ? ` lang="${esc(lang)}"` : ''}>${x}</span>`);
   }
+  // Destaque AUTOMÁTICO do idioma estudado numa fala escrita sem chaves (decisão da autora, 2026-12-01: "os dois juntos"):
+  // as palavras da fala que também aparecem no texto de origem (`fonte`, ex.: a frase certa do cartão) ganham chaves; o que
+  // já vem entre {chaves} fica como está. Só palavras de 4 letras ou mais, fora uma lista curta de palavras que existem
+  // igual em português ("mais"), para não pintar português por engano. Devolve o texto com chaves (passar ao Rico).
+  const IGUAIS_PT = new Set(['mais', 'para', 'como', 'muito', 'tout', 'entre', 'sobre']);
+  const palavra = /[\p{L}][\p{L}'’-]*/gu;
+  function painelRespostaMarcarAuto(texto, fonte){
+    const src = new Set();
+    String(fonte || '').normalize('NFC').toLowerCase().replace(/’/g, "'").replace(palavra, w => {
+      [w].concat(w.split(/['-]/)).forEach(x => { if (x.length >= 4 && !IGUAIS_PT.has(x)) src.add(x); }); return w;
+    });
+    if (!src.size) return String(texto == null ? '' : texto);
+    return String(texto == null ? '' : texto).split(/(\{[^{}]*\})/).map((parte, i) => (i % 2 ? parte
+      : parte.replace(palavra, w => (src.has(w.normalize('NFC').toLowerCase().replace(/’/g, "'")) ? `{${w}}` : w)))).join('');
+  }
   root.painelRespostaHTML = painelRespostaHTML;
+  root.painelRespostaMarcarAuto = painelRespostaMarcarAuto;
   root.painelRespostaRico = painelRespostaRico;
 })(typeof window !== 'undefined' ? window : globalThis);

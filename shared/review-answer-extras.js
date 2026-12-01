@@ -107,3 +107,30 @@ function wireTypedResultActions(mountEl, callbacks, localState, autoGrade){
   const cont = mountEl.querySelector('#cloze-continue-btn');
   if (cont) cont.addEventListener('click', () => callbacks.onAnswered(localState.wasCorrect, autoGrade));
 }
+
+// Painel de resposta ÚNICO na Revisão (decisões da autora, 2026-12-01; contrato em docs/painel-resposta-unico.md):
+// cartões de digitar, de completar e de múltipla escolha (trilha, próprios e da professora). O cartão Normal (virar e se
+// avaliar) não muda. No painel: a frase certa com o 🔊 (se for do idioma estudado), a dica do idioma (acento, tom,
+// forma do Brasil), "Você escreveu" (letra a letra no quase, por palavra no erro) e, nos cartões da professora, a
+// Observação como fala da Prof. Brune, com o idioma estudado colorido (automático + {chaves}). Acerto em cheio: os
+// botões Bom e Fácil no lugar do Continuar. Ids dos botões mantidos (teclado e sessão não mudam).
+// o: { estado, frase, fraseFalavel, typed, expected, hint, rodape, idContinuar, fonte }
+function reviewAnswerPanelHTML(card, o){
+  if (typeof painelRespostaHTML !== 'function') return '';
+  const note = card && card.origin === 'teacher' ? String(card.teacherNote == null ? '' : card.teacherNote).trim() : '';
+  const comparar = o.estado === 'quase' ? typedAttemptHTML : (typeof typedAttemptWordsHTML === 'function' ? typedAttemptWordsHTML : typedAttemptHTML);
+  const sua = o.typed && o.estado !== 'certo' && typeof comparar === 'function' ? comparar(o.typed, o.expected) : '';
+  const youWrote = sua ? `<div class="pr-sua"><span class="pr-sua-rot">${escapeHTML(t('answerPanel.youWrote'))}</span>${sua}</div>` : '';
+  const auto = typeof painelRespostaMarcarAuto === 'function' ? painelRespostaMarcarAuto(note, o.fonte || o.frase) : note;
+  return painelRespostaHTML({
+    estado: o.estado, frase: o.frase,
+    acoes: o.fraseFalavel && o.frase && typeof audioBtnHTML === 'function' ? audioBtnHTML(escapeHTML(o.frase), 'audio-btn-md') : '',
+    extra: (o.hint || '') + youWrote,
+    explicacao: note ? painelRespostaRico(auto) : '',
+    continuar: t('common.continueArrow'), idContinuar: o.idContinuar, rodape: o.rodape,
+  });
+}
+function reviewTypedEstado(localState){
+  return localState.almost ? 'quase' : (localState.wasCorrect ? 'certo' : 'erro');
+}
+

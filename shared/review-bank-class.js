@@ -91,9 +91,30 @@ function rbcStageHTML(s){
     ctrl = `<div class="rb-ctrl"><button class="rb-big is-blue" data-c="show">${rbH(rbt('showAnswer'))}</button><button class="rb-big" data-c="skip">${rbH(rbt('skip'))}</button></div>`;
   }
   return `<div class="rb-kind"><span class="rb-tag">${rbH(rbt('type.' + it.item_type))}</span>${it.class_date ? `<span>${rbH(rbt('classOf', { d: rbDateFmt(it.class_date) }))}</span>` : ''}<span>${RBC.idx + 1} / ${RBC.slides.length}</span><button class="rb-btn rb-edit-open" data-c="edit">${rbH(rbt('edit'))}</button></div>
-    <div class="rb-slide">${q}${RBC.shown ? `<div class="rb-sa">${rbH(it.answer)}</div>${it.explanation ? `<div class="rb-sn">${rbH(it.explanation)}</div>` : ''}` : `<div class="rb-hidden">${rbH(rbt('answerHidden'))}</div>`}</div>
+    <div class="rb-slide">${q}${RBC.shown ? `<div class="rb-sa">${rbcAnswerHTML(it)}</div>${it.explanation ? `<div class="rb-sn">${rbcNoteHTML(it)}</div>` : ''}` : `<div class="rb-hidden">${rbH(rbt('answerHidden'))}</div>`}</div>
     ${ctrl}<div class="rb-keys">${rbH(rbt('keys'))}</div>
     ${rbHasTarget(s) ? '' : `<div class="rb-keys">${rbH(rbt('classNoAccount'))}</div>`}`;
+}
+
+// Decisões da autora (2026-12-01): o Modo aula NÃO ganha o painel de resposta (a resposta grande é melhor para projetar),
+// mas traz duas peças dele. 1) Erro corrigido: na resposta certa, as letras que mudaram em relação à forma errada ficam
+// marcadas (.rb-fix), para a correção esperada saltar aos olhos ("allé" -> "allé[e]"). 2) A explicação com o idioma
+// estudado colorido (automático pelas palavras da resposta + {chaves}), como a fala do painel.
+function rbcAnswerHTML(it){
+  const ans = String(it.answer == null ? '' : it.answer), wrong = String(it.wrong_form == null ? '' : it.wrong_form);
+  if (it.item_type !== 'erro' || !wrong || typeof alinharLetras !== 'function') return rbH(ans);
+  const ops = alinharLetras(ans, wrong).ops; // ops sobre as letras da resposta: same, sub (trocada), extra (nova), missing
+  let html = '', run = '';
+  const flush = () => { if (run){ html += `<mark class="rb-fix">${rbH(run)}</mark>`; run = ''; } };
+  ops.forEach(o => { if (o.t === 'missing') return; if (o.t === 'same'){ flush(); html += rbH(o.a); } else run += o.a; });
+  flush();
+  return html;
+}
+function rbcNoteHTML(it){
+  const note = String(it.explanation == null ? '' : it.explanation);
+  if (typeof painelRespostaRico !== 'function') return rbH(note);
+  const auto = typeof painelRespostaMarcarAuto === 'function' ? painelRespostaMarcarAuto(note, [it.answer, it.wrong_form].join(' ')) : note;
+  return painelRespostaRico(auto);
 }
 
 // Janela de edição durante a aula: corrige o item (vale para todos) ou corta, sem sair da aula.

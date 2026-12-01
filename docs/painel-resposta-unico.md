@@ -41,7 +41,9 @@ as outras telas de exercício** (Revisão, Desafios, Ditados, Conjugação, Banc
 | Jogos da Conjugação | **Piloto, feito** (2026-11-11, branch `claude/affectionate-fermi-w2s41y`) |
 | Trilha (lição) | Aprovado em 2026-11-23, fica com a conversa da lição curta (texto de passagem no chat desta sessão); a reformulação da lição curta (outra sessão) deve usar este componente |
 | Expressões (Desafios) | **Feito** (aprovado em 2026-11-23): significado, Monte a frase e Sua vez; falas `profNote` das 120 Expressões escritas e revisadas (2026-11-24, `docs/voz-falas-jogos-expressoes.md`): no Staging e na produção (2026-11-24), aparecem no site com o PR |
-| Ouça e traduza, Acentuação, Complete a frase, Ditados, Revisão, Banco, Conjugação (prática) | A fazer |
+| Revisão (cartões de digitar, completar e múltipla escolha; trilha, próprios e da professora) | **Feito** (2026-12-01, prévia aprovada): cartão Normal não muda |
+| Banco, Modo aula (tela da professora) | **Não adota** (decisão da autora, 2026-12-01: a resposta grande projeta melhor); ganhou só o francês colorido na explicação e a marca da correção |
+| Ouça e traduza, Acentuação, Complete a frase, Ditados, Conjugação (prática) | A fazer |
 
 Ao adotar numa área: trocar o painel antigo (`.correct-feedback` / `.wrong-feedback`) por `painelRespostaHTML`, manter os
 ids dos botões, atualizar os testes da área e registrar a mudança de propósito nos testes de paridade (com data e motivo).
@@ -66,3 +68,20 @@ Essa conversa (parada desde 2026-11-15, ainda fora da `main`) acertou o VISUAL d
 explicações na cor de cada site. O painel único segue as mesmas decisões (2026-11-24): o "Continuar" usa
 `var(--error-fill, var(--error-red))` e o degrau no tom do botão; quando ela for mesclada, o token passa a valer sozinho.
 As duas não mexem nos mesmos arquivos, exceto 2 linhas de `fr/index.html` e `zh/index.html` (o link do CSS do painel).
+
+## Revisão e Modo aula (decisões da autora, 2026-12-01)
+
+- **Revisão** (`reviewAnswerPanelHTML`, `shared/review-answer-extras.js`; chamado em `shared/core/revisao-cartoes.js` e no
+  `renderMultipleChoiceCard`): frase certa com 🔊 (se é do idioma estudado), dica do idioma (acento, tom, forma do Brasil) e
+  "Você escreveu". Acerto em cheio: Bom e Fácil no lugar do Continuar (parâmetro `rodape` do componente). Ids dos botões mantidos.
+  A resposta continua colorida dentro do cartão também (a autora preferiu manter).
+- **Observação da professora** vira a fala da Prof. Brune (só "Prof. Brune" por enquanto, mesmo se outra professora entrar).
+- **Idioma estudado colorido na fala** (forma A, cor no texto; a forma B "marca-texto" foi vista e descartada):
+  automático (`painelRespostaMarcarAuto`: palavras de 4+ letras da fala que aparecem na frase do cartão) + `{chaves}`
+  para o resto. As Observações antigas não têm chaves; daqui para frente, marcar o francês com {} (autora e rotina do Banco).
+- **"Você escreveu"**: letra a letra no "quase" (`typedAttemptHTML`); por PALAVRA no erro (`typedAttemptWordsHTML`,
+  `shared/core/licao-feedback.js`), porque uma frase muito diferente letra a letra vira uma sopa de traços.
+- **Sublinhado da letra errada reto** (antes ondulado), no site todo (`.conj-x`, `shared/licao-feedback.css`).
+- **Modo aula**: sem painel. Na resposta de um erro corrigido, as letras que mudaram ficam marcadas em verde (`.rb-fix`,
+  `rbcAnswerHTML`); a explicação ganha o idioma estudado colorido (`rbcNoteHTML`).
+

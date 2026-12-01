@@ -45,3 +45,6 @@
   .painel-resposta{ animation:pr-sobe .22s ease-out; }
   @keyframes pr-sobe{ from{ transform:translateY(10px); opacity:.4; } to{ transform:none; opacity:1; } }
 }
+/* Revisão (2026-12-01): dica do idioma (acento, tom, forma do Brasil) e os botões Bom/Fácil dentro do painel */
+.painel-resposta .review-almost{ text-align:left; margin:2px 0 0; font-weight:800; font-size:15px; }
+.painel-resposta .typed-grade{ margin-top:16px; }

@@ -344,3 +344,6 @@
 .rb-cats{ display:flex; flex-wrap:wrap; gap:6px; padding:8px 16px 0; }
 .rb-cats button{ font:inherit; font-weight:700; font-size:13px; border:1px solid var(--paper-line); background:var(--paper-warm); color:var(--ink); padding:6px 12px; border-radius:99px; cursor:pointer; }
 .rb-cats button[aria-pressed="true"]{ background:var(--rb-box); color:var(--rb-on-box); border-color:var(--rb-box); font-weight:800; }
+/* Modo aula (2026-12-01): letras da correção esperada marcadas na resposta e idioma estudado colorido na explicação */
+.rb-class .rb-sa .rb-fix{ color:inherit; background:color-mix(in srgb, var(--success-fill) 22%, transparent); border-bottom:5px solid var(--success-fill); border-radius:4px; padding:0 1px; }
+.rb-class .rb-sn .pr-fr{ color:var(--seal-red-dark); font-weight:800; }
