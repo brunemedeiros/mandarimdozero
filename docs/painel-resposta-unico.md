@@ -75,6 +75,8 @@ As duas não mexem nos mesmos arquivos, exceto 2 linhas de `fr/index.html` e `zh
   `renderMultipleChoiceCard`): frase certa com 🔊 (se é do idioma estudado), dica do idioma (acento, tom, forma do Brasil) e
   "Você escreveu". Acerto em cheio: Bom e Fácil no lugar do Continuar (parâmetro `rodape` do componente). Ids dos botões mantidos.
   A resposta continua colorida dentro do cartão também (a autora preferiu manter).
+  Ajuste da autora (2026-12-01): Bom e Fácil ficam FORA da caixa, logo abaixo (dentro dela só o botão único de Continuar);
+  o painel repete a frase certa inteira com a tradução embaixo (no cartão de completar, a tradução do cartão).
 - **Observação da professora** vira a fala da Prof. Brune (só "Prof. Brune" por enquanto, mesmo se outra professora entrar).
 - **Idioma estudado colorido na fala** (forma A, cor no texto; a forma B "marca-texto" foi vista e descartada):
   automático (`painelRespostaMarcarAuto`: palavras de 4+ letras da fala que aparecem na frase do cartão) + `{chaves}`

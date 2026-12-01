@@ -95,7 +95,7 @@ function renderClozeCard(mountEl, card, localState, callbacks){
         ${LANG_HOOKS.reviewTyped.inputExtraHTML(view.compareAnswerText)}
         <button class="btn btn-primary btn-block" id="cloze-review-verify-btn">${t('common.verify')}</button>
       </div>
-    ` : reviewAnswerPanelHTML(card, { estado: reviewTypedEstado(localState), frase: renderClozeText(view.rawSentenceText, view.markId, { reveal: true }),
+    ` : reviewAnswerPanelHTML(card, { estado: reviewTypedEstado(localState), frase: renderClozeText(view.rawSentenceText, view.markId, { reveal: true }), traducao: view.translation && view.translation.text,
         fraseFalavel: true, typed: localState.typedAnswer, expected: view.compareAnswerText,
         hint: localState.ptBr ? typedPtBrNoteHTML(localState.ptBr) : LANG_HOOKS.reviewTyped.hintHTML(localState),
         idContinuar: 'cloze-continue-btn', rodape: reviewTypedEstado(localState) === 'certo' ? typedResultActionsHTML(card, localState) : null })}
