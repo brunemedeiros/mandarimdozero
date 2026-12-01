@@ -3607,13 +3607,13 @@ window.I18N_CATALOG['en'] = {
   'rb.endHelped': 'Got it with help', // ALTA
   'rb.endMissed': 'To go over again', // ALTA
   'rb.endRedo': 'Review the missed ones', // ALTA
-  'rb.endMore': '{n} more',
-  'rb.catAria': 'Categories',
-  'rb.cat.tudo': 'All',
-  'rb.cat.palavras': 'New words and expressions',
-  'rb.cat.gramatica': 'Grammar',
-  'rb.cat.pronuncia': 'Pronunciation',
-  'rb.cat.erros': 'Corrected mistakes',
+  'rb.endMore': '{n} more', // ALTA
+  'rb.catAria': 'Categories', // ALTA
+  'rb.cat.tudo': 'All', // ALTA
+  'rb.cat.palavras': 'New words and expressions', // ALTA
+  'rb.cat.gramatica': 'Grammar', // ALTA
+  'rb.cat.pronuncia': 'Pronunciation', // ALTA
+  'rb.cat.erros': 'Corrected mistakes', // ALTA
   'rb.endSome': '{n} to go over again.', // ALTA
   'rb.endTitle': 'End of the round', // ALTA
   'rb.error': 'Could not finish.', // ALTA
