@@ -6,10 +6,12 @@ quais foram resolvidas, move essas para "Resolvidas" e acrescenta as novas.
 
 Formato de cada linha: `- [P-NNN] [desde DD/MM] [Severo já no ar | Severo corrigir antes de ligar | Médio | Leve] #PR · o problema · onde (arquivo:linha) · como conferir que foi resolvido`
 
-Atualizado em: 30/11
+Atualizado em: 01/12
 
 ## Conversa "Banco de Revisão" · https://claude.ai/code/session_01MbTyCoU1yEuwCeRkWS9maB
-- [P-062] [desde 30/11] [Leve] #571 (aberto) · só as últimas 1000 respostas entram na regra dos 2 acertos; num histórico longo um erro antigo fora da janela não conta (o item sai de Erros, nunca fica preso) · `shared/review-bank.js:80` · resolvido quando a autora aceitar ou o limite subir
+- [P-063] [desde 01/12] [Leve] #590 · o "Mais 5" com categoria escolhida pega só os 60 primeiros vencidos e filtra depois: com mais de 60 vencidos fora da sessão e nenhum da categoria entre eles, o botão some mesmo havendo itens daquela categoria · `shared/review-bank-class.js:139` · resolvido quando o filtro de categoria entrar antes do limite
+- [P-064] [desde 01/12] [Leve] #590 · o "Mais 5" puxa vencidos de qualquer origem sem olhar a aba (Última aula/Erros) e o texto da tela não diz isso; `rbcMoreItems()` é chamado duas vezes na mesma renderização · `shared/review-bank-class.js:139-150` · resolvido quando a autora confirmar ou o texto explicar
+- [P-062] [desde 30/11] [Leve] #571 (mesclado em 30/11) · só as últimas 1000 respostas entram na regra dos 2 acertos; num histórico longo um erro antigo fora da janela não conta (o item sai de Erros, nunca fica preso) · `shared/review-bank.js:80` · resolvido quando a autora aceitar ou o limite subir
 - [P-002] [desde 25/11] [Leve] #518 · o "Estado atual" do `CLAUDE.md` cita a migration 145 (feito no #524), mas ainda não registra a `review-bank-agent` v17 na produção (nenhuma "v17" no arquivo) · `CLAUDE.md` · resolvido quando a linha do Banco citar a versão atual da função
 - [P-003] [desde 25/11] [Leve] #518 · ao juntar fichas, o pedido repetido recusado ganha uma marca dentro do texto que a aluna escreveu · `shared/supabase_migrations/145_review_bank_merge_keep_history.sql:70` · resolvido quando o texto da aluna ficar intacto (a marca em outro campo)
 - [P-016] [desde 26/11] [Leve] #523 · `sair-cartoes/` nasce com `lang="pt-BR"` e `<title>` em português até o JS rodar; no site em inglês pisca português e, sem JS, fica em branco · `sair-cartoes/index.html:2` e `:27` · resolvido quando o título inicial for neutro e houver `<noscript>` nas duas línguas (ainda aberto em 28/11)
@@ -18,14 +20,13 @@ Atualizado em: 30/11
 - [P-028] [desde 27/11] [Leve] #532 · documentação desatualizada: `docs/email-cartoes-professora-proposta.md:61` ainda diz "produção pendente" para a 149 (já aplicada) e a prévia `docs/email/previas/sair-cartoes-previa.html` citada no CLAUDE.md não está na `main` · `docs/email-cartoes-professora-proposta.md`, `CLAUDE.md` · resolvido quando as duas frases forem corrigidas
 
 ## Conversa "Jogos e Expressões" · https://claude.ai/code/session_01W7mkF4cqrnbH4cNJwzx2XW
+- [P-065] [desde 01/12] [Leve] #586 · a Revisão do nível abre só com todos os jogos "concluídos" (70% na última resposta); errar frases dentro da Revisão pode derrubar um jogo abaixo de 70% e trancar a Revisão de novo; confirmar com a autora se é isso mesmo · `shared/conj-games.js:37-49` e `:170` · resolvido quando a autora confirmar ou o comportamento mudar
 - [P-055] [desde 30/11] [Leve] #576 · a tela do jogo diz "5 de 19 frases vistas, 26% certas": a conta é acertos sobre o total do jogo, não sobre as vistas, e parece que a aluna errou muito · `shared/conj-games.js` (`openIntro`, chave `games.intro.status`) · resolvido quando o texto disser "% do jogo" ou a autora aprovar como está
 - [P-056] [desde 30/11] [Leve] #576 · o ✕ do painel de erro usa `--on-brand-fill` (branco) sobre `--error-red` (#FF6B5C no escuro), contraste ~2,6:1; a regra pede `--on-vivid` · `shared/painel-resposta.css` (`.is-err .pr-marca`) · resolvido quando o token certo for usado
 - [P-057] [desde 30/11] [Leve] #576 · sobras sem uso: chave `games.almost` (pt-BR e en) e função `exprMeaningBoxHTML` · `shared/desafios-telas.js:816` · resolvido quando forem removidas
 - [P-058] [desde 30/11] [Leve] #576 · "seu con" (expr-lote3-018): o pt ficou mais forte ("seu babaca / seu imbecil") e o en diz "you idiot (insult)"; pedir revisão de conteúdo · `docs/i18n/lote-profnote-expressoes/` · resolvido quando o revisor de conteúdo aprovar
 
 ## Conversa "Trilha fr: Traduza e acento" · https://claude.ai/code/session_01PoUmt27aQgPNkCcnEmkgMN
-- [P-059] [desde 30/11] [Leve] #572 · `tests/familia-latina/test_paridade_fr.js` falha (vocab-type e lacuna-type: "s'il te plaît | s'il te plait" era "ok" e agora é "quase") porque a referência é velha: a decisão de 29/11 mudou acento para Quase; antes da main de ontem passava · `tests/familia-latina/test_paridade_fr.js` · resolvido quando as diferenças autorizadas incluírem a regra de acento e a suíte voltar a passar
-- [P-060] [desde 30/11] [Leve] #572 · com resposta de duas formas ("un / une") o aviso de acento sai genérico ("Quase lá") · `shared/core/familias/latina-licao.js:127-132` · resolvido quando as variantes entrarem na comparação
 
 ## Conversa "Menus suspensos" · https://claude.ai/code/session_01W7mkF8t4kkmidka482uXqM
 - [P-061] [desde 30/11] [Leve] #570 · Enter com a lista fechada no combobox de busca não faz `preventDefault`; dentro de um `<form>` (select de vincular aluno) pode enviar com o campo vazio (hipotético, a tela valida) · `shared/painel/painel-ui.js` (~330-390), `shared/teacher-students-ui.js:184` · resolvido quando o Enter for tratado
@@ -33,12 +34,9 @@ Atualizado em: 30/11
 ## Conversa "Parte visual (Banco)" · https://claude.ai/code/session_019LkmMEe9QHUpJmR6yAr7Rr
 
 ## Conversa "Central de Controle plano" · https://claude.ai/code/session_01W7mkF6UAWsrJCnTY3YddXY
-- [P-051] [desde 30/11] [Leve] #580 · a página `sair-lembretes/` manda religar em "Configurações > Notificações > Lembretes", mas a linha se chama "Lembretes para voltar" · `sair-lembretes/index.html:77` · resolvido quando o texto usar o nome real
 - [P-052] [desde 30/11] [Leve] #580 · o endereço da função está fixo na produção: link de e-mail enviado pelo Staging dá "link não é válido" na página de sair · `sair-lembretes/index.html:71` · resolvido quando a página escolher o projeto certo ou a limitação for anotada
 - [P-053] [desde 30/11] [Leve] #580 · registro que ficou `pending` (função caiu antes de gravar o resultado) aparece como "Lembrete enviado em DD/MM" · `shared/admin-reminder-ui.js:80` · resolvido quando `pending` não contar como enviado
 - [P-054] [desde 30/11] [Severo já no ar] #580 · a Política e a Central de Ajuda ainda não citam o e-mail manual de lembrete nem o registro guardado por 12 meses · `ajuda/textos`, `shared/privacy-draft.js` · resolvido quando entrarem (junto do texto do advogado) (Severo pela regra da autora de 30/11: dado guardado ou usado sem estar descrito na Política)
-- [P-045] [desde 29/11] [Leve] #566 · "algumas contas deram erro" na luz dos avisos diários é impreciso: `error_count` vem de `errors.length`, que também conta falhas que não são de conta (ranking semanal, lembrete de badge, `process_friend_overtakes`), e `some_failed` vira vermelho; se uma dessas falhar todo dia a luz fica vermelha sem dizer o quê · `shared/supabase_migrations/161_notification_cron_runs.sql`, `supabase/functions/notification-cron/index.ts:948` · resolvido quando o texto não prometer "contas" ou o erro parcial for amarelo
-- [P-046] [desde 29/11] [Leve] #566 · o texto "uma leitura ficou parada" (`detail.stuck`) é de outra rotina e aparece também nos avisos diários · `shared/i18n/pt-BR.js:2883` · resolvido quando disser "uma rodada ficou parada"
 - [P-004] [desde 25/11] [Leve] #517 · a contagem "Na aula" de turma ignora a data em que a aluna entrou na turma · `shared/supabase_migrations/146_admin_overview.sql` · resolvido quando a contagem só considerar aulas a partir da entrada da aluna
 - [P-009] [desde 26/11] [Médio] #517 · com o filtro Francês, a aluna que estuda português (vínculo só em `portugues`, eventos em `frances`) cai em "Outras contas" e some de "Meus alunos"; contraria a decisão 5.6 do plano · `shared/supabase_migrations/146_admin_overview.sql:32-38` · resolvido quando "Meus alunos" considerar o vínculo ativo da admin em qualquer idioma
 - [P-010] [desde 26/11] [Leve] #517 · com o filtro Português os blocos se contradizem (Situação "Em dia", Engajamento e "Em casa" zerados, "Na aula" com números) · `shared/admin-overview.js:50` · resolvido quando houver nota na tela ou a autora decidir o comportamento
@@ -63,20 +61,28 @@ Atualizado em: 30/11
 - [P-038] [desde 28/11] [Leve] #545 · o cartão de Revisão desativado só apaga o conteúdo (fundo e borda ficam ligados) e o `--disabled-fill` não existe no `guia-de-estilo.html` · `fr/index.html:~1804`, `zh/index.html:~2093`, `shared/painel/painel-componentes.css` · resolvido quando a autora aprovar a prévia
 
 ## Conversa "Abertura e missões animadas" · https://claude.ai/code/session_01W7mkF5YMW3jR8UcQjjYedq
-- [P-047] [desde 29/11] [Leve] #557 · o anúncio "Missão concluída" (`dcAnnounce`) cria a região `aria-live` já com o texto e dentro de um bloco que é recriado; leitores de tela podem não ler · `shared/core/estado-trilha-desafios.js` · resolvido quando a região nascer vazia e o texto entrar depois
-- [P-048] [desde 29/11] [Leve] #557 · a chave `dcs-seen` da sessionStorage não distingue conta nem curso: trocar de /fr para /zh ou de conta na mesma aba pode animar uma conclusão que não aconteceu · `shared/core/estado-trilha-desafios.js:~138-144` · resolvido quando a chave levar o id da conta e o curso
 
 ## Conversa "Notificações no celular (Segurança)" · https://claude.ai/code/session_01W7mkF4iqmJot9jd8prH5xV
 
 ## Conversa "Passaporte e selos" · https://claude.ai/code/session_01W7mkF561UhmK9d3RKazEz5
-- [P-050] [desde 30/11] [Severo já no ar] #574 (achado fora do diff, a confirmar) · `badge_grants` ainda é legível por qualquer conta logada: dá para pedir `badge_grants?user_id=eq.<conta privada>` e receber os selos dados à mão com `granted_at`, `granted_by` e `note`; a tela do perfil privado também lista esses selos (a lista `badges` não passa pelo filtro `isPublic`); contraria "só nome, @ e conquista em destaque" · `shared/supabase_migrations/002_create_badge_grants_table.sql:30`, `shared/public-profile.js:120-129` · resolvido quando `badge_grants` seguir a privacidade do perfil como a 159 fez com `earned_badges`, ou a autora confirmar que não há linhas com nota/`granted_by` em contas privadas (conferir na produção com SQL da autora)
+- [P-066] [desde 01/12] [Leve] #592 · comentários ainda dizem que `badge_grants` tem "leitura pública por RLS", o que deixou de ser verdade · `shared/leaderboard.js:320`, `shared/admin-analytics.js:250`, `fr/index.html:2299` e trecho igual em `zh/index.html` · resolvido quando os comentários forem corrigidos
 
 ## Conversa "Notificações no celular" · https://claude.ai/code/session_01W7mkF4iqmJot9jd8prH5xV
 - [P-030] [desde 27/11] [Leve] #530 · iPhone com o site na Tela de Início e alertas negados cai no texto "desktop" ("Clique no cadeado ao lado do endereço"), mas o app aberto pelo ícone não tem barra de endereço; o caminho certo é Ajustes do iPhone > Notificações · `shared/push-convite.js:298-305` · resolvido quando o texto do iPhone cobrir esse caso
 
 ## Perguntas para a autora (não são de nenhuma conversa)
+- (01/12) #590: a rotina da madrugada só gera o Récap sem teto depois do deploy da `review-bank-agent` v11. A produção hoje mostra a função na versão 18, atualizada em 30/11 por volta das 22h50 UTC, quase na hora do merge. Não deu para conferir se o motor novo já está nela. Alunos atrasados vão ter um primeiro Récap bem grande (decisão da autora).
+- (01/12) #591: "soeur" agora é certo na Trilha e no "Digite o que ouviu", mas continua Quase na Revisão, nos Jogos e na Acentuação; pergunta já aberta no PR.
 
 ## Resolvidas (ficam 7 dias e saem)
+- [P-059] resolvida em 01/12 · #591 · referência do teste atualizada, 1.483.871/1.483.871
+- [P-060] resolvida em 01/12 · #591 · `acentoNoQuase()` cobre as duas formas
+- [P-051] resolvida em 01/12 · sem PR certo · a página já usa "Lembretes para voltar"
+- [P-045] resolvida em 01/12 · #589 · texto "a rodada terminou com alguns erros"
+- [P-046] resolvida em 01/12 · #589 · texto "uma rodada ficou parada"
+- [P-047] resolvida em 01/12 · #588 · a região aria-live nasce vazia
+- [P-048] resolvida em 01/12 · #588 · chave `dcs-seen:<curso>:<conta>`
+- [P-050] resolvida em 01/12 · #592 · a tela só mostra o selo em destaque e a migration 165 está na produção (`20261130215456`); policy não conferida por SQL (só leitura)
 - [P-026] resolvida em 30/11 · #577 · a autora decidiu manter como está (só ela acessa o banco; a página da aluna não promete anonimato)
 - [P-029] resolvida em 30/11 · #577 · a autora é a única conta com papel de professora (conferido na produção)
 - [P-040] resolvida em 30/11 · #578 · a autora confirmou a abertura rápida no celular
