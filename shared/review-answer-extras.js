@@ -10,7 +10,8 @@ function reviewObservationHTML(card){
   if (!card || card.origin !== 'teacher') return '';
   const text = String(card.teacherNote == null ? '' : card.teacherNote).trim();
   if (!text) return '';
-  return `<div class="review-observation"><strong>${escapeHTML(t('review.observation'))}</strong><span>${escapeHTML(text)}</span></div>`;
+  // {chaves} = idioma estudado colorido (2026-12-01; a rotina do Banco e a professora marcam o francês assim)
+  return `<div class="review-observation"><strong>${escapeHTML(t('review.observation'))}</strong><span>${typeof painelRespostaRico === 'function' ? painelRespostaRico(text) : escapeHTML(text)}</span></div>`;
 }
 
 function _answerStrictForm(s){
