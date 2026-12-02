@@ -199,10 +199,24 @@ insert into r select (select typed_text is null and grade = 0 from review_bank_r
 insert into r select (select count(*) = 1 from review_bank_reviews where typed_text = 'recente'), '143: texto recente fica';
 insert into r select pg_temp.try('insert into review_bank_reviews(item_id, teacher_id, bank_student_id, language_app_key, outcome, source, typed_text) select item_id, teacher_id, bank_student_id, language_app_key, outcome, source, repeat(''b'', 301) from review_bank_reviews limit 1') like '%typed_text_len%', '143: o banco recusa texto com mais de 300';
 
+-- ===== 166: get_my_bank_item_keys (Trazer meu progresso) =====
+select pg_temp.as_user(pg_temp.g('C')); set local role authenticated;
+insert into r select (select count(*) from get_my_bank_item_keys('frances')) >= 1
+  and exists (select 1 from get_my_bank_item_keys('frances') where teacher_flashcard_id = pg_temp.g('cC')::bigint), '166: Caio vê o cartão dele (id, chave, pergunta e resposta do item)';
+insert into r select (select count(*) from get_my_bank_item_keys('portugues')) = 0, '166: outro idioma volta vazio';
+reset role;
+select pg_temp.as_user(pg_temp.g('T')); set local role authenticated;
+insert into r select (select count(*) from get_my_bank_item_keys('frances')) = 0, '166: professora não tem cartão como aluna: vazio';
+reset role;
+set local role anon;
+insert into r select pg_temp.try('select get_my_bank_item_keys(''frances'')') <> 'ok', '166: anon não executa';
+reset role;
+
 -- ===== Vínculo inativo =====
 update teacher_students set status = 'removed' where teacher_id = pg_temp.g('T')::uuid and student_id = pg_temp.g('C')::uuid;
 select pg_temp.as_user(pg_temp.g('C')); set local role authenticated;
 insert into r select log_my_bank_review(pg_temp.g('cC')::bigint, 2, false, null) = false, 'sem vínculo ativo: false';
+insert into r select (select count(*) from get_my_bank_item_keys('frances')) = 0, '166: sem vínculo ativo, nada volta';
 reset role;
 
 select (case when ok then 'ok|' else 'FALHA|' end) || name from r;

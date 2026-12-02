@@ -84,6 +84,37 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     await page.click('.trail-continue-row .tc-teacher .tc-cta');
     await page.waitForFunction(() => STATE.reviewSessionClassReview === true, null, { timeout: 5000 });
     L('Estudo: "Revisar agora" abre a sessão da professora', await ev(() => STATE.reviewQueue.length > 0 && STATE.reviewQueue.every(c => c.origin === 'teacher')));
+    // "Trazer meu progresso" (2026-12-02): link sob a faixa, janela de 3 passos, semente nos cartões sem histórico
+    await ev(() => { STATE.reviewSessionClassReview = false; switchTab('path'); switchTab('review'); });
+    await page.waitForTimeout(300);
+    L('Trazer progresso: link sob a faixa da professora', await ev(() => { const b = document.getElementById('class-review-banner'), l = document.getElementById('class-import-link'); return !!l && b.nextSibling === l && l.textContent.trim().length > 5; }));
+    await shot('trazer-link');
+    await page.click('#class-import-link button');
+    await page.waitForSelector('#bank-progress-dialog textarea');
+    const codigoImp = await ev(() => {
+      const teach = STATE.cards.filter(c => c.origin === 'teacher' && !String(c.id).endsWith('-b') && c.state === 'new' && !c.reps);
+      window.__bank = teach.slice(0, 3).map((c, i) => ({ teacher_flashcard_id: c.rowId, import_key: 'k' + i, question: 'q' + i, answer: 'a' + i }));
+      supabaseClient.rpc = async (name) => name === 'get_my_bank_item_keys' ? { data: window.__bank, error: null } : { data: null, error: null };
+      const obj = { v: 1, t: Date.now(), e: [['k0', 3, '2099-01-09', 4], ['k1', 0, '2099-01-02', 1], ['nada', 2, '', 1]] };
+      return 'PBP1.' + btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    });
+    await page.fill('#bank-progress-dialog textarea', 'lixo');
+    await page.click('#bank-progress-dialog [data-a="check"]');
+    L('Trazer progresso: código inválido mostra o erro e não avança', await ev(() => document.querySelector('#bank-progress-dialog .bpd-err').textContent.trim().length > 5 && !!document.querySelector('#bank-progress-dialog textarea')));
+    await page.fill('#bank-progress-dialog textarea', codigoImp);
+    await page.click('#bank-progress-dialog [data-a="check"]');
+    await page.waitForSelector('#bank-progress-dialog .bpd-res');
+    const linhasImp = await ev(() => [...document.querySelectorAll('#bank-progress-dialog .bpd-res b')].map(b => b.textContent.trim()).join());
+    L('Trazer progresso: conferência = 1 entra, 1 aprendendo, 0 com histórico, 1 não encontrado', linhasImp === '1,1,0,1', linhasImp);
+    await shot('trazer-conferir');
+    const antesImp = await ev(() => { const c = STATE.cards.find(x => x.origin === 'teacher' && String(x.rowId) === String(window.__bank[0].teacher_flashcard_id) && !String(x.id).endsWith('-b')); return { reps: c.reps, state: c.state }; });
+    await page.click('#bank-progress-dialog [data-a="go"]');
+    await page.waitForSelector('#bank-progress-dialog .bpd-actions [data-a="close"]');
+    const depoisImp = await ev(() => { const c = STATE.cards.find(x => x.origin === 'teacher' && String(x.rowId) === String(window.__bank[0].teacher_flashcard_id) && !String(x.id).endsWith('-b')); const o = STATE.cards.find(x => x.origin === 'teacher' && String(x.rowId) === String(window.__bank[1].teacher_flashcard_id) && !String(x.id).endsWith('-b')); return { state: c.state, reps: c.reps, interval: c.interval, other: o.state, xp: STATE.xp }; });
+    L('Trazer progresso: o cartão entrou como "já estudado" (7 dias) e o que errou por último continua novo', antesImp.state === 'new' && depoisImp.state === 'review' && depoisImp.interval === 7 && depoisImp.reps === 3 && depoisImp.other === 'new', { antesImp, depoisImp });
+    await shot('trazer-pronto');
+    await page.click('#bank-progress-dialog [data-a="close"]');
+    L('Trazer progresso: a janela fecha', await ev(() => !document.getElementById('bank-progress-dialog')));
     await ctx.close();
   }
   await browser.close(); server.close();
