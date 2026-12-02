@@ -632,8 +632,15 @@ function renderReviewModeSelect(){
   if (widgetEl){
     const old = document.getElementById('class-review-banner');
     if (old) old.remove();
+    const oldLink = document.getElementById('class-import-link');
+    if (oldLink) oldLink.remove();
     const banner = buildClassReviewBanner('review');
-    if (banner){ banner.id = 'class-review-banner'; widgetEl.parentNode.insertBefore(banner, widgetEl); }
+    if (banner){
+      banner.id = 'class-review-banner'; widgetEl.parentNode.insertBefore(banner, widgetEl);
+      // "Trazer meu progresso" (shared/progresso-trazer.js): link pequeno sob a faixa.
+      const imp = typeof buildBankProgressLink === 'function' ? buildBankProgressLink() : null;
+      if (imp) banner.parentNode.insertBefore(imp, banner.nextSibling);
+    }
   }
   // Navegador de Decks (shared/deck-browser.js): tabela Deck | Novo | Aprendendo | Revisar.
   if (typeof renderReviewDeckTable === 'function') renderReviewDeckTable();
