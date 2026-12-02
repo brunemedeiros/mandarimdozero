@@ -6,13 +6,15 @@ quais foram resolvidas, move essas para "Resolvidas" e acrescenta as novas.
 
 Formato de cada linha: `- [P-NNN] [desde DD/MM] [Severo já no ar | Severo corrigir antes de ligar | Médio | Leve] #PR · o problema · onde (arquivo:linha) · como conferir que foi resolvido`
 
-Atualizado em: 01/12
+Atualizado em: 02/12
 
 ## Conversa "Banco de Revisão" · https://claude.ai/code/session_01MbTyCoU1yEuwCeRkWS9maB
-- [P-067] [desde 01/12] [Médio] #590 · teste novo falhando na main: `tests/i18n/test_i18n_unit.js` "en: toda chave tem comentário de confiança" (2335/2339; antes 2336/2339); as 7 chaves `rb.endMore`, `rb.catAria`, `rb.cat.tudo/palavras/gramatica/pronuncia/erros` não têm o comentário ALTA/MÉDIA/BAIXA · `shared/i18n/en.js:3609-3615` · resolvido quando as 7 linhas ganharem o comentário e o teste voltar a 2336/2339
+- [P-068] [desde 02/12] [Médio] #597 · os chips de categoria (`#class-review-cats`) só são removidos em `startReviewSession`; ao sair da sessão da professora e abrir Revisão de Deck, de módulo, Palavras difíceis, Revisão rápida ou Combinar, os chips antigos aparecem em cima e tocar num vira Revisão geral · `shared/core/revisao-decks.js:359-381` (limpar em `backToClassReviewTab` e ao abrir as outras sessões, ou chamar `renderClassReviewCats()` em `renderReviewViewInner`) · resolvido quando os chips sumirem fora da sessão da professora
+- [P-069] [desde 02/12] [Leve] #597 · trocar de chip recria a fila: o resumo do fim e o tempo registrado contam só a última fila (responde 5 em Gramática, troca para Tudo com 8, termina: diz 8, foram 13); o PR diz que o resumo soma tudo · `shared/core/licao-base.js:~210` · resolvido quando o resumo somar as respostas da sessão inteira
+- [P-070] [desde 02/12] [Leve] #597 · a troca de chip zera `reviewHistory`, `reviewPeek` e `reviewRequeued` ("‹ Anterior" e refazer nota perdem as respostas de antes; o teto de um reforço por cartão volta a zero) e dispara `lesson_start` de novo no GA4 · `shared/core/revisao-decks.js:~796-799` · resolvido quando a troca preservar esses estados ou a autora aceitar
+- [P-071] [desde 02/12] [Leve] #597 · os chips continuam na tela "Fim da sessão"; tocar num começa sessão nova do zero (de novo `registerStudyToday`, `lesson_complete`, tempo) · `shared/core/licao-base.js:~196-225` · resolvido quando os chips sumirem no fim ou a autora aceitar
 - [P-063] [desde 01/12] [Leve] #590 · o "Mais 5" com categoria escolhida pega só os 60 primeiros vencidos e filtra depois: com mais de 60 vencidos fora da sessão e nenhum da categoria entre eles, o botão some mesmo havendo itens daquela categoria · `shared/review-bank-class.js:139` · resolvido quando o filtro de categoria entrar antes do limite
 - [P-064] [desde 01/12] [Leve] #590 · o "Mais 5" puxa vencidos de qualquer origem sem olhar a aba (Última aula/Erros) e o texto da tela não diz isso; `rbcMoreItems()` é chamado duas vezes na mesma renderização · `shared/review-bank-class.js:139-150` · resolvido quando a autora confirmar ou o texto explicar
-- [P-062] [desde 30/11] [Leve] #571 (mesclado em 30/11) · só as últimas 1000 respostas entram na regra dos 2 acertos; num histórico longo um erro antigo fora da janela não conta (o item sai de Erros, nunca fica preso) · `shared/review-bank.js:80` · resolvido quando a autora aceitar ou o limite subir
 - [P-002] [desde 25/11] [Leve] #518 · o "Estado atual" do `CLAUDE.md` cita a migration 145 (feito no #524), mas ainda não registra a `review-bank-agent` v17 na produção (nenhuma "v17" no arquivo) · `CLAUDE.md` · resolvido quando a linha do Banco citar a versão atual da função
 - [P-003] [desde 25/11] [Leve] #518 · ao juntar fichas, o pedido repetido recusado ganha uma marca dentro do texto que a aluna escreveu · `shared/supabase_migrations/145_review_bank_merge_keep_history.sql:70` · resolvido quando o texto da aluna ficar intacto (a marca em outro campo)
 - [P-016] [desde 26/11] [Leve] #523 · `sair-cartoes/` nasce com `lang="pt-BR"` e `<title>` em português até o JS rodar; no site em inglês pisca português e, sem JS, fica em branco · `sair-cartoes/index.html:2` e `:27` · resolvido quando o título inicial for neutro e houver `<noscript>` nas duas línguas (ainda aberto em 28/11)
@@ -21,11 +23,13 @@ Atualizado em: 01/12
 - [P-028] [desde 27/11] [Leve] #532 · documentação desatualizada: `docs/email-cartoes-professora-proposta.md:61` ainda diz "produção pendente" para a 149 (já aplicada) e a prévia `docs/email/previas/sair-cartoes-previa.html` citada no CLAUDE.md não está na `main` · `docs/email-cartoes-professora-proposta.md`, `CLAUDE.md` · resolvido quando as duas frases forem corrigidas
 
 ## Conversa "Jogos e Expressões" · https://claude.ai/code/session_01W7mkF4cqrnbH4cNJwzx2XW
+- [P-072] [desde 02/12] [Leve] #598 (aberto) · no zh, resposta errada sem espaços vira uma única "palavra" e o texto digitado inteiro sai vermelho e sublinhado (o fr não perde nada); `typedAttemptWordsHTML` também ignora `LANG_HOOKS.typedAttemptForm`; perguntar à autora se aceita no zh (paridade) · `shared/core/licao-feedback.js` · resolvido quando o zh marcar só os caracteres errados ou a autora aceitar
+- [P-073] [desde 02/12] [Leve] #598 (aberto) · em cartão invertido o prompt é a tradução em português e `painelRespostaMarcarAuto` recebe esse texto como `fonte`: palavras da nota com 4+ letras que coincidem com a tradução ficam pintadas como francês · `shared/core/quase-iguais-pinyin.js:204` e `shared/core/revisao-decks.js`/`revisao-cartoes.js` (~230) · resolvido quando o prompt invertido não entrar como fonte
 - [P-065] [desde 01/12] [Leve] #586 · a Revisão do nível abre só com todos os jogos "concluídos" (70% na última resposta); errar frases dentro da Revisão pode derrubar um jogo abaixo de 70% e trancar a Revisão de novo; confirmar com a autora se é isso mesmo · `shared/conj-games.js:37-49` e `:170` · resolvido quando a autora confirmar ou o comportamento mudar
-- [P-055] [desde 30/11] [Leve] #576 · a tela do jogo diz "5 de 19 frases vistas, 26% certas": a conta é acertos sobre o total do jogo, não sobre as vistas, e parece que a aluna errou muito · `shared/conj-games.js` (`openIntro`, chave `games.intro.status`) · resolvido quando o texto disser "% do jogo" ou a autora aprovar como está
-- [P-056] [desde 30/11] [Leve] #576 · o ✕ do painel de erro usa `--on-brand-fill` (branco) sobre `--error-red` (#FF6B5C no escuro), contraste ~2,6:1; a regra pede `--on-vivid` · `shared/painel-resposta.css` (`.is-err .pr-marca`) · resolvido quando o token certo for usado
-- [P-057] [desde 30/11] [Leve] #576 · sobras sem uso: chave `games.almost` (pt-BR e en) e função `exprMeaningBoxHTML` · `shared/desafios-telas.js:816` · resolvido quando forem removidas
-- [P-058] [desde 30/11] [Leve] #576 · "seu con" (expr-lote3-018): o pt ficou mais forte ("seu babaca / seu imbecil") e o en diz "you idiot (insult)"; pedir revisão de conteúdo · `docs/i18n/lote-profnote-expressoes/` · resolvido quando o revisor de conteúdo aprovar
+- [P-055] [desde 30/11] [Leve] #576 · a tela do jogo diz "5 de 19 frases vistas, 26% certas": a conta é acertos sobre o total do jogo, não sobre as vistas, e parece que a aluna errou muito · `shared/conj-games.js` (`openIntro`, chave `games.intro.status`) · resolvido quando o texto disser "% do jogo" ou a autora aprovar como está · (02/12: corrigido no #598, ainda ABERTO e não mesclado)
+- [P-056] [desde 30/11] [Leve] #576 · o ✕ do painel de erro usa `--on-brand-fill` (branco) sobre `--error-red` (#FF6B5C no escuro), contraste ~2,6:1; a regra pede `--on-vivid` · `shared/painel-resposta.css` (`.is-err .pr-marca`) · resolvido quando o token certo for usado · (02/12: corrigido no #598, ainda ABERTO e não mesclado)
+- [P-057] [desde 30/11] [Leve] #576 · sobras sem uso: chave `games.almost` (pt-BR e en) e função `exprMeaningBoxHTML` · `shared/desafios-telas.js:816` · resolvido quando forem removidas · (02/12: corrigido no #598, ainda ABERTO e não mesclado)
+- [P-058] [desde 30/11] [Leve] #576 · "seu con" (expr-lote3-018): o pt ficou mais forte ("seu babaca / seu imbecil") e o en diz "you idiot (insult)"; pedir revisão de conteúdo · `docs/i18n/lote-profnote-expressoes/` · resolvido quando o revisor de conteúdo aprovar · (02/12: corrigido no #598, ainda ABERTO e não mesclado)
 
 ## Conversa "Trilha fr: Traduza e acento" · https://claude.ai/code/session_01PoUmt27aQgPNkCcnEmkgMN
 
@@ -35,9 +39,6 @@ Atualizado em: 01/12
 ## Conversa "Parte visual (Banco)" · https://claude.ai/code/session_019LkmMEe9QHUpJmR6yAr7Rr
 
 ## Conversa "Central de Controle plano" · https://claude.ai/code/session_01W7mkF6UAWsrJCnTY3YddXY
-- [P-052] [desde 30/11] [Leve] #580 · o endereço da função está fixo na produção: link de e-mail enviado pelo Staging dá "link não é válido" na página de sair · `sair-lembretes/index.html:71` · resolvido quando a página escolher o projeto certo ou a limitação for anotada
-- [P-053] [desde 30/11] [Leve] #580 · registro que ficou `pending` (função caiu antes de gravar o resultado) aparece como "Lembrete enviado em DD/MM" · `shared/admin-reminder-ui.js:80` · resolvido quando `pending` não contar como enviado
-- [P-054] [desde 30/11] [Severo já no ar] #580 · a Política e a Central de Ajuda ainda não citam o e-mail manual de lembrete nem o registro guardado por 12 meses · `ajuda/textos`, `shared/privacy-draft.js` · resolvido quando entrarem (junto do texto do advogado) (Severo pela regra da autora de 30/11: dado guardado ou usado sem estar descrito na Política)
 - [P-004] [desde 25/11] [Leve] #517 · a contagem "Na aula" de turma ignora a data em que a aluna entrou na turma · `shared/supabase_migrations/146_admin_overview.sql` · resolvido quando a contagem só considerar aulas a partir da entrada da aluna
 - [P-010] [desde 26/11] [Leve] #517 · com o filtro Português os blocos se contradizem (Situação "Em dia", Engajamento e "Em casa" zerados, "Na aula" com números) · `shared/admin-overview.js:50` · resolvido quando houver nota na tela ou a autora decidir o comportamento
 - [P-011] [desde 26/11] [Leve] #517 · "Na aula" de aluno individual usa `r.student_id`; revisões do Modo aula feitas antes de a ficha ter conta ligada (student_id nulo) não entram · `shared/supabase_migrations/146_admin_overview.sql:150-157` · resolvido quando usar o `linked_student_id` da ficha
@@ -75,6 +76,11 @@ Atualizado em: 01/12
 - (01/12) #591: "soeur" agora é certo na Trilha e no "Digite o que ouviu", mas continua Quase na Revisão, nos Jogos e na Acentuação; pergunta já aberta no PR.
 
 ## Resolvidas (ficam 7 dias e saem)
+- [P-067] resolvida em 02/12 · #597 · as 7 chaves `rb.*` do en ganharam o comentário ALTA; `test_i18n_unit` 2336/2339
+- [P-062] resolvida em 02/12 · #593 · o Banco carrega todas as respostas (paginado) para a regra de Erros
+- [P-052] resolvida em 02/12 · #595 · limitação anotada em `sair-lembretes/index.html`
+- [P-053] resolvida em 02/12 · #595 · só `sent` aparece como "Lembrete enviado"
+- [P-054] resolvida em 02/12 · #595 · Política (`ajuda/textos/politica.html`, `shared/privacy-draft.js`) cita o registro de 12 meses
 - [P-009] resolvida em 01/12 · #517 · "Meus alunos" passou a considerar o vínculo da admin em qualquer idioma pela migration `164_admin_overview_mine_any_language` (Staging `20261130032411`, produção `20261130032919`); conferido pelo Claude na main a pedido da autora
 - [P-059] resolvida em 01/12 · #591 · referência do teste atualizada, 1.483.871/1.483.871
 - [P-060] resolvida em 01/12 · #591 · `acentoNoQuase()` cobre as duas formas
