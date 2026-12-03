@@ -375,16 +375,26 @@ function missionsProgressSnapshot(){
 // o selo "✓ Concluída!" no lugar do "1/1" e um pulinho no ícone. Com menos movimento, tudo já no lugar final.
 const DC_FILL_MS = 700, DC_STAGGER_MS = 455, DC_FIRST_MS = 400;
 // O selo aparece sozinho na tela; para quem usa leitor de tela, uma região "polite" lê "Missão concluída: ...".
+// P-047 (revisão diária, 2026-11-30): leitor de tela só anuncia o que MUDA numa região que já existia; uma região que nasce com
+// o texto costuma ficar muda. Por isso a região é criada vazia no começo da animação (dcLiveRegion) e o texto entra depois; se ela
+// ainda não existia (ex.: menos movimento, tudo no mesmo instante), o texto entra um instante depois de criá-la.
+function dcLiveRegion(container){
+  let live = container.querySelector(':scope > .dc-live');
+  if (!live){ live = document.createElement('div'); live.className = 'sr-only dc-live'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); container.appendChild(live); live.dataset.nova = '1'; }
+  return live;
+}
 function dcAnnounce(container, text){
   if (!container || !text) return;
-  let live = container.querySelector(':scope > .dc-live');
-  if (!live){ live = document.createElement('div'); live.className = 'sr-only dc-live'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); container.appendChild(live); }
-  live.textContent = live.textContent ? live.textContent + ' ' + text : text;
+  const live = dcLiveRegion(container);
+  const put = () => { if (live.isConnected) live.textContent = live.textContent ? live.textContent + ' ' + text : text; };
+  if (live.dataset.nova){ delete live.dataset.nova; setTimeout(put, 150); } else put();
 }
 function animateDailyChallenges(contentEl, list, sel){
   const S = sel || { card: '.daily-challenge-card', fill: '.daily-challenge-progress-fill', frac: '.daily-challenge-fraction', doneClass: null };
   const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   let delay = DC_FIRST_MS;
+  // Região do leitor de tela já no começo (vazia), se alguma missão vai ser concluída agora (P-047).
+  if (list.some(({ c, before, after }) => after >= c.target && before < c.target)){ const r = dcLiveRegion(contentEl); delete r.dataset.nova; }
   list.forEach(({ c, before, after }, i) => {
     if (after === before) return;
     const card = contentEl.querySelector(`${S.card}[data-dc="${i}"]`);
@@ -622,12 +632,19 @@ function isDailyChallengesStripCollapsed(){
 // Quanto o card "Missões do dia" da Trilha mostrou da última vez (dona, 2026-11-28: animar o card como a tela do fim da lição).
 // Guardado na aba (sessionStorage) com a data: a 1ª vez na sessão não anima; a tela do fim da lição grava o valor final, então
 // o card não repete o que ela acabou de mostrar.
+// P-048 (revisão diária, 2026-11-30): a chave leva a conta e o curso; fr e zh ficam no mesmo endereço (mesma sessionStorage) e
+// duas contas podem usar a mesma aba, então sem isso um curso/conta animava com os valores do outro.
 const DCS_SEEN_KEY = 'dcs-seen';
+function dcsSeenKey(){
+  const conta = (typeof CURRENT_USER !== 'undefined' && CURRENT_USER && CURRENT_USER.id) || 'anon';
+  const curso = (typeof APP_KEY !== 'undefined' && APP_KEY) || 'site';
+  return DCS_SEEN_KEY + ':' + curso + ':' + conta;
+}
 function dcsSeenRead(){
-  try { const o = JSON.parse(sessionStorage.getItem(DCS_SEEN_KEY) || 'null'); return o && o.date === (STATE.daily && STATE.daily.date) ? (o.values || {}) : null; } catch (e) { return null; }
+  try { const o = JSON.parse(sessionStorage.getItem(dcsSeenKey()) || 'null'); return o && o.date === (STATE.daily && STATE.daily.date) ? (o.values || {}) : null; } catch (e) { return null; }
 }
 function dcsSeenWrite(values){
-  try { sessionStorage.setItem(DCS_SEEN_KEY, JSON.stringify({ date: STATE.daily && STATE.daily.date, values })); } catch (e) {}
+  try { sessionStorage.setItem(dcsSeenKey(), JSON.stringify({ date: STATE.daily && STATE.daily.date, values })); } catch (e) {}
 }
 
 function renderDailyChallengesStrip(){

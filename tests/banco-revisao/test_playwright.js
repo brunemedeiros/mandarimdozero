@@ -425,6 +425,8 @@ const BANK_STUB = (who, appKey) => {
       if (await ev(() => !!document.querySelector('#rb-class .rb-end'))) L('fim da rodada com placar', true);
       else { await page.keyboard.press('Space'); await page.keyboard.press('3'); await page.waitForSelector('#rb-class .rb-end'); L('fim da rodada com placar', await ev(() => document.querySelector('#rb-class .rb-score').textContent.includes('/'))); }
       await shot('modo-aula-fim');
+      L('Modo aula: chips de categoria com contagem aparecem (Tudo + as que têm item)', await ev(() => { const b = [...document.querySelectorAll('#rb-class .rb-cats button')]; return b.length >= 2 && /\(\d+\)/.test(b[0].textContent) && b[0].getAttribute('aria-pressed') === 'true'; }));
+      await shot('modo-aula-categorias');
       await page.click('#rb-class [data-c="close"]');
       await page.click('.rb-tabs [data-t=aulas]');
       L('fechar o Modo aula volta ao painel', await ev(() => !document.getElementById('rb-class') && !!document.querySelector('.rb-recap')));
@@ -811,7 +813,7 @@ const BANK_STUB = (who, appKey) => {
             res.obsBefore = mount.querySelector('.review-observation') ? 1 : 0;
             const input = mount.querySelector('#cloze-review-input'); input.value = typed;
             mount.querySelector('#cloze-review-verify-btn').click();
-            res.almostLabel = !!mount.querySelector('.review-almost'); res.obsAfter = !!mount.querySelector('.review-observation');
+            res.almostLabel = !!mount.querySelector('.review-almost'); res.obsAfter = !!mount.querySelector('.review-observation') || /Concorda com o sujeito/.test((mount.querySelector('.painel-resposta .pr-explicacao') || {}).textContent || ''); // 2026-12-01: a Observação virou a fala da Prof. Brune no painel de resposta
             const msg = (mount.querySelector('.review-almost') || {}).textContent || '';
             const btns = mount.querySelectorAll('.typed-grade .grade-btn').length;
             if (btns) mount.querySelector('.typed-grade [data-grade="' + (pick || 2) + '"]').click(); else mount.querySelector('#cloze-continue-btn').click();

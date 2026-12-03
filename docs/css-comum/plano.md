@@ -1,6 +1,6 @@
 # Plano: CSS repetido dos `index.html` para `shared/`
 
-Situação: **etapa 0 feita (2026-11-24); nenhuma regra mudou de lugar ainda.** Cada etapa só começa com a autorização da autora.
+Situação: **etapas 0 e 1 feitas (2026-11-24 e 2026-11-29).** Cada etapa só começa com a autorização da autora.
 Lista das diferenças fr x zh que vieram antes deste plano, e o que já foi decidido sobre elas: `docs/css-comum/diferencas-fr-zh.md`.
 
 ## Por que
@@ -65,7 +65,7 @@ mapa com as linhas do dia.
 | Etapa | O que sai do `<style>` | Risco |
 |---|---|---|
 | 0. Preparação (FEITA, 2026-11-24) | Nada. Mapa, teste da cascata, roteiro de capturas e testes antigos lendo o CSS inteiro | nenhum |
-| 1. Piloto | Fim do arquivo: "cara de jogo", conquistas com níveis, sugestões de amigos, missão em dupla | baixo |
+| 1. Piloto (FEITA, 2026-11-29) | Fim do 3º `<style>`: "cara de jogo" (Perfil, Progresso, Conquistas, Ranking, Amigos, sino), 287 linhas, agora em `shared/telas-jogo.css` | baixo |
 | 2 | Decks e Aluno > Revisão | baixo |
 | 3 | Carteirinha, Progresso, Amigos, Pódio, Ranking, abas da Conjugação | baixo |
 | 4 | Perfil, Admin, Perfil público, Configurações | médio |

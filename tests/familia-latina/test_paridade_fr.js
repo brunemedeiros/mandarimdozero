@@ -6,8 +6,9 @@
 //
 // Única exceção: as mudanças que a dona AUTORIZOU na fase 2 (2026-10-15). Cada diferença é conferida por
 // uma regra própria (autorizada()) e contada à parte; qualquer outra diferença falha o teste.
-//   (a) "oe" por "œ" (e "ae" por "æ"): 'quase' no "Digite o que ouviu", na lacuna digitada e na Acentuação.
+//   (a) "oe" por "œ" (e "ae" por "æ"): 'quase' na Acentuação; no "Digite o que ouviu" e na lacuna digitada 'quase' até 2026-11-29 e 'ok' desde 2026-11-30 (autora).
 //   (c) apóstrofo curvo do celular (’) aceito também na lacuna digitada (igual ao "Digite o que ouviu").
+//   (g) falta ou troca de acento na trilha: 'ok' vira 'quase' (decisão da autora, 2026-11-29; o REF antigo não contava acento).
 //   (d) ditado: número em dígito que o PRÓPRIO texto escreve em dígito fica como está.
 //   (e) ditado: dois erros leves na mesma palavra (ex.: sem hífen E sem acento) citam os dois.
 // (b) (explicações do ditado no catálogo de tradução) não muda o texto em português: aqui, com o t() em
@@ -24,7 +25,7 @@ const J = JSON.stringify;
 const porRegra = {};
 const curto = (x) => x.length > 90 ? x.slice(0, 87) + '...' : x;
 // autorizada() devolve o NOME da regra que explica a diferença ('a', 'c', 'd', 'e', 'f') ou false.
-// 'f' (2026-10-16): alvo com duas formas ("allemand / allemande") passa a aceitar o texto inteiro digitado.
+// 'g' (2026-11-29): acento no "Digite o que ouviu" e na lacuna digitada: ok -> quase. // 'f' (2026-10-16): alvo com duas formas ("allemand / allemande") passa a aceitar o texto inteiro digitado.
 function compara(grupo, rotulo, a, b, autorizada) {
   const g = grupos[grupo] || (grupos[grupo] = { ok: 0, autorizadas: 0, falhou: 0, exemplos: [] });
   const ja = J(a), jb = J(b);
@@ -91,10 +92,10 @@ for (const alvo of amostra) {
   for (const typed of variacoes(alvo).concat([''])) {
     const vOld = A.vocab(typed, alvo), vNew = N.vocab(typed, alvo);
     compara('vocab-type', alvo + ' | ' + typed, vOld, vNew,
-      () => (alvo.includes('/') && vOld === 'errou' && vNew !== 'errou' && 'f') || (vOld === 'errou' && vNew === 'quase' && A.vocab(semLigadura(typed), semLigadura(alvo)) === 'ok' && 'a'));
+      () => (vOld === 'ok' && vNew === 'quase' && 'g') || (alvo.includes('/') && vOld === 'errou' && vNew !== 'errou' && 'f') || (vOld === 'errou' && (vNew === 'quase' || vNew === 'ok') && A.vocab(semLigadura(typed), semLigadura(alvo)) === 'ok' && 'a'));
     const lOld = A.lacuna(typed, alvo), lNew = N.lacuna(typed, alvo);
     compara('lacuna-type', alvo + ' | ' + typed, lOld, lNew,
-      () => (alvo.includes('/') && lOld === 'errou' && lNew !== 'errou' && 'f') || (lOld === 'errou' && ((lNew === 'ok' && vOld === 'ok' && 'c') || (lNew === 'quase' && A.vocab(semLigadura(typed), semLigadura(alvo)) === 'ok' && 'a'))));
+      () => (lOld === 'ok' && lNew === 'quase' && 'g') || (alvo.includes('/') && lOld === 'errou' && lNew !== 'errou' && 'f') || (lOld === 'errou' && ((lNew === 'ok' && vOld === 'ok' && 'c') || (lNew === 'quase' && A.vocab(semLigadura(typed), semLigadura(alvo)) === 'ok' && 'a') || (lNew === 'ok' && A.vocab(semLigadura(typed), semLigadura(alvo)) === 'ok' && 'a'))));
   }
 }
 

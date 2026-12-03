@@ -63,7 +63,8 @@ async function fingerprint(browser, root){
   // Tela de conclusão única (2026-11-10, decisão da autora): as telas de conclusão trocaram de marcação DE PROPÓSITO (shared/core/conclusao.js); o antes (várias marcações) e o depois (.conclusao) viram o mesmo marcador nos dois lados. O resto da tela continua comparado.
   const html = (sel) => page.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const c = e.cloneNode(true); c.querySelectorAll('.conclusao, .speed-gameover, .conj-session-result, .challenge-queue-interstitial, .review-empty:has(.review-complete-actions), .story-complete, .exercise-result').forEach(n => n.replaceWith(document.createComment('CONCLUSAO'))); return c.innerHTML.replace(/\s*<!--CONCLUSAO-->\s*/g, '<!--CONCLUSAO-->'); }, sel);
   // estado salvo sem o carimbo de tempo do save (o relógio está congelado, mas não depende de nada disto)
-  const saved = () => page.evaluate(() => JSON.stringify(serializeState()));
+  // conjGames (Jogos da Conjugação, etapa 1, 2026-11-06, docs/jogos-reformulacao-plano.md): campo novo do save, tirado da comparação nas duas árvores.
+  const saved = () => page.evaluate(() => { const o = serializeState(); delete o.conjGames; return JSON.stringify(o); });
 
   // ---- 1. trilha zerada (lista), título e janela do seletor de nível
   await page.evaluate(() => { try { localStorage.setItem('frances_trail_view', 'list'); } catch (e) {} renderUnitsGrid(); });

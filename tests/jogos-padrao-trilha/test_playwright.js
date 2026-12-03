@@ -55,9 +55,10 @@ const T = { 'pt-BR': { cont: 'Continuar →', see: 'Ver resultado →', revealed
     await page.addInitScript(([th, lg]) => { try { sessionStorage.setItem('guest_mode', '1'); localStorage.setItem('theme', th); localStorage.setItem('ui-language', lg); } catch (e) {} try { document.documentElement.dataset.theme = th; } catch (e) {} }, [theme, lang]);
     await page.goto(`http://127.0.0.1:${port}/fr/index.html`);
     await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false, null, { timeout: 15000 });
+    await page.evaluate(() => { try { CONJ_GAMES_TYPED_HALF = false; } catch (e) {} }); // etapa 6 (2026-11-10): este teste cobre só a escolha; a metade escrita é testada em tests/jogos-progresso
     await page.evaluate(() => { window.__events = []; window.__sounds = []; const ps = playFeedbackSound; playFeedbackSound = (v) => { window.__sounds.push(v); return ps(v); }; const o = trackEvent; trackEvent = (a, b, c) => { window.__events.push([a, b, c]); return o(a, b, c); }; switchTab('conjugaison'); });
     await page.click('#conj-mode-games');
-    await page.click('.cg-play[data-game="etre-avoir"]');
+    await page.click('.cg-play[data-game="etre-avoir"]'); await page.evaluate(() => { const b = document.querySelector('[data-cg-start="short"]') || document.querySelector('[data-cg-start]'); if (b) b.click(); });
     await page.waitForSelector('.cg-choice');
     await page.waitForTimeout(250);
     if (OUT) await page.screenshot({ path: path.join(OUT, `jogo-${label}.png`) });
@@ -94,8 +95,8 @@ const T = { 'pt-BR': { cont: 'Continuar →', see: 'Ver resultado →', revealed
 
     // Não sei: revela, conta como erro, esconde o botão
     await page.click('#cg-dontknow');
-    await page.waitForSelector('.cg-verdict');
-    const d = await page.evaluate(() => ({ verdict: document.querySelector('.cg-verdict').textContent, cls: document.querySelector('.cg-verdict').className,
+    await page.waitForSelector('.painel-resposta');
+    const d = await page.evaluate(() => ({ verdict: document.querySelector('.painel-resposta .pr-titulo').textContent, cls: (document.querySelector('.painel-resposta.is-ok') ? 'ok' : 'no'),
       right: !!document.querySelector('.cg-choice.is-right'), wrong: !!document.querySelector('.cg-choice.is-wrong'),
       dkHidden: getComputedStyle(document.getElementById('cg-dontknow')).display === 'none',
       log: CONJ_GAMES_UI.state.log.map(x => x.ok), next: document.getElementById('cg-next').textContent.trim() }));

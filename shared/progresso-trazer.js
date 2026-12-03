@@ -1,0 +1,167 @@
+// ---------- "Trazer meu progresso" (artifact do Banco de Revisão -> site) ----------
+// Decisões da dona (2026-12-02, prévia aprovada em docs/banco-revisao-previa-trazer-progresso.html; estudo em
+// docs/i18n/progresso-alunos-artifact-estudo.md, opção A): o aluno copia um código no artifact e cola aqui. O código leva só, por item já
+// estudado, o identificador, a caixa (0, 1, 3, 7, 14 ou 30 dias), a próxima data e um carimbo do texto; nada de nome, e-mail ou frases.
+// Regras: 1) cartão que já tem histórico no site nunca é alterado; 2) caixa 1 a 5 vira "já estudado" com a próxima data do artifact,
+// caixa 0 fica como novo; 3) sem XP, sem sequência, sem conquistas; 4) tudo grátis; 5) o código vale por 60 dias e colar de novo não
+// duplica nem desfaz nada. Peça comum (fr, zh, pt); textos em shared/i18n (pt-BR e en).
+//
+// Depende de: shared/auth.js (CURRENT_USER, supabaseClient), shared/review-bank-student.js (bankReviewTargetCard), STATE, saveState, APP_KEY,
+// showToast, t, tp, escapeHTML.
+
+const BANK_PROGRESS_PREFIX = 'PBP1.';
+const BANK_PROGRESS_BOX_DAYS = [0, 1, 3, 7, 14, 30];
+const BANK_PROGRESS_MAX_AGE_DAYS = 60;
+const BANK_PROGRESS_DAY_MS = 86400000;
+
+// Texto comparável: minúsculas, sem acento, só letras e números.
+function bankProgressNorm(s){
+  return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9À-￿]+/g, '');
+}
+// Carimbo curto (FNV-1a 32 bits) da pergunta e da resposta normalizadas: serve de segunda chave quando o identificador não casa.
+function bankProgressHash(question, answer){
+  const s = bankProgressNorm(question) + '|' + bankProgressNorm(answer);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, '0');
+}
+
+// Lê o código colado. { ok, entries:[{k,box,due,seen,h}] } ou { ok:false, error:'invalid'|'expired' }.
+function bankProgressDecode(text, nowMs){
+  const raw = String(text || '').replace(/\s+/g, '');
+  if (!raw.startsWith(BANK_PROGRESS_PREFIX)) return { ok: false, error: 'invalid' };
+  let obj;
+  try {
+    const b64 = raw.slice(BANK_PROGRESS_PREFIX.length).replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    obj = JSON.parse(new TextDecoder().decode(bytes));
+  } catch (e) { return { ok: false, error: 'invalid' }; }
+  if (!obj || obj.v !== 1 || !Array.isArray(obj.e)) return { ok: false, error: 'invalid' };
+  const now = nowMs || Date.now();
+  if (typeof obj.t === 'number' && now - obj.t > BANK_PROGRESS_MAX_AGE_DAYS * BANK_PROGRESS_DAY_MS) return { ok: false, error: 'expired' };
+  const entries = [];
+  obj.e.forEach(r => {
+    if (!Array.isArray(r) || typeof r[0] !== 'string') return;
+    const box = Math.max(0, Math.min(5, parseInt(r[1], 10) || 0));
+    entries.push({ k: r[0], box, due: /^\d{4}-\d{2}-\d{2}$/.test(r[2] || '') ? r[2] : '', seen: Math.max(0, parseInt(r[3], 10) || 0), h: typeof r[4] === 'string' ? r[4] : '' });
+  });
+  return { ok: true, entries };
+}
+
+// Casa o código com os cartões da aluna. bankItems = retorno da get_my_bank_item_keys; cards = STATE.cards.
+// { total, enter:[{card,entry}], learning, has, missing }
+function bankProgressPlan(entries, bankItems, cards){
+  const byKey = {}, byHash = {};
+  (bankItems || []).forEach(b => {
+    if (b.import_key) byKey[b.import_key] = b;
+    byHash[bankProgressHash(b.question, b.answer)] = b;
+  });
+  const cardOf = id => (cards || []).find(c => c.origin === 'teacher' && String(c.rowId) === String(id) && !String(c.id).endsWith('-b')) || null;
+  const plan = { total: (entries || []).length, enter: [], learning: 0, has: 0, missing: 0 };
+  const used = new Set();
+  (entries || []).forEach(e => {
+    const b = byKey[e.k] || (e.h && byHash[e.h]) || null;
+    const card = b ? cardOf(b.teacher_flashcard_id) : null;
+    if (!card || used.has(card.id)){ plan.missing += 1; return; }
+    used.add(card.id);
+    const hasHistory = (card.reps || 0) > 0 || (card.state && card.state !== 'new') || !!card.lastReview;
+    if (hasHistory){ plan.has += 1; return; }
+    if (e.box < 1){ plan.learning += 1; return; }
+    plan.enter.push({ card, entry: e });
+  });
+  return plan;
+}
+
+// Marca o cartão como "já estudado" (mesmo formato do rbItemFsrsCard). Não dá XP e não conta para sequência.
+function bankProgressSeed(card, entry, nowMs){
+  const days = BANK_PROGRESS_BOX_DAYS[entry.box] || 1;
+  const noon = ds => { const [y, m, d] = ds.split('-').map(Number); return new Date(y, m - 1, d, 12, 0, 0).getTime(); };
+  const due = entry.due ? noon(entry.due) : (nowMs || Date.now()) + days * BANK_PROGRESS_DAY_MS;
+  Object.assign(card, { state: 'review', stability: days, difficulty: 5, lastReview: due - days * BANK_PROGRESS_DAY_MS, due, reps: entry.box, lapses: 0, fsrsReps: entry.box, fsrsLapses: 0, interval: days });
+  return card;
+}
+
+// ---------- Tela ----------
+function bankProgressStoreKey(){
+  const uid = (typeof CURRENT_USER !== 'undefined' && CURRENT_USER && CURRENT_USER.id) || 'anon';
+  return 'bankProgressImported:' + uid + ':' + (typeof APP_KEY !== 'undefined' ? APP_KEY : '');
+}
+function bankProgressImportedAt(){ try { return localStorage.getItem(bankProgressStoreKey()) || ''; } catch (e) { return ''; } }
+function bankProgressMarkImported(){ try { localStorage.setItem(bankProgressStoreKey(), new Date().toISOString().slice(0, 10)); } catch (e) {} }
+
+// Link sob a faixa dos cartões da professora (Aluno > Revisão). Nulo quando não há cartão da professora.
+function buildBankProgressLink(){
+  const hasTeacher = (STATE.cards || []).some(c => c.origin === 'teacher');
+  if (!hasTeacher) return null;
+  const el = document.createElement('p');
+  el.id = 'class-import-link'; el.className = 'crb-import';
+  const at = bankProgressImportedAt();
+  const fmt = iso => { const [y, m, d] = iso.split('-'); return d + '/' + m; };
+  el.innerHTML = `<button type="button" class="crb-import-btn">${escapeHTML(at ? t('progImp.linkDone', { d: fmt(at) }) : t('progImp.link'))}</button>`;
+  el.querySelector('button').addEventListener('click', openBankProgressDialog);
+  return el;
+}
+
+function closeBankProgressDialog(){
+  const el = document.getElementById('bank-progress-dialog'); if (el) el.remove();
+  document.removeEventListener('keydown', bankProgressKey);
+}
+function bankProgressKey(e){ if (e.key === 'Escape') closeBankProgressDialog(); }
+
+function openBankProgressDialog(){
+  closeBankProgressDialog();
+  const el = document.createElement('div');
+  el.id = 'bank-progress-dialog'; el.className = 'bpd-veil';
+  el.innerHTML = `<div class="bpd" role="dialog" aria-modal="true" aria-labelledby="bpd-title"></div>`;
+  el.addEventListener('click', e => { if (e.target === el) closeBankProgressDialog(); });
+  document.body.appendChild(el);
+  document.addEventListener('keydown', bankProgressKey);
+  bankProgressStep1();
+}
+function bankProgressBox(){ return document.querySelector('#bank-progress-dialog .bpd'); }
+
+function bankProgressStep1(msg){
+  const box = bankProgressBox(); if (!box) return;
+  box.innerHTML = `<h3 id="bpd-title">${escapeHTML(t('progImp.title'))}</h3><p>${escapeHTML(t('progImp.intro'))}</p>
+    <textarea class="bpd-code" rows="3" spellcheck="false" aria-label="${escapeHTML(t('progImp.codeLabel'))}"></textarea>
+    <div class="bpd-err" role="alert">${msg ? escapeHTML(msg) : ''}</div>
+    <div class="bpd-actions"><button type="button" class="btn btn-primary" data-a="check">${escapeHTML(t('progImp.check'))}</button><button type="button" class="btn btn-secondary" data-a="close">${escapeHTML(t('progImp.cancel'))}</button></div>`;
+  box.querySelector('[data-a="close"]').addEventListener('click', closeBankProgressDialog);
+  box.querySelector('[data-a="check"]').addEventListener('click', async () => {
+    const dec = bankProgressDecode(box.querySelector('.bpd-code').value);
+    if (!dec.ok){ bankProgressStep1(t(dec.error === 'expired' ? 'progImp.errExpired' : 'progImp.errInvalid')); return; }
+    if (!dec.entries.length){ bankProgressStep1(t('progImp.errEmpty')); return; }
+    const btn = box.querySelector('[data-a="check"]'); btn.disabled = true;
+    const { data, error } = await supabaseClient.rpc('get_my_bank_item_keys', { p_language_app_key: APP_KEY });
+    if (error || !Array.isArray(data)){ bankProgressStep1(t('progImp.errNetwork')); return; }
+    bankProgressStep2(bankProgressPlan(dec.entries, data, STATE.cards));
+  });
+}
+
+function bankProgressStep2(plan){
+  const box = bankProgressBox(); if (!box) return;
+  const found = plan.total - plan.missing;
+  const row = (label, n, cls) => `<div><span>${escapeHTML(label)}</span><b class="${cls || ''}">${n}</b></div>`;
+  box.innerHTML = `<h3 id="bpd-title">${escapeHTML(t('progImp.found', { n: found, total: plan.total }))}</h3>
+    <div class="bpd-res">${row(t('progImp.rowEnter'), plan.enter.length, 'is-ok')}${row(t('progImp.rowLearning'), plan.learning)}${row(t('progImp.rowHas'), plan.has)}${row(t('progImp.rowMissing'), plan.missing, plan.missing ? 'is-warn' : '')}</div>
+    <p class="bpd-note">${escapeHTML(t('progImp.safe'))}</p>
+    <div class="bpd-actions">${plan.enter.length ? `<button type="button" class="btn btn-primary" data-a="go">${escapeHTML(tp('progImp.confirm', plan.enter.length === 1 ? 1 : 2, { n: plan.enter.length }))}</button>` : ''}<button type="button" class="btn btn-secondary" data-a="close">${escapeHTML(t(plan.enter.length ? 'progImp.cancel' : 'progImp.close'))}</button></div>`;
+  box.querySelector('[data-a="close"]').addEventListener('click', closeBankProgressDialog);
+  const go = box.querySelector('[data-a="go"]');
+  if (go) go.addEventListener('click', async () => {
+    go.disabled = true;
+    plan.enter.forEach(x => bankProgressSeed(x.card, x.entry));
+    try { await saveState(); } catch (e) { /* o próximo salvamento leva junto */ }
+    bankProgressMarkImported();
+    if (typeof renderReviewModeSelect === 'function') { try { renderReviewModeSelect(); } catch (e) {} }
+    bankProgressStep3(plan);
+  });
+}
+
+function bankProgressStep3(plan){
+  const box = bankProgressBox(); if (!box) return;
+  box.innerHTML = `<h3 id="bpd-title">${escapeHTML(tp('progImp.doneTitle', plan.enter.length === 1 ? 1 : 2, { n: plan.enter.length }))}</h3><p>${escapeHTML(t('progImp.doneBody'))}</p>
+    <div class="bpd-actions"><button type="button" class="btn btn-primary" data-a="close">${escapeHTML(t('progImp.close'))}</button></div>`;
+  box.querySelector('[data-a="close"]').addEventListener('click', closeBankProgressDialog);
+}

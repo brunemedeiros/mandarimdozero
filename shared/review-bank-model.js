@@ -20,7 +20,16 @@ const RB_REASONS_BY_TYPE = {
 const RB_REASONS = [...new Set(Object.values(RB_REASONS_BY_TYPE).flat())];
 // Dias até a próxima vez, por nível do item (0..9). Errou volta ao nível 0 (amanhã).
 const RB_INTERVALS = [1, 3, 7, 14, 30, 60, 90, 120, 180, 270];
-const RB_RECAP_SIZE = 8;
+// Récap (decisão da dona, 2026-11-30): sem teto para os itens vencidos; só os NUNCA revisados têm teto. "Mais 5" não adianta
+// revisão: só puxa o que já venceu e ficou de fora da sessão.
+const RB_RECAP_NEW_MAX = 10;
+const RB_MORE_SIZE = 5;
+// Categorias da tela (filtro no Modo aula): palavras = vocabulário; gramática = estrutura + verbo; pronúncia; erros = erro corrigido.
+const RB_CATEGORIES = ['palavras', 'gramatica', 'pronuncia', 'erros'];
+function rbItemCategory(item){
+  const t = item && item.item_type;
+  return t === 'vocabulario' ? 'palavras' : (t === 'estrutura' || t === 'verbo') ? 'gramatica' : t === 'pronuncia' ? 'pronuncia' : t === 'erro' ? 'erros' : 'palavras';
+}
 // Instrução do cartão "Corrija a frase" na língua de referência do aluno.
 const RB_FIX_PROMPT = { pt: 'Corrija:', en: 'Fix it:', fr: 'Corrigez :' };
 
@@ -202,23 +211,31 @@ function rbGradePreviews(item, nowMs, engine){
   return [0, 1, 2, 3].map(g => E.previewNextIntervalDays(card, g, now));
 }
 
-// Récap: até `size` itens aprovados vencidos até `lessonDate` (ou nunca revistos). Errados por último resultado primeiro,
-// depois os mais atrasados, depois os de nível mais baixo e os mais recentes.
+// Itens vencidos até `lessonDate` (ou nunca revistos), na ordem do Récap: errados por último resultado primeiro, depois os mais
+// atrasados, depois os de nível mais baixo e os mais recentes. `cooldown`: quem foi revisto nos últimos 3 dias descansa
+// (a não ser que tenha errado): o que o aluno acabou de estudar sozinho não volta na aula seguinte (agendamento único, 112).
 const RB_RECAP_COOLDOWN_DAYS = 3;
-function rbSelectRecap(items, lessonDate, size){
-  const n = size || RB_RECAP_SIZE;
-  // Agendamento único (112): due_date vem do FSRS, seja da aula ou do estudo em casa. Quem foi revisto nos últimos
-  // RB_RECAP_COOLDOWN_DAYS dias (em casa ou na aula) descansa, a não ser que tenha errado: o que o aluno acabou de
-  // estudar sozinho não volta na aula seguinte.
+function rbDueSorted(items, lessonDate, cooldown){
   const cool = rbAddDays(lessonDate, -RB_RECAP_COOLDOWN_DAYS);
   const due = (items || []).filter(i => i.status === 'aprovado' && (!i.due_date || i.due_date <= lessonDate)
-    && !(i.last_review_date && i.last_review_date > cool && i.last_result !== 'errou'));
+    && !(cooldown && i.last_review_date && i.last_review_date > cool && i.last_result !== 'errou'));
   due.sort((a, b) =>
     ((b.last_result === 'errou') - (a.last_result === 'errou')) ||
     String(a.due_date || '0000').localeCompare(String(b.due_date || '0000')) ||
     ((a.level || 0) - (b.level || 0)) ||
     String(b.class_date || '').localeCompare(String(a.class_date || '')));
-  return due.slice(0, n);
+  return due;
+}
+// Récap: todos os vencidos; os nunca revisados entram até `newMax` (padrão 10), o resto fica para os próximos Récaps.
+function rbSelectRecap(items, lessonDate, newMax){
+  const max = newMax == null ? RB_RECAP_NEW_MAX : newMax;
+  let fresh = 0;
+  return rbDueSorted(items, lessonDate, true).filter(i => { if (i.last_review_date) return true; return fresh++ < max; });
+}
+// "Mais 5": os próximos vencidos que ficaram fora da sessão (nunca adianta item que ainda não venceu).
+function rbSelectMore(items, lessonDate, excludeIds, n){
+  const ex = new Set(excludeIds || []);
+  return rbDueSorted(items, lessonDate, false).filter(i => !ex.has(i.id)).slice(0, n || RB_MORE_SIZE);
 }
 
 // Texto da pergunta no Modo aula/PDF. `labels` = { say, fix, pronounce } já traduzidos pela tela.
@@ -367,6 +384,30 @@ function rbMissStreak(reviews, itemId){
   let best = 0;
   Object.values(by).forEach(list => { let n = 0; for (const r of list){ if (r.outcome !== 'errou') break; n++; } if (n > best) best = n; });
   return best;
+}
+// Aba Erros (decisão da autora, 2026-10-19): o item sai de Erros só depois de 2 acertos seguidos (aula e casa juntas).
+// Entra se, para alguma pessoa, o último erro ainda não foi seguido de 2 'acertou' (Com ajuda quebra a sequência: só contam
+// os acertos mais novos que ela). Item sem respostas gravadas mas com last_result 'errou' (importado) continua em Erros.
+const RB_ERRORS_CLEAR_HITS = 2;
+function rbInErros(reviews, item){
+  const mine = rbItemReviews(reviews, item.id);
+  if (!mine.length) return item.last_result === 'errou';
+  const by = {};
+  mine.forEach(r => { const k = r.student_id || '-'; (by[k] = by[k] || []).push(r); });
+  return Object.values(by).some(list => {
+    let hits = 0, broken = false;
+    for (const r of list){
+      if (r.outcome === 'errou') return hits < RB_ERRORS_CLEAR_HITS;
+      if (r.outcome === 'ajuda') broken = true;
+      else if (r.outcome === 'acertou' && !broken) hits++;
+    }
+    return false;
+  });
+}
+function rbErrosItems(items, reviews, limit){
+  return (items || []).filter(i => i.status === 'aprovado' && rbInErros(reviews, i))
+    .sort((a, b) => String(b.last_review_date || '').localeCompare(String(a.last_review_date || '')))
+    .slice(0, limit || 30);
 }
 const RB_MISS_STREAK_ALERT = 3;
 // Itens não cortados que a aluna errou as últimas 3 vezes ou mais (pode ser o cartão que está mal feito), mais erros primeiro.

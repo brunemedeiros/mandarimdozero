@@ -195,7 +195,10 @@ function respostas(ex){
     const r = [A, B].map(ctx => {
       semente(ctx, s);
       vm.runInContext('var __set = buildExerciseSet(UNITS.find(x => x.id === ' + JSON.stringify(u.id) + '));', ctx);
-      return JSON.stringify(ctx.__set.map(e => [e.format, e.mode, e.phrase && e.phrase.f, (e.options || []).map(o => o.f), (e.shuffledBlocks || []).map(b => b.f), e.blankIdx]));
+  // 2026-11-28 (de propósito, commits 217be65 e 05d8689): o Complete a frase deixou de repetir opção e sempre tem 4; o antigo repetia
+  // (ex.: "coûte" duas vezes). Só as OPÇÕES do Complete a frase saem desta comparação; a regra nova é guardada por
+  // tests/complete-a-frase/test_opcoes.js. Todo o resto da montagem (ordem, formatos, frases, blocos, lacuna) continua comparado.
+      return JSON.stringify(ctx.__set.map(e => [e.format, e.mode, e.phrase && e.phrase.f, (e.format === 'cloze' ? ['(opções do Complete a frase)'] : (e.options || []).map(o => o.f)), (e.shuffledBlocks || []).map(b => b.f), e.blankIdx]));
     });
     n++;
     cenarios += (r[1].match(/"scenario"/g) || []).length;
@@ -302,7 +305,10 @@ check('fr/app.js sem SCENARIO_FLAG_SVG próprio', !/^const SCENARIO_FLAG_SVG/m.t
   for (const u of zhUnits) for (const sd of [3, 99]) {
     const r = [ZA, ZB].map(ctx => { let x = sd; ctx.Math = Object.create(Math); ctx.Math.random = () => (x = (x * 16807) % 2147483647) / 2147483647;
       vm.runInContext('var __set = buildExerciseSet(UNITS.find(x => x.id === ' + JSON.stringify(u.id) + '));', ctx);
-      return JSON.stringify(ctx.__set.map(e => [e.format, e.mode, e.phrase && e.phrase.c, (e.options || []).map(o => o.c), (e.shuffledBlocks || []).map(b => b.c), e.blankIdx])); });
+    // 2026-11-28 (de propósito, commits 217be65 e 05d8689): o Complete a frase deixou de repetir opção e sempre tem 4; o antigo repetia
+    // (ex.: "coûte" duas vezes). Só as OPÇÕES do Complete a frase saem desta comparação; a regra nova é guardada por
+    // tests/complete-a-frase/test_opcoes.js. Todo o resto da montagem (ordem, formatos, frases, blocos, lacuna) continua comparado.
+      return JSON.stringify(ctx.__set.map(e => [e.format, e.mode, e.phrase && e.phrase.c, (e.format === 'cloze' ? ['(opções do Complete a frase)'] : (e.options || []).map(o => o.c)), (e.shuffledBlocks || []).map(b => b.c), e.blankIdx])); });
     n++;
     if (r[0] !== r[1] && diff.length < 2) diff.push({ u: u.id, a: r[0].slice(0, 300), b: r[1].slice(0, 300) });
   }
