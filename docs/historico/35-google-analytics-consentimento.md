@@ -301,6 +301,11 @@ então no modo básico essa visita não chega ao GA4 (a origem fica registrada n
 - Testes: `tests/aulas/test_playwright.js` 66/66 (inclui: nenhum pedido ao Google antes da escolha nem depois de recusar,
   nenhuma moldura, pt-BR mesmo com aparelho em inglês, botão >= 44 px no celular).
 - Documento do advogado: seção "Formulário de aulas de francês na página /aulas/ (03/12/2026)" na aba Resumo.
+- Central da Prof Brune (artifact https://claude.ai/artifact/FpwT8LCZDX9LJyuJv5hD6Q), 2026-12-03: aba Links com um link
+  `/aulas/?utm_source=...` por canal (+ sem origem e o Google Forms direto, que não conta no GA4); o "Link do formulário de
+  aulas" das respostas (`config/kb.linkFormularioAulas`) passou a ser `/aulas/?utm_source=indicacao` (pedido da dona).
+- Evento `abrir_aulas` (visita à `/aulas/`): criado pela dona no painel do GA4 sem código (Administrador > Eventos > Criar
+  evento: `event_name` = `page_view` e `page_location` contém `/aulas/`); só conta quem aceitou os cookies.
 
 ## Pontos em aberto
 
