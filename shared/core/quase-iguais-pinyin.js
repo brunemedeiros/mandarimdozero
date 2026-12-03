@@ -201,7 +201,7 @@ function renderMultipleChoiceCard(mountEl, card, localState, callbacks){
       }).join('')}
     </div>
     ${answered ? reviewAnswerPanelHTML(card, { estado: localState.wasCorrect ? 'certo' : 'erro', frase: view.correctText,
-        fraseFalavel: isStudyLanguageField(view.correct, APP_KEY), fonte: [view.correctText, view.prompt.text].join(' '), idContinuar: 'mc-continue-btn' }) : ''}
+        fraseFalavel: isStudyLanguageField(view.correct, APP_KEY), fonte: reviewPanelFonte(view.correct, view.prompt), idContinuar: 'mc-continue-btn' }) : ''}
   `;
 
   wireAudioButtons(mountEl, card.__isPreviewCard);

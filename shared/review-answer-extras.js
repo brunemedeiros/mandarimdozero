@@ -122,7 +122,7 @@ function reviewAnswerPanelHTML(card, o){
   const comparar = o.estado === 'quase' ? typedAttemptHTML : (typeof typedAttemptWordsHTML === 'function' ? typedAttemptWordsHTML : typedAttemptHTML);
   const sua = o.typed && o.estado !== 'certo' && typeof comparar === 'function' ? comparar(o.typed, o.expected) : '';
   const youWrote = sua ? `<div class="pr-sua"><span class="pr-sua-rot">${escapeHTML(t('answerPanel.youWrote'))}</span>${sua}</div>` : '';
-  const auto = typeof painelRespostaMarcarAuto === 'function' ? painelRespostaMarcarAuto(note, o.fonte || o.frase) : note;
+  const auto = typeof painelRespostaMarcarAuto === 'function' ? painelRespostaMarcarAuto(note, o.fonte != null ? o.fonte : o.frase) : note;
   // Pedido da autora (2026-12-01): o painel repete a resposta certa inteira com a tradução embaixo; os botões Bom e Fácil
   // (acerto em cheio) ficam FORA da caixa, logo abaixo; dentro dela só fica o botão único de Continuar.
   const traducao = String(o.traducao == null ? '' : o.traducao).replace(/<[^>]*>/g, '').trim();
@@ -134,6 +134,15 @@ function reviewAnswerPanelHTML(card, o){
     explicacao: note ? painelRespostaRico(auto) : '',
     continuar: t('common.continueArrow'), idContinuar: o.idContinuar, rodape: fora ? '' : null, dicaEnter: true,
   }) + fora;
+}
+// Texto-fonte da marcação automática da explicação (P-073, 2026-12-03): só os campos no IDIOMA ESTUDADO. Antes o prompt
+// entrava sempre, e no cartão invertido (prompt em francês, resposta em português) ou no normal (prompt em português) palavras
+// em português da explicação ficavam coloridas como se fossem do idioma estudado.
+function reviewPanelFonte(){
+  const est = typeof isStudyLanguageField === 'function' && typeof APP_KEY !== 'undefined';
+  return Array.prototype.slice.call(arguments)
+    .filter(f => f && f.text && (!est || isStudyLanguageField(f, APP_KEY)))
+    .map(f => f.text).join(' ');
 }
 function reviewTypedEstado(localState){
   return localState.almost ? 'quase' : (localState.wasCorrect ? 'certo' : 'erro');
