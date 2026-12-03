@@ -681,3 +681,12 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
   `20261128173955`: 305 conquistas, md5 `987f426dcfeb6400e1e8fbea3c55224a` igual antes e depois; as 21 contas com conquistas são públicas
   (nada mudou para ninguém hoje; contas novas nascem privadas desde a 136). Desfazer: `alter policy earned_badges_public_read on
   public.earned_badges using (true);`. Plano: `docs/privacidade-conquistas-plano.md`.
+
+## 165_badge_grants_private_read (2026-11-30; revisão diária P-050, autorizado pela autora: "do mesmo jeito do P-023")
+- Selos dados à mão (`badge_grants`) seguem a privacidade do perfil, com a MESMA função da 159 (`_earned_badges_visible`): própria conta,
+  perfil público, admin, amiga aceita, professora/aluno com vínculo ativo. A conquista em destaque (`profiles.featured_badge_id`) continua
+  para todos. Tela junto: perfil privado visto por estranho mostra só a em destaque (`shared/public-profile.js`).
+- Teste local `tests/perfil-privado/test_165.sql` 11/11 (no `run.sh`, aplicada duas vezes; o vínculo com a professora dá sozinho o selo
+  dela, trigger da 077). Staging `20261130215434` (prova desfeita no fim: estranha 0 da privada e 1 da pública, em destaque visível,
+  amiga 2, dona 2; zero resíduo). Produção `20261130215456`: 16 selos, md5 `8285a9acf678d25475a8754cbd6a1c84` igual antes e depois;
+  nenhuma conta privada tinha selo dado à mão. Desfazer: `alter policy badge_grants_public_read on public.badge_grants using (true);`.

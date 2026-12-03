@@ -126,7 +126,5 @@ function lessonTypedAnswerResult(typed, expected){
 // Por que foi 'quase' na trilha: 'accent' (a palavra certa só com acento a mais, a menos ou trocado: "l'age" por "l'âge") ou null
 // (ligadura "soeur" por "sœur": mensagem genérica). Usado só para escolher o texto do aviso.
 function lessonTypedAlmostKind(typed, expected){
-  const strip = (s) => FamiliaLatina.normalizarFrouxo(s).replace(FamiliaLatina.PONTUACAO_VOCAB_RE, '').trim();
-  const t = strip(typed);
-  return t && FamiliaLatina.formasAceitas(expected).some(f => strip(f) === t) ? 'accent' : null;
+  return FamiliaLatina.acentoNoQuase(typed, expected, FamiliaLatina.PONTUACAO_VOCAB_RE) ? 'accent' : null;
 }

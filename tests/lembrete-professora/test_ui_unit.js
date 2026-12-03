@@ -77,6 +77,10 @@ b = run('remListButtonHTML(P, { lang: "frances", recent: { at: "2026-11-27T13:00
 check('enviado recente aparece', b.includes('Lembrete enviado em 27/11'));
 b = run('remListButtonHTML(P, { lang: "frances", recent: { at: "2026-11-27T13:00:00Z", status: "error" } })', { P });
 check('envio com erro não aparece como enviado', !b.includes('enviado'));
+b = run('remListButtonHTML(P, { lang: "frances", recent: { at: "2026-11-27T13:00:00Z", status: "pending" } })', { P });
+check('P-053: pending aparece sem confirmação, não como enviado', b.includes('Envio sem confirmação em 27/11') && !b.includes('Lembrete enviado'));
+b = run('remListButtonHTML(P, { lang: "frances", recent: { at: "2026-11-27T13:00:00Z", status: "unknown" } })', { P });
+check('P-053: unknown aparece sem confirmação', b.includes('Envio sem confirmação em 27/11'));
 
 const STATS = { totals: { accounts: 2, active: 1, new_accounts: 0, premium: 0, engagement_avg: 1 }, series: [], plans: { free: 2, premium: 0 },
   engagement: { nenhum: [{ user_id: 'u1', display_name: 'Ana', days: 0 }], baixo: [{ user_id: 'u2', display_name: 'Bia', days: 1 }], medio: [], alto: [], altissimo: [] } };

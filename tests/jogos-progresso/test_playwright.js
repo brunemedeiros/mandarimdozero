@@ -138,7 +138,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
         doneSeal: (card('etre-avoir').querySelector('.expr-card-seal') || {}).textContent || '', doneCls: card('etre-avoir').classList.contains('completed'),
         pendSeal: !!card('tu-vous').querySelector('.expr-card-seal'), sample: card('etre-avoir').querySelector('.cg-card-sample').textContent, opts: card('etre-avoir').querySelector('.cg-card-hint').textContent,
         verbHint: card('pc-imparfait').querySelector('.cg-card-hint').textContent, lede: !!document.querySelector('.cg-card-lede'),
-        order: qa('.challenges-level-section[data-level="A1"] .cg-game-card').map(c => c.dataset.game || c.dataset.soon),
+        order: qa('.challenges-level-section[data-level="A1"] .cg-game-card').map(c => c.dataset.game || c.dataset.mix || c.dataset.soon),
         soon: qa('.cg-soon').map(c => c.closest('.challenges-level-section').dataset.level + ':' + c.dataset.soon), b1Count: !!document.querySelector('.challenges-level-section[data-level="B1"] .challenges-level-count'),
         theme: card('tu-vous').querySelector('.cg-theme').textContent, prem: ['etre-avoir', 'pc-auxiliaire', 'tu-vous', 'pc-imparfait'].map(id => !!card(id).querySelector('.cg-premium')),
         hscroll: document.documentElement.scrollWidth > window.innerWidth + 1, noPt: lang => true };
@@ -150,7 +150,8 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     check(L + ' concluído com selo e %, pendente sem selo', ls.doneCls && /100%/.test(ls.doneSeal) && !ls.pendSeal, ls);
     check(L + ' cartão: frase do jogo com as duas opções entre parênteses, sem apresentação', /faim/.test(ls.sample) && ls.opts === '(avoir ou être)' && !ls.lede, ls);
     check(L + ' cartão do PC ou imparfait mostra o verbo', ls.verbHint === '(jouer)', ls.verbHint);
-    check(L + ' nível: grátis primeiro, Premium depois, "em breve" no fim', ls.order.join() === 'etre-avoir,pc-auxiliaire,tu-vous,present-futur-proche', ls.order);
+    // Etapa 8 (2026-11-30): a "Revisão A1" (trancada até concluir os 3 jogos) entra depois dos jogos e antes do "em breve".
+    check(L + ' nível: grátis primeiro, Premium depois, Revisão do nível e "em breve" no fim', ls.order.join() === 'etre-avoir,pc-auxiliaire,tu-vous,revisao-a1,present-futur-proche', ls.order);
     check(L + ' "em breve" aprovados no nível certo; B1 sem contador', ls.soon.join() === 'A1:present-futur-proche,A2:futur-conditionnel,B1:indicatif-subjonctif' && !ls.b1Count, ls);
     check(L + ' tema no idioma do site', pt ? ls.theme === 'Formal ou informal' : ls.theme === 'Formal or informal', ls.theme);
     check(L + ' selo Premium só nos jogos não grátis', ls.prem.join() === 'false,true,true,false', ls.prem);
@@ -246,8 +247,9 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     await hideStreak();
     await page.click('.cg-play[data-game="etre-avoir"]');
     await page.waitForSelector('.cg-intro');
+    // P-055 (2026-12-01): a regra agora diz "(14 de 19)", então "status" procura o "frases vistas" (só aparece depois de jogar)
     const t0 = await page.evaluate(() => ({ playing: !!document.querySelector('.cg-choice'), title: document.querySelector('#conj-game-content .cg-title').textContent,
-      lede: (document.querySelector('.cg-intro-lede') || {}).textContent || '', status: /\d+ (de|of) \d+/.test((document.querySelector('.cg-intro-rule') || {}).textContent || ''), mapNew: document.querySelectorAll('.cg-intro-map .is-new').length, bar: !!document.querySelector('#conj-game-wrap .activity-exit-btn'),
+      lede: (document.querySelector('.cg-intro-lede') || {}).textContent || '', status: /frases vistas|sentences seen/.test((document.querySelector('.cg-intro-rule') || {}).textContent || ''), mapNew: document.querySelectorAll('.cg-intro-map .is-new').length, bar: !!document.querySelector('#conj-game-wrap .activity-exit-btn'),
       opts: [...document.querySelectorAll('[data-cg-start]')].map(b => b.dataset.cgStart + ':' + b.classList.contains('is-current') + ':' + b.querySelector('.cg-intro-opt-title').textContent.trim()),
       total: CONJ_GAMES.find(g => g.id === 'etre-avoir').items.length, toggleOnQuestion: !!document.querySelector('.cg-round') }));
     check(L + ' cartão abre a tela do jogo (sem começar), com título, apresentação e o X', !t0.playing && /avoir/.test(t0.title) && t0.lede.length > 30 && !t0.status && t0.bar, t0);
