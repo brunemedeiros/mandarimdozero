@@ -323,7 +323,8 @@
     var c = e.target.closest && e.target.closest('.p-combo'); if (!c || !e.target.matches('input')) return;
     var vis = comboItens(c).filter(function(i){ return !i.hidden; }), at = vis.indexOf(c.querySelector('.p-ativo'));
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); comboAbrir(c); if (vis.length) comboAtivar(c, vis[(at + (e.key === 'ArrowDown' ? 1 : vis.length - 1)) % vis.length]); }
-    else if (e.key === 'Enter'){ var a = c.querySelector('.p-ativo'); if (a && !c.querySelector('.p-combo-lista').hidden){ e.preventDefault(); comboEscolher(c, a); } }
+    // Enter nunca envia o formulário em volta (P-061): com a lista aberta escolhe o destacado; fechada, abre a lista.
+    else if (e.key === 'Enter'){ e.preventDefault(); var a = c.querySelector('.p-ativo'); if (a && !c.querySelector('.p-combo-lista').hidden) comboEscolher(c, a); else { comboFiltrar(c); comboAbrir(c); } }
     else if (e.key === 'Escape'){ comboFechar(c); }
   });
   document.addEventListener('click', function(e){ var c = e.target.closest && e.target.closest('.p-combo'); if (c && e.target.matches('input') && c.querySelector('.p-combo-lista').hidden){ comboFiltrar(c); comboAbrir(c); } });
