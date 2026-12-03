@@ -97,12 +97,22 @@ paths:
 - **Teclado na Revisão da aluna** (decisão da autora, 2026-11-05; `wireReviewKeyboard`, `shared/core/revisao-cartoes.js`; CSS `shared/revisao-teclado.css`): Espaço/Enter mostram a resposta do cartão Normal;
   1 a 4 pela POSIÇÃO do botão (4 notas: Errei, Difícil, Bom, Fácil; digitar com acerto em cheio: 1 Bom, 2 Fácil; múltipla escolha: opções); Enter aciona o "Continuar"; Espaço/Enter nunca avaliam; só números (sem setas nem `h`);
   tecla segurada e os 300 ms de cada cartão novo são ignorados; Preview e tela escondida nunca respondem. Cartão de Revisão novo chama `wireReviewKeyboard` no fim do renderer. Guarda: `tests/teclado-revisao/`.
+- **Lista do que a página pode carregar (CSP)** (auditoria de segurança, 2026-11-25): `index.html`, `fr/index.html` e `zh/index.html` têm um
+  `<meta http-equiv="Content-Security-Policy">` gerado por `scripts/csp-atualizar.js`. Mudou um `<script>` SEM `src` numa dessas páginas: rode
+  `node scripts/csp-atualizar.js` e faça commit (a publicação também roda, mas o teste `tests/csp/` falha até lá). Endereço externo novo (script,
+  fetch, áudio): entra no script, nunca à mão no `<meta>`. Teste que simula Supabase/mídia usa o endereço real do projeto, não um inventado. Nada de
+  `onclick=`/`onerror=` em HTML montado por JS (a lista bloqueia). Página nova: `shared/anti-moldura.js` no começo do `<head>`.
+- **Botão desativado** (decisão da autora, 2026-11-27): cinza sólido `var(--disabled-fill)` + texto `var(--on-disabled-fill)`, nunca
+  transparência. Botão que só depende de marcar uma caixinha fica LIGADO e, ao tocar, explica o que falta e marca a caixinha em vermelho;
+  ação sem volta (Excluir conta, Recomeçar) fica desativada com uma linha `.btn-motivo` embaixo. Texto de erro: `--error-red-text`. `docs/historico/40-*`.
 - Enter dentro de campo de resposta pertence ao campo (não aciona o atalho global de "Continuar").
 - Ícones: emoji escrito no texto vira desenho do Fluent por `shared/emoji-icons.js`. Emoji novo precisa entrar no MAP de lá
   e ter o SVG em `shared/icons/fluent/` (senão aparece o emoji do aparelho). Ícone de menu = `<img class="tab-icon" ...>`.
 - **Erro e Continuar** (decisão da autora, 2026-11-15, todos os sites): "errado" usa `--error-red`/`--error-red-text`, nunca a cor da
   marca; Continuar do acerto/erro com `--success-fill`/`--error-fill` (texto `--on-*-fill`) e degrau num tom mais escuro do próprio
   botão; rótulo do painel de erro em cinza. Celular: topo só com o logo. Guarda: `tests/paridade-sites/test_visual_licao_topo.js`.
+- **Telas com "cara de jogo"** (Perfil, Progresso, Conquistas com níveis, Ranking, Amigos, lista do sino): CSS em `shared/telas-jogo.css`, ligado logo
+  depois do 3º `<style>` de cada site (etapa 1 do plano `docs/css-comum/plano.md`); nunca copiar regra dessas telas para um `index.html`.
 - **Paridade**: CSS de classe usada por `shared/` vai para um `.css` de `shared/` (não colar nos `index.html`; ver `onde-fica-cada-coisa.md`) no mesmo PR;
   `tests/paridade-sites/test_css_compartilhado.js` descobre os sites sozinho e barra a falta. Recurso só do fr: ver a
   classificação (A idioma, B pendência da autora, C esquecido) em `docs/auditoria-paridade-fr-zh.md` antes de dar por pronto.

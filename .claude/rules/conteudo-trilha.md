@@ -53,3 +53,7 @@ Skills: `notas-de-realidade` (notas de realidade/culturais) e `criar-desafios`. 
 - **Jogos da Conjugação** (`fr/conj-games.js`): todo trecho em francês dentro do texto em português/inglês (título,
   apresentação, regra `tl` e explicação `why`) vai entre {chaves}, que o motor pinta de azul (decisão da autora,
   2026-10-19). Toda explicação nova tem pelo menos um trecho marcado; `tests/conjugacao/test_playwright.js` barra a que não tiver.
+  Resposta alternativa (etapa 8, 2026-11-30): `typeOnly: true` + `alt: [{ f, note: { 'pt-BR', en } }]` no item, só com a aprovação da autora
+  (critério rigoroso: o que um nativo aceita de verdade); decisões e descartes em `docs/jogos-respostas-alternativas.md`.
+- **Travessão** (— ou –) em texto visível: não usar, EXCETO em diálogo com uma fala de cada pessoa por linha ("— Tudo bem?" / "— Nada mal!";
+  decisão da autora, 2026-11-29, nos exemplos traduzidos das Expressões). Fora disso: vírgula, dois-pontos ou ponto.

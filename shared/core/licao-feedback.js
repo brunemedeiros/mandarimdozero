@@ -58,8 +58,10 @@ function typedPtBrNoteHTML(adj){
   return PortuguesVariantes.ptBrFeedbackHTML(adj.pairs, { t, esc: escapeHTML, lead: t('answer.ptpt.almost') });
 }
 
-function typedAttemptHTML(typed, expected){
-  const form = (typeof LANG_HOOKS !== 'undefined' && LANG_HOOKS.typedAttemptForm) || (s => s);
+// `formOverride` (opcional): forma de comparar de OUTRO idioma (o Banco mostra respostas de alunos de qualquer idioma no
+// painel do fr ou do zh; aluno de francês no painel do zh não pode passar pelo pinyin).
+function typedAttemptHTML(typed, expected, formOverride){
+  const form = formOverride || (typeof LANG_HOOKS !== 'undefined' && LANG_HOOKS.typedAttemptForm) || (s => s);
   const given = form(String(typed == null ? '' : typed).replace(/\s*\/\s*/g, ' / ').trim());
   if (!given) return '';
   const forms = acceptedForms(expected).map(form);
@@ -67,6 +69,34 @@ function typedAttemptHTML(typed, expected){
   let best = null;
   alvos.forEach(a => { const r = alinharLetras(given, a); if (!best || r.cost < best.cost) best = r; });
   return `<div class="typed-attempt">${alinhamentoHTML(best.ops)}</div>`;
+}
+
+// "Você escreveu" de uma resposta ERRADA (não "quase"): a comparação letra a letra de uma frase muito diferente vira uma
+// sopa de traços ("J__'ai_ allé_"); por isso o erro marca por PALAVRA (decisão da autora, 2026-12-01): palavra que não
+// está na resposta certa em vermelho e sublinhada (.conj-x), traço (.conj-gap) só onde faltou palavra sem outra no lugar.
+// Compara sem maiúscula e sem pontuação colada à palavra. Usado no painel de resposta da Revisão.
+function typedAttemptWordsHTML(typed, expected){
+  const norm = w => String(w).normalize('NFC').toLowerCase().replace(/[’]/g, "'").replace(/^[.,!?;:"«»“”()]+|[.,!?;:"«»“”()]+$/g, '');
+  const A = String(typed == null ? '' : typed).trim().split(/\s+/).filter(Boolean);
+  const B = String(expected == null ? '' : expected).trim().split(/\s+/).filter(Boolean);
+  if (!A.length) return '';
+  const a = A.map(norm), b = B.map(norm), n = a.length, m = b.length;
+  const L = []; for (let i = 0; i <= n; i++) L.push(new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const ops = []; let i = 0, j = 0;
+  while (i < n || j < m){
+    if (i < n && j < m && a[i] === b[j]){ ops.push({ t: 'same', w: A[i] }); i++; j++; }
+    else if (i < n && (j >= m || L[i + 1][j] >= L[i][j + 1])){ ops.push({ t: 'extra', w: A[i] }); i++; }
+    else { ops.push({ t: 'missing' }); j++; }
+  }
+  // traço só onde faltou palavra e não há uma palavra errada no mesmo lugar
+  const out = [];
+  ops.forEach((o, k) => {
+    if (o.t === 'same') out.push(escapeHTML(o.w));
+    else if (o.t === 'extra') out.push(`<span class="conj-x">${escapeHTML(o.w)}</span>`);
+    else if (!(ops[k - 1] && ops[k - 1].t !== 'same') && !(ops[k + 1] && ops[k + 1].t === 'extra') && !(out.length && /conj-gap/.test(out[out.length - 1]))) out.push('<span class="conj-gap"></span>');
+  });
+  return `<div class="typed-attempt">${out.join(' ')}</div>`;
 }
 
 // Dica do Verdadeiro ou Falso: cita a explicação (conceito) que a aluna já viu nesta lição; senão, a dica geral.

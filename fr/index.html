@@ -2,6 +2,188 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vaIS6e4qO1s+IXrruThLop9QgnsTu/f2TROQsajFxg0=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
+<!-- preload:scripts/csp-atualizar.js -->
+<link rel="preload" as="script" href="../shared/anti-moldura.js">
+<link rel="preload" as="script" href="../shared/vendor/supabase-js-2.119.2/supabase.js">
+<link rel="preload" as="script" href="../shared/i18n/i18n.js">
+<link rel="preload" as="script" href="../shared/i18n/pt-BR.js">
+<link rel="preload" as="script" href="../shared/content-i18n.js">
+<link rel="preload" as="script" href="../shared/menus.js">
+<link rel="preload" as="script" href="../shared/card-variants.js">
+<link rel="preload" as="script" href="../shared/translation-compare.js">
+<link rel="preload" as="script" href="../shared/core/familias/portugues-variantes.js">
+<link rel="preload" as="script" href="content.js">
+<link rel="preload" as="script" href="curriculum-changes.js">
+<link rel="preload" as="script" href="conjugation-data.js">
+<link rel="preload" as="script" href="conj-games.js">
+<link rel="preload" as="script" href="dictations.js">
+<link rel="preload" as="script" href="../shared/course-layer.js">
+<link rel="preload" as="script" href="../courses/fr-pt-BR/layer.js">
+<link rel="preload" as="script" href="audio-manifest.js">
+<link rel="preload" as="script" href="../shared/app-identity.js">
+<link rel="preload" as="script" href="../languages/registry.js">
+<link rel="preload" as="script" href="../languages/index.js">
+<link rel="preload" as="script" href="../shared/course-storage.js">
+<link rel="preload" as="script" href="../shared/account-progress.js">
+<link rel="preload" as="script" href="../shared/lang-card-memory.js">
+<link rel="preload" as="script" href="../shared/utils.js">
+<link rel="preload" as="script" href="../shared/core/midia-segura.js">
+<link rel="preload" as="script" href="../shared/theme.js">
+<link rel="preload" as="script" href="../shared/srs.js">
+<link rel="preload" as="script" href="../shared/fsrs.js">
+<link rel="preload" as="script" href="../shared/study-queue.js">
+<link rel="preload" as="script" href="../shared/wizard.js">
+<link rel="preload" as="script" href="../shared/profile.js">
+<link rel="preload" as="script" href="../shared/my-courses.js">
+<link rel="preload" as="script" href="../shared/profile-placeholders.js">
+<link rel="preload" as="script" href="../shared/reports.js">
+<link rel="preload" as="script" href="../shared/notifications.js">
+<link rel="preload" as="script" href="../shared/push.js">
+<link rel="preload" as="script" href="../shared/push-convite.js">
+<link rel="preload" as="script" href="../shared/notification-preferences.js">
+<link rel="preload" as="script" href="../shared/admin-badges-ui.js">
+<link rel="preload" as="script" href="../shared/admin-badges.js">
+<link rel="preload" as="script" href="../shared/roles.js">
+<link rel="preload" as="script" href="../shared/permissions.js">
+<link rel="preload" as="script" href="../shared/student-metrics.js">
+<link rel="preload" as="script" href="../shared/teacher-students-ui.js">
+<link rel="preload" as="script" href="../shared/admin-students.js">
+<link rel="preload" as="script" href="../shared/admin-plans-ui.js">
+<link rel="preload" as="script" href="../shared/admin-premium.js">
+<link rel="preload" as="script" href="../shared/privacy-draft.js">
+<link rel="preload" as="script" href="../shared/account-delete.js">
+<link rel="preload" as="script" href="../shared/recomecar-curso.js">
+<link rel="preload" as="script" href="../shared/flashcard-model.js">
+<link rel="preload" as="script" href="../shared/study-trail-model.js">
+<link rel="preload" as="script" href="../shared/trail-state-model.js">
+<link rel="preload" as="script" href="../shared/trail-map.js">
+<link rel="preload" as="script" href="../shared/review-milestone.js">
+<link rel="preload" as="script" href="../shared/checkpoint-exam.js">
+<link rel="preload" as="script" href="../shared/analytics-metrics.js">
+<link rel="preload" as="script" href="../shared/deck-engine.js">
+<link rel="preload" as="script" href="../shared/flashcard-editor-state.js">
+<link rel="preload" as="script" href="../shared/flashcard-field-audio-recorder.js">
+<link rel="preload" as="script" href="../shared/flashcard-field-editor.js">
+<link rel="preload" as="script" href="../shared/flashcard-mc-editor.js">
+<link rel="preload" as="script" href="../shared/flashcard-typeanswer-editor.js">
+<link rel="preload" as="script" href="../shared/flashcard-cloze-editor.js">
+<link rel="preload" as="script" href="../shared/flashcard-tags-editor.js">
+<link rel="preload" as="script" href="../shared/tag-manager.js">
+<link rel="preload" as="script" href="../shared/flashcard-native-persistence.js">
+<link rel="preload" as="script" href="../shared/anki-parser.js">
+<link rel="preload" as="script" href="../shared/anki-import.js">
+<link rel="preload" as="script" href="../shared/review-answer-extras.js">
+<link rel="preload" as="script" href="../shared/review-bank-student.js">
+<link rel="preload" as="script" href="../shared/progresso-trazer.js">
+<link rel="preload" as="script" href="../shared/review-request.js">
+<link rel="preload" as="script" href="../shared/flashcard-preview.js">
+<link rel="preload" as="script" href="../shared/teacher-flashcards.js">
+<link rel="preload" as="script" href="../shared/teacher-cards-ui.js">
+<link rel="preload" as="script" href="../shared/admin-flashcards.js">
+<link rel="preload" as="script" href="../shared/teacher-class-logs.js">
+<link rel="preload" as="script" href="../shared/admin-class-logs.js">
+<link rel="preload" as="script" href="../shared/google-calendar.js">
+<link rel="preload" as="script" href="../shared/notion-sync.js">
+<link rel="preload" as="script" href="../shared/teacher-support-materials.js">
+<link rel="preload" as="script" href="../shared/teacher-materials-ui.js">
+<link rel="preload" as="script" href="../shared/admin-support-materials.js">
+<link rel="preload" as="script" href="../shared/support-materials-view.js">
+<link rel="preload" as="script" href="../shared/review-bank-model.js">
+<link rel="preload" as="script" href="../shared/review-bank.js">
+<link rel="preload" as="script" href="../shared/review-bank-class.js">
+<link rel="preload" as="script" href="../shared/review-bank-import.js">
+<link rel="preload" as="script" href="../shared/teacher-panel.js">
+<link rel="preload" as="script" href="../shared/painel/painel-ui.js">
+<link rel="preload" as="script" href="../shared/teacher-invites.js">
+<link rel="preload" as="script" href="../shared/username-choice.js">
+<link rel="preload" as="script" href="../shared/age-ack.js">
+<link rel="preload" as="script" href="../shared/mural.js">
+<link rel="preload" as="script" href="../shared/own-flashcards.js">
+<link rel="preload" as="script" href="../shared/deck-data.js">
+<link rel="preload" as="script" href="../shared/my-flashcards.js">
+<link rel="preload" as="script" href="../shared/review-extras.js">
+<link rel="preload" as="script" href="../shared/deck-browser.js">
+<link rel="preload" as="script" href="../shared/anki-import-ui.js">
+<link rel="preload" as="script" href="../shared/admin-analytics-calc.js">
+<link rel="preload" as="script" href="../shared/admin-analytics-ui.js">
+<link rel="preload" as="script" href="../shared/admin-analytics.js">
+<link rel="preload" as="script" href="../shared/admin-overview-ui.js">
+<link rel="preload" as="script" href="../shared/admin-overview.js">
+<link rel="preload" as="script" href="../shared/admin-reminder-ui.js">
+<link rel="preload" as="script" href="../shared/admin-reminder.js">
+<link rel="preload" as="script" href="../shared/admin-panel.js">
+<link rel="preload" as="script" href="../shared/admin-notifications-ui.js">
+<link rel="preload" as="script" href="../shared/admin-notifications.js">
+<link rel="preload" as="script" href="../shared/admin-reports-ui.js">
+<link rel="preload" as="script" href="../shared/admin-reports.js">
+<link rel="preload" as="script" href="../shared/friends.js">
+<link rel="preload" as="script" href="../shared/leaderboard.js">
+<link rel="preload" as="script" href="../shared/public-profile.js">
+<link rel="preload" as="script" href="../shared/public-deck.js">
+<link rel="preload" as="script" href="../shared/topbar-stats.js">
+<link rel="preload" as="script" href="../shared/janelas-topo.js">
+<link rel="preload" as="script" href="../shared/xp-semana.js">
+<link rel="preload" as="script" href="../shared/consent.js">
+<link rel="preload" as="script" href="../shared/analytics.js">
+<link rel="preload" as="script" href="../shared/tabs.js">
+<link rel="preload" as="script" href="../shared/activity-focus.js">
+<link rel="preload" as="script" href="../shared/conj-games.js">
+<link rel="preload" as="script" href="../shared/conjugacao.js">
+<link rel="preload" as="script" href="conj-config.js">
+<link rel="preload" as="script" href="../shared/ditados.js">
+<link rel="preload" as="script" href="ditados-config.js">
+<link rel="preload" as="script" href="../shared/desafios.js">
+<link rel="preload" as="script" href="../shared/desafios-telas.js">
+<link rel="preload" as="script" href="../shared/desafios-admin.js">
+<link rel="preload" as="script" href="desafios-config.js">
+<link rel="preload" as="script" href="../shared/router.js">
+<link rel="preload" as="script" href="../shared/anki-export.js">
+<link rel="preload" as="script" href="../shared/pwa.js">
+<link rel="preload" as="script" href="../shared/sem-internet.js">
+<link rel="preload" as="script" href="../shared/toast.js">
+<link rel="preload" as="script" href="../shared/modal-a11y.js">
+<link rel="preload" as="script" href="../shared/janelas-movimento.js">
+<link rel="preload" as="script" href="../shared/supabase-client.js">
+<link rel="preload" as="script" href="../shared/language-pref.js">
+<link rel="preload" as="script" href="../shared/auth.js">
+<link rel="preload" as="script" href="../shared/core/audio-fala.js">
+<link rel="preload" as="script" href="../shared/emoji-icons.js">
+<link rel="preload" as="script" href="../shared/badge-tracks.js">
+<link rel="preload" as="script" href="../shared/badge-tracks-app.js">
+<link rel="preload" as="script" href="../shared/selos.js">
+<link rel="preload" as="script" href="../shared/core/gamificacao.js">
+<link rel="preload" as="script" href="../shared/core/boas-vindas.js">
+<link rel="preload" as="script" href="../shared/core/revisao-decks.js">
+<link rel="preload" as="script" href="../shared/core/exercicios-licao.js">
+<link rel="preload" as="script" href="../shared/core/estado-trilha-desafios.js">
+<link rel="preload" as="script" href="../shared/core/curriculo-progresso.js">
+<link rel="preload" as="script" href="../shared/core/painel-resposta.js">
+<link rel="preload" as="script" href="../shared/core/licao-feedback.js">
+<link rel="preload" as="script" href="../shared/core/gramatica-cenario.js">
+<link rel="preload" as="script" href="../shared/core/modulos-niveis.js">
+<link rel="preload" as="script" href="../shared/core/familias/latina.js">
+<link rel="preload" as="script" href="../shared/core/familias/latina-licao.js">
+<link rel="preload" as="script" href="../shared/core/lang-hooks-contrato.js">
+<link rel="preload" as="script" href="lang-hooks.js">
+<link rel="preload" as="script" href="../shared/core/quase-iguais-simples.js">
+<link rel="preload" as="script" href="../shared/core/quase-iguais-textos.js">
+<link rel="preload" as="script" href="../shared/core/quase-iguais-chaves.js">
+<link rel="preload" as="script" href="../shared/core/quase-iguais-pinyin.js">
+<link rel="preload" as="script" href="../shared/core/quase-iguais-dados.js">
+<link rel="preload" as="script" href="../shared/core/conclusao.js">
+<link rel="preload" as="script" href="../shared/core/licao-base.js">
+<link rel="preload" as="script" href="../shared/core/licao-dialogo.js">
+<link rel="preload" as="script" href="../shared/core/licao-exercicios.js">
+<link rel="preload" as="script" href="../shared/core/trilha-licao.js">
+<link rel="preload" as="script" href="../shared/core/estado-salvar.js">
+<link rel="preload" as="script" href="../shared/core/revisao-cartoes.js">
+<link rel="preload" as="script" href="../shared/core/app-comum.js">
+<link rel="preload" as="script" href="../shared/core/voz.js">
+<link rel="preload" as="script" href="app.js">
+<link rel="preload" as="script" href="../shared/language-switcher.js">
+<!-- /preload -->
+<script src="../shared/anti-moldura.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Francês com Prof. Brune</title>
 <link rel="manifest" href="manifest.json">
@@ -45,8 +227,6 @@ try{
   }
 }catch(e){ /* localStorage indisponível — cai na preferência do sistema */ }
 </script>
-<script src="../shared/vendor/jszip-3.10.1/jszip.min.js"></script>
-<script src="../shared/vendor/sqljs-1.8.0/sql-wasm.js"></script>
 <script src="../shared/vendor/supabase-js-2.119.2/supabase.js"></script>
 <link rel="preload" href="../shared/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../shared/fonts/nunito.css">
@@ -56,6 +236,7 @@ try{
 <link rel="stylesheet" href="../shared/painel/painel-componentes.css">
 <link rel="stylesheet" href="../shared/review-bank.css">
 <link rel="stylesheet" href="../shared/licao-feedback.css">
+<link rel="stylesheet" href="../shared/painel-resposta.css">
 <link rel="stylesheet" href="../shared/revisao-teclado.css">
 <link rel="stylesheet" href="../shared/combinar-audio.css">
 <link rel="stylesheet" href="../shared/gramatica-cenario.css">
@@ -115,6 +296,7 @@ try{
      fundo escuro, então precisam de texto escuro em cima). */
   --on-vivid: #FFFFFF;
   --error-red-text: #B81F13; /* texto de erro sobre --paper-warm: 5.32:1 (o --error-red puro dá 4.15:1) */
+  --disabled-fill: #E4DED3; --on-disabled-fill: #5E566B; /* botão desativado: cinza sólido + texto 5,2:1 (decisão da autora, 2026-11-27) */
   /* grade-hard/grade-good (botões Difícil/Bom da revisão) -- cor PRÓPRIA
      (não reaproveita --seal-red, a cor de MARCA, nem um hex solto) que seguem
      o MESMO padrão claro-escuro/on-vivid de --error-red/--jade acima, em vez
@@ -185,6 +367,7 @@ try{
     --ink-soft: #C5B8D9;
     --on-vivid: #201335;
     --error-red-text: #FF6B5C;
+    --disabled-fill: #2E2739; --on-disabled-fill: #A79DB8; /* botão desativado: cinza sólido + texto 5,6:1 (decisão da autora, 2026-11-27) */
     /* Par escuro de grade-hard/grade-good (ver :root claro) -- mesmo padrão
        "mais claro/pastel no escuro" de --error-red/--jade, pra continuar
        passando com --on-vivid (que também vira texto escuro no escuro).
@@ -221,6 +404,7 @@ try{
   --ink-soft: #C5B8D9;
   --on-vivid: #201335;
   --error-red-text: #FF6B5C;
+  --disabled-fill: #2E2739; --on-disabled-fill: #A79DB8; /* botão desativado: cinza sólido + texto 5,6:1 (decisão da autora, 2026-11-27) */
   --grade-hard-bg: #C9973A;
   --grade-good-bg: #5FA8D3;
   --medal-gold: #F5C25B; --medal-silver: #C9D2DD; --medal-bronze: #E3A06C; --on-medal: #2A1E05;
@@ -414,7 +598,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
   flex:1; display:flex; align-items:center; justify-content:center; gap:6px;
   padding:10px 8px; border:none; background:transparent; cursor:pointer;
   font-family: var(--font-body); font-weight:700; font-size: 14px; color: var(--ink-soft);
-  border-radius: 9px; transition: all .15s ease; white-space:nowrap; min-width:fit-content;
+  border-radius: 9px; transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, opacity .15s ease; white-space:nowrap; min-width:fit-content;
 }
 .tab-btn.active{ background: var(--paper); color: var(--seal-red-dark); box-shadow: var(--shadow-card); }
 .tab-btn:hover:not(.active){ color: var(--ink); }
@@ -863,7 +1047,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 .lesson-close-btn{
   flex-shrink:0; width:36px; height:36px; border-radius:50%; border:1px solid var(--paper-line);
   background: var(--paper); color: var(--ink-soft); font-size:16px; cursor:pointer;
-  display:flex; align-items:center; justify-content:center; transition: all .15s ease; font-family: var(--font-body);
+  display:flex; align-items:center; justify-content:center; transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, opacity .15s ease; font-family: var(--font-body);
 }
 .lesson-close-btn:hover{ border-color: var(--imperial-gold); color: var(--ink); }
 .lesson-progress-track{ flex:1; height:8px; background: var(--paper-warm); border-radius:4px; overflow:hidden; }
@@ -1085,7 +1269,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
   font-weight:800; font-size:13.5px; margin-right:7px; animation: comboBadgeIn .35s cubic-bezier(.34,1.56,.64,1);
 }
 @keyframes comboBadgeIn{ 0%{ transform:scale(0) rotate(-8deg); opacity:0; } 60%{ transform:scale(1.18) rotate(3deg); opacity:1; } 100%{ transform:scale(1) rotate(0); } }
-.wrong-feedback-header{ color: var(--error-red); }
+.wrong-feedback-header{ color: var(--error-red-text); }
 
 /* Explicação ("por que não foi essa" / a resposta) -- SEMPRE visível,
    automática, sem depender de o aluno clicar em nada. Inclui tanto o erro
@@ -1152,6 +1336,8 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 </style>
 <!-- Botão redondo de áudio (🔊): peça comum em shared/audio-btn.css, ligada aqui para manter a ordem da cascata. -->
 <link rel="stylesheet" href="../shared/audio-btn.css">
+<!-- Convite e ajuda dos alertas no celular (shared/push-convite.js): peça comum. -->
+<link rel="stylesheet" href="../shared/push-convite.css">
 <link rel="stylesheet" href="../shared/sem-internet.css">
 <style>
 
@@ -1195,7 +1381,7 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 .know-btn{
   background: var(--paper-warm); border:1px solid var(--paper-line); border-radius:999px;
   padding:6px 12px; font-family: var(--font-body); font-weight:700; font-size:11.5px;
-  color: var(--ink-soft); cursor:pointer; white-space:nowrap; transition: all .15s ease;
+  color: var(--ink-soft); cursor:pointer; white-space:nowrap; transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, opacity .15s ease;
 }
 .know-btn:hover{ border-color: var(--imperial-gold); color: var(--seal-red-dark); }
 .know-btn.known{ background: rgba(58,115,89,0.14); border-color: var(--jade); color: var(--jade); }
@@ -1252,7 +1438,7 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 .exercise-option{
   position:relative;
   background: var(--paper); border:2px solid var(--paper-line); border-radius:12px; padding:32px 12px 16px;
-  cursor:pointer; font-family: var(--font-body); text-align:center; transition: all .12s ease;
+  cursor:pointer; font-family: var(--font-body); text-align:center; transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease;
   display:flex; flex-direction:column; gap:4px; align-items:center;
 }
 /* Atalho de teclado 1-4 -- discreto, canto superior esquerdo, só aparece
@@ -1273,7 +1459,7 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
   font-size:10px; font-weight:800; font-family: var(--font-body);
   display:flex; align-items:center; justify-content:center; pointer-events:none;
 }
-.exercise-option:hover{ border-color: var(--imperial-gold); transform: translateY(-1px); }
+@media (hover:hover) and (pointer:fine){ .exercise-option:hover{ border-color: var(--imperial-gold); transform: translateY(-1px); } }
 .exercise-option .opt-text{ font-size:14px; font-weight:700; color: var(--ink); }
 .exercise-option.correct{ border-color: var(--jade); background: rgba(58,115,89,0.12); }
 .exercise-option.incorrect{ border-color: var(--error-red); background: rgba(214,38,25,0.10); animation: shakeWrong .4s ease; }
@@ -1293,9 +1479,9 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 .tf-option{
   flex:1; background: var(--paper); border:2px solid var(--paper-line); border-radius:12px;
   padding:16px 12px; cursor:pointer; font-family: var(--font-body); font-size:15px; font-weight:800;
-  color: var(--ink); text-align:center; transition: all .12s ease;
+  color: var(--ink); text-align:center; transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease;
 }
-.tf-option:hover{ border-color: var(--imperial-gold); transform: translateY(-1px); }
+@media (hover:hover) and (pointer:fine){ .tf-option:hover{ border-color: var(--imperial-gold); transform: translateY(-1px); } }
 .tf-option.correct{ border-color: var(--jade); background: rgba(58,115,89,0.12); }
 .tf-option.incorrect{ border-color: var(--error-red); background: rgba(214,38,25,0.10); animation: shakeWrong .4s ease; }
 .tf-option.disabled{ pointer-events:none; opacity:.6; }
@@ -1320,9 +1506,9 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
   position:relative;
   background: var(--paper); border:2px solid var(--paper-line); border-radius:12px;
   padding:13px 40px; cursor:pointer; font-family: var(--font-body); font-size:15px; font-weight:700;
-  color: var(--ink); text-align:center; transition: all .12s ease;
+  color: var(--ink); text-align:center; transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease;
 }
-.cloze-option:hover{ border-color: var(--imperial-gold); transform: translateY(-1px); }
+@media (hover:hover) and (pointer:fine){ .cloze-option:hover{ border-color: var(--imperial-gold); transform: translateY(-1px); } }
 .cloze-option.correct{ border-color: var(--jade); background: rgba(58,115,89,0.12); }
 .cloze-option.incorrect{ border-color: var(--error-red); background: rgba(214,38,25,0.10); animation: shakeWrong .4s ease; }
 .cloze-option.disabled{ pointer-events:none; opacity:.6; }
@@ -1523,7 +1709,7 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 .reorder-blocks{ display:flex; flex-wrap:wrap; gap:12px; justify-content:center; padding:4px 0; }
 .reorder-block{
   background: var(--paper); border:2px solid var(--paper-line); border-radius:12px; padding:12px 16px; min-height:48px;
-  cursor:pointer; font-family: var(--font-body); transition: all .12s ease; display:flex; flex-direction:column; gap:2px; align-items:center;
+  cursor:pointer; font-family: var(--font-body); transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease; display:flex; flex-direction:column; gap:2px; align-items:center;
   font-weight:700; font-size:16px;
 }
 .reorder-target{ margin-bottom:14px; }
@@ -1536,9 +1722,9 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 }
 .reorder-blocks ~ .exercise-dontknow:hover{ border-color: var(--ink-soft); color: var(--ink); background: var(--paper-warm); }
 .reorder-blocks ~ .exercise-dontknow.disabled{ display:none; }
-.reorder-final-fr{ font-size:19px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; line-height:1.35; }
+.reorder-final-fr{ font-size:19px; font-weight:800; display:flex; align-items:center; justify-content:flex-start; gap:8px; flex-wrap:wrap; line-height:1.35; }
 .reorder-final-tr{ font-size:13.5px; color: var(--ink-soft); margin-top:4px; }
-.reorder-block:hover:not(.used):not(.disabled){ border-color: var(--imperial-gold); transform: translateY(-1px); }
+@media (hover:hover) and (pointer:fine){ .reorder-block:hover:not(.used):not(.disabled){ border-color: var(--imperial-gold); transform: translateY(-1px); } }
 .reorder-block.used{ visibility:hidden; pointer-events:none; }
 /* Clone que "voa" do banco de blocos até o slot escolhido (ver
    flyBlockToSlot em app.js) -- position:fixed porque getBoundingClientRect()
@@ -1580,7 +1766,8 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
   box-shadow: 0 var(--btn-depth) 0 rgba(0,0,0,0.18);
   box-shadow: 0 var(--btn-depth) 0 color-mix(in srgb, var(--imperial-gold) 65%, #000); }
 .btn-gold:active:not(:disabled){ box-shadow: 0 2px 0 color-mix(in srgb, var(--imperial-gold) 65%, #000); }
-.btn:disabled{ opacity:.45; cursor:not-allowed; }
+/* Desativado = cinza sólido + texto cinza legível, nos dois temas (decisão da autora, 2026-11-27; antes era 45% de transparência). */
+.btn:disabled, .btn:disabled:hover{ background:var(--disabled-fill); color:var(--on-disabled-fill); border-color:var(--disabled-fill); box-shadow:none; opacity:1; transform:none; cursor:not-allowed; }
 .btn-block{ width:100%; }
 .btn-sm{ padding:8px 14px; font-size:13px; border-radius:11px; text-decoration:none; --btn-depth:3px; --btn-depth-sm:2px; }
 
@@ -1616,7 +1803,10 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
   transition: transform .15s ease, box-shadow .15s ease; display:flex; flex-direction:column; align-items:center; gap:8px;
 }
 .review-mode-card:hover{ transform: translateY(-2px); box-shadow: var(--shadow-lift); }
-.review-mode-card:disabled{ opacity:.5; cursor:not-allowed; }
+/* Desativado: o cartão continua apagado (escolha da autora, 2026-11-27: sem cinza), mas o motivo escrito no lugar da descrição fica legível. */
+.review-mode-card:disabled{ cursor:not-allowed; }
+.review-mode-card:disabled > :not(.desc){ opacity:.5; }
+.review-mode-card:disabled .desc{ color:var(--ink-soft); font-weight:700; }
 .review-mode-card:disabled:hover{ transform:none; box-shadow:var(--shadow-card); }
 .review-mode-card .icon{ font-size:32px; }
 .review-mode-card .count{ font-size:26px; font-weight:800; color: var(--seal-red-dark); }
@@ -1741,7 +1931,7 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 .speed-option{
   background: var(--paper); border:2px solid var(--paper-line); border-radius:12px; padding:16px 12px;
   cursor:pointer; font-family: var(--font-body); font-weight:700; font-size:14px; text-align:center;
-  transition: all .1s ease;
+  transition: color .1s ease, background-color .1s ease, border-color .1s ease, box-shadow .1s ease, transform .1s ease, opacity .1s ease;
 }
 @media (hover:hover){ .speed-option:hover:not(.disabled){ border-color: var(--hover-gold); background: color-mix(in srgb, var(--hover-gold) 14%, transparent); } }
 .speed-option.correct{ border-color: var(--jade); background: rgba(58,115,89,0.14); }
@@ -1761,7 +1951,7 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
   min-width:84px; padding:12px 10px; border-radius:12px; border:2px solid var(--paper-line);
   background: var(--paper-warm); cursor:pointer; font-family:inherit;
 }
-.match-size-btn:disabled{ opacity:.4; cursor:not-allowed; }
+.match-size-btn:disabled{ background:var(--disabled-fill); color:var(--on-disabled-fill); border-color:var(--disabled-fill); box-shadow:none; opacity:1; transform:none; cursor:not-allowed; }
 .match-size-btn.selected{ border-color: var(--seal-red); background: color-mix(in srgb, var(--seal-red) 10%, var(--paper-warm)); }
 .match-size-num{ font-size:22px; font-weight:800; color:var(--ink); }
 .match-size-label{ font-size:11.5px; color:var(--ink-soft); line-height:1.3; }
@@ -1824,7 +2014,7 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 .review-observation{ display:flex; flex-direction:column; gap:2px; margin:12px 0; padding:10px 14px; background:var(--paper-warm); border:1px solid var(--paper-line); border-radius:var(--radius); color:var(--ink); font-size:14px; line-height:1.45; text-align:left; white-space:pre-line; }
 .review-observation strong{ font-size:12px; font-weight:800; color:var(--ink-soft); }
 #delete-account-yes{ background:var(--error-red, var(--grade-again-bg)); border-color:var(--error-red, var(--grade-again-bg)); color:var(--on-vivid); }
-#delete-account-yes:disabled{ opacity:.45; cursor:not-allowed; }
+#delete-account-yes:disabled{ background:var(--disabled-fill); color:var(--on-disabled-fill); border-color:var(--disabled-fill); box-shadow:none; opacity:1; transform:none; cursor:not-allowed; }
 .privacy-draft{ max-width:760px; margin:0 auto; padding:4px 0 24px; line-height:1.55; }
 .privacy-draft-h{ margin:22px 0 6px; font-size:17px; }
 .privacy-draft-p{ margin:0 0 10px; }
@@ -2647,7 +2837,7 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 .wizard-option-row{
   display:flex; align-items:center; gap:14px; background: var(--paper); border:2px solid var(--paper-line);
   border-radius:14px; padding:14px 16px; cursor:pointer; font-family: var(--font-body); text-align:left;
-  transition: all .12s ease;
+  transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease;
 }
 .wizard-option-row:hover{ border-color: var(--imperial-gold); }
 .wizard-option-row.active{ border-color: var(--seal-red); }
@@ -3123,7 +3313,7 @@ body.lesson-focus .acq-phase-banner{ margin-bottom:10px; padding:4px 12px; }
 .reorder-attempt{ font-size:18px; line-height:1.8; }
 /* .typed-attempt, .conj-x e .conj-gap ("Sua resposta" com letras erradas): shared/licao-feedback.css, comum aos sites. */
 .reorder-attempt-w.ok{ color:var(--jade); }
-.reorder-attempt-w.bad{ color:var(--error-red); font-weight:700; text-decoration:line-through; text-decoration-thickness:2px; }
+.reorder-attempt-w.bad{ color:var(--error-red-text); font-weight:700; text-decoration:line-through; text-decoration-thickness:2px; }
 .reorder-attempt-w.near{ text-decoration:underline; text-decoration-color:#E0A526; text-decoration-thickness:3px; text-underline-offset:4px; }
 /* ===== Revisão: total de hoje, recordes, semana e força da memória (shared/review-extras.js) ===== */
 #review-today-widget{ text-align:left; margin:14px 0 16px; }
@@ -3232,7 +3422,7 @@ body.lesson-focus .acq-phase-banner{ margin-bottom:10px; padding:4px 12px; }
 .deck-overview-total{ margin:16px 0 0; font-size:13px; color:var(--ink-soft); }
 .deck-overview-hint{ margin-top:6px; }
 .deck-overview-footer{ margin-top:22px; padding-top:14px; border-top:1px solid var(--paper-line); max-width:520px; margin-left:auto; margin-right:auto; }
-.deck-overview-danger{ color:var(--error-red); }
+.deck-overview-danger{ color:var(--error-red-text); }
 .deck-overview-extra{ max-width:520px; margin:0 auto; text-align:left; }
 .deck-delete-dialog{ margin-top:10px; padding:12px; border:1px solid var(--error-red); border-radius:var(--radius); background:var(--paper-warm); }
 .add-card-modal{ max-width:680px; }
@@ -3426,6 +3616,8 @@ body.lesson-focus .acq-phase-banner{ margin-bottom:10px; padding:4px 12px; }
 .review-settings-modal .review-settings-panel .section-label:first-child,
 .review-settings-modal #review-origin-select-wrap:not([hidden]) > .section-label{ margin-top:0; }
 .review-settings-modal .review-settings-select{ max-width:none; font-size:14px; padding:10px 12px; }
+/* Celular: 44 px de altura e letra de 16 px (com menos, o iPhone dá zoom ao tocar). Regra 1 de .claude/rules/menus-suspensos.md. */
+@media (max-width:899px){ .review-settings-select, .review-settings-modal .review-settings-select{ min-height:44px; font-size:16px; } }
 @container (min-width: 440px){
   .review-settings-modal .review-settings-panel{ grid-template-columns:minmax(0, .8fr) minmax(0, 1.2fr); column-gap:18px; row-gap:14px; align-items:center; }
   .review-settings-modal .review-settings-panel .section-label,
@@ -3525,7 +3717,8 @@ body.lesson-focus .acq-phase-banner{ margin-bottom:10px; padding:4px 12px; }
    Prévia aprovada pela autora. Botões no rodapé à direita; principal na cor da marca, secundário em contorno. */
 /* Janela */
 .app-modal.painel.janela-painel{ background:var(--p-elevado); color:var(--p-tinta); border:1px solid var(--p-linha); border-radius:var(--p-raio); box-shadow:var(--p-sombra), 0 16px 48px color-mix(in srgb, var(--p-tinta) 18%, transparent); font-family:var(--font-body); }
-.janela-painel.painel .app-modal-header{ background:transparent; border-bottom:1px solid var(--p-linha); padding:1rem 1.25rem; }
+/* O cabeçalho é sticky (.app-modal-header): com fundo transparente, os campos passavam por baixo do título ao rolar (2026-11-11). */
+.janela-painel.painel .app-modal-header{ background:var(--p-elevado); border-bottom:1px solid var(--p-linha); padding:1rem 1.25rem; }
 .janela-painel.painel .app-modal-header h3{ margin:0; font-size:1.1rem; font-weight:800; color:var(--p-tinta); }
 .janela-painel.painel .app-modal-body{ padding:1.1rem 1.25rem 1.25rem; font-size:.95rem; line-height:1.55; color:var(--p-tinta); }
 .janela-painel.painel .app-modal-body p{ margin:0 0 .75rem; }
@@ -4023,7 +4216,7 @@ button.att-swatch[aria-pressed="false"]{ background:transparent; font-weight:600
 .uchoice-user{ padding-left:30px; }
 .uchoice-status{ min-height:18px; margin:6px 0 0; font-size:13px; color:var(--ink-soft); }
 .uchoice-status.is-ok{ color:var(--jade); font-weight:700; }
-.uchoice-status.is-bad{ color:var(--error-red); font-weight:700; }
+.uchoice-status.is-bad{ color:var(--error-red-text); font-weight:700; }
 .uchoice-rules{ margin:4px 0 0; font-size:12.5px; color:var(--ink-soft); }
 .uchoice-warn{ margin:14px 0 12px; padding:10px 12px; border-radius:12px; background:var(--paper-warm); color:var(--ink); font-size:13.5px; line-height:1.45; }
 .uchoice-error:empty{ display:none; }
@@ -4109,295 +4302,10 @@ body[data-activity-focus] .activity-report-btn:hover{ color:var(--ink); }
 body[data-activity-focus] .activity-focus-bar{ margin-bottom:14px; }
 #app.lesson-focus #review-session-wrap{ max-width:760px; margin-left:auto; margin-right:auto; }
 /* #conj-practice-wrap no modo foco e .conj-actions/.conj-verb-pager: shared/conjugacao.css. */
-@media (max-width:620px){ body[data-activity-focus] .activity-report-btn, .activity-lesson-bar .lesson-close-btn{ width:44px; height:44px; } }
-/* Etapa D, lote 3 (2026-11-04): na Revisão o progresso fica na barra do topo; a linha "N / total" fica sem a barrinha própria. O jogo de
-   pares não tem fila: a trilha some e ficam só ⚑, ⌨️ e ✕. */
-#review-session-wrap .review-progress-bar{ display:none; }
-#review-session-wrap[data-review-mode="match"] .activity-lesson-bar .lesson-progress-track{ visibility:hidden; }
 /* Conjugação: abas Praticar | Jogos e os Jogos (.cg-*): shared/conjugacao.css. */
-/* ---------- Cara de jogo: telas (passo 4, docs/historico/15) ----------
-   Bloco único com o visual "de jogo" das telas fora de Amigos: pódio e "faltam
-   X XP" (Ranking e Amigos), Perfil, Progresso, Metas e o volume dos cartões
-   clicáveis. Fica no fim do <style> de propósito: sobrescreve as regras
-   antigas de cada tela sem precisar reescrevê-las. */
-
-/* Pódio + barra (leaderboardPodiumHTML / leaderboardDuelHTML) */
-.lb-podium{ display:grid; grid-template-columns:repeat(var(--pods, 3), 1fr); align-items:end; gap:10px; margin:16px auto 4px; max-width:360px; }
-.lb-pod{ display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; }
-.lb-pod-avatar{ width:46px; height:46px; border-radius:50%; flex-shrink:0; object-fit:cover; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:16px; }
-.lb-pod.pos-1 .lb-pod-avatar{ width:60px; height:60px; font-size:21px; }
-.lb-pod.is-me .lb-pod-avatar{ box-shadow:0 0 0 3px var(--paper), 0 0 0 6px var(--seal-red); }
-.lb-pod-name{ font-weight:800; font-size:14px; color:var(--ink); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.lb-pod.is-me .lb-pod-name{ color:var(--seal-red-dark); }
-.lb-pod-xp{ font-size:12.5px; font-weight:800; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
-.lb-pod-step{ width:100%; margin-top:4px; border-radius:14px 14px 6px 6px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:22px; color:var(--on-medal); }
-.lb-pod.pos-1 .lb-pod-step{ height:88px; background:var(--medal-gold); }
-.lb-pod.pos-2 .lb-pod-step{ height:64px; background:var(--medal-silver); }
-.lb-pod.pos-3 .lb-pod-step{ height:46px; background:var(--medal-bronze); }
-.lb-duel{ margin-top:12px; background:var(--paper-warm); border-radius:16px; padding:12px 14px; }
-.lb-duel p{ margin:0; font-weight:800; font-size:15px; color:var(--ink); }
-.lb-duel p strong{ color:var(--seal-red-dark); }
-.lb-bar{ height:12px; border-radius:999px; background:var(--paper-line); overflow:hidden; margin-top:8px; }
-.lb-bar i{ display:block; height:100%; border-radius:999px; background:linear-gradient(90deg, var(--seal-red), var(--imperial-gold)); }
-.lb-bar-labels{ display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:var(--ink-soft); margin-top:4px; font-variant-numeric:tabular-nums; }
-@media (prefers-reduced-motion: no-preference){
-  .lb-bar i{ animation: lb-bar-grow 1s cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes lb-bar-grow{ from{ width:0; } }
-}
-
-/* Ranking completo */
-.lb-days-pill{ display:inline-block; font-size:12.5px; font-weight:800; color:var(--ink-soft); background:var(--paper-warm); border:1px solid var(--paper-line); padding:4px 12px; border-radius:999px; }
-.lb-game{ background:var(--paper); border:1px solid var(--paper-line); border-radius:22px; padding:8px 16px 16px; box-shadow:var(--shadow-card); margin-bottom:14px; }
-.leaderboard-list{ border:1px solid var(--paper-line); border-radius:20px; box-shadow:0 3px 0 var(--paper-line); }
-.leaderboard-row{ padding-top:12px; padding-bottom:12px; }
-.leaderboard-name{ font-size:14.5px; font-weight:800; }
-.leaderboard-xp{ font-size:13px; font-weight:900; background:var(--paper-warm); border-radius:999px; padding:3px 10px; color:var(--ink); }
-.leaderboard-row.me{
-  background: var(--paper-warm);
-  background: color-mix(in srgb, var(--seal-red) 16%, var(--paper));
-  box-shadow: inset 0 0 0 2px var(--seal-red);
-}
-.leaderboard-row.me .leaderboard-rank,
-.leaderboard-row.me .leaderboard-name,
-.leaderboard-row.me .leaderboard-you-tag{ color:var(--ink); }
-.leaderboard-row.me .leaderboard-xp{ color:var(--ink); background:var(--paper); }
-
-/* Perfil > Visão geral */
-.profile-hero{ position:relative; margin-top:14px; padding:22px 16px 18px; border-radius:22px; border:1px solid var(--paper-line); box-shadow:var(--shadow-card);
-  background: var(--paper-warm);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--seal-red) 18%, var(--paper)) 0, color-mix(in srgb, var(--imperial-gold) 10%, var(--paper)) 64px, var(--paper) 120px); }
-.profile-hero .profile-avatar{ width:88px; height:88px; font-size:32px; box-shadow:0 0 0 4px var(--paper), 0 0 0 7px var(--seal-red); }
-.profile-hero .profile-name{ font-size:22px; font-weight:900; margin-top:6px; }
-.profile-hero .profile-edit-btn{ font-size:13px; font-weight:800; color:var(--ink); background:var(--paper-warm); border:2px solid var(--paper-line); border-radius:12px; padding:7px 16px; box-shadow:0 3px 0 var(--paper-line); }
-.profile-hero .profile-edit-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--paper-line); }
-.profile-lang-card{ border-radius:16px; padding:12px 14px; box-shadow:0 3px 0 var(--paper-line); }
-.profile-lang-name{ font-size:15px; font-weight:900; }
-.profile-lang-level{ font-size:12.5px; font-weight:700; }
-.profile-lang-bar{ height:10px; border-radius:999px; margin-top:7px; }
-.profile-lang-bar > div{ border-radius:999px; background:linear-gradient(90deg, var(--jade), var(--seal-red)); }
-.profile-nums-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; justify-content:stretch; }
-.profile-num{ display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; column-gap:12px; align-items:center; background:var(--paper); border:1px solid var(--paper-line); border-radius:18px; padding:12px 14px; box-shadow:0 3px 0 var(--paper-line); }
-.profile-num-icon{ grid-row:1 / span 2; width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; background:var(--paper-warm); }
-.profile-num.is-streak .profile-num-icon{ background: var(--paper-warm); background: color-mix(in srgb, var(--medal-bronze) 30%, var(--paper)); }
-.profile-num.is-xp .profile-num-icon{ background: var(--paper-warm); background: color-mix(in srgb, var(--medal-gold) 30%, var(--paper)); }
-.profile-num .v{ font-size:26px; font-weight:900; color:var(--ink); text-align:left; line-height:1.1; font-variant-numeric:tabular-nums; }
-.profile-num .l{ font-size:13px; font-weight:700; color:var(--ink-soft); text-transform:none; letter-spacing:0; text-align:left; margin-top:0; }
-
-/* Conquistas: bloqueadas em cinza com cadeado (antes: só transparência) */
-.badge{ position:relative; border-radius:16px; opacity:1; filter:grayscale(1); background:var(--paper-warm); border:1px dashed var(--paper-line); }
-.badge:not(.earned) .icon{ opacity:.5; }
-.badge:not(.earned) .name{ color:var(--ink-soft); }
-.badge:not(.earned)::after{ content:'🔒'; position:absolute; top:6px; right:7px; font-size:11px; filter:none; }
-.badge.earned{ filter:none; border:2px solid var(--imperial-gold); box-shadow:0 3px 0 var(--imperial-gold); }
-.badge.earned .icon{ font-size:30px; }
-
-/* Progresso: números com ícone e volume */
-.stat-card{ position:relative; border-radius:18px; padding:14px 14px 14px 64px; min-height:76px; display:flex; flex-direction:column; justify-content:center; box-shadow:0 3px 0 var(--paper-line); }
-.stat-card::before{ content:'📊'; position:absolute; left:12px; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:13px; display:flex; align-items:center; justify-content:center; font-size:21px; background:var(--paper-warm); }
-.stat-card .num{ font-size:24px; font-weight:900; color:var(--ink); margin-bottom:4px; font-variant-numeric:tabular-nums; }
-.stat-card .label{ font-size:12.5px; }
-.stat-card[data-stat="units"]::before{ content:'🗺️'; }
-.stat-card[data-stat="words"]::before{ content:'📚'; }
-.stat-card[data-stat="streak"]::before{ content:'🔥'; }
-.stat-card[data-stat="reviews"]::before{ content:'🔁'; }
-.stat-card[data-stat="new"]::before{ content:'🌱'; }
-.stat-card[data-stat="learning"]::before{ content:'🧠'; }
-.stat-card[data-stat="review"]::before{ content:'🔄'; }
-.stat-card[data-stat="due"]::before{ content:'⏰'; }
-.stat-card[data-stat="today"]::before{ content:'📅'; }
-.stat-card[data-stat="xp"]::before{ content:'⭐'; }
-.stat-card[data-stat^="content-"]::before{ content:'📖'; }
-
-/* Volume nos cartões clicáveis (mesma "borda de baixo" dos botões) */
-.review-mode-card, .unit-block{ box-shadow:0 3px 0 var(--paper-line); }
-
-/* Metas */
-.study-plan-card{ border-radius:22px; box-shadow:var(--shadow-card); }
-.study-plan-title{ font-size:19px; font-weight:900; }
-.study-plan-empty-art{ display:flex; justify-content:center; margin:6px 0 16px; }
-.study-plan-empty-art span{ width:84px; height:84px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:44px;
-  background: var(--paper-warm);
-  background: radial-gradient(circle, var(--paper) 0 34%, color-mix(in srgb, var(--seal-red) 22%, var(--paper)) 35% 58%, var(--paper) 59% 66%, color-mix(in srgb, var(--imperial-gold) 25%, var(--paper)) 67%);
-  box-shadow:0 3px 0 var(--paper-line); }
-.study-plan-today-label, .wizard-summary-goal-label{ font-size:13px; text-transform:none; letter-spacing:0; }
-.study-plan-today-num{ font-size:22px; font-weight:900; }
-
-/* ---------- fim: cara de jogo, telas ---------- */
-/* ---------- Conquistas com níveis (shared/badge-tracks-app.js, docs/conquistas-proposta-niveis.md) ----------
-   Medalha = ícone do Fluent Emoji dentro da moldura do nível: bronze, prata, ouro; o nível máximo é todo dourado. */
-.badge-grid.has-tracks{ grid-template-columns: repeat(auto-fill, minmax(270px,1fr)); gap:12px; }
-.badge-ico{ display:block; width:38px; height:38px; }
-.badge-ico.is-emoji{ font-size:30px; line-height:38px; text-align:center; }
-.track-medal{ position:relative; flex-shrink:0; width:64px; height:64px; border-radius:50%; display:grid; place-items:center;
-  background:var(--paper-warm); box-shadow: inset 0 0 0 4px var(--tier-ring, var(--paper-line)); }
-.track-medal.tier-bronze{ --tier-ring: var(--medal-bronze); }
-.track-medal.tier-silver{ --tier-ring: var(--medal-silver); }
-.track-medal.tier-gold{ --tier-ring: var(--medal-gold); }
-.track-medal.tier-classic{ --tier-ring: var(--paper-line); }
-.track-medal.tier-max{ --tier-ring: var(--medal-gold);
-  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--medal-gold) 55%, var(--paper)), color-mix(in srgb, var(--medal-gold) 22%, var(--paper-warm)));
-  box-shadow: inset 0 0 0 4px var(--medal-gold), 0 0 0 3px color-mix(in srgb, var(--medal-gold) 30%, transparent), 0 6px 18px color-mix(in srgb, var(--medal-gold) 40%, transparent); }
-.track-medal.tier-locked .badge-ico{ filter: grayscale(1); opacity:.4; }
-.track-medal-lock{ position:absolute; right:-2px; bottom:-2px; width:22px; height:22px; border-radius:50%; background:var(--paper); box-shadow: var(--shadow-card); display:grid; place-items:center; }
-.track-medal-lock img{ width:14px; height:14px; }
-.track-medal.is-sm{ width:50px; height:50px; }
-.track-medal.is-sm .badge-ico{ width:28px; height:28px; }
-.track-medal.is-xs{ width:34px; height:34px; box-shadow: inset 0 0 0 3px var(--tier-ring, var(--paper-line)); }
-.track-medal.is-xs.tier-max{ box-shadow: inset 0 0 0 3px var(--medal-gold), 0 3px 10px color-mix(in srgb, var(--medal-gold) 40%, transparent); }
-.track-medal.is-xs .badge-ico{ width:20px; height:20px; }
-.track-card{ display:flex; gap:14px; align-items:center; padding:14px; border-radius:18px; background:var(--paper);
-  border:1px solid var(--paper-line); box-shadow: var(--shadow-card); cursor:pointer; text-align:left; min-width:0; }
-.track-card.is-max{ border-color: var(--medal-gold); background: linear-gradient(160deg, color-mix(in srgb, var(--medal-gold) 18%, var(--paper)), var(--paper)); }
-.track-body{ flex:1; min-width:0; display:grid; gap:4px; }
-.track-top{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.track-title{ font-size:12px; font-weight:800; color:var(--ink-soft); }
-.track-level{ font-size:11px; font-weight:900; padding:2px 8px; border-radius:999px; white-space:nowrap; background:var(--paper-warm); color:var(--ink-soft); }
-.track-level.tier-bronze{ background:var(--medal-bronze); color:var(--on-medal); }
-.track-level.tier-silver{ background:var(--medal-silver); color:var(--on-medal); }
-.track-level.tier-gold, .track-level.tier-max{ background:var(--medal-gold); color:var(--on-medal); }
-.track-name{ font-family: var(--font-display); font-size:16px; font-weight:900; color:var(--ink); line-height:1.25; }
-.track-card.is-locked .track-name{ color:var(--ink-soft); }
-.track-progress{ display:flex; align-items:center; gap:8px; }
-.track-bar{ flex:1; height:10px; border-radius:999px; background:var(--paper-warm); overflow:hidden; box-shadow: inset 0 0 0 1px var(--paper-line); }
-.track-bar span{ display:block; height:100%; border-radius:inherit; background:var(--medal-gold); }
-.track-count{ font-size:12px; font-weight:800; color:var(--ink-soft); font-variant-numeric: tabular-nums; }
-.track-next{ font-size:12px; color:var(--ink-soft); }
-.track-max{ justify-self:start; font-size:12px; font-weight:900; padding:3px 10px; border-radius:999px; background:var(--medal-gold); color:var(--on-medal); }
-.track-showcase{ display:grid; grid-template-columns: repeat(auto-fill, minmax(100px,1fr)); gap:10px; margin-top:4px; }
-.track-chip{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 6px; border-radius:16px; background:var(--paper);
-  border:1px solid var(--paper-line); cursor:pointer; font:inherit; color:var(--ink); min-width:0; }
-.track-chip.tier-max{ border-color: var(--medal-gold); }
-.track-chip-name{ font-size:12px; font-weight:800; text-align:center; line-height:1.2; overflow-wrap:anywhere; }
-.track-chip-sub{ font-size:10.5px; font-weight:700; color:var(--ink-soft); }
-.track-showcase.is-locked-preview .track-chip{ opacity:.7; }
-.track-classics{ grid-column: 1 / -1; display:grid; gap:6px; margin-top:4px; }
-.track-classics-title{ font-size:13px; font-weight:800; color:var(--ink-soft); }
-.badge-unlock-icon .badge-ico{ width:40px; height:40px; }
-.friends-activity-row.is-badge .track-medal{ flex-shrink:0; }
-@media (max-width: 600px){ .badge-grid.has-tracks{ grid-template-columns: 1fr; } .track-medal{ width:56px; height:56px; } }
-/* ---------- Sugestões de amigos (095, shared/friends.js loadFriendsSuggestions) ---------- */
-.friends-suggest{ margin-top:16px; }
-.friends-suggest-title{ margin-bottom:8px; }
-.friends-suggest-row{ display:flex; gap:12px; overflow-x:auto; padding:4px 2px 12px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
-.friend-suggest-card{ position:relative; flex:0 0 170px; scroll-snap-align:start; display:flex; flex-direction:column; align-items:center; gap:10px;
-  padding:18px 12px 12px; border-radius:18px; background:var(--paper); border:1px solid var(--paper-line); box-shadow: var(--shadow-card); text-align:center; }
-.friend-suggest-x{ position:absolute; top:4px; right:4px; width:36px; height:36px; border-radius:50%; border:0; background:transparent;
-  color:var(--ink-soft); font-size:15px; line-height:1; cursor:pointer; }
-.friend-suggest-x:hover{ background:var(--paper-warm); }
-.friend-suggest-card .friend-card-person{ display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; padding:0;
-  background:none; border:0; color:inherit; font:inherit; cursor:pointer; }
-.friend-suggest-card .friend-card-name{ font-weight:800; color:var(--ink); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.friend-suggest-reason{ font-size:12px; color:var(--ink-soft); line-height:1.3; min-height:2.6em; }
-.friend-suggest-add{ width:100%; }
-.friends-qr-modal{ text-align:center; }
-.friends-qr-box{ display:inline-block; padding:12px; border-radius:16px; background:#FFFFFF; margin:8px auto; }
-.friends-qr-box svg, .friends-qr-box img{ display:block; width:220px; height:220px; }
-.friends-qr-link{ font-size:12px; color:var(--ink-soft); word-break:break-all; }
-.friends-head-actions{ display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
-.friends-empty .btn-block + .btn-block{ margin-top:8px; }
-/* ---------- Convite para ativar as notificações (102, shared/friends.js loadFriendsPushInvite) ---------- */
-.friends-push-invite{ margin-top:16px; }
-.friends-push-card{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--paper); border:1px solid var(--paper-line);
-  border-radius:22px; padding:14px 18px; box-shadow:var(--shadow-card); }
-.friends-push-icon{ font-size:28px; line-height:1; flex:0 0 auto; }
-.friends-push-text{ flex:1 1 260px; min-width:0; color:var(--ink); }
-.friends-push-text p{ margin:4px 0 0; color:var(--ink-soft); font-size:14px; line-height:1.4; }
-.friends-push-actions{ display:flex; gap:8px; flex-wrap:wrap; }
-.friends-push-modal .friends-push-card{ box-shadow:none; border:0; padding:0; }
-@media (max-width: 600px){
-  .friends-push-actions{ width:100%; }
-  .friends-push-actions .btn{ flex:1 1 auto; min-height:44px; }
-}
-/* ---------- Missão em dupla automática (109): grade da semana, quadro "Missões do dia" clicável, fim da lição ---------- */
-button.dcs-card{ width:100%; font:inherit; color:inherit; text-align:left; cursor:pointer; transition: border-color .15s ease, transform .15s ease; }
-button.dcs-card:hover{ border-color: var(--seal-red); transform: translateY(-1px); }
-button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offset: 2px; }
-.dcs-duo{ border-color: var(--seal-red); background: color-mix(in srgb, var(--seal-red) 8%, var(--paper)); }
-.dcs-duo-icon{ background: color-mix(in srgb, var(--seal-red) 18%, var(--paper)); }
-.dcs-duo .dcs-fill{ background: var(--seal-red); }
-.dcs-duo-sub{ font-size:11px; color: var(--ink-soft); margin:-3px 0 5px; }
-.duo-week{ display:grid; gap:6px; margin-top:12px; }
-.duo-week-row{ display:grid; grid-template-columns: minmax(48px, 88px) repeat(7, minmax(0, 1fr)) 34px; gap:4px; align-items:center; font-size:13px; }
-.duo-week-head{ font-size:11px; font-weight:800; color: var(--ink-soft); text-align:center; }
-.duo-week-name{ font-weight:800; color: var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.duo-dot{ justify-self:center; width:100%; max-width:24px; aspect-ratio:1; border-radius:50%; border:2px solid var(--paper-line); background: var(--paper); }
-.duo-dot.is-on{ background: var(--seal-red); border-color: var(--seal-red); }
-.duo-dot.is-today{ border-color: var(--medal-gold); border-style: dashed; }
-.duo-dot.is-on.is-today{ border-style: solid; }
-.duo-dot.is-out{ opacity:.35; }
-.duo-week-count{ font-size:12px; font-weight:800; color: var(--ink-soft); text-align:right; font-variant-numeric: tabular-nums; }
-.friend-duo-invite{ min-height:32px; font-size:12.5px; padding:6px 10px; white-space:nowrap; }
-.duo-lesson-strip{ display:flex; align-items:center; gap:12px; text-align:left; margin:14px auto 0; max-width:440px; padding:10px 14px;
-  border:1px solid var(--seal-red); border-radius:14px; background: color-mix(in srgb, var(--seal-red) 10%, var(--paper)); color: var(--ink); }
-.duo-lesson-strip small{ color: var(--ink-soft); }
-.duo-lesson-strip .friends-avatar{ width:32px; height:32px; font-size:12px; border:2px solid var(--paper); }
-.duo-lesson-strip .friends-avatar + .friends-avatar{ margin-left:-9px; }
-@media (max-width: 600px){ .friend-duo-invite{ min-height:44px; } }
-@media (prefers-reduced-motion: reduce){ button.dcs-card{ transition:none; } button.dcs-card:hover{ transform:none; } }
-/* ---------- Amigos em dupla (102, shared/friends.js loadFriendsDuo) ---------- */
-.friends-duo{ margin-top:16px; }
-.friends-duo-card{ background:var(--paper); border:1px solid var(--paper-line); border-radius:22px; padding:16px 18px; box-shadow:var(--shadow-card); }
-.friends-duo-card.is-done{ border-color:var(--medal-gold); }
-.friends-duo-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
-.friends-duo-title{ margin:0; font-size:17px; font-weight:900; color:var(--ink); }
-.friends-duo-pitch{ margin:8px 0 0; color:var(--ink-soft); font-size:14px; line-height:1.4; }
-.friends-duo-pair{ display:flex; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap; }
-.friends-duo-avatars{ display:inline-flex; }
-.friends-duo-avatars .friends-avatar{ width:36px; height:36px; font-size:14px; border:2px solid var(--paper); }
-.friends-duo-avatars .friends-avatar + .friends-avatar{ margin-left:-10px; }
-.friends-duo-with{ color:var(--ink); flex:1 1 auto; }
-.friends-duo-count{ font-weight:900; color:var(--ink); font-variant-numeric:tabular-nums; }
-.friends-duo-bar{ display:flex; height:14px; margin-top:10px; border-radius:999px; background:var(--paper-warm); border:1px solid var(--paper-line); overflow:hidden; }
-.friends-duo-bar-mine{ background:var(--seal-red); }
-.friends-duo-bar-theirs{ background:var(--jade); }
-.friends-duo-legend{ display:flex; gap:16px; flex-wrap:wrap; margin-top:8px; font-size:13px; color:var(--ink-soft); }
-.friends-duo-dot{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:middle; }
-.friends-duo-dot.is-mine{ background:var(--seal-red); }
-.friends-duo-dot.is-theirs{ background:var(--jade); }
-.friends-duo-done{ margin:10px 0 0; color:var(--ink); }
-.friends-duo-form{ display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-top:12px; }
-.friends-duo-form[hidden]{ display:none; }
-.friends-duo-field{ display:flex; flex-direction:column; gap:4px; font-size:13px; font-weight:700; color:var(--ink-soft); flex:1 1 140px; min-width:0; }
-.friends-duo-field select{ min-height:40px; padding:6px 10px; border-radius:12px; border:1px solid var(--paper-line); background:var(--paper); color:var(--ink); font:inherit; font-weight:600; max-width:100%; }
-.friends-duo-start{ flex:0 0 auto; }
-.friend-card-duo{ display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:6px; }
-.friend-card-duo:empty{ display:none; }
-.friend-joint{ font-size:12px; font-weight:800; color:var(--ink); background:var(--paper-warm); border:1px solid var(--paper-line); border-radius:999px; padding:2px 8px; white-space:nowrap; }
-.friend-nudged{ font-size:12px; color:var(--ink-soft); }
-.friend-nudge{ min-height:32px; }
-@media (max-width: 600px){
-  .friends-duo-form{ flex-direction:column; align-items:stretch; }
-  .friends-duo-field{ flex:0 0 auto; }
-  .friends-duo-field select, .friends-duo-start, .friend-nudge{ min-height:44px; }
-}
-/* Painel de Notificações (2026-10-15): Design System do painel (Pico, classe .painel no #notifications-dropdown).
-   Itens p-item agrupados por dia; não lido = p-item--suave + selo "Nova" (que marca só aquele aviso como lido). */
-.notifications-dropdown.painel{ width:min(400px, calc(100vw - 24px)); min-width:0; max-width:none; max-height:min(74vh, 580px); padding:0; background:var(--p-bg); }
-.notifications-dropdown.painel .notifications-dropdown-header{ position:sticky; top:0; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:.5rem;
-  margin:0; padding:.85rem 1rem .7rem; background:var(--p-bg); border-bottom:1px solid var(--p-linha); font-size:1.05rem; font-weight:800; color:var(--p-tinta); }
-.notifications-dropdown.painel .notifications-mark-all-btn{ margin:0; }
-.notifications-dropdown.painel .notification-group{ margin:.85rem 1rem .4rem; font-weight:800; font-size:.8rem; }
-.notifications-dropdown.painel .notification-items{ padding:0 .6rem; gap:.4rem; }
-.notifications-dropdown.painel #notifications-list{ padding-bottom:.6rem; }
-.notifications-dropdown.painel .notification-row{ position:relative; }
-.notifications-dropdown.painel .notification-item{ align-items:flex-start; padding:.7rem .8rem; }
-.notifications-dropdown.painel .notification-item.unread{ padding-right:4.6rem; }
-.notifications-dropdown.painel .notification-item.unread::after{ content:none; }
-.notifications-dropdown.painel .notification-item:focus-visible{ outline:2px solid var(--p-marca); outline-offset:2px; }
-.notifications-dropdown.painel .notification-item-icon{ font-size:1.2rem; }
-.notifications-dropdown.painel .notification-item:not(.unread) .notification-item-text.p-item-titulo{ font-weight:600; }
-.notifications-dropdown.painel .notification-item-time{ margin-top:.15rem; }
-.notifications-dropdown.painel button.notification-unread-dot{ position:absolute; right:.75rem; top:.8rem; margin:0; width:auto; min-height:0;
-  padding:.1rem .6rem; border:none; border-radius:999px; font-size:.72rem; font-weight:800; line-height:1.5; cursor:pointer; box-shadow:none;
-  background:var(--p-info); color:var(--p-sobre-vivo); }
-.notifications-dropdown.painel button.notification-unread-dot:hover{ background:color-mix(in srgb, var(--p-info) 85%, black); color:var(--p-sobre-vivo); }
-.notifications-dropdown.painel button.notification-unread-dot:focus-visible{ outline:2px solid var(--p-marca); outline-offset:2px; }
-.notifications-dropdown.painel .notifications-empty{ padding:1.5rem 1rem; color:var(--p-tinta-suave); }
-@media (max-width:620px){
-  .notifications-dropdown.painel .notifications-mark-all-btn{ min-height:44px; }
-  .notifications-dropdown.painel button.notification-unread-dot{ min-height:32px; padding:.3rem .8rem; }
-}
 </style>
+<!-- Telas com "cara de jogo" (Perfil, Progresso, Ranking, Amigos, sino): comuns aos sites; logo depois do <style>, onde as regras estavam (etapa 1 do CSS comum) -->
+<link rel="stylesheet" href="../shared/telas-jogo.css">
 <!-- Desafios (paridade 5c): logo depois do <style>, o lugar mais perto do de antes das regras -->
 <link rel="stylesheet" href="../shared/desafios.css">
 <!-- Módulos e níveis (paridade B2): depois do <style> do site de propósito, para manter a ordem de antes das regras -->
@@ -4407,12 +4315,18 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
 <link rel="stylesheet" href="../shared/mural-classroom.css">
 <link rel="stylesheet" href="../shared/notion-sync.css">
 <link rel="stylesheet" href="../shared/aulas-painel.css">
+<link rel="stylesheet" href="../shared/admin-overview.css">
 <!-- Janelas do topo (🔥 sequência e ⭐ XP da semana), shared/janelas-topo.js e shared/xp-semana.js -->
 <link rel="stylesheet" href="../shared/janelas-topo.css">
 <!-- Recomeçar o curso e retomada guiada (shared/recomecar-curso.js) -->
 <link rel="stylesheet" href="../shared/recomecar-curso.css">
 <link rel="stylesheet" href="../shared/conjugacao.css">
 <link rel="stylesheet" href="../shared/ditados.css">
+<!-- Selos das conquistas e passaporte do Perfil (shared/selos.js) -->
+<link rel="stylesheet" href="../shared/selos.css">
+<!-- Movimento comum (2026-11-25): por último de propósito, vale por cima das regras antigas -->
+<link rel="stylesheet" href="../shared/menus.css">
+<link rel="stylesheet" href="../shared/movimento.css">
 </head>
 <body>
 
@@ -4431,12 +4345,18 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
   <div class="login-card login-card-wait" role="status">
     <!-- Logo animado "duas cobrinhas" (dona, 2026-11-24): a azul sobe, a rosa desce e fecha o B, repetindo até o site abrir.
          Animação embutida no próprio desenho (sem script nem biblioteca); fonte e arquivos para baixar: docs/marca/logo-animado/. -->
-    <svg viewBox="0 0 286.27 166.58" class="login-anim" aria-hidden="true" focusable="false"><defs><mask id="abertura-azul" maskUnits="userSpaceOnUse" x="-20" y="-20" width="330" height="210"><path transform="translate(101.22,0)" d="M5.54,98 V54.2 H46 C61,54.2 71.9,44 71.9,30 C71.9,16 61,5.54 46,5.54 H-2" pathLength="1" fill="none" stroke="#fff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 2" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" dur="3.85s" repeatCount="indefinite" values="1;0;0" keyTimes="0;0.32978;1" calcMode="spline" keySplines=".3 0 .6 .6;0 0 1 1"/></path></mask><mask id="abertura-rosa" maskUnits="userSpaceOnUse" x="-20" y="-20" width="330" height="210"><path transform="translate(101.22,0)" d="M5.54,-2 V36.7 H48 C57,36.7 62,39 66,45 C71,51 78.5,57 79,68 C79.5,81 68,89.4 52,89.4 H-2" pathLength="1" fill="none" stroke="#fff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 2" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" dur="3.85s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.32978;0.67532;1" calcMode="spline" keySplines="0 0 1 1;.4 .4 .7 1;0 0 1 1"/><animate attributeName="stroke-opacity" dur="3.85s" repeatCount="indefinite" values="0;1" keyTimes="0;0.32978" calcMode="discrete"/></path></mask></defs><g><animate attributeName="opacity" dur="3.85s" repeatCount="indefinite" values="1;1;0" keyTimes="0;0.90909;1"/><g mask="url(#abertura-azul)"><path d="M170.92,11.08c-5.48-6.76-13.84-11.08-23.22-11.08h-43.65c-.78,0-1.49.32-2,.83l10.25,10.25h32.67c12.91,0,24.17,9.85,21.35,22.52-.04.17-.07.33-.11.5,0,0-.01,0-.02,0-4.11,14.7-20.74,14.56-23.25,14.56h-38.89c-1.56,0-2.83,1.27-2.83,2.83v40.63c0,.78.32,1.49.83,2l10.25-10.25h0v-24.13h35.4c8.58,0,16.31-3.61,21.73-9.4,2.65-2.76,4.71-6.06,6.1-9.63,3.99-9.68,1.92-21.88-4.61-29.63Z" fill="#3498d6"/></g><g mask="url(#abertura-rosa)"><path d="M183.41,54.16c-.25-.82-1.05-3.05-1.06-3.07-2.71-6.58-11.08-1.57-9.93,3.9.31,1.46.68,2.86.68,2.86,3.51,12.91-6.77,26.21-20.18,26.02,0,0-40.62,0-40.62,0l-10.25,10.25c.51.51,1.22.83,2,.83h48.7c9.66,0,18.32-4.29,24.17-11.08,6.81-7.58,9.57-19.61,6.49-29.71Z" fill="#e36bca"/><path d="M147.14,31.12h-34.84V11.07h0L102.05.82c-.51.51-.83,1.22-.83,2v36.55c0,1.56,1.27,2.83,2.83,2.83h44.95c2.8,0,10.09.14,12.52,1.15,0,0,2.62-1.92,4.67-9.26-4.14-1.95-14.19-2.97-19.05-2.97Z" fill="#e36bca"/></g></g><path d="M10.1,162.83c-3.25-1.72-5.75-4.13-7.49-7.22-1.74-3.09-2.61-6.62-2.61-10.58,0-4.57.93-8.5,2.78-11.77,1.85-3.27,4.41-5.76,7.68-7.47,3.27-1.71,7-2.56,11.19-2.56s7.91.77,10.97,2.3c3.06,1.53,5.4,3.65,7.01,6.35,1.61,2.71,2.42,5.83,2.42,9.38,0,2.67-.41,5.02-1.23,7.03-.82,2.01-2,3.57-3.53,4.66-1.53,1.1-3.33,1.64-5.39,1.64-1.68,0-3.07-.36-4.18-1.09-1.11-.72-1.83-1.68-2.15-2.88h-.1c-.9,1.26-1.86,2.23-2.88,2.92-1.01.69-2.34,1.04-3.99,1.04-2.51,0-4.44-.81-5.77-2.44-1.34-1.63-2.01-3.76-2.01-6.4,0-2.32.43-4.41,1.3-6.28.87-1.87,2.07-3.33,3.6-4.4,1.53-1.06,3.26-1.59,5.19-1.59,1.26,0,2.35.23,3.29.7.95.47,1.64,1.18,2.13,2.15h.15v-.1c.13-.71.45-1.26.97-1.64.51-.39,1.21-.58,2.08-.58s1.55.25,2.05.75c.5.5.75,1.17.75,2.01,0,.16-.03.44-.1.82l-1.26,7.01c-.16,1.06-.24,1.92-.24,2.56,0,.9.17,1.58.51,2.03s.91.68,1.72.68c.51,0,1.04-.29,1.57-.87.53-.58.98-1.51,1.35-2.8.37-1.29.56-2.93.56-4.93,0-4.19-1.27-7.41-3.79-9.67-2.53-2.25-6.19-3.38-10.99-3.38-3.03,0-5.73.65-8.09,1.96s-4.21,3.22-5.53,5.75c-1.32,2.53-1.98,5.57-1.98,9.11,0,3.09.61,5.79,1.84,8.09,1.22,2.3,3,4.09,5.34,5.36,2.33,1.27,5.1,1.91,8.29,1.91,1.93,0,3.6-.17,5-.51s2.84-.89,4.32-1.67c.55-.29,1.05-.44,1.5-.44.71,0,1.32.26,1.84.77.51.52.77,1.11.77,1.79,0,.9-.45,1.67-1.35,2.32-1.26.74-2.95,1.38-5.07,1.93s-4.46.82-7.01.82c-4.35,0-8.15-.86-11.4-2.59ZM23.94,147.56c.95-1.53,1.43-3.31,1.43-5.34,0-1.32-.29-2.32-.87-3-.58-.68-1.39-1.01-2.42-1.01-1.61,0-2.87.77-3.77,2.32-.9,1.55-1.35,3.3-1.35,5.27,0,1.19.26,2.17.77,2.92.52.76,1.26,1.14,2.22,1.14,1.71,0,3.04-.76,3.99-2.3Z" fill="#3498d6"/><path d="M67.53,134.85c1.59,1.05,2.83,2.52,3.72,4.42.89,1.9,1.33,4.08,1.33,6.52s-.44,4.6-1.33,6.45c-.89,1.85-2.12,3.28-3.7,4.28-1.58,1-3.4,1.5-5.46,1.5-1.51,0-2.91-.31-4.18-.92-1.27-.61-2.26-1.43-2.97-2.46v8.22c0,1.13-.39,2.03-1.16,2.71-.77.68-1.79,1.01-3.04,1.01-1.32,0-2.38-.36-3.19-1.09-.81-.72-1.21-1.65-1.21-2.78v-25.37c0-1.19.38-2.15,1.14-2.88.76-.73,1.78-1.09,3.07-1.09s2.21.32,2.97.97c.76.65,1.18,1.5,1.28,2.56.68-1.13,1.67-2.01,2.97-2.66s2.75-.97,4.33-.97c2.03,0,3.84.52,5.44,1.57ZM62.89,150.1c.79-1,1.18-2.43,1.18-4.3,0-1.96-.4-3.47-1.21-4.52-.81-1.05-1.95-1.57-3.43-1.57s-2.63.52-3.43,1.55c-.81,1.03-1.21,2.51-1.21,4.45s.4,3.36,1.21,4.37c.8,1.01,1.96,1.52,3.48,1.52s2.62-.5,3.41-1.5Z" fill="#3498d6"/><path d="M94.23,134.13c.64.6.97,1.47.97,2.63,0,1.29-.3,2.22-.89,2.8-.6.58-1.67.95-3.21,1.11l-1.45.15c-1.61.19-2.76.7-3.46,1.52-.69.82-1.04,1.94-1.04,3.36v8.26c0,1.32-.41,2.31-1.23,2.97-.82.66-1.84.99-3.07.99s-2.25-.33-3.07-.99c-.82-.66-1.23-1.65-1.23-2.97v-16.72c0-1.22.41-2.17,1.23-2.85.82-.68,1.81-1.01,2.97-1.01s2.15.32,2.88.97c.72.65,1.09,1.55,1.09,2.71v.92c.52-1.42,1.36-2.51,2.54-3.29,1.18-.77,2.41-1.19,3.7-1.26l.68-.05c1.1-.1,1.96.15,2.61.75Z" fill="#3498d6"/><path d="M101.41,156.5c-1.98-1.01-3.51-2.46-4.59-4.32-1.08-1.87-1.62-4.06-1.62-6.57s.54-4.69,1.62-6.55c1.08-1.85,2.6-3.28,4.57-4.28,1.96-1,4.27-1.5,6.91-1.5s4.95.5,6.91,1.5c1.96,1,3.49,2.42,4.57,4.28,1.08,1.85,1.62,4.04,1.62,6.55s-.54,4.7-1.62,6.57c-1.08,1.87-2.6,3.31-4.57,4.32-1.97,1.02-4.27,1.52-6.91,1.52s-4.9-.51-6.89-1.52ZM112.88,145.6c0-3.99-1.53-5.99-4.59-5.99s-4.59,2-4.59,5.99,1.53,5.99,4.59,5.99,4.59-2,4.59-5.99Z" fill="#3498d6"/><path d="M136.39,130.79c-.47.63-.7,1.46-.7,2.49v.58h2.66c2.58,0,3.87,1.05,3.87,3.14s-1.29,3.19-3.87,3.19h-2.66v13.68c0,1.32-.41,2.32-1.23,3-.82.68-1.84,1.01-3.07,1.01s-2.25-.34-3.07-1.01c-.82-.68-1.23-1.67-1.23-3v-13.68h-1.4c-2.58,0-3.87-1.06-3.87-3.19s1.29-3.14,3.87-3.14h1.4c.06-3.09.99-5.52,2.78-7.27,1.79-1.76,4.21-2.75,7.27-2.97l1.26-.1c.26-.03.6-.05,1.02-.05,1.38,0,2.38.26,3,.77.61.52.92,1.26.92,2.22s-.29,1.72-.87,2.25c-.58.53-1.37.83-2.37.89l-1.26.1c-1.16.1-1.97.46-2.44,1.09Z" fill="#3498d6"/><path d="M143.21,156.57c-.89-.9-1.33-2.01-1.33-3.33s.44-2.43,1.33-3.33c.89-.9,2.01-1.35,3.36-1.35s2.42.45,3.31,1.35c.89.9,1.33,2.01,1.33,3.33s-.44,2.43-1.33,3.33c-.89.9-1.99,1.35-3.31,1.35s-2.47-.45-3.36-1.35Z" fill="#3498d6"/><path d="M176.86,134.78c1.58,1,2.81,2.42,3.7,4.28.89,1.85,1.33,4,1.33,6.45s-.44,4.62-1.33,6.52-2.13,3.38-3.72,4.42c-1.59,1.05-3.41,1.57-5.44,1.57-1.58,0-3.02-.32-4.33-.97s-2.29-1.53-2.97-2.66c-.1,1.1-.52,1.96-1.28,2.59-.76.63-1.75.94-2.97.94-1.29,0-2.31-.36-3.07-1.09-.76-.72-1.14-1.68-1.14-2.88v-26.77c0-1.13.4-2.05,1.21-2.78.8-.73,1.87-1.09,3.19-1.09s2.27.34,3.04,1.01c.77.68,1.16,1.58,1.16,2.71v9.62c.71-1.03,1.7-1.85,2.97-2.46,1.27-.61,2.67-.92,4.18-.92,2.06,0,3.88.5,5.46,1.5ZM172.18,150.03c.8-1.05,1.21-2.55,1.21-4.52s-.39-3.3-1.18-4.3c-.79-1-1.93-1.5-3.41-1.5s-2.67.51-3.48,1.52c-.81,1.02-1.21,2.47-1.21,4.37s.4,3.42,1.21,4.45c.8,1.03,1.95,1.55,3.43,1.55s2.62-.52,3.43-1.57Z" fill="#e36bca"/><path d="M203.54,134.13c.64.6.97,1.47.97,2.63,0,1.29-.3,2.22-.89,2.8-.6.58-1.67.95-3.21,1.11l-1.45.15c-1.61.19-2.76.7-3.46,1.52-.69.82-1.04,1.94-1.04,3.36v8.26c0,1.32-.41,2.31-1.23,2.97-.82.66-1.84.99-3.07.99s-2.25-.33-3.07-.99c-.82-.66-1.23-1.65-1.23-2.97v-16.72c0-1.22.41-2.17,1.23-2.85.82-.68,1.81-1.01,2.97-1.01s2.15.32,2.88.97c.73.65,1.09,1.55,1.09,2.71v.92c.51-1.42,1.36-2.51,2.54-3.29,1.17-.77,2.41-1.19,3.7-1.26l.68-.05c1.09-.1,1.96.15,2.61.75Z" fill="#e36bca"/><path d="M228.91,134.44c.77.71,1.16,1.68,1.16,2.9v16.72c0,1.13-.4,2.05-1.21,2.78-.81.73-1.85,1.09-3.14,1.09-1.16,0-2.11-.31-2.85-.94s-1.13-1.47-1.16-2.54c-.74,1.16-1.68,2.05-2.83,2.66-1.14.61-2.46.92-3.94.92-3.06,0-5.33-.85-6.81-2.54-1.48-1.69-2.22-4.26-2.22-7.71v-10.44c0-1.22.39-2.19,1.16-2.9.77-.71,1.82-1.06,3.14-1.06s2.37.35,3.14,1.06c.77.71,1.16,1.68,1.16,2.9v10.63c0,2.32,1,3.48,3,3.48,1.16,0,2.11-.42,2.85-1.26.74-.84,1.11-1.93,1.11-3.29v-9.57c0-1.22.39-2.19,1.16-2.9.77-.71,1.82-1.06,3.14-1.06s2.37.35,3.14,1.06Z" fill="#e36bca"/><path d="M257.42,135.82c1.38,1.69,2.08,4.26,2.08,7.71v10.44c0,1.23-.39,2.19-1.16,2.9-.77.71-1.82,1.06-3.14,1.06s-2.37-.35-3.14-1.06c-.77-.71-1.16-1.67-1.16-2.9v-10.05c0-1.42-.25-2.45-.75-3.09-.5-.64-1.25-.97-2.25-.97-1.29,0-2.31.41-3.07,1.23-.76.82-1.13,1.93-1.13,3.31v9.57c0,1.23-.39,2.19-1.16,2.9-.77.71-1.82,1.06-3.14,1.06s-2.37-.35-3.14-1.06c-.77-.71-1.16-1.67-1.16-2.9v-16.72c0-1.13.4-2.05,1.21-2.78.8-.73,1.85-1.09,3.14-1.09s2.2.34,2.92,1.01c.72.68,1.09,1.56,1.09,2.66.84-1.22,1.92-2.16,3.24-2.8,1.32-.64,2.79-.97,4.4-.97,2.83,0,4.94.85,6.33,2.54Z" fill="#e36bca"/><path d="M285.47,150.87c.47.58.7,1.34.7,2.27,0,1.29-.63,2.27-1.88,2.95-1.1.55-2.39,1.01-3.89,1.38-1.5.37-2.88.56-4.13.56-2.64,0-4.95-.5-6.91-1.5-1.96-1-3.48-2.43-4.54-4.3-1.06-1.87-1.59-4.06-1.59-6.57s.51-4.52,1.52-6.4c1.01-1.88,2.43-3.35,4.25-4.4s3.87-1.57,6.16-1.57,4.17.48,5.85,1.45c1.67.97,2.97,2.34,3.89,4.11.92,1.77,1.38,3.85,1.38,6.23,0,.74-.17,1.31-.51,1.72s-.83.6-1.47.6h-12.76c.22,1.55.72,2.66,1.5,3.33.77.68,1.92,1.01,3.43,1.01.81,0,1.55-.09,2.22-.27.68-.18,1.43-.43,2.27-.75.48-.19.96-.36,1.43-.51.47-.14.89-.22,1.28-.22.74,0,1.34.29,1.81.87ZM272.69,140.17c-.68.73-1.08,1.78-1.21,3.17h7.59c-.19-2.83-1.42-4.25-3.67-4.25-1.13,0-2.03.36-2.71,1.09Z" fill="#e36bca"/></svg>
+    <style>/* Logo da abertura animado por CSS (dona, 2026-11-27): a animação embutida no desenho (SMIL) só começava quando a
+   página terminava de carregar; a de CSS começa na hora. Parado (antes de começar, ou com menos movimento) = B completo. */
+.login-anim .la-azul{ animation: la-azul 3.85s linear -2.7s infinite; }
+.login-anim .la-rosa{ animation: la-rosa 3.85s linear -2.7s infinite; }
+.login-anim .la-tudo{ animation: la-some 3.85s linear -2.7s infinite; }
+@keyframes la-azul{ 0%{ stroke-dashoffset:1; animation-timing-function:cubic-bezier(.3,0,.6,.6); } 32.978%{ stroke-dashoffset:0; } 100%{ stroke-dashoffset:0; } }
+@keyframes la-rosa{ 0%{ stroke-dashoffset:1; stroke-opacity:0; } 32.977%{ stroke-dashoffset:1; stroke-opacity:0; } 32.978%{ stroke-dashoffset:1; stroke-opacity:1; animation-timing-function:cubic-bezier(.4,.4,.7,1); } 67.532%{ stroke-dashoffset:0; stroke-opacity:1; } 100%{ stroke-dashoffset:0; stroke-opacity:1; } }
+@keyframes la-some{ 0%{ opacity:1; } 90.909%{ opacity:1; } 100%{ opacity:0; } }
+@media (prefers-reduced-motion: reduce){ .login-anim .la-azul, .login-anim .la-rosa, .login-anim .la-tudo{ animation:none; } }
+</style><svg viewBox="0 0 286.27 166.58" class="login-anim" aria-hidden="true" focusable="false"><defs><mask id="abertura-azul" maskUnits="userSpaceOnUse" x="-20" y="-20" width="330" height="210"><path class="la-azul" transform="translate(101.22,0)" d="M5.54,98 V54.2 H46 C61,54.2 71.9,44 71.9,30 C71.9,16 61,5.54 46,5.54 H-2" pathLength="1" fill="none" stroke="#fff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 2" stroke-dashoffset="0"></path></mask><mask id="abertura-rosa" maskUnits="userSpaceOnUse" x="-20" y="-20" width="330" height="210"><path class="la-rosa" transform="translate(101.22,0)" d="M5.54,-2 V36.7 H48 C57,36.7 62,39 66,45 C71,51 78.5,57 79,68 C79.5,81 68,89.4 52,89.4 H-2" pathLength="1" fill="none" stroke="#fff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 2" stroke-dashoffset="0"></path></mask></defs><g class="la-tudo"><g mask="url(#abertura-azul)"><path d="M170.92,11.08c-5.48-6.76-13.84-11.08-23.22-11.08h-43.65c-.78,0-1.49.32-2,.83l10.25,10.25h32.67c12.91,0,24.17,9.85,21.35,22.52-.04.17-.07.33-.11.5,0,0-.01,0-.02,0-4.11,14.7-20.74,14.56-23.25,14.56h-38.89c-1.56,0-2.83,1.27-2.83,2.83v40.63c0,.78.32,1.49.83,2l10.25-10.25h0v-24.13h35.4c8.58,0,16.31-3.61,21.73-9.4,2.65-2.76,4.71-6.06,6.1-9.63,3.99-9.68,1.92-21.88-4.61-29.63Z" fill="#3498d6"/></g><g mask="url(#abertura-rosa)"><path d="M183.41,54.16c-.25-.82-1.05-3.05-1.06-3.07-2.71-6.58-11.08-1.57-9.93,3.9.31,1.46.68,2.86.68,2.86,3.51,12.91-6.77,26.21-20.18,26.02,0,0-40.62,0-40.62,0l-10.25,10.25c.51.51,1.22.83,2,.83h48.7c9.66,0,18.32-4.29,24.17-11.08,6.81-7.58,9.57-19.61,6.49-29.71Z" fill="#e36bca"/><path d="M147.14,31.12h-34.84V11.07h0L102.05.82c-.51.51-.83,1.22-.83,2v36.55c0,1.56,1.27,2.83,2.83,2.83h44.95c2.8,0,10.09.14,12.52,1.15,0,0,2.62-1.92,4.67-9.26-4.14-1.95-14.19-2.97-19.05-2.97Z" fill="#e36bca"/></g></g><path d="M10.1,162.83c-3.25-1.72-5.75-4.13-7.49-7.22-1.74-3.09-2.61-6.62-2.61-10.58,0-4.57.93-8.5,2.78-11.77,1.85-3.27,4.41-5.76,7.68-7.47,3.27-1.71,7-2.56,11.19-2.56s7.91.77,10.97,2.3c3.06,1.53,5.4,3.65,7.01,6.35,1.61,2.71,2.42,5.83,2.42,9.38,0,2.67-.41,5.02-1.23,7.03-.82,2.01-2,3.57-3.53,4.66-1.53,1.1-3.33,1.64-5.39,1.64-1.68,0-3.07-.36-4.18-1.09-1.11-.72-1.83-1.68-2.15-2.88h-.1c-.9,1.26-1.86,2.23-2.88,2.92-1.01.69-2.34,1.04-3.99,1.04-2.51,0-4.44-.81-5.77-2.44-1.34-1.63-2.01-3.76-2.01-6.4,0-2.32.43-4.41,1.3-6.28.87-1.87,2.07-3.33,3.6-4.4,1.53-1.06,3.26-1.59,5.19-1.59,1.26,0,2.35.23,3.29.7.95.47,1.64,1.18,2.13,2.15h.15v-.1c.13-.71.45-1.26.97-1.64.51-.39,1.21-.58,2.08-.58s1.55.25,2.05.75c.5.5.75,1.17.75,2.01,0,.16-.03.44-.1.82l-1.26,7.01c-.16,1.06-.24,1.92-.24,2.56,0,.9.17,1.58.51,2.03s.91.68,1.72.68c.51,0,1.04-.29,1.57-.87.53-.58.98-1.51,1.35-2.8.37-1.29.56-2.93.56-4.93,0-4.19-1.27-7.41-3.79-9.67-2.53-2.25-6.19-3.38-10.99-3.38-3.03,0-5.73.65-8.09,1.96s-4.21,3.22-5.53,5.75c-1.32,2.53-1.98,5.57-1.98,9.11,0,3.09.61,5.79,1.84,8.09,1.22,2.3,3,4.09,5.34,5.36,2.33,1.27,5.1,1.91,8.29,1.91,1.93,0,3.6-.17,5-.51s2.84-.89,4.32-1.67c.55-.29,1.05-.44,1.5-.44.71,0,1.32.26,1.84.77.51.52.77,1.11.77,1.79,0,.9-.45,1.67-1.35,2.32-1.26.74-2.95,1.38-5.07,1.93s-4.46.82-7.01.82c-4.35,0-8.15-.86-11.4-2.59ZM23.94,147.56c.95-1.53,1.43-3.31,1.43-5.34,0-1.32-.29-2.32-.87-3-.58-.68-1.39-1.01-2.42-1.01-1.61,0-2.87.77-3.77,2.32-.9,1.55-1.35,3.3-1.35,5.27,0,1.19.26,2.17.77,2.92.52.76,1.26,1.14,2.22,1.14,1.71,0,3.04-.76,3.99-2.3Z" fill="#3498d6"/><path d="M67.53,134.85c1.59,1.05,2.83,2.52,3.72,4.42.89,1.9,1.33,4.08,1.33,6.52s-.44,4.6-1.33,6.45c-.89,1.85-2.12,3.28-3.7,4.28-1.58,1-3.4,1.5-5.46,1.5-1.51,0-2.91-.31-4.18-.92-1.27-.61-2.26-1.43-2.97-2.46v8.22c0,1.13-.39,2.03-1.16,2.71-.77.68-1.79,1.01-3.04,1.01-1.32,0-2.38-.36-3.19-1.09-.81-.72-1.21-1.65-1.21-2.78v-25.37c0-1.19.38-2.15,1.14-2.88.76-.73,1.78-1.09,3.07-1.09s2.21.32,2.97.97c.76.65,1.18,1.5,1.28,2.56.68-1.13,1.67-2.01,2.97-2.66s2.75-.97,4.33-.97c2.03,0,3.84.52,5.44,1.57ZM62.89,150.1c.79-1,1.18-2.43,1.18-4.3,0-1.96-.4-3.47-1.21-4.52-.81-1.05-1.95-1.57-3.43-1.57s-2.63.52-3.43,1.55c-.81,1.03-1.21,2.51-1.21,4.45s.4,3.36,1.21,4.37c.8,1.01,1.96,1.52,3.48,1.52s2.62-.5,3.41-1.5Z" fill="#3498d6"/><path d="M94.23,134.13c.64.6.97,1.47.97,2.63,0,1.29-.3,2.22-.89,2.8-.6.58-1.67.95-3.21,1.11l-1.45.15c-1.61.19-2.76.7-3.46,1.52-.69.82-1.04,1.94-1.04,3.36v8.26c0,1.32-.41,2.31-1.23,2.97-.82.66-1.84.99-3.07.99s-2.25-.33-3.07-.99c-.82-.66-1.23-1.65-1.23-2.97v-16.72c0-1.22.41-2.17,1.23-2.85.82-.68,1.81-1.01,2.97-1.01s2.15.32,2.88.97c.72.65,1.09,1.55,1.09,2.71v.92c.52-1.42,1.36-2.51,2.54-3.29,1.18-.77,2.41-1.19,3.7-1.26l.68-.05c1.1-.1,1.96.15,2.61.75Z" fill="#3498d6"/><path d="M101.41,156.5c-1.98-1.01-3.51-2.46-4.59-4.32-1.08-1.87-1.62-4.06-1.62-6.57s.54-4.69,1.62-6.55c1.08-1.85,2.6-3.28,4.57-4.28,1.96-1,4.27-1.5,6.91-1.5s4.95.5,6.91,1.5c1.96,1,3.49,2.42,4.57,4.28,1.08,1.85,1.62,4.04,1.62,6.55s-.54,4.7-1.62,6.57c-1.08,1.87-2.6,3.31-4.57,4.32-1.97,1.02-4.27,1.52-6.91,1.52s-4.9-.51-6.89-1.52ZM112.88,145.6c0-3.99-1.53-5.99-4.59-5.99s-4.59,2-4.59,5.99,1.53,5.99,4.59,5.99,4.59-2,4.59-5.99Z" fill="#3498d6"/><path d="M136.39,130.79c-.47.63-.7,1.46-.7,2.49v.58h2.66c2.58,0,3.87,1.05,3.87,3.14s-1.29,3.19-3.87,3.19h-2.66v13.68c0,1.32-.41,2.32-1.23,3-.82.68-1.84,1.01-3.07,1.01s-2.25-.34-3.07-1.01c-.82-.68-1.23-1.67-1.23-3v-13.68h-1.4c-2.58,0-3.87-1.06-3.87-3.19s1.29-3.14,3.87-3.14h1.4c.06-3.09.99-5.52,2.78-7.27,1.79-1.76,4.21-2.75,7.27-2.97l1.26-.1c.26-.03.6-.05,1.02-.05,1.38,0,2.38.26,3,.77.61.52.92,1.26.92,2.22s-.29,1.72-.87,2.25c-.58.53-1.37.83-2.37.89l-1.26.1c-1.16.1-1.97.46-2.44,1.09Z" fill="#3498d6"/><path d="M143.21,156.57c-.89-.9-1.33-2.01-1.33-3.33s.44-2.43,1.33-3.33c.89-.9,2.01-1.35,3.36-1.35s2.42.45,3.31,1.35c.89.9,1.33,2.01,1.33,3.33s-.44,2.43-1.33,3.33c-.89.9-1.99,1.35-3.31,1.35s-2.47-.45-3.36-1.35Z" fill="#3498d6"/><path d="M176.86,134.78c1.58,1,2.81,2.42,3.7,4.28.89,1.85,1.33,4,1.33,6.45s-.44,4.62-1.33,6.52-2.13,3.38-3.72,4.42c-1.59,1.05-3.41,1.57-5.44,1.57-1.58,0-3.02-.32-4.33-.97s-2.29-1.53-2.97-2.66c-.1,1.1-.52,1.96-1.28,2.59-.76.63-1.75.94-2.97.94-1.29,0-2.31-.36-3.07-1.09-.76-.72-1.14-1.68-1.14-2.88v-26.77c0-1.13.4-2.05,1.21-2.78.8-.73,1.87-1.09,3.19-1.09s2.27.34,3.04,1.01c.77.68,1.16,1.58,1.16,2.71v9.62c.71-1.03,1.7-1.85,2.97-2.46,1.27-.61,2.67-.92,4.18-.92,2.06,0,3.88.5,5.46,1.5ZM172.18,150.03c.8-1.05,1.21-2.55,1.21-4.52s-.39-3.3-1.18-4.3c-.79-1-1.93-1.5-3.41-1.5s-2.67.51-3.48,1.52c-.81,1.02-1.21,2.47-1.21,4.37s.4,3.42,1.21,4.45c.8,1.03,1.95,1.55,3.43,1.55s2.62-.52,3.43-1.57Z" fill="#e36bca"/><path d="M203.54,134.13c.64.6.97,1.47.97,2.63,0,1.29-.3,2.22-.89,2.8-.6.58-1.67.95-3.21,1.11l-1.45.15c-1.61.19-2.76.7-3.46,1.52-.69.82-1.04,1.94-1.04,3.36v8.26c0,1.32-.41,2.31-1.23,2.97-.82.66-1.84.99-3.07.99s-2.25-.33-3.07-.99c-.82-.66-1.23-1.65-1.23-2.97v-16.72c0-1.22.41-2.17,1.23-2.85.82-.68,1.81-1.01,2.97-1.01s2.15.32,2.88.97c.73.65,1.09,1.55,1.09,2.71v.92c.51-1.42,1.36-2.51,2.54-3.29,1.17-.77,2.41-1.19,3.7-1.26l.68-.05c1.09-.1,1.96.15,2.61.75Z" fill="#e36bca"/><path d="M228.91,134.44c.77.71,1.16,1.68,1.16,2.9v16.72c0,1.13-.4,2.05-1.21,2.78-.81.73-1.85,1.09-3.14,1.09-1.16,0-2.11-.31-2.85-.94s-1.13-1.47-1.16-2.54c-.74,1.16-1.68,2.05-2.83,2.66-1.14.61-2.46.92-3.94.92-3.06,0-5.33-.85-6.81-2.54-1.48-1.69-2.22-4.26-2.22-7.71v-10.44c0-1.22.39-2.19,1.16-2.9.77-.71,1.82-1.06,3.14-1.06s2.37.35,3.14,1.06c.77.71,1.16,1.68,1.16,2.9v10.63c0,2.32,1,3.48,3,3.48,1.16,0,2.11-.42,2.85-1.26.74-.84,1.11-1.93,1.11-3.29v-9.57c0-1.22.39-2.19,1.16-2.9.77-.71,1.82-1.06,3.14-1.06s2.37.35,3.14,1.06Z" fill="#e36bca"/><path d="M257.42,135.82c1.38,1.69,2.08,4.26,2.08,7.71v10.44c0,1.23-.39,2.19-1.16,2.9-.77.71-1.82,1.06-3.14,1.06s-2.37-.35-3.14-1.06c-.77-.71-1.16-1.67-1.16-2.9v-10.05c0-1.42-.25-2.45-.75-3.09-.5-.64-1.25-.97-2.25-.97-1.29,0-2.31.41-3.07,1.23-.76.82-1.13,1.93-1.13,3.31v9.57c0,1.23-.39,2.19-1.16,2.9-.77.71-1.82,1.06-3.14,1.06s-2.37-.35-3.14-1.06c-.77-.71-1.16-1.67-1.16-2.9v-16.72c0-1.13.4-2.05,1.21-2.78.8-.73,1.85-1.09,3.14-1.09s2.2.34,2.92,1.01c.72.68,1.09,1.56,1.09,2.66.84-1.22,1.92-2.16,3.24-2.8,1.32-.64,2.79-.97,4.4-.97,2.83,0,4.94.85,6.33,2.54Z" fill="#e36bca"/><path d="M285.47,150.87c.47.58.7,1.34.7,2.27,0,1.29-.63,2.27-1.88,2.95-1.1.55-2.39,1.01-3.89,1.38-1.5.37-2.88.56-4.13.56-2.64,0-4.95-.5-6.91-1.5-1.96-1-3.48-2.43-4.54-4.3-1.06-1.87-1.59-4.06-1.59-6.57s.51-4.52,1.52-6.4c1.01-1.88,2.43-3.35,4.25-4.4s3.87-1.57,6.16-1.57,4.17.48,5.85,1.45c1.67.97,2.97,2.34,3.89,4.11.92,1.77,1.38,3.85,1.38,6.23,0,.74-.17,1.31-.51,1.72s-.83.6-1.47.6h-12.76c.22,1.55.72,2.66,1.5,3.33.77.68,1.92,1.01,3.43,1.01.81,0,1.55-.09,2.22-.27.68-.18,1.43-.43,2.27-.75.48-.19.96-.36,1.43-.51.47-.14.89-.22,1.28-.22.74,0,1.34.29,1.81.87ZM272.69,140.17c-.68.73-1.08,1.78-1.21,3.17h7.59c-.19-2.83-1.42-4.25-3.67-4.25-1.13,0-2.03.36-2.71,1.09Z" fill="#e36bca"/></svg>
     <span class="sr-only" data-i18n="loading.opening">Abrindo o site...</span>
   </div>
-  <script>(function(){ /* menos movimento (acessibilidade do aparelho): o B fica pronto e parado */
-    try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { var s = document.querySelector('#login-screen .login-anim'); s.pauseAnimations(); s.setCurrentTime(2.9); } } catch (e) {}
-  })();</script>
 </div>
 
 <!-- Fase 1 do perfil público (ver CLAUDE.md) -- única tela deste site que
@@ -4936,17 +4856,18 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
   <div class="view panel-view" id="view-admin-badges">
     <div class="path-header">
       <h2 data-i18n="admin.reports.screen.admin_badges">Painel de Admin</h2>
-      <p data-i18n="panel.admin.sub">Badges, métricas, notificações, reports e planos.</p>
+      <p data-i18n="panel.admin.sub">Visão geral, métricas, notificações, reports e planos.</p>
     </div>
     <div class="deck-topbar panel-nav" role="tablist" aria-label="Seção do painel de admin" data-i18n-attr="aria-label:admin.panel.aria">
-      <button class="deck-topbar-btn is-active" role="tab" aria-selected="true" data-admin-section="badges" data-i18n="panel.tab.badges">Badges</button>
+      <button class="deck-topbar-btn is-active" role="tab" aria-selected="true" data-admin-section="overview" data-i18n="panel.tab.overview">Visão Geral</button>
       <button class="deck-topbar-btn" role="tab" aria-selected="false" data-admin-section="analytics" data-i18n="panel.tab.analytics">Analytics</button>
       <button class="deck-topbar-btn" role="tab" aria-selected="false" data-admin-section="notifications" data-i18n="panel.tab.notifications">Notificações</button>
       <button class="deck-topbar-btn" role="tab" aria-selected="false" data-admin-section="reports" data-i18n="panel.tab.reports">Reports</button>
       <button class="deck-topbar-btn" role="tab" aria-selected="false" data-admin-section="premium" data-i18n="panel.tab.plans">Planos</button>
       <button class="deck-topbar-btn" role="tab" aria-selected="false" data-admin-section="privacy" data-i18n="panel.tab.privacy">Privacidade</button>
     </div>
-    <div id="admin-badges-content"></div>
+    <div id="admin-overview-content"></div>
+    <div id="admin-badges-content" style="display:none;"></div>
     <div id="admin-analytics-content" style="display:none;"></div>
     <div id="admin-notifications-content" style="display:none;"></div>
     <div id="admin-reports-content" style="display:none;"></div>
@@ -5386,6 +5307,7 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
         <button class="btn btn-secondary" id="restart-course-cancel" style="flex:1;" data-i18n="restart.modal.cancel">Cancelar</button>
         <button class="btn btn-primary p-perigo" id="restart-course-yes" style="flex:1;" disabled data-i18n="restart.modal.yes">Recomeçar do zero</button>
       </div>
+      <p class="btn-motivo" id="restart-course-hint" data-i18n="restart.modal.hint">Marque a caixinha acima para liberar o botão.</p>
     </div>
   </div>
 </div>
@@ -5434,6 +5356,7 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
         <button class="btn btn-secondary" id="delete-account-cancel" style="flex:1;" data-i18n="accountDelete.modal.cancel">Cancelar</button>
         <button class="btn btn-primary p-perigo" id="delete-account-yes" style="flex:1;" disabled data-i18n="accountDelete.modal.yes">Excluir para sempre</button>
       </div>
+      <p class="btn-motivo" id="delete-account-hint" data-i18n="accountDelete.modal.hint">Digite o seu e-mail acima para liberar o botão.</p>
     </div>
   </div>
 </div>
@@ -5602,6 +5525,7 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
 <script src="../shared/i18n/i18n.js"></script>
 <script src="../shared/i18n/pt-BR.js"></script>
 <script src="../shared/content-i18n.js"></script>
+<script src="../shared/menus.js"></script>
 <script src="../shared/card-variants.js"></script>
 <script src="../shared/translation-compare.js"></script>
 <script src="../shared/core/familias/portugues-variantes.js"></script>
@@ -5636,6 +5560,7 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
 <script src="../shared/reports.js"></script>
 <script src="../shared/notifications.js"></script>
 <script src="../shared/push.js"></script>
+<script src="../shared/push-convite.js"></script>
 <script src="../shared/notification-preferences.js"></script>
 <script src="../shared/admin-badges-ui.js"></script>
 <script src="../shared/admin-badges.js"></script>
@@ -5670,6 +5595,7 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
 <script src="../shared/anki-import.js"></script>
 <script src="../shared/review-answer-extras.js"></script>
 <script src="../shared/review-bank-student.js"></script>
+<script src="../shared/progresso-trazer.js"></script>
 <script src="../shared/review-request.js"></script>
 <script src="../shared/flashcard-preview.js"></script>
 <script src="../shared/teacher-flashcards.js"></script>
@@ -5702,6 +5628,10 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
 <script src="../shared/admin-analytics-calc.js"></script>
 <script src="../shared/admin-analytics-ui.js"></script>
 <script src="../shared/admin-analytics.js"></script>
+<script src="../shared/admin-overview-ui.js"></script>
+<script src="../shared/admin-overview.js"></script>
+<script src="../shared/admin-reminder-ui.js"></script>
+<script src="../shared/admin-reminder.js"></script>
 <script src="../shared/admin-panel.js"></script>
 <script src="../shared/admin-notifications-ui.js"></script>
 <script src="../shared/admin-notifications.js"></script>
@@ -5733,6 +5663,7 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
 <script src="../shared/sem-internet.js"></script>
 <script src="../shared/toast.js"></script>
 <script src="../shared/modal-a11y.js"></script>
+<script src="../shared/janelas-movimento.js"></script>
 <script src="../shared/supabase-client.js"></script>
 <script src="../shared/language-pref.js"></script>
 <script src="../shared/auth.js"></script>
@@ -5740,12 +5671,14 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
 <script src="../shared/emoji-icons.js"></script>
 <script src="../shared/badge-tracks.js"></script>
 <script src="../shared/badge-tracks-app.js"></script>
+<script src="../shared/selos.js"></script>
 <script src="../shared/core/gamificacao.js"></script>
 <script src="../shared/core/boas-vindas.js"></script>
 <script src="../shared/core/revisao-decks.js"></script>
 <script src="../shared/core/exercicios-licao.js"></script>
 <script src="../shared/core/estado-trilha-desafios.js"></script>
 <script src="../shared/core/curriculo-progresso.js"></script>
+<script src="../shared/core/painel-resposta.js"></script>
 <script src="../shared/core/licao-feedback.js"></script>
 <script src="../shared/core/gramatica-cenario.js"></script>
 <script src="../shared/core/modulos-niveis.js"></script>

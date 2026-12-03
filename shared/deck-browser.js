@@ -428,9 +428,31 @@ function wireDeckMoreMenuGlobal(){
   document.addEventListener('click', (e) => {
     document.querySelectorAll('.deck-more-menu[open]').forEach(m => { if (!m.contains(e.target)) m.open = false; });
   });
+  // Teclado e "abre para cima" (regras 2 e 3 de .claude/rules/menus-suspensos.md).
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') document.querySelectorAll('.deck-more-menu[open]').forEach(m => { m.open = false; });
+    if (e.key === 'Escape'){
+      document.querySelectorAll('.deck-more-menu[open]').forEach(m => {
+        const tinhaFoco = m.contains(document.activeElement);
+        m.open = false;
+        if (tinhaFoco) m.querySelector(':scope > summary')?.focus();
+      });
+      return;
+    }
+    const sum = e.target.closest && e.target.closest('.deck-more-menu > summary');
+    if (sum && e.key === 'ArrowDown'){
+      e.preventDefault(); const m = sum.parentElement; m.open = true;
+      deckMoreMenuPosition(m); m.querySelector('[role="menuitem"]')?.focus(); return;
+    }
+    const m = e.target.closest && e.target.closest('.deck-more-menu[open]');
+    if (m && m.contains(e.target) && !sum) window.MenusSuspensos?.setas(e, m.querySelectorAll('[role="menuitem"]'));
   });
+  document.addEventListener('toggle', (e) => {
+    const m = e.target; if (!m.matches || !m.matches('.deck-more-menu')) return;
+    if (m.open) deckMoreMenuPosition(m); else m.removeAttribute('data-abre');
+  }, true);
+}
+function deckMoreMenuPosition(m){
+  window.MenusSuspensos?.abrirAcima(m, m.querySelector(':scope > summary'), m.querySelector('.deck-more-menu-list'));
 }
 
 function wireDeckBrowserTable(box){
@@ -701,7 +723,8 @@ function deckBrowserTopModalIs(id){
   if (!me) return false;
   const z = el => Number(getComputedStyle(el).zIndex) || 0;
   const others = Array.from(document.querySelectorAll('.app-modal-overlay'))
-    .filter(o => o !== me && getComputedStyle(o).display !== 'none');
+    // .mov-fantasma = desenho da animação de saída (shared/janelas-movimento.js, 0,15 s), não é janela aberta (2026-11-27).
+    .filter(o => o !== me && !o.classList.contains('mov-fantasma') && getComputedStyle(o).display !== 'none');
   return others.every(o => z(o) < z(me));
 }
 function addCardModalOnKey(e){
@@ -740,7 +763,7 @@ async function openAddCardModal(opts){
         <h3 id="add-card-modal-title">${escapeHTML(t('review.deck.addCard'))}</h3>
         <button type="button" class="app-modal-close" data-add-card-close aria-label="${escapeHTML(t('common.close'))}">✕</button>
       </div>
-      <div class="app-modal-body p-editor" id="add-card-modal-body"><p class="profile-edit-hint">${escapeHTML(t('review.deck.loading'))}</p></div>
+      <div class="app-modal-body p-editor" id="add-card-modal-body"><p class="profile-edit-hint">${escapeHTML(t('loading.cardEditor'))}</p></div>
     </div>`;
   document.body.appendChild(overlay);
   overlay.querySelector('[data-add-card-close]').addEventListener('click', closeAddCardModal);
@@ -1255,7 +1278,7 @@ function renderDeckPanelEditor(opts){
   const ctx = p.ctx;
   const row = ctx && ctx.cards.find(r => r.id === note.rowId);
   if (!row){
-    pane.innerHTML = `${backBtn}<p class="deck-panel-meta">${meta}</p><p class="profile-edit-hint">${escapeHTML(t(ctx ? 'review.panel.loadCardError' : 'review.deck.loading'))}</p>`;
+    pane.innerHTML = `${backBtn}<p class="deck-panel-meta">${meta}</p><p class="profile-edit-hint">${escapeHTML(t(ctx ? 'review.panel.loadCardError' : 'loading.card'))}</p>`;
     pane.querySelector('[data-panel-back]').addEventListener('click', deckPanelBackToList);
     return;
   }

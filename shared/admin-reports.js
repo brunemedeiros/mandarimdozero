@@ -82,10 +82,13 @@ let ADMIN_REPORTS_CACHE = [];
 // si, que continua só resolvido sob demanda pela Edge Function ao responder.
 let ADMIN_REPORTS_PROFILES = {};
 
+const REPORTS_OPEN_STATUSES = ['novo', 'em_analise', 'confirmado', 'em_desenvolvimento'];
 const ADMIN_REPORTS_LIMIT = 200;   // a tela avisa quando chega nele (há mais reports do que os mostrados)
 async function fetchAdminReports(){
   let query = supabaseClient.from('reports').select('*').order('created_at', { ascending: false }).limit(ADMIN_REPORTS_LIMIT);
-  if (ADMIN_REPORTS_STATE.statusFilter !== 'all') query = query.eq('status', ADMIN_REPORTS_STATE.statusFilter);
+  // "Abertos sem resposta" (atalho da Visão Geral, Fase 2): mesma regra da contagem da migration 160.
+  if (ADMIN_REPORTS_STATE.statusFilter === 'open_unanswered') query = query.in('status', REPORTS_OPEN_STATUSES).is('admin_reply_sent_at', null);
+  else if (ADMIN_REPORTS_STATE.statusFilter !== 'all') query = query.eq('status', ADMIN_REPORTS_STATE.statusFilter);
   if (ADMIN_REPORTS_STATE.kindFilter !== 'all') query = query.eq('kind', ADMIN_REPORTS_STATE.kindFilter);
   if (ADMIN_REPORTS_STATE.languageFilter !== 'all') query = query.eq('language_app_key', ADMIN_REPORTS_STATE.languageFilter);
   const { data, error } = await query;

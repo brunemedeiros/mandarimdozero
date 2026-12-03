@@ -1,7 +1,8 @@
 name: Deploy to GitHub Pages
 
-# Publica o repositório inteiro (index.html da raiz + fr/ + zh/ +
-# shared/) direto no GitHub Pages, sem passo de build --
+# Publica o site (index.html da raiz + fr/ + zh/ + shared/ e as outras
+# páginas; o que é só do repositório sai antes, ver "Tira do pacote") direto
+# no GitHub Pages, sem passo de build --
 # os dois apps e a página de seleção de idioma são HTML/JS puro. Roda a
 # cada push em main, ou manualmente pela aba Actions do GitHub.
 
@@ -49,7 +50,47 @@ jobs:
         run: |
           sed -i "s/__BUILD_ID__/${GITHUB_SHA::7}/" fr/service-worker.js zh/service-worker.js shared/pwa.js
 
-      - name: Empacota o site (sem build -- HTML/JS estático)
+      # Cópia que vai ao ar sem comentários e espaços nos .js e .css (Etapa 2 do plano de abertura mais leve, aprovada
+      # pela dona em 2026-11-28; docs/historico/41-abertura-mais-leve.md): ~31% a menos para baixar na 1ª visita, sem trocar
+      # nomes. O repositório continua com os comentários; só esta cópia de trabalho muda. Se algum arquivo não puder ser
+      # lido, o passo falha e nada é publicado (o site no ar continua o anterior).
+      # P-049 (revisão diária, 2026-11-30): o esbuild vem com versão e impressão digital travadas (scripts/publicacao/
+      # package-lock.json; `npm ci` recusa pacote diferente). Se o npm estiver fora do ar, a instalação falha sem parar a
+      # publicação: o site vai ao ar com os comentários (mais pesado, mas funcionando) e o aviso fica no registro.
+      - name: Instala a ferramenta de limpeza (versão travada)
+        id: esbuild
+        continue-on-error: true
+        run: npm ci --prefix scripts/publicacao --no-audit --no-fund
+
+      - name: Limpa a cópia que vai ao ar (comentários e espaços)
+        if: steps.esbuild.outcome == 'success'
+        run: NODE_PATH=scripts/publicacao/node_modules node scripts/minificar-publicacao.js
+
+      - name: Aviso se a limpeza não rodou
+        if: steps.esbuild.outcome != 'success'
+        run: echo "::warning::A ferramenta de limpeza não instalou (npm fora do ar?); o site vai ao ar sem a limpeza, com os comentários."
+
+      # Lista do que as páginas principais podem carregar (CSP por <meta>; auditoria de segurança de 2026-11,
+      # docs/historico/36-auditoria-seguranca-2026-11.md). Recalcula as impressões digitais do código solto de
+      # index.html, fr/index.html e zh/index.html: se alguém mudou esse código e esqueceu de rodar o script,
+      # o site publicado continua certo (o teste tests/csp/ avisa no repositório).
+      - name: Atualiza a lista de segurança das páginas (CSP)
+        run: node scripts/csp-atualizar.js
+
+      # O que é só do repositório não vai para app.profbrune.com.br (decisão da autora, 2026-11-29): anotações das
+      # sessões, documentos (com nomes de alunas), testes, scripts e o SQL do banco. Nada disso é carregado pelo site
+      # (levantamento e teste no navegador: tests/publicacao/). Fica DEPOIS dos passos que usam scripts/. Pasta nova
+      # que o site usa não precisa entrar em lugar nenhum (só sai o que está aqui); pasta nova interna, acrescentar.
+      # A trava abaixo para a publicação se faltar uma peça essencial do site.
+      - name: Tira do pacote o que não é site
+        run: |
+          rm -rf .agents .claude docs infra scripts supabase tests CLAUDE.md ARCHITECTURE.md skills-lock.json .gitignore fr/scripts zh/scripts shared/supabase_migrations
+          for f in index.html CNAME fr/index.html zh/index.html shared/pwa.js courses languages/registry.js ajuda/index.html; do
+            test -e "$f" || { echo "::error::Faltou $f no pacote do site"; exit 1; }
+          done
+          du -sh .
+
+      - name: Empacota o site (HTML/JS estático, já limpo)
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'

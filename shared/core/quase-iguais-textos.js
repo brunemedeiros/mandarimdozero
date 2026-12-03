@@ -17,7 +17,8 @@ function addXP(amount, opts){
   // diário 'xp50' (GENERAL_CHALLENGES), que substituiu 'stars40'.
   ensureDailyBucket();
   STATE.daily.xp += amount;
-  if (!(opts && opts.quiet)) showToast(t('toast.xpGain', { amount }), { kind: 'xp' });
+  // Na lição da trilha, "+N" pequeno perto da barra (shared/toast.js, xpPertoDaBarra); fora dela, o aviso de sempre.
+  if (!(opts && opts.quiet) && !(typeof xpPertoDaBarra === 'function' && xpPertoDaBarra(amount))) showToast(t('toast.xpGain', { amount }), { kind: 'xp' });
   // Fase 1 do sistema de notificações (evento "Cliente" -- ver
   // shared/notifications.js): fire-and-forget, o anti-spam (cooldown/
   // daily_cap da categoria "gamificacao") já evita virar spam a cada
@@ -43,6 +44,15 @@ function addXP(amount, opts){
   checkDailyMissionsBonus();
 }
 
+// Texto de uma opção sem o número do atalho (.kbd-hint): junta o texto de todas as peças do botão MENOS a do atalho.
+// Antes era um replace do número, que apagava o 1º dígito igual da própria opção ("12 ans" com o atalho "1" virava "2 ans1");
+// P-035, 2026-11-28.
+function speedOptionText(btn){
+  const hint = btn.querySelector('.kbd-hint');
+  if (!hint) return btn.textContent;
+  return Array.from(btn.childNodes).filter(n => n !== hint && !(n.contains && n.contains(hint))).map(n => n.textContent).join('');
+}
+
 function answerSpeedQuestion(isCorrect, el, chosenIdx){
   if (SPEED_STATE.answered) return;
   // A3: sessão já encerrada (a aluna saiu) nunca grava nota.
@@ -57,7 +67,9 @@ function answerSpeedQuestion(isCorrect, el, chosenIdx){
 
   options.forEach((btn, i) => {
     btn.classList.add('disabled');
-    if (btn.textContent === correctText) btn.classList.add('correct');
+    // Texto da opção SEM o número do atalho (.kbd-hint, 2026-11-13): com o número, a comparação nunca batia e a opção
+    // certa não ficava verde (e o acerto aparecia em vermelho). Conserto de 2026-11-28; a nota (FSRS) já vinha certa (isCorrect).
+    if (speedOptionText(btn) === correctText) btn.classList.add('correct');
     else if (i === chosenIdx) btn.classList.add('incorrect');
   });
 
@@ -263,6 +275,10 @@ function renderLessonCompleteScreen(u, lesson, { challengesBefore, xpEarned, sco
     </div>
   `;
   wireAudioButtons(contentEl);
+  // Convite para ativar os lembretes (plano A, 2026-11-25, shared/push-convite.js): só em lição de verdade (não no
+  // checkpoint nem na 1ª lição do curso); a regra (2ª lição, a cada 7 dias, no máximo 3 vezes) fica lá. O lugar do
+  // convite só entra na tela quando ele aparece (a tela fica idêntica quando não há convite).
+  if (trackHistory && !welcomeB && typeof loadPushLessonInvite === 'function') loadPushLessonInvite();
   // Etapa 6: na 1ª lição do curso o bloco "Recado da Prof. Brune" já explica o XP; os avisos "+N XP" dos últimos
   // exercícios saem da tela para não ficarem por cima do título.
   if (welcomeB){ const layer = document.getElementById('toast-layer'); if (layer) layer.querySelectorAll('.toast').forEach(el => el.remove()); }

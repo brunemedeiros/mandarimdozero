@@ -568,7 +568,7 @@ async function loadFriendsMiniRank(){
   const scopes = [{ key: 'all', label: t('friends.scopeAll') }, ...langs.map(l => ({ key: l.appKey, label: languageDisplayName(l) }))];
   const chips = `<div class="leaderboard-tabs friends-rank-scopes" role="tablist" aria-label="${t('friends.scopeAria')}">${scopes.map(sc =>
     `<button type="button" class="leaderboard-tab ${sc.key === scope ? 'active' : ''}" role="tab" aria-selected="${sc.key === scope}" data-friends-rank-scope="${escapeAttr(sc.key)}">${escapeHTML(sc.label)}</button>`).join('')}</div>`;
-  box.innerHTML = `${chips}<div id="friends-mini-rank-rows">${loadingHTML(t('friends.loadingShort'))}</div>`;
+  box.innerHTML = `${chips}<div id="friends-mini-rank-rows">${loadingHTML(t('loading.friendsWeek'))}</div>`;
   const rows = await fetchFriendsLeaderboard(scope, leaderboardCurrentWeekStart());
   if (seq !== FRIENDS_STATE.rankSeq) return;
   const rowsBox = document.getElementById('friends-mini-rank-rows');
@@ -1061,7 +1061,7 @@ function friendsCheerHTML(item){
 async function loadFriendsActivity(){
   const box = document.getElementById('friends-activity');
   if (!box) return;
-  if (!box.children.length) box.innerHTML = loadingHTML(t('friends.loadingShort'));
+  if (!box.children.length) box.innerHTML = loadingHTML(t('loading.friendsNews'));
   const appKey = (typeof APP_KEY !== 'undefined') ? APP_KEY : LanguageRegistry.defaultAppKey();
   // Conquistas: friends_badge_feed (091, com Parabéns); sem ela, a lista antiga (friends_activity, sem botão).
   let [badgesRes, streakRes] = await Promise.all([
@@ -1181,7 +1181,7 @@ const FRIENDS_PREF_FIELDS = [
 async function loadFriendsPrefs(){
   const body = document.getElementById('friends-prefs-body');
   if (!body || typeof CURRENT_USER === 'undefined' || !CURRENT_USER) return;
-  body.innerHTML = loadingHTML(t('friends.loadingShort'));
+  body.innerHTML = loadingHTML(t('loading.friendsPrefs'));
   const { data, error } = await supabaseClient.from('friend_settings').select('*').eq('user_id', CURRENT_USER.id).maybeSingle();
   const box = document.getElementById('friends-prefs-body');
   if (!box) return;
@@ -1295,7 +1295,7 @@ function wireFriendsView(wrap){
       friendsCloseMenus();
       menu.hidden = !opening;
       menuBtn.setAttribute('aria-expanded', String(opening));
-      if (opening) menu.querySelector('button')?.focus();
+      if (opening){ window.MenusSuspensos?.abrirAcima(menu, menuBtn, menu); menu.querySelector('button')?.focus(); }
       return;
     }
     if (e.target.closest('.friend-card-menu')) friendsCloseMenus();
@@ -1333,7 +1333,11 @@ function wireFriendsView(wrap){
   });
   // Fecha o menu ⋯ aberto ao clicar fora dele ou apertar Esc.
   document.addEventListener('click', (e) => { if (!e.target.closest('.friend-card-more, .friend-card-menu, .friends-cheer-wrap')) friendsCloseMenus(); });
-  wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') friendsCloseMenus(true); });
+  wrap.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape'){ friendsCloseMenus(true); return; }
+    const menu = e.target.closest && e.target.closest('.friend-card-menu:not([hidden])');
+    if (menu) window.MenusSuspensos?.setas(e, menu.querySelectorAll('button')); // regra 3 de .claude/rules/menus-suspensos.md
+  });
 }
 
 // Faz a ação, mostra o resultado e redesenha a tela. Botão fica desabilitado

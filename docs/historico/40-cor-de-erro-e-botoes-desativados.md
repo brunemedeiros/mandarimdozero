@@ -1,0 +1,127 @@
+# 40. Cor de erro legível e botões desativados em cinza (2026-11-27)
+
+Origem: dois posts que a autora mandou sobre desenho de formulário (cor de erro que se lê; botão desativado
+"apagado" que não diz o motivo). Prévia aprovada pela autora em 2026-11-27; publicado pelo PR #536
+(publicação do GitHub verde, conferido no ar em app.profbrune.com.br no mesmo dia).
+
+## Decisões da autora
+- **Cor de erro em texto**: `var(--error-red-text)` (claro #B81F13, escuro #FF6B5C), nunca o `--error-red` puro, que no
+  painel rosado do erro dava 3,6 a 4,1:1 (abaixo do mínimo de 4,5). O ✕ (ícone) continua no `--error-red` puro.
+  Trocados 12 textos: `.wrong-feedback-header` (fr, zh), `.reorder-attempt-w.bad` (fr), `.deck-overview-danger` (fr, zh),
+  `.uchoice-status.is-bad` (fr, zh), `.age-ack-note.err`, `.cg-verdict.no` (Conjugação), `.cloze-grammar-msg` (Desafios),
+  `.dictation-sentence-flag` (Ditados), `.conj-x` (resposta riscada; o fundo rosado continua).
+- **Botão desativado** = cinza sólido + texto cinza legível, nos dois temas, em vez de transparência. Tokens novos
+  `--disabled-fill` / `--on-disabled-fill` nos 3 blocos de tema de `fr/index.html`, `zh/index.html` e `index.html`
+  (texto sobre o cinza: 5,2 a 5,8:1). Aplicado em `.btn`, Excluir conta, tamanho do Combinar, confirmação de idade,
+  Recomeçar o curso, Banco de Revisão (`.rb-btn`, notas da espiada) e botões do painel (Pico; ficam de fora os
+  "sem caixa": ⋯ e as faixas da Visão Geral).
+- **Cadastro e confirmação de idade**: o botão fica SEMPRE ligado; tocar sem a caixinha mostra
+  "Marque a caixinha para continuar" (`gate.signup.ageAckRequired`, `ageAck.required`; en "Tick the box to continue.")
+  e marca a caixinha em vermelho (`.cad-idade.is-invalid`, `.age-ack-label.is-invalid`, `aria-invalid`).
+- **Recomeçar o curso e Excluir conta**: o botão continua desativado (ação sem volta), cinza, e uma linha embaixo diz o que falta
+  (`.btn-motivo`; `restart.modal.hint`, `accountDelete.modal.hint`); a linha some quando o botão libera.
+- Grátis x Premium: tudo grátis. Sem banco, Edge Function ou configuração.
+
+## Testes (2026-11-27)
+i18n 2333/2333, csp 12/12, paridade css 5/5, visual da lição 34/34 (expectativa do cabeçalho do erro trocada de propósito),
+conta-excluir 20/20, login-obrigatorio 127/127, entrada bilíngue 166/166, janela de idade 42/42, painel-ds (tokens 88/88,
+contraste 131/131, playwright 194/194), Conjugação 344/344, planos 105/105, consentimento 77/77, fase-f 50/50, jogos 224/224,
+cores-marca (todas verdes).
+
+## Conserto do teste do Recomeçar o curso (mesmo dia)
+`tests/recomecar-curso/test_playwright.js` dava 3/4 já antes (também na `main`): a janela "Uma confirmação rápida"
+(confirmação de idade, `shared/age-ack.js`) abria por cima da tela e cobria o botão "Recomeçar este curso", porque a conta
+de teste nunca confirmou a idade. O teste agora dispensa essa janela na visita (`sessionStorage['age-ack-later']`) e espera
+a transição de cor do botão (~0,2 s do Pico, do cinza ao vermelho) antes de medir. Resultado: 220/220.
+
+## Cartões da Revisão e caixinhas do painel (2026-11-27, 2ª rodada)
+Prévia vista pela autora; decisões:
+- **Cartões da Revisão (Praticar)**: NADA de cinza ("não gostei de tudo cinza"); o cartão continua apagado como antes, mas o
+  motivo vai no lugar da descrição e fica legível (só o ícone, o nome e o número ficam apagados): "Nenhum cartão para hoje"
+  (`review.mode.speed.empty`), "Ainda não tem cartões difíceis" (`review.mode.hard.empty`; se alguma palavra já saiu da lista,
+  continua "Já saíram da lista: N"), "Precisa de 10 palavras" (`review.mode.match.needWords`). Inglês: "No cards for today",
+  "No hard words yet", "Needs {n} words".
+- **Caixinhas e chavinhas do painel**: cinza só no que NÃO dá para clicar (pergunta da autora: "se é só liga/desliga, não precisa
+  ser cinza"). Na tabela de Notificações: "Celular" num aviso que não vai ao celular, "E-mail" num aviso só por e-mail etc.; a
+  marcada continua com o ✓, em cinza escuro. Chavinha fica cinza só no instante em que está salvando. As que ligam e desligam
+  não mudaram. CSS em `shared/painel/painel-componentes.css`.
+- Testes: i18n 2333/2333, painel-ds (88/88, 131/131, 194/194), revisao-proposta-a 60/60, quase iguais 2770/2770 (marcador
+  novo para a descrição x motivo dos três modos, com data e motivo), push-convite 58/58, configuracoes 27/27, csp 12/12,
+  recomecar-curso 220/220. `tests/k2f/` (falta o `sql.js` no ambiente) e `tests/deck-browser/` (tempo esgotado) já falhavam
+  antes, igual na `main`.
+
+## Testes de Decks e k2f consertados (2026-11-27, pedido da autora)
+Os dois falhavam também na `main`, por mudanças posteriores a eles (nada de defeito para a aluna, salvo o item 4):
+1. **k2f, bibliotecas**: os 3 testes de navegador buscavam sql.js e JSZip numa pasta temporária de uma sessão antiga
+   (`/tmp/claude-0/k2f/node_modules`). Agora usam as cópias do próprio site em `shared/vendor/` (fixadas na auditoria).
+2. **k2f, Revisão rápida**: desde 2026-11-13 as opções têm o número do atalho (1 a 4); o teste lia "olá 1" e errava a resposta.
+   Lê o texto sem o `.kbd-hint`. O teste de unidade passou a carregar as funções do Combinar com áudio (2026-11-14).
+3. **k2f, importação do Anki**: injetava a JSZip como código solto e buscava o `.wasm` em outro endereço; a lista de segurança
+   da página (CSP, 2026-11-25) barra as duas coisas. Usa o que o site já carrega.
+4. **Decks, Esc no Painel** (conserto no SITE, `shared/deck-browser.js`): a regra "Esc só fecha a janela de cima" contava a
+   cópia de animação de saída (`.mov-fantasma`, 0,15 s, histórico 38) como janela aberta; quem reabrisse o Painel nesse
+   instante não conseguia fechar com Esc. Agora o fantasma é ignorado.
+5. **Decks, celular**: a largura da janela era medida durante a animação de entrada (cresce de 96% a 100%); mede `offsetWidth`.
+Resultados: k2f 34/34, 52/52, 32/32, 58/58, 60/60; deck-browser 208/208; revisao-ajustes 48/48, janelas-revisao 40/40,
+revisao-proposta-a 60/60, animações 40/40, quase iguais 2770/2770.
+
+## Bateria completa de testes (2026-11-28) e defeito achado
+Rodada com o subagente `regressao`: 331 arquivos, 315 passaram, 15 falharam, 1 pulado (precisa de Storage real).
+- **Defeito real consertado** (`shared/core/quase-iguais-textos.js`, `answerSpeedQuestion`): desde o número do atalho nas opções
+  (2026-11-13), a Revisão rápida comparava o texto do botão COM o número com a resposta; a opção certa nunca ficava verde e o acerto
+  aparecia em VERMELHO. A nota (FSRS) sempre esteve certa (vem de `isCorrect`). Agora compara sem o `.kbd-hint`; `tests/revisao-seguranca`
+  confere que o acerto fica verde e nunca vermelho (A1 14/14).
+- Testes que as decisões de 2026-11-27 deixaram para trás, atualizados: cadastro e janela de idade (botão sempre ligado, aviso e caixinha
+  vermelha; 168/168 e 44/44) e cascata de CSS dos Desafios (cor `--error-red-text` marcada como de propósito; 25/25).
+- `tests/k2g`: comparava o HTML do cartão com as classes de animação (`mov-entrar`/`mov-revelar`, histórico 38); agora ignora (58/58).
+- Ficaram para as conversas donas (lista para a autora): `tests/registro` (palavras de idioma fixas em `shared/admin-overview-ui.js`),
+  `tests/i18n` (chave `notif.cat.cartoes_professora_semanal` fora da lista), `tests/pt-servidor` (cópia do e-mail no painel diferente de
+  `shared/email-brand.mjs`), `tests/xp-semana` e `tests/desafios-etapa-d` (janela de idade/sequência cobre o botão), `tests/conjugacao`
+  (`.cg-verdict` some depois do erro), `tests/checkpoint-zh` (pinyin em cima do hanzi), `test_ditados_motor` (ordem do CSS),
+  `e4/test_lote5d_pinyin` (falta `wireReviewKeyboard` no teste) e `test_legacy_parity` (T8, conhecido).
+
+## Investigações e testes restantes (2026-11-28, pedido da autora)
+- **Conjugação**: não era defeito. Os atalhos 1/2 ignoram de propósito os 0,3 s iniciais de cada pergunta (tecla segurada); o teste
+  apertava a tecla antes disso. Espera 350 ms (81/81).
+- **Ponto de verificação do chinês**: o pinyin continua em cima do hanzi; desde o número do atalho os dois ficam centralizados, e o
+  teste esperava alinhamento à esquerda (agora confere o centro). **Defeito achado junto, consertado**: no "Complete a frase"
+  (`shared/core/licao-exercicios.js`, fr e zh) as opções erradas eram sorteadas sem conferir texto repetido; a mesma palavra
+  ("有", "je") podia sair duas vezes, ou uma opção "errada" igual à certa só mudando a maiúscula. Agora não repete texto (sem
+  diferença de maiúscula); o embaralhamento é o mesmo de antes (paridade 2770/2770) e só muda quando havia repetição.
+  `tests/checkpoint-zh` confere que não há opção repetida (26/26).
+- Testes consertados: `xp-semana` (janela de idade cobria o botão; 242/242), `desafios-etapa-d` (janela da sequência aparece
+  conforme a hora; o teste a fecha; 596/596), `i18n` (texto do resumo semanal, PR #546), `registro` (Visão Geral e sino da
+  professora pegam os idiomas do registro, sem mudar texto; central-de-controle 54/54 e 190/190, sino 280/280), `pt-servidor`
+  (o robô de avisos roda com o `email-brand.mjs`; a cópia "para colar no painel" saiu do teste e ganhou aviso de OBSOLETA,
+  porque desde a v39 a produção usa um atalho para o repositório; 53/53), `test_ditados_motor` (a lista "busque já" do topo
+  confundia a ordem; 41/41), `e4/test_lote5d_pinyin` (12/12).
+- Continuam falhando só os dois já conhecidos do site de português: `tests/registro` pela linha do Mural (T9) e
+  `test_legacy_parity` (T8).
+
+## P-035, cópia obsoleta apagada e bateria semanal (2026-11-28)
+- **P-035** (revisão diária sobre o PR #551): o conserto da Revisão rápida usava `replace` do número do atalho, que apagava o 1º dígito
+  igual da própria opção ("12 ans" com o atalho "1" virava "2 ans1" e a certa deixava de ficar verde). Agora `speedOptionText(btn)`
+  (`shared/core/quase-iguais-textos.js`) junta o texto de todas as peças do botão menos a do atalho (vale também se o atalho não estiver
+  no fim). `tests/revisao-seguranca` A1 confere "12 ans", atalho no começo e botão sem atalho (16/16).
+- `docs/deploy/notification-cron-para-colar-no-painel.ts` apagado (obsoleto desde a v39; o git guarda o histórico). `scripts/gerar_mapa_cron.js`
+  passa a reescrever só `supabase/functions/notification-cron/index.ts`; `tests/curriculo-ids` 26/26 e `tests/pt-servidor` 53/53.
+- **Bateria semanal de testes**: tarefa agendada `trig_01DwzMF8pwB5srrdCMQ6UQC5`, domingos às 04h37 (Brasília), sessão nova a cada vez,
+  aviso no celular; roda todos os testes da `main` pelo subagente `regressao`, roda de novo sozinho o que falhar, separa falha nova das
+  conhecidas (T8 e T9) e manda um resumo simples com texto pronto para colar. Não conserta nada. Texto em `docs/rotina-bateria-semanal/tarefa.txt`
+  (colar de novo na tarefa se mudar). Não precisa de conectores.
+
+## PR #554 no ar e pontos da revisão diária (2026-11-28)
+- **PR #554 publicado e conferido no ar** (Actions verde; `speedOptionText` no `shared/core/quase-iguais-textos.js` ao vivo): P-035
+  ("12 ans" fica verde), cópia obsoleta do robô de avisos apagada e bateria semanal registrada. 1ª rodada da bateria: domingo 29/11, 04h37.
+- **"Complete a frase" com menos de 4 opções** (revisão diária sobre o PR #552): hoje não acontece (fr tem 429 textos diferentes nas
+  frases e zh 154; o sorteio completa com o curso inteiro), mas poderia num curso pequeno demais (começo do site de português). Agora,
+  sem 3 opções erradas diferentes, essa pergunta não é montada (a lição segue com os outros exercícios); nunca aparece com menos de 4.
+  Teste novo `tests/complete-a-frase/test_opcoes.js` (navegador; 2.400 perguntas reais no fr e 2.160 no zh, mais um curso de mentira
+  com "Je"/"je"/"suis"): 6/6, e falha sem o conserto. Paridade 2770/2770.
+- **Cópia antiga do robô de avisos fora do teste** (mesma revisão): resolvido pelo PR #554, que apagou o arquivo.
+- **Cartão da Revisão desativado ainda parece ligado** (revisão diária sobre o PR #545): borda e sombra iguais às do cartão ligado.
+  Prévia com 3 jeitos sem cinza (A como está, B borda tracejada sem sombra, C sem borda e fundo suave). **Decisão da autora (2026-11-28): A,
+  fica como está** (só o conteúdo apagado e o motivo escrito); a revisão diária não deve voltar a apontar isso.
+- **PR #558 publicado e conferido no ar** (2026-11-28; Actions verde; `if (distractors.length < 3) return null;` em
+  `shared/core/licao-exercicios.js` ao vivo): "Complete a frase" nunca com menos de 4 opções. Para fr e zh nada muda hoje (opções
+  de sobra); a proteção vale para o começo do site de português. Os cartões da Revisão ficaram como estão (opção A), sem código.

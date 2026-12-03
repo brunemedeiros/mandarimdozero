@@ -19,7 +19,7 @@
 /* botões */
 .rb-btn{ font:inherit; font-weight:800; font-size:13px; border-radius:999px; padding:7px 14px; cursor:pointer; border:1px solid var(--paper-line); background:var(--paper); color:var(--ink); white-space:nowrap; }
 .rb-btn:hover{ background:var(--paper-warm); }
-.rb-btn:disabled{ opacity:.5; cursor:default; }
+.rb-btn:disabled, .rb-btn:disabled:hover{ background:var(--disabled-fill, #E4DED3); color:var(--on-disabled-fill, #5E566B); border-color:var(--disabled-fill, #E4DED3); box-shadow:none; opacity:1; transform:none; cursor:not-allowed; }
 .rb-btn-blue{ background:var(--rb-box); border-color:var(--rb-box); color:var(--rb-on-box); font-weight:800; }
 .rb-btn-blue:hover{ background:var(--rb-box); filter:brightness(1.12); }
 .rb-btn-ok{ background:var(--success-fill); border-color:var(--success-fill); color:var(--on-success-fill); }
@@ -184,6 +184,20 @@
 @media (hover:hover) and (pointer:fine){ .rb-big:has(.rb-kbd){ padding-left:42px; padding-right:28px; } .rb-big .rb-kbd{ display:inline-flex; } }
 .rb-big small{ display:block; font-weight:600; font-size:11px; opacity:.85; }
 .rb-big.is-bad{ background:var(--grade-fill-again); border-color:var(--grade-fill-again); color:var(--on-grade-fill); }
+/* Base escura nos botões coloridos (decisão da autora, 2026-11-25; mesma receita do .btn-primary da Revisão): 3px na própria cor misturada com preto,
+   igual nos dois temas e idiomas; ao apertar o botão desce 2px. Botões neutros (bege) e chips de filtro ficam sem base. */
+.rb-btn-blue, .rb-big.is-blue{ --rb-c: var(--rb-box); }
+.rb-btn-ok{ --rb-c: var(--success-fill); }
+.rb-big.is-ok{ --rb-c: var(--grade-fill-easy); }
+.rb-big.is-help{ --rb-c: var(--grade-fill-hard); }
+.rb-big.is-good{ --rb-c: var(--grade-fill-good); }
+.rb-big.is-bad{ --rb-c: var(--grade-fill-again); }
+.rb-btn-blue, .rb-btn-ok, .rb-big.is-blue, .rb-big.is-ok, .rb-big.is-help, .rb-big.is-good, .rb-big.is-bad{
+  box-shadow:0 3px 0 color-mix(in srgb, var(--rb-c) 62%, #000); transition:transform .08s ease, box-shadow .08s ease; }
+.rb-btn-blue:active:not(:disabled), .rb-btn-ok:active:not(:disabled), .rb-big.is-blue:active:not(:disabled), .rb-big.is-ok:active:not(:disabled),
+.rb-big.is-help:active:not(:disabled), .rb-big.is-good:active:not(:disabled), .rb-big.is-bad:active:not(:disabled){
+  transform:translateY(2px); box-shadow:0 1px 0 color-mix(in srgb, var(--rb-c) 62%, #000); }
+@media (prefers-reduced-motion: reduce){ .rb-btn-blue, .rb-btn-ok, .rb-big.is-blue, .rb-big.is-ok, .rb-big.is-help, .rb-big.is-good, .rb-big.is-bad{ transition:none; } }
 .rb-keys{ font-size:12.5px; color:var(--ink-soft); }
 .rb-reasons{ display:flex; flex-direction:column; gap:10px; }
 .rb-reasons .chips{ display:flex; flex-wrap:wrap; gap:8px; }
@@ -265,7 +279,7 @@
 .review-peek-note{ margin:14px 0 0; font-size:13px; font-weight:700; color:var(--ink-soft); text-align:center; }
 .review-peek-locked{ margin-top:8px; font-size:13px; color:var(--ink-soft); text-align:center; }
 .review-peek-grades .grade-btn.is-current{ outline:3px solid var(--ink); outline-offset:2px; }
-.review-peek-grades .grade-btn:disabled{ opacity:.5; cursor:not-allowed; }
+.review-peek-grades .grade-btn:disabled{ background:var(--disabled-fill, #E4DED3); color:var(--on-disabled-fill, #5E566B); border-color:var(--disabled-fill, #E4DED3); box-shadow:none; opacity:1; transform:none; cursor:not-allowed; }
 .review-peek .btn-block{ margin-top:16px; }
 
 /* Faixa "cartões da sua professora para hoje" (Revisão e Estudo) */
@@ -305,3 +319,50 @@
 .rb-more > summary::-webkit-details-marker{ display:none; }
 .rb-more-menu{ display:flex; flex-direction:column; gap:6px; margin-top:6px; padding:8px; background:var(--paper); border:1px solid var(--paper-line); border-radius:12px; }
 .rb-line input[type=date]{ flex:0 0 auto; width:190px; }
+
+/* Etapa 3 (143): o que foi digitado ao errar e itens com erros seguidos. Vermelho = --rb-wrong/--rb-bad (iguais no fr e no zh). */
+.rb-tag.is-bad{ color:var(--rb-wrong); border-color:var(--rb-bad); }
+.rb-typed{ margin-top:4px; border-top:1px dashed var(--paper-line); padding-top:8px; }
+.rb-typed > summary{ cursor:pointer; font-size:13px; font-weight:800; color:var(--ink-soft); min-height:32px; display:flex; align-items:center; }
+.rb-typed-list{ list-style:none; margin:6px 0 0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.rb-typed-list li{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; }
+.rb-typed-list li > .rb-meta{ min-width:52px; }
+.rb-typed-list .typed-attempt{ font-size:15px; line-height:1.6; color:var(--ink); }
+.rb-typed-exp{ margin:8px 0 0; }
+.rb-typed-note{ margin:4px 0 0; font-size:12px; }
+.rb-struggle{ border:1px solid var(--rb-bad); border-radius:var(--radius); padding:14px 16px; background:var(--paper); display:flex; flex-direction:column; gap:10px; }
+.rb-struggle h4{ margin:0; font-size:15px; font-weight:800; color:var(--ink); }
+.rb-struggle > p{ margin:0; }
+.rb-struggle-item{ background:var(--paper-warm); border:1px solid var(--paper-line); border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:6px; }
+.rb-struggle-top{ display:flex; flex-wrap:wrap; gap:6px; }
+.rb-struggle-typed{ display:flex; flex-direction:column; gap:2px; }
+.rb-struggle-typed .rb-typed-list{ margin:0; }
+.rb-item.is-focus{ outline:2px solid var(--rb-bad); outline-offset:2px; }
+@media (max-width: 600px){ .rb-struggle .rb-btn{ min-height:44px; } }
+
+/* Categorias do Modo aula (2026-11-30): chips abaixo da barra; selecionado = caixa da marca do Banco. */
+.rb-cats{ display:flex; flex-wrap:wrap; gap:6px; padding:8px 16px 0; }
+.rb-cats button{ font:inherit; font-weight:700; font-size:13px; border:1px solid var(--paper-line); background:var(--paper-warm); color:var(--ink); padding:6px 12px; border-radius:99px; cursor:pointer; }
+.rb-cats button[aria-pressed="true"]{ background:var(--rb-box); color:var(--rb-on-box); border-color:var(--rb-box); font-weight:800; }
+/* Modo aula (2026-12-01): letras da correção esperada marcadas na resposta e idioma estudado colorido na explicação */
+.rb-class .rb-sa .rb-fix{ color:inherit; background:color-mix(in srgb, var(--success-fill) 22%, transparent); border-bottom:5px solid var(--success-fill); border-radius:4px; padding:0 1px; }
+.rb-class .rb-sn .pr-fr{ color:var(--seal-red-dark); font-weight:800; }
+
+/* Categorias dentro da sessão dos cartões da professora (2026-12-01): chips no topo, selecionado = caixa da marca. */
+#class-review-cats{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; }
+.crb-cat{ font:inherit; font-weight:700; font-size:13px; border:1px solid var(--paper-line); background:var(--paper-warm); color:var(--ink); padding:6px 12px; border-radius:99px; cursor:pointer; }
+.crb-cat[aria-pressed="true"]{ background:var(--brand-fill); color:var(--on-brand-fill); border-color:var(--brand-fill); font-weight:800; }
+
+/* Trazer meu progresso (2026-12-02): link sob a faixa e janela de 3 passos. */
+.crb-import{ margin:4px 0 8px; }
+.crb-import-btn{ font:inherit; font-size:13px; font-weight:700; background:none; border:0; padding:4px 0; color:var(--ink); text-decoration:underline; cursor:pointer; }
+.bpd-veil{ position:fixed; inset:0; z-index:1200; background:rgba(20,15,30,.5); display:flex; align-items:center; justify-content:center; padding:16px; }
+.bpd{ background:var(--paper); color:var(--ink); border:1px solid var(--paper-line); border-radius:16px; padding:18px; width:min(480px,100%); max-height:90vh; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+.bpd h3{ margin:0; font-size:19px; } .bpd p{ margin:0; }
+.bpd-code{ font:600 14px ui-monospace,monospace; color:var(--ink); background:var(--paper-warm); border:2px solid var(--paper-line); border-radius:10px; padding:10px; width:100%; resize:vertical; }
+.bpd-err{ color:var(--bad, #b42318); font-weight:700; min-height:1.2em; }
+.bpd-res{ display:flex; flex-direction:column; }
+.bpd-res div{ display:flex; justify-content:space-between; gap:12px; border-top:1px solid var(--paper-line); padding:7px 0; }
+.bpd-res b{ font-variant-numeric:tabular-nums; } .bpd-res b.is-ok{ color:var(--success, #2e7d4f); } .bpd-res b.is-warn{ color:var(--warn, #b45309); }
+.bpd-note{ font-size:13px; opacity:.8; }
+.bpd-actions{ display:flex; gap:8px; flex-wrap:wrap; }

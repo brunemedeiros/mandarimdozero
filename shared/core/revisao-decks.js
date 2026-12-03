@@ -327,19 +327,61 @@ function effectiveReviewOriginFilter(){
   return filter === 'teacher' ? 'all' : filter;
 }
 function matchesReviewOriginFilter(card){
-  if (STATE.reviewSessionClassReview) return isActiveClassReviewCard(card);
+  if (STATE.reviewSessionClassReview) return isActiveClassReviewCard(card) && (classReviewCategory() === 'tudo' || classCardCategory(card) === classReviewCategory());
   if (isClassReviewCard(card)) return false;
   const filter = effectiveReviewOriginFilter();
   return filter === 'all' || card.origin === filter;
 }
 
 // Pool da aba Aluno > Revisão (mesma elegibilidade, só cartões da professora).
-function classReviewPool(){
-  return STATE.cards.filter(c => isActiveClassReviewCard(c) && isCardLessonCompleted(c));
+function classReviewPool(category){
+  const cat = category || 'tudo';
+  return STATE.cards.filter(c => isActiveClassReviewCard(c) && isCardLessonCompleted(c) && (cat === 'tudo' || classCardCategory(c) === cat));
+}
+// Categorias da Revisão da aluna (2026-12-01; as mesmas do Modo aula, `rbItemCategory`): o tipo do item vai no cartão como tag `tipo-<tipo>`.
+// palavras = vocabulário; gramática = estrutura + verbo; pronúncia; erros = erro corrigido. Sem tag de tipo (cartão antigo) = palavras.
+const CLASS_REVIEW_CATEGORIES = ['palavras', 'gramatica', 'pronuncia', 'erros'];
+function classCardCategory(card){
+  const tag = (Array.isArray(card && card.tags) ? card.tags : []).find(x => typeof x === 'string' && x.startsWith('tipo-')) || '';
+  const type = tag.slice(5);
+  return type === 'estrutura' || type === 'verbo' ? 'gramatica' : type === 'pronuncia' ? 'pronuncia' : type === 'erro' ? 'erros' : 'palavras';
+}
+// Categoria escolhida nos chips de dentro da sessão dos cartões da professora (volta a 'tudo' ao abrir a sessão).
+function classReviewCategory(){
+  return STATE.classReviewCategory || 'tudo';
+}
+// Contagem por categoria tirada ao abrir a sessão (não cai conforme ela responde): { total, counts, present }.
+function classReviewCategorySnapshot(){
+  const counts = {}; CLASS_REVIEW_CATEGORIES.forEach(k => { counts[k] = classReviewTodayCount(k); });
+  return { total: classReviewTodayCount(), counts, present: CLASS_REVIEW_CATEGORIES.filter(k => counts[k] > 0) };
+}
+// Chips de categoria no topo da sessão (só as que têm cartão hoje; somem se só há uma). Tocar recomeça a fila só com aquela categoria.
+function renderClassReviewCats(){
+  let el = document.getElementById('class-review-cats');
+  const snap = STATE.classReviewCatSnapshot;
+  if (!STATE.reviewSessionClassReview || !snap || snap.present.length < 2){ if (el) el.remove(); return; }
+  if (!el){
+    el = document.createElement('div');
+    el.id = 'class-review-cats'; el.className = 'crb-cats'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', t('rb.catAria'));
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-k]'); if (!b) return;
+      // Trocar de categoria NÃO desfaz nada: cada resposta já foi gravada no cartão (FSRS e Banco); a fila só é refeita com o que ainda vence.
+      // O XP e o horário de início da sessão continuam os mesmos (o resumo do fim soma tudo).
+      const keep = { at: STATE.reviewSessionStartedAt, xp: STATE.reviewSessionXpStart };
+      STATE.classReviewCategory = b.dataset.k; startReviewSession();
+      if (keep.at) { STATE.reviewSessionStartedAt = keep.at; STATE.reviewSessionXpStart = keep.xp; }
+      renderClassReviewCats();
+    });
+    const content = document.getElementById('review-content');
+    if (!content || !content.parentNode) return;
+    content.parentNode.insertBefore(el, content);
+  }
+  const cur = classReviewCategory();
+  el.innerHTML = ['tudo'].concat(snap.present).map(k => `<button type="button" class="crb-cat" data-k="${k}" aria-pressed="${cur === k}">${escapeHTML(t('rb.cat.' + k))} (${k === 'tudo' ? snap.total : snap.counts[k]})</button>`).join('');
 }
 // +N da aba Revisão do Aluno: o que a sessão entregaria hoje (mesma fila do "Estudar tudo").
-function classReviewTodayCount(){
-  return getStudyQueue(classReviewPool(), { scope: 'due', newCardsLimit: STATE.studySettings.newCardsPerDay }).length;
+function classReviewTodayCount(category){
+  return getStudyQueue(classReviewPool(category), { scope: 'due', newCardsLimit: STATE.studySettings.newCardsPerDay }).length;
 }
 
 // Abre a sessão de Flashcard com o escopo "cartões da professora". Mesmo motor
@@ -350,6 +392,8 @@ function startClassReviewSession(){
   STATE.reviewSessionDeckId = null;
   STATE.reviewSessionMilestone = null;
   STATE.reviewSessionClassReview = true;
+  STATE.classReviewCategory = 'tudo';
+  STATE.classReviewCatSnapshot = classReviewCategorySnapshot();
   STATE.reviewActiveMode = 'flashcard';
   document.getElementById('review-mode-select-wrap').style.display = 'none';
   document.getElementById('review-session-wrap').style.display = 'block';
@@ -588,8 +632,15 @@ function renderReviewModeSelect(){
   if (widgetEl){
     const old = document.getElementById('class-review-banner');
     if (old) old.remove();
+    const oldLink = document.getElementById('class-import-link');
+    if (oldLink) oldLink.remove();
     const banner = buildClassReviewBanner('review');
-    if (banner){ banner.id = 'class-review-banner'; widgetEl.parentNode.insertBefore(banner, widgetEl); }
+    if (banner){
+      banner.id = 'class-review-banner'; widgetEl.parentNode.insertBefore(banner, widgetEl);
+      // "Trazer meu progresso" (shared/progresso-trazer.js): link pequeno sob a faixa.
+      const imp = typeof buildBankProgressLink === 'function' ? buildBankProgressLink() : null;
+      if (imp) banner.parentNode.insertBefore(imp, banner.nextSibling);
+    }
   }
   // Navegador de Decks (shared/deck-browser.js): tabela Deck | Novo | Aprendendo | Revisar.
   if (typeof renderReviewDeckTable === 'function') renderReviewDeckTable();
@@ -606,19 +657,19 @@ function renderReviewModeSelect(){
         <span class="${speedSplit.learning ? 'is-learning' : 'is-zero'}">${speedSplit.learning}</span>
         <span class="${speedSplit.review ? 'is-review' : 'is-zero'}">${speedSplit.review}</span>
       </div>
-      <div class="desc">${rec.speedBestScore ? t('review.records.yourRecord', { record: speedRecordText(rec) }) : t('review.records.againstClock')}</div>
+      <div class="desc">${trueCount === 0 ? t('review.mode.speed.empty') : (rec.speedBestScore ? t('review.records.yourRecord', { record: speedRecordText(rec) }) : t('review.records.againstClock'))}</div>
     </button>
     <button class="review-mode-card" id="mode-card-hard" ${hardCount === 0 ? 'disabled' : ''}>
       <div class="icon">🔥</div>
       <div class="name">${t('review.mode.hard.name')}</div>
       <div class="count">${hardCount}</div>
-      <div class="desc">${hardLeft ? t('review.records.leftList', { n: hardLeft }) : t('review.mode.hard.desc')}</div>
+      <div class="desc">${hardLeft ? t('review.records.leftList', { n: hardLeft }) : (hardCount === 0 ? t('review.mode.hard.empty') : t('review.mode.hard.desc'))}</div>
     </button>
     <button class="review-mode-card" id="mode-card-match" ${matchWordCount < 10 ? 'disabled' : ''}>
       <div class="icon">🧩</div>
       <div class="name">${t('review.mode.match.name')}</div>
       <div class="count">${matchWordCount}</div>
-      <div class="desc">${rec.matchBestMs ? t('review.records.yourRecord', { record: formatRecordSeconds(rec.matchBestMs) }) : t('review.mode.match.desc')}</div>
+      <div class="desc">${matchWordCount < 10 ? t('review.mode.match.needWords', { n: 10 }) : (rec.matchBestMs ? t('review.records.yourRecord', { record: formatRecordSeconds(rec.matchBestMs) }) : t('review.mode.match.desc'))}</div>
     </button>
   `;
   const weekEl = document.getElementById('review-week');
@@ -753,6 +804,7 @@ function startReviewSession(opts){
   STATE.reviewPeek = null;
   STATE.reviewRequeued = {};
   renderReviewView();
+  renderClassReviewCats();
 }
 
 // D4 -- "integre getDeckCounts() ao domínio de Review": a única mudança
@@ -893,7 +945,7 @@ function regradeReviewEntry(idx, newGrade){
   }
   if (typeof logBankHomeStudy === 'function'){
     const kind = e.local && e.local.kind;
-    logBankHomeStudy(card, newGrade, kind === 'type_answer' || kind === 'cloze', { correction: true });
+    logBankHomeStudy(card, newGrade, kind === 'type_answer' || kind === 'cloze', { correction: true, typedText: e.local && e.local.typedAnswer });
   }
   e.grade = newGrade;
   e.xp = newXp;
@@ -971,7 +1023,7 @@ function gradeCurrentCard(grade){
   // Cartão da professora (Banco): o estudo em casa entra nas estatísticas e no agendamento do Banco (112).
   if (typeof logBankHomeStudy === 'function'){
     const kind = STATE.reviewCardState && STATE.reviewCardState.kind;
-    logBankHomeStudy(card, grade, kind === 'type_answer' || kind === 'cloze');
+    logBankHomeStudy(card, grade, kind === 'type_answer' || kind === 'cloze', { typedText: STATE.reviewCardState && STATE.reviewCardState.typedAnswer });
   }
   STATE.totalReviews += 1;
   // Streak só conta quando a SESSÃO inteira termina (ver renderReviewView),

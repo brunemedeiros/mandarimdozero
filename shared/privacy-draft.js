@@ -51,7 +51,7 @@ const PRIVACY_DRAFT = {
  ],
  [
   "li",
-  "Notificações: preferências, avisos no sino do site, aparelhos registrados para avisos push e e-mails enviados pelo site (por exemplo, confirmação de conta)."
+  "Notificações: preferências, avisos no sino do site, aparelhos registrados para avisos push e e-mails enviados pelo site (por exemplo, confirmação de conta), incluindo recados de lembrete que a professora escreve e envia por e-mail a quem é aluna dela e ficou um tempo sem estudar. Dá para desligar em Configurações > Notificações > Lembretes para voltar, ou pelo link no próprio e-mail."
  ],
  [
   "li",
@@ -75,7 +75,7 @@ const PRIVACY_DRAFT = {
  ],
  [
   "li",
-  "Os cartões que ela cria para você, inclusive os gerados a partir das anotações das aulas, e as suas respostas a eles: acertou ou errou, quando, se foi em aula ou em casa e se digitou a resposta."
+  "Os cartões que ela cria para você, inclusive os gerados a partir das anotações das aulas, e as suas respostas a eles: acertou ou errou, quando, se foi em aula ou em casa e se digitou a resposta. Quando você erra um cartão de digitar estudando em casa, também o que você digitou (apagado depois de 180 dias)."
  ],
  [
   "li",
@@ -127,7 +127,7 @@ const PRIVACY_DRAFT = {
  ],
  [
   "p",
-  "Quando você tem um vínculo ativo com uma professora, ela vê o seu progresso de estudo no site, os cartões que ela preparou para você e as suas respostas a esses cartões: quais você acertou ou errou, quando estudou e se estudou em aula ou em casa. Ela não vê a sua senha nem os seus outros dados privados. Notas privadas que a professora escreve sobre as aulas não aparecem para você."
+  "Quando você tem um vínculo ativo com uma professora, ela vê o seu progresso de estudo no site, os cartões que ela preparou para você e as suas respostas a esses cartões: quais você acertou ou errou, quando estudou e se estudou em aula ou em casa. Quando você erra um cartão de digitar dela estudando em casa, ela também vê o que você digitou, para entender o erro e consertar o cartão se ele estiver confuso. Esse texto é apagado depois de 180 dias. Ela não vê a sua senha nem os seus outros dados privados. Notas privadas que a professora escreve sobre as aulas não aparecem para você."
  ],
  [
   "p",
@@ -179,7 +179,7 @@ const PRIVACY_DRAFT = {
  ],
  [
   "p",
-  "Os dados ficam enquanto a conta existir. Quem é aluna ou usuária pode excluir a própria conta em Configurações, na aba Geral (função em teste): isso apaga o progresso, os cartões, os registros que a professora tem sobre ela (aulas, cartões e itens do Banco de Revisão), as fotos e os arquivos. Pedidos de ajuda enviados antes ficam sem o e-mail e sem a captura de tela. Contas de professora e de administradora ainda não podem ser excluídas por conta própria. Fora isso, o site não apaga dados automaticamente. [CONFIRMAR: prazos por tipo de dado, exclusão de contas de professora e o que a lei exige guardar]"
+  "Os dados ficam enquanto a conta existir. Quem é aluna ou usuária pode excluir a própria conta em Configurações, na aba Geral (função em teste): isso apaga o progresso, os cartões, os registros que a professora tem sobre ela (aulas, cartões e itens do Banco de Revisão), as fotos e os arquivos. Pedidos de ajuda enviados antes ficam sem o e-mail e sem a captura de tela. Contas de professora e de administradora ainda não podem ser excluídas por conta própria. Fora isso, o site só apaga uma coisa sozinho: o que você digitou ao errar um cartão da professora some depois de 180 dias (a marcação de certo ou errado continua). [CONFIRMAR: prazos por tipo de dado, exclusão de contas de professora e o que a lei exige guardar]"
  ],
  [
   "h",
@@ -278,7 +278,7 @@ const PRIVACY_DRAFT = {
      "A professora (digitação, importação, rotina da madrugada) e você (estudo)",
      "Tabelas do Banco e dos cartões",
      "Professora; a aluna vê os cartões dela",
-     "Sem prazo; inclui pessoas sem conta"
+     "Sem prazo; inclui pessoas sem conta. O que a aluna digitou ao errar: 180 dias"
     ],
     [
      "Cadernos das aulas (Google Docs)",
@@ -321,6 +321,13 @@ const PRIVACY_DRAFT = {
      "Enviados pelo Resend e pelo serviço de login",
      "Você",
      "Cópia no provedor [CONFIRMAR prazo]"
+    ],
+    [
+     "Registro dos lembretes da professora (data, tipo de texto e assunto; o texto do e-mail e o endereço não ficam guardados no site)",
+     "Quando a professora envia",
+     "Banco de dados",
+     "Só a administradora",
+     "12 meses"
     ],
     [
      "Pagamentos (Stripe)",

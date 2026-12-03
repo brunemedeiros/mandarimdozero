@@ -75,6 +75,7 @@ async function bootPage(browser, lang, port, theme, viewport){
   await page.addInitScript(() => { try { sessionStorage.setItem('guest_mode', '1'); } catch (e) {} });
   await page.goto(`http://127.0.0.1:${port}/${lang}/index.html`);
   await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false, null, { timeout: 15000 });
+  await page.evaluate(() => { try { CONJ_GAMES_TYPED_HALF = false; } catch (e) {} }); // etapa 6 (2026-11-10): este teste cobre só a escolha; a metade escrita é testada em tests/jogos-progresso
   return { page, errors, ctx };
 }
 
@@ -292,7 +293,9 @@ async function fill(page, wrongIdx){
     check('Enter vira chip; sem resultado avisa', s3.chips.join() === 'manger,être' && s3.empty === 'Esse verbo ainda não está na lista.', s3);
     check('com chips, filtros ficam de lado e a conta usa os 2 verbos', s3.off && s3.dis && /12/.test(s3.hint), s3);
     await page.keyboard.press('Escape');
-    check('Esc limpa e fecha a lista', await page.evaluate(() => document.getElementById('conj-search-list').hidden && !document.getElementById('conj-search-input').value));
+    check('1º Esc fecha a lista e guarda o texto', await page.evaluate(() => document.getElementById('conj-search-list').hidden && document.getElementById('conj-search-input').value === 'xyzw' && document.getElementById('conj-search-input').getAttribute('aria-expanded') === 'false'));
+    await page.keyboard.press('Escape');
+    check('2º Esc apaga o texto', await page.evaluate(() => document.getElementById('conj-search-list').hidden && !document.getElementById('conj-search-input').value));
     await page.click('#conj-search-input'); await page.keyboard.type('fin');
     await page.click('#conj-search-list .conj-search-opt[data-verb="finir"]');
     await page.click('.conj-chip-x[data-verb="manger"]');
@@ -314,38 +317,47 @@ async function fill(page, wrongIdx){
           || !(i.before + i[i.ans] + i.after).includes(i.clue)).map(i => i.id) }; });
       check('jogo: 22 frases aprovadas (11 de cada), 10 por partida, pt e en completos, pista dentro da frase', d.n === 22 && d.a === 11 && d.per === 10 && d.bad.length === 0, d);
       await page.click('#conj-mode-games');
-      const l = await page.evaluate(() => ({ practiceHidden: document.getElementById('conj-practice-pane').hidden, cards: document.querySelectorAll('#conj-games-list .cg-card').length,
+      const l = await page.evaluate(() => ({ practiceHidden: document.getElementById('conj-practice-pane').hidden, cards: document.querySelectorAll('#conj-games-list .cg-game-card.cg-play').length, // só os que abrem (os "em breve" ficam de fora)
         sel: document.getElementById('conj-mode-games').getAttribute('aria-selected'), sub: document.querySelector('#conj-select-wrap .path-header p').hidden }));
       check('aba Jogos: lista de jogos no lugar da escolha', l.practiceHidden && l.cards === 4 && l.sel === 'true' && l.sub, l);
       // Etapa 5, regra 7 da dona: bloqueio DESLIGADO = só o selo "⭐ Premium" (sem cadeado) e o jogo abre para todos.
-      const lock = await page.evaluate(() => ({ badge: (document.querySelector('.cg-card .cg-premium') || {}).textContent, tab: (document.querySelector('#conj-mode-games [data-conj-games-seal]') || {}).textContent,
-        seal: (document.querySelector('.cg-card .cg-premium') || {}).dataset?.cgSeal, flag: CONJ_GAMES_PAYWALL_ENABLED }));
+      // 2026-11-06: 1 jogo grátis por nível (etre-avoir, pc-imparfait) sem selo; os outros com "⭐ Premium".
+      const lock = await page.evaluate(() => ({ badge: (document.querySelector('.cg-game-card[data-game="pc-auxiliaire"] .cg-premium') || {}).textContent, tab: (document.querySelector('#conj-mode-games [data-conj-games-seal]') || {}).textContent,
+        seal: (document.querySelector('.cg-game-card[data-game="pc-auxiliaire"] .cg-premium') || {}).dataset?.cgSeal, flag: CONJ_GAMES_PAYWALL_ENABLED,
+        freeSeal: ['etre-avoir', 'pc-imparfait'].map(id => !!document.querySelector('.cg-game-card[data-game="' + id + '"] .cg-premium')) }));
+      check('jogos grátis (être ou avoir, PC ou imparfait) sem selo Premium', lock.freeSeal.join() === 'false,false', lock);
       check('Jogos são Premium: selo ⭐ Premium sem cadeado no cartão e na aba (bloqueio desligado)', lock.flag === false && /⭐/.test(lock.badge || '') && /Premium/.test(lock.badge || '') && !/🔒/.test(lock.badge || '') && lock.seal === 'open' && lock.tab === '⭐', lock);
       // Bloqueio LIGADO para uma conta grátis: selo + cadeado e a janela Premium PRÓPRIA dos Jogos (não a dos Desafios).
       await page.evaluate(p => { MY_PERMISSIONS = p; CONJ_GAMES_PAYWALL_ENABLED = true; isChallengesAdmin = () => false; PROFILE_CACHE = Object.assign({}, PROFILE_CACHE || {}, { username: 'aluna.teste' }); setConjMode('games'); }, require('../planos-permissoes/fixtures').permsFor('free'));
-      const lk = await page.evaluate(() => ({ badge: (document.querySelector('.cg-card .cg-premium') || {}).textContent, tab: (document.querySelector('#conj-mode-games [data-conj-games-seal]') || {}).textContent }));
+      const lk = await page.evaluate(() => ({ badge: (document.querySelector('.cg-game-card[data-game="pc-auxiliaire"] .cg-premium') || {}).textContent, tab: (document.querySelector('#conj-mode-games [data-conj-games-seal]') || {}).textContent }));
       check('bloqueio ligado, conta grátis: ⭐ Premium + cadeado no cartão e na aba', /⭐/.test(lk.badge || '') && /🔒/.test(lk.badge || '') && lk.tab === '⭐🔒', lk);
-      await page.click('.cg-play[data-game="pc-imparfait"]');
+      // jogo grátis abre mesmo com o bloqueio ligado
+      await page.click('.cg-play[data-game="pc-imparfait"]'); await page.evaluate(() => { const b = document.querySelector('[data-cg-start="short"]') || document.querySelector('[data-cg-start]'); if (b) b.click(); });
+      const fr0 = await page.evaluate(() => ({ modal: getComputedStyle(document.getElementById('premium-games-modal')).display, playing: document.getElementById('conj-game-wrap').style.display }));
+      check('bloqueio ligado: jogo grátis abre (sem janela Premium)', fr0.modal === 'none' && fr0.playing === 'block', fr0);
+      await page.click('#conj-game-wrap .activity-exit-btn');
+      await page.click('.cg-play[data-game="pc-auxiliaire"]'); await page.evaluate(() => { const b = document.querySelector('[data-cg-start="short"]') || document.querySelector('[data-cg-start]'); if (b) b.click(); });
       const pw = await page.evaluate(() => ({ modal: getComputedStyle(document.getElementById('premium-games-modal')).display, ch: getComputedStyle(document.getElementById('premium-challenges-modal')).display,
         text: document.getElementById('premium-games-modal').innerText, mail: (document.querySelector('#premium-games-modal a[data-premium-contact]') || {}).href || '', playing: document.getElementById('conj-game-wrap').style.display }));
       check('bloqueio ligado: abre a janela Premium dos Jogos (não a dos Desafios) em vez do jogo', pw.modal === 'flex' && pw.ch === 'none' && pw.playing !== 'block' && /Jogos da Conjugação/.test(pw.text) && !/Desafios do Módulo/.test(pw.text), pw);
       check('janela dos Jogos: botão Fale com a Prof. Brune com e-mail, @ e curso', pw.mail.startsWith('mailto:contato@profbrune.com.br') && decodeURIComponent(pw.mail).includes('@aluna.teste') && decodeURIComponent(pw.mail).includes('Francês') && /Fale com a Prof\. Brune/.test(pw.text), pw.mail);
       // Bloqueio ligado, aluno (tabela: Jogos ligados para Aluno): sem cadeado, joga.
       await page.evaluate(p => { document.getElementById('premium-games-modal').style.display = 'none'; MY_PERMISSIONS = p; setConjMode('games'); }, require('../planos-permissoes/fixtures').permsFor('student'));
-      const st = await page.evaluate(() => ({ badge: (document.querySelector('.cg-card .cg-premium') || {}).textContent, tab: (document.querySelector('#conj-mode-games [data-conj-games-seal]') || {}).textContent }));
+      const st = await page.evaluate(() => ({ badge: (document.querySelector('.cg-game-card[data-game="pc-auxiliaire"] .cg-premium') || {}).textContent, tab: (document.querySelector('#conj-mode-games [data-conj-games-seal]') || {}).textContent }));
       check('bloqueio ligado, aluno: ⭐ Premium sem cadeado (a tabela libera)', !/🔒/.test(st.badge || '') && st.tab === '⭐', st);
       await page.evaluate(() => { CONJ_GAMES_PAYWALL_ENABLED = false; MY_PERMISSIONS = null; setConjMode('games'); });
-      await page.click('.cg-play[data-game="pc-imparfait"]');
+      await page.click('.cg-play[data-game="pc-imparfait"]'); await page.evaluate(() => { const b = document.querySelector('[data-cg-start="short"]') || document.querySelector('[data-cg-start]'); if (b) b.click(); });
       await page.waitForSelector('.cg-choice');
       const q = await page.evaluate(() => ({ n: CONJ_GAMES_UI.state.order.length, focus: document.body.dataset.activityFocus, blank: !!document.querySelector('.cg-blank'),
         choices: document.querySelectorAll('.cg-choice').length,
         noSpoil: !document.querySelector('.cg-listen') && document.querySelector('.cg-panel .cg-tr').hidden }));
       check('partida com 10 frases, em modo foco, lacuna e 2 opções; sem 🔊 nem tradução antes de responder', q.n === 10 && q.focus === 'conjugaison' && q.blank && q.choices === 2 && q.noSpoil, q);
       const right = await page.evaluate(() => CONJ_GAMES_UI.state.order[0].ans);
+      await page.waitForTimeout(350); // os atalhos ignoram de propósito os 0,3 s iniciais de cada pergunta (tecla segurada); 2026-11-28
       await page.keyboard.press(right === 'a' ? '2' : '1'); // tecla escolhe (errada, de propósito)
       await page.waitForTimeout(60);
-      const f = await page.evaluate(() => ({ verdict: document.querySelector('.cg-verdict').className, fill: document.querySelector('.cg-sentence .cg-fill').textContent,
-        clue: !!document.querySelector('.cg-sentence .cg-clue'), why: document.querySelector('.cg-why p').textContent.length, tr: document.querySelector('.cg-panel .cg-tr').textContent,
+      const f = await page.evaluate(() => ({ verdict: (document.querySelector('.painel-resposta.is-ok') ? 'ok' : 'no'), fill: document.querySelector('.cg-sentence .cg-fill').textContent,
+        clue: !!document.querySelector('.cg-sentence .cg-clue'), why: document.querySelector('.painel-resposta .pr-explicacao').textContent.length, tr: document.querySelector('.painel-resposta .pr-trad').textContent,
         right: document.querySelector('.cg-choice.is-right').dataset.k, wrong: !!document.querySelector('.cg-choice.is-wrong'), svg: !!document.querySelector('.cg-timeline svg'),
         nextFocus: document.activeElement && document.activeElement.id }));
       const it0 = await page.evaluate(() => CONJ_GAMES_UI.state.order[0]);
@@ -368,12 +380,12 @@ async function fill(page, wrongIdx){
       check('sair pelo X sai do foco e volta à lista de jogos', await page.evaluate(() => !document.body.dataset.activityFocus && document.getElementById('conj-select-wrap').style.display === 'block'));
       // Site em inglês: nada em português no jogo.
       await page.evaluate(() => { window.getUiLang = () => 'en'; });
-      await page.click('.cg-play[data-game="pc-imparfait"]');
+      await page.click('.cg-play[data-game="pc-imparfait"]'); await page.evaluate(() => { const b = document.querySelector('[data-cg-start="short"]') || document.querySelector('[data-cg-start]'); if (b) b.click(); });
       await page.keyboard.press('1');
       const en = await page.evaluate(() => { const it = CONJ_GAMES_UI.state.order[0];
-        return { tr: document.querySelector('.cg-panel .cg-tr').textContent === it.text.en.tr, why: document.querySelector('.cg-why p').textContent === it.text.en.why.replace(/[{}]/g, ''),
+        return { tr: document.querySelector('.painel-resposta .pr-trad').textContent === it.text.en.tr, why: document.querySelector('.painel-resposta .pr-explicacao').textContent === it.text.en.why.replace(/[{}]/g, ''),
           tl: document.querySelector('.cg-timeline figcaption').textContent }; });
-      check('site em inglês: tradução, explicação e legenda em inglês', en.tr && en.why && /^a (point|line)/.test(en.tl), en);
+      check('site em inglês: tradução, explicação e legenda em inglês', en.tr && en.why && /^(passé composé|imparfait): a (point|line)/.test(en.tl), en);
       check('jogos: zero pageerror', errors.length === 0, errors);
       await ctx.close(); })();
   }
@@ -398,33 +410,35 @@ async function fill(page, wrongIdx){
     for (const g of d) check(`jogo ${g.id}: A1, 10 por partida, sem desenho, pt e en completos, pista na frase`,
       g.level === 'A1' && g.per === 10 && g.n >= 16 && g.a >= 6 && g.n - g.a >= 6 && g.noSketch && !g.dupIds && !g.bad.length && !g.unmarked.length && !g.enPt.length && !g.ptBad.length && !g.agree.length, g);
     await page.click('#conj-mode-games');
-    const cards = await page.evaluate(() => [...document.querySelectorAll('#conj-games-list .cg-card')].map(c => ({ level: (c.querySelector('.cg-level') || {}).textContent, game: c.querySelector('.cg-play').dataset.game })));
-    check('lista: 3 jogos A1 primeiro, depois o A2, com etiqueta de nível', cards.map(c => c.level).join() === 'A1,A1,A1,A2' && cards[3].game === 'pc-imparfait', cards);
+    // 2026-11-06 (etapa 2): o nível virou o grupo ("Nível A1"), não mais etiqueta dentro do cartão.
+    const cards = await page.evaluate(() => [...document.querySelectorAll('#conj-games-list .cg-game-card.cg-play')].map(c => ({ level: c.closest('.challenges-level-section').dataset.level, game: c.dataset.game })));
+    check('lista: 3 jogos A1 primeiro (grupo Nível A1), depois o A2', cards.map(c => c.level).join() === 'A1,A1,A1,A2' && cards[3].game === 'pc-imparfait', cards);
     if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/jogos-lista.png', fullPage: true });
     for (const id of ['etre-avoir', 'pc-auxiliaire', 'tu-vous']){
-      await page.click(`.cg-play[data-game="${id}"]`);
+      await page.click(`.cg-play[data-game="${id}"]`); await page.evaluate(() => { const b = document.querySelector('[data-cg-start="short"]') || document.querySelector('[data-cg-start]'); if (b) b.click(); });
       await page.waitForSelector('.cg-choice');
       const it = await page.evaluate(() => CONJ_GAMES_UI.state.order[0]);
       const verb = await page.evaluate(() => (document.querySelector('.cg-verb') || {}).textContent || '');
       await page.keyboard.press(it.ans === 'a' ? '1' : '2');
       await page.waitForTimeout(60);
-      const f = await page.evaluate(() => ({ verdict: document.querySelector('.cg-verdict').className, svg: !!document.querySelector('.cg-timeline svg'),
+      const f = await page.evaluate(() => ({ verdict: (document.querySelector('.painel-resposta.is-ok') ? 'ok' : 'no'), svg: !!document.querySelector('.cg-timeline svg'),
         rule: (document.querySelector('.cg-timeline.cg-rule figcaption') || {}).textContent || '', clue: !!document.querySelector('.cg-sentence .cg-clue'),
         // 🔊 colado na frase e tradução logo abaixo dela, dentro do painel (2026-10-20)
-        audioNear: !!document.querySelector('.cg-panel .cg-sentence-row .cg-listen') && !document.querySelector('.cg-feedback .cg-listen')
-          && !!(document.querySelector('.cg-panel .cg-tr') || {}).textContent && !document.querySelector('.cg-panel .cg-tr').hidden,
+        // 2026-11-11 (painel de resposta único): a frase com a tradução e o 🔊 ficam no painel, não mais no quadro de cima
+        audioNear: !!document.querySelector('.painel-resposta .pr-frase [data-pr-ouvir]') && !document.querySelector('.cg-panel .cg-listen')
+          && !!(document.querySelector('.painel-resposta .pr-trad') || {}).textContent && document.querySelector('.cg-panel .cg-tr').hidden,
         eyebrow: (document.querySelector('.cg-eyebrow') || {}).textContent || '',
-        fr: document.querySelectorAll('.cg-why .cg-fr[lang="fr"]').length, braces: /[{}]/.test(document.getElementById('conj-game-content').textContent) }));
+        fr: document.querySelectorAll('.painel-resposta .cg-fr[lang="fr"]').length, braces: /[{}]/.test(document.getElementById('conj-game-content').textContent) }));
       check(`${id}: acerto, sem desenho, regra em quadro, pista marcada, francês em azul na explicação, verbo ${it.verb ? 'mostrado' : 'escondido'}`,
         /ok/.test(f.verdict) && !f.svg && f.rule.length > 10 && f.clue && f.fr >= 2 && !f.braces && f.audioNear && /A1/.test(f.eyebrow) && (it.verb ? verb === '(' + it.verb + ')' : verb === ''), { f, verb, it: it.id });
       if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + `/jogo-${id}.png`, fullPage: true });
       await page.click('#conj-game-wrap .activity-exit-btn');
     }
     await page.evaluate(() => { window.getUiLang = () => 'en'; });
-    await page.click('.cg-play[data-game="tu-vous"]');
+    await page.click('.cg-play[data-game="tu-vous"]'); await page.evaluate(() => { const b = document.querySelector('[data-cg-start="short"]') || document.querySelector('[data-cg-start]'); if (b) b.click(); });
     await page.keyboard.press('1');
     const en = await page.evaluate(() => { const it = CONJ_GAMES_UI.state.order[0];
-      return { title: document.querySelector('.cg-title').textContent, why: document.querySelector('.cg-why p').textContent === it.text.en.why.replace(/[{}]/g, ''),
+      return { title: document.querySelector('.cg-title').textContent, why: document.querySelector('.painel-resposta .pr-explicacao').textContent === it.text.en.why.replace(/[{}]/g, ''),
         rule: document.querySelector('.cg-rule figcaption').textContent }; });
     check('site em inglês: título, explicação e regra em inglês', en.title === 'Tu or vous?' && en.why && /^(tu|vous): /.test(en.rule) && !/[ãõ]|você/.test(en.rule), en);
     check('jogos A1: zero pageerror', errors.length === 0, errors);

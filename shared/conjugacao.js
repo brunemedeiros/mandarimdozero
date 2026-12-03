@@ -531,7 +531,8 @@ function startConjSession(verbs, tenses){
 // O selo segue a regra 7 da dona: desligado = "⭐ Premium" sem cadeado; ligado = "⭐ Premium" + cadeado para quem não tem.
 let CONJ_GAMES_PAYWALL_ENABLED = false; // let: os testes ligam a flag
 function conjGamesUnlocked(){ return (typeof planCan === 'function' && planCan('conj_games')) || (typeof isChallengesAdmin === 'function' && isChallengesAdmin()); }
-function isConjGameLocked(){ return CONJ_GAMES_PAYWALL_ENABLED && !conjGamesUnlocked(); }
+// Jogo com free:true (1 grátis por nível, decisão da autora, 2026-11-06) nunca trava.
+function isConjGameLocked(g){ return !(g && g.free) && CONJ_GAMES_PAYWALL_ENABLED && !conjGamesUnlocked(); }
 // Janela Premium própria dos Jogos (não a dos Desafios do Módulo), com o botão "Fale com a Prof. Brune".
 function openPremiumGamesModal(){
   const modal = document.getElementById('premium-games-modal');
@@ -900,7 +901,9 @@ function wireConjugationScreen(){
         e.preventDefault(); e.stopPropagation();
         if (open && CONJ_STATE.searchActive >= 0) pickConjVerb(CONJ_STATE.searchHits[CONJ_STATE.searchActive].verb);
       }
-      else if (e.key === 'Escape' && !list.hidden){ e.preventDefault(); input.value = ''; renderConjSearchList(); }
+      // Esc: o 1º fecha a lista e guarda o que foi digitado; com a lista já fechada, apaga o texto.
+      else if (e.key === 'Escape' && !list.hidden){ e.preventDefault(); list.hidden = true; input.setAttribute('aria-expanded', 'false'); }
+      else if (e.key === 'Escape' && input.value){ e.preventDefault(); input.value = ''; renderConjSearchList(); }
       else if (e.key === 'Backspace' && !input.value && CONJ_STATE.pickedVerbs.length){
         CONJ_STATE.pickedVerbs.pop(); renderConjPicked();
       }
@@ -934,7 +937,7 @@ function wireConjugationScreen(){
   });
   const games = conjCfg().games;
   CONJ_GAMES_UI = (typeof createConjGames === 'function' && games)
-    ? createConjGames({ games, lang: conjLang(), speak: (text, btn) => conjCfg().speak(text, btn),
+    ? createConjGames({ games, soon: conjCfg().gamesSoon || [], lang: conjLang(), speak: (text, btn) => conjCfg().speak(text, btn),
         isLocked: g => isConjGameLocked(g), onLocked: () => openPremiumGamesModal(),
         ids: { select: 'conj-select-wrap', wrap: 'conj-game-wrap', content: 'conj-game-content', list: 'conj-games-list', back: 'conj-game-back' } })
     : null;

@@ -236,13 +236,83 @@
 #view-conjugaison .conj-mode{ min-height:40px; padding:8px 20px; border:none; border-radius:999px; background:transparent; color:var(--ink-soft); font-family:var(--font-body); font-weight:800; font-size:14.5px; cursor:pointer; }
 #view-conjugaison .conj-mode.active{ background:var(--paper); color:var(--ink); box-shadow:var(--shadow-card); }
 #view-conjugaison .conj-mode:focus-visible{ outline:2px solid var(--seal-red); outline-offset:2px; }
-#view-conjugaison .cg-list{ display:grid; gap:12px; max-width:780px; }
-#view-conjugaison .cg-card{ background:var(--paper); border:1px solid var(--paper-line); border-radius:18px; padding:20px; box-shadow:var(--shadow-card); }
-#view-conjugaison .cg-card-title{ margin:0 0 6px; font-size:19px; font-weight:800; color:var(--ink); }
-#view-conjugaison .cg-card-lede{ margin:0 0 16px; color:var(--ink-soft); font-size:14.5px; line-height:1.5; max-width:62ch; }
-#view-conjugaison .cg-card-foot{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-#view-conjugaison .cg-card-meta{ font-size:13px; font-weight:700; color:var(--ink-soft); }
-#view-conjugaison .cg-card .cg-play{ min-width:140px; }
+/* Lista dos Jogos (etapa 2 da reformulação, 2026-11-06): peças das Expressões (shared/desafios.css: .challenge-progress,
+   .challenges-level-*, .challenge-card.expr-card, .expr-card-seal, .expr-reg); aqui só o que é próprio do cartão de jogo. */
+#view-conjugaison .cg-list{ max-width:780px; }
+#view-conjugaison .cg-summary{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 18px; }
+#view-conjugaison .cg-summary .challenge-progress{ margin:0; max-width:320px; flex:1 1 200px; }
+#view-conjugaison .cg-summary-hits{ font-size:13px; font-weight:800; color:var(--ink-soft); font-variant-numeric:tabular-nums; white-space:nowrap; }
+#view-conjugaison .cg-cards{ display:grid; }
+#view-conjugaison .cg-level-body[hidden]{ display:none; }
+#view-conjugaison .cg-level-body{ display:flex; flex-direction:column; gap:10px; }
+#view-conjugaison .cg-card-wrap{ position:relative; min-width:0; }
+#view-conjugaison .challenge-card.cg-game-card{ padding:14px 16px; gap:7px; cursor:pointer; font-family:var(--font-body); color:var(--ink); }
+#view-conjugaison .cg-game-card .challenge-card-expr{ font-size:18px; }
+#view-conjugaison .cg-card-sample{ font-size:15px; font-weight:700; line-height:1.5; color:var(--ink); }
+#view-conjugaison .cg-card-blank{ display:inline-block; width:3.2em; height:1em; vertical-align:-0.15em; margin-left:.15em; border-bottom:2px solid var(--ink); }
+#view-conjugaison .cg-card-hint{ font-size:.86em; font-weight:600; color:var(--ink-soft); white-space:nowrap; }
+/* Filtros (mesma peça das Expressões), "em breve" e convite Premium no fim do grupo */
+#view-conjugaison .cg-filters{ margin:0 0 18px; }
+#view-conjugaison .cg-soon{ cursor:default; border-style:dashed; background:transparent; box-shadow:none; }
+#view-conjugaison .cg-soon:hover{ border-color:var(--paper-line); box-shadow:none; }
+#view-conjugaison .cg-soon .challenge-card-expr{ color:var(--ink-soft); }
+#view-conjugaison .cg-soon-chip{ font-size:12px; font-weight:800; border-radius:999px; padding:2px 9px; background:var(--paper-warm); color:var(--ink-soft); border:1px solid var(--paper-line); }
+/* Revisão do nível (etapa 8, 2026-11-30): fundo levemente tingido; trancada (falta concluir os jogos) fica tracejada, com o cadeado e quanto falta */
+#view-conjugaison .cg-mix{ background:var(--paper-warm); }
+#view-conjugaison .cg-mix-locked{ cursor:default; border-style:dashed; background:transparent; box-shadow:none; }
+#view-conjugaison .cg-mix-locked:hover{ border-color:var(--paper-line); box-shadow:none; }
+#view-conjugaison .cg-mix-locked .challenge-card-expr, #view-conjugaison .cg-mix-locked .cg-card-sample{ color:var(--ink-soft); }
+#view-conjugaison .cg-mix-lock{ font-size:13px; font-weight:800; color:var(--ink-soft); }
+/* "Revisar erros" (etapa 4, 2026-11-08): cartão no topo da lista (erros de outros dias), campo de escrever e "Você respondeu" */
+#view-conjugaison .cg-due{ display:flex; align-items:center; gap:12px; width:100%; min-height:56px; margin:0 0 16px; padding:12px 16px; text-align:left; cursor:pointer;
+  border-radius:16px; border:1.5px solid color-mix(in srgb, var(--seal-red) 30%, var(--paper-line)); background:color-mix(in srgb, var(--seal-red) 8%, var(--paper-warm)); color:var(--ink); font-family:var(--font-body); }
+#view-conjugaison .cg-due:hover{ border-color:var(--seal-red); }
+#view-conjugaison .cg-due:focus-visible{ outline:2px solid var(--seal-red); outline-offset:2px; }
+#view-conjugaison .cg-due-ico{ font-size:22px; flex:none; }
+#view-conjugaison .cg-due-text{ display:flex; flex-direction:column; gap:2px; font-size:13.5px; color:var(--ink-soft); }
+#view-conjugaison .cg-due-text b{ font-size:16px; color:var(--ink); }
+#view-conjugaison .cg-stage-intro{ margin:0 0 14px; padding:10px 14px; border-radius:12px; background:color-mix(in srgb, var(--seal-red) 8%, var(--paper-warm)); color:var(--ink); font-size:14.5px; font-weight:800; }
+#view-conjugaison .cg-type{ display:flex; flex-direction:column; gap:10px; }
+#view-conjugaison .cg-type-label{ font-size:13px; font-weight:800; color:var(--ink-soft); }
+#view-conjugaison .cg-input{ width:100%; min-height:52px; padding:10px 14px; border-radius:14px; border:2px solid var(--paper-line); background:var(--paper); color:var(--ink); font-family:var(--font-body); font-size:20px; font-weight:800; }
+#view-conjugaison .cg-input:focus{ outline:none; border-color:var(--seal-red); }
+#view-conjugaison .cg-input.is-right{ border-color:var(--jade); background:color-mix(in srgb, var(--jade) 10%, var(--paper)); }
+#view-conjugaison .cg-input.is-wrong{ border-color:var(--error-red); background:color-mix(in srgb, var(--error-red) 8%, var(--paper)); }
+#view-conjugaison .cg-check{ align-self:stretch; min-height:48px; } /* largura toda, como o botão da trilha */
+#view-conjugaison .cg-review-given{ display:block; font-size:13px; font-weight:700; color:var(--ink-soft); }
+#view-conjugaison .cg-review-given s{ color:var(--error-red-text, var(--error-red)); }
+/* Tela do jogo antes da partida (2026-11-08): apresentação, quanto já fez e Curta x Completa em dois cartões grandes */
+#view-conjugaison .cg-intro{ position:relative; display:flex; flex-direction:column; gap:14px; background:var(--paper); border:1px solid var(--paper-line); border-radius:20px; padding:24px 22px; box-shadow:var(--shadow-card); }
+#view-conjugaison .cg-intro-lede{ margin:0; font-size:15.5px; line-height:1.55; color:var(--ink); max-width:62ch; }
+/* Mapa das frases: um pedaço por frase (verde certa, vermelho errada, vazio não vista); o único destaque da tela */
+#view-conjugaison .cg-intro-progress{ display:flex; flex-direction:column; gap:10px; }
+#view-conjugaison .cg-intro-map{ display:grid; grid-template-columns:repeat(var(--n), minmax(0,1fr)); gap:3px; }
+#view-conjugaison .cg-intro-map span{ height:14px; border-radius:4px; background:var(--paper-warm); box-shadow:inset 0 0 0 1.5px var(--paper-line); }
+#view-conjugaison .cg-intro-map .is-right{ background:var(--jade); box-shadow:none; }
+#view-conjugaison .cg-intro-map .is-wrong{ background:var(--error-red); box-shadow:none; }
+#view-conjugaison .cg-intro-rule{ margin:0; font-size:13.5px; font-weight:700; line-height:1.45; color:var(--ink-soft); }
+#view-conjugaison .cg-intro-seal{ position:static; align-self:flex-start; transform:none; }
+#view-conjugaison .cg-intro-opts{ display:grid; grid-template-columns:1fr; gap:10px; }
+@media (min-width:760px){ #view-conjugaison .cg-intro-opts{ grid-template-columns:1fr 1fr; } }
+#view-conjugaison .cg-intro-opt{ position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-height:72px; padding:14px 16px; text-align:left; cursor:pointer;
+  border-radius:16px; border:2px solid var(--paper-line); background:var(--paper-warm); color:var(--ink); font-family:var(--font-body); }
+#view-conjugaison .cg-intro-opt.is-current{ border-color:var(--seal-red); background:color-mix(in srgb, var(--seal-red) 8%, var(--paper)); }
+@media (hover:hover){ #view-conjugaison .cg-intro-opt:hover{ border-color:var(--seal-red); } }
+#view-conjugaison .cg-intro-opt:focus-visible{ outline:2px solid var(--seal-red); outline-offset:2px; }
+#view-conjugaison .cg-intro-opt .kbd-hint{ position:absolute; left:14px; top:16px; }
+@media (hover:hover) and (pointer:fine){ #view-conjugaison .cg-intro-opt{ padding-left:44px; } }
+#view-conjugaison .cg-intro-opt-title{ font-size:17px; font-weight:900; }
+#view-conjugaison .cg-intro-opt-sub{ font-size:13.5px; font-weight:700; color:var(--ink-soft); }
+#view-conjugaison .cg-premium-invite{ align-self:flex-start; min-height:44px; padding:8px 14px; border-radius:999px; border:1.5px dashed var(--paper-line); background:var(--paper); color:var(--ink); font-family:var(--font-body); font-size:14px; font-weight:800; cursor:pointer; text-align:left; }
+#view-conjugaison .cg-premium-invite:hover{ border-color:var(--seal-red); }
+#view-conjugaison .cg-premium-invite:focus-visible{ outline:2px solid var(--seal-red); outline-offset:2px; }
+/* sem o botão de áudio das Expressões: rodapé em linha, sem a reserva à direita nem altura mínima */
+#view-conjugaison .cg-game-card .expr-card-foot{ flex-direction:row; flex-wrap:wrap; align-items:center; gap:6px; padding-right:0; min-height:0; }
+#view-conjugaison .challenges-cards .challenge-card.cg-game-card{ min-height:0; padding:14px 16px; }
+/* etiqueta de tema do jogo: mesmo desenho da etiqueta de registro das Expressões (.expr-reg), com classe própria para não se
+   misturar com as Expressões (a lista dos Jogos fica montada na página mesmo escondida) */
+#view-conjugaison .cg-theme{ display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:800; line-height:1.2; border-radius:999px; padding:2px 9px; border:1.5px solid currentColor; white-space:nowrap; background:var(--paper); color:var(--seal-red-dark); }
+#view-conjugaison .cg-game-card .cg-premium{ font-size:12px; font-weight:800; color:var(--ink-soft); }
 #conj-game-wrap{ max-width:720px; margin:0 auto; }
 #view-conjugaison .cg-title{ font-size:18px; font-weight:800; margin:0 0 10px; color:var(--ink); }
 #view-conjugaison .cg-progress{ display:flex; align-items:center; gap:12px; margin-bottom:18px; font-size:13px; font-weight:700; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
@@ -269,10 +339,15 @@
 @media (prefers-reduced-motion:reduce){ #view-conjugaison .cg-choice.is-wrong{ animation:none; } }
 #view-conjugaison .cg-choice.is-dim{ opacity:.5; }
 #view-conjugaison .cg-feedback:empty{ display:none; }
-#view-conjugaison .cg-feedback{ margin-top:20px; padding-top:18px; border-top:1px solid var(--paper-line); }
+#view-conjugaison .cg-feedback{ margin-top:4px; } /* o painel de resposta (shared/painel-resposta.css) já traz o espaço de cima */
+/* Jogos no painel de resposta único (shared/painel-resposta.css, 2026-11-11): a regra vem dentro da fala da Prof. Brune,
+   com o desenho da linha do tempo ao lado quando existe; no "quase", o que ela escreveu com a letra errada marcada. */
+#view-conjugaison .painel-resposta .cg-timeline{ display:flex; flex-direction:row; align-items:center; gap:10px; margin:0; padding:0; background:none; border:0; text-align:left; }
+#view-conjugaison .painel-resposta .cg-timeline svg{ flex:none; width:84px; height:auto; color:var(--ink); }
+#view-conjugaison .painel-resposta .cg-timeline figcaption, #view-conjugaison .painel-resposta .cg-timeline.cg-rule figcaption{ margin:0; padding:0; background:none; border:0; font-size:inherit; font-weight:inherit; color:inherit; line-height:inherit; }
 #view-conjugaison .cg-verdict{ margin:0 0 14px; font-size:17px; font-weight:900; }
 #view-conjugaison .cg-verdict.ok{ color:var(--jade); }
-#view-conjugaison .cg-verdict.no{ color:var(--error-red); }
+#view-conjugaison .cg-verdict.no{ color:var(--error-red-text); }
 #view-conjugaison .cg-verdict span{ color:var(--ink); font-weight:700; }
 #view-conjugaison .cg-why{ display:grid; grid-template-columns:150px minmax(0, 1fr); gap:16px; align-items:start; padding:14px 16px; border-radius:14px; background:var(--paper-warm); }
 #view-conjugaison .cg-why h3{ margin:0 0 4px; font-size:15px; font-weight:800; color:var(--ink); }
@@ -315,7 +390,7 @@
 #view-conjugaison .cg-panel .cg-tr{ display:block; margin:6px 0 0; font-size:14px; color:var(--ink-soft); }
 #view-conjugaison .cg-choice{ border-radius:var(--radius); background:var(--paper); min-height:64px; }
 #view-conjugaison .cg-choice-form{ font-size:clamp(17px, 2.2vw, 20px); font-weight:800; }
-#view-conjugaison .cg-feedback{ margin-top:16px; padding-top:0; border-top:0; }
+#view-conjugaison .cg-feedback{ margin-top:4px; padding-top:0; border-top:0; }
 #view-conjugaison .cg-why{ border:1px solid var(--paper-line); border-radius:var(--radius); margin-bottom:16px; }
 #view-conjugaison .cg-result{ background:var(--paper-warm); box-shadow:none; border-radius:var(--radius); }
 @media (max-width:620px){ #view-conjugaison .cg-stage{ padding:0; } #view-conjugaison .cg-panel{ padding:22px 14px; } }

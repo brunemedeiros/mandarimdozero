@@ -81,7 +81,8 @@
   //    respostaDigitadaCerta de sempre diria certo (mesma comparação, sem mudar nada).
   //  - acento 'quase' (pt, decisão da dona de 2026-10-15: avó/avô, pais/país são palavras diferentes):
   //    'ok' = igual (só maiúscula/pontuação diferem); 'quase' = só acento/cedilha/til; 'errou'.
-  //  - ligaduras (opcional, fr: [['œ','oe'],['æ','ae']]): "soeur" por "sœur" = 'quase' (decisão de 2026-10-15).
+  //  - ligaduras (opcional, fr: [['œ','oe'],['æ','ae']]): "soeur" por "sœur" = 'quase' (decisão de 2026-10-15) ou, com
+  //    o.ligaduraCerta (fr, decisão da autora de 2026-11-30), 'ok' quando só a ligadura difere (acento a mais ou a menos ainda é 'quase').
   function avaliarUmaDigitada(typed, expected, opcoes) {
     var o = opcoes || {};
     var re = o.pontuacaoRe || PONTUACAO_VOCAB_RE;
@@ -98,11 +99,26 @@
       if (forms.some(function (f) { return frouxo(f) === frouxo(typed); })) return 'quase';
     }
     if (o.ligaduras && o.ligaduras.length) {
+      if (o.ligaduraCerta) {
+        var ligE = function (s) { var x = String(s).normalize('NFC').toLowerCase().replace(re, '').trim(); o.ligaduras.forEach(function (p) { x = x.split(p[0]).join(p[1]); }); return x; };
+        var tle = ligE(typed);
+        if (tle && forms.some(function (f) { return ligE(f) === tle; })) return 'ok';
+      }
       var lig = function (s) { var x = frouxo(s); o.ligaduras.forEach(function (p) { x = x.split(p[0]).join(p[1]); }); return x; };
       var tl = lig(typed);
       if (tl && forms.some(function (f) { return lig(f) === tl; })) return 'quase';
     }
     return 'errou';
+  }
+
+  // Quando o veredito foi 'quase': foi por ACENTO? (a mesma palavra, só com acento a mais, a menos ou trocado). Vale também com
+  // as duas formas ("un / une": só uma forma, o texto inteiro, barra com ou sem espaço, vírgula no lugar da barra), as mesmas
+  // leituras que avaliarRespostaDigitada tenta. Serve para escolher o aviso ("confira os acentos" x genérico); ligadura ("soeur") dá false.
+  function acentoNoQuase(typed, expected, pontuacaoRe) {
+    var re = pontuacaoRe || PONTUACAO_VOCAB_RE;
+    var frouxo = function (s) { return normalizarFrouxo(s).replace(re, '').trim(); };
+    var formas = formasDigitaveis(expected).map(frouxo);
+    return variantesDigitadas(typed, expected).some(function (v) { var t = frouxo(v); return !!t && formas.indexOf(t) !== -1; });
   }
 
   // 'ok' > 'quase' > 'errou' entre as leituras possíveis do que foi digitado (barra, vírgula).
@@ -563,7 +579,7 @@
       // cfg.ligadurasNaDigitacao, "oe" por "œ" = 'quase'.
       avaliarRespostaDigitada: function (typed, expected, pontuacaoRe) {
         return avaliarRespostaDigitada(typed, expected, {
-          pontuacaoRe: pontuacaoRe, acento: cfg.acentoNaDigitacao || 'tolerante', ligaduras: cfg.ligadurasNaDigitacao ? LIG : null
+          pontuacaoRe: pontuacaoRe, acento: cfg.acentoNaDigitacao || 'tolerante', ligaduras: cfg.ligadurasNaDigitacao ? LIG : null, ligaduraCerta: !!cfg.ligaduraDigitadaCerta
         });
       },
       avaliarComSeparadores: function (given, forms) { return avaliarComSeparadores(given, forms, cfg); },
@@ -582,6 +598,7 @@
     PONTUACAO_LACUNA_RE: PONTUACAO_LACUNA_RE,
     respostaDigitadaCerta: respostaDigitadaCerta,
     avaliarRespostaDigitada: avaliarRespostaDigitada,
+    acentoNoQuase: acentoNoQuase,
     avaliarComSeparadores: avaliarComSeparadores,
     normalizarParaAcentuacao: normalizarParaAcentuacao,
     acentuacaoCerta: acentuacaoCerta,
