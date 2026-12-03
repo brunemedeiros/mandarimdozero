@@ -43,3 +43,27 @@ Textos novos (pt-BR e en, confiança ALTA): `fieldEditor.lang.pt/en`, `toast.voi
 - Ao abrir (Etapa 6): o botão "Escrever lembrete" da Visão Geral do Admin ainda exclui o Português de propósito (`shared/admin-overview.js`, outra conversa,
   "até o site pt abrir"); `tests/registro` acusa literais em `admin-overview.js` e `admin-reminder-ui.js`, de outra conversa.
 - Cor da marca do `/pt`: hoje igual ao fr (azul); o registro e o manifest usam o verde `#009C3B` só na barra do navegador. Pergunta para a dona.
+
+## 2026-12-03: gerador do `pt/index.html`, textos da Revisão sem trilha e Etapa 4 (código pronto, migration NÃO aplicada)
+- **Gerador** `scripts/gerar-pt-index.py`: o `pt/index.html` passa a ser SEMPRE o `fr/index.html` com as trocas do `/pt` (antes era uma cópia
+  à mão, que já tinha ficado para trás: a `main` mudou CSS e scripts do fr depois dela, inclusive o "Trazer meu progresso"). Mudou o fr: rode o
+  gerador e `node scripts/csp-atualizar.js`. Guarda `tests/pt-sem-trilha/test_gerador.js` (`--check`). O csp-atualizar também consertou a lista
+  "busque já" do fr e do zh, que a `main` tinha deixado sem o `progresso-trazer.js`.
+- **Textos da Revisão** (pedido da dona, valem para todos os sites): com cartões da professora para hoje e nada mais, o resumo diz
+  "Por hoje, faltam só os cartões da sua professora." (`review.today.onlyTeacher`; antes "Tudo em dia por hoje", que contradizia a faixa); site sem
+  nenhuma unidade: "Nenhum Deck ainda. Crie um Deck para os seus próprios cartões." (`review.deck.noneYetNoTrail`; antes "Conclua uma lição...").
+- **Etapa 4: o cartão nasce com o progresso da aula** (aprovada para todos os sites em 2026-11-30):
+  - Migration `167_my_bank_card_class_state.sql` (só leitura, sem DROP; só conta individual, Turma fica de fora): `get_my_bank_card_class_state`.
+    **Não aplicada** em Staging nem produção (a dona pediu para ver antes).
+  - App: `seedBankCardsFromClass()`/`bankSeedCardFromItem()` em `shared/review-bank-student.js`, chamados no carregamento DEPOIS das respostas
+    pendentes da aula e ao voltar para a aba. Só cartão NUNCA estudado no site; usa a mesma conversão do Modo aula (`rbItemFsrsCard`); sem XP,
+    sequência ou estatística; marca `bankSeed` no cartão. Sem a 167 no banco, nada muda.
+  - Convivência com o "Trazer meu progresso" (outra conversa, PR #599, Etapa 5 do plano feita lá): cartão que só tem o histórico da aula aceita
+    o progresso de casa se ele for MAIS RECENTE (`shared/progresso-trazer.js`, `bankProgressHomeLastReview`).
+  - Testes: `tests/banco-revisao-compartilhado/run.sh` 66/66 (7 novos da 167, Postgres local), `tests/banco-revisao/test_semear_aula.js` 17/17,
+    `test_trazer_progresso.js` 13/13, `test_banner_professora.js` 106/106, `tests/pt-sem-trilha` 61/61, `test_sem_portugues_en` 6/6, CSP 12/12.
+  - Limite conhecido: as fichas de português do Banco do site são cópias antigas (14/10). Para os alunos de português, a Etapa 4 só vale
+    depois de trazer o estado atual do artifact (Etapa 4a: arquivo novo do artifact + importação que atualiza nível e data quando o do artifact
+    for mais novo).
+- **Cor do `/pt`**: prévias de 4 verdes mostradas à dona (A bandeira com texto branco 3,6:1; B `#00B347` com texto escuro; C `#3CC46F` com texto
+  escuro; D detalhes na cor da bandeira e botão `#008A34` com branco 4,5:1). Aguardando a escolha; vai num `pt/tema.css` ligado pelo gerador.

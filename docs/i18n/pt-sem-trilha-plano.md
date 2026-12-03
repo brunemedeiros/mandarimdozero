@@ -1,6 +1,6 @@
 # Site `/pt` sem trilha: auditoria e plano (2026-11-29)
 
-Status: **Etapas 1 e 2 feitas em 2026-11-30 (branch `claude/wizardly-planck-xevr7n`, sem PR; registro em `docs/historico/43-site-pt-sem-trilha.md`)**. Etapa 4 aprovada para todos os sites. Nada de código mudou, nada foi aplicado ou publicado.
+Status: **Etapas 1 e 2 feitas em 2026-11-30 (branch `claude/wizardly-planck-xevr7n`, sem PR; registro em `docs/historico/43-site-pt-sem-trilha.md`)**. Etapa 4 aprovada para todos os sites; código e migration 167 prontos em 2026-12-03, NÃO aplicada. Etapa 5 feita por outra conversa (PR #599, migration 166). Cor do /pt: prévias de verde aguardando a escolha da dona. Nada de código mudou, nada foi aplicado ou publicado.
 Base: código da `main` (commit `7a2572d`), consultas só de leitura na produção (2026-11-29) e os documentos
 `docs/i18n/auditoria-app-portugues.md`, `docs/i18n/e6-minimo-servidor-pt.md`, `docs/banco-revisao-auditoria.md`,
 `docs/banco-revisao-proposta-v2.md`, `docs/historico/18-rotina-automatica-banco.md`.

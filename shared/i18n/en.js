@@ -997,6 +997,7 @@ window.I18N_CATALOG['en'] = {
   'review.count.learning': 'Learning', // ALTA -- Revisão nova
   'review.count.review': 'Review', // ALTA -- Revisão nova
   'review.deck.noneYet': 'No Decks yet. Finish a lesson or create a Deck.', // ALTA -- Revisão nova
+  'review.deck.noneYetNoTrail': 'No Decks yet. Create a Deck for your own cards.', // ALTA -- site sem trilha (/pt, 2026-12-03)
   'review.deck.orphans.one': '{n} of your older cards is not in any Deck yet. Open Browse to see it and move it.', // ALTA -- Revisão nova
   'review.deck.orphans.other': '{n} of your older cards are not in any Deck yet. Open Browse to see them and move them.', // ALTA -- Revisão nova
   'review.deck.createLoadError': 'Couldn\'t load "My Decks". Reload the page.', // ALTA -- Revisão nova
@@ -1139,6 +1140,7 @@ window.I18N_CATALOG['en'] = {
   'review.today.studyAll': 'Study all ({n})', // ALTA -- Revisão nova
   'review.today.studyPath': 'Study the path ({n})', // ALTA
   'review.today.upToDate': 'You\'re all caught up for today.', // ALTA -- Revisão nova
+  'review.today.onlyTeacher': 'Only your teacher\'s cards are left for today.', // ALTA -- 2026-12-03
   'review.today.speedSplitAria': 'New {new}, Learning {learning}, Review {review}', // ALTA -- Revisão nova
   'review.backToDeck': '← Back to Deck', // ALTA -- Revisão nova
   'review.backToStudent': '← Back to Student', // ALTA

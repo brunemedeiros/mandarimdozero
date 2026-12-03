@@ -65,12 +65,23 @@ function bankProgressPlan(entries, bankItems, cards){
     const card = b ? cardOf(b.teacher_flashcard_id) : null;
     if (!card || used.has(card.id)){ plan.missing += 1; return; }
     used.add(card.id);
-    const hasHistory = (card.reps || 0) > 0 || (card.state && card.state !== 'new') || !!card.lastReview;
+    // Histórico que veio só da AULA (cartão nascido com o progresso do item, migration 167): não é estudo no site; vale o mais recente.
+    const seededOnly = !!card.bankSeed && typeof bankCardHasSiteHistory === 'function' && !bankCardHasSiteHistory(card);
+    const hasHistory = !seededOnly && ((card.reps || 0) > 0 || (card.state && card.state !== 'new') || !!card.lastReview);
     if (hasHistory){ plan.has += 1; return; }
-    if (e.box < 1){ plan.learning += 1; return; }
+    if (e.box < 1){ if (seededOnly) plan.has += 1; else plan.learning += 1; return; }
+    if (seededOnly && !(bankProgressHomeLastReview(e) > (card.lastReview || 0))){ plan.has += 1; return; }
     plan.enter.push({ card, entry: e });
   });
   return plan;
+}
+
+// Última revisão em casa que a entrada do código representa (próxima data menos o intervalo da caixa), para comparar com a aula.
+function bankProgressHomeLastReview(entry, nowMs){
+  const days = BANK_PROGRESS_BOX_DAYS[entry.box] || 1;
+  if (!entry.due) return (nowMs || Date.now()) - 0;
+  const [y, m, d] = entry.due.split('-').map(Number);
+  return new Date(y, m - 1, d, 12, 0, 0).getTime() - days * BANK_PROGRESS_DAY_MS;
 }
 
 // Marca o cartão como "já estudado" (mesmo formato do rbItemFsrsCard). Não dá XP e não conta para sequência.
@@ -79,6 +90,7 @@ function bankProgressSeed(card, entry, nowMs){
   const noon = ds => { const [y, m, d] = ds.split('-').map(Number); return new Date(y, m - 1, d, 12, 0, 0).getTime(); };
   const due = entry.due ? noon(entry.due) : (nowMs || Date.now()) + days * BANK_PROGRESS_DAY_MS;
   Object.assign(card, { state: 'review', stability: days, difficulty: 5, lastReview: due - days * BANK_PROGRESS_DAY_MS, due, reps: entry.box, lapses: 0, fsrsReps: entry.box, fsrsLapses: 0, interval: days });
+  if (card.bankSeed) card.bankSeed = null; // o progresso de casa (mais recente) substituiu o que tinha vindo da aula
   return card;
 }
 

@@ -108,6 +108,44 @@ async function applyPendingBankReviews(){
   return applied;
 }
 
+// ---------- O cartão nasce com o progresso da AULA (migration 167; Etapa 4 de docs/i18n/pt-sem-trilha-plano.md, dona 2026-11-30) ----------
+// O cartão da professora chega "novo" na conta do aluno mesmo quando o item já tem progresso no Modo aula (ou veio do artifact com a
+// escada antiga). Aqui, cartão que NUNCA foi estudado no site recebe o estado do item (rbItemFsrsCard, a mesma conversão do Modo aula).
+// Regras: 1) cartão com qualquer histórico no site nunca muda; 2) item sem progresso (novo) não muda nada; 3) sem XP, sem sequência,
+// sem conquistas e sem estatística; 4) roda DEPOIS das respostas pendentes da aula (que já dão histórico ao cartão, então nada é contado
+// duas vezes); 5) só conta individual (a 167 não devolve item de Turma). Marca `bankSeed` no cartão: o "Trazer meu progresso"
+// (shared/progresso-trazer.js) sabe que esse histórico veio da aula e deixa o progresso de casa entrar se for mais recente.
+function bankCardHasSiteHistory(card){
+  if (!card) return true;
+  const seededOnly = card.bankSeed && card.lastReview === card.bankSeed.lastReview && (card.reps || 0) === (card.bankSeed.reps || 0);
+  if (seededOnly) return false;
+  return (card.reps || 0) > 0 || (card.state && card.state !== 'new') || !!card.lastReview;
+}
+const BANK_SEED_FIELDS = ['state', 'stability', 'difficulty', 'lastReview', 'due', 'reps', 'lapses', 'fsrsReps', 'fsrsLapses', 'interval'];
+// Aplica o estado do item num cartão nunca estudado. Devolve true se mudou algo. Função pura (testável sem rede).
+function bankSeedCardFromItem(card, item, nowMs){
+  if (!card || card.flashcardStatus !== 'active' || card.bankSeed) return false;
+  if ((card.reps || 0) > 0 || (card.state && card.state !== 'new') || card.lastReview) return false;
+  if (typeof rbItemFsrsCard !== 'function') return false;
+  const st = rbItemFsrsCard(item);
+  if (!st || !st.state || st.state === 'new' || !Number.isFinite(Number(st.due))) return false;
+  BANK_SEED_FIELDS.forEach(k => { if (st[k] !== undefined && st[k] !== null) card[k] = st[k]; });
+  card.bankSeed = { from: 'aula', at: nowMs || Date.now(), lastReview: card.lastReview, reps: card.reps || 0 };
+  return true;
+}
+async function seedBankCardsFromClass(){
+  if (typeof supabaseClient === 'undefined' || typeof CURRENT_USER === 'undefined' || !CURRENT_USER) return 0;
+  if (typeof progressLoadedOk !== 'undefined' && !progressLoadedOk) return 0;
+  let res;
+  try { res = await supabaseClient.rpc('get_my_bank_card_class_state', { p_language_app_key: APP_KEY }); } catch (e) { return 0; }
+  if (!res || res.error || !Array.isArray(res.data) || !res.data.length) return 0; // banco ainda sem a 167: nada muda
+  let n = 0;
+  const now = Date.now();
+  res.data.forEach(item => { if (bankSeedCardFromItem(bankReviewTargetCard(item.teacher_flashcard_id), item, now)) n += 1; });
+  if (n) { try { await saveState(); } catch (e) { /* o próximo salvamento leva junto */ } }
+  return n;
+}
+
 let _teacherDeliveriesLastRefresh = 0;
 async function refreshTeacherDeliveries(){
   if (typeof CURRENT_USER === 'undefined' || !CURRENT_USER) return;
@@ -117,6 +155,7 @@ async function refreshTeacherDeliveries(){
   try {
     if (typeof mergeTeacherFlashcardsIntoState === 'function') await mergeTeacherFlashcardsIntoState();
     const n = await applyPendingBankReviews();
+    await seedBankCardsFromClass(); // depois das respostas da aula: cartão novo que chegou agora nasce com o progresso do item
     if (typeof renderTopbarStats === 'function') renderTopbarStats();
     if (typeof muralApplyBadges === 'function') muralApplyBadges(); // +N da aba Aluno > Revisão
     return n;
