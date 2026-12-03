@@ -78,3 +78,15 @@ Textos novos (pt-BR e en, confiança ALTA): `fieldEditor.lang.pt/en`, `toast.voi
   colunas "New" (`--count-new`) e a legenda do gráfico da semana (pergunta para a dona).
 - Etapa 4a: pedido enviado à conversa "Banco de Revisão" (session_01MbTyCoU1yEuwCeRkWS9maB) para gerar, com a dona, o arquivo com o estado atual dos
   alunos de português no artifact (fora do repositório; a dona traz o arquivo para esta conversa).
+
+## 2026-12-03 (noite): 168 na produção, cores de função, comparação da Etapa 4a
+- `168_my_bank_card_class_state` na **produção** (autorizada pela dona): versão `20261203015520`; `security definer`, `search_path=public`, anon sem
+  permissão; hash dos itens igual antes e depois (`44311cea...`, 3.423 itens). Só muda algum cartão quando o código do site for publicado (PR).
+- Cores: só as cores da MARCA mudam por site (`--seal-red`, `--seal-red-dark`, `--brand-fill`); as de FUNÇÃO (Novo/Aprendendo/Revisar, memória,
+  acerto, erro, notas) são iguais em fr, zh e pt. O `--mem-mid` verde que tinha entrado no `pt/tema.css` saiu (no zh ele também é azul).
+- Etapa 4a: comparação (só leitura) do arquivo do artifact de 03/12 com a produção, fora do repositório (tem dados de alunos). Totais: 18 alunos
+  no arquivo (1 novo no site), 4.104 itens; 1.396 já existem no site; 2.708 novos (2.215 aprovados, 448 pendentes, 45 cortados); 396 com progresso
+  mais novo no artifact e 0 mais novo no site; 152 com status diferente; 97 com texto diferente; 57 itens só no site (dos 5 alunos que a rotina
+  do site leu até 09/11); 96 Récaps e 71 respostas. Nenhum aluno de português tem conta vinculada: nada disso toca FSRS de aluno.
+  O importador atual NÃO serve como está (cria aluno duplicado para quem não tem `import_key` e apaga/regrava as respostas importadas antes).
+  Aguardando as decisões da dona (seção 4 do plano).
