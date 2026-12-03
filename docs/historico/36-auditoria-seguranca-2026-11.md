@@ -556,3 +556,18 @@ site na Tela de Início e negou os alertas. Agora `pushHelpHTML('blocked')` em `
 iPhone/iPad: Ajustes do iPhone > Notificações > nome que aparece embaixo do ícone > Permitir Notificações > "Já liberei, tentar de
 novo" (chaves `push.help.iosBlocked.*`, pt-BR e en; sem citar "Francês", porque no site do chinês o ícone se chama "Chinês").
 Teste `tests/push-convite/test_playwright.js` 62/62 (4 checagens novas, B4b); `tests/i18n/test_i18n_unit.js` igual a antes (2340/2360, as 20 falhas são de outras conversas).
+
+## Adendo de Ferramentas de IA do Google Workspace (lido em 2026-12-03)
+
+E-mails do Google Cloud de 2026-11-30 (projetos `prof-brune-agenda` e `transcritor-prof-brune`) sobre os níveis Standard/Scaled das
+APIs do Workspace (Standard grátis; quem não fizer nada fica nele em 2027-04-01) e o [Workspace AI Tools Addendum](https://workspace.google.com/terms/ai-tools)
+(em vigor em 2027-02-01). Leitura do texto oficial (subagente web-fetch):
+- "GWS Access Tool" inclui qualquer software, com ou sem IA. A obrigação de MCP é só para agentes de IA; as regras de dados do item 2
+  valem para todos: 2(a) guardar só para "active, user-authorized tasks"; 2(b) 30 dias só para "Google Technical Information" (não dado
+  de usuário); 2(d) não guardar depois de desconectar; 2(e) sem scraping; 2(f) sem treino de modelo.
+- Google Agenda → site: `google_calendar_disconnect` (117) já apaga eventos, agendas e a ligação; ficam as aulas e as
+  `google_calendar_rules` (86, nome/e-mail do convidado → aluno). Cópia dos eventos: 3.741 linhas desde 2025-05. Notion:
+  `notion_disconnect` limpa o conteúdo das páginas.
+- Rotina do Banco: "Third-Party Access Tool" (conectores da Anthropic); MCP é com a Anthropic.
+- 4 perguntas no documento do advogado (aba "Auditoria de segurança"). Nada mudou no código. Lembrete para conferir o painel de uso
+  da API: `trig_01Te8WP6Bbj1HvSxSHVmMSd1` (2027-03-02). Projeto `transcritor-prof-brune`: fora do repositório, a autora vai dizer o que é.
