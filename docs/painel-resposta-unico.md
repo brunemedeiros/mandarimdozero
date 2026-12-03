@@ -83,6 +83,12 @@ As duas não mexem nos mesmos arquivos, exceto 2 linhas de `fr/index.html` e `zh
   para o resto. As Observações antigas não têm chaves; daqui para frente, marcar o francês com {} (autora e rotina do Banco).
 - **"Você escreveu"**: letra a letra no "quase" (`typedAttemptHTML`); por PALAVRA no erro (`typedAttemptWordsHTML`,
   `shared/core/licao-feedback.js`), porque uma frase muito diferente letra a letra vira uma sopa de traços.
+  P-072 (2026-12-03): passa pela forma de comparar do idioma (`LANG_HOOKS.typedAttemptForm`: no zh, pinyin numerado vira
+  marca de tom), escolhe a forma certa mais parecida e, em hanzi (sem espaços), marca CARACTERE por caractere.
+- **Cor automática só do idioma estudado** (P-073, 2026-12-03): o texto-fonte da marcação automática vem só dos campos no
+  idioma estudado (`reviewPanelFonte`, `shared/review-answer-extras.js`); no cartão invertido ou com pergunta em português,
+  palavras em português da explicação não ficam mais coloridas. Cloze: a frase sem as marcas `{{c1::...}}`.
+  Teste: `tests/painel-resposta/test_unit.js`.
 - **Sublinhado da letra errada reto** (antes ondulado), no site todo (`.conj-x`, `shared/licao-feedback.css`).
 - **Modo aula**: sem painel. Na resposta de um erro corrigido, as letras que mudaram ficam marcadas em verde (`.rb-fix`,
   `rbcAnswerHTML`); a explicação ganha o idioma estudado colorido (`rbcNoteHTML`).

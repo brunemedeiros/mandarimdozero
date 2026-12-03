@@ -148,6 +148,9 @@ Grátis: 1 por nível. Cada jogo novo: ~20 frases em pt-BR e en, revisor-conteud
    ORIGEM (sem progresso próprio, não conta partida). Curta 10 frases, Completa 20, equilibradas entre os jogos. Respostas
    alternativas: item com `typeOnly: true` nunca vai para a múltipla escolha; `alt: [{ f, note: { 'pt-BR', en } }]`: a
    forma escrita certinha vale como acerto, com o título "Também correto!", a nota e "A forma trabalhada aqui é X".
+   P-065 (decisão da autora, 2026-12-03): **abriu uma vez, fica aberta**. Os erros feitos na Revisão continuam contando no
+   jogo de origem (que pode voltar a "não concluído"), mas a Revisão não tranca de novo. Marca: `opened` (dia) em
+   `STATE.conjGames['revisao-a1']`, mantida por `mergeConjGamesState`. Teste: `tests/jogos-revisao-nivel/` (66/66).
    Mecanismo pronto; conteúdo (frases com alternativa) só com a aprovação da autora: o revisor achou 1 caso e 1 frase para
    trocar (`docs/jogos-respostas-alternativas.md`). Código: `shared/conj-games.js` (`mixes`, `pickMix`, `findGame`, alt no
    `answerTyped`), título opcional no `painelRespostaHTML`. Teste: `tests/jogos-revisao-nivel/` 60/60.

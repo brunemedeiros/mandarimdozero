@@ -90,6 +90,17 @@ const T = { 'pt-BR': { title: 'Revisão A1', locked: 'Conclua os 3 jogos do A1 p
       title: (document.querySelector('.cg-play[data-game="revisao-a1"] .challenge-card-expr') || {}).textContent }));
     check(L + 'os 3 concluídos: Revisão A1 abre', l3.play, l3);
     check(L + 'Revisão é Premium (selo)', l3.seal, l3);
+    // P-065 (decisão da autora, 2026-12-03): abriu uma vez, fica aberta, mesmo se um jogo de origem cair abaixo de 70%.
+    const l3b = await page.evaluate(() => { const g = CONJ_GAMES.find(x => x.level === 'A1'), salvo = JSON.stringify(STATE.conjGames[g.id]);
+      STATE.conjGames[g.id] = { items: Object.fromEntries(g.items.map(it => [String(it.id), { ok: false, at: '2000-01-01' }])), rounds: 3 };
+      CONJ_GAMES_UI.renderList();
+      const r = { opened: (STATE.conjGames['revisao-a1'] || {}).opened || null, play: !!document.querySelector('.cg-play[data-game="revisao-a1"]'),
+        locked: !!document.querySelector('.cg-mix-locked'), srcDone: conjGameStatus(g).done };
+      // salvar e carregar mantém a marca (mergeConjGamesState)
+      const alvo = {}; mergeConjGamesState(alvo, JSON.parse(JSON.stringify(STATE.conjGames))); r.merged = (alvo['revisao-a1'] || {}).opened || null;
+      STATE.conjGames[g.id] = JSON.parse(salvo); CONJ_GAMES_UI.renderList(); return r; });
+    check(L + 'abriu uma vez: fica aberta com um jogo abaixo de 70%', l3b.play && !l3b.locked && !l3b.srcDone && /^\d{4}-\d{2}-\d{2}$/.test(l3b.opened || ''), l3b);
+    check(L + 'marca de aberta sobrevive a salvar e carregar', l3b.merged === l3b.opened, l3b);
     check(L + 'título da Revisão', l3.title === tx.title, l3);
 
     // 3. Tela da Revisão: mapa com as frases dos 3 jogos e Curta x Completa
@@ -116,7 +127,7 @@ const T = { 'pt-BR': { title: 'Revisão A1', locked: 'Conclua os 3 jogos do A1 p
       return { gid: g.id, labels: lbl, expLabels: [g.opts.a.label, g.opts.b.label], rec, mix: STATE.conjGames['revisao-a1'] || null }; });
     check(L + 'opções com os nomes do jogo de origem', first.labels.join() === first.expLabels.join(), first);
     check(L + 'erro gravado no jogo de origem, hoje', first.rec && first.rec.ok === false && first.rec.at !== '2000-01-01', first.rec);
-    check(L + 'sem progresso próprio da Revisão', first.mix === null, first.mix);
+    check(L + 'sem progresso próprio da Revisão (só a marca de aberta, P-065)', !!first.mix && !!first.mix.opened && Object.keys(first.mix.items).length === 0 && !first.mix.rounds, first.mix);
     // termina a partida acertando o resto (escolha, escrita e Corrija o erro)
     for (let i = 0; i < 40; i++){
       await page.waitForTimeout(380);
@@ -131,7 +142,7 @@ const T = { 'pt-BR': { title: 'Revisão A1', locked: 'Conclua os 3 jogos do A1 p
       ownFix: CONJ_GAMES_UI.state.order.filter(x => x.own).length, ownG: CONJ_GAMES_UI.state.order.map((x, i) => x.own ? !!CONJ_GAMES_UI.state.gameAt[i] : true).every(Boolean) }));
     check(L + 'partida da Revisão chega ao resultado', res.result, res);
     check(L + 'o erro volta no Corrija o erro com o jogo de origem', res.ownFix === 1 && res.ownG, res);
-    check(L + 'Revisão não conta partida nos jogos de origem', res.rounds.every(r => r === 3) && res.mix === null, res);
+    check(L + 'Revisão não conta partida nos jogos de origem', res.rounds.every(r => r === 3) && !!res.mix && Object.keys(res.mix.items).length === 0 && !res.mix.rounds, res);
     // "Jogar de novo" abre outra Revisão
     await page.click('#cg-again'); await page.waitForSelector('.cg-choice');
     check(L + '"Jogar de novo" volta para a Revisão', await page.evaluate(() => CONJ_GAMES_UI.state.game.id === 'revisao-a1'));
