@@ -2862,7 +2862,8 @@ window.I18N_CATALOG['en'] = {
   'admin.overview.plans.free': 'Free', // ALTA
   'admin.overview.plans.premium': 'Premium', // ALTA
   'admin.overview.plans.note': 'You (admin and teacher) are left out of the counts. Cancelled, expired and pending payment will show up here once there are sales on the site.', // ALTA
-  'admin.overview.foot.tz': 'Days are counted in Brasília time. Analytics still counts in London time (UTC), so the daily numbers there may differ a little.', // ALTA
+  'admin.overview.foot.tz': 'Days are counted in Brasília time. Analytics still counts in UTC, so the daily numbers there may differ a little.', // ALTA
+  'admin.overview.note.portugues': 'Portuguese: the Portuguese site is not open yet, so Engagement and "At home" stay at zero. "In class" comes from reviews done in Review Bank class mode, and Students\' status uses the last study day saved on the account.', // ALTA
   'admin.overview.xp.title': 'Unusual XP', // ALTA
   'admin.overview.xp.note': 'Accounts with {limit} XP or more in a week, over the last 2 weeks (the real record is about 2,000). The site caps XP at {cap} per week for each language. It may just be a lot of studying; worth a look.', // ALTA
   'admin.overview.xp.amount': '{n} XP in the week of {week}', // ALTA

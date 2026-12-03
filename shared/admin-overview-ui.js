@@ -375,7 +375,9 @@ function aovBodyHTML(st, openable, remindFor){
   if (st.statsError) return aovErrorHTML();
   if (!st.stats) return aovLoadingHTML();
   const mine = st.scope === 'mine';
-  return `${aovXpAlertsHTML(st.xpAlerts)}${aovKpisHTML(st.stats, st.scope)}
+  // P-010: com o filtro Português os blocos parecem se contradizer (o site pt ainda não abriu): uma nota explica de onde vem cada número.
+  const ptNote = st.language === 'portugues' ? `<p class="p-subtitulo p-nota" data-aov="nota-portugues">${aovEsc(t('admin.overview.note.portugues'))}</p>` : '';
+  return `${ptNote}${aovXpAlertsHTML(st.xpAlerts)}${aovKpisHTML(st.stats, st.scope)}
     ${aovChartsHTML(st.stats)}
     ${aovWeekdayHTML(st.stats, st.days)}
     <div class="p-grade-2 aov-blocos">
