@@ -67,7 +67,7 @@ async function maybeAskUsernameChoice(){
   const { data, error } = await supabaseClient.rpc('my_username_choice_pending');
   if (error || data !== true) return; // sem a 111 no banco, ou já escolheu: nada aparece
   // espera outras janelas (idioma do site, "Eu falo...") fecharem, para não empilhar
-  const otherOpen = () => [...document.querySelectorAll('.app-modal-overlay:not(.uchoice-overlay)')].some(o => o.getClientRects().length > 0);
+  const otherOpen = () => [...document.querySelectorAll('.app-modal-overlay:not(.uchoice-overlay):not(.mov-fantasma)')].some(o => o.getClientRects().length > 0);
   for (let i = 0; i < 120 && otherOpen(); i++){
     await new Promise(r => setTimeout(r, 500));
   }

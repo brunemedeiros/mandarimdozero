@@ -119,6 +119,15 @@ async function site(browser, port, s){
     check(`${s}: e fica uma cópia só de desenho (sem id, inert, aria-hidden, sem clique)`, f.g && !f.gId && f.inert && f.aria === 'true' && f.pe === 'none', f);
     await sleep(260);
     check(`${s}: a cópia é apagada sozinha`, await page.evaluate(() => !document.querySelector('.mov-fantasma')));
+    // P-021 (2026-12-03): a cópia de uma janela que fechou não conta como janela aberta (senão os atalhos 1-4/Enter travam).
+    // Janela de Atalhos do teclado (abre com style.display='flex', a mesma que o teclado da lição respeita).
+    await page.evaluate(() => { document.getElementById('kbd-shortcuts-modal').style.display = 'flex'; }); await sleep(300);
+    const antesDeFechar = await page.evaluate(() => anyAppModalOpen());
+    await page.evaluate(() => document.getElementById('kbd-shortcuts-modal-close').click());
+    const p21 = await page.evaluate(() => ({ copia: !!document.querySelector('.app-modal-overlay.mov-fantasma'), aberta: anyAppModalOpen() }));
+    check(`${s}: com a janela aberta, o teclado da lição fica de lado`, antesDeFechar === true, antesDeFechar);
+    check(`${s}: logo depois de fechar, a cópia está na tela mas não conta como janela aberta`, p21.copia && p21.aberta === false, p21);
+    await sleep(260);
     check(`${s}: 0 erros de página`, errors.filter(e => !/createClient|Failed to fetch|NetworkError/.test(e)).length === 0, errors.slice(0, 3));
     await ctx.close();
   }

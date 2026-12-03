@@ -270,7 +270,7 @@
     } catch (e) { return null; }
   }
   function anotherModalOpen(){
-    return Array.prototype.some.call(document.querySelectorAll('.app-modal-overlay, dialog[open]'), function(el){
+    return Array.prototype.some.call(document.querySelectorAll('.app-modal-overlay:not(.mov-fantasma), dialog[open]'), function(el){
       return el.id !== 'comeback-modal' && (el.tagName === 'DIALOG' || (el.style.display !== 'none' && getComputedStyle(el).display !== 'none'));
     });
   }
