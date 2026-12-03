@@ -90,3 +90,7 @@ Textos novos (pt-BR e en, confiança ALTA): `fieldEditor.lang.pt/en`, `toast.voi
   do site leu até 09/11); 96 Récaps e 71 respostas. Nenhum aluno de português tem conta vinculada: nada disso toca FSRS de aluno.
   O importador atual NÃO serve como está (cria aluno duplicado para quem não tem `import_key` e apaga/regrava as respostas importadas antes).
   Aguardando as decisões da dona (seção 4 do plano).
+- Decisões da dona (2026-12-03) para a Etapa 4a: status diferente e texto diferente: **vale o artifact**; respostas do Modo aula: acrescentar as
+  novas **sem apagar** as de outubro; gravação: arquivo novo do artifact pouco antes, cópia de segurança fora do repositório, ensaio em banco local,
+  produção aluno por aluno. Os 57 itens que só existem no site (5 alunos da rotina): lista enviada à dona por expressão (no chat, não no repositório),
+  com a marca de quais têm um parecido no artifact; aguardando a escolha dela.
