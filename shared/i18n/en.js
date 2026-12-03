@@ -3606,13 +3606,13 @@ window.I18N_CATALOG['en'] = {
   'rb.endHelped': 'Got it with help', // ALTA
   'rb.endMissed': 'To go over again', // ALTA
   'rb.endRedo': 'Review the missed ones', // ALTA
-  'rb.endMore': '{n} more',
-  'rb.catAria': 'Categories',
-  'rb.cat.tudo': 'All',
-  'rb.cat.palavras': 'New words and expressions',
-  'rb.cat.gramatica': 'Grammar',
-  'rb.cat.pronuncia': 'Pronunciation',
-  'rb.cat.erros': 'Corrected mistakes',
+  'rb.endMore': '{n} more', // ALTA
+  'rb.catAria': 'Categories', // ALTA
+  'rb.cat.tudo': 'All', // ALTA
+  'rb.cat.palavras': 'New words and expressions', // ALTA
+  'rb.cat.gramatica': 'Grammar', // ALTA
+  'rb.cat.pronuncia': 'Pronunciation', // ALTA
+  'rb.cat.erros': 'Corrected mistakes', // ALTA
   'rb.endSome': '{n} to go over again.', // ALTA
   'rb.endTitle': 'End of the round', // ALTA
   'rb.error': 'Could not finish.', // ALTA
@@ -4520,6 +4520,27 @@ window.I18N_CATALOG['en'] = {
   'classBanner.sub': 'From your latest classes', // ALTA
   'classBanner.subReview': 'From your latest classes. A few minutes keeps everything fresh.', // ALTA
   'classBanner.cta': 'Review now ({n})', // ALTA
+  'progImp.link': 'Bring my progress from the old study page', // ALTA
+  'progImp.linkDone': 'Progress brought on {d}. Bring it again', // ALTA
+  'progImp.title': 'Bring my progress', // ALTA
+  'progImp.intro': 'Paste the code you copied on the old study page (the review notebook).', // ALTA
+  'progImp.codeLabel': 'Progress code', // ALTA
+  'progImp.check': 'Check', // ALTA
+  'progImp.cancel': 'Cancel', // ALTA
+  'progImp.close': 'Close', // ALTA
+  'progImp.errInvalid': 'That code does not look right. Copy the whole code again on the old study page.', // ALTA
+  'progImp.errExpired': 'That code is more than 60 days old. Create a new one on the old study page.', // ALTA
+  'progImp.errEmpty': 'That code has no studied items.', // ALTA
+  'progImp.errNetwork': 'I could not check it right now. Try again in a moment.', // ALTA
+  'progImp.found': 'I found {n} of {total} items', // ALTA
+  'progImp.rowEnter': 'Will be marked as "already studied"', // ALTA
+  'progImp.rowLearning': 'Still learning (unchanged)', // ALTA
+  'progImp.rowHas': 'Already have history here (unchanged)', // ALTA
+  'progImp.rowMissing': 'Not found here', // ALTA
+  'progImp.safe': 'Nothing is deleted or replaced. It gives no XP. You can bring it again without duplicating anything.', // ALTA
+  'progImp.confirm': { one: 'Bring {n} item', other: 'Bring {n} items' }, // ALTA
+  'progImp.doneTitle': { one: 'Done! {n} item brought', other: 'Done! {n} items brought' }, // ALTA
+  'progImp.doneBody': 'They show up again in Review when each one is due, as if you had studied them here.', // ALTA
   'trail.continue.eyebrowResume': 'Pick up where you left off', // ALTA
   'trail.continue.eyebrowStart': 'Start here', // ALTA
   'trail.moduleReview.title': 'Module review', // ALTA
