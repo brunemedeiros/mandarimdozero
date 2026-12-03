@@ -307,6 +307,11 @@ então no modo básico essa visita não chega ao GA4 (a origem fica registrada n
   da dona): uma origem fixa marcaria a mesma resposta em "Como conheceu" para todo lead, viesse de onde viesse.
 - Evento `abrir_aulas` (visita à `/aulas/`): criado pela dona no painel do GA4 sem código, 2026-12-03 (Administrador > Eventos > Criar
   evento: `event_name` = `page_view` e `page_location` contém `/aulas/`); só conta quem aceitou os cookies.
+- Evento `abrir_formulario_aulas` (clique no botão "Preencher o formulário"): criado pela dona do mesmo jeito, 2026-12-03
+  (`event_name` = `click` e `link_url` contém `docs.google.com/forms`; o botão sempre leva a `docs.google.com/forms/...` quando
+  o JavaScript roda). É o candidato a evento principal (estrela) quando aparecer. Também só conta depois do "Aceitar"; quem
+  clica no botão antes de escolher abre o formulário normalmente, sem medição. Estrela já dada: `abrir_teste_nivelamento`;
+  faltam `sign_up` e `click` aparecerem.
 
 ## Pontos em aberto
 
