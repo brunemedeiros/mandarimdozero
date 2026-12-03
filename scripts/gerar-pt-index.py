@@ -6,6 +6,7 @@ do fr/index.html (CSS que vai para shared/, script novo...). Agora o pt/index.ht
   - sem Conjugação, Desafios, Ditados e Metas (abas, telas, menus, CSS e scripts);
   - <html lang="en" data-site-langs="en">: o /pt só tem site em inglês (shared/i18n/i18n.js trava o idioma); catálogo en.js já no
     carregamento; sem o seletor "Idioma da interface";
+  - cor da marca: pt/tema.css (verde, opção D), ligado no fim do <head>;
   - título, descrição, cartões de rede social e nome no topo em inglês; textos de rodapé/exportação com as chaves do pt;
   - scripts do português: sem a camada do curso do fr; com shared/core/familias/latina-idiomas.js (teclado e regras do português).
 Depois de gerar, rode `node scripts/csp-atualizar.js` (lista do que a página pode carregar e a lista "busque já").
@@ -104,6 +105,8 @@ def gerar(fr):
         s = s[:i] + s[j:]
     s = rep(s, '<script src="../shared/core/familias/latina-licao.js"></script>\n',
             '<script src="../shared/core/familias/latina-licao.js"></script>\n<script src="../shared/core/familias/latina-idiomas.js"></script>\n')
+    # Cor da marca do /pt (opção D da dona, 2026-12-03): depois de todo o CSS da página, antes de fechar o <head>.
+    s = rep(s, '</head>\n', '<link rel="stylesheet" href="tema.css">\n</head>\n')
     aviso = '<!-- GERADO por scripts/gerar-pt-index.py a partir de fr/index.html: não edite à mão (mude o fr ou o gerador e rode de novo). -->\n'
     s = rep(s, '<head>\n', '<head>\n' + aviso)
     return s

@@ -53,17 +53,28 @@ Textos novos (pt-BR e en, confiança ALTA): `fieldEditor.lang.pt/en`, `toast.voi
   "Por hoje, faltam só os cartões da sua professora." (`review.today.onlyTeacher`; antes "Tudo em dia por hoje", que contradizia a faixa); site sem
   nenhuma unidade: "Nenhum Deck ainda. Crie um Deck para os seus próprios cartões." (`review.deck.noneYetNoTrail`; antes "Conclua uma lição...").
 - **Etapa 4: o cartão nasce com o progresso da aula** (aprovada para todos os sites em 2026-11-30):
-  - Migration `167_my_bank_card_class_state.sql` (só leitura, sem DROP; só conta individual, Turma fica de fora): `get_my_bank_card_class_state`.
+  - Migration `168_my_bank_card_class_state.sql` (só leitura, sem DROP; só conta individual, Turma fica de fora): `get_my_bank_card_class_state`.
     **Não aplicada** em Staging nem produção (a dona pediu para ver antes).
   - App: `seedBankCardsFromClass()`/`bankSeedCardFromItem()` em `shared/review-bank-student.js`, chamados no carregamento DEPOIS das respostas
     pendentes da aula e ao voltar para a aba. Só cartão NUNCA estudado no site; usa a mesma conversão do Modo aula (`rbItemFsrsCard`); sem XP,
-    sequência ou estatística; marca `bankSeed` no cartão. Sem a 167 no banco, nada muda.
+    sequência ou estatística; marca `bankSeed` no cartão. Sem a 168 no banco, nada muda.
   - Convivência com o "Trazer meu progresso" (outra conversa, PR #599, Etapa 5 do plano feita lá): cartão que só tem o histórico da aula aceita
     o progresso de casa se ele for MAIS RECENTE (`shared/progresso-trazer.js`, `bankProgressHomeLastReview`).
-  - Testes: `tests/banco-revisao-compartilhado/run.sh` 66/66 (7 novos da 167, Postgres local), `tests/banco-revisao/test_semear_aula.js` 17/17,
+  - Testes: `tests/banco-revisao-compartilhado/run.sh` 66/66 (7 novos da 168, Postgres local), `tests/banco-revisao/test_semear_aula.js` 17/17,
     `test_trazer_progresso.js` 13/13, `test_banner_professora.js` 106/106, `tests/pt-sem-trilha` 61/61, `test_sem_portugues_en` 6/6, CSP 12/12.
   - Limite conhecido: as fichas de português do Banco do site são cópias antigas (14/10). Para os alunos de português, a Etapa 4 só vale
     depois de trazer o estado atual do artifact (Etapa 4a: arquivo novo do artifact + importação que atualiza nível e data quando o do artifact
     for mais novo).
 - **Cor do `/pt`**: prévias de 4 verdes mostradas à dona (A bandeira com texto branco 3,6:1; B `#00B347` com texto escuro; C `#3CC46F` com texto
   escuro; D detalhes na cor da bandeira e botão `#008A34` com branco 4,5:1). Aguardando a escolha; vai num `pt/tema.css` ligado pelo gerador.
+
+## 2026-12-03 (tarde): 168 no Staging, cor D, pedido do arquivo da Etapa 4a
+- A migration da Etapa 4 virou **168** (`168_my_bank_card_class_state.sql`): o número 167 já tinha sido usado no Staging por outra conversa
+  (`167_teacher_class_links_cover`). Aplicada no **Staging** pela MCP: versão `20261203012230`; conferido: `security definer`, `search_path=public`,
+  anon sem permissão, authenticated com permissão, hash dos itens igual antes e depois (`203924be...`); chamada simulada como aluno vinculado
+  (transação desfeita): 8 cartões, 0 com progresso. **Produção: não aplicada** (aguarda a dona).
+- Cor do `/pt`: **opção D** escolhida pela dona: `pt/tema.css` (verde da bandeira `#009C3B` nos detalhes, `#008A34` com branco nas caixas com texto,
+  4,5:1), ligado no fim do `<head>` pelo gerador; no SW. Testes `tests/cores-marca/*` todos ok, `tests/pt-sem-trilha` 61/61. Ainda em azul: o tom das
+  colunas "New" (`--count-new`) e a legenda do gráfico da semana (pergunta para a dona).
+- Etapa 4a: pedido enviado à conversa "Banco de Revisão" (session_01MbTyCoU1yEuwCeRkWS9maB) para gerar, com a dona, o arquivo com o estado atual dos
+  alunos de português no artifact (fora do repositório; a dona traz o arquivo para esta conversa).

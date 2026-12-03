@@ -22,6 +22,7 @@ const PRECACHE_URLS = [
   OFFLINE_URL,
   './',
   './index.html',
+  './tema.css',
   './app.js',
   './content.js',
   './curriculum-changes.js',

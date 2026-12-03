@@ -1,0 +1,24 @@
+/* Cor da marca do /pt (opção D, escolhida pela dona em 2026-12-03): verde da bandeira do Brasil (#009C3B) nos detalhes
+   (bordas, links, ícones) e, nas caixas com texto (botões, abas e chips selecionados, contadores), um tom um pouco mais
+   escuro (#008A34) com texto branco, contraste 4,5:1, igual nos dois temas. O resto da paleta é a do fr (família latina).
+   Ligado pelo scripts/gerar-pt-index.py depois do <style> da página; mesmos seletores dos 3 blocos de tema do fr. */
+:root{
+  --seal-red: #009C3B;
+  --seal-red-dark: #006B29;
+  --brand-fill: #008A34; --brand-fill-hover: #006B29; --on-brand-fill: #FFFFFF;
+  --mem-mid: #009C3B;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --seal-red: #2FCB6B;
+    --seal-red-dark: #8BE3AC;
+    --brand-fill: #008A34; --brand-fill-hover: #006B29; --on-brand-fill: #FFFFFF;
+    --mem-mid: #2FCB6B;
+  }
+}
+:root[data-theme="dark"]{
+  --seal-red: #2FCB6B;
+  --seal-red-dark: #8BE3AC;
+  --brand-fill: #008A34; --brand-fill-hover: #006B29; --on-brand-fill: #FFFFFF;
+  --mem-mid: #2FCB6B;
+}

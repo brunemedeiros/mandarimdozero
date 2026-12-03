@@ -1,4 +1,4 @@
-// O cartão da professora nasce com o progresso da AULA (migration 167; Etapa 4 de docs/i18n/pt-sem-trilha-plano.md).
+// O cartão da professora nasce com o progresso da AULA (migration 168; Etapa 4 de docs/i18n/pt-sem-trilha-plano.md).
 // Funções puras + a chamada com o banco simulado + a convivência com o "Trazer meu progresso".
 // Rodar: node tests/banco-revisao/test_semear_aula.js
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -49,7 +49,7 @@ check('cartão em aprendizado hoje (sem reps, com lastReview) conta como estudad
   check('a metade reversa (-b) não muda', cards[1].state === 'new' && !cards[1].bankSeed);
   ctx.supabaseClient = { rpc: async () => ({ error: { code: 'PGRST202' } }) };
   saves.length = 0;
-  check('banco sem a 167: nada muda e nada é salvo', (await R('seedBankCardsFromClass()')) === 0 && saves.length === 0);
+  check('banco sem a 168: nada muda e nada é salvo', (await R('seedBankCardsFromClass()')) === 0 && saves.length === 0);
   ctx.progressLoadedOk = false;
   check('progresso não carregado: não faz nada', (await R('seedBankCardsFromClass()')) === 0);
   ctx.progressLoadedOk = true;

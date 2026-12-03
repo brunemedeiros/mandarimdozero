@@ -65,7 +65,7 @@ function bankProgressPlan(entries, bankItems, cards){
     const card = b ? cardOf(b.teacher_flashcard_id) : null;
     if (!card || used.has(card.id)){ plan.missing += 1; return; }
     used.add(card.id);
-    // Histórico que veio só da AULA (cartão nascido com o progresso do item, migration 167): não é estudo no site; vale o mais recente.
+    // Histórico que veio só da AULA (cartão nascido com o progresso do item, migration 168): não é estudo no site; vale o mais recente.
     const seededOnly = !!card.bankSeed && typeof bankCardHasSiteHistory === 'function' && !bankCardHasSiteHistory(card);
     const hasHistory = !seededOnly && ((card.reps || 0) > 0 || (card.state && card.state !== 'new') || !!card.lastReview);
     if (hasHistory){ plan.has += 1; return; }

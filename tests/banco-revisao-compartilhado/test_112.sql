@@ -212,36 +212,36 @@ set local role anon;
 insert into r select pg_temp.try('select get_my_bank_item_keys(''frances'')') <> 'ok', '166: anon não executa';
 reset role;
 
--- ===== 167: get_my_bank_card_class_state (o cartão nasce com o progresso da aula) =====
+-- ===== 168: get_my_bank_card_class_state (o cartão nasce com o progresso da aula) =====
 -- Caio (conta individual, S2): o item dele já tem estado (fsrs e escada) das respostas acima.
 select pg_temp.as_user(pg_temp.g('C')); set local role authenticated;
 insert into r select exists (select 1 from get_my_bank_card_class_state('frances') where teacher_flashcard_id = pg_temp.g('cC')::bigint
-  and fsrs ->> 'state' = 'review' and last_result = 'errou'), '167: Caio recebe o estado do item do cartão dele (fsrs e último resultado)';
-insert into r select (select count(*) from get_my_bank_card_class_state('portugues')) = 0, '167: outro idioma volta vazio';
+  and fsrs ->> 'state' = 'review' and last_result = 'errou'), '168: Caio recebe o estado do item do cartão dele (fsrs e último resultado)';
+insert into r select (select count(*) from get_my_bank_card_class_state('portugues')) = 0, '168: outro idioma volta vazio';
 reset role;
 -- Ana é de TURMA (S1): o estado do item é da turma inteira, não vai para o cartão dela.
 select pg_temp.as_user(pg_temp.g('A')); set local role authenticated;
-insert into r select (select count(*) from get_my_bank_card_class_state('frances')) = 0, '167: aluna de turma não recebe o estado do item da turma';
+insert into r select (select count(*) from get_my_bank_card_class_state('frances')) = 0, '168: aluna de turma não recebe o estado do item da turma';
 reset role;
 select pg_temp.as_user(pg_temp.g('T')); set local role authenticated;
-insert into r select (select count(*) from get_my_bank_card_class_state('frances')) = 0, '167: professora não tem cartão como aluna: vazio';
+insert into r select (select count(*) from get_my_bank_card_class_state('frances')) = 0, '168: professora não tem cartão como aluna: vazio';
 reset role;
 set local role anon;
-insert into r select pg_temp.try('select get_my_bank_card_class_state(''frances'')') <> 'ok', '167: anon não executa';
+insert into r select pg_temp.try('select get_my_bank_card_class_state(''frances'')') <> 'ok', '168: anon não executa';
 reset role;
 -- Só leitura: nada muda no banco ao chamar.
-insert into v select 'h167', pg_temp.sq('select md5(string_agg(i.id::text || coalesce(i.fsrs::text, '''') || i.level || coalesce(i.due_date::text, ''''), '','' order by i.id)) from review_bank_items i');
+insert into v select 'h168', pg_temp.sq('select md5(string_agg(i.id::text || coalesce(i.fsrs::text, '''') || i.level || coalesce(i.due_date::text, ''''), '','' order by i.id)) from review_bank_items i');
 select pg_temp.as_user(pg_temp.g('C')); set local role authenticated;
 select count(*) from get_my_bank_card_class_state('frances');
 reset role;
-insert into r select pg_temp.sq('select md5(string_agg(i.id::text || coalesce(i.fsrs::text, '''') || i.level || coalesce(i.due_date::text, ''''), '','' order by i.id)) from review_bank_items i') = pg_temp.g('h167'), '167: chamar não altera nenhum item (hash igual)';
+insert into r select pg_temp.sq('select md5(string_agg(i.id::text || coalesce(i.fsrs::text, '''') || i.level || coalesce(i.due_date::text, ''''), '','' order by i.id)) from review_bank_items i') = pg_temp.g('h168'), '168: chamar não altera nenhum item (hash igual)';
 
 -- ===== Vínculo inativo =====
 update teacher_students set status = 'removed' where teacher_id = pg_temp.g('T')::uuid and student_id = pg_temp.g('C')::uuid;
 select pg_temp.as_user(pg_temp.g('C')); set local role authenticated;
 insert into r select log_my_bank_review(pg_temp.g('cC')::bigint, 2, false, null) = false, 'sem vínculo ativo: false';
 insert into r select (select count(*) from get_my_bank_item_keys('frances')) = 0, '166: sem vínculo ativo, nada volta';
-insert into r select (select count(*) from get_my_bank_card_class_state('frances')) = 0, '167: sem vínculo ativo, nada volta';
+insert into r select (select count(*) from get_my_bank_card_class_state('frances')) = 0, '168: sem vínculo ativo, nada volta';
 reset role;
 
 select (case when ok then 'ok|' else 'FALHA|' end) || name from r;

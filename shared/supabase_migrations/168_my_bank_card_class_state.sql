@@ -1,4 +1,4 @@
--- 167: o cartão da professora nasce com o progresso da AULA (Etapa 4 de docs/i18n/pt-sem-trilha-plano.md; aprovada pela dona
+-- 168: o cartão da professora nasce com o progresso da AULA (Etapa 4 de docs/i18n/pt-sem-trilha-plano.md; aprovada pela dona
 -- em 2026-11-30 para todos os sites). 2026-12-03.
 --
 -- Problema: "Gerar cartões" cria o cartão do aluno, mas o FSRS dele mora no progresso do próprio aluno (só o dono grava), então o

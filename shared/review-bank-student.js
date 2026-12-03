@@ -108,12 +108,12 @@ async function applyPendingBankReviews(){
   return applied;
 }
 
-// ---------- O cartão nasce com o progresso da AULA (migration 167; Etapa 4 de docs/i18n/pt-sem-trilha-plano.md, dona 2026-11-30) ----------
+// ---------- O cartão nasce com o progresso da AULA (migration 168; Etapa 4 de docs/i18n/pt-sem-trilha-plano.md, dona 2026-11-30) ----------
 // O cartão da professora chega "novo" na conta do aluno mesmo quando o item já tem progresso no Modo aula (ou veio do artifact com a
 // escada antiga). Aqui, cartão que NUNCA foi estudado no site recebe o estado do item (rbItemFsrsCard, a mesma conversão do Modo aula).
 // Regras: 1) cartão com qualquer histórico no site nunca muda; 2) item sem progresso (novo) não muda nada; 3) sem XP, sem sequência,
 // sem conquistas e sem estatística; 4) roda DEPOIS das respostas pendentes da aula (que já dão histórico ao cartão, então nada é contado
-// duas vezes); 5) só conta individual (a 167 não devolve item de Turma). Marca `bankSeed` no cartão: o "Trazer meu progresso"
+// duas vezes); 5) só conta individual (a 168 não devolve item de Turma). Marca `bankSeed` no cartão: o "Trazer meu progresso"
 // (shared/progresso-trazer.js) sabe que esse histórico veio da aula e deixa o progresso de casa entrar se for mais recente.
 function bankCardHasSiteHistory(card){
   if (!card) return true;
@@ -138,7 +138,7 @@ async function seedBankCardsFromClass(){
   if (typeof progressLoadedOk !== 'undefined' && !progressLoadedOk) return 0;
   let res;
   try { res = await supabaseClient.rpc('get_my_bank_card_class_state', { p_language_app_key: APP_KEY }); } catch (e) { return 0; }
-  if (!res || res.error || !Array.isArray(res.data) || !res.data.length) return 0; // banco ainda sem a 167: nada muda
+  if (!res || res.error || !Array.isArray(res.data) || !res.data.length) return 0; // banco ainda sem a 168: nada muda
   let n = 0;
   const now = Date.now();
   res.data.forEach(item => { if (bankSeedCardFromItem(bankReviewTargetCard(item.teacher_flashcard_id), item, now)) n += 1; });
