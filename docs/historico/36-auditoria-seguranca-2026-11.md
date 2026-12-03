@@ -530,3 +530,21 @@ desses: comparar com esta tabela antes de refazer.
 - **`push-send` v14 na produção** (2026-11-28, autorizado pela autora; Staging v2 antes, mesmo código, `ezbr_sha256` `ac94a876...`):
   `tests/push-cors/` 3/3 no Staging e 4/4 na produção. O site não lê esses campos (chamada "dispara e esquece"). Voltar atrás: v13 =
   commit `985c118d` de `supabase/functions/push-send/index.ts`.
+
+## Checklist de 21 itens (@c4msg, 2026-11-28): o que a tabela acima não cobria
+Só leitura; nada mudou em produção.
+- **Teste "como estranho"** (chave pública, sem login, GET com `limit=1` nas 76 tabelas/visões de `public`): 25 vazias, 44 recusadas
+  (`42501`/`PGRST205`, inclusive `profiles` e `profile_private`), 7 entregam dados e todas são catálogo sem dado pessoal (`badge_catalog`,
+  `challenges` só os 227 publicados (rascunhos: 0), `decks` só os do curso (de pessoa: 0), `notification_rules`, `notification_templates`,
+  `permission_catalog`, `role_permissions`). Detalhe leve: os 10 modelos de aviso desligados também são legíveis (só texto de mensagem).
+- **Git**: 210 versões novas desde 24/11 em todas as branches, sem chave/senha (`sb_secret_`, `re_`, `service_role`, chave privada,
+  `ghp_`, `AIza`, Notion `secret_`, Slack) e sem JWT novo.
+- **Debug**: nenhum modo de depuração ligado; o único interruptor de teste (`window.__CONSENT_TEST__`, `shared/consent.js`) só habilita
+  o aviso de cookies nos testes.
+- **Envio de arquivos (Storage)**: as 5 pastas têm limite de tamanho e só a dona logada envia/apaga. Fechadas: `mural`, `report-screenshots`
+  (leitura só admin), `support-materials` (tipos livres por decisão da autora). Abertas pelo link, de propósito: `avatars` (foto de perfil) e
+  `flashcard-media` (mídia dos cartões), ambas só com tipos de imagem/áudio.
+- **Área da professora/admin**: decide no servidor (`is_admin()` nas 16 regras, 150; papéis 075/076); esconder botão na tela é só visual.
+- **Cabeçalhos**: o GitHub Pages não deixa configurar cabeçalhos. Compensado por CSP em `<meta>` e anti-moldura (25/11); `http://` vira
+  `https://` (301). Sem HSTS e sem `X-Content-Type-Options` (limite do GitHub Pages; só mudando a hospedagem, por exemplo para a
+  Cloudflare). `access-control-allow-origin: *` nos arquivos do site é normal (arquivos públicos).
