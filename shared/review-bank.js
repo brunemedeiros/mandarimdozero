@@ -298,7 +298,7 @@ function rbItemHTML(i, s){
       <div class="rb-q">${rbH(i.question)}</div>
       ${i.wrong_form ? `<div class="rb-wrong">${rbH(i.wrong_form)}</div>` : ''}
       <div class="rb-a">${rbH(i.answer)}</div>
-      ${i.explanation ? `<div class="rb-obs">${rbH(i.explanation)}</div>` : ''}
+      ${i.explanation ? `<div class="rb-obs">${typeof painelRespostaRico === 'function' ? painelRespostaRico(i.explanation) : rbH(i.explanation)}</div>` : ''}
       ${i.check_note ? `<div class="rb-doubt"><strong>${rbH(rbt('toCheckColon'))}</strong> ${rbH(i.check_note)}</div>` : ''}
       ${prop ? rbProposalHTML(i, prop) : ''}
       ${rbRequestsHTML(i)}

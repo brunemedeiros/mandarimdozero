@@ -813,7 +813,7 @@ const BANK_STUB = (who, appKey) => {
             res.obsBefore = mount.querySelector('.review-observation') ? 1 : 0;
             const input = mount.querySelector('#cloze-review-input'); input.value = typed;
             mount.querySelector('#cloze-review-verify-btn').click();
-            res.almostLabel = !!mount.querySelector('.review-almost'); res.obsAfter = !!mount.querySelector('.review-observation');
+            res.almostLabel = !!mount.querySelector('.review-almost'); res.obsAfter = !!mount.querySelector('.review-observation') || /Concorda com o sujeito/.test((mount.querySelector('.painel-resposta .pr-explicacao') || {}).textContent || ''); // 2026-12-01: a Observação virou a fala da Prof. Brune no painel de resposta
             const msg = (mount.querySelector('.review-almost') || {}).textContent || '';
             const btns = mount.querySelectorAll('.typed-grade .grade-btn').length;
             if (btns) mount.querySelector('.typed-grade [data-grade="' + (pick || 2) + '"]').click(); else mount.querySelector('#cloze-continue-btn').click();
