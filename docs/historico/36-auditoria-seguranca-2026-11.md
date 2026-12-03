@@ -548,3 +548,11 @@ Só leitura; nada mudou em produção.
 - **Cabeçalhos**: o GitHub Pages não deixa configurar cabeçalhos. Compensado por CSP em `<meta>` e anti-moldura (25/11); `http://` vira
   `https://` (301). Sem HSTS e sem `X-Content-Type-Options` (limite do GitHub Pages; só mudando a hospedagem, por exemplo para a
   Cloudflare). `access-control-allow-origin: *` nos arquivos do site é normal (arquivos públicos).
+
+## P-030 (revisão diária, 2026-12-03): iPhone com o site na Tela de Início e alertas negados
+
+A caixa de ajuda de Configurações > Notificações mostrava os passos do Android (navegador, cadeado) para o iPhone que já tem o
+site na Tela de Início e negou os alertas. Agora `pushHelpHTML('blocked')` em `shared/push-convite.js` tem um caso próprio para o
+iPhone/iPad: Ajustes do iPhone > Notificações > nome que aparece embaixo do ícone > Permitir Notificações > "Já liberei, tentar de
+novo" (chaves `push.help.iosBlocked.*`, pt-BR e en; sem citar "Francês", porque no site do chinês o ícone se chama "Chinês").
+Teste `tests/push-convite/test_playwright.js` 62/62 (4 checagens novas, B4b); `tests/i18n/test_i18n_unit.js` igual a antes (2340/2360, as 20 falhas são de outras conversas).
