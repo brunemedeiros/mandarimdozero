@@ -37,6 +37,14 @@
 .painel .aov-pessoa small{ color: var(--p-tinta-suave); }
 .painel .aov-pessoa-extra{ display: block; }
 .painel button.aov-ficha{ width: auto; margin: 0; padding: .3rem .8rem; font-size: .85rem; }
+/* Escrever lembrete (162): botão ao lado do "Abrir ficha" nas listas Nenhum e Parado */
+.painel .aov-pessoa-acoes{ display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .35rem .5rem; }
+.painel button.aov-lembrete{ width: auto; margin: 0; padding: .3rem .8rem; font-size: .85rem; }
+.painel .aov-lembrete-enviado{ font-size: .8rem; }
+#dlg-lembrete textarea{ min-height: 12rem; }
+#dlg-lembrete .rem-acoes{ justify-content: flex-end; margin-top: .5rem; }
+#dlg-lembrete .rem-acoes .rem-restaurar{ margin-right: auto; }
+#dlg-lembrete .btn-motivo{ margin: .5rem 0 0; color: var(--p-tinta-suave); font-size: .9rem; }
 
 .painel .aov-sits{ display: flex; flex-wrap: wrap; gap: .5rem; }
 .painel button.aov-sit{ display: inline-flex; align-items: center; gap: .5rem; width: auto; margin: 0; padding: .45rem .75rem;
@@ -51,8 +59,27 @@
 .painel .aov-exit-sub{ margin: 1rem 0 .25rem; font-size: 1rem; }
 .painel [data-aov="saida-motivos"] details{ margin-top: .5rem; }
 
+/* Precisa de você e saúde das rotinas (Fase 2). Luzes = selos do painel (p-selo--ok/aviso/erro), com ícone e texto (a cor nunca é a única pista). */
+.painel .aov-atencao{ margin: 0 0 1rem; }
+.painel .aov-pendencias{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .6rem; }
+.painel button.aov-pend{ display: flex; align-items: center; gap: .75rem; width: 100%; margin: 0; padding: .6rem .75rem; text-align: left;
+  border: 1px solid var(--p-linha); border-radius: var(--p-raio-controle); background: var(--p-bg); color: var(--p-tinta); font: inherit; cursor: pointer; }
+.painel button.aov-pend:hover{ background: var(--p-superficie); border-color: var(--p-borda-campo); }
+.painel button.aov-pend:focus-visible{ outline: 2px solid var(--p-marca); outline-offset: 2px; }
+.painel .aov-pend-num{ min-width: 2.2rem; font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.painel .aov-pend-txt{ display: grid; gap: .1rem; }
+.painel .aov-pend-txt small{ color: var(--p-tinta-suave); font-weight: 600; }
+.painel button.aov-pend--zero .aov-pend-num{ color: var(--p-tinta-suave); }
+.painel .aov-tudo-em-dia{ margin: 0 0 .6rem; font-weight: 800; }
+.painel .aov-rot-titulo{ margin: 1rem 0 .4rem; font-size: 1rem; }
+.painel .aov-rotinas{ list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.painel .aov-rot{ display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; margin: 0; list-style: none; }
+.painel .aov-rot .p-selo{ min-width: 8.5rem; justify-content: flex-start; }
+.painel .aov-rot-nome{ font-weight: 700; }
+.painel .aov-rot-quando, .painel .aov-rot-nota{ color: var(--p-tinta-suave); }
+
 @media (max-width: 640px){
   .painel .aov-grafico svg{ height: 160px; }
   .painel [data-aov="numeros"], .painel [data-aov="revisoes"] .p-indicadores, .painel [data-aov="plano"] .p-indicadores{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
-  .painel button.aov-faixa, .painel button.aov-sit, .painel button.aov-ficha, .painel .aov-filtro .p-seg button{ min-height: 44px; }
+  .painel button.aov-faixa, .painel button.aov-sit, .painel button.aov-ficha, .painel button.aov-lembrete, #dlg-lembrete .rem-acoes button, .painel button.aov-pend, .painel .aov-filtro .p-seg button{ min-height: 44px; }
 }

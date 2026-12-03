@@ -428,9 +428,31 @@ function wireDeckMoreMenuGlobal(){
   document.addEventListener('click', (e) => {
     document.querySelectorAll('.deck-more-menu[open]').forEach(m => { if (!m.contains(e.target)) m.open = false; });
   });
+  // Teclado e "abre para cima" (regras 2 e 3 de .claude/rules/menus-suspensos.md).
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') document.querySelectorAll('.deck-more-menu[open]').forEach(m => { m.open = false; });
+    if (e.key === 'Escape'){
+      document.querySelectorAll('.deck-more-menu[open]').forEach(m => {
+        const tinhaFoco = m.contains(document.activeElement);
+        m.open = false;
+        if (tinhaFoco) m.querySelector(':scope > summary')?.focus();
+      });
+      return;
+    }
+    const sum = e.target.closest && e.target.closest('.deck-more-menu > summary');
+    if (sum && e.key === 'ArrowDown'){
+      e.preventDefault(); const m = sum.parentElement; m.open = true;
+      deckMoreMenuPosition(m); m.querySelector('[role="menuitem"]')?.focus(); return;
+    }
+    const m = e.target.closest && e.target.closest('.deck-more-menu[open]');
+    if (m && m.contains(e.target) && !sum) window.MenusSuspensos?.setas(e, m.querySelectorAll('[role="menuitem"]'));
   });
+  document.addEventListener('toggle', (e) => {
+    const m = e.target; if (!m.matches || !m.matches('.deck-more-menu')) return;
+    if (m.open) deckMoreMenuPosition(m); else m.removeAttribute('data-abre');
+  }, true);
+}
+function deckMoreMenuPosition(m){
+  window.MenusSuspensos?.abrirAcima(m, m.querySelector(':scope > summary'), m.querySelector('.deck-more-menu-list'));
 }
 
 function wireDeckBrowserTable(box){

@@ -95,11 +95,14 @@ function renderClozeCard(mountEl, card, localState, callbacks){
         ${LANG_HOOKS.reviewTyped.inputExtraHTML(view.compareAnswerText)}
         <button class="btn btn-primary btn-block" id="cloze-review-verify-btn">${t('common.verify')}</button>
       </div>
-    ` : `${localState.ptBr ? typedPtBrNoteHTML(localState.ptBr) : LANG_HOOKS.reviewTyped.hintHTML(localState)}${reviewObservationHTML(card)}${typedResultActionsHTML(card, localState)}`}
+    ` : reviewAnswerPanelHTML(card, { estado: reviewTypedEstado(localState), frase: renderClozeText(view.rawSentenceText, view.markId, { reveal: true }), traducao: view.translation && view.translation.text,
+        fraseFalavel: true, typed: localState.typedAnswer, expected: view.compareAnswerText,
+        hint: localState.ptBr ? typedPtBrNoteHTML(localState.ptBr) : LANG_HOOKS.reviewTyped.hintHTML(localState),
+        idContinuar: 'cloze-continue-btn', rodape: reviewTypedEstado(localState) === 'certo' ? typedResultActionsHTML(card, localState) : null })}
   `;
   movimentoCartaoRevisao(mountEl, card);
 
-
+  if (answered) wireAudioButtons(mountEl, card.__isPreviewCard); // 🔊 da frase no painel de resposta
   wireCustomAudioButtons(mountEl);
 
   if (!answered){
@@ -222,7 +225,11 @@ function renderTypeAnswerCard(mountEl, card, localState, callbacks){
         ${LANG_HOOKS.reviewTyped.inputExtraHTML(view.compareAnswerText)}
         <button class="btn btn-primary btn-block" id="cloze-review-verify-btn">${t('common.verify')}</button>
       </div>
-    ` : `${localState.ptBr ? typedPtBrNoteHTML(localState.ptBr) : LANG_HOOKS.reviewTyped.hintHTML(localState)}${reviewObservationHTML(card)}${typedResultActionsHTML(card, localState)}`}
+    ` : reviewAnswerPanelHTML(card, { estado: reviewTypedEstado(localState), frase: view.displayAnswerText,
+        fraseFalavel: isStudyLanguageField(view.answer, APP_KEY), typed: localState.typedAnswer, expected: view.compareAnswerText,
+        hint: localState.ptBr ? typedPtBrNoteHTML(localState.ptBr) : LANG_HOOKS.reviewTyped.hintHTML(localState),
+        fonte: [view.displayAnswerText, view.prompt && view.prompt.text].join(' '),
+        idContinuar: 'cloze-continue-btn', rodape: reviewTypedEstado(localState) === 'certo' ? typedResultActionsHTML(card, localState) : null })}
   `;
   movimentoCartaoRevisao(mountEl, card);
 

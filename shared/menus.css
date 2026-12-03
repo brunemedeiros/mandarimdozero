@@ -1,0 +1,12 @@
+/* Menus suspensos do app (fr, zh e os próximos sites). Regras: .claude/rules/menus-suspensos.md.
+   Carregado depois do <style> de cada index.html. A marca data-abre="acima" é posta por shared/menus.js (MenusSuspensos.abrirAcima). */
+
+/* Regra 2: sem espaço embaixo, abre para cima. */
+.friend-card-menu[data-abre="acima"]{ top:auto; bottom:40px; }
+.deck-more-menu[data-abre="acima"] > .deck-more-menu-list{ top:auto; bottom:calc(100% + 6px); }
+.deck-more-menu[data-abre="acima"] > .deck-more-menu-list, .friend-card-menu[data-abre="acima"]{ transform-origin: bottom right; }
+
+/* Regra 1: itens com 44 px no celular. */
+@media (max-width: 899px){
+  .friend-card-menu button{ min-height:44px; }
+}

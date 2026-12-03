@@ -14,6 +14,12 @@ done
 $P perfilpriv -f "$MIG/080_private_profile.sql" >/dev/null
 echo "migrations aplicadas (até 080, 080 duas vezes)"
 psql -h /tmp/pg -p 54329 -U pguser perfilpriv -q -At -f "$HERE/test_080.sql" 2>&1 | grep -v '^\s*$'
+echo "--- 159 (conquistas seguem a privacidade do perfil; aplicada duas vezes) ---"
+$P perfilpriv -f "$MIG/159_earned_badges_private_read.sql" >/dev/null && $P perfilpriv -f "$MIG/159_earned_badges_private_read.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser perfilpriv -q -At -f "$HERE/test_159.sql" 2>&1 | grep -v '^\s*$'
+echo "--- 165 (selos dados à mão seguem a privacidade do perfil; aplicada duas vezes) ---"
+$P perfilpriv -f "$MIG/165_badge_grants_private_read.sql" >/dev/null && $P perfilpriv -f "$MIG/165_badge_grants_private_read.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser perfilpriv -q -At -f "$HERE/test_165.sql" 2>&1 | grep -v '^\s*$'
 echo "--- Deck público com a 080 ---"
 for t in test_public_deck test_media_independence test_hardening test_071 test_duplicates test_duplicates_hjk; do
   psql -h /tmp/pg -p 54329 -U pguser perfilpriv -q -f "$ROOT/tests/fase-public-deck/$t.sql" 2>&1 | grep -E "RESULTADO|FALHA"

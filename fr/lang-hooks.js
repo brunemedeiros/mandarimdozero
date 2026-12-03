@@ -62,7 +62,7 @@ const LANG_HOOKS = (typeof defineLangHooks === 'function' ? defineLangHooks : (h
   itemAnswerHTML: (i) => `<div class="feedback-correct-line">${t('feedback.correctAnswerColon')} <strong>${i.f}</strong> ${audioBtnHTML(i.f)}</div><div class="feedback-phrase-trans">${i.t}</div>`,
   originPhraseHTML: (o) => `<strong>${o.f}</strong><br>${o.t}`,
   typedAnswer: {
-    verdict: (given, x) => { const r = lessonTypedAnswerResult(given, x.f); return { ok: r === 'ok' || r === 'quase', almost: r === 'quase', toneOnly: false }; },
+    verdict: (given, x) => { const r = lessonTypedAnswerResult(given, x.f); return { ok: r === 'ok' || r === 'quase', almost: r === 'quase', almostKind: r === 'quase' ? lessonTypedAlmostKind(given, x.f) : null, toneOnly: false }; },
     expected: (x) => x.f,
     inputExtraHTML: (x) => frAccentPickerHTML(x.f),
     wireInputExtra: (root, inputEl) => wireFrAccentPicker(root.querySelector('.fr-accent-picker'), inputEl),
@@ -130,8 +130,9 @@ const LANG_HOOKS = (typeof defineLangHooks === 'function' ? defineLangHooks : (h
     elisao: true,
     // Artigos que caem do termo do vocabulário para destacar o substantivo nas falas do diálogo ("la sœur" -> "sœur").
     artigos: ['le', 'la', 'les', "l'", 'un', 'une', 'des'],                       // ditado: "j' ai" -> "j'ai" antes de comparar
-    acentoNaDigitacao: 'tolerante',     // exercícios de digitar: acento NÃO conta (decisão de 2026-09-16)
-    ligadurasNaDigitacao: true,         // "soeur" por "sœur" = Quase (decisão da dona, 2026-10-15)
+    acentoNaDigitacao: 'quase',         // exercícios de digitar da trilha: falta/troca de acento = Quase (decisão da autora, 2026-11-29; era 'tolerante', de 2026-09-16)
+    ligadurasNaDigitacao: true,         // "soeur" por "sœur" na trilha (Digite o que ouviu e lacuna digitada)...
+    ligaduraDigitadaCerta: true,        // ...é CERTO (decisão da autora, 2026-11-30; era Quase, de 2026-10-15). Acentuação e Revisão seguem Quase.
     ligadurasNaAcentuacao: true,        // desafio Acentuação: "soeur" por "sœur" = Quase (idem)
     // Teclado de acentos (minúsculas: a comparação já ignora maiúscula).
     gruposDeAcentos: [

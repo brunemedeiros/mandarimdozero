@@ -1,0 +1,82 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prévia: levar e trazer o progresso</title>
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1d2433;--mut:#6b7280;--line:#e2ddd0;--brand:#2a7db3;--on:#fff;--soft:#eaf3fa;--ok:#2e7d4f;--warn:#b45309;--roxo:#3D167B;--rosa:#C9449F;--roxo-soft:#EFE8F8;--cream:#FAF5EA}
+@media(prefers-color-scheme:dark){:root{--bg:#161a22;--card:#1f2530;--ink:#eef1f6;--mut:#9aa4b5;--line:#323a49;--brand:#2b6fa3;--soft:#233246;--ok:#58b27a;--warn:#e0a458;--roxo:#C9A9FF;--roxo-soft:#2C1F47;--cream:#150C24}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:16px}
+main{max-width:980px;margin:0 auto}h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.05rem;margin:1.6em 0 .4em}p.s{color:var(--mut);margin:.2em 0 .8em}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.cmp{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tag{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-bottom:8px;background:var(--brand);color:var(--on)}
+.tag.g{background:var(--line);color:var(--mut)}
+.note{font-size:.85rem;color:var(--mut);margin-top:10px}
+.btn{display:inline-block;background:var(--brand);color:var(--on);border-radius:10px;padding:9px 14px;font-weight:700;font-size:.9rem}
+.btn.o{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+.btn.rox{background:var(--roxo);color:var(--cream)}
+.art{background:var(--cream);border:2px solid var(--roxo);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.art h3{margin:0;font-size:1rem;color:var(--roxo)}
+.art .r-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.art .r-stats div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center}.art .r-stats b{display:block;font-size:1.2rem;color:var(--roxo)}.art .r-stats span{font-size:.65rem;text-transform:uppercase;color:var(--mut)}
+.code{font:700 1rem ui-monospace,monospace;letter-spacing:.04em;background:var(--roxo-soft);color:var(--roxo);padding:10px;border-radius:8px;word-break:break-all}
+.banner{display:flex;gap:10px;align-items:center;background:var(--soft);border:2px solid var(--brand);border-radius:12px;padding:12px;flex-wrap:wrap}
+.banner .t{flex:1;min-width:160px}.banner .t strong{display:block}.banner .t span{color:var(--mut);font-size:.88rem}
+.link{color:var(--brand);font-weight:700;text-decoration:underline;font-size:.9rem}
+textarea{width:100%;font:600 .9rem ui-monospace,monospace;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:10px;min-height:70px}
+.res{display:flex;flex-direction:column;gap:6px;margin:10px 0}.res div{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0}.res b{font-variant-numeric:tabular-nums}
+.ok{color:var(--ok);font-weight:800}.warn{color:var(--warn);font-weight:800}
+.chips span{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:.8rem;margin:2px 4px 2px 0}
+</style></head><body><main>
+<h1>Prévia: levar o progresso do artifact para o site</h1>
+<p class="s">Exemplo: a Andrea tem 173 itens no artifact e já estudou 52 em casa. Nada disso está no ar.</p>
+
+<h2>Tela 1 (artifact, área do aluno): botão "Levar meu progresso"</h2>
+<div class="cmp">
+<div class="box"><span class="tag g">Hoje</span>
+<div class="art"><div style="font-weight:800;letter-spacing:.08em;font-size:.75rem;color:#C9449F">@PROF.BRUNE · CADERNO DE PORTUGUÊS</div><h3>Revisões de Andrea</h3>
+<div class="r-stats"><div><b>173</b><span>Das suas aulas</span></div><div><b>52</b><span>Revisados</span></div><div><b>18</b><span>Bem aprendidos</span></div></div>
+<div class="note" style="margin:0">Revisão de hoje · Corrija a frase</div></div></div>
+<div class="box"><span class="tag">Proposta</span>
+<div class="art"><div style="font-weight:800;letter-spacing:.08em;font-size:.75rem;color:#C9449F">@PROF.BRUNE · CADERNO DE PORTUGUÊS</div><h3>Revisões de Andrea</h3>
+<div class="r-stats"><div><b>173</b><span>Das suas aulas</span></div><div><b>52</b><span>Revisados</span></div><div><b>18</b><span>Bem aprendidos</span></div></div>
+<div class="note" style="margin:0">Revisão de hoje · Corrija a frase</div>
+<div style="border-top:1px solid var(--line);padding-top:10px"><span class="btn rox">Levar meu progresso para o site</span></div></div>
+<p class="note">Um botão discreto no rodapé da área do aluno. Só aparece para o aluno que entrou com o código.</p></div>
+</div>
+
+<div class="cmp" style="margin-top:12px">
+<div class="box"><span class="tag">Proposta · ao tocar</span>
+<div class="art"><h3>Levar meu progresso</h3>
+<p style="margin:0;font-size:.92rem">Copie o código abaixo. No site, em Aluno &gt; Revisão, toque em "Trazer meu progresso" e cole.</p>
+<div class="code">PBP1.eyJ2IjoxLCJpIjpbWyJhM2YxIiwzLCIyMDI2LTEyLTA5Il0sWyI5YzJlIiwxLCIyMDI2LTEyLTAzIl0s…</div>
+<div><span class="btn rox">Copiar código</span></div>
+<p class="note" style="margin:0">Tem só o que você já estudou: um identificador de cada item, a caixa e a próxima data. Não tem nome, e-mail nem as frases. Gerado aqui no seu aparelho. Guarde até colar no site.</p></div></div>
+<div class="box"><span class="tag g">Detalhes</span>
+<p class="note" style="margin-top:0">• Só os 52 itens que você já estudou entram (os não vistos ficam de fora).<br>• Textos em pt-BR, en e fr, como o resto do artifact.<br>• O botão e o código funcionam sem internet.<br>• O artifact só da professora escreve no banco; este botão não escreve em nada.</p></div>
+</div>
+
+<h2>Tela 2 (site): "Trazer meu progresso"</h2>
+<div class="cmp">
+<div class="box"><span class="tag">Proposta · Aluno &gt; Revisão</span>
+<div class="banner"><div style="font-size:1.6rem">👩‍🏫</div><div class="t"><strong>18 cartões da sua professora para hoje</strong><span>Das suas últimas aulas. Alguns minutos mantêm tudo fresquinho.</span></div><span class="btn">Revisar agora (18)</span></div>
+<p style="margin:10px 0 0"><span class="link">Trazer meu progresso do estudo antigo</span></p>
+<p class="note">Um link pequeno abaixo da faixa, só para quem tem cartões da professora e ainda não trouxe o progresso. Depois de trazer, vira "Progresso trazido em 02/12".</p></div>
+<div class="box"><span class="tag">Proposta · janela, passo 1</span>
+<h3 style="margin:0 0 6px">Trazer meu progresso</h3>
+<p style="margin:0 0 8px;font-size:.92rem">Cole aqui o código que você copiou no artifact.</p>
+<textarea aria-label="Código">PBP1.eyJ2IjoxLCJpIjpbWyJhM2YxIiwzLCIyMDI2LTEyLTA5Il0s…</textarea>
+<div style="margin-top:10px"><span class="btn">Conferir</span></div></div>
+</div>
+<div class="cmp" style="margin-top:12px">
+<div class="box"><span class="tag">Proposta · janela, passo 2 (antes de gravar)</span>
+<h3 style="margin:0 0 6px">Encontrei 49 de 52 itens</h3>
+<div class="res"><div><span>Vão entrar como "já estudado"</span><b class="ok">41</b></div><div><span>Ainda aprendendo (não mudam)</span><b>5</b></div><div><span>Já têm histórico no site (não mudam)</span><b>3</b></div><div><span>Não encontrei no site</span><b class="warn">3</b></div></div>
+<span class="btn">Trazer 41 itens</span> <span class="btn o">Cancelar</span>
+<p class="note">Nada é apagado nem sobrescrito. Não dá XP. Dá para trazer de novo: itens que já têm histórico no site não mudam.</p></div>
+<div class="box"><span class="tag">Proposta · janela, passo 3</span>
+<h3 style="margin:0 0 6px">Pronto! 41 itens trazidos</h3>
+<p style="margin:0;font-size:.92rem">Eles voltam a aparecer na Revisão quando chegar a data de cada um, como se você tivesse estudado aqui.</p>
+<div class="chips" style="margin-top:8px"><span>Palavras e expressões novas · 20</span><span>Gramática · 14</span><span>Erros corrigidos · 7</span></div>
+<p class="note">Os 3 que não encontrei: provavelmente foram editados pela professora depois. Eles voltam como novos, sem perda.</p></div>
+</div>
+<h2>Regras que valem (para você conferir)</h2>
+<div class="box"><p class="note" style="margin:0;color:var(--ink)">1. Cartão que já tem histórico no site nunca é alterado.<br>2. Caixa 1 a 5 vira "já estudado" com a próxima data do artifact; caixa 0 (errou por último) fica novo.<br>3. Sem XP, sem sequência, sem mexer em conquistas.<br>4. Grátis: é só para migrar, não vira recurso Premium.<br>5. O código vale por 60 dias; colar de novo não duplica nada nem desfaz nada.<br>6. Em inglês: todo o texto do site (janela e link) em inglês, sem português.</p></div>
+</main></body></html>

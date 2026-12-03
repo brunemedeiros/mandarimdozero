@@ -479,6 +479,10 @@ limite de velocidade, como 4G bom ou Wi-Fi). Celular real: a dona abriu no Opera
 com o B" (2026-11-27), sem cronômetro. Próximo passo possível (não feito, depende da dona): carregar só quando usados o sql.js e o
 jszip (importação do Anki) e o catálogo do idioma do site que não está em uso, para baixar menos na abertura.
 
+**Confirmação no celular (P-040, 2026-11-30):** a autora abriu o site no celular de novo e respondeu "sim, abriu bem rápido". Para a
+revisão diária: P-040 resolvida pela confirmação da autora no aparelho real (sem cronômetro, como pede o critério "quando a autora
+confirmar a abertura no celular").
+
 ## Levantamento dos acessos aos prints dos reports (2026-11-28, para o advogado)
 
 - Pasta `report-screenshots` pública de 2026-09-10 (migration 021) até 2026-11-23 (139). 16 prints: 15 da conta da autora

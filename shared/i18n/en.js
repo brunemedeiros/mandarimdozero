@@ -142,6 +142,7 @@ window.I18N_CATALOG['en'] = {
   'restart.zero.stories': 'Stories', // ALTA
   'restart.zero.challenges': 'Challenges', // ALTA
   'restart.zero.dictations': 'Dictations', // ALTA
+  'restart.zero.games': 'Conjugation games', // ALTA
   'restart.keep.streak': 'Your day streak and your record', // ALTA
   'restart.keep.cards': 'Your teacher\'s cards and your own, with their memory', // ALTA -- Etapa 7 (needs_review)
   'restart.keep.decks': 'Your Decks, your goal and your settings', // ALTA
@@ -860,12 +861,9 @@ window.I18N_CATALOG['en'] = {
   'games.premiumModal.title': '🔒 Premium feature', // ALTA -- Etapa 5
   'games.premiumModal.bodyHtml': 'The <strong>Conjugation Games</strong> train the choices that confuse people the most, like passé composé or imparfait and être or avoir, with an explanation and audio for every sentence. Conjugation practice stays free.', // MÉDIA -- Etapa 5
   'games.premiumModal.howTo': 'They\'re part of the Premium plan. To ask for Premium, contact Prof. Brune using the button below.', // ALTA -- Etapa 5
-  'games.perRound': '{n} sentences per round', // ALTA
   'games.play': 'Play', // ALTA
   'games.counter': 'Sentence {i} of {n}', // ALTA
   'games.right': 'Right!', // ALTA
-  'games.wrong': 'Not this time.', // ALTA
-  'games.answerWas': 'The answer is "{form}".', // ALTA
   'games.whyTense': 'Why {tense}?', // ALTA
   'games.listen': 'Listen to the sentence', // ALTA
   'games.exit': 'Leave the game', // ALTA
@@ -875,9 +873,61 @@ window.I18N_CATALOG['en'] = {
   'games.resultTitle': 'End of round', // ALTA
   'games.reviewTitle': 'Sentences to review ({n})', // ALTA
   'games.perfect': 'You got them all right!', // ALTA
-  'games.practiceMistakes': 'Practice only my mistakes', // ALTA
   'games.again': 'Play again', // ALTA
   'games.backToGames': '← Back to games', // ALTA
+  'games.summary.one': '{done} of {total} game completed', // ALTA
+  'games.summary.other': '{done} of {total} games completed', // ALTA
+  'games.hits.one': '{n} right answer', // ALTA
+  'games.hits.other': '{n} right answers', // ALTA
+  'games.doneSeal': '✓ Completed · {pct}%', // ALTA
+  'games.levelName': 'Level {level}', // ALTA
+  'games.ring.aria': '{done} of {total} games completed in this level', // ALTA
+  'games.filter.label': 'Filter games', // ALTA
+  'games.filter.all': 'All', // ALTA
+  'games.filter.pending': 'Pending', // ALTA -- como "Pendentes" das Expressões
+  'games.filter.done': 'Completed', // ALTA
+  'games.filter.none': 'No games here yet.', // ALTA
+  'games.soon': 'Coming soon', // ALTA
+  'games.premiumMore.one': 'Premium: {n} more game', // ALTA
+  'games.premiumMore.other': 'Premium: {n} more games', // ALTA
+  'games.review.btn': 'Review mistakes', // ALTA
+  'games.review.eyebrow': 'Review mistakes', // ALTA
+  'games.review.doneTitle': 'End of review', // ALTA
+  'games.type.label': 'Type the form that completes the sentence', // ALTA
+  'games.type.placeholder': 'Your answer', // ALTA
+  'games.type.check': 'Check', // ALTA
+  'games.type.intro': 'No options now: type the answer.', // ALTA
+  'games.fix.intro': 'Now find the mistake: each sentence has one wrong form. Type only that form, corrected.', // ALTA
+  'games.fix.ownIntro': 'Now the sentences you got wrong in this round: type the correct form.', // ALTA
+  'games.fix.label': 'Type the correct form', // ALTA
+  'answerPanel.right': "That's right!", // ALTA
+  'answerPanel.almost': 'Almost right!', // ALTA
+  'answerPanel.wrong': 'Almost there!', // ALTA
+  'answerPanel.teacher': 'Prof. Brune', // ALTA (nome próprio)
+  'answerPanel.youWrote': 'You wrote', // ALTA
+  'games.youAnswered': 'You answered:', // ALTA
+  'games.dueTitle': 'Review mistakes ({n})', // ALTA
+  'games.dueSub': 'Sentences you got wrong on other days. This time, you type the answer.', // ALTA
+  'games.intro.choose': 'Choose your round', // ALTA
+  'games.intro.shortSub': 'Starts with the sentences you haven\'t seen yet', // ALTA
+  'games.intro.fullSub': 'The whole game in one go', // ALTA
+  'games.intro.status': '{seen} of {total} sentences seen, {right} right.', // ALTA
+  'games.intro.playShort': 'Short round', // ALTA
+  'games.intro.playFull': 'Full round', // ALTA
+  'games.intro.fresh': 'This game has {total} sentences.', // ALTA
+  'games.intro.rule': 'To complete it: go through all of them and get at least {pct}% right ({need} of {total}).', // ALTA
+  'games.intro.mapAria': '{seen} of {total} sentences seen, {right} right', // ALTA
+  // Level review and alternative answers (Games, stage 8, author's decisions of 2026-11-30)
+  'games.mix.title': '{level} review', // ALTA
+  'games.mix.blurb': 'Mixes {list}.', // ALTA
+  'games.mix.and': ' and ', // ALTA
+  'games.mix.lede': 'Mixed sentences from the {level} games. At the end, find the mistake: it can come from any of the rules.', // ALTA
+  'games.mix.locked': 'Complete the {n} {level} games to unlock', // ALTA
+  'games.mix.lockedProgress': '{done} of {n} completed', // ALTA
+  'games.mix.shortSub': 'Starts with the sentences you got wrong', // ALTA
+  'games.mix.fullSub': 'Sentences from all the level games, mixed', // ALTA
+  'games.alt.title': 'Also correct!', // ALTA
+  'games.alt.worked': 'The form practiced here is {form}.', // ALTA
   'fr.dictation.levelReviewTitle': 'Level {level} review', // ALTA
   'fr.challenges.title': 'Challenges', // ALTA
   'fr.challenges.sub': 'Practice real French: expressions, listening comprehension and spelling.', // ALTA
@@ -2835,6 +2885,97 @@ window.I18N_CATALOG['en'] = {
   'admin.overview.empty.scope': 'No accounts for this choice.', // ALTA
   'admin.overview.error': 'Couldn\'t load the Overview.', // ALTA
   'admin.overview.retry': 'Try again', // ALTA
+  'admin.overview.week.title': 'Which day of the week people study most', // ALTA
+  'admin.overview.week.avg': '{n} per day on average', // ALTA
+  'admin.overview.week.top': 'most study', // ALTA
+  'admin.overview.week.note': 'Average number of people who studied on each weekday in the chosen period (Brasília time). Helps decide when to send notices.', // ALTA
+  'admin.overview.week.noteShort': 'With 7 days, each weekday appears only once. Choose 30 or 90 days to see a more reliable pattern.', // ALTA
+  'admin.overview.att.title': 'Needs your attention', // ALTA
+  'admin.overview.att.allClear': 'All caught up ✓', // ALTA
+  'admin.overview.att.reports': 'Unanswered reports', // ALTA
+  'admin.overview.att.requests': 'Student requests in the Review Bank', // ALTA
+  'admin.overview.att.bankItems': 'Review Bank items to check (last 7 days)', // ALTA
+  'admin.overview.att.bankTotal': '{n} in total', // ALTA
+  'admin.overview.att.classes': 'Classes to check', // ALTA
+  'admin.overview.att.classesDetail': '{notion} from Notion · {gcal} from Google Calendar', // ALTA
+  'admin.overview.att.invites': 'Expired student invites', // ALTA
+  'admin.overview.att.routinesTitle': 'Automatic routines', // ALTA
+  'admin.overview.att.last': 'last run {when}', // ALTA
+  'admin.overview.att.tzNote': 'Times in Brasília time.', // ALTA
+  'admin.overview.att.sentOnly': '(only the send order)', // ALTA
+  'admin.overview.att.sentOnlyNote': 'For the daily notices we can only see that the order was sent, not whether it finished well.', // ALTA
+  'admin.overview.att.state.ok': 'Working', // ALTA
+  'admin.overview.att.state.late': 'Late', // ALTA
+  'admin.overview.att.state.error': 'Error', // ALTA
+  'admin.overview.att.state.off': 'Off', // ALTA
+  'admin.overview.att.state.unknown': 'No information', // ALTA
+  'admin.overview.att.detail.reconnect': 'the account needs to be reconnected', // ALTA
+  'admin.overview.att.detail.sync_failed': 'the last sync failed', // ALTA
+  'admin.overview.att.detail.stuck': 'a run got stuck', // ALTA
+  'admin.overview.att.detail.send_failed': 'there was a sending error', // ALTA
+  'admin.overview.att.detail.disabled': 'turned off in the scheduler', // ALTA
+  'admin.overview.att.detail.not_connected': 'not connected', // ALTA
+  'admin.overview.att.detail.cron_failed': 'the last run failed', // ALTA
+  'admin.overview.att.detail.some_failed': 'the run finished with some errors', // ALTA
+  'admin.overview.att.rot.bank_notebooks': 'Review Bank: reading the notebooks', // ALTA
+  'admin.overview.att.rot.bank_cards': 'Review Bank: overnight cards', // ALTA
+  'admin.overview.att.rot.bank_sweep': 'Review Bank: routine queue', // ALTA
+  'admin.overview.att.rot.gcal': 'Google Calendar', // ALTA
+  'admin.overview.att.rot.notion': 'Notion', // ALTA
+  'admin.overview.att.rot.cards_digest': 'New cards email', // ALTA
+  'admin.overview.att.rot.notifications': 'Daily notices and push', // ALTA
+  'admin.overview.att.rot.duo_weekly': 'Weekly pair (Friends)', // ALTA
+  'admin.overview.att.rot.purge_restart': 'Cleanup of course restart copies', // ALTA
+  'admin.overview.att.rot.purge_typed': 'Cleanup of text typed in the Review Bank', // ALTA
+  'admin.overview.att.rot.oauth_purge': 'Cleanup of pending connections (Google and Notion)', // ALTA
+  // Escrever lembrete (Visão Geral, migration 162, 2026-11-29)
+  'admin.overview.rem.list.button': 'Write a reminder', // ALTA
+  'admin.overview.rem.list.sent': 'Reminder sent on {date}', // ALTA
+  'admin.overview.rem.list.unconfirmed': 'Unconfirmed send on {date}', // ALTA
+  'admin.overview.rem.title': 'Reminder for {name}', // ALTA
+  'admin.overview.rem.title.loading': 'Reminder', // ALTA
+  'admin.overview.rem.loadError': 'Could not open the reminder right now. Please try again in a moment.', // ALTA
+  'admin.overview.rem.info.days': { one: '{n} day without studying', other: '{n} days without studying' }, // ALTA
+  'admin.overview.rem.info.never': 'Has never studied on the site', // ALTA
+  'admin.overview.rem.info.emailPt': 'Email in Portuguese', // ALTA
+  'admin.overview.rem.info.emailEn': 'Email in English', // ALTA
+  'admin.overview.rem.info.variantA': 'Text A (no cards from you)', // ALTA
+  'admin.overview.rem.info.variantB': 'Text B (has cards from you)', // ALTA
+  'admin.overview.rem.info.variantC': 'Text C (has not started yet)', // ALTA
+  'admin.overview.rem.info.lastClass': 'Last class on record: {date}.', // ALTA
+  'admin.overview.rem.warn.english': '{name} uses the site in English, so the email goes out in English. If you edit the text, write it in English.', // ALTA
+  'admin.overview.rem.warn.auto': '{name} got the automatic "we miss you" notice on {date}.', // ALTA
+  'admin.overview.rem.field.subject': 'Subject', // ALTA
+  'admin.overview.rem.field.body': 'Message', // ALTA
+  'admin.overview.rem.field.note': 'The email button, your signature with photo and the unsubscribe link are added automatically. Replies go to the contato@ inbox.', // ALTA
+  'admin.overview.rem.restore': 'Restore draft', // ALTA
+  'admin.overview.rem.cancel': 'Cancel', // ALTA
+  'admin.overview.rem.send': 'Send', // ALTA
+  'admin.overview.rem.sending': 'Sending…', // ALTA
+  'admin.overview.rem.confirm.title': 'Send the reminder to {name}?', // ALTA
+  'admin.overview.rem.confirm.desc': 'The email goes to the account address. Once sent, it cannot be undone.', // ALTA
+  'admin.overview.rem.done.sent': 'Reminder sent to {name} on {date} ✓', // ALTA
+  'admin.overview.rem.done.unknown': 'Could not confirm whether the email went out. So it does not arrive twice, this reminder counts as sent.', // ALTA
+  'admin.overview.rem.why.email_off': '{name} turned off reminder emails in Settings, so it cannot be sent.', // ALTA
+  'admin.overview.rem.why.weekly_limit': 'You already sent {name} a reminder on {date}. The next one is available on {next}.', // ALTA
+  'admin.overview.rem.why.daily_cap': 'You already sent 15 reminders today. You can send more tomorrow.', // ALTA
+  'admin.overview.rem.why.no_email': 'This account has no email.', // ALTA
+  'admin.overview.rem.why.language_unavailable': 'The Portuguese site is not open yet.', // ALTA
+  'admin.overview.rem.why.not_linked': 'This account is no longer linked to you in this language.', // ALTA
+  'admin.overview.rem.why.other': 'It cannot be sent right now.', // ALTA
+  'admin.overview.rem.err.weekly_limit': 'A reminder already went to this person in the last 7 days.', // ALTA
+  'admin.overview.rem.err.email_off': 'Reminder emails are turned off for this account.', // ALTA
+  'admin.overview.rem.err.daily_cap': 'You already sent 15 reminders today. You can send more tomorrow.', // ALTA
+  'admin.overview.rem.err.no_email': 'This account has no email.', // ALTA
+  'admin.overview.rem.err.language_unavailable': 'The Portuguese site is not open yet.', // ALTA
+  'admin.overview.rem.err.not_linked': 'This account is no longer linked to you in this language.', // ALTA
+  'admin.overview.rem.err.invalid_subject': 'Write a subject (up to 120 characters).', // ALTA
+  'admin.overview.rem.err.invalid_body': 'Write the message (up to 2,000 characters).', // ALTA
+  'admin.overview.rem.err.forbidden': 'Only the admin can send reminders.', // ALTA
+  'admin.overview.rem.err.resend_failed': 'The email did not go out. Please try again in a moment.', // ALTA
+  'admin.overview.rem.err.email_not_configured': 'Email sending is not set up on the server.', // ALTA
+  'admin.overview.rem.err.generic': 'Could not send. Please try again in a moment.', // ALTA
+  'reports.filter.openUnanswered': 'Open, unanswered', // ALTA
   'panel.tab.notifications': 'Notifications', // ALTA
   'panel.tab.reports': 'Reports', // ALTA
   'panel.tab.plans': 'Plans', // ALTA
@@ -3465,6 +3606,13 @@ window.I18N_CATALOG['en'] = {
   'rb.endHelped': 'Got it with help', // ALTA
   'rb.endMissed': 'To go over again', // ALTA
   'rb.endRedo': 'Review the missed ones', // ALTA
+  'rb.endMore': '{n} more', // ALTA
+  'rb.catAria': 'Categories', // ALTA
+  'rb.cat.tudo': 'All', // ALTA
+  'rb.cat.palavras': 'New words and expressions', // ALTA
+  'rb.cat.gramatica': 'Grammar', // ALTA
+  'rb.cat.pronuncia': 'Pronunciation', // ALTA
+  'rb.cat.erros': 'Corrected mistakes', // ALTA
   'rb.endSome': '{n} to go over again.', // ALTA
   'rb.endTitle': 'End of the round', // ALTA
   'rb.error': 'Could not finish.', // ALTA
@@ -4372,6 +4520,27 @@ window.I18N_CATALOG['en'] = {
   'classBanner.sub': 'From your latest classes', // ALTA
   'classBanner.subReview': 'From your latest classes. A few minutes keeps everything fresh.', // ALTA
   'classBanner.cta': 'Review now ({n})', // ALTA
+  'progImp.link': 'Bring my progress from the old study page', // ALTA
+  'progImp.linkDone': 'Progress brought on {d}. Bring it again', // ALTA
+  'progImp.title': 'Bring my progress', // ALTA
+  'progImp.intro': 'Paste the code you copied on the old study page (the review notebook).', // ALTA
+  'progImp.codeLabel': 'Progress code', // ALTA
+  'progImp.check': 'Check', // ALTA
+  'progImp.cancel': 'Cancel', // ALTA
+  'progImp.close': 'Close', // ALTA
+  'progImp.errInvalid': 'That code does not look right. Copy the whole code again on the old study page.', // ALTA
+  'progImp.errExpired': 'That code is more than 60 days old. Create a new one on the old study page.', // ALTA
+  'progImp.errEmpty': 'That code has no studied items.', // ALTA
+  'progImp.errNetwork': 'I could not check it right now. Try again in a moment.', // ALTA
+  'progImp.found': 'I found {n} of {total} items', // ALTA
+  'progImp.rowEnter': 'Will be marked as "already studied"', // ALTA
+  'progImp.rowLearning': 'Still learning (unchanged)', // ALTA
+  'progImp.rowHas': 'Already have history here (unchanged)', // ALTA
+  'progImp.rowMissing': 'Not found here', // ALTA
+  'progImp.safe': 'Nothing is deleted or replaced. It gives no XP. You can bring it again without duplicating anything.', // ALTA
+  'progImp.confirm': { one: 'Bring {n} item', other: 'Bring {n} items' }, // ALTA
+  'progImp.doneTitle': { one: 'Done! {n} item brought', other: 'Done! {n} items brought' }, // ALTA
+  'progImp.doneBody': 'They show up again in Review when each one is due, as if you had studied them here.', // ALTA
   'trail.continue.eyebrowResume': 'Pick up where you left off', // ALTA
   'trail.continue.eyebrowStart': 'Start here', // ALTA
   'trail.moduleReview.title': 'Module review', // ALTA
@@ -4691,4 +4860,6 @@ window.I18N_CATALOG['en'] = {
   'publicProfile.footer.askZh': 'Want to study Mandarin too?', // ALTA
   'publicProfile.footer.cta': 'Create my account →', // ALTA
   'publicDeck.modal.title': 'Public Deck', // ALTA
+  'painel.busca.vazio': 'Nothing matches those letters.', // ALTA
+  'panel.classLog.whoPlaceholder': 'Choose students or a class', // ALTA
 };

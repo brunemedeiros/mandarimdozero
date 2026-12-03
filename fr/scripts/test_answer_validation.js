@@ -110,17 +110,21 @@ function vocabAnswerCorrect(typed, expected){
   return lessonTypedAnswerResult(typed, expected) === 'ok';
 }
 
-check('"étudiant" vs "etudiant" (sem acento) → correto -- comportamento já existente, preservado', vocabAnswerCorrect('etudiant', 'étudiant'), true);
-check('"où" vs "ou" (sem acento) → correto -- mesmo motivo', vocabAnswerCorrect('ou', 'où'), true);
+// Decisão da autora (2026-11-29): na trilha, falta de acento = Quase (antes não contava, decisão de 2026-09-16).
+check('"étudiant" vs "etudiant" (sem acento) → Quase, não certo total (2026-11-29)', lessonTypedAnswerResult('etudiant', 'étudiant'), 'quase');
+check('"où" vs "ou" (sem acento) → Quase (2026-11-29)', lessonTypedAnswerResult('ou', 'où'), 'quase');
+check('"étudiant" exato → ok (2026-11-29)', lessonTypedAnswerResult('étudiant', 'étudiant'), 'ok');
+check('"ÉTUDIANT" (maiúscula) → ok: maiúscula não conta (2026-11-29)', lessonTypedAnswerResult('ÉTUDIANT', 'étudiant'), 'ok');
 check('maiúscula não afeta: "Étudiant" vs "étudiant" → correto', vocabAnswerCorrect('Étudiant', 'étudiant'), true);
 check('erro de verdade continua errado: "prennons" vs "prenons" → incorreto', vocabAnswerCorrect('prennons', 'prenons'), false);
 check('forma dupla aceita: "un" vs "un / une" → correto (uma das formas basta)', vocabAnswerCorrect('un', 'un / une'), true);
 
 console.log('\n=== Família latina, fase 2 (decisões da dona, 2026-10-15) -- casos NOVOS ===\n');
 // (a) "oe" no lugar de "œ" = Quase (meio ponto, mostra a forma certa). Antes: errado.
-check('NOVO (a) digitar: "la soeur" vs "la sœur" → quase (antes: errado)', lessonTypedAnswerResult('la soeur', 'la sœur'), 'quase');
-check('NOVO (a) digitar: "coeur" sem acento nenhum vs "cœur" → quase', lessonTypedAnswerResult('coeur', 'cœur'), 'quase');
-check('NOVO (a) digitar: "OEUVRE" vs "œuvre" → quase (maiúscula não conta)', lessonTypedAnswerResult('OEUVRE', 'œuvre'), 'quase');
+// 2026-11-30 (autora): ligadura digitada com "oe" na trilha é CERTA (era quase, de 2026-10-15)
+check('NOVO (a) digitar: "la soeur" vs "la sœur" → ok (2026-11-30)', lessonTypedAnswerResult('la soeur', 'la sœur'), 'ok');
+check('NOVO (a) digitar: "coeur" vs "cœur" → ok (2026-11-30)', lessonTypedAnswerResult('coeur', 'cœur'), 'ok');
+check('NOVO (a) digitar: "OEUVRE" vs "œuvre" → ok (maiúscula não conta)', lessonTypedAnswerResult('OEUVRE', 'œuvre'), 'ok');
 check('NOVO (a) digitar: "soeurs" vs "sœur" → errado (letra a mais continua erro)', lessonTypedAnswerResult('soeurs', 'sœur'), 'errou');
 check('NOVO (a) digitar: "la sœur" com œ → ok', lessonTypedAnswerResult('la sœur', 'la sœur'), 'ok');
 check('NOVO (a) digitar: campo vazio → errado', lessonTypedAnswerResult('', 'sœur'), 'errou');

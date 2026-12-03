@@ -433,6 +433,15 @@ const listRows = page => page.evaluate(() => Array.from(document.querySelectorAl
     await page.click('#deck-panel-modal [data-panel-close]');
     check(lang + ' fechar o Painel da tela inicial volta à tabela', await page.evaluate(() => DECK_BROWSER.view === 'home' && location.hash === '#/review'));
 
+    // ---- 4b) Menu ⋯ pelo teclado (2026-11-29, .claude/rules/menus-suspensos.md) ----
+    await page.focus('#review-deck-topbar-home .deck-more-menu summary'); await page.keyboard.press('ArrowDown');
+    const kb1 = await page.evaluate(() => ({ open: document.querySelector('#review-deck-topbar-home .deck-more-menu').open, foco: document.activeElement.hasAttribute('data-deck-import') }));
+    await page.keyboard.press('ArrowDown');
+    const kb2 = await page.evaluate(() => document.activeElement.hasAttribute('data-deck-export'));
+    await page.keyboard.press('Escape');
+    const kb3 = await page.evaluate(() => ({ open: document.querySelector('#review-deck-topbar-home .deck-more-menu').open, foco: document.activeElement.classList.contains('deck-topbar-more') }));
+    check(lang + ' menu ⋯: seta abre e vai a Importar, seta anda a Exportar, Esc fecha e devolve o foco', kb1.open && kb1.foco && kb2 && !kb3.open && kb3.foco, [kb1, kb2, kb3]);
+
     // ---- 5) Exportar e Importar ----
     await page.click('#review-deck-topbar-home .deck-more-menu summary');
     await page.click('#review-deck-topbar-home [data-deck-export]');
