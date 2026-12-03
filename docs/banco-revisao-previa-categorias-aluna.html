@@ -1,0 +1,41 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prévia: categorias na Revisão da aluna</title>
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1d2433;--mut:#6b7280;--line:#e2ddd0;--brand:#3498d6;--brand-fill:#2a7db3;--on:#fff;--soft:#eaf3fa}
+@media(prefers-color-scheme:dark){:root{--bg:#161a22;--card:#1f2530;--ink:#eef1f6;--mut:#9aa4b5;--line:#323a49;--brand:#5aa9dd;--brand-fill:#2b6fa3;--soft:#233246}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:16px}
+main{max-width:980px;margin:0 auto}h1{font-size:1.4rem;margin:.2em 0}p.s{color:var(--mut);margin:.2em 0 .8em}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.cmp{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tag{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-bottom:8px}
+.antes .tag{background:var(--line);color:var(--mut)}.depois .tag{background:var(--brand-fill);color:var(--on)}
+.banner{display:flex;gap:10px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px}
+.banner .t{flex:1}.banner strong{display:block}.banner span{color:var(--mut);font-size:.88rem}
+.btn{background:var(--brand-fill);color:var(--on);border-radius:10px;padding:8px 14px;font-weight:700;font-size:.9rem;white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:.86rem;color:var(--ink);background:var(--card)}
+.chip.on{background:var(--brand-fill);color:var(--on);border-color:var(--brand-fill);font-weight:800}
+.note{font-size:.85rem;color:var(--mut);margin-top:10px}
+</style></head><body><main>
+<h1>Prévia: categorias na Revisão da aluna (Aluno > Revisão)</h1>
+<p class="s">Dados de exemplo: 18 cartões para hoje. Sem "Mais 5" no site (a sessão já traz todos os vencidos e todos os novos).</p>
+<div class="cmp">
+<div class="box antes"><span class="tag">Hoje</span>
+<div class="banner"><div style="font-size:1.6rem">👩‍🏫</div><div class="t"><strong>18 cartões da sua professora para hoje</strong><span>Das suas últimas aulas. Alguns minutos mantêm tudo fresquinho.</span></div></div>
+<div style="margin-top:10px"><span class="btn">Revisar agora (18)</span></div>
+<p class="note">Tudo misturado: não dá para treinar só pronúncia ou só gramática.</p></div>
+<div class="box depois"><span class="tag">Proposta</span>
+<div class="banner"><div style="font-size:1.6rem">👩‍🏫</div><div class="t"><strong>18 cartões da sua professora para hoje</strong><span>Das suas últimas aulas. Alguns minutos mantêm tudo fresquinho.</span></div></div>
+<div class="chips" role="group" aria-label="Categorias"><span class="chip on">Tudo (18)</span><span class="chip">Palavras e expressões novas (9)</span><span class="chip">Gramática (5)</span><span class="chip">Pronúncia (1)</span><span class="chip">Erros corrigidos (3)</span></div>
+<div style="margin-top:10px"><span class="btn">Revisar agora (18)</span></div>
+<p class="note">Tocar numa categoria seleciona só ela e o botão passa a contar só os cartões dela ("Revisar agora (5)" em Gramática). Só aparecem categorias com cartão hoje. Os chips ficam só na faixa da Revisão; a caixa menor da trilha não muda. Nada muda no agendamento nem no XP.</p></div>
+</div>
+<div class="cmp" style="margin-top:12px">
+<div class="box depois"><span class="tag">Proposta · Gramática escolhida</span>
+<div class="banner"><div style="font-size:1.6rem">👩‍🏫</div><div class="t"><strong>18 cartões da sua professora para hoje</strong><span>Das suas últimas aulas. Alguns minutos mantêm tudo fresquinho.</span></div></div>
+<div class="chips"><span class="chip">Tudo (18)</span><span class="chip">Palavras e expressões novas (9)</span><span class="chip on">Gramática (5)</span><span class="chip">Pronúncia (1)</span><span class="chip">Erros corrigidos (3)</span></div>
+<div style="margin-top:10px"><span class="btn">Revisar agora (5)</span></div></div>
+<div class="box"><span class="tag" style="background:var(--line);color:var(--mut)">Em inglês</span>
+<div class="chips"><span class="chip on">All (18)</span><span class="chip">New words and expressions (9)</span><span class="chip">Grammar (5)</span><span class="chip">Pronunciation (1)</span><span class="chip">Corrected mistakes (3)</span></div>
+<p class="note">Mesmos textos do Modo aula, em pt-BR e en. Funciona igual no fr, zh e pt (código em <code>shared/</code>).</p></div>
+</div></main></body></html>
