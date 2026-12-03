@@ -10,7 +10,7 @@ arquivos um a um).
 |---|---|---|---|---|
 | 1 | Importar/exportar do Anki (jszip, sql.js) só quando usado | ~0,2 s | baixo | feita (2026-11-28, junto com a 2) |
 | 2 | Cópia publicada sem comentários e espaços (.js e .css) | ~3 s | baixo a médio | aprovada (2026-11-28) |
-| 3 | Painéis Admin/Professora só ao abrir a aba (ficam `teacher-flashcards`, `teacher-invites`, `review-bank-student`) | ~0,9 s | médio | aguarda a dona |
+| 3 | Painéis Admin/Professora só ao abrir a aba | ~0,5 a 0,8 s (estimado) | médio | ADIADA pela dona (2026-11-30); mapa abaixo |
 | 4 | Conjugação, Ditados e Desafios (fr) e Hanzi Writer (zh) só na aba; antes resolver `courses/fr-pt-BR/layer.js` (lê dados da Conjugação ao carregar) e `HANZI_WRITER_SUPPORTED` | ~0,7 s | médio | aguarda a dona |
 | 5 | Catálogo de textos por área (aluna x painel); no site em inglês, o pt-BR sem travar a abertura | 0,15 a 0,45 s | médio | aguarda a dona |
 
@@ -51,3 +51,50 @@ das opções muda. `tests/paridade-sites/test_atalhos.js` passou a recomeçar a 
 
 Abertura comprimida contra a `main`: fr 1.739 -> 1.157 KB (-33%), zh 1.568 -> 1.031 KB (-34%). Simulação HTTP/2 com 150 ms e
 1,6 Mbps: fr 9,6 -> 5,9 s, zh 8,5 -> 5,2 s, 0 erros de página. Depois de publicar: medir no ar com o 4G lento do Chrome (antes: 12,5 s).
+
+## No ar (PR #562, mesclado em 2026-11-29)
+
+Publicação conferida: código no ar sem comentários e a abertura sem jszip/sql.js. Medida no site de verdade com o "4G lento" do Chrome
+(150 ms, 1,6 Mbps, CPU 4x, Pixel 7, 3 vezes, mediana da página pronta): fr 12,5 -> 10,4 s (-17%), zh 12,5 -> 9,7 s (-22%). O ganho
+no ar é menor que o da simulação HTTP/2 (-38%): a medida do Chrome põe 150 ms em CADA um dos ~220 pedidos e o HTML de cada página
+(~95 KB comprimidos, com o CSS escrito dentro) não foi limpo. No ar, depois de publicar: `tests/missoes-animadas/` 57/57 e
+`tests/publicacao-limpa/test_anki_sob_demanda.js` 14/14 apontados para app.profbrune.com.br; 0 erros de página e 0 bloqueios da CSP.
+Próximas etapas (3 a 5) e o CSS de dentro do HTML (`docs/css-comum/plano.md`) continuam esperando a dona.
+
+## Etapa 3 adiada (decisão da dona, 2026-11-30): mapa já conferido, para quem retomar
+
+Levantamento só de leitura (subagente, `main` em `296d111a`): 30 arquivos podem sair da abertura, ~145 KB comprimidos na cópia
+publicada (~19% dos scripts da aluna). A dona achou que não compensa agora (ganho estimado 0,5 a 0,8 s; ~20 testes a ajustar;
+1ª abertura do painel mais lenta para professora/admin).
+
+- **Saem (30):** admin-badges-ui, admin-badges, student-metrics, teacher-students-ui, admin-students, admin-plans-ui, admin-premium,
+  privacy-draft, teacher-cards-ui, admin-flashcards, admin-class-logs, google-calendar, notion-sync, teacher-materials-ui,
+  admin-support-materials, review-bank-model, review-bank, review-bank-class, review-bank-import, painel/painel-ui,
+  admin-analytics-calc, admin-analytics-ui, admin-analytics, admin-overview-ui, admin-overview, admin-panel, admin-notifications-ui,
+  admin-notifications, admin-reports-ui, admin-reports (todos em `shared/`). `desafios-admin.js` (só fr, 9 KB) fica para a Etapa 4.
+- **Ficam (a aluna usa):** roles, permissions, analytics-metrics, review-bank-student, review-request, teacher-flashcards,
+  teacher-class-logs ("Minhas aulas"), teacher-support-materials, support-materials-view, teacher-panel, teacher-invites, mural.
+- **Quebraria sem ajuste:** (1) `tabHandlers` de `fr/app.js:516` e `zh/app.js:1575` citam `renderAdminPanelView` ao carregar;
+  (2) `shared/my-flashcards.js` ("Adicionar cartão" da aluna) usa `FLASHCARD_DIRECTION_LANGUAGE_LABELS` (admin-students.js) e
+  `CARD_TYPE_UI_META`, `cardTypeUIMetaForEntitlement`, `openFlashcardResetConfirm` (admin-flashcards.js:228-280): mover (não copiar)
+  para um arquivo que fica; (3) `switchTeacherPanelSection` (teacher-panel.js:51-71) e `public-profile.js:389` precisam esperar o carregamento.
+- **Como fazer:** carregador único com uma promessa, `s.async = false` (mantém a ordem), refeito se falhar; ponto de entrada nos
+  `tabHandlers` ('admin-badges', 'teacher-panel') e em `renderTeacherPanelView`; rodar `scripts/csp-atualizar.js` (senão a lista
+  "busque já" continua baixando tudo). Riscos: sem internet ao abrir o painel; volta do Google Agenda/Notion (`?gcal=`/`?notion=`
+  lidos só quando o painel carrega); 1ª abertura do painel mais lenta.
+- **Testes a ajustar:** painel-professora, painel-alunos, painel-cartoes, painel-materiais, painel-admin (analytics, notifications,
+  planos, reports), central-de-controle, banco-revisao, banco-revisao-resposta-digitada, fase-g/h/i/k6, k10, mural, recomecar-curso;
+  conferir sino-professora, menu-mais, cores-marca, consentimento, csp, e4, oauth-confirmar.
+## Revisão diária de 2026-11-30 (P-047, P-048, P-049)
+
+- **P-047** (#557): a região do leitor de tela das Missões (`.dc-live`, "Missão concluída: ...") nascia já com o texto, e leitor de
+  tela costuma não anunciar isso. Agora `dcLiveRegion` cria a região vazia no começo da animação (quando alguma missão vai ser
+  concluída) e o texto entra depois; se ela ainda não existia (menos movimento), o texto entra 150 ms depois de criá-la.
+- **P-048** (#557): a memória do card da Trilha (`dcs-seen`, `sessionStorage`) não separava conta nem curso; fr e zh ficam no mesmo
+  endereço, então um curso animava com os valores do outro. A chave agora é `dcs-seen:<curso>:<conta>` (`dcsSeenKey()`).
+- **P-049** (#562): o `npm install esbuild` da publicação não conferia o pacote. Agora `scripts/publicacao/package.json` +
+  `package-lock.json` (26 impressões digitais `integrity`) e `npm ci --prefix scripts/publicacao`, que recusa pacote diferente. Se o
+  npm estiver fora do ar, a instalação falha sem parar a publicação: o site vai ao ar sem a limpeza (com comentários) e fica um aviso no
+  registro. Simulado: com a instalação, código limpo; sem ela, pacote completo com comentários; nos dois, nada interno no pacote.
+- Testes: `tests/missoes-animadas/` 61/61 (região começa vazia; memória por conta e curso); paridade quase iguais 2770/2770;
+  `tests/publicacao/test_pacote_site.js` 39/39.

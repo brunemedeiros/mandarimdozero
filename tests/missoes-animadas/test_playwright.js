@@ -57,6 +57,11 @@ const estado = p => p.evaluate(() => [...document.querySelectorAll('.daily-chall
     ok(e2[0].selo === t(site, 'pt') && !e2[0].fracVisivel, `${site}: selo "✓ Concluída!" no lugar do número`, e2[0]);
     ok(e2[1].fracVisivel && e2[1].frac === '0/2' && !e2[1].selo, `${site}: a que não mudou mantém o número e sem selo`, e2[1]);
     await p.locator('#step-content').screenshot({ path: path.join(OUT, `${site}-claro.png`) });
+    // P-047: a região do leitor de tela nasce vazia (logo no começo) e o texto entra depois
+    await p.evaluate(() => { STEP_STATE.missionsAtStart = { date: STATE.daily.date, values: { streak: 0, conj: 0, perfect: 0 } }; window.__agora = { streak: 1, conj: 0, perfect: 1 }; renderDailyChallengesScreen(); });
+    const vazia = await p.evaluate(() => { const l = document.querySelector('#step-content .dc-live'); return l ? l.textContent : null; });
+    ok(vazia === '', `${site}: região do leitor de tela já existe e começa vazia`, vazia);
+    await p.waitForTimeout(2400);
     // leitor de tela: a região "polite" diz quais missões foram concluídas
     const lido = await p.evaluate(() => (document.querySelector('#step-content .dc-live') || {}).textContent || '');
     ok(/Missão concluída: Mantenha sua sequência/.test(lido) && /Missão concluída: Complete uma lição sem errar/.test(lido) && !/conjugação/.test(lido), `${site}: leitor de tela ouve "Missão concluída: ..." só das completadas agora`, lido);
@@ -94,7 +99,7 @@ const estado = p => p.evaluate(() => [...document.querySelectorAll('.daily-chall
     fracVisivel: getComputedStyle(c.querySelector('.dcs-fraction')).display !== 'none', feita: c.classList.contains('dc-done-now'), done: c.classList.contains('done') })));
   for (const site of ['fr', 'zh']) {
     const { p, ctx, errs } = await abrir(b, site, 'light', 'no-preference');
-    await p.evaluate(() => { localStorage.setItem(CHALLENGES_STRIP_COLLAPSE_KEY, '0'); sessionStorage.removeItem('dcs-seen'); document.getElementById('path-list-wrap').style.display = 'block'; document.getElementById('unit-detail-wrap').style.display = 'none'; const s = document.getElementById('daily-challenges-strip'); s.style.display = 'block';
+    await p.evaluate(() => { localStorage.setItem(CHALLENGES_STRIP_COLLAPSE_KEY, '0'); sessionStorage.removeItem(dcsSeenKey()); document.getElementById('path-list-wrap').style.display = 'block'; document.getElementById('unit-detail-wrap').style.display = 'none'; const s = document.getElementById('daily-challenges-strip'); s.style.display = 'block';
       window.__agora = { streak: 0, conj: 0, perfect: 0 }; renderDailyChallengesStrip(); });
     let k = await card(p);
     ok(k.length === 3 && k.every(c => c.w === '0%' && !c.feita), `${site} card: 1ª vez na sessão não anima`, k);
@@ -104,6 +109,9 @@ const estado = p => p.evaluate(() => [...document.querySelectorAll('.daily-chall
     ok(k[0].w === '100%' && k[0].feita && k[0].done && !k[0].fracVisivel, `${site} card: completada agora enche, fica verde e mostra o selo`, k[0]);
     ok(k[1].w === '50%' && !k[1].feita && k[1].frac === '1/2', `${site} card: avançou sem completar enche até a metade`, k[1]);
     ok(k[2].w === '0%' && !k[2].feita, `${site} card: a que não mudou fica parada`, k[2]);
+    // P-048: a memória do card é por conta e por curso (outra conta na mesma aba não anima com os valores desta)
+    const outra = await p.evaluate(() => { const antes = dcsSeenKey(); const eu = CURRENT_USER; CURRENT_USER = { id: 'outra-conta' }; const k2 = dcsSeenKey(); const vazio = sessionStorage.getItem(k2); CURRENT_USER = eu; return { diferente: antes !== k2, temCurso: antes.includes(APP_KEY), vazio }; });
+    ok(outra.diferente && outra.temCurso && outra.vazio === null, `${site} card: memória separada por conta e por curso`, outra);
     await p.evaluate(() => renderDailyChallengesStrip()); k = await card(p);
     ok(k[0].w === '100%' && !k[0].feita && k[0].done && k[0].fracVisivel, `${site} card: na volta seguinte, verde com o número (sem selo)`, k[0]);
     // depois da tela do fim da lição, o card não repete
@@ -114,14 +122,14 @@ const estado = p => p.evaluate(() => [...document.querySelectorAll('.daily-chall
     await p.evaluate(() => { localStorage.setItem(CHALLENGES_STRIP_COLLAPSE_KEY, '0'); renderDailyChallengesStrip(); }); k = await card(p);
     ok(k.every(c => c.w === '100%' && !c.feita), `${site} card: recolhido não anima`, k);
     ok(errs.length === 0, `${site} card: sem erro de página`, errs);
-    await p.evaluate(() => { localStorage.setItem(CHALLENGES_STRIP_COLLAPSE_KEY, '0'); sessionStorage.removeItem('dcs-seen'); window.__agora = { streak: 0, conj: 0, perfect: 0 }; renderDailyChallengesStrip(); window.__agora = { streak: 1, conj: 1, perfect: 0 }; renderDailyChallengesStrip(); });
+    await p.evaluate(() => { localStorage.setItem(CHALLENGES_STRIP_COLLAPSE_KEY, '0'); sessionStorage.removeItem(dcsSeenKey()); window.__agora = { streak: 0, conj: 0, perfect: 0 }; renderDailyChallengesStrip(); window.__agora = { streak: 1, conj: 1, perfect: 0 }; renderDailyChallengesStrip(); });
     await p.waitForTimeout(900);
     await p.locator('#daily-challenges-strip').screenshot({ path: path.join(OUT, `${site}-card-meio.png`) });
     await p.waitForTimeout(1300);
     await p.locator('#daily-challenges-strip').screenshot({ path: path.join(OUT, `${site}-card-fim.png`) });
     await ctx.close();
     const o = await abrir(b, site, 'light', 'reduce');
-    await o.p.evaluate(() => { localStorage.setItem(CHALLENGES_STRIP_COLLAPSE_KEY, '0'); sessionStorage.removeItem('dcs-seen'); const s = document.getElementById('daily-challenges-strip'); s.style.display = 'block';
+    await o.p.evaluate(() => { localStorage.setItem(CHALLENGES_STRIP_COLLAPSE_KEY, '0'); sessionStorage.removeItem(dcsSeenKey()); const s = document.getElementById('daily-challenges-strip'); s.style.display = 'block';
       window.__agora = { streak: 0, conj: 0, perfect: 0 }; renderDailyChallengesStrip(); window.__agora = { streak: 1, conj: 0, perfect: 0 }; renderDailyChallengesStrip(); });
     await o.p.waitForTimeout(50); k = await card(o.p);
     ok(k[0].w === '100%' && k[0].feita, `${site} card: com menos movimento já no final`, k[0]);

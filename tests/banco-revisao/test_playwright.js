@@ -425,6 +425,8 @@ const BANK_STUB = (who, appKey) => {
       if (await ev(() => !!document.querySelector('#rb-class .rb-end'))) L('fim da rodada com placar', true);
       else { await page.keyboard.press('Space'); await page.keyboard.press('3'); await page.waitForSelector('#rb-class .rb-end'); L('fim da rodada com placar', await ev(() => document.querySelector('#rb-class .rb-score').textContent.includes('/'))); }
       await shot('modo-aula-fim');
+      L('Modo aula: chips de categoria com contagem aparecem (Tudo + as que têm item)', await ev(() => { const b = [...document.querySelectorAll('#rb-class .rb-cats button')]; return b.length >= 2 && /\(\d+\)/.test(b[0].textContent) && b[0].getAttribute('aria-pressed') === 'true'; }));
+      await shot('modo-aula-categorias');
       await page.click('#rb-class [data-c="close"]');
       await page.click('.rb-tabs [data-t=aulas]');
       L('fechar o Modo aula volta ao painel', await ev(() => !document.getElementById('rb-class') && !!document.querySelector('.rb-recap')));

@@ -121,9 +121,10 @@ check('forma dupla aceita: "un" vs "un / une" → correto (uma das formas basta)
 
 console.log('\n=== Família latina, fase 2 (decisões da dona, 2026-10-15) -- casos NOVOS ===\n');
 // (a) "oe" no lugar de "œ" = Quase (meio ponto, mostra a forma certa). Antes: errado.
-check('NOVO (a) digitar: "la soeur" vs "la sœur" → quase (antes: errado)', lessonTypedAnswerResult('la soeur', 'la sœur'), 'quase');
-check('NOVO (a) digitar: "coeur" sem acento nenhum vs "cœur" → quase', lessonTypedAnswerResult('coeur', 'cœur'), 'quase');
-check('NOVO (a) digitar: "OEUVRE" vs "œuvre" → quase (maiúscula não conta)', lessonTypedAnswerResult('OEUVRE', 'œuvre'), 'quase');
+// 2026-11-30 (autora): ligadura digitada com "oe" na trilha é CERTA (era quase, de 2026-10-15)
+check('NOVO (a) digitar: "la soeur" vs "la sœur" → ok (2026-11-30)', lessonTypedAnswerResult('la soeur', 'la sœur'), 'ok');
+check('NOVO (a) digitar: "coeur" vs "cœur" → ok (2026-11-30)', lessonTypedAnswerResult('coeur', 'cœur'), 'ok');
+check('NOVO (a) digitar: "OEUVRE" vs "œuvre" → ok (maiúscula não conta)', lessonTypedAnswerResult('OEUVRE', 'œuvre'), 'ok');
 check('NOVO (a) digitar: "soeurs" vs "sœur" → errado (letra a mais continua erro)', lessonTypedAnswerResult('soeurs', 'sœur'), 'errou');
 check('NOVO (a) digitar: "la sœur" com œ → ok', lessonTypedAnswerResult('la sœur', 'la sœur'), 'ok');
 check('NOVO (a) digitar: campo vazio → errado', lessonTypedAnswerResult('', 'sœur'), 'errou');

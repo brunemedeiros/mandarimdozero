@@ -339,3 +339,27 @@
 .rb-struggle-typed .rb-typed-list{ margin:0; }
 .rb-item.is-focus{ outline:2px solid var(--rb-bad); outline-offset:2px; }
 @media (max-width: 600px){ .rb-struggle .rb-btn{ min-height:44px; } }
+
+/* Categorias do Modo aula (2026-11-30): chips abaixo da barra; selecionado = caixa da marca do Banco. */
+.rb-cats{ display:flex; flex-wrap:wrap; gap:6px; padding:8px 16px 0; }
+.rb-cats button{ font:inherit; font-weight:700; font-size:13px; border:1px solid var(--paper-line); background:var(--paper-warm); color:var(--ink); padding:6px 12px; border-radius:99px; cursor:pointer; }
+.rb-cats button[aria-pressed="true"]{ background:var(--rb-box); color:var(--rb-on-box); border-color:var(--rb-box); font-weight:800; }
+
+/* Categorias dentro da sessão dos cartões da professora (2026-12-01): chips no topo, selecionado = caixa da marca. */
+#class-review-cats{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; }
+.crb-cat{ font:inherit; font-weight:700; font-size:13px; border:1px solid var(--paper-line); background:var(--paper-warm); color:var(--ink); padding:6px 12px; border-radius:99px; cursor:pointer; }
+.crb-cat[aria-pressed="true"]{ background:var(--brand-fill); color:var(--on-brand-fill); border-color:var(--brand-fill); font-weight:800; }
+
+/* Trazer meu progresso (2026-12-02): link sob a faixa e janela de 3 passos. */
+.crb-import{ margin:4px 0 8px; }
+.crb-import-btn{ font:inherit; font-size:13px; font-weight:700; background:none; border:0; padding:4px 0; color:var(--ink); text-decoration:underline; cursor:pointer; }
+.bpd-veil{ position:fixed; inset:0; z-index:1200; background:rgba(20,15,30,.5); display:flex; align-items:center; justify-content:center; padding:16px; }
+.bpd{ background:var(--paper); color:var(--ink); border:1px solid var(--paper-line); border-radius:16px; padding:18px; width:min(480px,100%); max-height:90vh; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+.bpd h3{ margin:0; font-size:19px; } .bpd p{ margin:0; }
+.bpd-code{ font:600 14px ui-monospace,monospace; color:var(--ink); background:var(--paper-warm); border:2px solid var(--paper-line); border-radius:10px; padding:10px; width:100%; resize:vertical; }
+.bpd-err{ color:var(--bad, #b42318); font-weight:700; min-height:1.2em; }
+.bpd-res{ display:flex; flex-direction:column; }
+.bpd-res div{ display:flex; justify-content:space-between; gap:12px; border-top:1px solid var(--paper-line); padding:7px 0; }
+.bpd-res b{ font-variant-numeric:tabular-nums; } .bpd-res b.is-ok{ color:var(--success, #2e7d4f); } .bpd-res b.is-warn{ color:var(--warn, #b45309); }
+.bpd-note{ font-size:13px; opacity:.8; }
+.bpd-actions{ display:flex; gap:8px; flex-wrap:wrap; }

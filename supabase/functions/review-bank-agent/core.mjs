@@ -141,7 +141,7 @@ export function createAgent({ engine, db, teacherId, now }) {
     if (isDate(entry.recap_date)) {
       const prior = await db.getRecap(s.id, entry.recap_date);
       if (!prior) {
-        const pick = engine.rbSelectRecap(all, entry.recap_date, engine.RB_RECAP_SIZE);
+        const pick = engine.rbSelectRecap(all, entry.recap_date);
         await db.insertRecap({ teacher_id: teacherId, bank_student_id: s.id, language_app_key: s.language_app_key, class_date: entry.recap_date, item_ids: pick.map((i) => i.id), student_id: s.linked_student_id || null });
         res.recap_created = true; res.recap_items = pick.length;
       }
