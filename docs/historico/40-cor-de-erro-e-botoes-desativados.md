@@ -135,3 +135,6 @@ Rodada com o subagente `regressao`: 331 arquivos, 315 passaram, 15 falharam, 1 p
   `tests/painel-ds/test_tokens.js` 88/88) e a seção Botões explica a regra (cinza sólido, nunca transparência; botão de caixinha fica
   ligado e explica; ação sem volta desativada com o motivo embaixo; caixinha/chavinha cinza só quando não dá para clicar).
   `tests/painel-ds`: tokens 88/88, contraste 131/131, playwright 194/194 (conta de tons do guia passou de 15 para 17).
+- **Publicado** (2026-12-03): PR #605 (registro da P-018 na `main`) e PR #606 (P-038) mesclados; publicação do GitHub verde e guia de
+  estilo conferido no ar (`shared/painel/guia-paletas.css` com os 8 valores de `--disabled-fill`/`--on-disabled-fill` e a regra na seção
+  Botões de `guia-de-estilo.html`). Telas das alunas sem mudança.
