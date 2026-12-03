@@ -89,7 +89,11 @@ function pushHelpHTML(kind, { retry = true } = {}){
     </div>`;
   }
   const platform = pushPlatform();
-  const body = platform === 'android'
+  // iPhone/iPad com o site na Tela de Início e os alertas negados (P-030, revisão diária de 2026-12-03): lá não há cadeado
+  // nem navegador para abrir; a permissão fica em Ajustes do aparelho > Notificações > nome do site.
+  const body = platform === 'ios'
+    ? pushStepsHTML(['push.help.iosBlocked.step1', 'push.help.iosBlocked.step2', 'push.help.iosBlocked.step3'])
+    : platform === 'android'
     ? `${pushStepsHTML(['push.help.android.step1', 'push.help.android.step2', 'push.help.android.step3'])}
        <p class="push-help-extra">${t('push.help.android.appIcon')}</p>`
     : pushStepsHTML(['push.help.desktop.step1', 'push.help.desktop.step2']);
