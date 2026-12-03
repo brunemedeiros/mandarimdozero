@@ -1,0 +1,80 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prévia: Récap, mais 5 e categorias</title>
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1d2433;--mut:#6b7280;--line:#e2ddd0;--brand:#3498d6;--on:#fff;--ok:#2e7d4f;--warn:#b45309;--bad:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#161a22;--card:#1f2530;--ink:#eef1f6;--mut:#9aa4b5;--line:#323a49;--brand:#2b6fa3;--ok:#58b27a;--warn:#e0a458;--bad:#f08a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:16px}
+main{max-width:980px;margin:0 auto}h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.1rem;margin:1.6em 0 .4em}
+p.s{color:var(--mut);margin:.2em 0 .8em}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.cmp{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tag{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-bottom:8px}
+.antes .tag{background:var(--line);color:var(--mut)}.depois .tag{background:var(--brand);color:var(--on)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.tab{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:.88rem;color:var(--mut)}
+.tab.on{background:var(--brand);color:var(--on);border-color:var(--brand);font-weight:700}
+.row{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0;font-size:.92rem}
+.row b{flex:1}.pill{font-size:.72rem;border-radius:99px;padding:1px 8px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.pill.e{color:var(--bad);border-color:var(--bad)}.pill.n{color:var(--ok);border-color:var(--ok)}.pill.l{color:var(--warn);border-color:var(--warn)}
+.cut{opacity:.4;text-decoration:line-through}
+.note{font-size:.85rem;color:var(--mut);margin-top:8px}
+.btn{display:inline-block;background:var(--brand);color:var(--on);border-radius:10px;padding:8px 16px;font-weight:700;font-size:.92rem;margin-top:8px}
+.btn.o{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+.sum{font-weight:700;margin:2px 0 6px}
+</style></head><body><main>
+<h1>Prévia: Récap sem teto, "mais 5" e categorias</h1>
+<p class="s">Dados de exemplo (uma aluna com 31 itens vencidos, 14 nunca revisados e 40 em dia). Nada disso está no ar; é só para você aprovar o desenho.</p>
+
+<h2>1. Récap</h2>
+<div class="cmp">
+<div class="box antes"><span class="tag">Hoje</span>
+<div class="sum">Récap: 8 itens</div>
+<div class="row"><b>estar na fossa</b><span class="pill e">errou</span></div>
+<div class="row"><b>pechinchar</b><span class="pill e">errou</span></div>
+<div class="row"><b>Corrija: "eu tem fome"</b><span class="pill l">9 dias de atraso</span></div>
+<div class="row"><b>...mais 5 itens</b></div>
+<div class="row cut"><b>23 itens vencidos ficam de fora</b><span class="pill">invisíveis</span></div>
+<div class="row cut"><b>14 itens nunca revisados</b></div>
+<p class="note">Quem está atrasado há semanas nunca aparece, porque os 8 primeiros ganham todo dia.</p></div>
+<div class="box depois"><span class="tag">Proposta</span>
+<div class="sum">Récap: 31 vencidos + 10 novos = 41 itens</div>
+<div class="row"><b>estar na fossa</b><span class="pill e">errou</span></div>
+<div class="row"><b>pechinchar</b><span class="pill e">errou</span></div>
+<div class="row"><b>Corrija: "eu tem fome"</b><span class="pill l">9 dias de atraso</span></div>
+<div class="row"><b>...todos os vencidos, mesma ordem de hoje</b></div>
+<div class="row"><b>só 10 dos 14 nunca revisados</b><span class="pill n">novos</span></div>
+<p class="note">Mesma ordem: errados primeiro, depois os mais atrasados. Os outros 4 novos entram nos próximos Récaps. Barra de progresso "12 de 41" e dá para encerrar quando a aula pedir.</p></div>
+</div>
+
+<h2>2. Botão "Mais 5"</h2>
+<div class="cmp">
+<div class="box antes"><span class="tag">Hoje</span>
+<div class="sum">Terminou o Récap</div>
+<p>Fim. Quer ver mais? Troque de aba para a Última aula.</p><span class="btn o">Fechar</span>
+<p class="note">Aluna no site: terminou os cartões de hoje, acabou.</p></div>
+<div class="box depois"><span class="tag">Proposta</span>
+<div class="sum">Terminou o Récap 🎉</div>
+<p>Quer treinar mais? Os próximos 5 itens, do que vence primeiro:</p>
+<div class="row"><b>dar um jeito</b><span class="pill">vence em 2 dias</span></div>
+<div class="row"><b>Corrija: "a gente vai"</b><span class="pill">vence em 3 dias</span></div>
+<div class="row"><b>...mais 3</b></div>
+<span class="btn">Mais 5</span> <span class="btn o">Terminar</span>
+<p class="note">Vale no Modo aula (professora) e no site (aluna, botão "Estudar mais 5" depois dos cartões do dia). Pode repetir quantas vezes quiser. Conta como revisão normal (FSRS e XP no site); adiantar é seguro, o item só volta mais tarde se ela acertar.</p></div>
+</div>
+
+<h2>3. Categorias</h2>
+<div class="cmp">
+<div class="box antes"><span class="tag">Hoje</span>
+<div class="tabs"><span class="tab on">Récap</span><span class="tab">Última aula</span><span class="tab">Erros</span></div>
+<div class="row"><b>Tudo misturado:</b><span class="pill">vocabulário</span><span class="pill">verbo</span><span class="pill">pronúncia</span><span class="pill">erro corrigido</span></div>
+<p class="note">Não dá para treinar só pronúncia, nem só gramática.</p></div>
+<div class="box depois"><span class="tag">Proposta</span>
+<div class="tabs"><span class="tab on">Récap</span><span class="tab">Última aula</span><span class="tab">Erros</span></div>
+<div class="tabs"><span class="tab on">Tudo (41)</span><span class="tab">Palavras e expressões novas (18)</span><span class="tab">Gramática (11)</span><span class="tab">Pronúncia (4)</span><span class="tab">Erros corrigidos (8)</span></div>
+<div class="row"><b>Palavras e expressões novas</b><span class="pill">vocabulário</span></div>
+<div class="row"><b>Gramática</b><span class="pill">estrutura + verbo</span></div>
+<div class="row"><b>Pronúncia</b><span class="pill">pronúncia</span></div>
+<div class="row"><b>Erros corrigidos</b><span class="pill">erro corrigido</span></div>
+<p class="note">As categorias são um filtro dentro de qualquer aba (Récap, Última aula, Erros) e na Revisão da aluna no site. "Erros corrigidos" é o TIPO de item (frase errada da aluna); a aba "Erros" continua sendo "o que ela errou e ainda não acertou 2 vezes". O número muda conforme a aba.</p></div>
+</div>
+</main></body></html>

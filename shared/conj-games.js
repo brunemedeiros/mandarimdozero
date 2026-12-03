@@ -359,11 +359,13 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
     const cells = g.items.map(it => { const rec = recOf(it), e = rec && rec.items[String(it.id)]; return e ? (e.ok ? 'is-right' : 'is-wrong') : 'is-new'; });
     const mapLabel = tt('games.intro.mapAria', { seen: st.seen, total: st.total, right: st.right });
     const map = `<div class="cg-intro-map" role="img" aria-label="${esc(mapLabel)}" style="--n:${g.items.length}">${cells.map(c => `<span class="${c}"></span>`).join('')}</div>`;
+    // P-055 (revisão diária, 2026-12-01): "5 de 19 frases vistas, 26% certas" confundia (a % era sobre o jogo todo); agora
+    // conta as certas e a regra diz quantas faltam ("70% (14 de 19)").
     const status = g.mix
-      ? `<p class="cg-intro-rule">${esc(tt('games.intro.status', { seen: st.seen, total: st.total, pct: st.pct }))}</p>`
+      ? `<p class="cg-intro-rule">${esc(tt('games.intro.status', { seen: st.seen, total: st.total, right: st.right }))}</p>`
       : st.done
       ? `<span class="expr-card-seal cg-intro-seal">${esc(tt('games.doneSeal', { pct: st.pct }))}</span>`
-      : `<p class="cg-intro-rule">${esc(st.seen ? tt('games.intro.status', { seen: st.seen, total: st.total, pct: st.pct }) : tt('games.intro.fresh', { total: st.total }))} ${esc(tt('games.intro.rule', { pct: CONJ_GAME_DONE_PCT }))}</p>`;
+      : `<p class="cg-intro-rule">${esc(st.seen ? tt('games.intro.status', { seen: st.seen, total: st.total, right: st.right }) : tt('games.intro.fresh', { total: st.total }))} ${esc(tt('games.intro.rule', { pct: CONJ_GAME_DONE_PCT, need: Math.ceil(st.total * CONJ_GAME_DONE_PCT / 100), total: st.total }))}</p>`;
     const opt = (size, n, sub, title) => `<button type="button" class="cg-intro-opt ${cur === size || !both ? 'is-current' : ''}" data-cg-start="${size}">
         <span class="cg-intro-opt-title">${esc(tt(title, { n }))}</span>
         ${sub ? `<span class="cg-intro-opt-sub">${esc(tt(sub))}</span>` : ''}

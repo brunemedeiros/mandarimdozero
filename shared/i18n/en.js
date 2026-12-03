@@ -905,18 +905,17 @@ window.I18N_CATALOG['en'] = {
   'answerPanel.wrong': 'Almost there!', // ALTA
   'answerPanel.teacher': 'Prof. Brune', // ALTA (nome próprio)
   'answerPanel.youWrote': 'You wrote', // ALTA
-  'games.almost': 'Almost!', // ALTA
   'games.youAnswered': 'You answered:', // ALTA
   'games.dueTitle': 'Review mistakes ({n})', // ALTA
   'games.dueSub': 'Sentences you got wrong on other days. This time, you type the answer.', // ALTA
   'games.intro.choose': 'Choose your round', // ALTA
   'games.intro.shortSub': 'Starts with the sentences you haven\'t seen yet', // ALTA
   'games.intro.fullSub': 'The whole game in one go', // ALTA
-  'games.intro.status': '{seen} of {total} sentences seen, {pct}% right.', // ALTA
+  'games.intro.status': '{seen} of {total} sentences seen, {right} right.', // ALTA
   'games.intro.playShort': 'Short round', // ALTA
   'games.intro.playFull': 'Full round', // ALTA
   'games.intro.fresh': 'This game has {total} sentences.', // ALTA
-  'games.intro.rule': 'To complete it: go through all of them and get at least {pct}% right.', // ALTA
+  'games.intro.rule': 'To complete it: go through all of them and get at least {pct}% right ({need} of {total}).', // ALTA
   'games.intro.mapAria': '{seen} of {total} sentences seen, {right} right', // ALTA
   // Level review and alternative answers (Games, stage 8, author's decisions of 2026-11-30)
   'games.mix.title': '{level} review', // ALTA
@@ -4521,6 +4520,27 @@ window.I18N_CATALOG['en'] = {
   'classBanner.sub': 'From your latest classes', // ALTA
   'classBanner.subReview': 'From your latest classes. A few minutes keeps everything fresh.', // ALTA
   'classBanner.cta': 'Review now ({n})', // ALTA
+  'progImp.link': 'Bring my progress from the old study page', // ALTA
+  'progImp.linkDone': 'Progress brought on {d}. Bring it again', // ALTA
+  'progImp.title': 'Bring my progress', // ALTA
+  'progImp.intro': 'Paste the code you copied on the old study page (the review notebook).', // ALTA
+  'progImp.codeLabel': 'Progress code', // ALTA
+  'progImp.check': 'Check', // ALTA
+  'progImp.cancel': 'Cancel', // ALTA
+  'progImp.close': 'Close', // ALTA
+  'progImp.errInvalid': 'That code does not look right. Copy the whole code again on the old study page.', // ALTA
+  'progImp.errExpired': 'That code is more than 60 days old. Create a new one on the old study page.', // ALTA
+  'progImp.errEmpty': 'That code has no studied items.', // ALTA
+  'progImp.errNetwork': 'I could not check it right now. Try again in a moment.', // ALTA
+  'progImp.found': 'I found {n} of {total} items', // ALTA
+  'progImp.rowEnter': 'Will be marked as "already studied"', // ALTA
+  'progImp.rowLearning': 'Still learning (unchanged)', // ALTA
+  'progImp.rowHas': 'Already have history here (unchanged)', // ALTA
+  'progImp.rowMissing': 'Not found here', // ALTA
+  'progImp.safe': 'Nothing is deleted or replaced. It gives no XP. You can bring it again without duplicating anything.', // ALTA
+  'progImp.confirm': { one: 'Bring {n} item', other: 'Bring {n} items' }, // ALTA
+  'progImp.doneTitle': { one: 'Done! {n} item brought', other: 'Done! {n} items brought' }, // ALTA
+  'progImp.doneBody': 'They show up again in Review when each one is due, as if you had studied them here.', // ALTA
   'trail.continue.eyebrowResume': 'Pick up where you left off', // ALTA
   'trail.continue.eyebrowStart': 'Start here', // ALTA
   'trail.moduleReview.title': 'Module review', // ALTA
