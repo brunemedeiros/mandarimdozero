@@ -52,7 +52,7 @@ até lá o código ainda diz "sem telemetria de terceiros".
   toda na Fase 3.
 - Privacidade por padrão: **opção C** (contas novas nascem com perfil privado; Ranking e Amigos continuam ligados; contas
   antigas não mudam) + caixinha de idade. Feita nesta conversa logo depois da Fase 0, como **Fase P**.
-- Fase 6 (`/aulas/`): **moldura** com o formulário dentro, resposta marcada pelo `utm_source`, só o formulário de francês.
+- Fase 6 (`/aulas/`): **moldura** com o formulário dentro, resposta marcada pelo `utm_source`, só o formulário de francês. Trocada em 2026-12-03 (P-007) por um **botão que abre o formulário**; página só em português.
 - Idiomas do banner e da política: pt-BR e en (o espanhol está congelado e fora do menu de idioma).
 
 ## Fase P (privacidade por padrão, opção C)
@@ -284,6 +284,23 @@ então no modo básico essa visita não chega ao GA4 (a origem fica registrada n
 - Testes: `tests/aulas/test_playwright.js` 44/44; `consentimento` 77/77; `test_pagina_cookies` 32/32.
 - Para o advogado: o formulário pergunta a data de nascimento e "Você faz parte da comunidade LGBTQIA+?" (dado sensível na
   LGPD, art. 11); hoje isso já existia no link do Google, a moldura só o mostra no endereço do site.
+
+### Fase 6 refeita pelo P-007 (2026-12-03, decisões da dona; publicada pelo PR #515)
+
+- Motivo (revisão diária, P-007 Severo): a moldura carregava o Google Forms (e os cookies do Google) antes do "Aceitar", e
+  a página escolhia o idioma pelo aparelho, mas o formulário é só em português.
+- Escolhas da dona: **botão que abre o formulário** (no lugar da moldura) e **página só em português** (aviso de cookies
+  também, mesmo num aparelho em inglês: sem `data-consent-lang`, vale o `lang="pt-BR"`).
+- `aulas/index.html`: cartão com a foto, "Aulas de francês com a Prof. Brune", texto curto e o botão "Preencher o
+  formulário" (abre o Google Forms já com "Como conheceu" marcada; sem JavaScript o botão leva ao link curto
+  https://forms.gle/9994D2GHdwDj4RyT7). Nada do Google Forms carrega na página; o GA4 só depois do "Aceitar", e o clique no
+  botão vira o `click` de link externo da medição aprimorada.
+- Opção nova `site` -> "Site app.profbrune.com.br" (a dona gostou; conferida no formulário de verdade). Lista:
+  instagram, pessoal, tiktok, indicacao, mundolingo, site. "Pesquisa no Google" continua sem utm.
+- A Política de cookies deixou de citar o formulário de aulas (ele não aparece mais dentro do site).
+- Testes: `tests/aulas/test_playwright.js` 66/66 (inclui: nenhum pedido ao Google antes da escolha nem depois de recusar,
+  nenhuma moldura, pt-BR mesmo com aparelho em inglês, botão >= 44 px no celular).
+- Documento do advogado: seção "Formulário de aulas de francês na página /aulas/ (03/12/2026)" na aba Resumo.
 
 ## Pontos em aberto
 
