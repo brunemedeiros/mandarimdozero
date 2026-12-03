@@ -177,6 +177,19 @@ async function run(browser, port, lang){
   check(`${L}: sem erros (B4)`, errors.length === 0, errors);
   await ctx.close();
 
+  // B4b. iPhone com o site na Tela de Início e os alertas negados (P-030): passos dos Ajustes do iPhone, nada de cadeado/Chrome
+  ({ page, errors, ctx } = await boot(browser, lang, port, { ua: IPHONE_UA }));
+  await setup(page, 'off', 'denied');
+  await openNotifSettings(page);
+  h = await helpState(page);
+  check(`${L}: iPhone na Tela de Início bloqueado: Ajustes > Notificações, sem cadeado nem Chrome`, h.visible && h.kind === 'blocked' && h.retry
+    && (L === 'en' ? /Settings/.test(h.text) && /Allow Notifications/.test(h.text) : /Ajustes/.test(h.text) && /Permitir Notificações/.test(h.text))
+    && !/Chrome|cadeado|lock/.test(h.text), h.text);
+  await page.evaluate(() => document.getElementById('notif-pref-push-help').scrollIntoView({ block: 'center' }));
+  await shot(page, `${L}-b-iphone-bloqueado`);
+  check(`${L}: sem erros (B4b)`, errors.length === 0, errors);
+  await ctx.close();
+
   // B5. Já ativado aqui: sem caixa, mesmo com a permissão "denied" de outro jeito
   ({ page, errors, ctx } = await boot(browser, lang, port));
   await setup(page, 'on', 'granted');

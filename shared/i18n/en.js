@@ -303,6 +303,9 @@ window.I18N_CATALOG['en'] = {
   'push.help.android.step2': 'Tap the <strong>lock</strong> next to the address (in Opera, the <strong>green shield</strong>) → <strong>Permissions</strong> (or <strong>Site settings</strong>) → <strong>Notifications</strong>', // ALTA
   'push.help.android.step3': 'Choose <strong>Allow</strong>, then close the site and open it again', // ALTA
   'push.help.android.appIcon': 'Tip: the small symbol on the corner of the site icon shows which browser installed it (the red "O" is Opera). If you can\'t find the lock or the shield, look in that browser\'s <strong>Settings</strong> → <strong>Site settings</strong> → <strong>Notifications</strong>.', // ALTA
+  'push.help.iosBlocked.step1': 'Open your iPhone <strong>Settings</strong> (the gear icon)', // ALTA
+  'push.help.iosBlocked.step2': 'Tap <strong>Notifications</strong>, then the name shown under the site\'s icon', // MÉDIA
+  'push.help.iosBlocked.step3': 'Turn on <strong>Allow Notifications</strong>, go back to the site from its icon and tap <strong>I allowed it, try again</strong>', // MÉDIA
   'push.help.desktop.step1': 'Click the <strong>lock</strong> next to the site address', // ALTA
   'push.help.desktop.step2': 'Under <strong>Notifications</strong>, choose <strong>Allow</strong> and reload the page', // ALTA
   'push.help.retry': 'I allowed it, try again', // ALTA
