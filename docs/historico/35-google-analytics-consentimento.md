@@ -275,3 +275,10 @@ então no modo básico essa visita não chega ao GA4 (a origem fica registrada n
 
 - 2026-11-14: decisão registrada. Fase 0 (levantamento) ainda não começou. Plano completo das fases: prompt da dona
   (Fases 0 a 5, aprovação "Fase N aprovada" entre elas; nada vai para a `main` sem aprovação).
+
+## P-018: a lista de segurança (CSP) bloqueia o GA4? (2026-12-03)
+Conferido no site no ar (entrada, `/fr/` e `/zh/`), navegador de teste com os cookies aceitos: o `gtag.js` carrega e a medição
+sai (`www.google-analytics.com/g/collect`), **sem nenhuma recusa da CSP** e sem pedido falhando. `www.google.com/ccm/collect` e
+`stats.g.doubleclick.net` não foram chamados: são da parte de anúncios/"sinais do Google", desligada em `shared/consent.js`
+(`allow_google_signals: false`, `allow_ad_personalization_signals: false`). Decisão: continuam FORA da lista (`scripts/csp-atualizar.js`,
+comentário na constante `GA`); se aparecerem recusas deles, não liberar sem a autora. Nenhuma mudança no site.
