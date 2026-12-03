@@ -150,6 +150,7 @@ function reviewTopBarProgress(done, total){
 }
 function renderReviewViewInner(){
   syncReviewBackLink();
+  if (typeof renderClassReviewCats === 'function') renderClassReviewCats(); // some fora da sessão da professora (P-068)
   reviewTopBarProgress(STATE.reviewIndex, STATE.reviewQueue.length);
   stopExerciseAudio();
   const el = document.getElementById('review-content');
@@ -198,7 +199,7 @@ function renderReviewViewInner(){
     // a cada cartão avaliado (ver gradeCurrentCard).
     registerStudyToday();
     if (STATE.reviewSessionStartedAt){
-      recordReviewSessionTime(STATE.reviewQueue.length, Date.now() - STATE.reviewSessionStartedAt);
+      recordReviewSessionTime(STATE.reviewQueue.length + (STATE.reviewSessionCarry || 0), Date.now() - STATE.reviewSessionStartedAt);
       STATE.reviewSessionStartedAt = null;
       saveState();
     }
@@ -217,7 +218,7 @@ function renderReviewViewInner(){
     // reinicia esta mesma sessão de revisão.
     const reviewXp = Math.max(0, STATE.xp - (STATE.reviewSessionXpStart == null ? STATE.xp : STATE.reviewSessionXpStart)); // XP somado da sessão (2026-11-24)
     el.innerHTML = conclusaoHTML({ icon: '🎉', title: t('review.complete.title'),
-      sub: tp('review.complete.reviewed', STATE.reviewQueue.length === 1 ? 1 : 2, { n: STATE.reviewQueue.length }), cls: 'review-complete-actions',
+      sub: tp('review.complete.reviewed', (STATE.reviewQueue.length + (STATE.reviewSessionCarry || 0)) === 1 ? 1 : 2, { n: STATE.reviewQueue.length + (STATE.reviewSessionCarry || 0) }), cls: 'review-complete-actions',
       stats: reviewXp > 0 ? [{ label: t('zh.path.lessonDone.xpEarned'), value: `+${reviewXp} ⭐` }] : [],
       actions: STATE.reviewSessionClassReview
         ? [{ id: 'review-class-back', label: t('review.backToStudent') }]

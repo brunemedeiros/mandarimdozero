@@ -367,9 +367,10 @@ function renderClassReviewCats(){
       const b = e.target.closest('[data-k]'); if (!b) return;
       // Trocar de categoria NÃO desfaz nada: cada resposta já foi gravada no cartão (FSRS e Banco); a fila só é refeita com o que ainda vence.
       // O XP e o horário de início da sessão continuam os mesmos (o resumo do fim soma tudo).
-      const keep = { at: STATE.reviewSessionStartedAt, xp: STATE.reviewSessionXpStart };
+      const keep = { at: STATE.reviewSessionStartedAt, xp: STATE.reviewSessionXpStart, done: (STATE.reviewSessionCarry || 0) + (STATE.reviewIndex || 0) };
       STATE.classReviewCategory = b.dataset.k; startReviewSession();
       if (keep.at) { STATE.reviewSessionStartedAt = keep.at; STATE.reviewSessionXpStart = keep.xp; }
+      STATE.reviewSessionCarry = keep.done; // respostas das filas anteriores entram no resumo do fim (P-069)
       renderClassReviewCats();
     });
     const content = document.getElementById('review-content');
@@ -408,6 +409,7 @@ function startClassReviewSession(){
 // Sai da sessão de cartões da professora e volta ao Aluno > Revisão.
 function backToClassReviewTab(){
   STATE.reviewSessionClassReview = false;
+  renderClassReviewCats();
   if (typeof STUDENT_PANEL_STATE !== 'undefined') STUDENT_PANEL_STATE.section = 'revisao';
   if (typeof switchTab === 'function') switchTab('student-panel');
 }
@@ -803,6 +805,7 @@ function startReviewSession(opts){
   STATE.reviewHistory = [];
   STATE.reviewPeek = null;
   STATE.reviewRequeued = {};
+  STATE.reviewSessionCarry = 0;
   renderReviewView();
   renderClassReviewCats();
 }
