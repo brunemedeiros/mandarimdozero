@@ -201,6 +201,18 @@ function deckBrowserCounts(decks, nodeId, pool){
   return { total: sc.cards, new: Math.min(sc.new, cap), newTotal: sc.new, learning: sc.learning, review: sc.reviewDue, due: sc.due };
 }
 
+// Quantos cartões "Estudar agora" entregaria hoje: a mesma fila de
+// startDeckReviewSession (escopo do Deck + filtro de tag), sem o teto da sessão.
+// Deck com cartões mas nada para hoje = botão desativado com a linha
+// "Nada para hoje neste Deck" (decisão da autora, 2026-12-04: antes o botão
+// levava a uma tela vazia). null = sem o motor (testes de Node): fica ligado.
+function deckBrowserTodayCount(decks, nodeId){
+  if (typeof getStudyQueue !== 'function' || typeof eligibleDeckReviewPool !== 'function' || typeof getStudyScopeForDeck !== 'function') return null;
+  const tagOk = typeof matchesReviewTagFilter === 'function' ? matchesReviewTagFilter : () => true;
+  const pool = getStudyScopeForDeck(decks, nodeId, eligibleDeckReviewPool()).filter(tagOk);
+  return getStudyQueue(pool, { scope: 'due', newCardsLimit: STATE.studySettings.newCardsPerDay }).length;
+}
+
 function deckBrowserNodeLabel(decks, nodeId){
   if (nodeId === 'lang') return t('review.deck.allDecks');
   return deckBrowserDeckLabel(getDeckById(decks, nodeId));
@@ -648,8 +660,11 @@ function renderDeckDetail(){
   const canAddHere = deckBrowserCanAddCard(deck);
   const count = (n, cls, label) => `<div class="deck-overview-count"><dt>${label}</dt><dd class="${n ? cls : 'is-zero'}">${n}</dd></div>`;
   const pathHTML = crumbs.length > 1 ? `<span class="deck-overview-path">${crumbs.slice(0, -1).map(escapeHTML).join(' › ')} › </span>` : '';
+  const todayCount = c.total ? deckBrowserTodayCount(decks, nodeId) : 0;
   const studyHTML = c.total
-    ? `<button type="button" class="btn btn-primary deck-overview-study" data-deck-study>${escapeHTML(t('review.deck.studyNow'))}</button>`
+    ? (todayCount === 0
+      ? `<div class="deck-overview-empty"><button type="button" class="btn btn-primary deck-overview-study" disabled>${escapeHTML(t('review.deck.studyNow'))}</button><p class="deck-overview-empty-msg">${escapeHTML(t('review.deck.nothingToday'))}</p></div>`
+      : `<button type="button" class="btn btn-primary deck-overview-study" data-deck-study>${escapeHTML(t('review.deck.studyNow'))}</button>`)
     : `<div class="deck-overview-empty"><p class="deck-overview-empty-msg">${escapeHTML(t('review.deck.emptyDeck'))}</p>${canAddHere ? `<button type="button" class="btn btn-primary deck-overview-study" data-deck-empty-add>${escapeHTML(t('review.deck.addCard'))}</button>` : ''}</div>`;
   wrap.innerHTML = `
     <div class="path-header"><h2>${escapeHTML(t('admin.reports.screen.review'))}</h2></div>

@@ -1028,6 +1028,7 @@ window.I18N_CATALOG['en'] = {
   'review.deck.perDay': ' per day', // ALTA -- Revisão nova
   'review.deck.loginToCreate': 'Sign in to your account to create cards.', // ALTA -- Revisão nova
   'review.deck.studyNow': 'Study now', // ALTA -- Revisão nova
+  'review.deck.nothingToday': 'Nothing due today in this deck', // ALTA -- 2026-12-04
   'review.deck.emptyDeck': 'This Deck doesn\'t have any cards yet.', // ALTA -- Revisão nova
   'review.deck.addCard': 'Add card', // ALTA -- Revisão nova
   'review.deck.createSubdeck': 'Create subdeck', // ALTA -- Revisão nova
@@ -4696,6 +4697,7 @@ window.I18N_CATALOG['en'] = {
   'profile.err.photoLoginRequired': 'Sign in to your account to save a photo.', // ALTA
   'profile.err.photoNotImage': 'Choose an image file (JPG, PNG...).', // ALTA
   'zh.hanzi.reviewAll': '🔁 Review characters', // ALTA
+  'zh.hanzi.reviewAllN': '🔁 Review characters ({n})', // ALTA -- 2026-12-04
   'loading.phrase.loading': 'Loading...', // ALTA
   'loading.opening': 'Opening the site...', // ALTA
   'loading.progress': 'Loading progress...', // ALTA
