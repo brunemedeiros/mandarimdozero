@@ -90,4 +90,4 @@ para quem pergunta pela classe: travava os atalhos do teclado da lição (1 a 4,
 Agora toda pergunta dessas ignora a cópia (`:not(.mov-fantasma)`: `anyAppModalOpen`, amigos, aviso de idade, escolha do @, recomeçar curso,
 menu de notificações; o `deck-browser.js` já fazia desde 27/11). Guardas: `tests/animacoes/test_fantasma_nao_conta.js` (varre o código e
 barra pergunta nova que esqueça a cópia) e a checagem no navegador em `tests/animacoes/test_playwright.js` (44/44; sem o conserto, falha).
-P-022 (rolagem automática até a unidade recém-liberada): perguntado à dona em 2026-12-03.
+P-022 (rolagem automática até a unidade recém-liberada): decisão da dona em 2026-12-04, a tela só rola se a unidade nova estiver fora da vista; se já aparece inteira, não se mexe (`marcarUnidadeLiberada`, `shared/core/trilha-licao.js`). Teste no navegador em `tests/animacoes/test_playwright.js` (48/48; sem o conserto, a checagem "já na tela" falha).

@@ -101,6 +101,23 @@ async function site(browser, port, s){
       check(`${s}: a trilha mostra o carimbo e esquece a marca`, v.el === 1 && v.flag === null, v);
       await page.evaluate(() => renderUnitsGrid()); await sleep(100);
       check(`${s}: o carimbo não volta na próxima vez`, await page.evaluate(() => document.querySelectorAll('.mov-liberada').length) === 0);
+      // P-022 (decisão da dona, 2026-12-04): só rola até a unidade nova se ela estiver fora da tela.
+      const rol = await page.evaluate(async () => {
+        // Espera a tela parar de rolar (rolagem suave longa passa de 1 s): até 3 s, conferindo a cada 100 ms.
+        const espera = async () => { let y = -1, iguais = 0; for (let i = 0; i < 30 && iguais < 4; i++){ await new Promise(r => setTimeout(r, 100)); iguais = scrollY === y ? iguais + 1 : 0; y = scrollY; } };
+        await espera(); // espera a rolagem suave do passo anterior terminar antes de escolher as unidades
+        const blocos = [...document.querySelectorAll('#units-grid .unit-block')];
+        const visivel = blocos.find(b => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
+        const out = {};
+        if (visivel){ const y = scrollY; UNIDADE_RECEM_LIBERADA = 'x'; marcarUnidadeLiberada(visivel); await espera(); out.visivelMexeu = scrollY !== y; }
+        window.scrollTo({ top: 0, behavior: 'instant' }); await espera();
+        const fora = [...blocos].reverse().find(b => b.getBoundingClientRect().top > innerHeight + 50);
+        if (fora){ UNIDADE_RECEM_LIBERADA = 'x'; marcarUnidadeLiberada(fora); await espera(); const r = fora.getBoundingClientRect(); out.foraApareceu = r.top >= 0 && r.bottom <= innerHeight; }
+        document.querySelectorAll('.mov-liberada').forEach(e => e.classList.remove('mov-liberada'));
+        return out;
+      });
+      check(`${s}: unidade nova já na tela: a tela não se mexe`, rol.visivelMexeu === false, rol);
+      check(`${s}: unidade nova fora da tela: a tela leva até ela`, rol.foraApareceu === true, rol);
     }
 
     // 4. Janelas: a real some na hora e fica uma cópia só de desenho por ~0,15 s
