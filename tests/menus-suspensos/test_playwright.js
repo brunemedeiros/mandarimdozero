@@ -189,6 +189,21 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
       const r3 = { caixas: d.querySelectorAll('.p-combo').length, selVisivel: !document.getElementById('tb-conta-sel').hidden };
       d.remove(); return { r1, r2, r3 };
     });
+    // P-061: Enter com a lista fechada, dentro de um formulário, não envia o formulário (abre a lista)
+    const enter = await p.evaluate(async () => {
+      const n = []; for (let i = 0; i < 12; i++) n.push(`<option value="u${i}">Conta ${i}</option>`);
+      const d = document.createElement('div'); d.className = 'painel'; d.id = 'tb-form';
+      d.innerHTML = `<form><label>Conta<select data-p-busca><option value="" disabled selected>Selecione</option>${n.join('')}</select></label><button>Enviar</button></form>`;
+      document.body.appendChild(d); await new Promise(r => setTimeout(r, 50));
+      window.__enviou = 0; d.querySelector('form').addEventListener('submit', e => { e.preventDefault(); window.__enviou++; });
+      const inp = d.querySelector('.p-combo input'); inp.focus(); await new Promise(r => setTimeout(r, 20));
+      d.querySelector('.p-combo-lista').hidden = true;
+      return true;
+    });
+    await p.keyboard.press('Enter'); await sleep(80);
+    const r61 = await p.evaluate(() => ({ enviou: window.__enviou, aberta: !document.querySelector('#tb-form .p-combo-lista').hidden }));
+    await p.evaluate(() => document.getElementById('tb-form').remove());
+    L(`busca ${w}: Enter com a lista fechada não envia o formulário e abre a lista (P-061)`, enter && r61.enviou === 0 && r61.aberta, r61);
     L(`busca ${w}: conta: "Selecione uma conta" vira texto de ajuda, fora da lista`, conta.r1.ph === 'Selecione uma conta' && conta.r1.itens === 14, conta.r1);
     L(`busca ${w}: conta: a tela troca as opções e a busca se refaz`, conta.r2.caixas === 1 && conta.r2.itens === 12 && conta.r2.primeiro.startsWith('Outra'), conta.r2);
     L(`busca ${w}: conta: com 10 ou menos opções volta o menu comum`, conta.r3.caixas === 0 && conta.r3.selVisivel, conta.r3);

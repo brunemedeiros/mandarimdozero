@@ -430,6 +430,8 @@
 .painel .p-combo-lista li.p-ativo{ background: var(--p-superficie); }
 .painel .p-combo-lista li[aria-selected="true"]{ font-weight: 800; }
 .painel .p-combo-lista li[aria-selected="true"]::after{ content: "\2713"; color: var(--p-marca-escura); font-weight: 800; }
+.painel .p-combo-lista li.p-combo-grupo{ display: block; padding: .5rem .7rem .2rem; font-size: .75rem; font-weight: 800; letter-spacing: .02em; color: var(--p-tinta-suave); cursor: default; pointer-events: none; }
+.painel .p-combo-lista li.p-combo-grupo[hidden]{ display: none; }
 .painel .p-combo-vazio{ margin: 0; padding: .6rem .7rem; color: var(--p-tinta-suave); font-size: .88rem; }
 .painel .p-combo-vazio[hidden]{ display: none; }
 /* Busca em menu comum (select[data-p-busca], painel-ui.js): ocupa o lugar do select; fora do painel a própria caixa é .painel. */
@@ -437,7 +439,8 @@
    escopo do painel (tests/painel-ds/test_escopo.js) sem mudar o peso do seletor. */
 .p-busca-select:where(.painel, .painel *){ display: inline-block; vertical-align: middle; width: 100%; max-width: 22rem; min-width: 12rem; }
 .painel.p-busca-select{ background: transparent; }
-.p-busca-select:where(.painel, .painel *) .p-combo-lista li{ font-weight: 600; }
+.p-busca-select:where(.painel, .painel *) .p-combo-lista li{ font-weight: 600; justify-content: flex-start; text-align: left; }
+.p-busca-select:where(.painel, .painel *) .p-combo-lista li[aria-selected="true"]::after{ margin-left: auto; }
 @media (max-width: 899px){ .p-busca-select:where(.painel, .painel *) .p-grupo-entrada{ min-height: 44px; } .p-busca-select:where(.painel, .painel *) input{ font-size: 16px; } .p-busca-select:where(.painel, .painel *) .p-combo-lista li{ min-height: 44px; } }
 
 /* ---------- Bloco que abre e fecha (Collapsible do shadcn) ---------- */
