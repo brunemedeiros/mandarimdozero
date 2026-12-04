@@ -52,7 +52,7 @@ até lá o código ainda diz "sem telemetria de terceiros".
   toda na Fase 3.
 - Privacidade por padrão: **opção C** (contas novas nascem com perfil privado; Ranking e Amigos continuam ligados; contas
   antigas não mudam) + caixinha de idade. Feita nesta conversa logo depois da Fase 0, como **Fase P**.
-- Fase 6 (`/aulas/`): **moldura** com o formulário dentro, resposta marcada pelo `utm_source`, só o formulário de francês.
+- Fase 6 (`/aulas/`): **moldura** com o formulário dentro, resposta marcada pelo `utm_source`, só o formulário de francês. Trocada em 2026-12-03 (P-007) por um **botão que abre o formulário**; página só em português.
 - Idiomas do banner e da política: pt-BR e en (o espanhol está congelado e fora do menu de idioma).
 
 ## Fase P (privacidade por padrão, opção C)
@@ -168,6 +168,14 @@ Dois achados da revisão diária, confirmados pela dona:
    `__ccd_auto_redact`), e os cookies `_ga` foram gravados por 400 dias (o Google renova a validade a cada envio, então
    passam a 13 meses na próxima visita). Opcional: pedir ao Google a exclusão do `page_location` desse período
    (Administrador > Coleta e modificação de dados > Solicitações de exclusão de dados).
+   Publicado pelo PR #510 (2026-11-24, ~14h10 de Brasília) e conferido no ar. A dona conferiu no painel que a "Coleta de
+   dados fornecidos pelo usuário" está DESLIGADA (o `__ogt_1p_data_v2` do `gtag.js` fica parado). Período registrado no
+   documento do advogado (aba Resumo, "Correção de 24/11/2026"), com 2 perguntas: avisar quem aceitou no período? pedir
+   ao Google a exclusão dos endereços completos?
+4. **Origem chegando (2026-11-24, depois do #510)**: em janela anônima nova (a anônima antiga ainda guardava o aceite, por
+   isso o aviso não aparecia), a dona aceitou e o "Tempo real" mostrou 1 usuário com "Origem atribuída ao primeiro
+   usuário" = `teste`. A cadeia UTM -> GA4 funciona de ponta a ponta. No menu dela (montado por "Objetivos de negócios"),
+   a "Aquisição de tráfego" se acha pela barra de pesquisa do GA4.
 
 ## Conferência de 2026-11-24
 
@@ -261,6 +269,50 @@ Google Forms com a pergunta "Como conheceu a Prof. Brune?" (campo `entry.1856921
 marcada. O GA4 registra a visita antes de redirecionar. Atenção: quem chega por esse link é redirecionado sem ver o banner,
 então no modo básico essa visita não chega ao GA4 (a origem fica registrada na resposta do formulário).
 
+### Fase 6 feita (2026-11-24, Fase 4 aprovada pela dona no mesmo dia; estrelas dos eventos principais ficam com ela)
+
+- `aulas/index.html`: moldura (como os testes de nivelamento) com o formulário "Aulas de Francês com a Prof. Brune"
+  (`.../1FAIpQLSfpHPNfRp_r6tyuSXuXFGHvVvsunvVjhyTprmNWU3zBepaAEA/viewform?embedded=true`); aviso de cookies e GA4 pelo
+  `shared/consent.js` (`data-page="public"`): o GA4 mede só a moldura (`/aulas/` + `utm_*`), nunca o formulário.
+- "Como conheceu a Prof. Brune?" (`entry.1856921042`) marcada pelo `utm_source` (sem diferença de maiúsculas/espaços):
+  instagram, pessoal, tiktok, indicacao, mundolingo; sem utm ou valor fora da lista = nada marcado. Nada mais do link vai
+  ao Google (nem outros parâmetros, nem o `#`). Os textos das opções são os do formulário publicado (conferidos em
+  2026-11-24): se a dona mudar uma opção lá, mudar em `aulas/index.html` e no teste. O formulário tem também "Pesquisa no
+  Google" e "Site app.profbrune.com.br", sem utm por enquanto.
+- Conferido com o formulário de verdade: a pergunta fica na 2ª página e chega marcada (indicacao, pessoal); nenhuma resposta
+  enviada no teste (o envio final ficou bloqueado). Política de cookies cita o formulário de aulas (pt-BR e en).
+- Testes: `tests/aulas/test_playwright.js` 44/44; `consentimento` 77/77; `test_pagina_cookies` 32/32.
+- Para o advogado: o formulário pergunta a data de nascimento e "Você faz parte da comunidade LGBTQIA+?" (dado sensível na
+  LGPD, art. 11); hoje isso já existia no link do Google, a moldura só o mostra no endereço do site.
+
+### Fase 6 refeita pelo P-007 (2026-12-03, decisões da dona; publicada pelo PR #515)
+
+- Motivo (revisão diária, P-007 Severo): a moldura carregava o Google Forms (e os cookies do Google) antes do "Aceitar", e
+  a página escolhia o idioma pelo aparelho, mas o formulário é só em português.
+- Escolhas da dona: **botão que abre o formulário** (no lugar da moldura) e **página só em português** (aviso de cookies
+  também, mesmo num aparelho em inglês: sem `data-consent-lang`, vale o `lang="pt-BR"`).
+- `aulas/index.html`: cartão com a foto, "Aulas de francês com a Prof. Brune", texto curto e o botão "Preencher o
+  formulário" (abre o Google Forms já com "Como conheceu" marcada; sem JavaScript o botão leva ao link curto
+  https://forms.gle/9994D2GHdwDj4RyT7). Nada do Google Forms carrega na página; o GA4 só depois do "Aceitar", e o clique no
+  botão vira o `click` de link externo da medição aprimorada.
+- Opção nova `site` -> "Site app.profbrune.com.br" (a dona gostou; conferida no formulário de verdade). Lista:
+  instagram, pessoal, tiktok, indicacao, mundolingo, site. "Pesquisa no Google" continua sem utm.
+- A Política de cookies deixou de citar o formulário de aulas (ele não aparece mais dentro do site).
+- Testes: `tests/aulas/test_playwright.js` 66/66 (inclui: nenhum pedido ao Google antes da escolha nem depois de recusar,
+  nenhuma moldura, pt-BR mesmo com aparelho em inglês, botão >= 44 px no celular).
+- Documento do advogado: seção "Formulário de aulas de francês na página /aulas/ (03/12/2026)" na aba Resumo.
+- Central da Prof Brune (artifact https://claude.ai/artifact/FpwT8LCZDX9LJyuJv5hD6Q), 2026-12-03: aba Links com um link
+  `/aulas/?utm_source=...` por canal (+ sem origem e o Google Forms direto, que não conta no GA4); o "Link do formulário de
+  aulas" que a IA do Responder põe nas respostas (`config/kb.linkFormularioAulas`) passou a ser `/aulas/` SEM utm (escolha
+  da dona): uma origem fixa marcaria a mesma resposta em "Como conheceu" para todo lead, viesse de onde viesse.
+- Evento `abrir_aulas` (visita à `/aulas/`): criado pela dona no painel do GA4 sem código, 2026-12-03 (Administrador > Eventos > Criar
+  evento: `event_name` = `page_view` e `page_location` contém `/aulas/`); só conta quem aceitou os cookies.
+- Evento `abrir_formulario_aulas` (clique no botão "Preencher o formulário"): criado pela dona do mesmo jeito, 2026-12-03
+  (`event_name` = `click` e `link_url` contém `docs.google.com/forms`; o botão sempre leva a `docs.google.com/forms/...` quando
+  o JavaScript roda). É o candidato a evento principal (estrela) quando aparecer. Também só conta depois do "Aceitar"; quem
+  clica no botão antes de escolher abre o formulário normalmente, sem medição. Estrela já dada: `abrir_teste_nivelamento`;
+  faltam `sign_up` e `click` aparecerem.
+
 ## Pontos em aberto
 
 - **Idade mínima**: a dona não tem alunos menores nas aulas, mas o cadastro do site não pergunta a idade, e nem os Termos
@@ -275,3 +327,10 @@ então no modo básico essa visita não chega ao GA4 (a origem fica registrada n
 
 - 2026-11-14: decisão registrada. Fase 0 (levantamento) ainda não começou. Plano completo das fases: prompt da dona
   (Fases 0 a 5, aprovação "Fase N aprovada" entre elas; nada vai para a `main` sem aprovação).
+
+## P-018: a lista de segurança (CSP) bloqueia o GA4? (2026-12-03)
+Conferido no site no ar (entrada, `/fr/` e `/zh/`), navegador de teste com os cookies aceitos: o `gtag.js` carrega e a medição
+sai (`www.google-analytics.com/g/collect`), **sem nenhuma recusa da CSP** e sem pedido falhando. `www.google.com/ccm/collect` e
+`stats.g.doubleclick.net` não foram chamados: são da parte de anúncios/"sinais do Google", desligada em `shared/consent.js`
+(`allow_google_signals: false`, `allow_ad_personalization_signals: false`). Decisão: continuam FORA da lista (`scripts/csp-atualizar.js`,
+comentário na constante `GA`); se aparecerem recusas deles, não liberar sem a autora. Nenhuma mudança no site.
