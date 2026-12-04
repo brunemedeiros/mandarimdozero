@@ -138,3 +138,21 @@ Rodada com o subagente `regressao`: 331 arquivos, 315 passaram, 15 falharam, 1 p
 - **Publicado** (2026-12-03): PR #605 (registro da P-018 na `main`) e PR #606 (P-038) mesclados; publicação do GitHub verde e guia de
   estilo conferido no ar (`shared/painel/guia-paletas.css` com os 8 valores de `--disabled-fill`/`--on-disabled-fill` e a regra na seção
   Botões de `guia-de-estilo.html`). Telas das alunas sem mudança.
+
+## Revisão rápida com um número só e botões sem nada para hoje (2026-12-04)
+Origem: a autora clicou na Revisão rápida (cartão com "45 · 0 · 4"), recebeu 1 exercício e depois só a tela "Você está em dia".
+Causa: o cartão copiava Novo/Aprendendo/Revisar da tabela de Decks (decisão de 2026-10-29, PR #415), que soma os dois sentidos,
+"Na frase", lacuna e digitar; o jogo só usa palavra (projeção A) de frente e verso ou múltipla escolha. Decisões da autora:
+- **Revisão rápida**: um número só, o da fila do jogo (`speedReviewTodayCount`, `shared/core/exercicios-licao.js`). Com 0, o cartão
+  fica desativado e SEM texto de motivo (o 0 já explica; muda a decisão de 2026-11-27 só para este cartão). Com recorde, o recorde
+  continua na descrição, em negrito no cartão desativado (aprovado como está). `review.mode.speed.empty` deixou de ser usado.
+  "Palavras difíceis" e "Combinar" continuam com o motivo escrito.
+- **Deck > "Estudar agora"** (`shared/deck-browser.js`): Deck com cartões mas nada para hoje = botão desativado + linha "Nada para
+  hoje neste Deck" (`review.deck.nothingToday`; en "Nothing due today in this deck"). Conta = mesma fila de `startDeckReviewSession`.
+- **Hanzi (zh) > "Revisar caracteres (N)"** (`zh/app.js`, `zh.hanzi.reviewAllN`): desativado com 0.
+- Janela (pop-up) no lugar da tela "Você está em dia": recusada a favor de não deixar clicar; a tela fica só como rede de segurança.
+- Grátis x Premium: tudo grátis. Sem banco nem Edge Function.
+- Testes: deck-browser 212/212 (caso novo do Deck sem nada para hoje), quase iguais 2770/2770 (marcador datado para o número e o
+  `disabled` do cartão), revisao-proposta-a 60/60, k2f 34/34, k7 40/40, i18n sem falha nova (19 já falhavam na `main`).
+  `test_desafios_css` estourou o tempo antes e depois da mudança (não toca nos Desafios). Prévia vista: fr/zh, claro/escuro, celular.
+- Em aberto: a autora ainda vai olhar A/B/C (prévia de 2026-11-28) na tela inteira da Revisão antes de decidir se mantém A.
