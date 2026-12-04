@@ -128,7 +128,7 @@ function reviewAnswerPanelHTML(card, o){
   const traducao = String(o.traducao == null ? '' : o.traducao).replace(/<[^>]*>/g, '').trim();
   const fora = o.rodape || '';
   return painelRespostaHTML({
-    estado: o.estado, frase: o.frase, traducao,
+    estado: o.estado, frase: o.frase, traducao, transcricao: o.transcricao || '',
     acoes: o.fraseFalavel && o.frase && typeof audioBtnHTML === 'function' ? audioBtnHTML(escapeHTML(o.frase), 'audio-btn-md') : '',
     extra: (o.hint || '') + youWrote,
     explicacao: note ? painelRespostaRico(auto) : '',

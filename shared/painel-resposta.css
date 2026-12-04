@@ -17,6 +17,8 @@
 .painel-resposta .pr-frase{ display:flex; align-items:center; gap:12px; }
 .painel-resposta .pr-frase-t{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
 .painel-resposta .pr-frase-fr{ font-size:17px; font-weight:900; line-height:1.35; overflow-wrap:anywhere; }
+/* Leitura da frase certa (zh: o pinyin), embaixo dela e acima da tradução; mesma cor do pinyin dos cartões. */
+.painel-resposta .pr-transc{ font-size:16px; font-weight:800; color:var(--seal-red-dark); overflow-wrap:anywhere; }
 .painel-resposta .pr-trad{ font-size:15px; font-weight:600; color:var(--ink-soft); white-space:pre-line; } /* diálogo de duas falas: uma por linha */
 .painel-resposta .pr-ouvir, .painel-resposta .pr-acoes{ flex:none; }
 .painel-resposta .pr-acoes{ display:flex; gap:8px; align-items:center; }

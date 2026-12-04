@@ -229,7 +229,7 @@ function renderTypeAnswerCard(mountEl, card, localState, callbacks){
     ` : reviewAnswerPanelHTML(card, { estado: reviewTypedEstado(localState), frase: view.displayAnswerText,
         fraseFalavel: isStudyLanguageField(view.answer, APP_KEY), typed: localState.typedAnswer, expected: view.compareAnswerText,
         hint: localState.ptBr ? typedPtBrNoteHTML(localState.ptBr) : LANG_HOOKS.reviewTyped.hintHTML(localState),
-        fonte: reviewPanelFonte(view.answer, view.prompt),
+        fonte: reviewPanelFonte(view.answer, view.prompt), transcricao: view.answer && view.answer.pinyinText,
         idContinuar: 'cloze-continue-btn', rodape: reviewTypedEstado(localState) === 'certo' ? typedResultActionsHTML(card, localState) : null })}
   `;
   movimentoCartaoRevisao(mountEl, card);
