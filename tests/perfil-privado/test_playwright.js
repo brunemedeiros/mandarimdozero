@@ -54,11 +54,12 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
       out.cards = await fetchProfileCards(['X']);
       // perfil privado visto por estranho (get_profile_card da 080)
       supabaseClient.rpc = async (n, a) => {
-        if (n === 'get_profile_card') return { data: { user_id: 'P', username: 'paula', display_name: 'Paula', avatar_url: null, bio: null, featured_badge_id: null, is_public: false, full_access: false }, error: null };
+        if (n === 'get_profile_card') return { data: { user_id: 'P', username: 'paula', display_name: 'Paula', avatar_url: null, bio: null, featured_badge_id: 'founder', is_public: false, full_access: false }, error: null };
         if (n === 'get_public_profile_stats') return { data: { error: 'not_public' }, error: null };
         return orig(n, a); };
       // conquistas da Paula: uma ganha depois do registro em lote (com data, se aparecesse)
       fetchUserEarnedBadges = async () => [Object.assign(describeBadgeId('streak.2'), { earnedAt: '2026-11-20T10:00:00Z' })];
+      fetchUserBadgeGrants = async () => ['beta_tester']; // selo dado à mão (P-050)
       const host = document.createElement('div'); document.body.prepend(host);
       await renderPublicProfileInto(host, 'paula');
       out.profileText = host.innerText;
@@ -67,15 +68,18 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
       out.privConquistas = host.querySelectorAll('.public-profile-conquests, .public-profile-conquests-section').length;
       out.privSelos = host.querySelectorAll('.selo').length;
       out.privDatas = host.querySelectorAll('.selo-data').length;
+      // P-050: dos selos dados à mão, só o EM DESTAQUE aparece para estranho
+      out.privChips = [...host.querySelectorAll('.public-profile-badge-chip')].map(e => e.dataset.badgeId);
       // o mesmo perfil liberado (público, ou visto por amiga/professora): conquistas e data aparecem
       supabaseClient.rpc = async (n, a) => {
-        if (n === 'get_profile_card') return { data: { user_id: 'P', username: 'paula', display_name: 'Paula', avatar_url: null, bio: null, featured_badge_id: null, is_public: true, full_access: true }, error: null };
+        if (n === 'get_profile_card') return { data: { user_id: 'P', username: 'paula', display_name: 'Paula', avatar_url: null, bio: null, featured_badge_id: 'founder', is_public: true, full_access: true }, error: null };
         if (n === 'get_public_profile_stats') return { data: { languages: [] }, error: null };
         return orig(n, a); };
       const host2 = document.createElement('div'); document.body.prepend(host2);
       await renderPublicProfileInto(host2, 'paula');
       out.pubSelos = host2.querySelectorAll('.public-profile-conquests .selo').length;
       out.pubDatas = host2.querySelectorAll('.public-profile-conquests .selo-data').length;
+      out.pubChips = [...host2.querySelectorAll('.public-profile-badge-chip')].map(e => e.dataset.badgeId).sort();
       return out;
     });
     L('Deck à mão em conta pública nasce público', r.manualPublic.is_public === true && r.manualPublic.public_id === 'pid-' + r.manualPublic.id, r.manualPublic);
@@ -87,6 +91,8 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     L('perfil privado para estranho: aviso de privado', /privad/i.test(r.profileText), r.profileText);
     L('perfil privado para estranho: sem a lista de conquistas e sem datas (P-023)', r.privConquistas === 0 && r.privSelos === 0 && r.privDatas === 0, r);
     L('perfil liberado (público, amiga ou professora): conquistas com data', r.pubSelos === 1 && r.pubDatas === 1, r);
+    L('perfil privado para estranho: dos selos dados à mão, só o em destaque (P-050)', JSON.stringify(r.privChips) === '["founder"]', r.privChips);
+    L('perfil liberado: em destaque e selos dados à mão', JSON.stringify(r.pubChips) === '["beta_tester","founder"]', r.pubChips);
     L('sem erros de página', errors.length === 0, errors);
     await ctx.close();
   }

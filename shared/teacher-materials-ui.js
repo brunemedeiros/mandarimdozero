@@ -114,7 +114,7 @@ function tmtFiltersHTML(links, f){
   const students = []; const seen = new Set();
   links.forEach(l => { if (!seen.has(l.student_id)){ seen.add(l.student_id); students.push(l); } });
   return `<div class="p-ferramentas">
-    <select aria-label="${tmtEsc(t('materials.filter.student.aria'))}" data-materiais-aluno><option value="">${tmtEsc(t('materials.filter.student.all'))}</option>${students.map(l => `<option value="${tmtEsc(l.student_id)}"${f.aluno === l.student_id ? ' selected' : ''}>${tmtEsc(tmtName(l))}</option>`).join('')}</select>
+    <select aria-label="${tmtEsc(t('materials.filter.student.aria'))}" data-materiais-aluno data-p-busca><option value="">${tmtEsc(t('materials.filter.student.all'))}</option>${students.map(l => `<option value="${tmtEsc(l.student_id)}"${f.aluno === l.student_id ? ' selected' : ''}>${tmtEsc(tmtName(l))}</option>`).join('')}</select>
     ${langs.length > 1 ? `<select aria-label="${tmtEsc(t('students.filter.course.aria'))}" data-materiais-curso><option value="">${tmtEsc(t('students.filter.course.all'))}</option>${langs.map(k => `<option value="${tmtEsc(k)}"${f.curso === k ? ' selected' : ''}>${tmtEsc(tmtLangLabel(k))}</option>`).join('')}</select>` : ''}
     <input class="p-cresce" type="search" placeholder="${tmtEsc(t('materials.search.placeholder'))}" aria-label="${tmtEsc(t('materials.search.aria'))}" value="${tmtEsc(f.busca || '')}" data-materiais-busca>
   </div>`;

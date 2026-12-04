@@ -13,7 +13,7 @@
 // fr/zh app.js (switchTab, APP_KEY) e os renders das abas acima.
 
 // Abas (decisão da autora, 2026-11-10): Alunos | Cartões | Mural | Aulas | Materiais. Aulas e Material de apoio saíram de
-// dentro do Mural (que fica com Mural | Pessoas). Aulas tem as abas internas Aulas | Calendário | Para conferir
+// dentro do Mural (que, desde 2026-11-30, não tem mais abas: Início + mural de cada turma/aluno). Aulas tem as abas internas Aulas | Calendário | Para conferir
 // (shared/admin-class-logs.js); Materiais é o Material de apoio (shared/admin-support-materials.js).
 const TEACHER_PANEL_SECTIONS = ['students', 'flashcards', 'mural', 'classlogs', 'materials'];
 const TEACHER_PANEL_CONTAINERS = ['students', 'flashcards', 'reviewbank', 'classlogs', 'materials', 'mural', 'people'];
@@ -27,7 +27,7 @@ function switchTeacherPanelSection(section){
     btn.classList.toggle('is-active', on);
     btn.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  // Cada aba esconde todas as caixas; quem mostra a sua é o render (o Mural escolhe entre mural e pessoas).
+  // Cada aba esconde todas as caixas; quem mostra a sua é o render (o Mural usa só admin-mural-content).
   TEACHER_PANEL_CONTAINERS.forEach(s => {
     const el = document.getElementById(`admin-${s}-content`);
     if (el) el.style.display = 'none';

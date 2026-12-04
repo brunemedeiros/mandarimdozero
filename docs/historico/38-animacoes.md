@@ -83,3 +83,11 @@ dupla 255/255; atalhos 92/92; animações 40/40; xp 10/10; i18n 2333/2334 (a 1 f
    `aria-live="polite"` (`.dc-live`, `dcAnnounce`) lê "Missão concluída: <nome>" (`trail.dailyMissions.doneNowAria`, en
    "Mission complete: {label}"); vale na tela do fim da lição e no card da Trilha. Testes: `tests/missoes-animadas/` 57/57 (8 novos);
    paridade 2770/2770; atalhos 92/92; i18n 2333/2334 (a 1 falha é de outra sessão).
+
+## P-021 da revisão diária (consertado em 2026-12-03)
+A cópia de desenho de uma janela que fechou (`.mov-fantasma`, 0,17 s) tinha as mesmas classes da janela e contava como "janela aberta"
+para quem pergunta pela classe: travava os atalhos do teclado da lição (1 a 4, Enter) e podia atrasar o aviso de idade e a escolha do @.
+Agora toda pergunta dessas ignora a cópia (`:not(.mov-fantasma)`: `anyAppModalOpen`, amigos, aviso de idade, escolha do @, recomeçar curso,
+menu de notificações; o `deck-browser.js` já fazia desde 27/11). Guardas: `tests/animacoes/test_fantasma_nao_conta.js` (varre o código e
+barra pergunta nova que esqueça a cópia) e a checagem no navegador em `tests/animacoes/test_playwright.js` (44/44; sem o conserto, falha).
+P-022 (rolagem automática até a unidade recém-liberada): decisão da dona em 2026-12-04, a tela só rola se a unidade nova estiver fora da vista; se já aparece inteira, não se mexe (`marcarUnidadeLiberada`, `shared/core/trilha-licao.js`). Teste no navegador em `tests/animacoes/test_playwright.js` (48/48; sem o conserto, a checagem "já na tela" falha).

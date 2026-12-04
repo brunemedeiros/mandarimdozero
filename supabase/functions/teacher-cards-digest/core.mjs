@@ -126,7 +126,8 @@ export async function verifyUnsubscribe(secret, userId, token) {
 
 // Esqueleto do padrão Prof Brune (faixa roxa, caixa de destaque, botão rosa, assinatura, rodapé). Usado pelo e-mail de cartões novos e
 // pela prévia do aviso "sentimos sua falta" (mesmo visual). `footerHtml` já vem montado (pode ter link).
-export function brandEmailHtml({ langCode, brand, subject, pre, label, titleA, titleB, body, box, button, buttonUrl, bye, sig, tag, footerHtml }) {
+// `paragraphs` (opcional, lembrete da professora): lista de parágrafos no lugar de `body`; cada um escapado, quebra simples vira <br>.
+export function brandEmailHtml({ langCode, brand, subject, pre, label, titleA, titleB, body, paragraphs, box, button, buttonUrl, bye, sig, tag, footerHtml }) {
   const li = (box || []).map(x => `<tr><td width="28" valign="top" style="padding:5px 0;color:#3498D6;font-weight:900;font-size:17px">&#10003;</td><td valign="top" style="padding:5px 0;font-size:15px;line-height:1.55">${esc(x)}</td></tr>`).join('');
   const boxHtml = li ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF5EA;border-radius:16px;margin:0 0 24px"><tr><td style="padding:14px 20px"><table role="presentation" cellpadding="0" cellspacing="0">${li}</table></td></tr></table>` : '';
   return `<!doctype html>
@@ -143,9 +144,9 @@ export function brandEmailHtml({ langCode, brand, subject, pre, label, titleA, t
 <div class="h1" style="font-family:'Anton','Impact','Arial Narrow',sans-serif;font-weight:400;font-size:38px;line-height:1.05;margin:12px 0 0;letter-spacing:.01em;text-transform:uppercase">${esc(titleA)} <span style="color:#E36BCA">${esc(titleB)}</span></div>
 </td></tr>
 <tr><td class="px" style="padding:28px 28px 8px">
-<p style="margin:0 0 18px;font-size:16px;line-height:1.65">${esc(body)}</p>
-${boxHtml}<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:6px auto 24px"><tr><td align="center" style="border-radius:999px;background:#E36BCA;border:2px solid #22113f;box-shadow:4px 4px 0 #22113f">
-<a href="${esc(buttonUrl)}" style="display:inline-block;padding:15px 32px;font-family:'Nunito','Helvetica Neue',Arial,sans-serif;font-size:16px;font-weight:900;color:#22113f;text-decoration:none">${esc(button)}</a></td></tr></table>
+${Array.isArray(paragraphs) && paragraphs.length ? paragraphs.map(x => `<p style="margin:0 0 18px;font-size:16px;line-height:1.65">${esc(x).replace(/\n/g, '<br>')}</p>`).join('\n') : `<p style="margin:0 0 18px;font-size:16px;line-height:1.65">${esc(body)}</p>`}
+${boxHtml}<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:6px auto 24px"><tr><td align="center" bgcolor="#C23FA3" style="border-radius:12px;background:#C23FA3;border-bottom:3px solid #7E2269">
+<a href="${esc(buttonUrl)}" style="display:inline-block;padding:15px 34px;font-family:'Nunito','Helvetica Neue',Arial,sans-serif;font-size:16px;font-weight:800;color:#ffffff;text-decoration:none">${esc(button)}</a></td></tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #ece4f2;margin-top:6px"><tr>
 <td width="72" valign="middle" style="padding:20px 14px 6px 0"><img src="https://app.profbrune.com.br/icons/brune-email.jpg" width="60" height="60" alt="Brune" style="display:block;border-radius:50%;border:2.5px solid #E36BCA"></td>
 <td valign="middle" style="padding:20px 0 6px;font-size:15px;line-height:1.5"><b>${esc(bye)}</b><br>${esc(sig)}<br><a href="https://www.instagram.com/prof.brune/" style="color:#1d6fa5">Instagram</a> &middot; <a href="https://app.profbrune.com.br" style="color:#1d6fa5">app.profbrune.com.br</a></td></tr></table>

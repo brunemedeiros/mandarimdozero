@@ -5,12 +5,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vaIS6e4qO1s+IXrruThLop9QgnsTu/f2TROQsajFxg0=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
 <!-- preload:scripts/csp-atualizar.js -->
 <link rel="preload" as="script" href="../shared/anti-moldura.js">
-<link rel="preload" as="script" href="../shared/vendor/jszip-3.10.1/jszip.min.js">
-<link rel="preload" as="script" href="../shared/vendor/sqljs-1.8.0/sql-wasm.js">
 <link rel="preload" as="script" href="../shared/vendor/supabase-js-2.119.2/supabase.js">
 <link rel="preload" as="script" href="../shared/i18n/i18n.js">
 <link rel="preload" as="script" href="../shared/i18n/pt-BR.js">
 <link rel="preload" as="script" href="../shared/content-i18n.js">
+<link rel="preload" as="script" href="../shared/menus.js">
 <link rel="preload" as="script" href="../shared/card-variants.js">
 <link rel="preload" as="script" href="../shared/translation-compare.js">
 <link rel="preload" as="script" href="../shared/core/familias/portugues-variantes.js">
@@ -76,6 +75,7 @@
 <link rel="preload" as="script" href="../shared/anki-import.js">
 <link rel="preload" as="script" href="../shared/review-answer-extras.js">
 <link rel="preload" as="script" href="../shared/review-bank-student.js">
+<link rel="preload" as="script" href="../shared/progresso-trazer.js">
 <link rel="preload" as="script" href="../shared/review-request.js">
 <link rel="preload" as="script" href="../shared/flashcard-preview.js">
 <link rel="preload" as="script" href="../shared/teacher-flashcards.js">
@@ -110,6 +110,8 @@
 <link rel="preload" as="script" href="../shared/admin-analytics.js">
 <link rel="preload" as="script" href="../shared/admin-overview-ui.js">
 <link rel="preload" as="script" href="../shared/admin-overview.js">
+<link rel="preload" as="script" href="../shared/admin-reminder-ui.js">
+<link rel="preload" as="script" href="../shared/admin-reminder.js">
 <link rel="preload" as="script" href="../shared/admin-panel.js">
 <link rel="preload" as="script" href="../shared/admin-notifications-ui.js">
 <link rel="preload" as="script" href="../shared/admin-notifications.js">
@@ -142,6 +144,7 @@
 <link rel="preload" as="script" href="../shared/toast.js">
 <link rel="preload" as="script" href="../shared/modal-a11y.js">
 <link rel="preload" as="script" href="../shared/janelas-movimento.js">
+<link rel="preload" as="script" href="../shared/novidades.js">
 <link rel="preload" as="script" href="../shared/supabase-client.js">
 <link rel="preload" as="script" href="../shared/language-pref.js">
 <link rel="preload" as="script" href="../shared/auth.js">
@@ -156,6 +159,7 @@
 <link rel="preload" as="script" href="../shared/core/exercicios-licao.js">
 <link rel="preload" as="script" href="../shared/core/estado-trilha-desafios.js">
 <link rel="preload" as="script" href="../shared/core/curriculo-progresso.js">
+<link rel="preload" as="script" href="../shared/core/painel-resposta.js">
 <link rel="preload" as="script" href="../shared/core/licao-feedback.js">
 <link rel="preload" as="script" href="../shared/core/gramatica-cenario.js">
 <link rel="preload" as="script" href="../shared/core/modulos-niveis.js">
@@ -224,8 +228,6 @@ try{
   }
 }catch(e){ /* localStorage indisponível — cai na preferência do sistema */ }
 </script>
-<script src="../shared/vendor/jszip-3.10.1/jszip.min.js"></script>
-<script src="../shared/vendor/sqljs-1.8.0/sql-wasm.js"></script>
 <script src="../shared/vendor/supabase-js-2.119.2/supabase.js"></script>
 <link rel="preload" href="../shared/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../shared/fonts/nunito.css">
@@ -235,10 +237,12 @@ try{
 <link rel="stylesheet" href="../shared/painel/painel-componentes.css">
 <link rel="stylesheet" href="../shared/review-bank.css">
 <link rel="stylesheet" href="../shared/licao-feedback.css">
+<link rel="stylesheet" href="../shared/painel-resposta.css">
 <link rel="stylesheet" href="../shared/revisao-teclado.css">
 <link rel="stylesheet" href="../shared/combinar-audio.css">
 <link rel="stylesheet" href="../shared/gramatica-cenario.css">
 <link rel="stylesheet" href="../shared/age-ack.css">
+<link rel="stylesheet" href="../shared/novidades.css">
 <link rel="stylesheet" href="../shared/consent.css">
 <style>
 :root{
@@ -1720,7 +1724,7 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 }
 .reorder-blocks ~ .exercise-dontknow:hover{ border-color: var(--ink-soft); color: var(--ink); background: var(--paper-warm); }
 .reorder-blocks ~ .exercise-dontknow.disabled{ display:none; }
-.reorder-final-fr{ font-size:19px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; line-height:1.35; }
+.reorder-final-fr{ font-size:19px; font-weight:800; display:flex; align-items:center; justify-content:flex-start; gap:8px; flex-wrap:wrap; line-height:1.35; }
 .reorder-final-tr{ font-size:13.5px; color: var(--ink-soft); margin-top:4px; }
 @media (hover:hover) and (pointer:fine){ .reorder-block:hover:not(.used):not(.disabled){ border-color: var(--imperial-gold); transform: translateY(-1px); } }
 .reorder-block.used{ visibility:hidden; pointer-events:none; }
@@ -1802,10 +1806,10 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 }
 .review-mode-card:hover{ transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 /* Desativado: o cartão continua apagado (escolha da autora, 2026-11-27: sem cinza), mas o motivo escrito no lugar da descrição fica legível. */
-.review-mode-card:disabled{ cursor:not-allowed; }
+.review-mode-card:disabled{ cursor:not-allowed; box-shadow:none; border-color:transparent; background:rgba(127,110,80,.08); } /* opção C (autora, 2026-12-04): sem sombra e sem borda, fundo suave */
 .review-mode-card:disabled > :not(.desc){ opacity:.5; }
 .review-mode-card:disabled .desc{ color:var(--ink-soft); font-weight:700; }
-.review-mode-card:disabled:hover{ transform:none; box-shadow:var(--shadow-card); }
+.review-mode-card:disabled:hover{ transform:none; box-shadow:none; }
 .review-mode-card .icon{ font-size:32px; }
 .review-mode-card .count{ font-size:26px; font-weight:800; color: var(--seal-red-dark); }
 .review-mode-card .speed-split{ display:flex; justify-content:center; gap:10px; }
@@ -2295,8 +2299,8 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 .leaderboard-footnote{ font-size:11.5px; color:var(--ink-soft); text-align:center; margin-top:14px; }
 
 /* ---------- Modal: perfil público (a partir do Ranking) ----------
-   Só dados já confirmados públicos por RLS (profiles/badge_grants, ver
-   shared/supabase_migrations/001 e 002) mais o que a própria linha do
+   Só dados liberados por RLS (profiles; badge_grants só de perfil público,
+   amiga, professora ou admin desde a 165) mais o que a própria linha do
    Ranking já buscou (amount/rank) -- sem consulta nova ao Supabase. */
 .public-profile-header{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; margin-bottom:14px; }
 .public-profile-avatar{
@@ -3614,6 +3618,8 @@ body.lesson-focus .acq-phase-banner{ margin-bottom:10px; padding:4px 12px; }
 .review-settings-modal .review-settings-panel .section-label:first-child,
 .review-settings-modal #review-origin-select-wrap:not([hidden]) > .section-label{ margin-top:0; }
 .review-settings-modal .review-settings-select{ max-width:none; font-size:14px; padding:10px 12px; }
+/* Celular: 44 px de altura e letra de 16 px (com menos, o iPhone dá zoom ao tocar). Regra 1 de .claude/rules/menus-suspensos.md. */
+@media (max-width:899px){ .review-settings-select, .review-settings-modal .review-settings-select{ min-height:44px; font-size:16px; } }
 @container (min-width: 440px){
   .review-settings-modal .review-settings-panel{ grid-template-columns:minmax(0, .8fr) minmax(0, 1.2fr); column-gap:18px; row-gap:14px; align-items:center; }
   .review-settings-modal .review-settings-panel .section-label,
@@ -4061,12 +4067,6 @@ button.att-swatch[aria-pressed="false"]{ background:transparent; font-weight:600
 .mural-avatar-sm{ width:30px; height:30px; font-size:12px; }
 .mural-avatar-xs{ width:24px; height:24px; font-size:10.5px; }
 .mural-teacher-line{ display:flex; align-items:center; gap:10px; color:var(--ink-soft); font-size:14px; font-weight:700; }
-.mural-manage{ border:1px solid var(--paper-line); border-radius:var(--radius); background:var(--paper); }
-.mural-manage > summary{ cursor:pointer; padding:12px 14px; font-weight:800; color:var(--ink); min-height:44px; }
-.mural-manage-body{ padding:0 14px 14px; display:flex; flex-direction:column; gap:14px; }
-.mural-manage-body .panel-h{ margin:0 0 6px; }
-.mural-member-list{ list-style:none; margin:8px 0; padding:0; max-height:260px; overflow-y:auto; border:1px solid var(--paper-line); border-radius:12px; }
-.mural-member-list li + li{ border-top:1px solid var(--paper-line); }
 .mural-member{ display:flex; align-items:center; gap:8px; padding:8px 10px; min-height:44px; cursor:pointer; color:var(--ink); font-size:14px; }
 .mural-member input{ width:18px; height:18px; flex:0 0 auto; }
 .mural-composer{ display:flex; flex-direction:column; gap:8px; padding:14px; border:1px solid var(--paper-line); border-radius:var(--radius); background:var(--paper-warm); }
@@ -4298,295 +4298,10 @@ body[data-activity-focus] .activity-report-btn:hover{ color:var(--ink); }
 body[data-activity-focus] .activity-focus-bar{ margin-bottom:14px; }
 #app.lesson-focus #review-session-wrap{ max-width:760px; margin-left:auto; margin-right:auto; }
 /* #conj-practice-wrap no modo foco e .conj-actions/.conj-verb-pager: shared/conjugacao.css. */
-@media (max-width:620px){ body[data-activity-focus] .activity-report-btn, .activity-lesson-bar .lesson-close-btn{ width:44px; height:44px; } }
-/* Etapa D, lote 3 (2026-11-04): na Revisão o progresso fica na barra do topo; a linha "N / total" fica sem a barrinha própria. O jogo de
-   pares não tem fila: a trilha some e ficam só ⚑, ⌨️ e ✕. */
-#review-session-wrap .review-progress-bar{ display:none; }
-#review-session-wrap[data-review-mode="match"] .activity-lesson-bar .lesson-progress-track{ visibility:hidden; }
 /* Conjugação: abas Praticar | Jogos e os Jogos (.cg-*): shared/conjugacao.css. */
-/* ---------- Cara de jogo: telas (passo 4, docs/historico/15) ----------
-   Bloco único com o visual "de jogo" das telas fora de Amigos: pódio e "faltam
-   X XP" (Ranking e Amigos), Perfil, Progresso, Metas e o volume dos cartões
-   clicáveis. Fica no fim do <style> de propósito: sobrescreve as regras
-   antigas de cada tela sem precisar reescrevê-las. */
-
-/* Pódio + barra (leaderboardPodiumHTML / leaderboardDuelHTML) */
-.lb-podium{ display:grid; grid-template-columns:repeat(var(--pods, 3), 1fr); align-items:end; gap:10px; margin:16px auto 4px; max-width:360px; }
-.lb-pod{ display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; }
-.lb-pod-avatar{ width:46px; height:46px; border-radius:50%; flex-shrink:0; object-fit:cover; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:16px; }
-.lb-pod.pos-1 .lb-pod-avatar{ width:60px; height:60px; font-size:21px; }
-.lb-pod.is-me .lb-pod-avatar{ box-shadow:0 0 0 3px var(--paper), 0 0 0 6px var(--seal-red); }
-.lb-pod-name{ font-weight:800; font-size:14px; color:var(--ink); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.lb-pod.is-me .lb-pod-name{ color:var(--seal-red-dark); }
-.lb-pod-xp{ font-size:12.5px; font-weight:800; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
-.lb-pod-step{ width:100%; margin-top:4px; border-radius:14px 14px 6px 6px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:22px; color:var(--on-medal); }
-.lb-pod.pos-1 .lb-pod-step{ height:88px; background:var(--medal-gold); }
-.lb-pod.pos-2 .lb-pod-step{ height:64px; background:var(--medal-silver); }
-.lb-pod.pos-3 .lb-pod-step{ height:46px; background:var(--medal-bronze); }
-.lb-duel{ margin-top:12px; background:var(--paper-warm); border-radius:16px; padding:12px 14px; }
-.lb-duel p{ margin:0; font-weight:800; font-size:15px; color:var(--ink); }
-.lb-duel p strong{ color:var(--seal-red-dark); }
-.lb-bar{ height:12px; border-radius:999px; background:var(--paper-line); overflow:hidden; margin-top:8px; }
-.lb-bar i{ display:block; height:100%; border-radius:999px; background:linear-gradient(90deg, var(--seal-red), var(--imperial-gold)); }
-.lb-bar-labels{ display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:var(--ink-soft); margin-top:4px; font-variant-numeric:tabular-nums; }
-@media (prefers-reduced-motion: no-preference){
-  .lb-bar i{ animation: lb-bar-grow 1s cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes lb-bar-grow{ from{ width:0; } }
-}
-
-/* Ranking completo */
-.lb-days-pill{ display:inline-block; font-size:12.5px; font-weight:800; color:var(--ink-soft); background:var(--paper-warm); border:1px solid var(--paper-line); padding:4px 12px; border-radius:999px; }
-.lb-game{ background:var(--paper); border:1px solid var(--paper-line); border-radius:22px; padding:8px 16px 16px; box-shadow:var(--shadow-card); margin-bottom:14px; }
-.leaderboard-list{ border:1px solid var(--paper-line); border-radius:20px; box-shadow:0 3px 0 var(--paper-line); }
-.leaderboard-row{ padding-top:12px; padding-bottom:12px; }
-.leaderboard-name{ font-size:14.5px; font-weight:800; }
-.leaderboard-xp{ font-size:13px; font-weight:900; background:var(--paper-warm); border-radius:999px; padding:3px 10px; color:var(--ink); }
-.leaderboard-row.me{
-  background: var(--paper-warm);
-  background: color-mix(in srgb, var(--seal-red) 16%, var(--paper));
-  box-shadow: inset 0 0 0 2px var(--seal-red);
-}
-.leaderboard-row.me .leaderboard-rank,
-.leaderboard-row.me .leaderboard-name,
-.leaderboard-row.me .leaderboard-you-tag{ color:var(--ink); }
-.leaderboard-row.me .leaderboard-xp{ color:var(--ink); background:var(--paper); }
-
-/* Perfil > Visão geral */
-.profile-hero{ position:relative; margin-top:14px; padding:22px 16px 18px; border-radius:22px; border:1px solid var(--paper-line); box-shadow:var(--shadow-card);
-  background: var(--paper-warm);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--seal-red) 18%, var(--paper)) 0, color-mix(in srgb, var(--imperial-gold) 10%, var(--paper)) 64px, var(--paper) 120px); }
-.profile-hero .profile-avatar{ width:88px; height:88px; font-size:32px; box-shadow:0 0 0 4px var(--paper), 0 0 0 7px var(--seal-red); }
-.profile-hero .profile-name{ font-size:22px; font-weight:900; margin-top:6px; }
-.profile-hero .profile-edit-btn{ font-size:13px; font-weight:800; color:var(--ink); background:var(--paper-warm); border:2px solid var(--paper-line); border-radius:12px; padding:7px 16px; box-shadow:0 3px 0 var(--paper-line); }
-.profile-hero .profile-edit-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--paper-line); }
-.profile-lang-card{ border-radius:16px; padding:12px 14px; box-shadow:0 3px 0 var(--paper-line); }
-.profile-lang-name{ font-size:15px; font-weight:900; }
-.profile-lang-level{ font-size:12.5px; font-weight:700; }
-.profile-lang-bar{ height:10px; border-radius:999px; margin-top:7px; }
-.profile-lang-bar > div{ border-radius:999px; background:linear-gradient(90deg, var(--jade), var(--seal-red)); }
-.profile-nums-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; justify-content:stretch; }
-.profile-num{ display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; column-gap:12px; align-items:center; background:var(--paper); border:1px solid var(--paper-line); border-radius:18px; padding:12px 14px; box-shadow:0 3px 0 var(--paper-line); }
-.profile-num-icon{ grid-row:1 / span 2; width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; background:var(--paper-warm); }
-.profile-num.is-streak .profile-num-icon{ background: var(--paper-warm); background: color-mix(in srgb, var(--medal-bronze) 30%, var(--paper)); }
-.profile-num.is-xp .profile-num-icon{ background: var(--paper-warm); background: color-mix(in srgb, var(--medal-gold) 30%, var(--paper)); }
-.profile-num .v{ font-size:26px; font-weight:900; color:var(--ink); text-align:left; line-height:1.1; font-variant-numeric:tabular-nums; }
-.profile-num .l{ font-size:13px; font-weight:700; color:var(--ink-soft); text-transform:none; letter-spacing:0; text-align:left; margin-top:0; }
-
-/* Conquistas: bloqueadas em cinza com cadeado (antes: só transparência) */
-.badge{ position:relative; border-radius:16px; opacity:1; filter:grayscale(1); background:var(--paper-warm); border:1px dashed var(--paper-line); }
-.badge:not(.earned) .icon{ opacity:.5; }
-.badge:not(.earned) .name{ color:var(--ink-soft); }
-.badge:not(.earned)::after{ content:'🔒'; position:absolute; top:6px; right:7px; font-size:11px; filter:none; }
-.badge.earned{ filter:none; border:2px solid var(--imperial-gold); box-shadow:0 3px 0 var(--imperial-gold); }
-.badge.earned .icon{ font-size:30px; }
-
-/* Progresso: números com ícone e volume */
-.stat-card{ position:relative; border-radius:18px; padding:14px 14px 14px 64px; min-height:76px; display:flex; flex-direction:column; justify-content:center; box-shadow:0 3px 0 var(--paper-line); }
-.stat-card::before{ content:'📊'; position:absolute; left:12px; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:13px; display:flex; align-items:center; justify-content:center; font-size:21px; background:var(--paper-warm); }
-.stat-card .num{ font-size:24px; font-weight:900; color:var(--ink); margin-bottom:4px; font-variant-numeric:tabular-nums; }
-.stat-card .label{ font-size:12.5px; }
-.stat-card[data-stat="units"]::before{ content:'🗺️'; }
-.stat-card[data-stat="words"]::before{ content:'📚'; }
-.stat-card[data-stat="streak"]::before{ content:'🔥'; }
-.stat-card[data-stat="reviews"]::before{ content:'🔁'; }
-.stat-card[data-stat="new"]::before{ content:'🌱'; }
-.stat-card[data-stat="learning"]::before{ content:'🧠'; }
-.stat-card[data-stat="review"]::before{ content:'🔄'; }
-.stat-card[data-stat="due"]::before{ content:'⏰'; }
-.stat-card[data-stat="today"]::before{ content:'📅'; }
-.stat-card[data-stat="xp"]::before{ content:'⭐'; }
-.stat-card[data-stat^="content-"]::before{ content:'📖'; }
-
-/* Volume nos cartões clicáveis (mesma "borda de baixo" dos botões) */
-.review-mode-card, .unit-block{ box-shadow:0 3px 0 var(--paper-line); }
-
-/* Metas */
-.study-plan-card{ border-radius:22px; box-shadow:var(--shadow-card); }
-.study-plan-title{ font-size:19px; font-weight:900; }
-.study-plan-empty-art{ display:flex; justify-content:center; margin:6px 0 16px; }
-.study-plan-empty-art span{ width:84px; height:84px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:44px;
-  background: var(--paper-warm);
-  background: radial-gradient(circle, var(--paper) 0 34%, color-mix(in srgb, var(--seal-red) 22%, var(--paper)) 35% 58%, var(--paper) 59% 66%, color-mix(in srgb, var(--imperial-gold) 25%, var(--paper)) 67%);
-  box-shadow:0 3px 0 var(--paper-line); }
-.study-plan-today-label, .wizard-summary-goal-label{ font-size:13px; text-transform:none; letter-spacing:0; }
-.study-plan-today-num{ font-size:22px; font-weight:900; }
-
-/* ---------- fim: cara de jogo, telas ---------- */
-/* ---------- Conquistas com níveis (shared/badge-tracks-app.js, docs/conquistas-proposta-niveis.md) ----------
-   Medalha = ícone do Fluent Emoji dentro da moldura do nível: bronze, prata, ouro; o nível máximo é todo dourado. */
-.badge-grid.has-tracks{ grid-template-columns: repeat(auto-fill, minmax(270px,1fr)); gap:12px; }
-.badge-ico{ display:block; width:38px; height:38px; }
-.badge-ico.is-emoji{ font-size:30px; line-height:38px; text-align:center; }
-.track-medal{ position:relative; flex-shrink:0; width:64px; height:64px; border-radius:50%; display:grid; place-items:center;
-  background:var(--paper-warm); box-shadow: inset 0 0 0 4px var(--tier-ring, var(--paper-line)); }
-.track-medal.tier-bronze{ --tier-ring: var(--medal-bronze); }
-.track-medal.tier-silver{ --tier-ring: var(--medal-silver); }
-.track-medal.tier-gold{ --tier-ring: var(--medal-gold); }
-.track-medal.tier-classic{ --tier-ring: var(--paper-line); }
-.track-medal.tier-max{ --tier-ring: var(--medal-gold);
-  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--medal-gold) 55%, var(--paper)), color-mix(in srgb, var(--medal-gold) 22%, var(--paper-warm)));
-  box-shadow: inset 0 0 0 4px var(--medal-gold), 0 0 0 3px color-mix(in srgb, var(--medal-gold) 30%, transparent), 0 6px 18px color-mix(in srgb, var(--medal-gold) 40%, transparent); }
-.track-medal.tier-locked .badge-ico{ filter: grayscale(1); opacity:.4; }
-.track-medal-lock{ position:absolute; right:-2px; bottom:-2px; width:22px; height:22px; border-radius:50%; background:var(--paper); box-shadow: var(--shadow-card); display:grid; place-items:center; }
-.track-medal-lock img{ width:14px; height:14px; }
-.track-medal.is-sm{ width:50px; height:50px; }
-.track-medal.is-sm .badge-ico{ width:28px; height:28px; }
-.track-medal.is-xs{ width:34px; height:34px; box-shadow: inset 0 0 0 3px var(--tier-ring, var(--paper-line)); }
-.track-medal.is-xs.tier-max{ box-shadow: inset 0 0 0 3px var(--medal-gold), 0 3px 10px color-mix(in srgb, var(--medal-gold) 40%, transparent); }
-.track-medal.is-xs .badge-ico{ width:20px; height:20px; }
-.track-card{ display:flex; gap:14px; align-items:center; padding:14px; border-radius:18px; background:var(--paper);
-  border:1px solid var(--paper-line); box-shadow: var(--shadow-card); cursor:pointer; text-align:left; min-width:0; }
-.track-card.is-max{ border-color: var(--medal-gold); background: linear-gradient(160deg, color-mix(in srgb, var(--medal-gold) 18%, var(--paper)), var(--paper)); }
-.track-body{ flex:1; min-width:0; display:grid; gap:4px; }
-.track-top{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.track-title{ font-size:12px; font-weight:800; color:var(--ink-soft); }
-.track-level{ font-size:11px; font-weight:900; padding:2px 8px; border-radius:999px; white-space:nowrap; background:var(--paper-warm); color:var(--ink-soft); }
-.track-level.tier-bronze{ background:var(--medal-bronze); color:var(--on-medal); }
-.track-level.tier-silver{ background:var(--medal-silver); color:var(--on-medal); }
-.track-level.tier-gold, .track-level.tier-max{ background:var(--medal-gold); color:var(--on-medal); }
-.track-name{ font-family: var(--font-display); font-size:16px; font-weight:900; color:var(--ink); line-height:1.25; }
-.track-card.is-locked .track-name{ color:var(--ink-soft); }
-.track-progress{ display:flex; align-items:center; gap:8px; }
-.track-bar{ flex:1; height:10px; border-radius:999px; background:var(--paper-warm); overflow:hidden; box-shadow: inset 0 0 0 1px var(--paper-line); }
-.track-bar span{ display:block; height:100%; border-radius:inherit; background:var(--medal-gold); }
-.track-count{ font-size:12px; font-weight:800; color:var(--ink-soft); font-variant-numeric: tabular-nums; }
-.track-next{ font-size:12px; color:var(--ink-soft); }
-.track-max{ justify-self:start; font-size:12px; font-weight:900; padding:3px 10px; border-radius:999px; background:var(--medal-gold); color:var(--on-medal); }
-.track-showcase{ display:grid; grid-template-columns: repeat(auto-fill, minmax(100px,1fr)); gap:10px; margin-top:4px; }
-.track-chip{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 6px; border-radius:16px; background:var(--paper);
-  border:1px solid var(--paper-line); cursor:pointer; font:inherit; color:var(--ink); min-width:0; }
-.track-chip.tier-max{ border-color: var(--medal-gold); }
-.track-chip-name{ font-size:12px; font-weight:800; text-align:center; line-height:1.2; overflow-wrap:anywhere; }
-.track-chip-sub{ font-size:10.5px; font-weight:700; color:var(--ink-soft); }
-.track-showcase.is-locked-preview .track-chip{ opacity:.7; }
-.track-classics{ grid-column: 1 / -1; display:grid; gap:6px; margin-top:4px; }
-.track-classics-title{ font-size:13px; font-weight:800; color:var(--ink-soft); }
-.badge-unlock-icon .badge-ico{ width:40px; height:40px; }
-.friends-activity-row.is-badge .track-medal{ flex-shrink:0; }
-@media (max-width: 600px){ .badge-grid.has-tracks{ grid-template-columns: 1fr; } .track-medal{ width:56px; height:56px; } }
-/* ---------- Sugestões de amigos (095, shared/friends.js loadFriendsSuggestions) ---------- */
-.friends-suggest{ margin-top:16px; }
-.friends-suggest-title{ margin-bottom:8px; }
-.friends-suggest-row{ display:flex; gap:12px; overflow-x:auto; padding:4px 2px 12px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
-.friend-suggest-card{ position:relative; flex:0 0 170px; scroll-snap-align:start; display:flex; flex-direction:column; align-items:center; gap:10px;
-  padding:18px 12px 12px; border-radius:18px; background:var(--paper); border:1px solid var(--paper-line); box-shadow: var(--shadow-card); text-align:center; }
-.friend-suggest-x{ position:absolute; top:4px; right:4px; width:36px; height:36px; border-radius:50%; border:0; background:transparent;
-  color:var(--ink-soft); font-size:15px; line-height:1; cursor:pointer; }
-.friend-suggest-x:hover{ background:var(--paper-warm); }
-.friend-suggest-card .friend-card-person{ display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; padding:0;
-  background:none; border:0; color:inherit; font:inherit; cursor:pointer; }
-.friend-suggest-card .friend-card-name{ font-weight:800; color:var(--ink); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.friend-suggest-reason{ font-size:12px; color:var(--ink-soft); line-height:1.3; min-height:2.6em; }
-.friend-suggest-add{ width:100%; }
-.friends-qr-modal{ text-align:center; }
-.friends-qr-box{ display:inline-block; padding:12px; border-radius:16px; background:#FFFFFF; margin:8px auto; }
-.friends-qr-box svg, .friends-qr-box img{ display:block; width:220px; height:220px; }
-.friends-qr-link{ font-size:12px; color:var(--ink-soft); word-break:break-all; }
-.friends-head-actions{ display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
-.friends-empty .btn-block + .btn-block{ margin-top:8px; }
-/* ---------- Convite para ativar as notificações (102, shared/friends.js loadFriendsPushInvite) ---------- */
-.friends-push-invite{ margin-top:16px; }
-.friends-push-card{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:var(--paper); border:1px solid var(--paper-line);
-  border-radius:22px; padding:14px 18px; box-shadow:var(--shadow-card); }
-.friends-push-icon{ font-size:28px; line-height:1; flex:0 0 auto; }
-.friends-push-text{ flex:1 1 260px; min-width:0; color:var(--ink); }
-.friends-push-text p{ margin:4px 0 0; color:var(--ink-soft); font-size:14px; line-height:1.4; }
-.friends-push-actions{ display:flex; gap:8px; flex-wrap:wrap; }
-.friends-push-modal .friends-push-card{ box-shadow:none; border:0; padding:0; }
-@media (max-width: 600px){
-  .friends-push-actions{ width:100%; }
-  .friends-push-actions .btn{ flex:1 1 auto; min-height:44px; }
-}
-/* ---------- Missão em dupla automática (109): grade da semana, quadro "Missões do dia" clicável, fim da lição ---------- */
-button.dcs-card{ width:100%; font:inherit; color:inherit; text-align:left; cursor:pointer; transition: border-color .15s ease, transform .15s ease; }
-button.dcs-card:hover{ border-color: var(--seal-red); transform: translateY(-1px); }
-button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offset: 2px; }
-.dcs-duo{ border-color: var(--seal-red); background: color-mix(in srgb, var(--seal-red) 8%, var(--paper)); }
-.dcs-duo-icon{ background: color-mix(in srgb, var(--seal-red) 18%, var(--paper)); }
-.dcs-duo .dcs-fill{ background: var(--seal-red); }
-.dcs-duo-sub{ font-size:11px; color: var(--ink-soft); margin:-3px 0 5px; }
-.duo-week{ display:grid; gap:6px; margin-top:12px; }
-.duo-week-row{ display:grid; grid-template-columns: minmax(48px, 88px) repeat(7, minmax(0, 1fr)) 34px; gap:4px; align-items:center; font-size:13px; }
-.duo-week-head{ font-size:11px; font-weight:800; color: var(--ink-soft); text-align:center; }
-.duo-week-name{ font-weight:800; color: var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.duo-dot{ justify-self:center; width:100%; max-width:24px; aspect-ratio:1; border-radius:50%; border:2px solid var(--paper-line); background: var(--paper); }
-.duo-dot.is-on{ background: var(--seal-red); border-color: var(--seal-red); }
-.duo-dot.is-today{ border-color: var(--medal-gold); border-style: dashed; }
-.duo-dot.is-on.is-today{ border-style: solid; }
-.duo-dot.is-out{ opacity:.35; }
-.duo-week-count{ font-size:12px; font-weight:800; color: var(--ink-soft); text-align:right; font-variant-numeric: tabular-nums; }
-.friend-duo-invite{ min-height:32px; font-size:12.5px; padding:6px 10px; white-space:nowrap; }
-.duo-lesson-strip{ display:flex; align-items:center; gap:12px; text-align:left; margin:14px auto 0; max-width:440px; padding:10px 14px;
-  border:1px solid var(--seal-red); border-radius:14px; background: color-mix(in srgb, var(--seal-red) 10%, var(--paper)); color: var(--ink); }
-.duo-lesson-strip small{ color: var(--ink-soft); }
-.duo-lesson-strip .friends-avatar{ width:32px; height:32px; font-size:12px; border:2px solid var(--paper); }
-.duo-lesson-strip .friends-avatar + .friends-avatar{ margin-left:-9px; }
-@media (max-width: 600px){ .friend-duo-invite{ min-height:44px; } }
-@media (prefers-reduced-motion: reduce){ button.dcs-card{ transition:none; } button.dcs-card:hover{ transform:none; } }
-/* ---------- Amigos em dupla (102, shared/friends.js loadFriendsDuo) ---------- */
-.friends-duo{ margin-top:16px; }
-.friends-duo-card{ background:var(--paper); border:1px solid var(--paper-line); border-radius:22px; padding:16px 18px; box-shadow:var(--shadow-card); }
-.friends-duo-card.is-done{ border-color:var(--medal-gold); }
-.friends-duo-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
-.friends-duo-title{ margin:0; font-size:17px; font-weight:900; color:var(--ink); }
-.friends-duo-pitch{ margin:8px 0 0; color:var(--ink-soft); font-size:14px; line-height:1.4; }
-.friends-duo-pair{ display:flex; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap; }
-.friends-duo-avatars{ display:inline-flex; }
-.friends-duo-avatars .friends-avatar{ width:36px; height:36px; font-size:14px; border:2px solid var(--paper); }
-.friends-duo-avatars .friends-avatar + .friends-avatar{ margin-left:-10px; }
-.friends-duo-with{ color:var(--ink); flex:1 1 auto; }
-.friends-duo-count{ font-weight:900; color:var(--ink); font-variant-numeric:tabular-nums; }
-.friends-duo-bar{ display:flex; height:14px; margin-top:10px; border-radius:999px; background:var(--paper-warm); border:1px solid var(--paper-line); overflow:hidden; }
-.friends-duo-bar-mine{ background:var(--seal-red); }
-.friends-duo-bar-theirs{ background:var(--jade); }
-.friends-duo-legend{ display:flex; gap:16px; flex-wrap:wrap; margin-top:8px; font-size:13px; color:var(--ink-soft); }
-.friends-duo-dot{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:middle; }
-.friends-duo-dot.is-mine{ background:var(--seal-red); }
-.friends-duo-dot.is-theirs{ background:var(--jade); }
-.friends-duo-done{ margin:10px 0 0; color:var(--ink); }
-.friends-duo-form{ display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-top:12px; }
-.friends-duo-form[hidden]{ display:none; }
-.friends-duo-field{ display:flex; flex-direction:column; gap:4px; font-size:13px; font-weight:700; color:var(--ink-soft); flex:1 1 140px; min-width:0; }
-.friends-duo-field select{ min-height:40px; padding:6px 10px; border-radius:12px; border:1px solid var(--paper-line); background:var(--paper); color:var(--ink); font:inherit; font-weight:600; max-width:100%; }
-.friends-duo-start{ flex:0 0 auto; }
-.friend-card-duo{ display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:6px; }
-.friend-card-duo:empty{ display:none; }
-.friend-joint{ font-size:12px; font-weight:800; color:var(--ink); background:var(--paper-warm); border:1px solid var(--paper-line); border-radius:999px; padding:2px 8px; white-space:nowrap; }
-.friend-nudged{ font-size:12px; color:var(--ink-soft); }
-.friend-nudge{ min-height:32px; }
-@media (max-width: 600px){
-  .friends-duo-form{ flex-direction:column; align-items:stretch; }
-  .friends-duo-field{ flex:0 0 auto; }
-  .friends-duo-field select, .friends-duo-start, .friend-nudge{ min-height:44px; }
-}
-/* Painel de Notificações (2026-10-15): Design System do painel (Pico, classe .painel no #notifications-dropdown).
-   Itens p-item agrupados por dia; não lido = p-item--suave + selo "Nova" (que marca só aquele aviso como lido). */
-.notifications-dropdown.painel{ width:min(400px, calc(100vw - 24px)); min-width:0; max-width:none; max-height:min(74vh, 580px); padding:0; background:var(--p-bg); }
-.notifications-dropdown.painel .notifications-dropdown-header{ position:sticky; top:0; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:.5rem;
-  margin:0; padding:.85rem 1rem .7rem; background:var(--p-bg); border-bottom:1px solid var(--p-linha); font-size:1.05rem; font-weight:800; color:var(--p-tinta); }
-.notifications-dropdown.painel .notifications-mark-all-btn{ margin:0; }
-.notifications-dropdown.painel .notification-group{ margin:.85rem 1rem .4rem; font-weight:800; font-size:.8rem; }
-.notifications-dropdown.painel .notification-items{ padding:0 .6rem; gap:.4rem; }
-.notifications-dropdown.painel #notifications-list{ padding-bottom:.6rem; }
-.notifications-dropdown.painel .notification-row{ position:relative; }
-.notifications-dropdown.painel .notification-item{ align-items:flex-start; padding:.7rem .8rem; }
-.notifications-dropdown.painel .notification-item.unread{ padding-right:4.6rem; }
-.notifications-dropdown.painel .notification-item.unread::after{ content:none; }
-.notifications-dropdown.painel .notification-item:focus-visible{ outline:2px solid var(--p-marca); outline-offset:2px; }
-.notifications-dropdown.painel .notification-item-icon{ font-size:1.2rem; }
-.notifications-dropdown.painel .notification-item:not(.unread) .notification-item-text.p-item-titulo{ font-weight:600; }
-.notifications-dropdown.painel .notification-item-time{ margin-top:.15rem; }
-.notifications-dropdown.painel button.notification-unread-dot{ position:absolute; right:.75rem; top:.8rem; margin:0; width:auto; min-height:0;
-  padding:.1rem .6rem; border:none; border-radius:999px; font-size:.72rem; font-weight:800; line-height:1.5; cursor:pointer; box-shadow:none;
-  background:var(--p-info); color:var(--p-sobre-vivo); }
-.notifications-dropdown.painel button.notification-unread-dot:hover{ background:color-mix(in srgb, var(--p-info) 85%, black); color:var(--p-sobre-vivo); }
-.notifications-dropdown.painel button.notification-unread-dot:focus-visible{ outline:2px solid var(--p-marca); outline-offset:2px; }
-.notifications-dropdown.painel .notifications-empty{ padding:1.5rem 1rem; color:var(--p-tinta-suave); }
-@media (max-width:620px){
-  .notifications-dropdown.painel .notifications-mark-all-btn{ min-height:44px; }
-  .notifications-dropdown.painel button.notification-unread-dot{ min-height:32px; padding:.3rem .8rem; }
-}
 </style>
+<!-- Telas com "cara de jogo" (Perfil, Progresso, Ranking, Amigos, sino): comuns aos sites; logo depois do <style>, onde as regras estavam (etapa 1 do CSS comum) -->
+<link rel="stylesheet" href="../shared/telas-jogo.css">
 <!-- Desafios (paridade 5c): logo depois do <style>, o lugar mais perto do de antes das regras -->
 <link rel="stylesheet" href="../shared/desafios.css">
 <!-- Módulos e níveis (paridade B2): depois do <style> do site de propósito, para manter a ordem de antes das regras -->
@@ -4606,6 +4321,7 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
 <!-- Selos das conquistas e passaporte do Perfil (shared/selos.js) -->
 <link rel="stylesheet" href="../shared/selos.css">
 <!-- Movimento comum (2026-11-25): por último de propósito, vale por cima das regras antigas -->
+<link rel="stylesheet" href="../shared/menus.css">
 <link rel="stylesheet" href="../shared/movimento.css">
 </head>
 <body>
@@ -5805,6 +5521,7 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
 <script src="../shared/i18n/i18n.js"></script>
 <script src="../shared/i18n/pt-BR.js"></script>
 <script src="../shared/content-i18n.js"></script>
+<script src="../shared/menus.js"></script>
 <script src="../shared/card-variants.js"></script>
 <script src="../shared/translation-compare.js"></script>
 <script src="../shared/core/familias/portugues-variantes.js"></script>
@@ -5874,6 +5591,7 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
 <script src="../shared/anki-import.js"></script>
 <script src="../shared/review-answer-extras.js"></script>
 <script src="../shared/review-bank-student.js"></script>
+<script src="../shared/progresso-trazer.js"></script>
 <script src="../shared/review-request.js"></script>
 <script src="../shared/flashcard-preview.js"></script>
 <script src="../shared/teacher-flashcards.js"></script>
@@ -5908,6 +5626,8 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
 <script src="../shared/admin-analytics.js"></script>
 <script src="../shared/admin-overview-ui.js"></script>
 <script src="../shared/admin-overview.js"></script>
+<script src="../shared/admin-reminder-ui.js"></script>
+<script src="../shared/admin-reminder.js"></script>
 <script src="../shared/admin-panel.js"></script>
 <script src="../shared/admin-notifications-ui.js"></script>
 <script src="../shared/admin-notifications.js"></script>
@@ -5940,6 +5660,7 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
 <script src="../shared/toast.js"></script>
 <script src="../shared/modal-a11y.js"></script>
 <script src="../shared/janelas-movimento.js"></script>
+<script src="../shared/novidades.js"></script>
 <script src="../shared/supabase-client.js"></script>
 <script src="../shared/language-pref.js"></script>
 <script src="../shared/auth.js"></script>
@@ -5954,6 +5675,7 @@ button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offse
 <script src="../shared/core/exercicios-licao.js"></script>
 <script src="../shared/core/estado-trilha-desafios.js"></script>
 <script src="../shared/core/curriculo-progresso.js"></script>
+<script src="../shared/core/painel-resposta.js"></script>
 <script src="../shared/core/licao-feedback.js"></script>
 <script src="../shared/core/gramatica-cenario.js"></script>
 <script src="../shared/core/modulos-niveis.js"></script>

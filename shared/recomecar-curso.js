@@ -141,6 +141,7 @@
     if (has('storyProgress')) items.push('restart.zero.stories');
     if (has('completedChallenges')) items.push('restart.zero.challenges');
     if (has('dictations')) items.push('restart.zero.dictations');
+    if (has('conjGames')) items.push('restart.zero.games');
     return items.map(function(k){ return t(k); });
   }
   function keepItems(){
@@ -269,7 +270,7 @@
     } catch (e) { return null; }
   }
   function anotherModalOpen(){
-    return Array.prototype.some.call(document.querySelectorAll('.app-modal-overlay, dialog[open]'), function(el){
+    return Array.prototype.some.call(document.querySelectorAll('.app-modal-overlay:not(.mov-fantasma), dialog[open]'), function(el){
       return el.id !== 'comeback-modal' && (el.tagName === 'DIALOG' || (el.style.display !== 'none' && getComputedStyle(el).display !== 'none'));
     });
   }

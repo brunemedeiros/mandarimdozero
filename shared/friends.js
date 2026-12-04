@@ -1005,7 +1005,8 @@ async function friendsMaybeOfferPushFirstFriend(){
   const mode = await friendsPushInviteMode();
   if (!mode) return;
   friendsLsSet(FRIENDS_PUSH_FIRST_KEY, '1');
-  const busy = () => document.querySelector('.app-modal-overlay')
+  // .mov-fantasma = desenho da saída animada de uma janela que já fechou (shared/janelas-movimento.js): não conta como aberta.
+  const busy = () => document.querySelector('.app-modal-overlay:not(.mov-fantasma)')
     || (typeof badgeCelebrationShowing !== 'undefined' && badgeCelebrationShowing)
     || (typeof badgeCelebrationQueue !== 'undefined' && badgeCelebrationQueue.length);
   const started = Date.now();
@@ -1295,7 +1296,7 @@ function wireFriendsView(wrap){
       friendsCloseMenus();
       menu.hidden = !opening;
       menuBtn.setAttribute('aria-expanded', String(opening));
-      if (opening) menu.querySelector('button')?.focus();
+      if (opening){ window.MenusSuspensos?.abrirAcima(menu, menuBtn, menu); menu.querySelector('button')?.focus(); }
       return;
     }
     if (e.target.closest('.friend-card-menu')) friendsCloseMenus();
@@ -1333,7 +1334,11 @@ function wireFriendsView(wrap){
   });
   // Fecha o menu ⋯ aberto ao clicar fora dele ou apertar Esc.
   document.addEventListener('click', (e) => { if (!e.target.closest('.friend-card-more, .friend-card-menu, .friends-cheer-wrap')) friendsCloseMenus(); });
-  wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') friendsCloseMenus(true); });
+  wrap.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape'){ friendsCloseMenus(true); return; }
+    const menu = e.target.closest && e.target.closest('.friend-card-menu:not([hidden])');
+    if (menu) window.MenusSuspensos?.setas(e, menu.querySelectorAll('button')); // regra 3 de .claude/rules/menus-suspensos.md
+  });
 }
 
 // Faz a ação, mostra o resultado e redesenha a tela. Botão fica desabilitado

@@ -10,8 +10,9 @@
 
 const ADMIN_OVERVIEW = {
   days: 30, scope: 'mine', language: 'all',
-  stats: null, statsError: false, reviews: null, reviewsError: false, situation: null, xpAlerts: null, exitSummary: null,
+  stats: null, statsError: false, reviews: null, reviewsError: false, situation: null, xpAlerts: null, exitSummary: null, attention: null, attentionToken: 0,
   openBand: null, openSit: null,
+  links: [], reminders: {}, // Escrever lembrete (162): vínculos de Meus alunos e último lembrete de cada aluno (admin_reminders_recent)
   token: 0, bound: false,
 };
 
@@ -20,9 +21,26 @@ function adminOverviewWrap(){ return document.getElementById('admin-overview-con
 // Só as contas com vínculo ativo com a admin (Meus alunos) têm ficha para abrir.
 function adminOverviewOpenable(p){ return ADMIN_OVERVIEW.scope === 'mine' && !!p && !!p.user_id; }
 
+// Escrever lembrete (migration 162; shared/admin-reminder*.js): só Meus alunos, pelo vínculo ativo do idioma; Português fica sem botão
+// até o site pt abrir (decisão da autora, 2026-11-29). Quem barra de verdade é o servidor (admin_reminder_claim).
+function adminOverviewRemindFor(p, lang){
+  const st = ADMIN_OVERVIEW;
+  if (st.scope !== 'mine' || !p || !p.user_id) return null;
+  const link = (st.links || []).find(l => l.student_id === p.user_id && l.language_app_key !== 'portugues' && (!lang || l.language_app_key === lang));
+  return link ? { lang: link.language_app_key, recent: st.reminders[p.user_id] || null } : null;
+}
+async function adminOverviewFetchReminders(){
+  try {
+    const { data, error } = await supabaseClient.rpc('admin_reminders_recent');
+    if (error || !Array.isArray(data)) return {};
+    const map = {}; data.forEach(r => { if (r && r.student_id) map[r.student_id] = { at: r.at, status: r.status }; });
+    return map;
+  } catch (e) { return {}; }
+}
+
 function adminOverviewRenderBody(){
   const wrap = adminOverviewWrap(), body = wrap && wrap.querySelector('[data-aov="corpo"]');
-  if (body) body.innerHTML = aovBodyHTML(ADMIN_OVERVIEW, adminOverviewOpenable);
+  if (body) body.innerHTML = aovBodyHTML(ADMIN_OVERVIEW, adminOverviewOpenable, adminOverviewRemindFor);
 }
 function adminOverviewRenderFilters(){
   const wrap = adminOverviewWrap(), box = wrap && wrap.querySelector('[data-aov="filtros"]');
@@ -66,6 +84,7 @@ async function adminOverviewLoadSituation(token){
   let links = typeof fetchMyStudents === 'function' ? await fetchMyStudents() : [];
   if (token !== st.token) return;
   links = (links || []).filter(l => st.language === 'all' || l.language_app_key === st.language);
+  st.links = links;
   st.situation = { loading: true, done: 0, total: links.length, rows: [] };
   adminOverviewRenderBody();
   const rows = links.length ? await studentLoadRows(links, (n) => {
@@ -83,11 +102,12 @@ async function adminOverviewLoad(){
   const st = ADMIN_OVERVIEW;
   const token = ++st.token;
   st.stats = null; st.statsError = false; st.reviews = null; st.reviewsError = false; st.situation = null; st.xpAlerts = null; st.exitSummary = null;
-  st.openBand = null; st.openSit = null;
+  st.openBand = null; st.openSit = null; st.links = [];
   adminOverviewRenderBody();
   const mine = st.scope === 'mine';
-  const [stats, reviews, xpAlerts, exitSummary] = await Promise.all([adminOverviewFetchStats(), mine ? adminOverviewFetchReviews() : Promise.resolve(null), adminOverviewFetchXpAlerts(), adminOverviewFetchExitSummary()]);
+  const [stats, reviews, xpAlerts, exitSummary, reminders] = await Promise.all([adminOverviewFetchStats(), mine ? adminOverviewFetchReviews() : Promise.resolve(null), adminOverviewFetchXpAlerts(), adminOverviewFetchExitSummary(), mine ? adminOverviewFetchReminders() : Promise.resolve({})]);
   if (token !== st.token) return;
+  st.reminders = reminders || {};
   st.stats = stats; st.statsError = !stats; st.xpAlerts = xpAlerts; st.exitSummary = exitSummary;
   if (mine){ st.reviews = reviews; st.reviewsError = !reviews; }
   if (mine && stats) st.situation = { loading: true, done: 0, total: 0 };
@@ -121,6 +141,8 @@ function adminOverviewBind(wrap){
     if ((el = q('[data-aov-quem]'))){ const v = el.dataset.aovQuem; if (v !== st.scope){ st.scope = v; adminOverviewRenderFilters(); adminOverviewLoad(); } return; }
     if ((el = q('[data-aov-idioma]'))){ const v = el.dataset.aovIdioma; if (v !== st.language){ st.language = v; adminOverviewRenderFilters(); adminOverviewLoad(); } return; }
     if ((el = q('[data-aov-tentar]'))){ adminOverviewLoad(); return; }
+    if ((el = q('[data-aov-ir]'))){ adminOverviewGo(el.dataset.aovIr); return; }
+    if ((el = q('[data-aov-lembrete]'))){ if (typeof adminReminderOpen === 'function') adminReminderOpen(el.dataset.aovLembrete, el.dataset.aovLembreteLang); return; }
     if ((el = q('[data-aov-ficha]'))){ adminOverviewOpenFicha(el.dataset.aovFicha, el.dataset.aovFichaLang || ''); return; }
     if ((el = q('[data-aov-faixa]'))){
       const b = el.dataset.aovFaixa;
@@ -138,6 +160,45 @@ function adminOverviewBind(wrap){
   });
 }
 
+// ---------- Precisa de você e saúde das rotinas (Fase 2, migration 160) ----------
+// Busca à parte e independente dos filtros. Falha = a caixa some; nunca derruba a Visão Geral (mesmo padrão dos blocos de XP e
+// de motivos de saída). A tela só esconde: quem barra é a RPC (not_authorized para quem não é admin).
+async function adminOverviewFetchAttention(){
+  try {
+    const { data, error } = await supabaseClient.rpc('admin_attention_summary');
+    if (error || !data || typeof data !== 'object') return null;
+    return data;
+  } catch (e) { return null; }
+}
+async function adminOverviewLoadAttention(){
+  const st = ADMIN_OVERVIEW;
+  const token = ++st.attentionToken;
+  const data = await adminOverviewFetchAttention();
+  if (token !== st.attentionToken) return;
+  st.attention = data;
+  const box = adminOverviewWrap() && adminOverviewWrap().querySelector('[data-aov="atencao-caixa"]');
+  if (box) box.innerHTML = aovAttentionHTML(data);
+}
+
+// Atalhos da caixa: só gravam o estado da tela de destino e trocam de aba; quem desenha é o render da própria aba (sem corrida
+// com renderTeacherPanelView, que espera as permissões e chama a seção guardada).
+function adminOverviewGo(target){
+  if (target === 'reports'){
+    if (typeof ADMIN_REPORTS_STATE !== 'undefined') ADMIN_REPORTS_STATE.statusFilter = 'open_unanswered';
+    if (typeof switchAdminPanelSection === 'function') switchAdminPanelSection('reports');
+    return;
+  }
+  if (typeof TEACHER_PANEL_STATE === 'undefined' || typeof switchTab !== 'function') return;
+  if (target === 'bank'){ TEACHER_PANEL_STATE.section = 'flashcards'; TEACHER_PANEL_STATE.cardsSub = 'bank'; }
+  else if (target === 'check'){
+    TEACHER_PANEL_STATE.section = 'classlogs';
+    if (typeof ADMIN_CLASS_LOGS_STATE !== 'undefined') ADMIN_CLASS_LOGS_STATE.view = 'check';
+  }
+  else if (target === 'students') TEACHER_PANEL_STATE.section = 'students';
+  else return;
+  switchTab('teacher-panel');
+}
+
 function renderAdminOverviewView(){
   const wrap = adminOverviewWrap();
   if (!wrap) return;
@@ -146,6 +207,8 @@ function renderAdminOverviewView(){
     return;
   }
   adminOverviewBind(wrap);
-  wrap.innerHTML = aovPageHTML(ADMIN_OVERVIEW, adminOverviewOpenable);
+  ADMIN_OVERVIEW.attention = null;
+  wrap.innerHTML = aovPageHTML(ADMIN_OVERVIEW, adminOverviewOpenable, adminOverviewRemindFor);
   adminOverviewLoad();
+  adminOverviewLoadAttention();
 }

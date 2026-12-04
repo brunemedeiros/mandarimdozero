@@ -353,7 +353,7 @@ const CONTENT_I18N = ContentI18n.create({
   units: UNITS, levels: LEVELS, stories: STORIES, hanzi: HANZI_LESSONS,
   overlayUrl: (lang) => `content.${lang}.js`,
   getLang: () => (typeof getUiLang === 'function' ? getUiLang() : 'pt-BR'),
-  onApplied: () => { refreshStudyCardTexts(); if (typeof applyProfilePlaceholders === 'function') applyProfilePlaceholders(); if (typeof repaintTrailForUiLanguage === 'function') repaintTrailForUiLanguage(); }
+  onApplied: () => { refreshStudyCardTexts(); if (typeof applyProfilePlaceholders === 'function') applyProfilePlaceholders(); if (typeof repaintTrailForUiLanguage === 'function') repaintTrailForUiLanguage(); if (typeof repaintExportForUiLanguage === 'function') repaintExportForUiLanguage(); }
 });
 wireContentI18nSync(); // shared/core/app-comum.js
 
@@ -1744,8 +1744,9 @@ const HANZI_STUDY_STATE = {
 // ---------- Revisão SRS dedicada de Hanzi (mesmo motor SM-2, fila separada) ----------
 // Só considera caracteres de lições já iniciadas (mesma regra usada para
 // vocabulário: não traz caracteres de lições nunca abertas).
-function startHanziReviewSession(){
-  trackEvent('lesson_start', 'hanzi_review', null);
+// Fila de hoje (também decide o número e se o botão "Revisar caracteres" fica
+// ligado: com 0 fica desativado, decisão da autora de 2026-12-04).
+function hanziReviewQueueNow(){
   const pool = STATE.hanziCards.filter(c => {
     const lp = STATE.hanziLessonProgress[c.lessonIndex];
     return lp && (lp.unlocked || lp.completed);
@@ -1755,8 +1756,20 @@ function startHanziReviewSession(){
   let queue = due.slice();
   const fresh = newCards(pool).slice(0, 10);
   fresh.forEach(c => { if (!queue.includes(c)) queue.push(c); });
+  return queue;
+}
 
-  STATE.hanziReviewQueue = shuffle(queue);
+function syncHanziReviewButton(){
+  const btn = document.getElementById('hanzi-review-all-btn');
+  if (!btn) return;
+  const n = hanziReviewQueueNow().length;
+  btn.textContent = t('zh.hanzi.reviewAllN', { n });
+  btn.disabled = n === 0;
+}
+
+function startHanziReviewSession(){
+  trackEvent('lesson_start', 'hanzi_review', null);
+  STATE.hanziReviewQueue = shuffle(hanziReviewQueueNow());
   STATE.hanziReviewIndex = 0;
   STATE.hanziReviewShowingAnswer = false;
   renderHanziReviewView();
@@ -1975,6 +1988,7 @@ function renderHanziLessonsGrid(){
   if (countLabel){
     countLabel.textContent = t('zh.hanzi.countLabel', { chars: HANZI_ALL.length, lessons: HANZI_LESSONS.length });
   }
+  syncHanziReviewButton();
 
   const grid = document.getElementById('hanzi-lessons-grid');
   grid.innerHTML = '';

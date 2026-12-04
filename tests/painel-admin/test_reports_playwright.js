@@ -57,6 +57,10 @@ const ANTES = () => {
     // ---- filtros (servidor) e busca (navegador) ----
     await p.selectOption('[data-reports-status]', 'novo'); await p.waitForFunction(() => document.querySelectorAll('[data-report-row]').length === 3); L('filtro por status Novo', (await ids()) === '1,3,5', await ids());
     await p.selectOption('[data-reports-status]', 'all'); await p.waitForFunction(() => document.querySelectorAll('[data-report-row]').length === 5);
+    // Filtro "Abertos sem resposta" (atalho da Visão Geral, Fase 2 da Central de Controle): status aberto e sem admin_reply_sent_at.
+    await p.selectOption('[data-reports-status]', 'open_unanswered'); await p.waitForFunction(() => document.querySelectorAll('[data-report-row]').length === 4);
+    L('filtro Abertos sem resposta: novos e em análise, sem o resolvido respondido', (await ids()) === '1,3,4,5', await ids());
+    await p.selectOption('[data-reports-status]', 'all'); await p.waitForFunction(() => document.querySelectorAll('[data-report-row]').length === 5);
     await p.selectOption('[data-reports-tipo]', 'sugestao'); await p.waitForFunction(() => document.querySelectorAll('[data-report-row]').length === 1); L('filtro só sugestões', (await ids()) === '2');
     await p.selectOption('[data-reports-tipo]', 'all');
     await p.selectOption('[data-reports-idioma]', 'mandarim'); await p.waitForFunction(() => document.querySelectorAll('[data-report-row]').length === 1); L('filtro por idioma Chinês', (await ids()) === '2');

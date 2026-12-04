@@ -51,7 +51,7 @@ const PRIVACY_DRAFT = {
  ],
  [
   "li",
-  "Notificações: preferências, avisos no sino do site, aparelhos registrados para avisos push e e-mails enviados pelo site (por exemplo, confirmação de conta)."
+  "Notificações: preferências, avisos no sino do site, aparelhos registrados para avisos push e e-mails enviados pelo site (por exemplo, confirmação de conta), incluindo recados de lembrete que a professora escreve e envia por e-mail a quem é aluna dela e ficou um tempo sem estudar. Dá para desligar em Configurações > Notificações > Lembretes para voltar, ou pelo link no próprio e-mail."
  ],
  [
   "li",
@@ -75,7 +75,7 @@ const PRIVACY_DRAFT = {
  ],
  [
   "li",
-  "Os cartões que ela cria para você, inclusive os gerados a partir das anotações das aulas, e as suas respostas a eles: acertou ou errou, quando, se foi em aula ou em casa e se digitou a resposta."
+  "Os cartões que ela cria para você, inclusive os gerados a partir das anotações das aulas, e as suas respostas a eles: acertou ou errou, quando, se foi em aula ou em casa e se digitou a resposta. Quando você erra um cartão de digitar estudando em casa, também o que você digitou (apagado depois de 180 dias)."
  ],
  [
   "li",
@@ -321,6 +321,13 @@ const PRIVACY_DRAFT = {
      "Enviados pelo Resend e pelo serviço de login",
      "Você",
      "Cópia no provedor [CONFIRMAR prazo]"
+    ],
+    [
+     "Registro dos lembretes da professora (data, tipo de texto e assunto; o texto do e-mail e o endereço não ficam guardados no site)",
+     "Quando a professora envia",
+     "Banco de dados",
+     "Só a administradora",
+     "12 meses"
     ],
     [
      "Pagamentos (Stripe)",

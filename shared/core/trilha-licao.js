@@ -92,7 +92,7 @@ function renderBlockIntroCard(u, contentEl, nextBtn){
 }
 
 // Unidade recém-liberada (animações, item 14; decisão da dona, 2026-11-25): marcada no instante em que a anterior é concluída
-// e mostrada com um carimbo na primeira vez que a trilha (lista ou mapa) aparece na tela. Fica só na memória da página: não vai
+// e mostrada com um carimbo na primeira vez que a trilha (lista ou mapa) aparece na tela (a tela só rola até ela se estiver fora da vista). Fica só na memória da página: não vai
 // para o progresso salvo; recarregar o site antes de ver a trilha perde o carimbo, e nada mais muda.
 let UNIDADE_RECEM_LIBERADA = null;
 function marcarUnidadeLiberada(el){
@@ -100,7 +100,11 @@ function marcarUnidadeLiberada(el){
   requestAnimationFrame(() => {
     if (!el.isConnected || !el.getClientRects().length) return; // trilha ainda escondida (tela de conclusão): fica para a próxima vez
     UNIDADE_RECEM_LIBERADA = null;
-    el.scrollIntoView({ block: 'center', behavior: (typeof prefersReducedMotion === 'function' && prefersReducedMotion()) ? 'auto' : 'smooth' });
+    // Só rola se a unidade nova estiver fora da tela (decisão da dona, 2026-12-04, P-022): se ela já aparece inteira, a tela
+    // não se mexe; se está escondida embaixo (ou em cima), a tela leva o aluno até ela, para o carimbo nunca acontecer escondido.
+    const r = el.getBoundingClientRect();
+    const aparece = r.top >= 0 && r.bottom <= (window.innerHeight || document.documentElement.clientHeight);
+    if (!aparece) el.scrollIntoView({ block: 'center', behavior: (typeof prefersReducedMotion === 'function' && prefersReducedMotion()) ? 'auto' : 'smooth' });
   });
 }
 
@@ -398,6 +402,24 @@ function renderUnitsGrid(){
   const grid = document.getElementById('units-grid');
   // Módulo sem nenhuma unidade traduzida para o idioma do site some inteiro (isUnitAvailable em licao-base.js).
   const levelModules = modular ? modulesOfLevel(STATE.currentLevel).filter(m => moduleVisibleUnitIds(m).length) : [];
+
+  // Curso ainda sem nenhuma unidade (o /pt nasce assim; dona, 2026-11-30, opção A): o mesmo "Em breve" do nível sem módulos do fr
+  // (A2), sem o "Continue de onde parou" (não tem para onde levar) e com a faixa dos cartões da professora no alto (some sem cartões).
+  if (!availableUnits(UNITS).length){
+    grid.innerHTML = `
+      <div class="level-empty" style="grid-column: 1 / -1;">
+        <div class="big-emoji">🚧</div>
+        <h3>${t('trail.comingSoon')}</h3>
+        <p>${t('trail.levelPreparing', { level: STATE.currentLevel })}</p>
+      </div>
+    `;
+    const teacher = buildClassReviewBanner('review');
+    if (teacher){ teacher.style.gridColumn = '1 / -1'; grid.insertBefore(teacher, grid.firstChild); }
+    // Sem unidades, o seletor de nível (vazio) e a frase "Complete uma unidade para desbloquear a próxima" não fazem sentido.
+    ['level-toggle-btn'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+    const sub = document.querySelector('#path-list-wrap .path-header'); if (sub) sub.style.display = 'none';
+    return;
+  }
 
   if (modular && !levelModules.length){
     grid.innerHTML = `

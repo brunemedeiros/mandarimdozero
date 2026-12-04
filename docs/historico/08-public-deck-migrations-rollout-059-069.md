@@ -671,3 +671,22 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
 - Staging (2026-11-16) e produção (2026-11-19, versões 20261119155300 e 20261119155636; 1024 aulas, nenhuma mudou).
 - Tela (branch, aguarda "pode publicar"): grupo "Ex-alunos sem conta (só para o histórico)" no Google Agenda; Aulas registradas e
   Calendário mostram as aulas de ex-alunos (com e sem conta) com o nome e "(ex-aluno)". Playwright do painel 895/895.
+
+## 159_earned_badges_private_read (2026-11-28; revisão diária P-023, decisão da autora)
+- Conquistas (`earned_badges`) seguem a privacidade do perfil: lê a própria conta, qualquer conta se o perfil é público, ou quem tem
+  acesso total à conta privada (`_profile_full_access`: admin, amiga aceita, professora/aluno com vínculo ativo). Turma sem amizade não
+  entra (autora). Função nova `_earned_badges_visible` (security definer, `search_path` fixo, sem anon); `alter policy`, sem DROP.
+- Teste local `tests/perfil-privado/test_159.sql` 15/15 (no `run.sh`, aplicada duas vezes). Staging `20261128173856` (prova com contas
+  de teste desfeita no fim: estranha 0 da privada e 1 da pública, amiga 2, Atividade dos amigos 2, dona 2; zero resíduo). Produção
+  `20261128173955`: 305 conquistas, md5 `987f426dcfeb6400e1e8fbea3c55224a` igual antes e depois; as 21 contas com conquistas são públicas
+  (nada mudou para ninguém hoje; contas novas nascem privadas desde a 136). Desfazer: `alter policy earned_badges_public_read on
+  public.earned_badges using (true);`. Plano: `docs/privacidade-conquistas-plano.md`.
+
+## 165_badge_grants_private_read (2026-11-30; revisão diária P-050, autorizado pela autora: "do mesmo jeito do P-023")
+- Selos dados à mão (`badge_grants`) seguem a privacidade do perfil, com a MESMA função da 159 (`_earned_badges_visible`): própria conta,
+  perfil público, admin, amiga aceita, professora/aluno com vínculo ativo. A conquista em destaque (`profiles.featured_badge_id`) continua
+  para todos. Tela junto: perfil privado visto por estranho mostra só a em destaque (`shared/public-profile.js`).
+- Teste local `tests/perfil-privado/test_165.sql` 11/11 (no `run.sh`, aplicada duas vezes; o vínculo com a professora dá sozinho o selo
+  dela, trigger da 077). Staging `20261130215434` (prova desfeita no fim: estranha 0 da privada e 1 da pública, em destaque visível,
+  amiga 2, dona 2; zero resíduo). Produção `20261130215456`: 16 selos, md5 `8285a9acf678d25475a8754cbd6a1c84` igual antes e depois;
+  nenhuma conta privada tinha selo dado à mão. Desfazer: `alter policy badge_grants_public_read on public.badge_grants using (true);`.

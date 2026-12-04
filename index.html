@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-scCBNw3edls3RZfmpGBbOGpmW4ZS3/H0gFhMCOgx5Ss=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-scebkZOT/Up1tk+/kKkJ/Ascm2N8dUoLz6wq8rfDqu0=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
 <!-- preload:scripts/csp-atualizar.js -->
 <link rel="preload" as="script" href="shared/anti-moldura.js">
 <link rel="preload" as="script" href="shared/consent.js">
@@ -268,6 +268,8 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
 .site-lang-menu button[aria-checked="true"] .ck{ visibility:visible; }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .site-lang-menu button[aria-checked="true"]{ color:var(--accent); } }
 :root[data-theme="dark"] .site-lang-menu button[aria-checked="true"]{ color:var(--accent); }
+/* Celular: botão do idioma com 44 px (regra 1 de .claude/rules/menus-suspensos.md). */
+@media (max-width:899px){ .site-lang-btn{ min-height:44px; } }
 @media (max-width:480px){ .site-lang{ right:66px; } .site-lang-lbl{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; } }
 
 /* ---------- "Eu falo..." na escolha do curso (igual ao de Adicionar curso) ---------- */
@@ -380,7 +382,7 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
     <div class="er-head"><h1 data-i18n="gate.choose.title">Qual idioma você quer aprender?</h1></div>
     <div class="gate-speak" role="group" aria-label="Idioma que você fala" data-i18n-attr="aria-label:courseMenu.speakLabel">
       <button type="button" data-site="pt-BR" aria-pressed="true" data-i18n="courseMenu.speak.pt-BR">Eu falo português</button>
-      <button type="button" data-site="en" aria-pressed="false" data-i18n="courseMenu.speak.en">Eu falo inglês</button>
+      <button type="button" data-site="en" lang="en" aria-pressed="false" data-i18n="courseMenu.speak.en">I speak English</button>
     </div>
     <div class="er-lista" id="signup-grid"></div>
     <p class="cad-alt"><span data-i18n="gate.signup.haveAccount">Já tem conta?</span> <button type="button" class="gate-link-btn cad-alt-link" data-goto-login data-i18n="gate.signup.loginLink">Entrar</button></p>
@@ -582,7 +584,7 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
     </div>
     <div class="gate-speak" id="gate-speak" role="group" aria-label="Idioma que você fala" data-i18n-attr="aria-label:courseMenu.speakLabel">
       <button type="button" data-site="pt-BR" aria-pressed="true" data-i18n="courseMenu.speak.pt-BR">Eu falo português</button>
-      <button type="button" data-site="en" aria-pressed="false" data-i18n="courseMenu.speak.en">Eu falo inglês</button>
+      <button type="button" data-site="en" lang="en" aria-pressed="false" data-i18n="courseMenu.speak.en">I speak English</button>
     </div>
     <div class="er-lista" id="lang-grid"></div>
     <p class="jp-bloco jp-tom-ouro jp-bloco--info"><span class="jp-icone" aria-hidden="true">💡</span><span><b data-i18n="gate.choose.footTitle">Pode mudar depois</b><small data-i18n="gate.choose.foot">Dá para adicionar outros cursos depois, no menu da bandeira.</small></span></p>
@@ -663,7 +665,7 @@ function renderLanguageChoices(onPick, gridId){
     <button type="button" class="jp-opcao lang-card" data-lang="${gateEsc(l.id)}">
       <span class="flag-tile" aria-hidden="true">${l.flagSvg}</span>
       <span><b class="lang-name">${gateEsc(LanguageRegistry.shortName(l.appKey, gateSpeak))}</b><small lang="${gateEsc(l.fieldLang || l.id)}">${gateEsc(l.nativeName || '')}</small></span>
-      ${status === 'beta' ? `<span class="lang-beta">${gateEsc(t('courses.beta'))}</span>` : '<span class="er-seta" aria-hidden="true">›</span>'}
+      ${status === 'beta' ? `<span class="lang-beta"${gateSpeak === 'en' ? ' lang="en"' : ''}>${gateEsc(t(gateSpeak === 'en' ? 'courses.betaEn' : 'courses.beta'))}</span>` : '<span class="er-seta" aria-hidden="true">›</span>'}
     </button>
   `).join('');
   grid.querySelectorAll('.lang-card').forEach(card => {
@@ -674,7 +676,11 @@ function rerenderVisibleCourseLists(){
   if (document.getElementById('gate-choose-language').style.display !== 'none') renderLanguageChoices(null, 'lang-grid');
   if (document.getElementById('gate-signup-course').style.display !== 'none') renderLanguageChoices(null, 'signup-grid');
 }
-document.querySelectorAll('.gate-speak button').forEach(b => b.addEventListener('click', () => { gateSpeak = b.dataset.site; rerenderVisibleCourseLists(); }));
+// "Eu falo..." na entrada e no cadastro troca a PÁGINA inteira, como o menu do idioma do site (dona, 2026-12-04; antes trocava só os cursos).
+document.querySelectorAll('.gate-speak button').forEach(b => b.addEventListener('click', () => {
+  gateSpeak = b.dataset.site;
+  if (getUiLang() !== gateSpeak) setUiLang(gateSpeak); else rerenderVisibleCourseLists();
+}));
 
 // Pergunta rápida entre "escolher idioma" e "entrar no app" -- só existe pra
 // ajustar a primeira experiência (ver goToLanguageApp abaixo): quem já sabe
@@ -732,7 +738,8 @@ async function afterAuthResolved(user){
   const intent = readSignupIntent();
   if (intent && intent.ageAck) await recordSignupAgeAck();
   const lang = await getCurrentLearningLanguage(user.id);
-  if (lang){
+  // Curso salvo que não está aberto (idioma ainda desligado no registro): não para no portão sem resposta; mostra a escolha.
+  if (lang && AVAILABLE_LANGUAGES.some(l => l.id === lang)){
     clearSignupIntent();
     goToLanguageApp(lang);
     return;

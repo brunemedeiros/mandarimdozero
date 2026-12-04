@@ -56,7 +56,7 @@ function trpListHTML(reports, total, L, truncated){
 function trpFiltersHTML(f, L, languageKeys){
   const opt = (v, label, cur) => `<option value="${trpEsc(v)}"${cur === v ? ' selected' : ''}>${trpEsc(label)}</option>`;
   return `<div class="p-ferramentas">
-    <select aria-label="${trpEsc(t('reports.filter.status.aria'))}" data-reports-status>${opt('all', t('admin.reports.filter.allStatus'), f.statusFilter)}${L.statusKeys.map(s => opt(s, L.status(s), f.statusFilter)).join('')}</select>
+    <select aria-label="${trpEsc(t('reports.filter.status.aria'))}" data-reports-status>${opt('all', t('admin.reports.filter.allStatus'), f.statusFilter)}${opt('open_unanswered', t('reports.filter.openUnanswered'), f.statusFilter)}${L.statusKeys.map(s => opt(s, L.status(s), f.statusFilter)).join('')}</select>
     <select aria-label="${trpEsc(t('reports.filter.kind.aria'))}" data-reports-tipo>${opt('all', t('admin.reports.filter.kindAll'), f.kindFilter)}${opt('problema', t('admin.reports.filter.kindProblems'), f.kindFilter)}${opt('sugestao', t('admin.reports.filter.kindSuggestions'), f.kindFilter)}</select>
     <select aria-label="${trpEsc(t('reports.filter.lang.aria'))}" data-reports-idioma>${opt('all', t('admin.reports.filter.allLanguages'), f.languageFilter)}${languageKeys.map(k => opt(k, L.lang(k), f.languageFilter)).join('')}</select>
     <input class="p-cresce" type="search" placeholder="${trpEsc(t('reports.search.placeholder'))}" aria-label="${trpEsc(t('reports.search.aria'))}" value="${trpEsc(f.busca || '')}" data-reports-busca>
