@@ -606,16 +606,10 @@ function renderReviewTodayWidget(){
 // difíceis e Combinar, sempre disponíveis, nunca criam um 2º agendamento).
 function renderReviewModeSelect(){
   const pool = eligibleReviewPool();
-  // trueCount (total real, sem teto de sessão) decide se há revisão --
-  // dueCount é só um subconjunto capado dele (2ª sessão de grilling: nunca
-  // usar o número cortado pra decidir "tem ou não tem revisão").
-  const trueCount = trueDueReviewCount(pool);
-  // Speed Review mostra a mesma divisão da tabela de Decks (Novo/Aprendendo/
-  // Revisar) em vez de um número só -- o total inclui as palavras novas do
-  // dia, e um número único parecia contradizer o "Revisar 0" da tabela.
-  const speedSplit = { new: 0, learning: 0, review: 0 };
-  getStudyQueue(pool, { scope: 'due', newCardsLimit: STATE.studySettings.newCardsPerDay })
-    .forEach(c => { speedSplit[cardStudyBucket(c)]++; });
+  // Revisão rápida: um número só, o que o JOGO vai mostrar (speedReviewTodayCount);
+  // com 0 o cartão fica desativado e sem texto de motivo, o 0 já explica
+  // (decisão da autora, 2026-12-04; antes copiava Novo/Aprendendo/Revisar da tabela).
+  const speedCount = speedReviewTodayCount();
   // Fase 7 (projeto anterior): Palavras Difíceis NÃO depende de estar due
   // -- "precisa revisar agora" (REVISAR) e "é uma palavra difícil"
   // (PRATICAR) são perguntas diferentes. getStudyQueue(scope:'hard') usa
@@ -650,15 +644,11 @@ function renderReviewModeSelect(){
   const matchWordCount = projectStudyWordsToA(pool).length;
   const praticarEl = document.getElementById('review-mode-cards-praticar');
   praticarEl.innerHTML = `
-    <button class="review-mode-card" id="mode-card-speed" ${trueCount === 0 ? 'disabled' : ''}>
+    <button class="review-mode-card" id="mode-card-speed" ${speedCount === 0 ? 'disabled' : ''}>
       <div class="icon">⚡</div>
       <div class="name">${t('review.mode.speed.name')}</div>
-      <div class="count speed-split" aria-label="${escapeHTML(t('review.today.speedSplitAria', { new: speedSplit.new, learning: speedSplit.learning, review: speedSplit.review }))}">
-        <span class="${speedSplit.new ? 'is-new' : 'is-zero'}">${speedSplit.new}</span>
-        <span class="${speedSplit.learning ? 'is-learning' : 'is-zero'}">${speedSplit.learning}</span>
-        <span class="${speedSplit.review ? 'is-review' : 'is-zero'}">${speedSplit.review}</span>
-      </div>
-      <div class="desc">${trueCount === 0 ? t('review.mode.speed.empty') : (rec.speedBestScore ? t('review.records.yourRecord', { record: speedRecordText(rec) }) : t('review.records.againstClock'))}</div>
+      <div class="count">${speedCount}</div>
+      <div class="desc">${rec.speedBestScore ? t('review.records.yourRecord', { record: speedRecordText(rec) }) : (speedCount === 0 ? '' : t('review.records.againstClock'))}</div>
     </button>
     <button class="review-mode-card" id="mode-card-hard" ${hardCount === 0 ? 'disabled' : ''}>
       <div class="icon">🔥</div>

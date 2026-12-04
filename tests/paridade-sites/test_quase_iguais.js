@@ -84,7 +84,11 @@ const ETAPA6 = (v) => etapa7(PROGRESSO_ORDEM(FAIXA_CONVIDADO(SELOS_PERFIL(v)))).
   // e o motivo de cada modo viram o mesmo marcador.
   .replace(/(class=(\\*)"desc\2">)(?:As que você mais erra|Ainda não tem cartões difíceis|The ones you miss most|No hard words yet)</g, '$1DESC_DIFICEIS<')
   .replace(/(class=(\\*)"desc\2">)(?:Contra o relógio|Nenhum cartão para hoje|Against the clock|No cards for today)</g, '$1DESC_RAPIDA<')
-  .replace(/(class=(\\*)"desc\2">)(?:Jogo de pares|Precisa de 10 palavras|Pairs game|Needs 10 words)</g, '$1DESC_COMBINAR<');
+  .replace(/(class=(\\*)"desc\2">)(?:Jogo de pares|Precisa de 10 palavras|Pairs game|Needs 10 words)</g, '$1DESC_COMBINAR<')
+  // Revisão rápida com um número só, o da fila do jogo, e desativada com 0 (decisão da autora, 2026-12-04): antes eram 3 números
+  // copiados da tabela de Decks. Nas duas árvores, o número (ou os 3) e o "disabled" do cartão viram marcadores.
+  .replace(/(MODO_RAPIDO<\/div>(?:\\n|\n)\s*)<div class=(\\*)"count[^>]*>[\s\S]*?<\/div>/g, '$1NUMERO_RAPIDA')
+  .replace(/(id=(\\*)"mode-card-speed\2) disabled=\2\2/g, '$1');
 // Passaporte e selos do Perfil (decisão da autora, 2026-11-24; shared/selos.js): a Visão geral foi redesenhada e a medalha do
 // cartão da trilha (Progresso) virou o selo pequeno. Nas duas árvores, o trecho redesenhado vira um marcador; o resto das telas
 // continua comparado. O desenho novo é conferido em tests/selos/test_selos_playwright.js.
