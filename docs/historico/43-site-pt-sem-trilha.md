@@ -138,3 +138,6 @@ Textos novos (pt-BR e en, confiança ALTA): `fieldEditor.lang.pt/en`, `toast.voi
 - Regressão (agente `regressao`, contra o commit anterior): só as falhas que já existiam (registro: literais de outra conversa; i18n_unit: answerPanel.*,
   painel.busca.vazio, progImp.*; stubs TypeError do curso-progresso e do i18n). Painel Admin, Professora (913/913), Ranking (75/75), Amigos, Perfil, paridade,
   CSP, publicação e PWA sem falha.
+- 2026-12-04 (pedido da dona, no mesmo PR): o botão "Eu falo inglês" passa a ser SEMPRE "I speak English" (com `lang="en"`), também na página em
+  português (entrada, cadastro e "Adicionar curso"; `shared/i18n/pt-BR.js`, `index.html`, `shared/my-courses.js`; par em `DELIBERATE_PT_CHANGES`). Na página
+  em inglês o outro botão continua "I speak Portuguese" (regra "site em inglês não tem nada em português").

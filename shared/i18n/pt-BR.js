@@ -111,7 +111,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'courseMenu.add': 'Adicionar curso',
   'courseMenu.speakLabel': 'Idioma que você fala',
   'courseMenu.speak.pt-BR': 'Eu falo português',
-  'courseMenu.speak.en': 'Eu falo inglês',
+  'courseMenu.speak.en': 'I speak English', // em inglês de propósito, também na página em português: quem fala inglês reconhece (dona, 2026-12-04)
   'courses.beta': 'em teste',
   'courses.confirm.title': 'Trocar de curso?',
   'courses.confirm.intro': 'Você vai trocar para o curso',

@@ -26,14 +26,14 @@ function courseSiteLanguages(){
   return out;
 }
 
-// "Eu falo ...": até 3 idiomas do site, botões lado a lado; com mais, uma lista (como o "I speak English" do Duolingo).
+// "Eu falo ..." (o botão do inglês sempre em inglês, "I speak English", com lang="en"; dona, 2026-12-04): até 3 idiomas do site, botões lado a lado; com mais, uma lista (como o "I speak English" do Duolingo).
 function speakControlHTML(site){
   const sites = courseSiteLanguages();
   const label = escapeHTML(t('courseMenu.speakLabel'));
   if (sites.length <= 3){
-    return `<div class="add-course-speak" role="group" aria-label="${label}">${sites.map(x => `<button type="button" data-site="${x}" aria-pressed="${x === site}">${escapeHTML(t('courseMenu.speak.' + x))}</button>`).join('')}</div>`;
+    return `<div class="add-course-speak" role="group" aria-label="${label}">${sites.map(x => `<button type="button" data-site="${x}"${x === 'en' ? ' lang="en"' : ''} aria-pressed="${x === site}">${escapeHTML(t('courseMenu.speak.' + x))}</button>`).join('')}</div>`;
   }
-  return `<select class="review-settings-select add-course-speak" aria-label="${label}">${sites.map(x => `<option value="${x}"${x === site ? ' selected' : ''}>${escapeHTML(t('courseMenu.speak.' + x))}</option>`).join('')}</select>`;
+  return `<select class="review-settings-select add-course-speak" aria-label="${label}">${sites.map(x => `<option value="${x}"${x === 'en' ? ' lang="en"' : ''}${x === site ? ' selected' : ''}>${escapeHTML(t('courseMenu.speak.' + x))}</option>`).join('')}</select>`;
 }
 
 function courseDisplayName(appKey, siteLang){

@@ -54,7 +54,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
         await page.click('.course-menu-add');
         await page.waitForSelector('#add-course-overlay .add-course-card');
         let ov = await page.evaluate(() => ({ disp: document.getElementById('add-course-overlay').style.display, cards: [...document.querySelectorAll('.add-course-card')].map(c => c.textContent.replace(/\s+/g, ' ').trim()), sel: document.querySelector('.add-course-speak button[aria-pressed="true"]').dataset.site, opts: [...document.querySelectorAll('.add-course-speak button')].map(o => o.textContent) }));
-        check(`${tag}: "Adicionar curso" abre a tela com "Eu falo português" e os cursos`, ov.disp === 'flex' && ov.sel === 'pt-BR' && ov.cards.length === 2 && ov.cards.some(c => /^✓?\s*Francês/.test(c)) && ov.cards.some(c => /Chinês/.test(c)) && ov.opts.join('|') === 'Eu falo português|Eu falo inglês', ov);
+        check(`${tag}: "Adicionar curso" abre a tela com "Eu falo português" e os cursos`, ov.disp === 'flex' && ov.sel === 'pt-BR' && ov.cards.length === 2 && ov.cards.some(c => /^✓?\s*Francês/.test(c)) && ov.cards.some(c => /Chinês/.test(c)) && ov.opts.join('|') === 'Eu falo português|I speak English', ov);
         if (process.env.SHOTS) { await page.screenshot({ path: `${process.env.SHOTS}/${app}-adicionar-curso-pt.png` }); }
         await page.click('.add-course-speak button[data-site="en"]');
         await page.waitForTimeout(200);
