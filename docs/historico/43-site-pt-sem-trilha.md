@@ -94,3 +94,13 @@ Textos novos (pt-BR e en, confiança ALTA): `fieldEditor.lang.pt/en`, `toast.voi
   novas **sem apagar** as de outubro; gravação: arquivo novo do artifact pouco antes, cópia de segurança fora do repositório, ensaio em banco local,
   produção aluno por aluno. Os 57 itens que só existem no site (5 alunos da rotina): lista enviada à dona por expressão (no chat, não no repositório),
   com a marca de quais têm um parecido no artifact; aguardando a escolha dela.
+- 2026-12-04: dona aprovou cortar os itens "parecidos" e manter os sem par. Correção: a lista enviada tinha 58 linhas (o item "to go → ir" da
+  Clare tem a mesma chave de um do Justin e, na Clare, já casa com o artifact): são **37 cortes** e 19 mantidos.
+- Gerador `scripts/banco-artifact-atualizar.py` (sem dados; lê o arquivo e monta um SQL por aluno, cada um numa transação, com relatório do que
+  mudou). Regras: as decisões acima; aluno com conta vinculada faz o script parar; item que casa com o artifact nunca é cortado; nada é apagado;
+  rodar de novo não muda nada. Teste `tests/banco-artifact-atualizar/run.sh` (dados inventados, Postgres local): 18/18 + trava do aluno vinculado.
+- Ensaio com os dados reais no Postgres local (estado do site reconstruído a partir da produção; fora do repositório): 2.708 itens novos, 396
+  progressos, 152 status, 37 cortes, 96 Récaps, 71 respostas, 4 alunos com a chave gravada e 1 criado; 0 chave repetida; 2ª rodada sem mudança.
+  Achado no ensaio e corrigido: o artifact grava a hora das respostas em milissegundos.
+- Aplicação (a decidir com a dona): o SQL real tem ~1,8 MB (não passa pela ferramenta do Claude): a dona cola no SQL Editor, em partes, depois de
+  um arquivo novo do artifact e de uma cópia de segurança DENTRO do banco (tabelas `*_backup_pt_AAAAMMDD`).
