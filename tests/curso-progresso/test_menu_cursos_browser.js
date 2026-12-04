@@ -59,7 +59,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
         await page.click('.add-course-speak button[data-site="en"]');
         await page.waitForTimeout(200);
         ov = await page.evaluate(() => ({ cards: [...document.querySelectorAll('.add-course-card')].map(c => c.textContent.replace(/\s+/g, ' ').trim()), head: document.querySelector('#add-course-overlay .add-course-group').textContent }));
-        check(`${tag}: "Eu falo inglês" mostra French, Chinese e Portuguese (pt beta desde 2026-12-04)`, ov.cards.length === 3 && ov.cards.some(c => /French/.test(c)) && ov.cards.some(c => /Chinese/.test(c)) && ov.cards.some(c => /Portuguese/.test(c)) && /falantes de inglês/.test(ov.head), ov);
+        check(`${tag}: "Eu falo inglês" mostra French, Chinese e Portuguese (pt beta desde 2026-12-04)`, ov.cards.length === 3 && ov.cards.some(c => /French/.test(c)) && ov.cards.some(c => /Chinese/.test(c)) && ov.cards.some(c => /Portuguese/.test(c)) && /Courses for English speakers/.test(ov.head) && ov.cards.every(c => /beta$/.test(c)), ov);
         if (process.env.SHOTS) { await page.screenshot({ path: `${process.env.SHOTS}/${app}-adicionar-curso-en.png` }); }
         await page.evaluate(() => document.querySelector('.add-course-card').click());
         const modal = await page.evaluate(() => ({ disp: document.getElementById('ui-language-confirm-modal').style.display, body: document.getElementById('ui-language-confirm-body').textContent, add: document.getElementById('add-course-overlay').style.display }));

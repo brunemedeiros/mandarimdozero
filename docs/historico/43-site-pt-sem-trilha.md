@@ -141,3 +141,6 @@ Textos novos (pt-BR e en, confiança ALTA): `fieldEditor.lang.pt/en`, `toast.voi
 - 2026-12-04 (pedido da dona, no mesmo PR): o botão "Eu falo inglês" passa a ser SEMPRE "I speak English" (com `lang="en"`), também na página em
   português (entrada, cadastro e "Adicionar curso"; `shared/i18n/pt-BR.js`, `index.html`, `shared/my-courses.js`; par em `DELIBERATE_PT_CHANGES`). Na página
   em inglês o outro botão continua "I speak Portuguese" (regra "site em inglês não tem nada em português").
+- 2026-12-04 (pedido da dona): com "I speak English" escolhido numa página em português, o título vira "Courses for English speakers" e a etiqueta
+  "beta" (chave nova `courses.betaEn`, `courseBetaLabel()` em `shared/my-courses.js`, com `lang="en"`); vale na entrada, no cadastro, no "Adicionar curso"
+  e no primeiro acesso. CSP do `index.html` atualizada (`scripts/csp-atualizar.js`). Testes: entrada 168/168, menu 26/26, primeiro acesso 25/25, CSP 12/12.

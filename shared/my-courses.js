@@ -36,6 +36,10 @@ function speakControlHTML(site){
   return `<select class="review-settings-select add-course-speak" aria-label="${label}">${sites.map(x => `<option value="${x}"${x === 'en' ? ' lang="en"' : ''}${x === site ? ' selected' : ''}>${escapeHTML(t('courseMenu.speak.' + x))}</option>`).join('')}</select>`;
 }
 
+// Etiqueta "em teste" no idioma de QUEM VAI ESTUDAR: cursos para quem fala inglês sempre com "beta" (dona, 2026-12-04).
+function courseBetaLabel(siteLang){ return siteLang === 'en' ? t('courses.betaEn') : t('courses.beta'); }
+function courseLangAttr(siteLang){ return siteLang === 'en' ? ' lang="en"' : ''; }
+
 function courseDisplayName(appKey, siteLang){
   return LanguageRegistry.shortName(appKey, siteLang) || appKey;
 }
@@ -129,7 +133,7 @@ function showFirstCoursePick(lang, modal){
   if (body) Array.from(body.children).forEach(ch => { if (ch !== box) ch.style.display = 'none'; });
   box.style.display = '';
   box.innerHTML = `<p style="margin:0 0 4px;">${escapeHTML(t('courses.first.sub'))}</p>
-    <div class="my-courses-list" style="margin-top:12px;">${items.map((c, i) => `<button type="button" class="btn ${i === 0 ? 'btn-primary' : 'btn-secondary'} my-course" data-app="${escapeHTML(c.appKey)}">${escapeHTML(courseDisplayName(c.appKey, c.siteLang))}${c.status === 'beta' ? ` <span class="my-course-tag">${escapeHTML(t('courses.beta'))}</span>` : ''}</button>`).join('')}</div>`;
+    <div class="my-courses-list" style="margin-top:12px;">${items.map((c, i) => `<button type="button" class="btn ${i === 0 ? 'btn-primary' : 'btn-secondary'} my-course" data-app="${escapeHTML(c.appKey)}">${escapeHTML(courseDisplayName(c.appKey, c.siteLang))}${c.status === 'beta' ? ` <span class="my-course-tag"${courseLangAttr(c.siteLang)}>${escapeHTML(courseBetaLabel(c.siteLang))}</span>` : ''}</button>`).join('')}</div>`;
   box.querySelectorAll('button.my-course').forEach(b => b.addEventListener('click', async () => {
     try { if (typeof flushAccountUiLanguage === 'function') await flushAccountUiLanguage(); } catch (e) {}
     const l = LanguageRegistry.byAppKey(b.dataset.app);
@@ -240,9 +244,9 @@ function openAddCourse(){
         <button type="button" class="app-modal-close" id="add-course-close" aria-label="${escapeHTML(t('settings.uiLanguage.confirm.cancel'))}">✕</button></div>
       <div class="app-modal-body">
         <div class="add-course-head">${speakControlHTML(site)}</div>
-        <h4 class="add-course-group">${escapeHTML(t('courses.group.' + site))}</h4>
+        <h4 class="add-course-group"${courseLangAttr(site)}>${escapeHTML(t('courses.group.' + site))}</h4>
         <div class="add-course-grid">${items.map(c => { const done = raw && CourseStorage.blockFor(raw, c.appKey, c.siteLang); return `<button type="button" class="add-course-card" data-app="${escapeHTML(c.appKey)}" data-site="${escapeHTML(c.siteLang)}"${done || c.current ? ' data-started="1"' : ''}${c.current ? ' aria-current="true"' : ''}>
-          ${done || c.current ? '<span class="add-course-done" aria-hidden="true">✓</span>' : ''}${courseFlag(c.appKey)}<span>${escapeHTML(courseDisplayName(c.appKey, c.siteLang))}</span>${c.status === 'beta' ? `<span class="add-course-tag">${escapeHTML(t('courses.beta'))}</span>` : ''}</button>`; }).join('')}</div>
+          ${done || c.current ? '<span class="add-course-done" aria-hidden="true">✓</span>' : ''}${courseFlag(c.appKey)}<span>${escapeHTML(courseDisplayName(c.appKey, c.siteLang))}</span>${c.status === 'beta' ? `<span class="add-course-tag"${courseLangAttr(c.siteLang)}>${escapeHTML(courseBetaLabel(c.siteLang))}</span>` : ''}</button>`; }).join('')}</div>
       </div></div>`;
     ov.querySelector('#add-course-close').addEventListener('click', () => { ov.style.display = 'none'; });
     ov.querySelectorAll('.add-course-speak button').forEach(b => b.addEventListener('click', () => { site = b.dataset.site; paint(); }));

@@ -96,6 +96,7 @@ window.I18N_CATALOG['en'] = {
   'courseMenu.speak.pt-BR': 'I speak Portuguese', // ALTA
   'courseMenu.speak.en': 'I speak English', // ALTA
   'courses.beta': 'beta', // ALTA
+  'courses.betaEn': 'beta', // ALTA
   'courses.confirm.title': 'Switch course?', // ALTA
   'courses.confirm.intro': 'You are about to switch to the course', // ALTA
   'courses.confirm.p1': 'It is a separate course with its own progress: if you have never studied in it, you start from zero.', // ALTA

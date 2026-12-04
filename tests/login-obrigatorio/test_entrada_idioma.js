@@ -263,7 +263,7 @@ const nb = (x) => String(x).replace(/\u00a0/g, ' ');
     await page.click('#gate-signup-link'); await visible(page, 'gate-signup-course');
     await page.click('#gate-signup-course .gate-speak button[data-site="en"]');
     const cards = await page.evaluate(() => [...document.querySelectorAll('#signup-grid .lang-card')].map(c => c.querySelector('.lang-name').textContent + '/' + ((c.querySelector('.lang-beta') || {}).textContent || '')));
-    check('"Eu falo inglês" troca os cursos (French, Chinese e Portuguese, "em teste" no idioma da página) sem trocar a página', cards.join('|') === 'French/em teste|Chinese/em teste|Portuguese/em teste' && await page.evaluate(() => getUiLang() === 'pt-BR'), cards);
+    check('"I speak English" troca os cursos (French, Chinese e Portuguese, etiqueta "beta" em inglês: dona, 2026-12-04) sem trocar a página', cards.join('|') === 'French/beta|Chinese/beta|Portuguese/beta' && await page.evaluate(() => getUiLang() === 'pt-BR'), cards);
     await page.click('#signup-grid .lang-card[data-lang="zh"]'); await visible(page, 'gate-signup-method');
     check('passo 2 do chinês: 你好 e título em português', await page.evaluate(() => document.getElementById('signup-method-hello').textContent === '你好！' && document.getElementById('signup-method-hello').getAttribute('lang') === 'zh' && document.getElementById('signup-method-title').textContent === 'Crie sua conta e comece o seu chinês'));
     await page.check('#signup-age-ack'); await page.click('#signup-email-btn'); await visible(page, 'gate-signup-data');
