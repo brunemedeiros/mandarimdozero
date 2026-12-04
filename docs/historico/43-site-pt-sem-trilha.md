@@ -148,3 +148,10 @@ Textos novos (pt-BR e en, confiança ALTA): `fieldEditor.lang.pt/en`, `toast.voi
   "Eu falo português" trocam a PÁGINA inteira (igual ao menu do idioma do site no alto, que acompanha); antes trocavam só os cursos. No "Adicionar curso"
   de dentro do site fica como estava (só os cursos mudam). `index.html`, CSP atualizada. Testes: entrada 170/170 (seção 5 reescrita de propósito),
   login 127/127, consentimento 77/77, portão das cores 6/6, CSP 12/12.
+
+## 2026-12-04: PR #612 mesclado e publicado (a pedido da dona)
+- Merge `09a43a32`; publicação "Deploy to GitHub Pages" verde (run 47253860559). No ar: `app.profbrune.com.br/pt/` (200, título "Portuguese with Prof. Brune",
+  `data-site-langs="en"`), `pt/manifest.json`, `pt/tema.css`, registro com `pt` `enabled:true` e curso en `beta`; `docs/` fora do pacote (404).
+- Entrada ao vivo (navegador, pt-BR): "Francês, Chinês"; depois de "I speak English": página em inglês, menu "English", cursos French, Chinese e
+  Portuguese com "beta"; sem erro de página.
+- Próximos: "Escrever lembrete" com o português (opcional), Etapa 4a e Etapa 7 quando o `/pt` estiver pronto para os alunos.
