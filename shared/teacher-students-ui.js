@@ -265,7 +265,8 @@ function tsuCreatedHTML(m, name, bare){
 }
 
 function tsuRecentHTML(timeline){
-  const items = Array.isArray(timeline) ? timeline.slice(0, 8) : [];
+  // 15 eventos (eram 8): com as trocas de aba no meio, o "Concluiu" ficava para fora da lista.
+  const items = Array.isArray(timeline) ? timeline.slice(0, 15) : [];
   if (!items.length) return `<p class="p-subtitulo">${tsuEsc(t('students.recent.empty'))}</p>`;
   return `<ul class="p-lista">${items.map(ev => `<li><span>${tsuEsc(studentPanelEventTime(ev.at))} · ${studentPanelEventLabel(ev)}</span></li>`).join('')}</ul>`;
 }
@@ -280,7 +281,9 @@ function tsuAnswersHTML(overview){
 // Aulas recentes: carregadas depois (lista de objetos de teacher_class_logs); logs === undefined = ainda carregando.
 function tsuClassesHTML(logs, studentId){
   if (logs === undefined) return `<div class="p-carregando" role="status"><span class="p-spinner" aria-hidden="true"></span><span>${tsuEsc(t('students.loading'))}</span></div>`;
-  const items = (logs || []).slice(0, 3);
+  // "Recentes" = só o que já aconteceu: aulas marcadas para o futuro (agenda do Google e repetições semanais) não entram aqui.
+  const now = new Date(), today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  const items = (logs || []).filter(l => String(l.class_date || '') <= today).slice(0, 3);
   const list = items.length
     ? `<ul class="p-lista">${items.map(l => {
         const d = (typeof classLogLocalDate === 'function') ? classLogLocalDate(l.class_date) : new Date(l.class_date);

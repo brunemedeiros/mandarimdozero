@@ -3301,6 +3301,7 @@ window.I18N_CATALOG['en'] = {
   'students.ev.tab.support-materials': 'Support materials', // ALTA
   'students.ev.tab.admin-badges': 'Admin panel', // ALTA
   'students.ev.tab.hanzi': 'Hanzi', // ALTA
+  'students.ev.tab.student-panel': 'Student', // ALTA
   'students.ev.act.vocab_lesson': 'path lesson', // ALTA
   'students.ev.act.unit_checkpoint': 'unit completed', // ALTA -- Etapa 7 (needs_review)
   'students.ev.act.flashcard_review': 'card review', // ALTA -- Etapa 7 (needs_review)

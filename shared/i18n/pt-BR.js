@@ -3320,6 +3320,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'students.ev.tab.support-materials': 'Material de apoio',
   'students.ev.tab.admin-badges': 'Painel de Admin',
   'students.ev.tab.hanzi': 'Hanzi',
+  'students.ev.tab.student-panel': 'Aluno',
   'students.ev.act.vocab_lesson': 'lição da trilha',
   'students.ev.act.unit_checkpoint': 'unidade concluída',
   'students.ev.act.flashcard_review': 'revisão de cartões',

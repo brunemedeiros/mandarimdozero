@@ -120,6 +120,7 @@ const link = (id, user, name, key) => ({ id, student_id: 's' + id, username: use
   check('criados: conteúdos x cartões, força sem misturar não iniciados com fracos', ch.includes('2 de 3 (1 não iniciados)') && ch.includes('1 não iniciados · 0 fracos · 1 médios · 1 fortes') && ch.includes('6 (4 novos · 1 aprendendo · 1 em revisão · 2 para hoje)') && ch.includes('1 conteúdo · 2 cartões'));
   // aulas
   check('aulas: carregando / vazio / lista com data e tópico', fr.tsuClassesHTML(undefined).includes('p-spinner') && fr.tsuClassesHTML([]).includes('Nenhuma aula registrada para este aluno.')
+    && fr.tsuClassesHTML([{ class_date: '2099-02-26', topic: 'futura' }, { class_date: '2026-10-09', topic: 'passada' }]).includes('passada') && !fr.tsuClassesHTML([{ class_date: '2099-02-26', topic: 'futura' }]).includes('futura')
     && (() => { const h = fr.tsuClassesHTML([{ class_date: '2026-10-09', topic: 'Passé composé' }]); return h.includes('09/10') && h.includes('Passé composé') && h.includes('data-ir-secao="classlogs"'); })());
 }
 
