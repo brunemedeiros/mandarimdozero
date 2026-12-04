@@ -104,3 +104,7 @@ Textos novos (pt-BR e en, confiança ALTA): `fieldEditor.lang.pt/en`, `toast.voi
   Achado no ensaio e corrigido: o artifact grava a hora das respostas em milissegundos.
 - Aplicação (a decidir com a dona): o SQL real tem ~1,8 MB (não passa pela ferramenta do Claude): a dona cola no SQL Editor, em partes, depois de
   um arquivo novo do artifact e de uma cópia de segurança DENTRO do banco (tabelas `*_backup_pt_AAAAMMDD`).
+- 2026-12-04, decisão da dona: a gravação da Etapa 4a fica para DEPOIS, quando o `/pt` estiver pronto para os alunos criarem conta (arquivo novo
+  do artifact nessa hora). O gerador, o teste e a lista dos 37 cortes ficam prontos; a lista real fica fora do repositório (refazer a
+  comparação com o arquivo novo e conferir se a lista mudou). O `pt/index.html` já carrega `shared/progresso-trazer.js` logo depois de
+  `review-bank-student.js` (vem do fr pelo gerador).
