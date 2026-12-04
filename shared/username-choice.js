@@ -7,7 +7,7 @@
 
 const UCHOICE_RE = /^[a-z0-9]+(\.[a-z0-9]+)*$/;
 
-// "Raíssa  Lima!" -> "raissa.lima" (sem acento, minúsculas, palavras unidas por ponto)
+// "Ána  Souza!" -> "ana.souza" (sem acento, minúsculas, palavras unidas por ponto)
 function uchoiceSlug(text){
   return String(text || '')
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -39,7 +39,7 @@ async function uchoiceCheck(u){
   return data || 'error';
 }
 
-// Primeira sugestão livre a partir do nome: raissa.lima, raissalima, raissa.lima2...
+// Primeira sugestão livre a partir do nome: ana.souza, anasouza, ana.souza2...
 async function uchoiceSuggest(name){
   const base = uchoiceSlug(name);
   if (!base || base.length < 3) return '';

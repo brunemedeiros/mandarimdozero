@@ -17,13 +17,13 @@ check('link do caderno', R('rbNotebookUrl(__x)', { x: ID }) === 'https://docs.go
 
 const S = (id, name, extra) => Object.assign({ id, name, language_app_key: 'frances', status: 'ativo', notebook_id: null, linked_student_id: null, classroom_id: null }, extra || {});
 const pairs = (list, dis) => J(R('rbDuplicatePairs(__l, __d)', { l: list, d: dis || [] })).map(p => p.keep.id + '<-' + p.drop.id);
-check('nome que começa pelo outro é duplicado (Luana / Luana Baionne)', pairs([S('a', 'Luana Baionne', { linked_student_id: 'u' }), S('b', 'Luana')]).join() === 'a<-b');
+check('nome que começa pelo outro é duplicado (Luana / Luana Teixeira)', pairs([S('a', 'Luana Teixeira', { linked_student_id: 'u' }), S('b', 'Luana')]).join() === 'a<-b');
 check('mesmo caderno é duplicado mesmo com nomes diferentes', pairs([S('a', 'Bea', { notebook_id: ID }), S('b', 'Beatriz Souza', { notebook_id: ID })]).length === 1);
 check('nomes só parecidos por letras não contam (Ana x Anabela)', pairs([S('a', 'Ana'), S('b', 'Anabela')]).length === 0);
 check('idiomas diferentes não são duplicados', pairs([S('a', 'Maxi'), S('b', 'Maxi', { language_app_key: 'portugues' })]).length === 0);
 check('acentos e maiúsculas são ignorados', pairs([S('a', 'Raíssa'), S('b', 'raissa silva')]).length === 1);
-check('"Não é duplicado" some da lista', pairs([S('a', 'Luana Baionne'), S('b', 'Luana')], ['b|a']).length === 0);
-check('fica quem tem conta/turma, depois quem está ativo', pairs([S('a', 'Luana', { status: 'arquivado' }), S('b', 'Luana Baionne')]).join() === 'b<-a' && pairs([S('a', 'Sandra'), S('b', 'Sandra e Eduardo', { classroom_id: 3 })]).join() === 'b<-a');
+check('"Não é duplicado" some da lista', pairs([S('a', 'Luana Teixeira'), S('b', 'Luana')], ['b|a']).length === 0);
+check('fica quem tem conta/turma, depois quem está ativo', pairs([S('a', 'Luana', { status: 'arquivado' }), S('b', 'Luana Teixeira')]).join() === 'b<-a' && pairs([S('a', 'Sandra'), S('b', 'Sandra e Eduardo', { classroom_id: 3 })]).join() === 'b<-a');
 
 const it = (o) => Object.assign({ id: 'i', bank_student_id: 'a', language_app_key: 'frances', status: 'pendente', sensitive: false }, o || {});
 check('lote: pendente limpo entra', R('rbBatchSelectable(__i, [])', { i: it() }) === true);
