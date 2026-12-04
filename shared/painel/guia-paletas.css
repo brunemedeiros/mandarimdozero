@@ -9,6 +9,7 @@
   --grade-fill-again:#D62619; --grade-fill-hard:#C9973A; --grade-fill-good:#2879B3; --grade-fill-easy:#3A7359; --on-grade-fill:#FFFFFF;
   --paper:#FAF5EA; --paper-warm:#F0E8D8; --paper-line:#E1D6C0; --ink:#201335; --ink-soft:#5C4E73;
   --jade:#3A7359; --error-red:#D62619; --on-vivid:#FFFFFF; --grade-hard-bg:#8C5F0E; --count-new:#1D5A82;
+  --disabled-fill:#E4DED3; --on-disabled-fill:#5E566B;
   --radius:14px; --shadow-card:0 2px 8px rgba(33,23,20,0.08), 0 1px 2px rgba(33,23,20,0.06);
   --font-body:'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
   color-scheme:light;
@@ -17,6 +18,7 @@
   --seal-red:#4DA9E8; --seal-red-dark:#7FC4F5; --imperial-gold:#F08FE0;
   --paper:#17121F; --paper-warm:#201A2C; --paper-line:#362C42; --ink:#EDE6F5; --ink-soft:#C5B8D9;
   --jade:#52B487; --error-red:#FF6B5C; --on-vivid:#201335; --grade-hard-bg:#C9973A; --count-new:#6CB4E4;
+  --disabled-fill:#2E2739; --on-disabled-fill:#A79DB8;
   color-scheme:dark;
 }
 :root[data-curso="zh"]{
@@ -26,11 +28,13 @@
   --paper:#FBF4E8; --paper-warm:#F3E6CE; --paper-line:#E2CFA6; --ink:#211714; --ink-soft:#5C4A3F;
   --jade:#3A7359; --grade-again-bg:#D62619; --on-vivid:#FFFFFF; --grade-hard-bg:#8C5F0E; --count-new:#1D5A82;
   --error-red:#D62619; /* igual ao fr desde 2026-11-15 (antes era o vermelho da marca) */
+  --disabled-fill:#EAE0CF; --on-disabled-fill:#62554A;
 }
 :root[data-curso="zh"][data-theme="dark"]{
   --seal-red:#E1524B; --seal-red-dark:#FF8078; --on-seal-red:#1A0605; --imperial-gold:#E3B23C;
   --paper:#1B1512; --paper-warm:#251C17; --paper-line:#3C2F27; --ink:#F1E4D6; --ink-soft:#C7B5A5;
   --jade:#52B487; --grade-again-bg:#FF6B5C; --on-vivid:#1B1512; --grade-hard-bg:#C9973A; --count-new:#6CB4E4;
   --error-red:#FF6B5C;
+  --disabled-fill:#302722; --on-disabled-fill:#ABA092;
   color-scheme:dark;
 }

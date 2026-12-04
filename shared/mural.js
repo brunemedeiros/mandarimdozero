@@ -17,7 +17,6 @@ const MURAL_MAX_BYTES = 10 * 1024 * 1024;
 const MURAL_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 const MURAL_CODE_KEY = 'pendingClassroomCode';
 const MURAL_CODE_RE = /^[a-z0-9]{10}$/;
-const MURAL_LANG_DIR = { frances: 'fr', mandarim: 'zh' };
 const MURAL_STATE = {
   list: null,
   teacher: { tab: 'mural', sel: null, links: {} },
@@ -807,9 +806,11 @@ function renderMuralPeople(host, st, classrooms, roster){
   });
 }
 
-function muralClassroomURL(code){
-  const dir = MURAL_LANG_DIR[APP_KEY] || 'fr';
-  const root = window.location.pathname.replace(/(?:fr|zh)\/(?:index\.html)?$/, '');
+// Pasta do site pelo registro (T9, 2026-11-30): a turma de português leva ao /pt, não ao /fr; o idioma é o da TURMA.
+function muralClassroomURL(code, appKey){
+  const dir = LanguageRegistry.folderOf(appKey || APP_KEY) || LanguageRegistry.folderOf(APP_KEY);
+  const folders = Object.values(LanguageRegistry.folderMap()).join('|');
+  const root = window.location.pathname.replace(new RegExp('(?:' + folders + ')\\/(?:index\\.html)?$'), '');
   return `${window.location.origin}${root}${dir}/?turma=${encodeURIComponent(code)}`;
 }
 
@@ -868,7 +869,7 @@ function renderMuralManage(host, c, roster, open){
   });
   const linkBox = host.querySelector('.mural-link-box');
   const showLink = (code) => {
-    const url = muralClassroomURL(code);
+    const url = muralClassroomURL(code, c.language_app_key);
     const msg = t('mural.manage.linkWhatsText', { name: c.name, url });
     linkBox.innerHTML = `
       <div class="tinv-link-field"><label class="sr-only" for="mural-link-${c.id}">${t('mural.manage.link')}</label>

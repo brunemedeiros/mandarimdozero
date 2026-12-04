@@ -154,6 +154,14 @@ check('luzes: avisos diários marcados "só a ordem de envio" com a nota explica
 const own = run('aovAttentionHTML(E)', { E: { counts: ATT.counts, routines: [{ key: 'notifications', source: 'own', state: 'error', detail: 'some_failed', last_run: '2026-11-28T22:00:30Z' }] } });
 check('avisos diários com registro próprio (161): sem a nota "só a ordem de envio", com "a rodada terminou com alguns erros" (P-045: o erro pode não ser de conta)', !own.includes('só a ordem de envio') && !own.includes('só dá para ver') && own.includes('a rodada terminou com alguns erros') && !own.includes('contas deram erro'));
 check('P-046: "parada" fala de rodada, serve para as duas rotinas que usam', run('t("admin.overview.att.detail.stuck")') === 'uma rodada ficou parada');
+// P-010: nota do filtro Português (só com ele); P-014: o rodapé diz só UTC
+// P-010 (autora, 2026-12-04): a nota aparece só para idioma SEM site aberto no registro (hoje nenhum; o pt já abriu)
+ctx.LanguageRegistry = { byAppKey: (k) => ({ frances: { enabled: true }, portugues: { enabled: true }, novo: { enabled: false } })[k] || null };
+check('P-010: idioma com site aberto (Português hoje) não mostra a nota', !run('aovBodyHTML(S, () => true)', { S: ST({ language: 'portugues' }) }).includes('nota-sem-site'));
+check('P-010: idioma sem site aberto mostra a nota com o nome do idioma', run('aovBodyHTML(S, () => true)', { S: ST({ language: 'novo' }) }).includes('data-aov="nota-sem-site"') && run('aovBodyHTML(S, () => true)', { S: ST({ language: 'novo' }) }).includes('o site deste idioma ainda não abriu'));
+check('P-010: idioma fora do registro também mostra; "Todos" nunca', run('aovLanguageWithoutSite("xx")') === true && run('aovLanguageWithoutSite("all")') === false);
+delete ctx.LanguageRegistry;
+check('P-014: rodapé sem "Londres"', !run('t("admin.overview.foot.tz")').includes('Londres') && run('t("admin.overview.foot.tz")').includes('UTC'));
 const page2 = run('aovPageHTML(S, () => true)', { S: ST({ attention: ATT }) });
 check('página: a caixa fica acima dos filtros', page2.indexOf('data-aov="atencao"') > -1 && page2.indexOf('data-aov="atencao"') < page2.indexOf('data-aov="filtros"'));
 

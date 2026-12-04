@@ -250,6 +250,7 @@ async function loadStateAndRender(){
   await mergeSelfFlashcardsIntoState();
   await loadState();
   if (typeof applyPendingBankReviews === 'function') await applyPendingBankReviews();
+  if (typeof seedBankCardsFromClass === 'function') await seedBankCardsFromClass(); // 167: cartão nunca estudado nasce com o progresso da aula
   // Fase 10: aplica a preferência de frequência de revisão (padrão ou
   // salva) no motor FSRS -- precisa rodar antes de qualquer grading real.
   setDesiredRetention(reviewFrequencyToRetention(STATE.studySettings.reviewFrequency));

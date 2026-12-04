@@ -23,7 +23,9 @@
 const TINVITE_CODE_KEY = 'pendingTeacherInvite';
 const TINVITE_CODE_RE = /^[a-z0-9]{10}$/;
 const TINVITE_DAYS = 14;
-const TINVITE_LANG_DIR = { frances: 'fr', mandarim: 'zh' };
+// Idiomas do convite: os do registro (T10, 2026-11-30; antes só fr/zh fixos). Desligado no registro também entra para a professora
+// (o convite de português pode sair antes de o /pt abrir para todos).
+function tinviteLangs(){ return LanguageRegistry.appKeys(false); }
 const TINVITE_STATE = { lang: null, query: '', results: [], active: -1, selected: null, timer: null, seq: 0, links: {} };
 
 (function captureTeacherInviteParam(){
@@ -74,9 +76,9 @@ async function tinviteConfirm(titulo, confirmar){
 }
 
 function teacherInviteSectionHTML(){
-  if (!TINVITE_STATE.lang) TINVITE_STATE.lang = TINVITE_LANG_DIR[typeof APP_KEY !== 'undefined' ? APP_KEY : ''] ? APP_KEY : 'frances';
+  if (!TINVITE_STATE.lang) TINVITE_STATE.lang = (typeof APP_KEY !== 'undefined' && tinviteLangs().indexOf(APP_KEY) >= 0) ? APP_KEY : LanguageRegistry.defaultAppKey();
   TINVITE_STATE.selected = null;
-  const langs = Object.keys(TINVITE_LANG_DIR);
+  const langs = tinviteLangs();
   return `
     <article aria-labelledby="tinv-title-h" data-tinv-secao>
       <header><h3 id="tinv-title-h">${t('tinvite.title')}</h3></header>
@@ -277,8 +279,9 @@ async function sendTeacherInvite(studentId, lang, errorEl){
 
 // ---------- Professora: link de convite ----------
 function teacherInviteURL(code, lang){
-  const dir = TINVITE_LANG_DIR[lang] || 'fr';
-  const root = window.location.pathname.replace(/(?:fr|zh)\/(?:index\.html)?$/, '');
+  const dir = LanguageRegistry.folderOf(lang) || LanguageRegistry.folderOf(LanguageRegistry.defaultAppKey());
+  const folders = Object.values(LanguageRegistry.folderMap()).join('|');
+  const root = window.location.pathname.replace(new RegExp('(?:' + folders + ')\\/(?:index\\.html)?$'), '');
   return `${window.location.origin}${root}${dir}/?convite=${encodeURIComponent(code)}`;
 }
 
