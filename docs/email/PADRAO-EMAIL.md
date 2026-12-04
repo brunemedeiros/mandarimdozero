@@ -12,7 +12,7 @@ Padrão visual de TODO e-mail enviado em nome da Prof Brune (Central, site app.p
    - título: Anton (peso normal: a Anton já é grossa), 38px (30px no celular), caixa alta. Um trecho em rosa `#E36BCA` como destaque.
 4. **Corpo** (Nunito 16px, entrelinha 1.65, texto `#22113f`).
 5. **Caixas de destaque** em bege `#FAF5EA`, cantos 16px: listas com ✓ azul `#3498D6`, ou o código de verificação (38px, 900, roxo, espaçado).
-6. **Botão rosa** centralizado: fundo `#E36BCA`, borda 2px `#22113f`, sombra sólida `4px 4px 0 #22113f`, cantos 999px, texto 900 escuro. Um botão principal por e-mail.
+6. **Botão** (decisão da dona, 2026-12-04; no estilo do botão do site) centralizado: fundo rosa fechado `#C23FA3`, texto branco 800 (contraste 4,6:1), cantos 12px, base de 3px `border-bottom:3px solid #7E2269`, padding 15px 34px. Só cores fixas (`bgcolor` na célula + `background`) e SEM `box-shadow` (o Gmail corta a sombra) e SEM borda clara/escura que o modo escuro do leitor inverta. Um botão principal por e-mail.
 7. **Assinatura**: foto redonda 60px com borda rosa, despedida em negrito, "Brune, sua professora de…", links Instagram / site em `#1d6fa5`.
 8. **Rodapé** fora do cartão, 12px, cinza `#5d4f72`. Em e-mail de marketing: como sair da lista.
 
@@ -21,7 +21,8 @@ Padrão visual de TODO e-mail enviado em nome da Prof Brune (Central, site app.p
 | Uso | Cor |
 |---|---|
 | Roxo (faixa, títulos de caixa, código) | `#3D167B` |
-| Rosa (destaque, botão, borda da foto) | `#E36BCA` |
+| Rosa (destaque, borda da foto) | `#E36BCA` |
+| Botão (fundo / base) | `#C23FA3` / `#7E2269` |
 | Azul (✓ das listas) | `#3498D6` |
 | Bege (fundo, caixas) | `#FAF5EA` |
 | Tinta (texto) | `#22113f` |
