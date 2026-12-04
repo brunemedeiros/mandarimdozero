@@ -21,6 +21,16 @@ function renderExportDeckSelect(config){
   wrap.querySelector('select').addEventListener('change', (e) => { exportSelectedUnit = e.target.value; });
 }
 
+// O seletor é montado no boot, antes de o catálogo do idioma do site (shared/i18n/en.js) e o overlay do conteúdo
+// (content.en.js) chegarem: no site em inglês ele ficava com "Unidade", "Todas as unidades" e os nomes das unidades em
+// português (corrida; 2026-11-29). Chamado pelo onApplied do CONTENT_I18N de cada site (roda também a cada 'i18n:change'),
+// como repaintTrailForUiLanguage. Mantém a unidade escolhida. Antes de o boot montar o seletor, não faz nada.
+function repaintExportForUiLanguage(){
+  if (typeof document === 'undefined' || !document.getElementById('export-unit-select')) return;
+  if (typeof ANKI_EXPORT_CONFIG === 'undefined') return;
+  renderExportDeckSelect(ANKI_EXPORT_CONFIG);
+}
+
 function ankiRandId(){
   // gera IDs no estilo epoch-ms usado pelo Anki
   return Date.now() + Math.floor(Math.random()*100000);

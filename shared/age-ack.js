@@ -44,7 +44,7 @@ async function maybeShowAgeAckBanner(){
     if (error) return; // sem a 136 (coluna inexistente) ou sem rede: não mostra
     if (data && data.age_ack_at) return;
     // espera outras janelas (idioma do site, escolha do @) fecharem, para não empilhar
-    const otherOpen = () => [...document.querySelectorAll('.app-modal-overlay, .uchoice-overlay')].some(o => o.getClientRects().length > 0);
+    const otherOpen = () => [...document.querySelectorAll('.app-modal-overlay:not(.mov-fantasma), .uchoice-overlay:not(.mov-fantasma)')].some(o => o.getClientRects().length > 0);
     for (let i = 0; i < 120 && otherOpen(); i++){ await new Promise(r => setTimeout(r, 500)); }
     if (document.getElementById('age-ack-modal') || ageAckLaterThisVisit()) return;
     openAgeAckModal();

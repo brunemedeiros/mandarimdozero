@@ -11,7 +11,7 @@ const RB = {
   summary: null, itemsBy: {}, reviewsBy: {}, recapBy: {}, reqBy: {},
   view: 'students', tab: 'aulas', cur: null, filter: 'pendente', type: '', q: '', limit: 60,
   editingId: null, adding: false, studentForm: null, manualEditing: false, importPlan: null, importOpen: false,
-  sel: {}, moving: null, deleting: null, merge: null,
+  sel: {}, moving: null, deleting: null, merge: null, openFor: null,
   overview: { ord: { k: 'pending', dir: -1 }, f: { lg: 'todos', att: '0', aula: '0', q: '' }, data: null, loading: false, at: null },
 };
 const rbt = (k, p) => t('rb.' + k, p);
@@ -118,6 +118,12 @@ async function renderReviewBankView(){
     RB.tab = ['desempenho', 'aulas', 'itens'].includes(rbLs.get('student-tab')) ? rbLs.get('student-tab') : 'aulas';
     try { const f = JSON.parse(rbLs.get('ov-filters') || 'null'); if (f) Object.assign(RB.overview.f, f, { q: '' }); } catch (e) {}
   }
+  // Atalho "Revisão" do Início do Mural (shared/mural.js): abre no aluno do Banco ligado à conta ou à turma, se houver.
+  if (RB.openFor){
+    const f = RB.openFor; RB.openFor = null;
+    const hit = RB.students.find(x => x.status !== 'arquivado' && (f.classroomId ? x.classroom_id === f.classroomId : x.linked_student_id === f.studentId));
+    if (hit){ RB.cur = hit.id; RB.view = 'students'; rbLs.set('cur', hit.id); rbLs.set('view', 'students'); }
+  }
   if (RB.cur && !RB.itemsBy[RB.cur]) { try { await rbLoadStudentData(RB.cur); } catch (e) { console.error(e); } }
   rbRender();
 }
@@ -141,13 +147,17 @@ function rbRender(){
 // ---------- aba Alunos ----------
 function rbStudentsHTML(){
   if (!RB.students.length) return `<div class="rb-empty">${rbH(rbt('noStudents'))}<br><br><button class="rb-btn rb-btn-blue" data-rb="student-new">${rbH(rbt('addStudent'))}</button></div>${RB.studentForm ? rbStudentFormHTML() : ''}${rbImportHTML()}`;
-  const groups = ['frances', 'portugues', 'mandarim'].map(lg => ({ lg, list: RB.students.filter(s => s.language_app_key === lg).sort((a, b) => (a.status === 'arquivado') - (b.status === 'arquivado') || a.name.localeCompare(b.name)) })).filter(g => g.list.length);
-  const roster = groups.map(g => `<div class="rb-group"><span class="rb-group-lbl">${rbH(rbLangLabel(g.lg))}</span>${g.list.map(s => {
-    const pend = (RB.summary[s.id] || {}).pendente || 0;
-    return `<button class="rb-stu${s.status === 'arquivado' ? ' is-archived' : ''}" data-rb="select" data-id="${rbH(s.id)}" aria-pressed="${RB.cur === s.id}">${rbH(s.name)}${pend ? `<span class="rb-pend" title="${rbH(rbt('toCheck'))}">${pend}</span>` : ''}</button>`;
-  }).join('')}</div>`).join('');
+  const byName = (x, y) => x.name.localeCompare(y.name);
+  const groups = ['frances', 'portugues', 'mandarim'].map(lg => ({ lg, list: RB.students.filter(s => s.language_app_key === lg).sort((a, b) => (a.status === 'arquivado') - (b.status === 'arquivado') || byName(a, b)) })).filter(g => g.list.length);
+  const pendOf = s => (RB.summary[s.id] || {}).pendente || 0;
+  // Menu com busca (peça do Painel: select[data-p-busca], com mais de 10 opções vira busca; as opções agrupadas por idioma).
+  const optLabel = s => s.name + (pendOf(s) ? ' (' + rbt('pickPend', { n: pendOf(s) }) + ')' : '') + (s.status === 'arquivado' ? ' (' + rbt('archivedTag') + ')' : '');
+  const picker = `<select class="rb-pick" data-rb-pick data-p-busca aria-label="${rbH(rbt('pickAria'))}">${groups.map(g => `<optgroup label="${rbH(rbLangLabel(g.lg))}">${g.list.map(s => `<option value="${rbH(s.id)}"${RB.cur === s.id ? ' selected' : ''}>${rbH(optLabel(s))}</option>`).join('')}</optgroup>`).join('')}</select>`;
+  // Atalho: só quem tem itens para conferir.
+  const todo = RB.students.filter(s => pendOf(s) > 0).sort(byName);
+  const roster = `<div class="rb-todo"><span class="rb-todo-lbl">${rbH(rbt('toCheck'))}</span>${todo.length ? `<div class="rb-todo-list">${todo.map(s => `<button class="rb-stu${s.status === 'arquivado' ? ' is-archived' : ''}" data-rb="select" data-id="${rbH(s.id)}" aria-pressed="${RB.cur === s.id}">${rbH(s.name)}<span class="rb-pend" title="${rbH(rbt('toCheck'))}">${pendOf(s)}</span></button>`).join('')}</div>` : `<span class="rb-meta">${rbH(rbt('nothingToCheck'))}</span>`}</div>`;
   const s = rbStudentById(RB.cur);
-  return `<nav class="rb-roster" aria-label="${rbH(rbt('studentsAria'))}">${roster}<div><button class="rb-link" data-rb="student-new">${rbH(rbt('addStudent'))}</button></div></nav>
+  return `<nav class="rb-roster" aria-label="${rbH(rbt('studentsAria'))}"><div class="rb-pickrow">${picker}</div>${roster}<div><button class="rb-link" data-rb="student-new">${rbH(rbt('addStudent'))}</button></div></nav>
     ${rbDupHTML()}
     ${RB.studentForm ? rbStudentFormHTML() : ''}${RB.deleting ? rbDeletePanelHTML() : ''}
     <div id="rb-student">${s ? rbStudentPanelHTML(s) : ''}</div>${rbImportHTML()}`;
@@ -840,14 +850,26 @@ async function rbSaveSettings(patch){
   RB.settings = next; return true;
 }
 
+// Escolher o aluno (pílula "Para conferir" ou menu com busca): um só caminho.
+async function rbSelectStudent(id){
+  RB.sel = {}; RB.moving = null; RB.cur = id; rbLs.set('cur', id); RB.editingId = null; RB.adding = false; RB.limit = 60;
+  if (!RB.itemsBy[id]) await rbLoadStudentData(id);
+  rbRender();
+}
+
 // ---------- eventos ----------
 function rbWire(wrap){
+  wrap.addEventListener('change', async (e) => {
+    const sel = e.target.closest && e.target.closest('select[data-rb-pick]');
+    if (!sel || !sel.value || sel.value === RB.cur) return;
+    try { await rbSelectStudent(sel.value); } catch (err) { rbToastErr(err); }
+  });
   wrap.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-rb]'); if (!b) return;
     const a = b.dataset.rb, id = b.dataset.id;
     try {
       if (a === 'view'){ RB.sel = {}; RB.view = b.dataset.v; rbLs.set('view', RB.view); rbRender(); }
-      else if (a === 'select'){ RB.sel = {}; RB.moving = null; RB.cur = id; rbLs.set('cur', id); RB.editingId = null; RB.adding = false; RB.limit = 60; if (!RB.itemsBy[id]) await rbLoadStudentData(id); rbRender(); }
+      else if (a === 'select'){ await rbSelectStudent(id); }
       else if (a === 'tab'){ RB.tab = b.dataset.t; rbLs.set('student-tab', RB.tab); RB.editingId = null; RB.adding = false; rbRender(); }
       else if (a === 'filter'){ RB.sel = {}; RB.filter = b.dataset.f; RB.limit = 60; rbRender(); }
       else if (a === 'more'){ RB.limit += 60; document.getElementById('rb-list').innerHTML = rbListHTML(rbStudentById(RB.cur)); }

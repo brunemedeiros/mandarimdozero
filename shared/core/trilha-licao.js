@@ -92,7 +92,7 @@ function renderBlockIntroCard(u, contentEl, nextBtn){
 }
 
 // Unidade recém-liberada (animações, item 14; decisão da dona, 2026-11-25): marcada no instante em que a anterior é concluída
-// e mostrada com um carimbo na primeira vez que a trilha (lista ou mapa) aparece na tela. Fica só na memória da página: não vai
+// e mostrada com um carimbo na primeira vez que a trilha (lista ou mapa) aparece na tela (a tela só rola até ela se estiver fora da vista). Fica só na memória da página: não vai
 // para o progresso salvo; recarregar o site antes de ver a trilha perde o carimbo, e nada mais muda.
 let UNIDADE_RECEM_LIBERADA = null;
 function marcarUnidadeLiberada(el){
@@ -100,7 +100,11 @@ function marcarUnidadeLiberada(el){
   requestAnimationFrame(() => {
     if (!el.isConnected || !el.getClientRects().length) return; // trilha ainda escondida (tela de conclusão): fica para a próxima vez
     UNIDADE_RECEM_LIBERADA = null;
-    el.scrollIntoView({ block: 'center', behavior: (typeof prefersReducedMotion === 'function' && prefersReducedMotion()) ? 'auto' : 'smooth' });
+    // Só rola se a unidade nova estiver fora da tela (decisão da dona, 2026-12-04, P-022): se ela já aparece inteira, a tela
+    // não se mexe; se está escondida embaixo (ou em cima), a tela leva o aluno até ela, para o carimbo nunca acontecer escondido.
+    const r = el.getBoundingClientRect();
+    const aparece = r.top >= 0 && r.bottom <= (window.innerHeight || document.documentElement.clientHeight);
+    if (!aparece) el.scrollIntoView({ block: 'center', behavior: (typeof prefersReducedMotion === 'function' && prefersReducedMotion()) ? 'auto' : 'smooth' });
   });
 }
 

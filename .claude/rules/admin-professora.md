@@ -15,7 +15,7 @@ Histórico: `docs/historico/02-*`, `03-*`, `11-*`.
 
 - Dois painéis: **Admin** (`#view-admin-badges`: Visão Geral, Analytics, Notificações, Reports, Planos, Privacidade; a aba Badges saiu em 2026-11-24 e a Visão Geral, Central de Controle, abre primeiro; sem Tags, que se editam no cartão/Deck) gate
   `isAdminUser()` + Admin Mode; **Professora** (`#view-teacher-panel`, `shared/teacher-panel.js`: Alunos | Cartões | Mural | Aulas | Materiais desde
-  2026-11-10; o Mural ficou com Mural | Pessoas; Aulas tem as abas internas Aulas | Calendário | Para conferir (N), com Notion e Google Agenda em
+  2026-11-10; o Mural não tem mais a aba Pessoas desde 2026-11-30: Início + menu Turmas | Alunos; Aulas tem as abas internas Aulas | Calendário | Para conferir (N), com Notion e Google Agenda em
   Para conferir; atalho da ficha do aluno marca `ADMIN_CLASS_LOGS_STATE.fromFicha` e abre só as aulas dele) gate `isTeacherUser()` (papel, `shared/permissions.js` + RPC `my_permissions`), nunca o Admin Mode.
 - Papéis/permissões vêm do banco (075/076: `account_roles`, `role_permissions`); a tela só esconde, quem barra é RLS/RPC.
   Dar/tirar plano só pelas RPCs `admin_grant_role`/`admin_revoke_role` (UPDATE direto em `profiles.plan_tier` falha).
@@ -44,7 +44,7 @@ Histórico: `docs/historico/02-*`, `03-*`, `11-*`.
   "Cartões da professora". Aprovar = RPC `approve_review_bank_item` (atômica, 1 cartão por item); cortar arquiva, nunca apaga.
   Item sensível ou com "Para conferir" nunca vira cartão sozinho. Doc: `docs/historico/15-auditoria-banco-revisao.md`.
 - Mural (087, `shared/mural.js`): turmas (`classrooms`) e murais individuais; tabelas sem policy, tudo por RPC `mural_*`.
-  Estilo Classroom (121, CSS em `shared/mural-classroom.css`): abas Mural | Pessoas (Aulas e Materiais saíram em 2026-11-10), capa (cor/foto só a
+  Estilo Classroom (121, CSS em `shared/mural-classroom.css`): sem abas desde 2026-11-30 (pílula Início com resumos e um cartão por turma/aluno individual; menu único Turmas | Alunos; no mural da turma, caixas Pessoas (menu de múltipla escolha), Link da turma e Apagar; nome pelo ✏️ da capa; teste `tests/mural/`), capa (cor/foto só a
   professora, `mural_set_cover`), avisos automáticos `kind` lesson/material (texto lido ao vivo por `_mural_ref`, sem editar).
   Aluno só vê com vínculo ativo; recado "só para um aluno" exige o aluno na turma. Anexos no bucket privado `mural`
   (`<professora>/<autor>/<arquivo>`), lidos por link assinado; apagar post devolve os caminhos e o app limpa o Storage.

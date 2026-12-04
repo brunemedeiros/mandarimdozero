@@ -2877,7 +2877,8 @@ window.I18N_CATALOG['en'] = {
   'admin.overview.plans.free': 'Free', // ALTA
   'admin.overview.plans.premium': 'Premium', // ALTA
   'admin.overview.plans.note': 'You (admin and teacher) are left out of the counts. Cancelled, expired and pending payment will show up here once there are sales on the site.', // ALTA
-  'admin.overview.foot.tz': 'Days are counted in Brasília time. Analytics still counts in London time (UTC), so the daily numbers there may differ a little.', // ALTA
+  'admin.overview.foot.tz': 'Days are counted in Brasília time. Analytics still counts in UTC, so the daily numbers there may differ a little.', // ALTA
+  'admin.overview.note.noSite': '{lang}: the site for this language is not open yet, so Engagement and "At home" stay at zero. "In class" comes from reviews done in Review Bank class mode, and Students\' status uses the last study day saved on the account.', // ALTA
   'admin.overview.xp.title': 'Unusual XP', // ALTA
   'admin.overview.xp.note': 'Accounts with {limit} XP or more in a week, over the last 2 weeks (the real record is about 2,000). The site caps XP at {cap} per week for each language. It may just be a lot of studying; worth a look.', // ALTA
   'admin.overview.xp.amount': '{n} XP in the week of {week}', // ALTA
@@ -3832,6 +3833,10 @@ window.I18N_CATALOG['en'] = {
   'rb.skip': 'Skip', // ALTA
   'rb.statsEmpty': 'No answers recorded yet. Numbers show up after the next class mode.', // ALTA
   'rb.studentsAria': 'Students', // ALTA
+  'rb.pickAria': 'Choose a student', // ALTA
+  'rb.pickPend': '{n} to check', // ALTA
+  'rb.archivedTag': 'archived', // ALTA
+  'rb.nothingToCheck': 'Nothing to check', // ALTA
   'rb.toCheck': 'To check', // ALTA
   'rb.toCheckColon': 'To check:', // ALTA
   'rb.today': 'Today', // ALTA
@@ -4164,6 +4169,28 @@ window.I18N_CATALOG['en'] = {
   'mural.pick.label': 'Class or student:', // ALTA
   'mural.pick.all': 'Everyone', // ALTA
   'mural.pick.student': 'Choose a student', // ALTA
+  'mural.pick.home': '🏠 Home', // ALTA
+  'mural.pick.any': 'Choose a class or student', // ALTA
+  'mural.home.unreadTitle': 'New notes', // ALTA
+  'mural.home.unreadN': { one: '{n} note from students to read', other: '{n} notes from students to read' }, // ALTA
+  'mural.home.unreadNone': 'No new notes.', // ALTA
+  'mural.home.listTitle': 'Classes and students', // ALTA
+  'mural.home.individual': 'one-on-one', // ALTA
+  'mural.home.newN': { one: '{n} new', other: '{n} new' }, // ALTA
+  'mural.home.nextLabel': 'Next lesson:', // ALTA
+  'mural.home.noLesson': 'no lesson scheduled', // ALTA
+  'mural.home.openAria': 'Open the board for {name}', // ALTA
+  'mural.home.reviewAria': 'Review Bank for {name}', // ALTA
+  'mural.home.lessonsAria': 'Lessons for {name}', // ALTA
+  'mural.home.peopleAria': 'People in {name}', // ALTA
+  'mural.people.inClass': 'In this class ({n})', // ALTA
+  'mural.people.others': 'Other active students', // ALTA
+  'mural.people.noMatch': 'No students found.', // ALTA
+  'mural.people.none': 'No students in this class', // ALTA
+  'mural.people.btnAria': 'Students in this class: {names}. Tap to change.', // ALTA
+  'mural.people.aboutTitle': 'About this student', // ALTA
+  'mural.cover.rename': 'Rename the class', // ALTA
+  'mural.cover.renameAria': 'Rename the class {name}', // ALTA
   'mural.auto.lesson': '{name} logged a lesson:', // ALTA
   'mural.auto.material': '{name} shared a material:', // ALTA
   'mural.auto.homework': 'Homework: {hw}', // ALTA
@@ -4498,6 +4525,15 @@ window.I18N_CATALOG['en'] = {
   'ageAck.thanks': 'Thanks, all set!', // ALTA
   'ageAck.error': 'We couldn\'t save it right now. Please try again in a moment.', // ALTA
   'ageAck.required': 'Tick the box to continue.', // ALTA
+  'novidades.btn.more': 'Learn more', // ALTA
+  'novidades.btn.ok': 'Got it', // ALTA
+  'novidades.cena.revisao': 'Review', // ALTA
+  'novidades.cena.caderno': 'Notebook', // ALTA
+  'novidades.cena.aula': 'Class', // ALTA
+  'novidades.muralProfessora.title': 'Meet the new Board', // ALTA
+  'novidades.muralProfessora.text': 'The Board now opens on a home screen with all your classes and students. Each class\'s students are in the People box.', // ALTA
+  'novidades.muralAluna.title': 'Your board has new shortcuts', // ALTA
+  'novidades.muralAluna.text': 'Today\'s review, your notebook and the class link now live on your board, all in one place.', // ALTA
   'gate.signup.withEmail': 'Continue with email', // ALTA
   'gate.signup.dataTitle': 'Your details', // ALTA
   'gate.signup.dataSub': 'Your name and your @ appear on your profile.', // ALTA
@@ -4878,4 +4914,14 @@ window.I18N_CATALOG['en'] = {
   'publicDeck.modal.title': 'Public Deck', // ALTA
   'painel.busca.vazio': 'Nothing matches those letters.', // ALTA
   'panel.classLog.whoPlaceholder': 'Choose students or a class', // ALTA
+  'mural.links.title': 'Class links', // ALTA
+  'mural.links.notebook': 'My notebook', // ALTA
+  'mural.links.studentNotebook': "Student's notebook", // ALTA
+  'mural.links.docs': '(Google Docs)', // ALTA
+  'mural.links.meet': 'Join the class', // ALTA
+  'mural.links.meetSvc': '(Google Meet)', // ALTA
+  'mural.meet.label': 'Class link (Google Meet)', // ALTA
+  'mural.meet.save': 'Save', // ALTA
+  'mural.meet.saved': 'Class link saved!', // ALTA
+  'mural.meet.invalid': 'Paste a link that starts with https://', // ALTA
 };

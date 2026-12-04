@@ -27,6 +27,9 @@ main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
 header.topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .brand { font-weight: 800; color: var(--ink); text-decoration: none; }
 .brand span { color: var(--ink-soft); font-weight: 700; }
+.topo-links { display: flex; gap: 16px; align-items: center; }
+.topo-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.rascunho[hidden] { display: none; }
 h1 { font-size: clamp(26px, 5vw, 36px); line-height: 1.2; margin: 24px 0 8px; text-wrap: balance; }
 h2 { font-size: 21px; margin: 28px 0 6px; }
 h3 { font-size: 18px; margin: 20px 0 4px; }
@@ -79,18 +82,57 @@ footer { margin-top: 48px; color: var(--ink-soft); font-size: 15px; border-top: 
 <body>
 <main>
   <header class="topo">
-    <a class="brand" href="#/">Idiomas com Prof. Brune <span>· Central de Ajuda</span></a>
-    <a href="../sobre.html">Sobre o site</a>
+    <a class="brand" id="brand" href="#/">Idiomas com Prof. Brune <span>· Central de Ajuda</span></a>
+    <nav class="topo-links" aria-label="Menu">
+      <a id="sobre" href="../sobre.html">Sobre o site</a>
+      <a id="troca-lingua" class="troca-lingua" href="?lang=en" hreflang="en" lang="en">English</a>
+    </nav>
   </header>
-  <p class="rascunho">Central de Ajuda em construção. Os Termos e a Política de Privacidade estão em revisão jurídica e ainda não valem.</p>
+  <p class="rascunho" id="faixa" hidden></p>
   <div id="app" aria-live="polite"></div>
-  <footer>Idiomas com Prof. Brune · <a href="mailto:contato@profbrune.com.br">contato@profbrune.com.br</a></footer>
+  <footer id="rodape">Idiomas com Prof. Brune · <a href="mailto:contato@profbrune.com.br">contato@profbrune.com.br</a></footer>
 </main>
 <script src="conteudo.js"></script>
 <script>
 (function(){
   var A = AJUDA, app = document.getElementById('app');
-  var TITULO = 'Central de Ajuda · Idiomas com Prof. Brune';
+
+  // ---------- Língua: ?lang=en|pt; sem parâmetro, a língua do site salva no navegador ('ui-language'); padrão pt ----------
+  function langInicial(){
+    var q = /[?&]lang=([^&#]*)/.exec(location.search);
+    if (q){ var v = decodeURIComponent(q[1]).toLowerCase(); if (v === 'en') return 'en'; if (v === 'pt' || v === 'pt-br') return 'pt'; }
+    try { var s = String(localStorage.getItem('ui-language') || '').toLowerCase(); if (s === 'en') return 'en'; } catch (e) {}
+    return 'pt';
+  }
+  var LANG = langInicial(), U = A.ui[LANG], EN = LANG === 'en';
+  var TITULO = U.titulo;
+  // Cópia do item na língua da página: em inglês só existe o que tem `en` (nada de português misturado).
+  function loc(x){ if (!EN) return x; return x.en ? Object.assign({}, x, x.en) : null; }
+  function locs(lista){ return lista.map(loc).filter(Boolean); }
+  var CATS = locs(A.categorias), PERGS = locs(A.perguntas), ARTS = locs(A.artigos);
+
+  function montarCasca(){
+    document.documentElement.lang = U.htmlLang;
+    document.title = U.titulo;
+    var d = document.querySelector('meta[name="description"]'); if (d) d.setAttribute('content', U.descricao);
+    document.getElementById('brand').innerHTML = '';
+    var b = document.getElementById('brand'); b.appendChild(document.createTextNode(U.brand + ' ')); var sp = document.createElement('span'); sp.textContent = U.brandSub; b.appendChild(sp);
+    document.getElementById('sobre').textContent = U.about;
+    var tl = document.getElementById('troca-lingua');
+    tl.textContent = U.otherLang; tl.setAttribute('hreflang', U.otherLangCode); tl.setAttribute('lang', U.otherLangCode);
+    atualizarLinkLingua();
+    var rod = document.getElementById('rodape'); rod.firstChild.nodeValue = U.brand + ' · ';
+  }
+  function atualizarLinkLingua(){
+    var tl = document.getElementById('troca-lingua');
+    tl.href = '?lang=' + U.otherLangCode + (location.hash || '');
+  }
+  // A faixa amarela só aparece nos artigos de Termos e Política (regra .claude/rules/novidades.md).
+  function faixa(mostrar){
+    var p = document.getElementById('faixa');
+    p.textContent = mostrar ? U.construcao : '';
+    p.hidden = !mostrar || !U.construcao;
+  }
 
   function el(tag, attrs, kids){
     var n = document.createElement(tag);
@@ -100,14 +142,14 @@ footer { margin-top: 48px; color: var(--ink-soft); font-size: 15px; border-top: 
     (kids || []).forEach(function(c){ if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return n;
   }
-  function catPorId(id){ return A.categorias.filter(function(c){ return c.id === id; })[0]; }
-  function artPorSlug(s){ return A.artigos.filter(function(a){ return a.slug === s; })[0]; }
-  function perguntasDe(cat){ return A.perguntas.filter(function(p){ return p.cat === cat; }); }
+  function catPorId(id){ return CATS.filter(function(c){ return c.id === id; })[0]; }
+  function artPorSlug(s){ return ARTS.filter(function(a){ return a.slug === s; })[0]; }
+  function perguntasDe(cat){ return PERGS.filter(function(p){ return p.cat === cat; }); }
   function categoriasComConteudo(){
-    return A.categorias.filter(function(c){ return perguntasDe(c.id).length || A.artigos.some(function(a){ return a.cat === c.id; }); });
+    return CATS.filter(function(c){ return perguntasDe(c.id).length || ARTS.some(function(a){ return a.cat === c.id; }); });
   }
   function norm(s){ return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
-  function setTitulo(t){ document.title = t ? t + ' · Central de Ajuda' : TITULO; }
+  function setTitulo(t){ document.title = t ? t + U.tituloSufixo : TITULO; }
 
   function linkArtigo(p){ return '#/a/' + p.artigo + (p.ancora ? '/' + p.ancora : ''); }
 
@@ -116,9 +158,9 @@ footer { margin-top: 48px; color: var(--ink-soft); font-size: 15px; border-top: 
     var d = el('details', {}, [el('summary', { text: p.q })]);
     if (aberto) d.open = true;
     var r = el('div', { 'class': 'resp' });
-    if (p.revisar) r.appendChild(el('span', { 'class': 'pendente', text: 'Resposta a rever com o texto do advogado' }));
+    if (p.revisar && U.aRever) r.appendChild(el('span', { 'class': 'pendente', text: U.aRever }));
     r.appendChild(el('p', { text: p.curta }));
-    if (p.artigo) r.appendChild(el('a', { 'class': 'vermais', href: linkArtigo(p), text: 'Ver mais' }));
+    if (p.artigo) r.appendChild(el('a', { 'class': 'vermais', href: linkArtigo(p), text: U.verMais }));
     d.appendChild(r);
     return d;
   }
@@ -126,7 +168,7 @@ footer { margin-top: 48px; color: var(--ink-soft); font-size: 15px; border-top: 
   function inicio(){
     setTitulo('');
     var cats = categoriasComConteudo();
-    var busca = el('input', { 'class': 'busca', type: 'search', placeholder: 'Pesquisa', 'aria-label': 'Pesquisar na Central de Ajuda' });
+    var busca = el('input', { 'class': 'busca', type: 'search', placeholder: U.busca, 'aria-label': U.buscaAria });
     var resultados = el('div', { id: 'resultados' });
     var grade = el('div', { 'class': 'cartoes' }, cats.map(function(c){
       return el('a', { 'class': 'cartao', href: '#/c/' + c.id }, [el('b', { text: c.titulo }), el('span', { text: c.resumo })]);
@@ -136,12 +178,12 @@ footer { margin-top: 48px; color: var(--ink-soft); font-size: 15px; border-top: 
       resultados.textContent = '';
       grade.hidden = !!q;
       if (!q) return;
-      var achou = A.perguntas.filter(function(p){ return norm(p.q + ' ' + p.curta).indexOf(q) !== -1; });
-      if (!achou.length){ resultados.appendChild(el('p', { 'class': 'vazio', text: 'Nada encontrado. Tente outra palavra ou escreva para contato@profbrune.com.br.' })); return; }
+      var achou = PERGS.filter(function(p){ return norm(p.q + ' ' + p.curta).indexOf(q) !== -1; });
+      if (!achou.length){ resultados.appendChild(el('p', { 'class': 'vazio', text: U.nada })); return; }
       var box = el('div', { 'class': 'faq' }, achou.map(function(p){ return faqItem(p, false); }));
       resultados.appendChild(box);
     });
-    app.replaceChildren(el('h1', { text: 'Como podemos ajudar?' }), busca, grade, resultados);
+    app.replaceChildren(el('h1', { text: U.home }), busca, grade, resultados);
   }
 
   function categoria(id){
@@ -149,25 +191,26 @@ footer { margin-top: 48px; color: var(--ink-soft); font-size: 15px; border-top: 
     if (!c) return inicio();
     setTitulo(c.titulo);
     var kids = [
-      el('p', { 'class': 'migalhas' }, [el('a', { href: '#/', text: 'Central de Ajuda' }), ' › ' + c.titulo]),
+      el('p', { 'class': 'migalhas' }, [el('a', { href: '#/', text: U.central }), ' › ' + c.titulo]),
       el('h1', { text: c.titulo }),
     ];
     var ps = perguntasDe(id);
     if (ps.length) kids.push(el('div', { 'class': 'faq' }, ps.map(function(p){ return faqItem(p, false); })));
-    var arts = A.artigos.filter(function(a){ return a.cat === id; });
+    var arts = ARTS.filter(function(a){ return a.cat === id; });
     if (arts.length){
-      kids.push(el('h2', { text: 'Textos completos' }));
+      kids.push(el('h2', { text: U.textosCompletos }));
       kids.push(el('div', { 'class': 'faq' }, arts.map(function(a){
-        return el('details', {}, [el('summary', { text: a.titulo }), el('div', { 'class': 'resp' }, [el('a', { 'class': 'vermais', href: '#/a/' + a.slug, text: 'Abrir' })])]);
+        return el('details', {}, [el('summary', { text: a.titulo }), el('div', { 'class': 'resp' }, [el('a', { 'class': 'vermais', href: '#/a/' + a.slug, text: U.abrir })])]);
       })));
     }
-    kids.push(el('p', {}, ['Ainda tem dúvidas? Escreva para ', el('a', { href: 'mailto:contato@profbrune.com.br', text: 'contato@profbrune.com.br' }), '.']));
+    kids.push(el('p', {}, [U.aindaDuvidas, el('a', { href: 'mailto:contato@profbrune.com.br', text: 'contato@profbrune.com.br' }), '.']));
     app.replaceChildren.apply(app, kids);
   }
 
   // Sublinha a primeira vez que cada "palavra difícil" aparece e devolve as que apareceram.
   function aplicarGlossario(raiz){
     var achadas = [];
+    if (EN) return achadas; // o glossário é dos textos jurídicos, só em português
     A.glossario.forEach(function(g){
       var re = new RegExp('(^|[^\\p{L}\\p{N}])(' + g.termo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![\\p{L}\\p{N}])', 'iu');
       var walker = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, null);
@@ -193,51 +236,55 @@ footer { margin-top: 48px; color: var(--ink-soft); font-size: 15px; border-top: 
     setTitulo(a.titulo);
     var c = catPorId(a.cat);
     var corpo = el('div', { 'class': 'texto' });
-    var lateral = el('nav', { 'class': 'lateral', 'aria-label': 'Artigos nessa seção' }, [el('h2', { text: 'Artigos nessa seção' })].concat(
-      A.artigos.filter(function(x){ return x.cat === a.cat; }).map(function(x){
+    var lateral = el('nav', { 'class': 'lateral', 'aria-label': U.nessaSecao }, [el('h2', { text: U.nessaSecao })].concat(
+      ARTS.filter(function(x){ return x.cat === a.cat; }).map(function(x){
         var l = el('a', { href: '#/a/' + x.slug, text: x.titulo });
         if (x.slug === slug) l.setAttribute('aria-current', 'page');
         return l;
       })));
     var principal = el('article', {}, [
       el('h1', { text: a.titulo }),
-      el('p', { 'class': 'atualizado', text: (a.estado === 'publicado' ? 'Atualizado: ' + (a.atualizado || A.atualizado) : a.estado === 'rascunho' ? 'Rascunho em revisão jurídica · ' + A.atualizado : 'Em redação') }),
-      el('section', { 'class': 'simples', 'aria-label': 'Em palavras simples' }, [el('h2', { text: 'Em palavras simples' }), el('ul', {}, a.simples.map(function(s){ return el('li', { text: s }); }))]),
+      el('p', { 'class': 'atualizado', text: (a.estado === 'publicado' ? U.atualizado + (a.atualizado || A.atualizado) : a.estado === 'rascunho' ? U.rascunho + A.atualizado : U.emRedacao) }),
+      el('section', { 'class': 'simples', 'aria-label': U.simples }, [el('h2', { text: U.simples }), el('ul', {}, a.simples.map(function(s){ return el('li', { text: s }); }))]),
       corpo,
     ]);
     app.replaceChildren(
-      el('p', { 'class': 'migalhas' }, [el('a', { href: '#/', text: 'Central de Ajuda' }), ' › ', el('a', { href: '#/c/' + a.cat, text: c.titulo }), ' › ' + a.titulo]),
+      el('p', { 'class': 'migalhas' }, [el('a', { href: '#/', text: U.central }), ' › ', el('a', { href: '#/c/' + a.cat, text: c.titulo }), ' › ' + a.titulo]),
       el('div', { 'class': 'layout' }, [lateral, principal])
     );
-    corpo.appendChild(el('p', { 'class': 'vazio', text: 'Carregando…' }));
+    corpo.appendChild(el('p', { 'class': 'vazio', text: U.carregando }));
     fetch(a.arquivo).then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); }).then(function(h){
       corpo.innerHTML = h;
       var achadas = aplicarGlossario(corpo);
       if (achadas.length){
-        var dl = el('dl', { 'class': 'dificeis' }, [el('h2', { text: 'Palavras difíceis deste texto' })]);
+        var dl = el('dl', { 'class': 'dificeis' }, [el('h2', { text: U.dificeis })]);
         achadas.forEach(function(g){ dl.appendChild(el('dt', { text: g.termo })); dl.appendChild(el('dd', { text: g.def })); });
         corpo.appendChild(dl);
       }
       var rel = (a.relacionados || []).map(artPorSlug).filter(Boolean);
       if (rel.length){
-        corpo.appendChild(el('section', { 'class': 'relacionados' }, [el('h2', { text: 'Artigos relacionados' }), el('ul', {}, rel.map(function(x){
+        corpo.appendChild(el('section', { 'class': 'relacionados' }, [el('h2', { text: U.relacionados }), el('ul', {}, rel.map(function(x){
           return el('li', {}, [el('a', { href: '#/a/' + x.slug, text: x.titulo })]);
         }))]));
       }
       if (ancora){ var alvo = document.getElementById(ancora); if (alvo) alvo.scrollIntoView(); }
     }).catch(function(){
       corpo.textContent = '';
-      corpo.appendChild(el('p', { text: 'Não consegui abrir este texto agora. Escreva para contato@profbrune.com.br.' }));
+      corpo.appendChild(el('p', { text: U.erroTexto }));
     });
   }
 
   function rota(){
     var p = (location.hash || '#/').replace(/^#\/?/, '').split('/');
+    var art = (p[0] === 'a' && p[1]) ? artPorSlug(p[1]) : null;
+    faixa(!!(art && art.faixa));
+    atualizarLinkLingua();
     if (p[0] === 'c' && p[1]) categoria(p[1]);
     else if (p[0] === 'a' && p[1]) artigo(p[1], p[2]);
     else inicio();
     if (!(p[0] === 'a' && p[2])) window.scrollTo(0, 0);
   }
+  montarCasca();
   window.addEventListener('hashchange', rota);
   rota();
 })();
