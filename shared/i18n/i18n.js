@@ -58,16 +58,36 @@
     return '../shared/i18n/';
   })();
 
+  // Idiomas de site que ESTA página aceita (decisão da dona, 2026-11-29: "site em inglês não tem NADA em português").
+  // A página declara em <html data-site-langs="en"> (o /pt só tem site em inglês); sem o atributo, vale qualquer um.
+  // Fora da lista, a página usa o 1º da lista e NÃO grava em localStorage['ui-language'] (é o mesmo endereço para todos os
+  // sites: gravar mudaria o idioma do /fr de quem só passou pelo /pt).
+  function pageSiteLangs(){
+    try {
+      var raw = document.documentElement.getAttribute('data-site-langs');
+      if (!raw) return null;
+      var out = [];
+      raw.split(/[\s,]+/).forEach(function(x){ var n = normalizeLang(x); if (n && out.indexOf(n) < 0) out.push(n); });
+      return out.length ? out : null;
+    } catch (e) { return null; }
+  }
+  function clampToPage(lang){
+    var allowed = pageSiteLangs();
+    if (!allowed || allowed.indexOf(lang) >= 0) return lang;
+    return allowed[0];
+  }
+
   function detectInitialLang(){
+    var allowed = pageSiteLangs();
     var fromQuery = null;
     try {
       var q = new URLSearchParams(window.location.search).get('ui');
       fromQuery = normalizeLang(q);
     } catch (e) {}
-    if (fromQuery){ storageSet(fromQuery); return fromQuery; }
+    if (fromQuery && clampToPage(fromQuery) === fromQuery){ storageSet(fromQuery); return fromQuery; }
     var stored = normalizeLang(storageGet());
-    if (stored) return stored;
-    return DEFAULT_UI_LANG;
+    if (stored) return clampToPage(stored);
+    return allowed ? allowed[0] : DEFAULT_UI_LANG;
   }
 
   var currentLang = detectInitialLang();
@@ -252,9 +272,10 @@
   }
 
   function setUiLang(lang){
-    var norm = normalizeLang(lang) || DEFAULT_UI_LANG;
+    var asked = normalizeLang(lang) || DEFAULT_UI_LANG;
+    var norm = clampToPage(asked);
     currentLang = norm;
-    storageSet(norm);
+    if (norm === asked) storageSet(norm);
     setHtmlLang(norm);
     return loadCatalog(norm).then(function(){
       if (currentLang === norm) announce();
@@ -354,6 +375,9 @@
   window.I18N_UI_LANGS = UI_LANGS.slice();
   window.I18N_SELECTABLE_UI_LANGS = SELECTABLE_UI_LANGS.slice();
   window.getUiLang = getUiLang;
+  // Idiomas de site aceitos por esta página (null = todos) e o idioma que a página usa no lugar de um pedido.
+  window.pageSiteLanguages = pageSiteLangs;
+  window.clampUiLangToPage = function(lang){ var n = normalizeLang(lang); return n ? clampToPage(n) : null; };
   window.setUiLang = setUiLang;
   window.t = t;
   window.tp = tp;

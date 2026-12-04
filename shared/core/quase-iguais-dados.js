@@ -4,7 +4,7 @@
 // Mesmos nomes globais; nenhuma chamada muda. Carregado antes do app.js.
 
 function assignTodaysMissions(){
-  const easy = pickDailyFromPool(EASY_CHALLENGES, 'easy');
+  const easy = pickDailyFromPool(typeof LANG_HOOKS.easyPool === 'function' ? LANG_HOOKS.easyPool() : EASY_CHALLENGES, 'easy');
   const pickedRevisao = pickDailyFromPool(LANG_HOOKS.revisaoPool(), 'revcon');
   const revisao = resolveRevisaoMission(pickedRevisao, LANG_HOOKS.revisaoPool(), LANG_HOOKS.revisaoFallbackId);
   const general = pickDailyFromPool(GENERAL_CHALLENGES, 'general');

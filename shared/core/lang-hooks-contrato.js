@@ -110,6 +110,7 @@ const LANG_HOOKS_CONTRATO = {
   fullSentenceExercises: { tipo: 'function', padrao: () => [], desc: 'exercícios de frase inteira (zh)' },
   chartLearnedDates:     { tipo: 'function', obrigatorio: true, desc: 'datas de "aprendida" para o gráfico' },
   revisaoPool:           { tipo: 'function', obrigatorio: true, desc: 'missões da categoria Revisão' },
+  easyPool:              { tipo: 'function', desc: 'missões da categoria Fácil (opcional; padrão EASY_CHALLENGES, que tem "Complete sua primeira lição"). O /pt, sem aulas, usa só a sequência (2026-11-30)' },
   revisaoFallbackId:     { tipo: 'string',   obrigatorio: true, desc: 'missão de reserva da Revisão' },
   dailyExtra:            { tipo: 'function', obrigatorio: true, desc: 'contadores do dia próprios do site' },
   badgeLevel:            { tipo: 'object',   obrigatorio: true, chaves: ['id', 'label'], desc: 'nível das conquistas' },

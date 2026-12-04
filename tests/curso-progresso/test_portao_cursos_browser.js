@@ -46,7 +46,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
       if (!flag) {
         check(`${tag}: sem a flag, escolher o idioma fecha o portão (como antes)`, st.disp === 'none' && st.box === 'none', st);
       } else {
-        check(`${tag}: com a flag, mostra a lista de cursos do idioma escolhido`, st.disp === 'flex' && st.box !== 'none' && st.btns.length === 2, st);
+        check(`${tag}: com a flag, mostra a lista de cursos do idioma escolhido`, st.disp === 'flex' && st.box !== 'none' && st.btns.length === 3 && /^Portuguese/.test(st.btns[2]), st); // 3 cursos para quem fala inglês: o pt (beta) entrou em 2026-12-04
         check(`${tag}: lista no idioma escolhido, curso desta página primeiro`, /Which course/.test(st.title) && /^(French|Chinese)/.test(st.btns[0]) && st.btns[0].toLowerCase().startsWith(app === 'fr' ? 'french' : 'chinese'), st);
         const over = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
         check(`${tag}: sem rolagem horizontal em 390px`, !over);

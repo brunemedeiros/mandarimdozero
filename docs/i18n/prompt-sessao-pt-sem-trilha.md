@@ -1,6 +1,7 @@
 # Prompt para a sessão do app `pt` sem trilha (alunos do artifact → site)
 
-> Status: **em andamento** (aberto em 2026-11-29 pela conversa do Banco de Revisão). Quem pegar este trabalho atualiza este arquivo
+> Status: **em andamento** (aberto em 2026-11-29 pela conversa do Banco de Revisão; pego pela conversa "Site pt", `session_01W7mkF52wC7pmhXfot7kN1d`).
+> Plano, decisões da dona e andamento: `docs/i18n/pt-sem-trilha-plano.md` e `docs/historico/43-site-pt-sem-trilha.md`. Quem pegar este trabalho atualiza este arquivo
 > e a linha "App de português sem trilha" do `CLAUDE.md` (Estado atual). Texto abaixo = o que a dona colou na sessão nova.
 
 ## Prompt

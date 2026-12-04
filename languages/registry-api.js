@@ -95,7 +95,7 @@ const LanguageRegistry = (function(){
   };
 })();
 
-// Formato de AVAILABLE_LANGUAGES mantido (R-04): só idiomas habilitados, sem 'pt' até a E7.
+// Formato de AVAILABLE_LANGUAGES mantido (R-04): só idiomas habilitados (o 'pt' entrou em 2026-12-04, curso en beta, sem trilha).
 const AVAILABLE_LANGUAGES = LanguageRegistry.enabled().map(l => ({
   id: l.id, appKey: l.appKey, name: l.name, nativeName: l.nativeName, flagSvg: l.flagSvg,
   path: l.path, accent: l.accent, icon: l.icon, enabled: l.enabled, hasLevelTest: l.hasLevelTest,

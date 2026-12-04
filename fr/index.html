@@ -2297,8 +2297,8 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 .leaderboard-footnote{ font-size:11.5px; color:var(--ink-soft); text-align:center; margin-top:14px; }
 
 /* ---------- Modal: perfil público (a partir do Ranking) ----------
-   Só dados já confirmados públicos por RLS (profiles/badge_grants, ver
-   shared/supabase_migrations/001 e 002) mais o que a própria linha do
+   Só dados liberados por RLS (profiles; badge_grants só de perfil público,
+   amiga, professora ou admin desde a 165) mais o que a própria linha do
    Ranking já buscou (amount/rank) -- sem consulta nova ao Supabase. */
 .public-profile-header{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; margin-bottom:14px; }
 .public-profile-avatar{

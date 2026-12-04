@@ -247,7 +247,7 @@ async function fetchWeeklyXpForUsers(userIds){
   return data || [];
 }
 
-// badge_grants também é de leitura pública (ver 002_create_badge_grants_table.sql)
+// badge_grants: a admin lê tudo (acesso total, regra da 165; antes era leitura pública pela 002)
 async function fetchBadgeGrantsInWindow(sinceIso, untilIso){
   const { data, error } = await supabaseClient
     .from('badge_grants')

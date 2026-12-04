@@ -48,7 +48,7 @@ jobs:
       # mostra "Nova versão disponível" se forem diferentes (2026-11-11).
       - name: Injeta versão do build no Service Worker
         run: |
-          sed -i "s/__BUILD_ID__/${GITHUB_SHA::7}/" fr/service-worker.js zh/service-worker.js shared/pwa.js
+          sed -i "s/__BUILD_ID__/${GITHUB_SHA::7}/" fr/service-worker.js zh/service-worker.js pt/service-worker.js shared/pwa.js
 
       # Cópia que vai ao ar sem comentários e espaços nos .js e .css (Etapa 2 do plano de abertura mais leve, aprovada
       # pela dona em 2026-11-28; docs/historico/41-abertura-mais-leve.md): ~31% a menos para baixar na 1ª visita, sem trocar
@@ -85,7 +85,7 @@ jobs:
       - name: Tira do pacote o que não é site
         run: |
           rm -rf .agents .claude docs infra scripts supabase tests CLAUDE.md ARCHITECTURE.md skills-lock.json .gitignore fr/scripts zh/scripts shared/supabase_migrations
-          for f in index.html CNAME fr/index.html zh/index.html shared/pwa.js courses languages/registry.js ajuda/index.html; do
+          for f in index.html CNAME fr/index.html zh/index.html pt/index.html shared/pwa.js courses languages/registry.js ajuda/index.html; do
             test -e "$f" || { echo "::error::Faltou $f no pacote do site"; exit 1; }
           done
           du -sh .
