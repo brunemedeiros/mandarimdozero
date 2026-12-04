@@ -120,7 +120,7 @@
     {
       "id": "pt",
       "appKey": "portugues",
-      "enabled": false,
+      "enabled": true,
       "family": "latin",
       "locale": "pt-BR",
       "fieldLang": "pt",
@@ -158,7 +158,7 @@
       ],
       "courses": {
         "en": {
-          "status": "rascunho"
+          "status": "beta"
         }
       },
       "flagEmoji": "🇧🇷",

@@ -17,12 +17,7 @@
 // ao reabrir uma ficha. "Atualizar dados" e remover vínculo limpam. Só guarda respostas que deram certo.
 const STUDENT_METRICS_CACHE = {};
 
-// 'portugues' de propósito NÃO está em AVAILABLE_LANGUAGES (languages/
-// index.js) -- decisão explícita (CLAUDE.md): só o schema já aceita o
-// valor, sem nenhuma mudança visual no site até o curso existir de
-// verdade. Esta tela de admin é código NOVO, então pode listar o idioma
-// como opção de atribuição sem violar essa decisão -- é justamente o
-// "anexar a possibilidade" que a autora pediu.
+// 'portugues' entra como opção de vínculo desde antes do site /pt existir (pedido da autora); o /pt abriu em 2026-12-04 (beta, sem trilha).
 const STUDENT_LANGUAGE_LABELS = {
   get frances(){ return t('fieldEditor.lang.fr'); },
   get mandarim(){ return t('admin.students.lang.mandarim'); },
@@ -69,8 +64,7 @@ const STUDENT_VIEW = {
 
 function studentViewWrap(){ return document.getElementById('admin-students-content'); }
 
-// 'portugues' de propósito NÃO está em AVAILABLE_LANGUAGES (languages/index.js) -- só o schema aceita o valor; esta tela
-// pode listá-lo como opção de vínculo porque é a "possibilidade" que a autora pediu, sem site de português ainda.
+// Lista os 3 idiomas (inclui 'portugues', site /pt aberto em 2026-12-04) como opção de vínculo.
 function studentLinkAccountsHTML(profiles, links){
   const linkedByLang = {};
   links.forEach(s => { if (s.username){ (linkedByLang[s.language_app_key] = linkedByLang[s.language_app_key] || new Set()).add(s.username); } });
