@@ -108,3 +108,15 @@ Textos novos (pt-BR e en, confiança ALTA): `fieldEditor.lang.pt/en`, `toast.voi
   do artifact nessa hora). O gerador, o teste e a lista dos 37 cortes ficam prontos; a lista real fica fora do repositório (refazer a
   comparação com o arquivo novo e conferir se a lista mudou). O `pt/index.html` já carrega `shared/progresso-trazer.js` logo depois de
   `review-bank-student.js` (vem do fr pelo gerador).
+
+## 2026-12-04: Etapa 3 (T8, deck público legado de português)
+- Migration `169_public_note_native_portugues.sql` (só `create or replace`, mesma assinatura e permissões, sem DROP): no cartão ANTIGO (sem
+  `fields`) de português, o idioma estudado passa a ser `pt` e a tradução sai no idioma do curso (`en`); fr e zh iguais a antes. Mesma regra no
+  app (`nativeNoteEditorStateFromLegacyRow`, `shared/flashcard-native-persistence.js`: tradução pelo `LanguageRegistry.baseTranslationLangOf`).
+  Cartão de português com mídia deixa de ser "incompatível" (agora a mídia tem Field de destino), igual ao fr.
+- Testes: `tests/fase-public-deck/test_legacy_parity.js` 19/19 (antes 16/17: era a falha conhecida T8; casos novos de português normal, com mídia,
+  múltipla escolha e lacuna); `tests/fase-public-deck/run.sh` com a 169: só as 8 falhas que já existiam na `main` (C4, C12, C13, I2, I3, I6, S4, Z3,
+  de outra frente), e o teste do legado de português atualizado de propósito; testes do editor (fase-g, k2*) todos ok.
+- **Staging**: versão `20261204003430`; `search_path=public`; anon e authenticated sem permissão (como na 071); teste ao vivo: português sai
+  `pt`/`en`, francês igual. **Produção: não aplicada** (aguarda a dona). Produção hoje: 7 cartões próprios, 0 de português (nada muda para
+  ninguém); hash da conversão de fr/zh antes: `9e90bc5671aa76a04110a533b3a75a20` (conferir igual depois).

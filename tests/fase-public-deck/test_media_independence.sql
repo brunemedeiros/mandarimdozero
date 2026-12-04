@@ -84,7 +84,8 @@ create function pg_temp.mp(p text) returns text language sql as $$ select '00000
 -- ===== legado + mídia: incompatível quando não há Field de destino seguro =====
 insert into own_flashcards(owner_id,language_app_key,front,back_trans,audio_url) values
  ('00000000-0000-0000-0000-0000000000f1','portugues','oi','hi',pg_temp.url('00000000-0000-0000-0000-0000000000f1/audio-5.mp3'));
-select pg_temp.chk('LEG legado portugues com mídia -> incompatível (não publica parcial)', (select public.public_note_native(f) is null from own_flashcards f where language_app_key='portugues' and front='oi'));
+-- 169 (2026-12-04): o português passou a ter idioma estudado ('pt'): a mídia vai para o Field do português e a tradução sai em 'en'.
+select pg_temp.chk('LEG legado portugues com mídia -> mídia no Field pt, tradução en (169)', (select (n #>> '{fields,0,lang}') = 'pt' and (n #>> '{fields,0,audio,url}') is not null and (n #>> '{fields,1,lang}') = 'en' from own_flashcards f, lateral (select public.public_note_native(f) n) x where language_app_key='portugues' and front='oi'));
 select pg_temp.chk('LEG legado frances com mídia -> compatível, mídia no Field do idioma estudado',
   (select (public.public_note_native(f)->'fields'->0->'audio'->>'url') = pg_temp.url('00000000-0000-0000-0000-0000000000f1/audio-4.mp3')
       and (public.public_note_native(f)->'fields'->0->'image'->>'url') = pg_temp.url('00000000-0000-0000-0000-0000000000f1/image-4.png')
