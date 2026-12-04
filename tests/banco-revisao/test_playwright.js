@@ -663,7 +663,7 @@ const BANK_STUB = (who, appKey) => {
       // ---------- gerenciar alunos e itens (migration 136; prévia aprovada em 2026-11-15) ----------
       await ev(() => {
         const D = window.__DB, base = { teacher_id: 'A', language_app_key: 'frances', reference_language: 'pt', status: 'ativo', linked_student_id: null, lesson_dates: [], last_entry_read: null, created_at: '2026-01-01', updated_at: '2026-01-01', agenda_names: [], notebook_id: null };
-        D.review_bank_students.push(Object.assign({}, base, { id: 'rb-lb', name: 'Luana Baionne' }), Object.assign({}, base, { id: 'rb-lu', name: 'Luana', agenda_names: ['Lu'] }), Object.assign({}, base, { id: 'rb-blk', name: 'Bloqueada' }));
+        D.review_bank_students.push(Object.assign({}, base, { id: 'rb-lb', name: 'Luana Teixeira' }), Object.assign({}, base, { id: 'rb-lu', name: 'Luana', agenda_names: ['Lu'] }), Object.assign({}, base, { id: 'rb-blk', name: 'Bloqueada' }));
         const mk = (id, sid, o) => Object.assign({ id, teacher_id: 'A', bank_student_id: sid, language_app_key: 'frances', student_id: null, item_type: 'vocabulario', question: '', answer: '', wrong_form: null, gap_word: null, explanation: null, check_note: null, status: 'pendente', teacher_flashcard_id: null, class_date: null, created_at: '2026-01-01', updated_at: '2026-01-01', proposal: null, sensitive: false }, o);
         D.review_bank_items.push(
           mk('lb1', 'rb-lb', { question: 'to run', answer: 'courir', import_key: 'k1' }), mk('lb2', 'rb-lb', { question: 'my ex', answer: 'mon ex', import_key: 'k3', sensitive: true }),
@@ -679,7 +679,7 @@ const BANK_STUB = (who, appKey) => {
       await page.waitForSelector('.rb-dup');
       // duplicados
       const dupTxt = await ev(() => document.querySelector('.rb-dup').textContent.replace(/\s+/g, ' '));
-      L('duplicados: avisa "Luana Baionne + Luana"', dupTxt.includes('Possíveis duplicados') && dupTxt.includes('Luana Baionne') && dupTxt.includes('Luana'), dupTxt);
+      L('duplicados: avisa "Luana Teixeira + Luana"', dupTxt.includes('Possíveis duplicados') && dupTxt.includes('Luana Teixeira') && dupTxt.includes('Luana'), dupTxt);
       L('duplicados: não acusa idiomas diferentes nem nomes só parecidos', !/Carol \+|Evan \+|Sem Conta \+/.test(dupTxt), dupTxt);
       await page.click('[data-rb="dup-open"]');
       await page.waitForSelector('.rb-dupprev');
@@ -722,7 +722,7 @@ const BANK_STUB = (who, appKey) => {
       await page.click('[data-rb="student-edit"]');
       await page.waitForSelector('#rb-agenda-add');
       await ev(() => { const st = window.__DB.review_bank_students.find(x => x.id === 'rb-lb'); st.last_entry_read = '2026-11-20'; st.lesson_dates = ['2026-11-21']; st.agenda_names = [...st.agenda_names, 'Nome novo da rotina']; });
-      await page.fill('[data-form=student] [data-f=name]', 'Luana Baionne');
+      await page.fill('[data-form=student] [data-f=name]', 'Luana Teixeira');
       await page.click('[data-rb="student-save"]');
       await page.waitForFunction(() => !RB.studentForm);
       const keep = await ev(() => { const st = window.__DB.review_bank_students.find(x => x.id === 'rb-lb'); return { lr: st.last_entry_read, ld: st.lesson_dates.join(), ag: st.agenda_names.includes('Nome novo da rotina') }; });
@@ -741,7 +741,7 @@ const BANK_STUB = (who, appKey) => {
       await page.click('[data-item="m1"] .rb-more > summary');
       await page.click('[data-item="m1"] [data-rb="item-move"]');
       const moveOpts = await ev(() => [...document.querySelectorAll('#rb-move-pick option')].map(o => o.textContent.trim()));
-      L('mover: só alunos ativos do mesmo idioma (sem arquivado e sem português)', moveOpts.includes('Luana Baionne') && moveOpts.includes('Bloqueada') && !moveOpts.includes('Antigo') && !moveOpts.includes('Evan') && !moveOpts.includes('Carol'), moveOpts);
+      L('mover: só alunos ativos do mesmo idioma (sem arquivado e sem português)', moveOpts.includes('Luana Teixeira') && moveOpts.includes('Bloqueada') && !moveOpts.includes('Antigo') && !moveOpts.includes('Evan') && !moveOpts.includes('Carol'), moveOpts);
       await page.selectOption('#rb-move-pick', 'rb-lb');
       await page.click('[data-rb="move-confirm"]');
       await page.waitForFunction(() => window.__DB.review_bank_items.find(i => i.id === 'm1').bank_student_id === 'rb-lb');

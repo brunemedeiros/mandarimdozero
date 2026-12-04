@@ -42,7 +42,7 @@ insert into v values ('T','96000000-0000-0000-0000-0000000000a1'), ('T2','960000
 
 select pg_temp.as_user(pg_temp.g('T')); set local role authenticated;
 insert into review_bank_students(id, teacher_id, name, language_app_key, reference_language, agenda_names, lesson_dates, last_entry_read, notebook_id) values
- (pg_temp.g('S1')::uuid, pg_temp.g('T')::uuid, 'Luana Baionne', 'frances', 'pt', array['Luana B'], array['2026-11-01']::date[], '2026-11-05', 'NB1'),
+ (pg_temp.g('S1')::uuid, pg_temp.g('T')::uuid, 'Luana Teixeira', 'frances', 'pt', array['Luana T'], array['2026-11-01']::date[], '2026-11-05', 'NB1'),
  (pg_temp.g('S2')::uuid, pg_temp.g('T')::uuid, 'Luana', 'frances', 'pt', array['Lu'], array['2026-11-02']::date[], '2026-11-09', 'NB1'),
  (pg_temp.g('S3')::uuid, pg_temp.g('T')::uuid, 'Maxi', 'portugues', 'en', '{}', '{}', null, null),
  (pg_temp.g('S4')::uuid, pg_temp.g('T')::uuid, 'Sem nada', 'frances', 'pt', '{}', '{}', null, null);

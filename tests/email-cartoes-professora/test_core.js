@@ -15,7 +15,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   check('preferência: categoria salva com e-mail = ligado', core.allowsDigest({ cartoes_professora: ['email'] }) === true);
   check('preferência: categoria salva sem e-mail (desligou) = desligado', core.allowsDigest({ cartoes_professora: [] }) === false && core.allowsDigest({ cartoes_professora: ['in_app'] }) === false);
 
-  check('primeiro nome', core.firstName('Francielly Barbosa') === 'Francielly' && core.firstName('  ') === '' && core.firstName(null) === '');
+  check('primeiro nome', core.firstName('Francielly Rocha') === 'Francielly' && core.firstName('  ') === '' && core.firstName(null) === '');
 
   const S = 'segredo-de-teste-com-mais-de-24-caracteres';
   const tk = await core.signUnsubscribe(S, 'user-1');
