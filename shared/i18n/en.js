@@ -304,6 +304,9 @@ window.I18N_CATALOG['en'] = {
   'push.help.android.step2': 'Tap the <strong>lock</strong> next to the address (in Opera, the <strong>green shield</strong>) → <strong>Permissions</strong> (or <strong>Site settings</strong>) → <strong>Notifications</strong>', // ALTA
   'push.help.android.step3': 'Choose <strong>Allow</strong>, then close the site and open it again', // ALTA
   'push.help.android.appIcon': 'Tip: the small symbol on the corner of the site icon shows which browser installed it (the red "O" is Opera). If you can\'t find the lock or the shield, look in that browser\'s <strong>Settings</strong> → <strong>Site settings</strong> → <strong>Notifications</strong>.', // ALTA
+  'push.help.iosBlocked.step1': 'Open your iPhone <strong>Settings</strong> (the gear icon)', // ALTA
+  'push.help.iosBlocked.step2': 'Tap <strong>Notifications</strong>, then the name shown under the site\'s icon', // MÉDIA
+  'push.help.iosBlocked.step3': 'Turn on <strong>Allow Notifications</strong>, go back to the site from its icon and tap <strong>I allowed it, try again</strong>', // MÉDIA
   'push.help.desktop.step1': 'Click the <strong>lock</strong> next to the site address', // ALTA
   'push.help.desktop.step2': 'Under <strong>Notifications</strong>, choose <strong>Allow</strong> and reload the page', // ALTA
   'push.help.retry': 'I allowed it, try again', // ALTA
@@ -907,18 +910,17 @@ window.I18N_CATALOG['en'] = {
   'answerPanel.wrong': 'Almost there!', // ALTA
   'answerPanel.teacher': 'Prof. Brune', // ALTA (nome próprio)
   'answerPanel.youWrote': 'You wrote', // ALTA
-  'games.almost': 'Almost!', // ALTA
   'games.youAnswered': 'You answered:', // ALTA
   'games.dueTitle': 'Review mistakes ({n})', // ALTA
   'games.dueSub': 'Sentences you got wrong on other days. This time, you type the answer.', // ALTA
   'games.intro.choose': 'Choose your round', // ALTA
   'games.intro.shortSub': 'Starts with the sentences you haven\'t seen yet', // ALTA
   'games.intro.fullSub': 'The whole game in one go', // ALTA
-  'games.intro.status': '{seen} of {total} sentences seen, {pct}% right.', // ALTA
+  'games.intro.status': '{seen} of {total} sentences seen, {right} right.', // ALTA
   'games.intro.playShort': 'Short round', // ALTA
   'games.intro.playFull': 'Full round', // ALTA
   'games.intro.fresh': 'This game has {total} sentences.', // ALTA
-  'games.intro.rule': 'To complete it: go through all of them and get at least {pct}% right.', // ALTA
+  'games.intro.rule': 'To complete it: go through all of them and get at least {pct}% right ({need} of {total}).', // ALTA
   'games.intro.mapAria': '{seen} of {total} sentences seen, {right} right', // ALTA
   // Level review and alternative answers (Games, stage 8, author's decisions of 2026-11-30)
   'games.mix.title': '{level} review', // ALTA

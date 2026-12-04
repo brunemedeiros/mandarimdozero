@@ -15,6 +15,10 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..');
 const SUPABASE = 'https://eigjocalzwamisgqilhg.supabase.co';
+// GA4 só com estes 3 endereços. De propósito FICAM DE FORA www.google.com (/ccm/collect) e stats.g.doubleclick.net: são da parte de
+// anúncios/"sinais do Google", que shared/consent.js desliga (allow_google_signals: false). Conferido no site no ar com os cookies
+// aceitos (P-018, 2026-12-03): a medição envia (google-analytics.com/g/collect), nenhuma recusa da lista e esses dois nem são chamados.
+// Se um dia aparecerem recusas deles, é o Google tentando falar com anúncios: NÃO liberar sem decisão da autora.
 const GA = ['https://www.googletagmanager.com', 'https://*.google-analytics.com', 'https://*.analytics.google.com'];
 
 const PAGES = {

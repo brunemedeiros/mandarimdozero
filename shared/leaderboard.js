@@ -317,8 +317,10 @@ function resolveFeaturedBadge(badgeId, catalog, gender){
 // CURRENT_USER, ao contrário de fetchGrantedBadgeIds() em shared/profile.js,
 // que só serve pro próprio perfil) -- usado no popup de perfil público do
 // Ranking pra listar TUDO que a pessoa já ganhou, não só o único badge "em
-// destaque" que aparece na linha da lista. badge_grants tem RLS de leitura
-// pública desde a criação (ver 002_create_badge_grants_table.sql).
+// destaque" que aparece na linha da lista. Desde a 165 (P-050) a regra de
+// leitura de badge_grants segue a privacidade do perfil: perfil privado só é
+// lido pela própria conta, amiga aceita, professora com vínculo e admin; para os
+// outros a lista volta vazia (fica só a conquista em destaque, de profiles).
 async function fetchUserBadgeGrants(userId){
   const { data, error } = await supabaseClient
     .from('badge_grants')
