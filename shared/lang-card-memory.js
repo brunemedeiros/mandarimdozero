@@ -22,6 +22,9 @@
     'stability', 'difficulty', 'state', 'lastReview',
     'fsrsReps', 'fsrsLapses', 'fsrsMigrated', 'firstLearnedDate',
     'lastDirection', 'reviewDirection',
+    // P-085 (2026-12-04): marca do progresso que veio da AULA (shared/review-bank-student.js, migration 168); sem ela aqui, a memória
+    // por idioma perdia a marca e o "Trazer meu progresso" deixava de saber que aquele histórico era só o da aula.
+    'bankSeed',
   ];
   // Identidade da entrada (o servidor usa origin/rowId/flashcardStatus para contar; ver o desenho, seção 6).
   var IDENTITY_FIELDS = ['id', 'origin', 'rowId', 'flashcardStatus', 'teacherId'];

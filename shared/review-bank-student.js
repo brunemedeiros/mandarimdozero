@@ -94,6 +94,9 @@ async function applyPendingBankReviews(){
     const card = bankReviewTargetCard(ev.teacher_flashcard_id);
     if (!card) return;
     if (card.flashcardStatus === 'active'){
+      // P-084: cartão que acabou de nascer com o estado do item (bankSeed) e não foi estudado depois: a nota da aula daquele dia ou de
+      // antes JÁ está dentro do estado do item (o Modo aula grava no item). Só confirma (ack), sem aplicar de novo.
+      if (bankSeedCoversEvent(card, ev.created_at)){ toAck.push(ev.id); return; }
       const grade = (ev.grade !== undefined && ev.grade !== null) ? Number(ev.grade) : BANK_OUTCOME_GRADE[ev.outcome];
       if (grade === undefined || !(grade >= 0 && grade <= 3)) return;
       applyMemoryGrade(card, grade, new Date(ev.created_at).getTime() || Date.now());
@@ -112,9 +115,17 @@ async function applyPendingBankReviews(){
 // O cartão da professora chega "novo" na conta do aluno mesmo quando o item já tem progresso no Modo aula (ou veio do artifact com a
 // escada antiga). Aqui, cartão que NUNCA foi estudado no site recebe o estado do item (rbItemFsrsCard, a mesma conversão do Modo aula).
 // Regras: 1) cartão com qualquer histórico no site nunca muda; 2) item sem progresso (novo) não muda nada; 3) sem XP, sem sequência,
-// sem conquistas e sem estatística; 4) roda DEPOIS das respostas pendentes da aula (que já dão histórico ao cartão, então nada é contado
-// duas vezes); 5) só conta individual (a 168 não devolve item de Turma). Marca `bankSeed` no cartão: o "Trazer meu progresso"
+// sem conquistas e sem estatística; 4) roda ANTES das respostas pendentes da aula (P-084, revisão diária de 2026-12-04: antes rodava
+// depois e a nota pendente dava histórico ao cartão, que ficava sem o intervalo longo do item); a nota pendente do mesmo dia ou de antes
+// já está no item e só é confirmada (bankSeedCoversEvent), então nada é contado duas vezes; 5) só conta individual (a 168 não devolve item de Turma). Marca `bankSeed` no cartão: o "Trazer meu progresso"
 // (shared/progresso-trazer.js) sabe que esse histórico veio da aula e deixa o progresso de casa entrar se for mais recente.
+// Dia (local) de uma data: a escada antiga guarda a última revisão como "meio-dia daquele dia", então a comparação é por dia.
+function bankLocalDay(ms){ const d = new Date(ms); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+function bankSeedCoversEvent(card, createdAt){
+  if (!card || !card.bankSeed || bankCardHasSiteHistory(card)) return false;
+  const ev = new Date(createdAt).getTime(), last = Number(card.bankSeed.lastReview);
+  return Number.isFinite(ev) && Number.isFinite(last) && bankLocalDay(ev) <= bankLocalDay(last);
+}
 function bankCardHasSiteHistory(card){
   if (!card) return true;
   const seededOnly = card.bankSeed && card.lastReview === card.bankSeed.lastReview && (card.reps || 0) === (card.bankSeed.reps || 0);
@@ -154,8 +165,8 @@ async function refreshTeacherDeliveries(){
   _teacherDeliveriesLastRefresh = now;
   try {
     if (typeof mergeTeacherFlashcardsIntoState === 'function') await mergeTeacherFlashcardsIntoState();
+    await seedBankCardsFromClass(); // ANTES das respostas da aula (P-084): cartão novo que chegou agora nasce com o progresso do item
     const n = await applyPendingBankReviews();
-    await seedBankCardsFromClass(); // depois das respostas da aula: cartão novo que chegou agora nasce com o progresso do item
     if (typeof renderTopbarStats === 'function') renderTopbarStats();
     if (typeof muralApplyBadges === 'function') muralApplyBadges(); // +N da aba Aluno > Revisão
     return n;

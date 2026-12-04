@@ -249,8 +249,9 @@ async function loadStateAndRender(){
   await mergeTeacherFlashcardsIntoState();
   await mergeSelfFlashcardsIntoState();
   await loadState();
+  // 168: cartão nunca estudado nasce com o progresso da aula ANTES das notas pendentes (P-084; a nota já contida no item só é confirmada).
+  if (typeof seedBankCardsFromClass === 'function') await seedBankCardsFromClass();
   if (typeof applyPendingBankReviews === 'function') await applyPendingBankReviews();
-  if (typeof seedBankCardsFromClass === 'function') await seedBankCardsFromClass(); // 167: cartão nunca estudado nasce com o progresso da aula
   // Fase 10: aplica a preferência de frequência de revisão (padrão ou
   // salva) no motor FSRS -- precisa rodar antes de qualquer grading real.
   setDesiredRetention(reviewFrequencyToRetention(STATE.studySettings.reviewFrequency));
