@@ -6,19 +6,17 @@ quais foram resolvidas, move essas para "Resolvidas" e acrescenta as novas.
 
 Formato de cada linha: `- [P-NNN] [desde DD/MM] [Severo já no ar | Severo corrigir antes de ligar | Médio | Leve] #PR · o problema · onde (arquivo:linha) · como conferir que foi resolvido`
 
-Atualizado em: 03/12
+Atualizado em: 04/12
 
 ## Conversa "Banco de Revisão" · https://claude.ai/code/session_01MbTyCoU1yEuwCeRkWS9maB
 - [P-075] [desde 03/12] [Severo já no ar] #599 · "Trazer meu progresso" decide quem tem histórico olhando o `STATE.cards` da aba (pode estar velho) e não confere de novo ao clicar em "Trazer"; a semente grava `reps` = caixa (até 5) e, na junção do progresso, o registro com mais `reps` vence: aba antiga + a aluna estudou o cartão no celular (ex.: Errei, reps 1, 0 XP, então a barreira de save não trava) = a semente sobrescreve a revisão real; o mesmo vale se o Modo aula der nota ao cartão entre a conferência e o clique · `shared/progresso-trazer.js:68` e `:154` · resolvido quando `bankProgressSeed` pular cartão com `reps>0`, `state!=='new'` ou `lastReview` e o progresso for relido antes de montar o plano
 - [P-074] [desde 03/12] [Médio] #599 · a janela diz "Pronto! N itens trazidos" e marca "Progresso trazido em DD/MM" mesmo quando o `saveState()` não gravou (retorna sem erro na barreira do Recomeçar, com sessão local velha ou progresso não carregado; `loadState()` então descarta a semente) · `shared/progresso-trazer.js:155-158` · resolvido quando o "Pronto" só aparecer com o save confirmado (ou o progresso for relido antes)
-- [P-076] [desde 03/12] [Médio] #599 · `tests/i18n/test_i18n_unit.js` foi de 3 falhas (2336/2339 na main de ontem) para 20 (2340/2360): as 17 chaves novas `progImp.*` não estão na lista de chaves novas do teste · `tests/i18n/test_i18n_unit.js` (NEW_KEYS) · resolvido quando o teste voltar a 3 falhas (as 3 antigas: `answerPanel.almost`, `painel.busca.vazio`, `answerPanel.teacher`)
+- [P-076] [desde 03/12] [Médio] #599 · `tests/i18n/test_i18n_unit.js` está com 20 falhas (2340/2360; igual antes e depois de 04/12): as 17 chaves novas `progImp.*` não estão na lista de chaves novas do teste · `tests/i18n/test_i18n_unit.js` (NEW_KEYS) · resolvido quando o teste voltar a 3 falhas (as 3 antigas: `answerPanel.almost`, `painel.busca.vazio`, `answerPanel.teacher`) (04/12: além das progImp.*, "en difere de pt-BR" acusa `courseMenu.speak.en`, `courses.betaEn`, `courses.group.en`, iguais de propósito: pôr exceção no teste)
 - [P-077] [desde 03/12] [Leve] #599 · o link "Trazer meu progresso" só aparece junto da faixa dos cartões da professora, que some com 0 cartões para hoje: quem já fez os do dia (ou tem tudo agendado) não acha onde colar o código, nem o "Trazer de novo" · `shared/core/revisao-decks.js:638-643` (faixa nula em `:214`) · resolvido quando o link aparecer também sem a faixa (ou a autora aceitar)
 - [P-078] [desde 03/12] [Leve] #599 · cores fixas sem token no bloco novo (`--bad`, `--success`, `--warn` não existem no fr/zh; erro vermelho com contraste baixo no escuro) e `textarea` com 14px (zoom no iPhone; regra pede 16px) · `shared/review-bank.css` (bloco "Trazer meu progresso") · resolvido quando usar `--error-red-text` e tokens do projeto e 16px
 - [P-079] [desde 03/12] [Leve] #599 · só o cartão principal recebe o progresso: o reverso `-b` e o `-c2` em diante de Cloze continuam novos; o PR não diz se é de propósito · `shared/progresso-trazer.js:60` · resolvido quando a autora confirmar ou o texto do PR/da janela explicar
 - [P-080] [desde 03/12] [Leve] #599 · a semente não grava `fsrsMigrated: true`; cartão que chegou no meio da sessão pode ter a dificuldade recalculada (1 em vez de 5) no próximo carregamento · `shared/progresso-trazer.js:81` · resolvido quando a semente incluir `fsrsMigrated: true`
 - [P-081] [desde 03/12] [Leve] #599 · a semente não passa por `logBankHomeStudy`: o Banco da professora continua vendo o item como estava, enquanto a aluna o vê como "já estudado" (pode ser de propósito) · `shared/progresso-trazer.js` · resolvido quando a autora confirmar ou o PR explicar
-- [P-082] [desde 03/12] [Leve] sem PR · `test_quase_iguais.js` foi de 2770/2770 para 2764/2770: as cenas 361-363 (zh en) e 371-373 (fr en) de Configurações > Exportar comparam "Unidade/Todas as unidades" (referência) com "Unit/All units" (atual, certo no site em inglês); referência velha do teste · `tests/paridade-sites/test_quase_iguais.js` (cenas config, config_geral, config_notifications) · resolvido quando a referência for atualizada e voltar a 2770/2770
-- [P-083] [desde 03/12] [Médio] sem PR · a migration `168_my_bank_card_class_state` está na produção (`20261203015520`) e no Staging (`20261203012230`), mas o arquivo NÃO está na `main` nem em nenhuma branch do repositório, e o CLAUDE.md não cita; sessão de origem não identificada (provável Banco de Revisão) · `shared/supabase_migrations/` · resolvido quando o arquivo da 168 entrar na `main` (e o "Estado atual" citar)
 - [P-068] [desde 02/12] [Médio] #597 · os chips de categoria (`#class-review-cats`) só são removidos em `startReviewSession`; ao sair da sessão da professora e abrir Revisão de Deck, de módulo, Palavras difíceis, Revisão rápida ou Combinar, os chips antigos aparecem em cima e tocar num vira Revisão geral · `shared/core/revisao-decks.js:359-381` (limpar em `backToClassReviewTab` e ao abrir as outras sessões, ou chamar `renderClassReviewCats()` em `renderReviewViewInner`) · resolvido quando os chips sumirem fora da sessão da professora
 - [P-069] [desde 02/12] [Leve] #597 · trocar de chip recria a fila: o resumo do fim e o tempo registrado contam só a última fila (responde 5 em Gramática, troca para Tudo com 8, termina: diz 8, foram 13); o PR diz que o resumo soma tudo · `shared/core/licao-base.js:~210` · resolvido quando o resumo somar as respostas da sessão inteira
 - [P-070] [desde 02/12] [Leve] #597 · a troca de chip zera `reviewHistory`, `reviewPeek` e `reviewRequeued` ("‹ Anterior" e refazer nota perdem as respostas de antes; o teto de um reforço por cartão volta a zero) e dispara `lesson_start` de novo no GA4 · `shared/core/revisao-decks.js:~796-799` · resolvido quando a troca preservar esses estados ou a autora aceitar
@@ -32,13 +30,9 @@ Atualizado em: 03/12
 - [P-028] [desde 27/11] [Leve] #532 · documentação desatualizada: `docs/email-cartoes-professora-proposta.md:61` ainda diz "produção pendente" para a 149 (já aplicada) e a prévia `docs/email/previas/sair-cartoes-previa.html` citada no CLAUDE.md não está na `main` · `docs/email-cartoes-professora-proposta.md`, `CLAUDE.md` · resolvido quando as duas frases forem corrigidas
 
 ## Conversa "Jogos e Expressões" · https://claude.ai/code/session_01W7mkF4cqrnbH4cNJwzx2XW
-- [P-072] [desde 02/12] [Leve] #598 (aberto) · no zh, resposta errada sem espaços vira uma única "palavra" e o texto digitado inteiro sai vermelho e sublinhado (o fr não perde nada); `typedAttemptWordsHTML` também ignora `LANG_HOOKS.typedAttemptForm`; perguntar à autora se aceita no zh (paridade) · `shared/core/licao-feedback.js` · resolvido quando o zh marcar só os caracteres errados ou a autora aceitar
-- [P-073] [desde 02/12] [Leve] #598 (aberto) · em cartão invertido o prompt é a tradução em português e `painelRespostaMarcarAuto` recebe esse texto como `fonte`: palavras da nota com 4+ letras que coincidem com a tradução ficam pintadas como francês · `shared/core/quase-iguais-pinyin.js:204` e `shared/core/revisao-decks.js`/`revisao-cartoes.js` (~230) · resolvido quando o prompt invertido não entrar como fonte
+- [P-072] [desde 02/12] [Leve] #598 (mesclado em 03/12, continua aberto) · no zh, resposta errada sem espaços vira uma única "palavra" e o texto digitado inteiro sai vermelho e sublinhado (o fr não perde nada); `typedAttemptWordsHTML` também ignora `LANG_HOOKS.typedAttemptForm`; perguntar à autora se aceita no zh (paridade) · `shared/core/licao-feedback.js` · resolvido quando o zh marcar só os caracteres errados ou a autora aceitar
+- [P-073] [desde 02/12] [Leve] #598 (mesclado em 03/12, continua aberto) · em cartão invertido o prompt é a tradução em português e `painelRespostaMarcarAuto` recebe esse texto como `fonte`: palavras da nota com 4+ letras que coincidem com a tradução ficam pintadas como francês · `shared/core/quase-iguais-pinyin.js:204` e `shared/core/revisao-decks.js`/`revisao-cartoes.js` (~230) · resolvido quando o prompt invertido não entrar como fonte
 - [P-065] [desde 01/12] [Leve] #586 · a Revisão do nível abre só com todos os jogos "concluídos" (70% na última resposta); errar frases dentro da Revisão pode derrubar um jogo abaixo de 70% e trancar a Revisão de novo; confirmar com a autora se é isso mesmo · `shared/conj-games.js:37-49` e `:170` · resolvido quando a autora confirmar ou o comportamento mudar
-- [P-055] [desde 30/11] [Leve] #576 · a tela do jogo diz "5 de 19 frases vistas, 26% certas": a conta é acertos sobre o total do jogo, não sobre as vistas, e parece que a aluna errou muito · `shared/conj-games.js` (`openIntro`, chave `games.intro.status`) · resolvido quando o texto disser "% do jogo" ou a autora aprovar como está · (02/12: corrigido no #598, ainda ABERTO e não mesclado)
-- [P-056] [desde 30/11] [Leve] #576 · o ✕ do painel de erro usa `--on-brand-fill` (branco) sobre `--error-red` (#FF6B5C no escuro), contraste ~2,6:1; a regra pede `--on-vivid` · `shared/painel-resposta.css` (`.is-err .pr-marca`) · resolvido quando o token certo for usado · (02/12: corrigido no #598, ainda ABERTO e não mesclado)
-- [P-057] [desde 30/11] [Leve] #576 · sobras sem uso: chave `games.almost` (pt-BR e en) e função `exprMeaningBoxHTML` · `shared/desafios-telas.js:816` · resolvido quando forem removidas · (02/12: corrigido no #598, ainda ABERTO e não mesclado)
-- [P-058] [desde 30/11] [Leve] #576 · "seu con" (expr-lote3-018): o pt ficou mais forte ("seu babaca / seu imbecil") e o en diz "you idiot (insult)"; pedir revisão de conteúdo · `docs/i18n/lote-profnote-expressoes/` · resolvido quando o revisor de conteúdo aprovar · (02/12: corrigido no #598, ainda ABERTO e não mesclado)
 
 ## Conversa "Trilha fr: Traduza e acento" · https://claude.ai/code/session_01PoUmt27aQgPNkCcnEmkgMN
 
@@ -56,36 +50,53 @@ Atualizado em: 03/12
 - [P-014] [desde 26/11] [Leve] #517 · texto "horário de Londres (UTC)" impreciso (Londres muda no verão) · `shared/i18n/pt-BR.js:2803` e chave `admin.overview.foot.tz` em en · resolvido quando disser só "UTC"
 
 ## Conversa "Auditoria de segurança Cloudflare" · https://claude.ai/code/session_01W7mkF892tX2Tp3R8Ti9E7E
-- [P-018] [desde 26/11] [Médio] #520 · a CSP só libera `googletagmanager.com`, `*.google-analytics.com` e `*.analytics.google.com` em `connect-src`; o GA4 pode precisar de `www.google.com/ccm/collect` ou `stats.g.doubleclick.net`, e então ficaria bloqueado (a confirmar) · `scripts/csp-atualizar.js` · resolvido quando a autora aceitar os cookies no site no ar, o console não mostrar "Refused to connect" e o "Tempo real" do GA4 mostrar a visita
 
 ## Conversa "Parte visual" · https://claude.ai/code/session_019LkmMEe9QHUpJmR6yAr7Rr
 
 ## Conversa "Google Analytics" · https://claude.ai/code/session_01W7mkF7qKGxhhZKCmUoXrcy
-- [P-007] [desde 25/11] [Severo corrigir antes de ligar] #515 (aberto) · a página `/aulas/` carrega o Google Forms (data de nascimento, LGBTQIA+) antes da escolha de cookies, e é só em português · `aulas/` · resolvido quando o Forms só carregar depois do "Aceitar" (ou virar link) e a autora decidir sobre o idioma
 
 ## Conversa "Animações" · https://claude.ai/code/session_01W7mkF6x9GYvaRVyMK1zWSi
 - [P-021] [desde 26/11] [Leve] #521 · a cópia "fantasma" de janela fechada mantém `.app-modal-overlay` e `display:flex` por 170 ms: atalhos do teclado (1-4, r, Enter) ficam bloqueados e o aviso de idade/escolha de @ pode atrasar · `shared/janelas-movimento.js:28-37` · resolvido quando a cópia não contar como modal aberto
 - [P-022] [desde 26/11] [Leve] #521 · rolagem automática para a unidade recém-liberada, sem o aluno pedir (confirmar com a dona) · `shared/core/trilha-licao.js:~95-105` · resolvido quando a dona confirmar ou o comportamento mudar
 
 ## Conversa "Revisão rápida e testes" · https://claude.ai/code/session_01W7mkF892tX2Tp3R8Ti9E7E
-- [P-038] [desde 28/11] [Leve] #545 · o cartão de Revisão desativado só apaga o conteúdo (fundo e borda ficam ligados) e o `--disabled-fill` não existe no `guia-de-estilo.html` · `fr/index.html:~1804`, `zh/index.html:~2093`, `shared/painel/painel-componentes.css` · resolvido quando a autora aprovar a prévia
 
 ## Conversa "Abertura e missões animadas" · https://claude.ai/code/session_01W7mkF5YMW3jR8UcQjjYedq
 
 ## Conversa "Notificações no celular (Segurança)" · https://claude.ai/code/session_01W7mkF4iqmJot9jd8prH5xV
 
 ## Conversa "Passaporte e selos" · https://claude.ai/code/session_01W7mkF561UhmK9d3RKazEz5
-- [P-066] [desde 01/12] [Leve] #592 · comentários ainda dizem que `badge_grants` tem "leitura pública por RLS", o que deixou de ser verdade · `shared/leaderboard.js:320`, `shared/admin-analytics.js:250`, `fr/index.html:2299` e trecho igual em `zh/index.html` · resolvido quando os comentários forem corrigidos
 
 ## Conversa "Notificações no celular" · https://claude.ai/code/session_01W7mkF4iqmJot9jd8prH5xV
-- [P-030] [desde 27/11] [Leve] #530 · iPhone com o site na Tela de Início e alertas negados cai no texto "desktop" ("Clique no cadeado ao lado do endereço"), mas o app aberto pelo ícone não tem barra de endereço; o caminho certo é Ajustes do iPhone > Notificações · `shared/push-convite.js:298-305` · resolvido quando o texto do iPhone cobrir esse caso
+
+## Conversa "Site pt" · https://claude.ai/code/session_01W7mkF52wC7pmhXfot7kN1d
+- [P-084] [desde 04/12] [Médio] #612 · cartão da professora com nota da aula ainda não aplicada nasce sem o progresso da aula: `applyPendingBankReviews` roda antes da cópia e o cartão passa a "ter histórico", então `bankSeedCardFromItem` pula; aluna que quase não abre o site volta a ver o cartão de item antigo como recém-aprendido (não apaga nada) · `shared/core/estado-trilha-desafios.js:252-253`, `shared/review-bank-student.js:157-158` · resolvido quando a cópia do estado do item vier antes das notas pendentes (ou as confirmar sem reaplicar)
+- [P-085] [desde 04/12] [Leve] #612 · a marca `bankSeed` não entra na memória por idioma (`PROGRESS_FIELDS`): em dois cursos do mesmo idioma o outro curso trata o progresso da aula como estudo no site e o "Trazer meu progresso" recusa o de casa · `shared/lang-card-memory.js:20` · resolvido quando `bankSeed` entrar na lista
+- [P-086] [desde 04/12] [Leve] #612 · `tests/registro/test_registry.js` falha 1 (89/90; antes 88/89): "Escrever lembrete" sem `portugues` (`{idioma}` sai vazio no lembrete a aluno de português); já anotado no CLAUDE.md como pendente (migration, função, rascunhos) · `shared/admin-reminder-ui.js:4` e `:14`, `shared/admin-overview.js:17` · resolvido quando o português entrar ali e o teste passar
+- [P-088] [desde 04/12] [Leve] #612 · o CLAUDE.md ainda diz "PR aberto, aguarda a dona mesclar" e "código do site ainda sem PR" para o /pt e a 168, mas o PR foi mesclado · `CLAUDE.md` (linha do App de português sem trilha) · resolvido quando o texto disser mesclado (2026-12-04) e lembrar de conferir a publicação do Pages
+
+## Conversa "sem identificar (migrations 166/167 de 03/12)" · branch desconhecida
+- [P-087] [desde 04/12] [Médio] sem PR · `166_class_links_meet_notebook` e `167_teacher_class_links_cover` (Staging 30/11, produção 03/12 `20261203135551` e `...135556`) e `167_admin_overview_class_reviews_fix` (produção `20261203135735`? conferir; Staging `20261203135735`) estão aplicadas, mas os arquivos NÃO estão na `main` nem em branch; o CLAUDE.md não cita; sessão de origem não identificada · `shared/supabase_migrations/` · resolvido quando os 3 arquivos entrarem na `main`
 
 ## Perguntas para a autora (não são de nenhuma conversa)
 - (03/12) #599: conferir no artifact (versão 83) se a chave de cada item do código `PBP1.` é igual a `review_bank_items.import_key` e se o artifact usa a mesma normalização e o mesmo carimbo (FNV-1a) de `bankProgressNorm`/`bankProgressHash`; senão o casamento pelo texto nunca casa. Também: quando o site `pt` nascer, `pt/index.html` precisa carregar `shared/progresso-trazer.js`.
+- (04/12) #612 foi mesclado às 23h43 de 03/12, e o texto do PR dizia "não mesclar antes de a dona olhar as capturas": conferir se ela viu, e se o "Deploy to GitHub Pages" ficou verde. Não conferido na produção: se `get_my_bank_card_class_state` (168, security definer, execute só authenticated) e `public_note_native` (169) ao vivo são iguais aos arquivos.
+- (04/12) #598: passo manual da autora ainda pendente: colar `docs/rotina-banco/tarefa-nova-producao.txt` na tarefa agendada do Banco (`trig_01Ta2vz9PGZktySgX5qMxQj9`) agora que o PR foi publicado.
 - (01/12) #590: a rotina da madrugada só gera o Récap sem teto depois do deploy da `review-bank-agent` v11. A produção hoje mostra a função na versão 18, atualizada em 30/11 por volta das 22h50 UTC, quase na hora do merge. Não deu para conferir se o motor novo já está nela. Alunos atrasados vão ter um primeiro Récap bem grande (decisão da autora).
 - (01/12) #591: "soeur" agora é certo na Trilha e no "Digite o que ouviu", mas continua Quase na Revisão, nos Jogos e na Acentuação; pergunta já aberta no PR.
 
 ## Resolvidas (ficam 7 dias e saem)
+- [P-082] resolvida em 04/12 · sem PR · `test_quase_iguais.js` voltou a 2770/2770
+- [P-083] resolvida em 04/12 · #612 · arquivo da 168 está na main e o CLAUDE.md cita
+- [P-055] resolvida em 04/12 · #598 · texto do jogo "N de M frases vistas, K certas"
+- [P-056] resolvida em 04/12 · #598 · ✕ do painel de erro com contraste 4,9:1
+- [P-057] resolvida em 04/12 · #598 · chave `games.almost` e `exprMeaningBoxHTML` removidas (conferido na main)
+- [P-058] resolvida em 04/12 · #598 · inglês de "espèce de con" ajustado (aprovação do revisor de conteúdo não conferida)
+- [P-018] resolvida em 04/12 · #605 · conferido no ar que a CSP não bloqueia o GA4
+- [P-007] resolvida em 04/12 · #515 · a página `/aulas/` agora só tem um link para o formulário (nada do Google Forms carrega); `tests/aulas` 66/66
+- [P-038] resolvida em 04/12 · #606 · cinza do botão desativado no guia de estilo; prévia decidida (A)
+- [P-066] resolvida em 04/12 · #610 · comentários de badge_grants seguem a regra da 165
+- [P-030] resolvida em 04/12 · #608 · ajuda do iPhone com alertas negados
 - [P-002] resolvida em 03/12 · sem PR certo · o "Estado atual" do CLAUDE.md já cita a `review-bank-agent` v18
 - [P-067] resolvida em 02/12 · #597 · as 7 chaves `rb.*` do en ganharam o comentário ALTA; `test_i18n_unit` 2336/2339
 - [P-062] resolvida em 02/12 · #593 · o Banco carrega todas as respostas (paginado) para a regra de Erros
