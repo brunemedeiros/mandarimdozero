@@ -41,6 +41,13 @@ function aovLangLabel(key){
   return typeof languageDisplayName === 'function' ? languageDisplayName(key) : String(key || '');
 }
 
+// Idioma do filtro sem site aberto: fora do registro ou com `enabled: false` ('all' nunca).
+function aovLanguageWithoutSite(lang){
+  if (!lang || lang === 'all' || typeof LanguageRegistry === 'undefined' || !LanguageRegistry.byAppKey) return false;
+  const l = LanguageRegistry.byAppKey(lang);
+  return !l || !l.enabled;
+}
+
 function aovBand(days){
   const d = Number(days) || 0;
   return d <= 0 ? 'nenhum' : d === 1 ? 'baixo' : d <= 3 ? 'medio' : d <= 5 ? 'alto' : 'altissimo';
@@ -375,8 +382,10 @@ function aovBodyHTML(st, openable, remindFor){
   if (st.statsError) return aovErrorHTML();
   if (!st.stats) return aovLoadingHTML();
   const mine = st.scope === 'mine';
-  // P-010: com o filtro Português os blocos parecem se contradizer (o site pt ainda não abriu): uma nota explica de onde vem cada número.
-  const ptNote = st.language === 'portugues' ? `<p class="p-subtitulo p-nota" data-aov="nota-portugues">${aovEsc(t('admin.overview.note.portugues'))}</p>` : '';
+  // P-010: idioma escolhido no filtro que ainda NÃO tem site aberto (registro de idiomas, `enabled`) deixa os blocos parecendo se
+  // contradizer (Engajamento e "Em casa" zerados, "Na aula" com números): uma nota explica de onde vem cada número. Hoje todos os
+  // idiomas do registro têm site aberto, então a nota não aparece; ela volta sozinha num idioma novo antes de o site abrir (autora, 2026-12-04).
+  const ptNote = aovLanguageWithoutSite(st.language) ? `<p class="p-subtitulo p-nota" data-aov="nota-sem-site">${aovEsc(t('admin.overview.note.noSite', { lang: aovLangLabel(st.language) }))}</p>` : '';
   return `${ptNote}${aovXpAlertsHTML(st.xpAlerts)}${aovKpisHTML(st.stats, st.scope)}
     ${aovChartsHTML(st.stats)}
     ${aovWeekdayHTML(st.stats, st.days)}

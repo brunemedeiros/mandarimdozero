@@ -1,4 +1,4 @@
--- 167 (P-004 e P-011): "Na aula" do bloco Revisões. Transação + ROLLBACK, Postgres LOCAL (nunca produção).
+-- 170 (P-004 e P-011): "Na aula" do bloco Revisões. Transação + ROLLBACK, Postgres LOCAL (nunca produção).
 begin;
 create temp table r(ok boolean, name text) on commit drop;
 grant all on r to public;
@@ -53,5 +53,5 @@ insert into r select (admin_overview_reviews(30, 'frances') -> 'totals' ->> 'cla
 reset role;
 
 select (case when ok then 'ok   ' else 'FALHA' end) || ' ' || name from r;
-select count(*) filter (where ok) || '/' || count(*) || ' (167)' from r;
+select count(*) filter (where ok) || '/' || count(*) || ' (170)' from r;
 rollback;

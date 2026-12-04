@@ -1,4 +1,4 @@
--- 167: P-004 e P-011 (revisão diária, 2026-12-03). Contagem "Na aula" do bloco Revisões da Visão Geral (admin_overview_reviews, da 146).
+-- 170 (escrita como 167; no Staging gravada com o nome 167_admin_overview_class_reviews_fix, versão 20261203135735): P-004 e P-011 (revisão diária, 2026-12-03). Contagem "Na aula" do bloco Revisões da Visão Geral (admin_overview_reviews, da 146).
 -- P-004: revisão do Modo aula de uma TURMA só conta para a aluna a partir do dia em que ela entrou na turma (`since` de _rb_recipients,
 --        que é classroom_members.added_at); antes, uma aluna nova herdava as revisões de aulas anteriores à entrada dela.
 -- P-011: revisão do Modo aula de aluno INDIVIDUAL feita antes de a ficha do Banco ter conta ligada (student_id nulo) passa a contar para a
