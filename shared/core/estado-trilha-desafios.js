@@ -347,6 +347,16 @@ const DAILY_MISSION_TARGETS = {
   reviews15: 'review', overdue3: 'review', speedReview1: 'review:speed', matchGame1: 'review:match',
   hanzi1: 'hanzi', hanzi2: 'hanzi',
 };
+// Missão de Revisão sem nada para fazer agora (a aluna já revisou tudo): o cartão continua mostrando o progresso,
+// mas fica desativado, sem levar a uma tela "em dia" (decisão da autora, 2026-12-04, mesmo padrão da Revisão rápida).
+function dailyMissionHasTarget(id){
+  try {
+    if (id === 'reviews15' || id === 'overdue3') return typeof trueDueReviewCount !== 'function' || trueDueReviewCount(eligibleReviewPool()) > 0;
+    if (id === 'speedReview1') return typeof speedReviewTodayCount !== 'function' || speedReviewTodayCount() > 0;
+    if (id === 'matchGame1') return typeof projectStudyWordsToA !== 'function' || projectStudyWordsToA(eligibleReviewPool()).length >= 10;
+  } catch (e) {}
+  return true;
+}
 function openDailyMissionTarget(id){
   const target = DAILY_MISSION_TARGETS[id] || 'path';
   const [tab, mode] = target.split(':');
@@ -671,7 +681,7 @@ function renderDailyChallengesStrip(){
     const pct = Math.round((current / c.target) * 100);
     const done = current >= c.target;
     return `
-      <button type="button" class="dcs-card ${done ? 'done' : ''}" data-mission-go="${escapeAttr(String(c.id || ''))}" data-dc="${i}">
+      <button type="button" class="dcs-card ${done ? 'done' : ''}" data-mission-go="${escapeAttr(String(c.id || ''))}" data-dc="${i}"${dailyMissionHasTarget(c.id) ? '' : ' disabled'}>
         <div class="dcs-icon-sq slot-${i}">${c.icon}</div>
         <div class="dcs-body">
           <div class="dcs-card-label">${c.label}</div>

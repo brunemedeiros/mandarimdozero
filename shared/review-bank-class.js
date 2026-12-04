@@ -19,6 +19,22 @@ function rbcItemsFor(s, mode){
   return rbErrosItems(items, RB.reviewsBy[s.id] || [], 30);
 }
 
+// Quantos itens cada modo teria (decisão da autora, 2026-12-04: Récap / Última aula / Erros mostram o número e
+// ficam desativados com 0, em vez de abrir uma tela vazia). Récap ainda não gerado conta o que rbcEnsureRecap geraria.
+const RBC_MODES = ['recap', 'ultima', 'erros'];
+function rbcModeCount(s, mode){
+  if (mode === 'recap' && !RB.recapBy[s.id]){
+    const items = (RB.itemsBy[s.id] || []).filter(i => i.status === 'aprovado');
+    return items.length ? rbSelectRecap(RB.itemsBy[s.id] || [], rbNextLesson(s)).length : 0;
+  }
+  return rbcItemsFor(s, mode).length;
+}
+// Primeiro modo com itens (o pedido primeiro); null = nenhum. Usado ao abrir e ao trocar de aluno na gaveta.
+function rbcFirstModeWithItems(s, wanted){
+  const order = [wanted].concat(RBC_MODES.filter(m => m !== wanted));
+  return order.find(m => rbcModeCount(s, m) > 0) || null;
+}
+
 // Filtro por categoria dentro de qualquer aba (Récap, Última aula, Erros).
 function rbcFilterCat(list){ return RBC.cat === 'tudo' ? list : list.filter(i => rbItemCategory(i) === RBC.cat); }
 
@@ -46,6 +62,7 @@ async function openReviewBankClass(studentId, mode){
 async function rbcLoadStudent(sid, mode){
   const s = rbStudentById(sid); if (!s) return;
   if (!RB.itemsBy[sid]) await rbLoadStudentData(sid);
+  mode = rbcFirstModeWithItems(s, mode) || mode;
   if (mode === 'recap') await rbcEnsureRecap(s);
   if (sid !== RBC.sid || mode !== RBC.mode) RBC.cat = 'tudo';
   Object.assign(RBC, { sid, mode, slides: rbcFilterCat(rbcItemsFor(s, mode)), idx: 0, shown: false, results: {}, reasonFor: null, done: false, more: false });
@@ -63,11 +80,11 @@ function rbcClose(){
 function rbcRender(){
   const el = document.getElementById('rb-class'); if (!el) return;
   const s = rbStudentById(RBC.sid); if (!s) return;
-  const modes = ['recap', 'ultima', 'erros'];
+  const modes = RBC_MODES;
   const bar = `<div class="rb-class-bar">
     <button class="rb-ico" data-c="drawer" aria-label="${rbH(rbt('chooseStudent'))}" aria-expanded="${RBC.drawer}">☰</button>
     <span class="rb-class-who">${rbH(s.name)} <b>· ${rbH(rbt('openClass'))}</b></span><span class="rb-sp"></span>
-    <div class="rb-modes" role="group" aria-label="${rbH(rbt('modesAria'))}">${modes.map(m => `<button data-c="mode" data-m="${m}" aria-pressed="${RBC.mode === m}">${rbH(rbt('mode.' + m))}</button>`).join('')}</div>
+    <div class="rb-modes" role="group" aria-label="${rbH(rbt('modesAria'))}">${modes.map(m => { const n = rbcModeCount(s, m); return `<button data-c="mode" data-m="${m}" aria-pressed="${RBC.mode === m}"${n || RBC.mode === m ? '' : ' disabled'}>${rbH(rbt('mode.' + m))} (${n})</button>`; }).join('')}</div>
     <button class="rb-ico" data-c="fs" aria-label="${rbH(rbt('fullscreen'))}">⛶</button>
     <button class="rb-ico" data-c="close" aria-label="${rbH(rbt('backToPanel'))}">✕</button></div>`;
   const all = rbcItemsFor(s, RBC.mode);
