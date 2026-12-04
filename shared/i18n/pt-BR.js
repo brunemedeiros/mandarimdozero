@@ -3291,6 +3291,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'students.created.cardsValue': '{total} ({n} novos · {learning} aprendendo · {review} em revisão · {due} para hoje)',
   'students.created.archived': 'Arquivados (fora das contagens)',
   'students.created.failed': 'Não foi possível carregar os cartões deste aluno agora.',
+  'students.recent.more': 'Ver mais {n} eventos',
   'students.block.recent': 'Últimas atividades',
   'students.recent.empty': 'Nenhuma atividade registrada ainda.',
   'students.block.classes': 'Aulas recentes',

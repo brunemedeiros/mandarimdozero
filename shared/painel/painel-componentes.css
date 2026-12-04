@@ -714,3 +714,7 @@
 
 /* Opção grande de janela (jp-opcao) sem o quadradinho do ícone: uma coluna só (ex.: categorias do Reportar, 2026-11-29). */
 .janela-painel.painel button.jp-opcao.jp-sem-icone{ grid-template-columns: minmax(0, 1fr); }
+
+/* "Ver mais" da linha do tempo da ficha do aluno */
+.painel details.p-mais{ margin-top: .5rem; }
+.painel details.p-mais > summary{ cursor: pointer; font-size: .9rem; color: var(--painel-link, inherit); text-decoration: underline; }

@@ -265,10 +265,13 @@ function tsuCreatedHTML(m, name, bare){
 }
 
 function tsuRecentHTML(timeline){
-  // 15 eventos (eram 8): com as trocas de aba no meio, o "Concluiu" ficava para fora da lista.
-  const items = Array.isArray(timeline) ? timeline.slice(0, 15) : [];
-  if (!items.length) return `<p class="p-subtitulo">${tsuEsc(t('students.recent.empty'))}</p>`;
-  return `<ul class="p-lista">${items.map(ev => `<li><span>${tsuEsc(studentPanelEventTime(ev.at))} · ${studentPanelEventLabel(ev)}</span></li>`).join('')}</ul>`;
+  // 15 eventos à vista e o resto (até os 50 que o servidor entrega) dentro de "Ver mais", para achar problemas de estudo sem abrir o banco.
+  const all = Array.isArray(timeline) ? timeline : [];
+  if (!all.length) return `<p class="p-subtitulo">${tsuEsc(t('students.recent.empty'))}</p>`;
+  const row = ev => `<li><span>${tsuEsc(studentPanelEventTime(ev.at))} · ${studentPanelEventLabel(ev)}</span></li>`;
+  const more = all.slice(15);
+  return `<ul class="p-lista">${all.slice(0, 15).map(row).join('')}</ul>` +
+    (more.length ? `<details class="p-mais"><summary>${tsuEsc(t('students.recent.more', { n: more.length }))}</summary><ul class="p-lista">${more.map(row).join('')}</ul></details>` : '');
 }
 
 function tsuAnswersHTML(overview){

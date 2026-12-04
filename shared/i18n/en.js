@@ -3272,6 +3272,7 @@ window.I18N_CATALOG['en'] = {
   'students.created.cardsValue': '{total} ({n} new · {learning} learning · {review} in review · {due} due today)', // ALTA -- Etapa 7 (needs_review)
   'students.created.archived': 'Archived (not counted)', // ALTA
   'students.created.failed': 'Could not load this student\'s cards right now.', // ALTA
+  'students.recent.more': 'Show {n} more events', // ALTA
   'students.block.recent': 'Recent activity', // ALTA
   'students.recent.empty': 'No activity recorded yet.', // ALTA
   'students.block.classes': 'Recent classes', // ALTA
