@@ -123,3 +123,15 @@ Textos novos (pt-BR e en, confiança ALTA): `fieldEditor.lang.pt/en`, `toast.voi
 
 - 2026-12-04: `169_public_note_native_portugues` na **produção** (autorizada pela dona): versão `20261204004540`; `search_path=public`, anon sem
   permissão; hash da conversão dos cartões de fr/zh igual antes e depois (`9e90bc5671aa76a04110a533b3a75a20`). T8 fechada.
+
+## 2026-12-04: Etapa 6 (abrir o `/pt` como beta), autorizada pela dona; PR aberto, NÃO mesclado
+- `languages/registry.json`: `pt` com `enabled:true` e o curso `en` com status `beta` (`languages/registry.js` regerado por
+  `node scripts/build-registry.js`). Efeito: o português entra em `AVAILABLE_LANGUAGES`/`LanguageRegistry.enabled()`. Aparece na entrada só com
+  "I speak English" (com a etiqueta beta), no "Adicionar curso" para quem fala inglês, nos filtros de idioma do Admin (Notificações, Analytics), no
+  Ranking/Perfil/Amigos (abas por idioma) e no deck público. Para quem fala português, nada muda (o curso `portugues` só existe com site em inglês).
+- Testes atualizados de propósito (esperavam só fr e zh): `tests/registro/test_registry.js` (langIdMap/folderMap/AVAILABLE_LANGUAGES com pt; curso
+  en beta), `tests/login-obrigatorio/test_entrada_idioma.js` (168/168) e `tests/curso-progresso/test_menu_cursos_browser.js` (26/26).
+  `tests/pt-sem-trilha/test_playwright.js` 61/61. Comentários antigos "pt fora de AVAILABLE_LANGUAGES" atualizados (`registry-api.js`, `admin-students.js`).
+- **"Escrever lembrete" continua SEM o português** (de propósito, decisão a confirmar com a dona): não é só o botão. O servidor recusa
+  (`163`: `language_unavailable`), a Edge Function `admin-send-reminder` só conhece fr/zh (`SITE_OF`) e os rascunhos falam de "lição", que o `/pt` não
+  tem. Ligar exige migration + novo deploy da função + rascunhos próprios do `/pt` (sem lição). Fica como pendência separada.
