@@ -5,9 +5,9 @@
 --     momento, depois o @ não muda mais; não dá para pular (a sugestão já vem preenchida);
 --   - vale para quem tem o @ aleatório da 060 (u + 10 hex) e ainda não escolheu; as contas antigas, com @ tirado do
 --     e-mail, ficam como estão;
---   - o @ aceita letras minúsculas, números e ponto entre eles (ex.: raissa.lima), de 3 a 24 caracteres.
+--   - o @ aceita letras minúsculas, números e ponto entre eles (ex.: ana.souza), de 3 a 24 caracteres.
 -- A tag de autoria dos decks (attribution_tag_for_username, 060) troca o ponto por hífen: para ela continuar única,
--- um @ novo é recusado se outro @ já existente gera a mesma tag (ex.: raissa.lima x raissa_lima antigo).
+-- um @ novo é recusado se outro @ já existente gera a mesma tag (ex.: ana.souza x ana_souza antigo).
 -- O @ continua imutável para todo o resto (profiles_protect_identity): a única exceção é a troca feita por
 -- claim_my_username, uma vez, de um @ aleatório para o escolhido.
 -- Sem DROP. Grátis x Premium: tudo grátis.

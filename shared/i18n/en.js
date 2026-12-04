@@ -4327,9 +4327,9 @@ window.I18N_CATALOG['en'] = {
   'uchoice.title': 'Choose your name and your @', // ALTA
   'uchoice.sub': 'This is how your friends and your teacher will find you on the site.', // ALTA
   'uchoice.nameLabel': 'Your name', // ALTA
-  'uchoice.namePlaceholder': 'E.g. Raissa Lima', // ALTA
+  'uchoice.namePlaceholder': 'E.g. Jane Smith', // ALTA
   'uchoice.userLabel': 'Your @', // ALTA
-  'uchoice.rules': 'Lowercase letters, numbers and dots (e.g. raissa.lima), 3 to 24 characters.', // ALTA
+  'uchoice.rules': 'Lowercase letters, numbers and dots (e.g. jane.smith), 3 to 24 characters.', // ALTA
   'uchoice.warn': 'Heads up: you can only choose your @ now. It can\'t be changed later. You can change your name anytime in your profile.', // ALTA
   'uchoice.save': 'Save', // ALTA
   'uchoice.status.ok': 'This @ is available ✓', // ALTA
