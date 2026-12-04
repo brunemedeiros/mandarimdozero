@@ -104,8 +104,8 @@ export function buildReplyEmail(body: string, languageAppKey: string | null | un
 </td></tr>
 <tr><td class="px" style="padding:28px 28px 8px">
 <p style="margin:0 0 22px;font-size:16px;line-height:1.65;white-space:pre-wrap">${esc(body)}</p>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:6px auto 22px"><tr><td align="center" style="border-radius:999px;background:#E36BCA;border:2px solid #22113f;box-shadow:4px 4px 0 #22113f">
-<a href="${siteUrl}" style="display:inline-block;padding:15px 32px;font-family:${F};font-size:16px;font-weight:900;color:#22113f;text-decoration:none">${esc(T.button)}</a></td></tr></table>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:6px auto 22px"><tr><td align="center" bgcolor="#C23FA3" style="border-radius:12px;background:#C23FA3;border-bottom:3px solid #7E2269">
+<a href="${siteUrl}" style="display:inline-block;padding:15px 34px;font-family:${F};font-size:16px;font-weight:800;color:#ffffff;text-decoration:none">${esc(T.button)}</a></td></tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #ece4f2;margin-top:18px"><tr>
 <td width="72" valign="middle" style="padding:20px 14px 6px 0"><img src="https://app.profbrune.com.br/icons/brune-email.jpg" width="60" height="60" alt="Brune" style="display:block;border-radius:50%;border:2.5px solid #E36BCA"></td>
 <td valign="middle" style="padding:20px 0 6px;font-size:15px;line-height:1.5"><b>${esc(T.bye)}</b><br>${esc(teacher)}<br><a href="https://www.instagram.com/prof.brune/" style="color:#1d6fa5">Instagram</a> · <a href="https://app.profbrune.com.br" style="color:#1d6fa5">app.profbrune.com.br</a></td>
