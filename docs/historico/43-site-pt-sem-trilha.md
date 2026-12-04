@@ -120,3 +120,6 @@ Textos novos (pt-BR e en, confiança ALTA): `fieldEditor.lang.pt/en`, `toast.voi
 - **Staging**: versão `20261204003430`; `search_path=public`; anon e authenticated sem permissão (como na 071); teste ao vivo: português sai
   `pt`/`en`, francês igual. **Produção: não aplicada** (aguarda a dona). Produção hoje: 7 cartões próprios, 0 de português (nada muda para
   ninguém); hash da conversão de fr/zh antes: `9e90bc5671aa76a04110a533b3a75a20` (conferir igual depois).
+
+- 2026-12-04: `169_public_note_native_portugues` na **produção** (autorizada pela dona): versão `20261204004540`; `search_path=public`, anon sem
+  permissão; hash da conversão dos cartões de fr/zh igual antes e depois (`9e90bc5671aa76a04110a533b3a75a20`). T8 fechada.
