@@ -23,8 +23,9 @@ for (const l of json.languages) {
 
 // 3. valores idênticos aos mapas antigos (nenhuma regressão)
 ok(JSON.stringify(L.studyLangMap()) === JSON.stringify({ frances: 'fr', mandarim: 'zh', portugues: 'pt' }), 'studyLangMap');
-ok(JSON.stringify(L.langIdMap(true)) === JSON.stringify({ frances: 'fr', mandarim: 'zh' }), 'langIdMap(true)');
-ok(JSON.stringify(L.folderMap(true)) === JSON.stringify({ frances: 'fr', mandarim: 'zh' }), 'folderMap(true)');
+// 2026-12-04 (Etapa 6 do /pt, autorizada pela dona): o português entrou nos idiomas ligados (curso en beta, sem trilha).
+ok(JSON.stringify(L.langIdMap(true)) === JSON.stringify({ frances: 'fr', mandarim: 'zh', portugues: 'pt' }), 'langIdMap(true)');
+ok(JSON.stringify(L.folderMap(true)) === JSON.stringify({ frances: 'fr', mandarim: 'zh', portugues: 'pt' }), 'folderMap(true)');
 ok(JSON.stringify(L.spokenRulesVersionByLang()) === JSON.stringify({ fr: 6, zh: 0, pt: 5 }), 'spokenRulesVersionByLang (fr 6 e pt 5 desde a regra do × como pausa, 2026-11-06; antes fr 5 e pt 4 pelas pronúncias entre barras)');
 ok(L.deckLabel('frances') === 'Francês' && L.deckLabel('mandarim') === 'Mandarim' && L.deckLabel('portugues') === 'Português', 'deckLabel');
 ok(L.flagEmoji('frances') === '🇫🇷' && L.flagEmoji('mandarim') === '🇨🇳', 'flagEmoji');
@@ -36,7 +37,8 @@ ok(L.courseStatus('frances', 'en').legacyFallback === 'pt-BR' && L.courseStatus(
 ok(L.siteLanguagesFor('portugues').join() === 'en', 'pt só aceita en (Q-04)');
 
 // 4. AVAILABLE_LANGUAGES: mesmo formato e mesmos itens de antes; pt oculto
-ok(AL.map(x => x.id).join() === 'fr,zh', 'AVAILABLE_LANGUAGES sem pt');
+ok(AL.map(x => x.id).join() === 'fr,zh,pt', 'AVAILABLE_LANGUAGES com pt');
+ok(L.courseStatus('portugues', 'en').status === 'beta' && L.siteLanguagesFor('portugues').join() === 'en', 'pt: curso en em beta, só site em inglês');
 ok(AL.every(x => ['id','appKey','name','nativeName','flagSvg','path','accent','icon','enabled','hasLevelTest'].every(k => x[k] !== undefined)), 'forma de AVAILABLE_LANGUAGES');
 ok(AL[0].name === 'Francês' && AL[1].name === 'Chinês' && AL[0].hasLevelTest === true && AL[1].hasLevelTest === false, 'valores de AVAILABLE_LANGUAGES');
 

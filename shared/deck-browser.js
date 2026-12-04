@@ -414,7 +414,7 @@ function deckBrowserTableHTML(){
   const orphans = deckBrowserOrphanCount();
   return `<table class="deck-table">
       <thead><tr><th scope="col">${escapeHTML(t('review.deck.colDeck'))}</th><th scope="col">${escapeHTML(t('review.count.new'))}</th><th scope="col">${escapeHTML(t('review.count.learning'))}</th><th scope="col">${escapeHTML(t('review.count.review'))}</th></tr></thead>
-      <tbody>${rows.length ? rows.join('') : `<tr><td colspan="4" class="profile-edit-hint">${escapeHTML(t('review.deck.noneYet'))}</td></tr>`}</tbody>
+      <tbody>${rows.length ? rows.join('') : `<tr><td colspan="4" class="profile-edit-hint">${escapeHTML(t(typeof availableUnits === 'function' && typeof UNITS !== 'undefined' && !availableUnits(UNITS).length ? 'review.deck.noneYetNoTrail' : 'review.deck.noneYet'))}</td></tr>`}</tbody>
     </table>
     ${orphans ? `<p class="profile-edit-hint deck-table-hint">${escapeHTML(deckBrowserWordT('review.deck.orphans', orphans, { n: orphans }))}</p>` : ''}
     ${logged ? `<div data-deck-create-box></div>` : ''}`;

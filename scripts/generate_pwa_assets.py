@@ -90,13 +90,18 @@ def load_identity():
 def parse_languages_core():
     with open(LANGUAGES_JSON_PATH, encoding='utf-8') as f:
         data = json.load(f)
-    languages = [{'id': l['id'], 'appKey': l['appKey'], 'name': l['name']} for l in data['languages']]
+    # brand (appName, manifestLang) e o nome curto no 1º idioma de site: o /pt só tem site em inglês, então o app instalado
+    # se chama "Portuguese with Prof. Brune" (nada em português; 2026-11-30). fr e zh saem iguais a antes.
+    languages = [{'id': l['id'], 'appKey': l['appKey'], 'name': l['name'], 'brand': l.get('brand') or {},
+                  'shortName': ((l.get('names') or {}).get((l.get('siteLanguages') or ['pt-BR'])[0]) or {}).get('short') or l['name']}
+                 for l in data['languages']]
     if not languages:
         raise ValueError(f"Nenhum idioma encontrado em {os.path.relpath(LANGUAGES_JSON_PATH, ROOT)}")
     return languages
 
 
 def write_manifest(lang_id, app, brand):
+    brand = dict(brand, lang=app.get('manifestLang') or brand['lang'])
     manifest = {
         'name': app['name'],  # já injetado por main() a partir de course_name() -- ver ali
         'short_name': app['shortName'],  # idem -- vem de languages/registry.json, nunca digitado aqui
@@ -243,8 +248,11 @@ def main():
                 f"shared/app-identity.json tem o app '{lang_id}' mas ele não existe em "
                 f"languages/registry.json -- os dois precisam concordar em quais idiomas existem."
             )
-        app['name'] = course_name(languages_by_id[lang_id]['name'])
-        app['shortName'] = languages_by_id[lang_id]['name']
+        core = languages_by_id[lang_id]
+        app['name'] = core['brand'].get('appName') or course_name(core['name'])
+        app['shortName'] = core['shortName']
+        if core['brand'].get('manifestLang'):
+            app['manifestLang'] = core['brand']['manifestLang']
 
     # Ícone-mestre com os cantos na cor de fundo do fr (base da raiz e dos favicons); cada app repinta com a sua.
     for size in ICON_SIZES:

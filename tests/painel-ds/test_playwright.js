@@ -56,7 +56,7 @@ const COR = { fr: { light: { marca: 'rgb(52, 152, 214)', botao: 'rgb(40, 121, 17
         check(`[${rot}] fonte única Nunito, também no título`, /nunito/i.test(info.fonte) && /nunito/i.test(info.fonteH1) && !/serif sc/i.test(info.fonteH1), [info.fonte, info.fonteH1]);
         check(`[${rot}] aba atual sublinhada com a cor do curso`, info.abaBorda === esp.botao, info.abaBorda);
         check(`[${rot}] abas agrupadas à esquerda (não espalhadas)`, info.abasEspalhadas !== null && info.abasEspalhadas < 40, info.abasEspalhadas);
-        check(`[${rot}] 15 tokens de cor no guia`, info.tokens === 15, info.tokens);
+        check(`[${rot}] 17 tokens de cor no guia`, info.tokens === 17, info.tokens); // 15 do painel + o cinza do botão desativado (--disabled-fill e --on-disabled-fill, 2026-12-03)
         check(`[${rot}] tabela rola só nela`, info.tabelaOverflow === 'auto', info.tabelaOverflow);
         // ---- Fase 2 do guia: botões do Ranking, tabela, fonte e as 5 peças do shadcn ----
         await page.evaluate(() => document.fonts.ready);

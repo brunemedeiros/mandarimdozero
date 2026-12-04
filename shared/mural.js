@@ -18,7 +18,6 @@ const MURAL_MAX_BYTES = 10 * 1024 * 1024;
 const MURAL_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 const MURAL_CODE_KEY = 'pendingClassroomCode';
 const MURAL_CODE_RE = /^[a-z0-9]{10}$/;
-const MURAL_LANG_DIR = { frances: 'fr', mandarim: 'zh' };
 const MURAL_STATE = {
   list: null,
   teacher: { sel: null, links: {}, covers: {}, focusPeople: false, homeSeq: 0 },
@@ -772,6 +771,14 @@ function muralNameMatches(hay, q){
   return !s || String(hay || '').includes(s);
 }
 
+// Pasta do site pelo registro (T9, 2026-11-30): a turma de português leva ao /pt, não ao /fr; o idioma é o da TURMA.
+function muralClassroomURL(code, appKey){
+  const dir = LanguageRegistry.folderOf(appKey || APP_KEY) || LanguageRegistry.folderOf(APP_KEY);
+  const folders = Object.values(LanguageRegistry.folderMap()).join('|');
+  const root = window.location.pathname.replace(new RegExp('(?:' + folders + ')\\/(?:index\\.html)?$'), '');
+  return `${window.location.origin}${root}${dir}/?turma=${encodeURIComponent(code)}`;
+}
+
 // ---------- Pessoas da turma: menu de múltipla escolha (regras em .claude/rules/menus-suspensos.md) ----------
 // Botão com avatares e nomes; aberto: busca, "Na turma (N)" marcados em cima, "Outros alunos ativos" embaixo
 // (só vínculo ativo neste idioma: é o roster do mural_list) e "Salvar alunos" (mural_set_classroom_members).
@@ -880,7 +887,7 @@ function muralLinkBoxHTML(c, meetUrl){
 function wireMuralLinkBox(host, c){
   const linkBox = host.querySelector('.mural-link-box');
   const showLink = (code) => {
-    const url = muralClassroomURL(code);
+    const url = muralClassroomURL(code, c.language_app_key);
     const msg = t('mural.manage.linkWhatsText', { name: c.name, url });
     linkBox.innerHTML = `
       <div class="tinv-link-field"><label class="sr-only" for="mural-link-${c.id}">${t('mural.manage.link')}</label>
@@ -1118,12 +1125,6 @@ async function renderMuralHome(wrap, classrooms, roster){
     TEACHER_PANEL_STATE.cardsSub = 'bank';
     switchTeacherPanelSection('flashcards');
   }));
-}
-
-function muralClassroomURL(code){
-  const dir = MURAL_LANG_DIR[APP_KEY] || 'fr';
-  const root = window.location.pathname.replace(/(?:fr|zh)\/(?:index\.html)?$/, '');
-  return `${window.location.origin}${root}${dir}/?turma=${encodeURIComponent(code)}`;
 }
 
 // ---------- Aluno ----------

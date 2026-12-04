@@ -125,3 +125,16 @@ Rodada com o subagente `regressao`: 331 arquivos, 315 passaram, 15 falharam, 1 p
 - **PR #558 publicado e conferido no ar** (2026-11-28; Actions verde; `if (distractors.length < 3) return null;` em
   `shared/core/licao-exercicios.js` ao vivo): "Complete a frase" nunca com menos de 4 opções. Para fr e zh nada muda hoje (opções
   de sobra); a proteção vale para o começo do site de português. Os cartões da Revisão ficaram como estão (opção A), sem código.
+
+## P-038 (revisão diária, 2026-12-03)
+- **Prévia do cartão de Revisão desativado**: já apresentada à autora em 2026-11-28 (3 jeitos sem cinza: A como está, B borda
+  tracejada, C fundo suave); decisão dela: **A, fica como está** (só o conteúdo apagado e o motivo escrito; `fr/index.html` e
+  `zh/index.html`, regra `.review-mode-card:disabled`). Nada a mudar.
+- **`--disabled-fill` / `--on-disabled-fill` no guia de estilo** (`shared/painel/guia-de-estilo.html`): os dois tons entram na seção
+  Cores (com os valores de cada curso e tema em `shared/painel/guia-paletas.css`, conferidos contra os `index.html` por
+  `tests/painel-ds/test_tokens.js` 88/88) e a seção Botões explica a regra (cinza sólido, nunca transparência; botão de caixinha fica
+  ligado e explica; ação sem volta desativada com o motivo embaixo; caixinha/chavinha cinza só quando não dá para clicar).
+  `tests/painel-ds`: tokens 88/88, contraste 131/131, playwright 194/194 (conta de tons do guia passou de 15 para 17).
+- **Publicado** (2026-12-03): PR #605 (registro da P-018 na `main`) e PR #606 (P-038) mesclados; publicação do GitHub verde e guia de
+  estilo conferido no ar (`shared/painel/guia-paletas.css` com os 8 valores de `--disabled-fill`/`--on-disabled-fill` e a regra na seção
+  Botões de `guia-de-estilo.html`). Telas das alunas sem mudança.
