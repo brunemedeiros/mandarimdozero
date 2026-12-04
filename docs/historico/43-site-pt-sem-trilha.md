@@ -144,3 +144,7 @@ Textos novos (pt-BR e en, confiança ALTA): `fieldEditor.lang.pt/en`, `toast.voi
 - 2026-12-04 (pedido da dona): com "I speak English" escolhido numa página em português, o título vira "Courses for English speakers" e a etiqueta
   "beta" (chave nova `courses.betaEn`, `courseBetaLabel()` em `shared/my-courses.js`, com `lang="en"`); vale na entrada, no cadastro, no "Adicionar curso"
   e no primeiro acesso. CSP do `index.html` atualizada (`scripts/csp-atualizar.js`). Testes: entrada 168/168, menu 26/26, primeiro acesso 25/25, CSP 12/12.
+- 2026-12-04 (dona, confirmado depois do aviso de que desfazia a escolha de outubro, histórico 15 C6): na ENTRADA e no CADASTRO, "I speak English" /
+  "Eu falo português" trocam a PÁGINA inteira (igual ao menu do idioma do site no alto, que acompanha); antes trocavam só os cursos. No "Adicionar curso"
+  de dentro do site fica como estava (só os cursos mudam). `index.html`, CSP atualizada. Testes: entrada 170/170 (seção 5 reescrita de propósito),
+  login 127/127, consentimento 77/77, portão das cores 6/6, CSP 12/12.
