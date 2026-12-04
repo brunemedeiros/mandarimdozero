@@ -393,6 +393,9 @@ function nativeNoteEditorStateFromLegacyRow(row){
   const isMC = !isCloze && !!(row.choices && row.choices.length);
   const isZh = LanguageRegistry.isCjk(row.language_app_key);
   const studyLang = STUDY_LANG_FOR_APP_KEY[row.language_app_key] || null;
+  // Lado da tradução = 1º idioma de site do curso no registro ('pt-BR' no fr e no zh; 'en' no pt). Mesma regra da migration 169
+  // (public_note_native, deck público). Antes era 'pt-BR' fixo para todo idioma (T8, docs/i18n/e6-minimo-servidor-pt.md).
+  const trLang = (typeof LanguageRegistry !== 'undefined' && LanguageRegistry.baseTranslationLangOf && LanguageRegistry.baseTranslationLangOf(row.language_app_key)) || 'pt-BR';
   const base = {
     noteId: row.id,
     revision: row.revision || 0,
@@ -415,8 +418,8 @@ function nativeNoteEditorStateFromLegacyRow(row){
     // direção nativo (Seção 4/5): depois de convertido, os 2 Fields só
     // têm `lang`, nunca um flag de direção salvo.
     const frontIsTarget = row.front_is_target_language !== false;
-    const promptLang = isZh ? 'zh' : (frontIsTarget ? studyLang : 'pt-BR');
-    const answerLang = isZh ? 'pt-BR' : (frontIsTarget ? 'pt-BR' : studyLang);
+    const promptLang = isZh ? 'zh' : (frontIsTarget ? studyLang : trLang);
+    const answerLang = isZh ? trLang : (frontIsTarget ? trLang : studyLang);
     const promptField = createFieldState({ role: 'prompt', lang: promptLang, content: { value: row.front || '' } });
     const answerField = createFieldState({ role: 'answer', lang: answerLang, content: { value: row.back_trans || '' } });
     const distractorFields = (row.choices || []).slice(0, 3).map(c => createFieldState({ role: 'distractor', content: { value: c || '' } }));
@@ -444,7 +447,7 @@ function nativeNoteEditorStateFromLegacyRow(row){
     const pinyinSuffix = (isZh && row.cloze_answer_pinyin) ? `|${row.cloze_answer_pinyin}` : '';
     const markedSentence = row.cloze_sentence.replace('___', `{{c1::${row.cloze_answer || ''}${pinyinSuffix}}}`);
     const textField = createFieldState({ lang: isZh ? 'zh' : studyLang, content: { value: markedSentence } });
-    const translationField = createFieldState({ lang: 'pt-BR', content: { value: row.back_trans || '' } });
+    const translationField = createFieldState({ lang: trLang, content: { value: row.back_trans || '' } });
     const fields = [textField, translationField];
     attachLegacyMediaToFields(fields, row, row.language_app_key);
     return createNativeNoteEditorState(Object.assign({}, base, {
@@ -467,11 +470,11 @@ function nativeNoteEditorStateFromLegacyRow(row){
   let frontField, backField;
   if (isZh){
     frontField = createFieldState({ lang: 'zh', content: { value: row.front || '' } });
-    backField = createFieldState({ lang: 'pt-BR', content: { value: row.back_trans || '' } });
+    backField = createFieldState({ lang: trLang, content: { value: row.back_trans || '' } });
   } else {
     const frontIsTarget = row.front_is_target_language !== false;
-    frontField = createFieldState({ lang: frontIsTarget ? studyLang : 'pt-BR', content: { value: row.front || '' } });
-    backField = createFieldState({ lang: frontIsTarget ? 'pt-BR' : studyLang, content: { value: row.back_trans || '' } });
+    frontField = createFieldState({ lang: frontIsTarget ? studyLang : trLang, content: { value: row.front || '' } });
+    backField = createFieldState({ lang: frontIsTarget ? trLang : studyLang, content: { value: row.back_trans || '' } });
   }
   let pinyinField = null;
   if (isZh && row.front_pinyin){

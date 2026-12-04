@@ -53,6 +53,8 @@ function carregarSite(site, src){
   ctx.defineLangHooks = C.defineLangHooks;
   vm.createContext(ctx);
   const err = console.error; console.error = () => {}; // o aviso do defineLangHooks no console é conferido abaixo pelo verificarLangHooks
+  // O /pt lê a configuração da família latina de shared/core/familias/latina-idiomas.js (carregado antes, no index.html).
+  if (read(site + '/index.html').includes('familias/latina-idiomas.js')) vm.runInContext(read('shared/core/familias/latina-idiomas.js'), ctx);
   try { vm.runInContext((src != null ? src : read(site + '/lang-hooks.js')) + '\n;this.__H = LANG_HOOKS;', ctx, { filename: site + '/lang-hooks.js' }); }
   finally { console.error = err; }
   return ctx.__H;

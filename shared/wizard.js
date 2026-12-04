@@ -438,7 +438,8 @@ function renderDailyGoalChip(){
 }
 document.getElementById('daily-goal-chip')?.addEventListener('click', () => switchTab('goals'));
 
-document.getElementById('study-plan-edit-btn').addEventListener('click', openStudyPlanModal);
+// O /pt (sem aulas) não tem a aba Metas nem o botão de editar a meta (2026-11-30): sem o botão, nada a ligar.
+document.getElementById('study-plan-edit-btn')?.addEventListener('click', openStudyPlanModal);
 document.getElementById('study-plan-modal-close').addEventListener('click', () => {
   document.getElementById('study-plan-modal').style.display = 'none';
 });

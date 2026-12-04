@@ -96,6 +96,7 @@ window.I18N_CATALOG['en'] = {
   'courseMenu.speak.pt-BR': 'I speak Portuguese', // ALTA
   'courseMenu.speak.en': 'I speak English', // ALTA
   'courses.beta': 'beta', // ALTA
+  'courses.betaEn': 'beta', // ALTA
   'courses.confirm.title': 'Switch course?', // ALTA
   'courses.confirm.intro': 'You are about to switch to the course', // ALTA
   'courses.confirm.p1': 'It is a separate course with its own progress: if you have never studied in it, you start from zero.', // ALTA
@@ -217,6 +218,7 @@ window.I18N_CATALOG['en'] = {
   'menu.challenges': '🎯 Challenges', // ALTA
   'settings.pref.cloze.subZh': 'Instead of choosing from options, type the missing pinyin (Clozemaster style).', // ALTA
   'settings.export.descZh': 'The exported deck includes pinyin, characters, and translation on each card, using the same question/answer pair as on the site.', // ALTA -- Etapa 7 lote 1b (needs_review)
+  'settings.export.descPt': 'The exported deck includes the Portuguese word/phrase (with audio you can set up in Anki) and its translation, using the same question/answer pair as on the site.', // ALTA
   'ownFlashcards.err.frontRequired': 'Type the text for the front of the card.', // ALTA
   'ownFlashcards.err.backRequired': 'Type the translation (back of the card).', // ALTA
   'ownFlashcards.err.clozeOneBlank': 'The sentence must have exactly one blank marked with ___ (3 underscores).', // ALTA
@@ -323,6 +325,7 @@ window.I18N_CATALOG['en'] = {
   'toast.audioTapSpeaker': '🔇 Tap the speaker to listen', // ALTA
   'toast.audioUnsupported': 'Audio isn\'t supported in this browser', // ALTA
   'toast.voiceMissingFr': '🔇 No French voice found in this browser/OS', // ALTA -- fr
+  'toast.voiceMissingPt': '🔇 No Portuguese voice found in this browser/OS', // ALTA -- pt
   'toast.audioPlayFailedThis': '🔇 Couldn\'t play this audio', // ALTA
   'toast.audioPlayFailedDot': 'Couldn\'t play the audio.', // ALTA
   'toast.markedKnown': 'Marked as already known ⭐', // ALTA
@@ -997,6 +1000,7 @@ window.I18N_CATALOG['en'] = {
   'review.count.learning': 'Learning', // ALTA -- Revisão nova
   'review.count.review': 'Review', // ALTA -- Revisão nova
   'review.deck.noneYet': 'No Decks yet. Finish a lesson or create a Deck.', // ALTA -- Revisão nova
+  'review.deck.noneYetNoTrail': 'No Decks yet. Create a Deck for your own cards.', // ALTA -- site sem trilha (/pt, 2026-12-03)
   'review.deck.orphans.one': '{n} of your older cards is not in any Deck yet. Open Browse to see it and move it.', // ALTA -- Revisão nova
   'review.deck.orphans.other': '{n} of your older cards are not in any Deck yet. Open Browse to see them and move them.', // ALTA -- Revisão nova
   'review.deck.createLoadError': 'Couldn\'t load "My Decks". Reload the page.', // ALTA -- Revisão nova
@@ -1139,6 +1143,7 @@ window.I18N_CATALOG['en'] = {
   'review.today.studyAll': 'Study all ({n})', // ALTA -- Revisão nova
   'review.today.studyPath': 'Study the path ({n})', // ALTA
   'review.today.upToDate': 'You\'re all caught up for today.', // ALTA -- Revisão nova
+  'review.today.onlyTeacher': 'Only your teacher\'s cards are left for today.', // ALTA -- 2026-12-03
   'review.today.speedSplitAria': 'New {new}, Learning {learning}, Review {review}', // ALTA -- Revisão nova
   'review.backToDeck': '← Back to Deck', // ALTA -- Revisão nova
   'review.backToStudent': '← Back to Student', // ALTA
@@ -1388,8 +1393,10 @@ window.I18N_CATALOG['en'] = {
   'flashcards.mirror.noTranslation': '(no translation)', // ALTA
   'ankiExport.appName.fr': 'French with Prof. Brune', // ALTA
   'ankiExport.appName.zh': 'Chinese with Prof. Brune', // ALTA
+  'ankiExport.appName.pt': 'Portuguese with Prof. Brune', // ALTA
   'ankiExport.deckDesc': 'Exported from the {app} site', // ALTA -- Etapa 7 lote 1b (needs_review)
   'ankiExport.field.french': 'French', // ALTA
+  'ankiExport.field.portuguese': 'Portuguese', // ALTA
   'ankiExport.field.translation': 'Translation', // ALTA
   'ankiExport.field.character': 'Character', // ALTA
   'ankiExport.template.card1': 'Card 1', // ALTA
@@ -1398,10 +1405,14 @@ window.I18N_CATALOG['en'] = {
   'ankiExport.filename.fr.unit': 'french-with-prof-brune-unit-{n}.apkg', // ALTA
   'ankiExport.filename.zh.all': 'chinese-with-prof-brune-complete.apkg', // ALTA
   'ankiExport.filename.zh.unit': 'chinese-with-prof-brune-unit-{n}.apkg', // ALTA
+  'ankiExport.filename.pt.all': 'portuguese-with-prof-brune-complete.apkg', // ALTA
+  'ankiExport.filename.pt.unit': 'portuguese-with-prof-brune-unit-{n}.apkg', // ALTA
   'fieldEditor.lang.fr': 'French', // ALTA
   'fieldEditor.lang.zh': 'Mandarin (Chinese)', // ALTA
   'fieldEditor.lang.zhPinyin': 'Pinyin', // ALTA
   'fieldEditor.lang.ptBR': 'Portuguese', // ALTA
+  'fieldEditor.lang.pt': 'Portuguese (studied)', // ALTA
+  'fieldEditor.lang.en': 'English', // ALTA
   'fieldEditor.lang.undefinedLabel': '(language not set)', // ALTA
   'fieldEditor.lang.notSet': '(not set)', // ALTA
   'fieldEditor.audio.status.ttsDone': '🎧 TTS audio generated', // ALTA
@@ -2613,6 +2624,7 @@ window.I18N_CATALOG['en'] = {
   'media.urlNeedsHttps': 'The link must start with https://.', // ALTA
   'brand.title.fr': 'French', // ALTA
   'brand.title.zh': 'Chinese', // ALTA
+  'brand.title.pt': 'Portuguese', // ALTA
   'brand.byline': 'with Prof. Brune', // ALTA
   // ---- Amigos + Ranking de Amigos ----
   'friends.timeNow': 'just now', // ALTA
@@ -4861,6 +4873,7 @@ window.I18N_CATALOG['en'] = {
   'publicDeck.publish.linkCopied': 'Link copied.', // ALTA
   'publicProfile.footer.askFr': 'Want to study French too?', // ALTA
   'publicProfile.footer.askZh': 'Want to study Mandarin too?', // ALTA
+  'publicProfile.footer.askPt': 'Want to study Portuguese too?', // ALTA
   'publicProfile.footer.cta': 'Create my account →', // ALTA
   'publicDeck.modal.title': 'Public Deck', // ALTA
   'painel.busca.vazio': 'Nothing matches those letters.', // ALTA
