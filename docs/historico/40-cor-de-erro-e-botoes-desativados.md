@@ -160,3 +160,5 @@ Causa: o cartão copiava Novo/Aprendendo/Revisar da tabela de Decks (decisão de
   passar do mouse. Regra `.review-mode-card:disabled` em `fr/index.html` e `zh/index.html`; `pt/index.html` regerado (estava atrás do
   fr por mudanças de outra conversa: novidades e Mural; `tests/pt-sem-trilha/test_gerador.js` voltou a passar, 1/1) e CSP atualizado.
   Testes: csp 12/12, revisao-proposta-a 60/60, quase iguais 2770/2770; conferido na tela em fr e zh, claro e escuro (0 erros de página).
+- **Sem janela de novidades** (exceção aberta pela autora em 2026-12-04, regra de `.claude/rules/novidades.md`): conserto pequeno, o
+  botão só deixa de prometer o que não tem; uma janela diria pouco à aluna.
