@@ -74,6 +74,10 @@ const ETAPA6 = (v) => etapa7(PROGRESSO_ORDEM(FAIXA_CONVIDADO(SELOS_PERFIL(v)))).
   // mov-entrar (cartão novo) ou mov-revelar (resposta). Só a classe sai; o cartão continua comparado.
   .replace(/ mov-(?:entrar|revelar|liberada)(?=\\*")/g, '')
   .replace(/\.mov-(?:entrar|revelar|liberada)(?=[.\[#:\s])/g, '') // e no nome da cena (seletor do elemento clicado)
+  // Configurações > Exportar (painel arquivado, escondido) no site em inglês (2026-11-29): o seletor era montado antes de o catálogo
+  // en.js e o content.en.js chegarem e ficava em português, ou não, conforme a corrida (a árvore antiga tem o defeito). Agora ele se
+  // remonta quando o idioma chega (repaintExportForUiLanguage, shared/anki-export.js). Só o conteúdo do seletor sai; o resto continua comparado.
+  .replace(/(<div id=(\\*)"export-deck-select\2">)[\s\S]*?(<\/label>)/g, '$1SELETOR_EXPORTAR$3')
   // Palavra dona do progresso no save (2026-11-11, defeito 1 da varredura; ver também quase-iguais-harness.js): só a árvore nova tem.
   .replace(/,(\\*)"variantWord\1":\1"[^"\\]*\1"/g, '')
   // Cartão desativado da Revisão escreve o motivo no lugar da descrição (decisão da autora, 2026-11-27): nas duas árvores, a descrição

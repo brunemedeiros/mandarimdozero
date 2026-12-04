@@ -1016,8 +1016,9 @@ function acqPhaseBannerText(phase){
 // teclado", seletor de nível) estiver aberto por cima do exercício -- sem
 // isso, um Enter ou número pressionado ali clicaria/selecionaria algo na
 // tela de trás, escondida atrás do modal, sem o aluno perceber.
+// .mov-fantasma = desenho da saída animada de uma janela que já fechou (shared/janelas-movimento.js, 0,17 s): não bloqueia o teclado.
 function anyAppModalOpen(){
-  return Array.from(document.querySelectorAll('.app-modal-overlay')).some(m => m.style.display === 'flex');
+  return Array.from(document.querySelectorAll('.app-modal-overlay:not(.mov-fantasma)')).some(m => m.style.display === 'flex');
 }
 
 function addStudyMinutes(){
