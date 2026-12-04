@@ -301,6 +301,17 @@ então no modo básico essa visita não chega ao GA4 (a origem fica registrada n
 - Testes: `tests/aulas/test_playwright.js` 66/66 (inclui: nenhum pedido ao Google antes da escolha nem depois de recusar,
   nenhuma moldura, pt-BR mesmo com aparelho em inglês, botão >= 44 px no celular).
 - Documento do advogado: seção "Formulário de aulas de francês na página /aulas/ (03/12/2026)" na aba Resumo.
+- Central da Prof Brune (artifact https://claude.ai/artifact/FpwT8LCZDX9LJyuJv5hD6Q), 2026-12-03: aba Links com um link
+  `/aulas/?utm_source=...` por canal (+ sem origem e o Google Forms direto, que não conta no GA4); o "Link do formulário de
+  aulas" que a IA do Responder põe nas respostas (`config/kb.linkFormularioAulas`) passou a ser `/aulas/` SEM utm (escolha
+  da dona): uma origem fixa marcaria a mesma resposta em "Como conheceu" para todo lead, viesse de onde viesse.
+- Evento `abrir_aulas` (visita à `/aulas/`): criado pela dona no painel do GA4 sem código, 2026-12-03 (Administrador > Eventos > Criar
+  evento: `event_name` = `page_view` e `page_location` contém `/aulas/`); só conta quem aceitou os cookies.
+- Evento `abrir_formulario_aulas` (clique no botão "Preencher o formulário"): criado pela dona do mesmo jeito, 2026-12-03
+  (`event_name` = `click` e `link_url` contém `docs.google.com/forms`; o botão sempre leva a `docs.google.com/forms/...` quando
+  o JavaScript roda). É o candidato a evento principal (estrela) quando aparecer. Também só conta depois do "Aceitar"; quem
+  clica no botão antes de escolher abre o formulário normalmente, sem medição. Estrela já dada: `abrir_teste_nivelamento`;
+  faltam `sign_up` e `click` aparecerem.
 
 ## Pontos em aberto
 
