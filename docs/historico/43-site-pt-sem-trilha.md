@@ -148,3 +148,22 @@ Textos novos (pt-BR e en, confiança ALTA): `fieldEditor.lang.pt/en`, `toast.voi
   "Eu falo português" trocam a PÁGINA inteira (igual ao menu do idioma do site no alto, que acompanha); antes trocavam só os cursos. No "Adicionar curso"
   de dentro do site fica como estava (só os cursos mudam). `index.html`, CSP atualizada. Testes: entrada 170/170 (seção 5 reescrita de propósito),
   login 127/127, consentimento 77/77, portão das cores 6/6, CSP 12/12.
+
+## 2026-12-04: PR #612 mesclado e publicado (a pedido da dona)
+- Merge `09a43a32`; publicação "Deploy to GitHub Pages" verde (run 47253860559). No ar: `app.profbrune.com.br/pt/` (200, título "Portuguese with Prof. Brune",
+  `data-site-langs="en"`), `pt/manifest.json`, `pt/tema.css`, registro com `pt` `enabled:true` e curso en `beta`; `docs/` fora do pacote (404).
+- Entrada ao vivo (navegador, pt-BR): "Francês, Chinês"; depois de "I speak English": página em inglês, menu "English", cursos French, Chinese e
+  Portuguese com "beta"; sem erro de página.
+- Próximos: "Escrever lembrete" com o português (opcional), Etapa 4a e Etapa 7 quando o `/pt` estiver pronto para os alunos.
+
+## 2026-12-04: revisão diária P-084, P-085 (consertados na branch) e P-086, P-088
+- P-084: a semente da aula (`seedBankCardsFromClass`) passou a rodar ANTES das notas pendentes da aula (`applyPendingBankReviews`), no carregamento
+  (`shared/core/estado-trilha-desafios.js`) e na volta à aba (`refreshTeacherDeliveries`). Nota pendente do mesmo dia (ou de antes) do estado do item já está
+  dentro do item: só é confirmada, sem aplicar de novo (`bankSeedCoversEvent`, comparação por dia local); nota de depois é aplicada por cima. Antes, a nota
+  pendente dava histórico ao cartão e ele ficava sem o intervalo longo do item.
+- P-085: `bankSeed` entrou em `PROGRESS_FIELDS` (`shared/lang-card-memory.js`): a marca da aula sobrevive à memória por idioma.
+- Testes: `tests/banco-revisao/test_semear_aula.js` 20/20 (3 casos novos), `test_student_pending.js` 18/18, `test_playwright.js` 864/864, K2-C 88/88;
+  `tests/p1-memoria-por-idioma` e `tests/recomecar-curso` param no mesmo TypeError de stub de antes (iguais na `main`).
+- P-088: a linha do CLAUDE.md foi atualizada na branch (PR #612 publicado); chega à `main` com o próximo PR.
+- P-086 ("Escrever lembrete" com o português): continua pendente; precisa migration (a 163 recusa `portugues`), novo deploy da `admin-send-reminder`
+  e rascunhos em inglês sem "lição", com a aprovação da dona.

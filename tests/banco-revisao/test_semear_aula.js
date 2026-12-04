@@ -50,6 +50,30 @@ check('cartão em aprendizado hoje (sem reps, com lastReview) conta como estudad
   ctx.supabaseClient = { rpc: async () => ({ error: { code: 'PGRST202' } }) };
   saves.length = 0;
   check('banco sem a 168: nada muda e nada é salvo', (await R('seedBankCardsFromClass()')) === 0 && saves.length === 0);
+  // P-084 (revisão diária, 2026-12-04): semear ANTES das notas pendentes; a nota da aula do mesmo dia (já dentro do item) só é confirmada.
+  {
+    const yday = NOW - DAY, tomorrow = NOW + DAY;
+    const item = { teacher_flashcard_id: 31, fsrs: { state: 'review', stability: 60, difficulty: 4, lastReview: yday, due: NOW + 59 * DAY, reps: 7, lapses: 0, fsrsReps: 7, fsrsLapses: 0, interval: 60 } };
+    const c31 = card('t31', 31), c32 = card('t32', 32);
+    ctx.STATE.cards = [c31, c32];
+    const acked = []; let graded = 0;
+    ctx.applyMemoryGrade = (cd, g, when) => { graded++; cd.reps = (cd.reps || 0) + 1; cd.lastReview = when; cd.state = 'learning'; cd.stability = 1; };
+    ctx.supabaseClient = { rpc: async (fn, args) => {
+      if (fn === 'get_my_bank_card_class_state') return { data: [item, { teacher_flashcard_id: 32, fsrs: { ...item.fsrs } }] };
+      if (fn === 'get_my_pending_bank_grades') return { data: [{ id: 1, teacher_flashcard_id: 31, grade: 2, created_at: new Date(yday + 3600000).toISOString() }, { id: 2, teacher_flashcard_id: 32, grade: 2, created_at: new Date(tomorrow).toISOString() }] };
+      if (fn === 'ack_my_bank_reviews') { acked.push(...args.p_ids); return { data: null }; }
+      return { error: { code: 'x' } };
+    } };
+    await R('seedBankCardsFromClass()'); await R('applyPendingBankReviews()');
+    check('P-084: nota da aula do mesmo dia não apaga o intervalo longo do item (confirmada sem aplicar de novo)', c31.stability === 60 && c31.reps === 7 && c31.bankSeed && acked.includes(1), { st: c31.stability, reps: c31.reps, acked });
+    check('P-084: nota da aula DEPOIS do estado do item é aplicada por cima', graded === 1 && c32.reps === 8 && acked.includes(2), { graded, reps: c32.reps });
+  }
+  { // P-085: a marca da aula sobrevive à memória por idioma (_lang) ao carregar
+    const M = require(path.join(ROOT, 'shared/lang-card-memory.js'));
+    const back = M.blockForLoad({ _lang: { portugues: { cards: [{ id: 't5', origin: 'teacher', reps: 4, lastReview: 1, bankSeed: { from: 'aula', lastReview: 1, reps: 4 } }] } },
+      'portugues@en': { cards: [{ id: 't5', origin: 'teacher', reps: 4, lastReview: 1 }] } }, 'portugues', 'portugues@en');
+    check('P-085: bankSeed volta da memória por idioma', M.PROGRESS_FIELDS.includes('bankSeed') && back.cards[0].bankSeed && back.cards[0].bankSeed.from === 'aula', back);
+  }
   ctx.progressLoadedOk = false;
   check('progresso não carregado: não faz nada', (await R('seedBankCardsFromClass()')) === 0);
   ctx.progressLoadedOk = true;
