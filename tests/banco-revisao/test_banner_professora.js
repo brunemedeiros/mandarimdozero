@@ -75,6 +75,9 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     await page.click('#class-review-cats .crb-cat[data-k="tudo"]');
     L('Sessão: voltar para Tudo traz a fila inteira que ainda vence', await ev(() => STATE.reviewQueue.length === classReviewTodayCount()));
     L('Sessão: as respostas das filas anteriores entram na conta do fim (P-069)', await ev(() => STATE.reviewSessionCarry >= 1));
+    await ev(() => { STATE.reviewIndex = STATE.reviewQueue.length; renderReviewView(); });
+    L('Sessão: na tela final os chips somem (P-071)', await ev(() => !document.getElementById('class-review-cats')));
+    await ev(() => { document.getElementById('streak-modal-overlay')?.remove(); });
     await ev(() => { STATE.reviewSessionClassReview = false; renderClassReviewCats(); });
     L('Sessão: sair da sessão da professora tira os chips (P-068)', await ev(() => !document.getElementById('class-review-cats')));
     await ev(() => { STATE.reviewSessionClassReview = false; switchTab('path'); });

@@ -193,6 +193,7 @@ function renderReviewViewInner(){
   }
 
   if (STATE.reviewIndex >= STATE.reviewQueue.length){
+    document.getElementById('class-review-cats')?.remove(); // tela final: nada mais a escolher (P-071)
     releaseBadgeCelebrations();
     // Streak conta aqui -- fim da SESSÃO inteira de Flashcard/Palavras
     // difíceis (os dois usam esta mesma tela, ver openReviewSession) -- não
