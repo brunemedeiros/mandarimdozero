@@ -98,6 +98,7 @@ function renderClozeCard(mountEl, card, localState, callbacks){
     ` : reviewAnswerPanelHTML(card, { estado: reviewTypedEstado(localState), frase: renderClozeText(view.rawSentenceText, view.markId, { reveal: true }), traducao: view.translation && view.translation.text,
         fraseFalavel: true, typed: localState.typedAnswer, expected: view.compareAnswerText,
         hint: localState.ptBr ? typedPtBrNoteHTML(localState.ptBr) : LANG_HOOKS.reviewTyped.hintHTML(localState),
+        fonte: String(view.rawSentenceText || '').replace(/\{\{c\d+::((?:(?!::|\}\}).)*)(?:::(?:(?!\}\}).)*)?\}\}/g, '$1'),
         idContinuar: 'cloze-continue-btn', rodape: reviewTypedEstado(localState) === 'certo' ? typedResultActionsHTML(card, localState) : null })}
   `;
   movimentoCartaoRevisao(mountEl, card);
@@ -228,7 +229,7 @@ function renderTypeAnswerCard(mountEl, card, localState, callbacks){
     ` : reviewAnswerPanelHTML(card, { estado: reviewTypedEstado(localState), frase: view.displayAnswerText,
         fraseFalavel: isStudyLanguageField(view.answer, APP_KEY), typed: localState.typedAnswer, expected: view.compareAnswerText,
         hint: localState.ptBr ? typedPtBrNoteHTML(localState.ptBr) : LANG_HOOKS.reviewTyped.hintHTML(localState),
-        fonte: [view.displayAnswerText, view.prompt && view.prompt.text].join(' '),
+        fonte: reviewPanelFonte(view.answer, view.prompt),
         idContinuar: 'cloze-continue-btn', rodape: reviewTypedEstado(localState) === 'certo' ? typedResultActionsHTML(card, localState) : null })}
   `;
   movimentoCartaoRevisao(mountEl, card);

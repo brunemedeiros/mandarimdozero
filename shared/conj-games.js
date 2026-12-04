@@ -167,7 +167,17 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
       fix: [].concat(...sources.map(g => (g.fix || []).map(f => Object.assign({}, f, { _g: g })))) };
   }).filter(Boolean);
   const findGame = id => games.find(x => x.id === id) || mixes.find(x => x.id === id);
-  const mixOpen = m => m.sources.every(g => conjGameStatus(g).done);
+  // P-065 (decisão da autora, 2026-12-03): abriu uma vez, fica aberta. Os erros feitos na Revisão continuam contando no
+  // jogo de origem (que pode voltar a "não concluído"), mas a Revisão do nível não tranca de novo. Marca: opened (o dia)
+  // no registro da própria Revisão (STATE.conjGames['revisao-a1'].opened), salvo com o resto do progresso.
+  const mixOpen = m => {
+    const r = conjGameRecord(m.id, false);
+    if (r && r.opened) return true;
+    if (!m.sources.every(g => conjGameStatus(g).done)) return false;
+    const w = conjGameRecord(m.id, true);
+    if (w) w.opened = typeof todayStr === 'function' ? todayStr() : new Date().toISOString().slice(0, 10);
+    return true;
+  };
   const mixTitle = m => tt('games.mix.title', { level: m.level });
   // "Tu ou vous?" vira "Tu ou vous" no meio da frase do cartão
   const mixList = m => { const n = m.sources.map(g => plain(L(g.title)).replace(/\s*\?$/, '')); return n.slice(0, -1).join(', ') + tt('games.mix.and') + n[n.length - 1]; };
