@@ -206,6 +206,8 @@ function renderTypeAnswerCard(mountEl, card, localState, callbacks){
   const promptImageUrl = card.imageUrl || view.prompt.imageUrl || null;
   const answerAudioUrl = (answered && view.answer && view.answer.audioUrl) || null;
   const answerImageUrl = (answered && view.answer && view.answer.imageUrl) || null;
+  // Depois de responder, no lugar da caixa fica o que a aluna tinha de DIGITAR (compareAnswerText; no zh, o pinyin;
+  // decisão da autora, 2026-12-04: o hanzi ali parecia ser o que ela escreveu). O hanzi aparece no painel, com o pinyin embaixo.
 
   mountEl.innerHTML = `
     ${reviewProgressBarHTML(card)}
@@ -215,7 +217,7 @@ function renderTypeAnswerCard(mountEl, card, localState, callbacks){
       ${LANG_HOOKS.reviewPromptHTML(view, `${escapeHTML(view.prompt.text)}${promptSpeakable ? ` ${audioBtnHTML(view.prompt.text, 'audio-btn-lg')}` : ''}${view.prompt.audioUrl ? customAudioBtnHTML(view.prompt.audioUrl) : ''}`)}
       ${answered ? `
         <div class="divider-line"></div>
-        <span class="cloze-blank ${localState.wasCorrect ? 'correct' : 'incorrect'}">${escapeHTML(view.displayAnswerText)}</span>
+        <span class="cloze-blank ${localState.wasCorrect ? 'correct' : 'incorrect'}">${escapeHTML(view.compareAnswerText || view.displayAnswerText)}</span>
         ${flashcardImageHTML(answerImageUrl)}
         ${answerAudioUrl ? customAudioBtnHTML(answerAudioUrl) : ''}
       ` : ''}
