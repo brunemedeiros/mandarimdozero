@@ -157,7 +157,7 @@ check('sem acento = erro leve (2 palavras), não erro total', noAccent.light, 2)
 check('sem acento vale meio ponto cada (nota < 100 e > erro total)', noAccent.score < 100 && noAccent.score > sc(REF.replace('à', 'xx').replace('française', 'yy')), true);
 check('"vingt cinq" (sem hífen) → erro leve único, sem palavras extras', (r => r.light === 1 && r.extras === 0)(evaluateDictation(REF, REF.replace('vingt-cinq', 'vingt cinq'))), true);
 check('"appelezvous" / hífen especial U+2011 → sem erro grave', evaluateDictation(REF, REF.replace('vingt-cinq', 'vingt‑cinq')).score, 100);
-check('œ digitado como "oe" → erro leve', (r => r.light === 1)(evaluateDictation("Ma sœur est ici.", "Ma soeur est ici.")), true);
+check('œ digitado como "oe" → certo, sem erro leve (2026-12-04: teclado brasileiro não tem a ligadura)', (r => r.light === 0 && r.score === 100)(evaluateDictation("Ma sœur est ici.", "Ma soeur est ici.")), true);
 check('"jai" sem apóstrofo → erro leve (não acerto silencioso)', (r => r.light === 1 && r.exact === r.total - 1)(evaluateDictation("J'ai faim.", "Jai faim")), true);
 check('palavra a mais penaliza', sc(REF + ' blabla') < 100, true);
 check('colar o texto 2 vezes não dá 100', sc(REF + ' ' + REF) < 100, true);
@@ -284,8 +284,10 @@ check('Acentuação: cedilha faltando → partial', accentAnswerOutcome('francai
 check('Acentuação: palavra diferente → fail (não conclui)', accentAnswerOutcome('professeur', 'étudiant'), 'fail');
 check('Acentuação: vazio → fail', accentAnswerOutcome('', 'étudiant'), 'fail');
 // Família latina, fase 2 -- casos NOVOS: (a) "oe" no lugar de "œ" = Quase (antes: fail).
-check('NOVO (a) Acentuação: "soeur" por "sœur" → partial (antes: fail)', accentAnswerOutcome('soeur', 'sœur'), 'partial');
-check('NOVO (a) Acentuação: "Ma soeur est là" por "Ma sœur est là" → partial', accentAnswerOutcome('Ma soeur est là', 'Ma sœur est là'), 'partial');
+// 2026-12-04 (autora): "oe" por "œ" é CERTO também na Acentuação (era partial); acento junto com a ligadura segue partial
+check('NOVO (a) Acentuação: "soeur" por "sœur" → ok (2026-12-04)', accentAnswerOutcome('soeur', 'sœur'), 'ok');
+check('NOVO (a) Acentuação: "Ma soeur est là" por "Ma sœur est là" → ok (2026-12-04)', accentAnswerOutcome('Ma soeur est là', 'Ma sœur est là'), 'ok');
+check('NOVO (a) Acentuação: "Ma soeur est la" (ligadura E acento) por "Ma sœur est là" → partial', accentAnswerOutcome('Ma soeur est la', 'Ma sœur est là'), 'partial');
 check('NOVO (a) Acentuação: "coeur" sem acento nenhum, frase "Le cœur à l\'école" → partial', accentAnswerOutcome("le coeur a l'ecole", "Le cœur à l'école"), 'partial');
 check('NOVO (a) Acentuação: "sœur" com œ → ok', accentAnswerOutcome('sœur', 'sœur'), 'ok');
 check('NOVO (a) Acentuação: "soeurs" por "sœur" → fail (letra a mais continua erro)', accentAnswerOutcome('soeurs', 'sœur'), 'fail');
