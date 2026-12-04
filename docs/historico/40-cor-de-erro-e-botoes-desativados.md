@@ -155,4 +155,8 @@ Causa: o cartão copiava Novo/Aprendendo/Revisar da tabela de Decks (decisão de
 - Testes: deck-browser 212/212 (caso novo do Deck sem nada para hoje), quase iguais 2770/2770 (marcador datado para o número e o
   `disabled` do cartão), revisao-proposta-a 60/60, k2f 34/34, k7 40/40, i18n sem falha nova (19 já falhavam na `main`).
   `test_desafios_css` estourou o tempo antes e depois da mudança (não toca nos Desafios). Prévia vista: fr/zh, claro/escuro, celular.
-- Em aberto: a autora ainda vai olhar A/B/C (prévia de 2026-11-28) na tela inteira da Revisão antes de decidir se mantém A.
+- **Visual do cartão desativado: opção C** (autora, 2026-12-04, depois de ver A/B/C na tela inteira da Revisão, claro/escuro/celular;
+  troca a decisão "A, fica como está" de 2026-11-28 e da P-038): sem sombra, sem borda e fundo suave `rgba(127,110,80,.08)`, também no
+  passar do mouse. Regra `.review-mode-card:disabled` em `fr/index.html` e `zh/index.html`; `pt/index.html` regerado (estava atrás do
+  fr por mudanças de outra conversa: novidades e Mural; `tests/pt-sem-trilha/test_gerador.js` voltou a passar, 1/1) e CSP atualizado.
+  Testes: csp 12/12, revisao-proposta-a 60/60, quase iguais 2770/2770; conferido na tela em fr e zh, claro e escuro (0 erros de página).
