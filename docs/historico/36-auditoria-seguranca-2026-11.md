@@ -530,3 +530,44 @@ desses: comparar com esta tabela antes de refazer.
 - **`push-send` v14 na produção** (2026-11-28, autorizado pela autora; Staging v2 antes, mesmo código, `ezbr_sha256` `ac94a876...`):
   `tests/push-cors/` 3/3 no Staging e 4/4 na produção. O site não lê esses campos (chamada "dispara e esquece"). Voltar atrás: v13 =
   commit `985c118d` de `supabase/functions/push-send/index.ts`.
+
+## Checklist de 21 itens (@c4msg, 2026-11-28): o que a tabela acima não cobria
+Só leitura; nada mudou em produção.
+- **Teste "como estranho"** (chave pública, sem login, GET com `limit=1` nas 76 tabelas/visões de `public`): 25 vazias, 44 recusadas
+  (`42501`/`PGRST205`, inclusive `profiles` e `profile_private`), 7 entregam dados e todas são catálogo sem dado pessoal (`badge_catalog`,
+  `challenges` só os 227 publicados (rascunhos: 0), `decks` só os do curso (de pessoa: 0), `notification_rules`, `notification_templates`,
+  `permission_catalog`, `role_permissions`). Detalhe leve: os 10 modelos de aviso desligados também são legíveis (só texto de mensagem).
+- **Git**: 210 versões novas desde 24/11 em todas as branches, sem chave/senha (`sb_secret_`, `re_`, `service_role`, chave privada,
+  `ghp_`, `AIza`, Notion `secret_`, Slack) e sem JWT novo.
+- **Debug**: nenhum modo de depuração ligado; o único interruptor de teste (`window.__CONSENT_TEST__`, `shared/consent.js`) só habilita
+  o aviso de cookies nos testes.
+- **Envio de arquivos (Storage)**: as 5 pastas têm limite de tamanho e só a dona logada envia/apaga. Fechadas: `mural`, `report-screenshots`
+  (leitura só admin), `support-materials` (tipos livres por decisão da autora). Abertas pelo link, de propósito: `avatars` (foto de perfil) e
+  `flashcard-media` (mídia dos cartões), ambas só com tipos de imagem/áudio.
+- **Área da professora/admin**: decide no servidor (`is_admin()` nas 16 regras, 150; papéis 075/076); esconder botão na tela é só visual.
+- **Cabeçalhos**: o GitHub Pages não deixa configurar cabeçalhos. Compensado por CSP em `<meta>` e anti-moldura (25/11); `http://` vira
+  `https://` (301). Sem HSTS e sem `X-Content-Type-Options` (limite do GitHub Pages; só mudando a hospedagem, por exemplo para a
+  Cloudflare). `access-control-allow-origin: *` nos arquivos do site é normal (arquivos públicos).
+
+## P-030 (revisão diária, 2026-12-03): iPhone com o site na Tela de Início e alertas negados
+
+A caixa de ajuda de Configurações > Notificações mostrava os passos do Android (navegador, cadeado) para o iPhone que já tem o
+site na Tela de Início e negou os alertas. Agora `pushHelpHTML('blocked')` em `shared/push-convite.js` tem um caso próprio para o
+iPhone/iPad: Ajustes do iPhone > Notificações > nome que aparece embaixo do ícone > Permitir Notificações > "Já liberei, tentar de
+novo" (chaves `push.help.iosBlocked.*`, pt-BR e en; sem citar "Francês", porque no site do chinês o ícone se chama "Chinês").
+Teste `tests/push-convite/test_playwright.js` 62/62 (4 checagens novas, B4b); `tests/i18n/test_i18n_unit.js` igual a antes (2340/2360, as 20 falhas são de outras conversas).
+
+## Adendo de Ferramentas de IA do Google Workspace (lido em 2026-12-03)
+
+E-mails do Google Cloud de 2026-11-30 (projetos `prof-brune-agenda` e `transcritor-prof-brune`) sobre os níveis Standard/Scaled das
+APIs do Workspace (Standard grátis; quem não fizer nada fica nele em 2027-04-01) e o [Workspace AI Tools Addendum](https://workspace.google.com/terms/ai-tools)
+(em vigor em 2027-02-01). Leitura do texto oficial (subagente web-fetch):
+- "GWS Access Tool" inclui qualquer software, com ou sem IA. A obrigação de MCP é só para agentes de IA; as regras de dados do item 2
+  valem para todos: 2(a) guardar só para "active, user-authorized tasks"; 2(b) 30 dias só para "Google Technical Information" (não dado
+  de usuário); 2(d) não guardar depois de desconectar; 2(e) sem scraping; 2(f) sem treino de modelo.
+- Google Agenda → site: `google_calendar_disconnect` (117) já apaga eventos, agendas e a ligação; ficam as aulas e as
+  `google_calendar_rules` (86, nome/e-mail do convidado → aluno). Cópia dos eventos: 3.741 linhas desde 2025-05. Notion:
+  `notion_disconnect` limpa o conteúdo das páginas.
+- Rotina do Banco: "Third-Party Access Tool" (conectores da Anthropic); MCP é com a Anthropic.
+- 4 perguntas no documento do advogado (aba "Auditoria de segurança"). Nada mudou no código. Lembrete para conferir o painel de uso
+  da API: `trig_01Te8WP6Bbj1HvSxSHVmMSd1` (2027-03-02). Projeto `transcritor-prof-brune`: fora do repositório, a autora vai dizer o que é.

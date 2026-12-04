@@ -436,7 +436,7 @@ async function toggleNotificationDropdown(){
   const dropdown = document.getElementById('notifications-dropdown');
   if (!dropdown) return;
   const opening = !dropdown.classList.contains('open');
-  document.querySelectorAll('.user-dropdown.open').forEach(d => d.classList.remove('open'));
+  document.querySelectorAll('.user-dropdown.open:not(.mov-fantasma)').forEach(d => d.classList.remove('open'));
   // Sem fundo escurecido aqui de propósito -- diferente do menu "Mais"
   // (folha inferior em tela cheia no mobile), notificações são sempre um
   // popover compacto ancorado no sino (ver positionNotificationsDropdown),

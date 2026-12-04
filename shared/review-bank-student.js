@@ -94,6 +94,9 @@ async function applyPendingBankReviews(){
     const card = bankReviewTargetCard(ev.teacher_flashcard_id);
     if (!card) return;
     if (card.flashcardStatus === 'active'){
+      // P-084: cartão que acabou de nascer com o estado do item (bankSeed) e não foi estudado depois: a nota da aula daquele dia ou de
+      // antes JÁ está dentro do estado do item (o Modo aula grava no item). Só confirma (ack), sem aplicar de novo.
+      if (bankSeedCoversEvent(card, ev.created_at)){ toAck.push(ev.id); return; }
       const grade = (ev.grade !== undefined && ev.grade !== null) ? Number(ev.grade) : BANK_OUTCOME_GRADE[ev.outcome];
       if (grade === undefined || !(grade >= 0 && grade <= 3)) return;
       applyMemoryGrade(card, grade, new Date(ev.created_at).getTime() || Date.now());
@@ -108,6 +111,52 @@ async function applyPendingBankReviews(){
   return applied;
 }
 
+// ---------- O cartão nasce com o progresso da AULA (migration 168; Etapa 4 de docs/i18n/pt-sem-trilha-plano.md, dona 2026-11-30) ----------
+// O cartão da professora chega "novo" na conta do aluno mesmo quando o item já tem progresso no Modo aula (ou veio do artifact com a
+// escada antiga). Aqui, cartão que NUNCA foi estudado no site recebe o estado do item (rbItemFsrsCard, a mesma conversão do Modo aula).
+// Regras: 1) cartão com qualquer histórico no site nunca muda; 2) item sem progresso (novo) não muda nada; 3) sem XP, sem sequência,
+// sem conquistas e sem estatística; 4) roda ANTES das respostas pendentes da aula (P-084, revisão diária de 2026-12-04: antes rodava
+// depois e a nota pendente dava histórico ao cartão, que ficava sem o intervalo longo do item); a nota pendente do mesmo dia ou de antes
+// já está no item e só é confirmada (bankSeedCoversEvent), então nada é contado duas vezes; 5) só conta individual (a 168 não devolve item de Turma). Marca `bankSeed` no cartão: o "Trazer meu progresso"
+// (shared/progresso-trazer.js) sabe que esse histórico veio da aula e deixa o progresso de casa entrar se for mais recente.
+// Dia (local) de uma data: a escada antiga guarda a última revisão como "meio-dia daquele dia", então a comparação é por dia.
+function bankLocalDay(ms){ const d = new Date(ms); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+function bankSeedCoversEvent(card, createdAt){
+  if (!card || !card.bankSeed || bankCardHasSiteHistory(card)) return false;
+  const ev = new Date(createdAt).getTime(), last = Number(card.bankSeed.lastReview);
+  return Number.isFinite(ev) && Number.isFinite(last) && bankLocalDay(ev) <= bankLocalDay(last);
+}
+function bankCardHasSiteHistory(card){
+  if (!card) return true;
+  const seededOnly = card.bankSeed && card.lastReview === card.bankSeed.lastReview && (card.reps || 0) === (card.bankSeed.reps || 0);
+  if (seededOnly) return false;
+  return (card.reps || 0) > 0 || (card.state && card.state !== 'new') || !!card.lastReview;
+}
+const BANK_SEED_FIELDS = ['state', 'stability', 'difficulty', 'lastReview', 'due', 'reps', 'lapses', 'fsrsReps', 'fsrsLapses', 'interval'];
+// Aplica o estado do item num cartão nunca estudado. Devolve true se mudou algo. Função pura (testável sem rede).
+function bankSeedCardFromItem(card, item, nowMs){
+  if (!card || card.flashcardStatus !== 'active' || card.bankSeed) return false;
+  if ((card.reps || 0) > 0 || (card.state && card.state !== 'new') || card.lastReview) return false;
+  if (typeof rbItemFsrsCard !== 'function') return false;
+  const st = rbItemFsrsCard(item);
+  if (!st || !st.state || st.state === 'new' || !Number.isFinite(Number(st.due))) return false;
+  BANK_SEED_FIELDS.forEach(k => { if (st[k] !== undefined && st[k] !== null) card[k] = st[k]; });
+  card.bankSeed = { from: 'aula', at: nowMs || Date.now(), lastReview: card.lastReview, reps: card.reps || 0 };
+  return true;
+}
+async function seedBankCardsFromClass(){
+  if (typeof supabaseClient === 'undefined' || typeof CURRENT_USER === 'undefined' || !CURRENT_USER) return 0;
+  if (typeof progressLoadedOk !== 'undefined' && !progressLoadedOk) return 0;
+  let res;
+  try { res = await supabaseClient.rpc('get_my_bank_card_class_state', { p_language_app_key: APP_KEY }); } catch (e) { return 0; }
+  if (!res || res.error || !Array.isArray(res.data) || !res.data.length) return 0; // banco ainda sem a 168: nada muda
+  let n = 0;
+  const now = Date.now();
+  res.data.forEach(item => { if (bankSeedCardFromItem(bankReviewTargetCard(item.teacher_flashcard_id), item, now)) n += 1; });
+  if (n) { try { await saveState(); } catch (e) { /* o próximo salvamento leva junto */ } }
+  return n;
+}
+
 let _teacherDeliveriesLastRefresh = 0;
 async function refreshTeacherDeliveries(){
   if (typeof CURRENT_USER === 'undefined' || !CURRENT_USER) return;
@@ -116,6 +165,7 @@ async function refreshTeacherDeliveries(){
   _teacherDeliveriesLastRefresh = now;
   try {
     if (typeof mergeTeacherFlashcardsIntoState === 'function') await mergeTeacherFlashcardsIntoState();
+    await seedBankCardsFromClass(); // ANTES das respostas da aula (P-084): cartão novo que chegou agora nasce com o progresso do item
     const n = await applyPendingBankReviews();
     if (typeof renderTopbarStats === 'function') renderTopbarStats();
     if (typeof muralApplyBadges === 'function') muralApplyBadges(); // +N da aba Aluno > Revisão

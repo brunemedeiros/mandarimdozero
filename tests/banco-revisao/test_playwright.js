@@ -244,6 +244,8 @@ const BANK_STUB = (who, appKey) => {
       await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false, null, { timeout: 15000 });
       const ev = (fn, arg) => page.evaluate(fn, arg);
       const L = (n, c, x) => check(`${lang}-${theme}-${width} ${n}`, c, x);
+      // Escolher aluno pelo menu (select[data-rb-pick]; com mais de 10 vira busca, o select fica escondido mas dispara 'change').
+      const pick = async (nome) => { await ev((n) => { const sel = document.querySelector('select[data-rb-pick]'); const o = [...sel.options].find(x => x.textContent.trim().startsWith(n)); sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); }, nome); await page.waitForTimeout(150); };
       const shot = async (name) => { if (SHOTS){ await page.waitForTimeout(350); await page.screenshot({ path: `${SHOTS}/${lang}-${theme}-${width}-${name}.png`, fullPage: true }); } };
       const T0 = new Date(); const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const inDays = (n) => { const d = new Date(T0); d.setDate(d.getDate() + n); return iso(d); };
@@ -295,10 +297,43 @@ const BANK_STUB = (who, appKey) => {
       await page.click('[data-cards-sub="bank"]');
       await page.waitForSelector('.rb-stu');
       L('Banco aparece (e a lista de cartões some)', await ev(() => document.getElementById('admin-flashcards-content').style.display === 'none' && document.getElementById('admin-reviewbank-content').style.display !== 'none'));
-      const groups = await ev(() => [...document.querySelectorAll('.rb-group-lbl')].map(e => e.textContent.trim()));
-      L('alunos de todos os idiomas, agrupados (francês e português), independente do idioma do site', groups.includes('Francês') && groups.includes('Português'), groups);
+      const groups = await ev(() => [...document.querySelectorAll('select[data-rb-pick] optgroup')].map(e => e.label.trim()));
+      L('menu de alunos: existe, com aria-label, grupos por idioma (francês e português), independente do idioma do site', groups.includes('Francês') && groups.includes('Português') && !!(await ev(() => document.querySelector('select[data-rb-pick]').getAttribute('aria-label'))), groups);
+      const pickOpts = await ev(() => [...document.querySelectorAll('select[data-rb-pick] option')].map(e => e.textContent.trim()));
+      L('menu: pendentes no texto da opção e arquivado marcado', pickOpts.some(c => c.startsWith('Carol') && c.includes('(2 para conferir)')) && pickOpts.some(c => c.startsWith('Sem Conta') && c.includes('(2 para conferir)')) && pickOpts.some(c => c.startsWith('Antigo') && c.includes('(arquivado)')), pickOpts);
+      L('menu: arquivado fica no fim do seu idioma', pickOpts.indexOf(pickOpts.find(c => c.startsWith('Antigo'))) > pickOpts.indexOf(pickOpts.find(c => c.startsWith('Carol'))), pickOpts);
+      L('menu: aluno atual selecionado', await ev(() => document.querySelector('select[data-rb-pick]').selectedOptions[0].textContent.startsWith('Carol')));
+      L('"Para conferir": título e pílulas só de quem tem pendentes (Carol e Sem Conta, por nome)', await ev(() => document.querySelector('.rb-todo-lbl').textContent.trim() === 'Para conferir' && [...document.querySelectorAll('.rb-stu')].map(b => b.firstChild.textContent).join('|') === 'Carol|Sem Conta'));
       const chips = await ev(() => [...document.querySelectorAll('.rb-stu')].map(e => e.textContent.replace(/\s+/g, ' ').trim()));
-      L('chips: pendentes no botão e arquivado marcado', chips.some(c => c.startsWith('Carol') && c.includes('2')) && chips.some(c => c.startsWith('Sem Conta') && c.includes('2')), chips);
+      L('pílulas: número de pendentes no botão', chips.some(c => c.startsWith('Carol') && c.includes('2')) && chips.some(c => c.startsWith('Sem Conta') && c.includes('2')), chips);
+      await pick('Evan');
+      L('escolher pelo menu troca o aluno (painel e pílulas)', await ev(() => document.querySelector('#rb-student .rb-head h3').textContent.includes('Evan') && !document.querySelector('.rb-stu[aria-pressed="true"]')), await ev(() => document.querySelector('#rb-student').textContent.slice(0, 80)));
+      await pick('Antigo');
+      L('escolher arquivado pelo menu abre o aluno', await ev(() => document.querySelector('#rb-student .rb-head h3').textContent.includes('Antigo')));
+      // sem pendentes: "Nada para conferir"; com mais de 10 alunos o menu vira busca (grupos por idioma, filtro, escolher)
+      const bak = await ev(() => { const o = { stu: RB.students.slice(), sum: JSON.parse(JSON.stringify(RB.summary)) }; Object.keys(RB.summary).forEach(k => { RB.summary[k].pendente = 0; }); rbRender(); return o; });
+      L('sem pendentes: "Nada para conferir" e nenhuma pílula', await ev(() => document.querySelectorAll('.rb-stu').length === 0 && document.querySelector('.rb-todo').textContent.includes('Nada para conferir')));
+      await ev(() => { for (let i = 0; i < 12; i++) RB.students.push({ id: 'rb-x' + i, name: 'Teste ' + String.fromCharCode(65 + i), language_app_key: i % 2 ? 'portugues' : 'frances', status: i === 11 ? 'arquivado' : 'ativo', reference_language: 'pt', lesson_dates: [] }); RB.summary['rb-x3'] = { pendente: 4 }; RB.cur = 'rb-carol'; rbRender(); });
+      await page.waitForSelector('.p-busca-select input');
+      L('mais de 10 alunos: menu vira busca (campo + lista, select escondido)', await ev(() => !!document.querySelector('.p-busca-select .p-combo-lista') && document.querySelector('select[data-rb-pick]').hidden));
+      await page.click('.p-busca-select input');
+      L('busca: títulos de idioma como linhas não clicáveis, fora da contagem de opções', await ev(() => [...document.querySelectorAll('.p-combo-grupo')].map(e => e.textContent).join() === 'Francês,Português' && !document.querySelector('.p-combo-grupo[role=option]')));
+      if (SHOTS){   // captura da aba Alunos com ~24 alunos fictícios, menu aberto e fechado
+        await ev(() => { const nomes = ['Ana', 'Bruno', 'Camila', 'Diego', 'Elisa', 'Fábio', 'Gabi', 'Hugo', 'Iris', 'João', 'Karen', 'Leo']; nomes.forEach((n, i) => { RB.students.push({ id: 'rb-y' + i, name: n, language_app_key: ['frances', 'portugues', 'mandarim'][i % 3], status: 'ativo', reference_language: 'pt', lesson_dates: [] }); if (i % 3 === 0) RB.summary['rb-y' + i] = { pendente: i + 1 }; }); });
+        await shot('alunos-menu-aberto');
+        await page.keyboard.press('Escape');
+        await ev(() => { RB.cur = 'rb-y3'; rbRender(); });
+        await shot('alunos-menu-fechado');
+        await ev(() => { RB.students.splice(RB.students.length - 12, 12); RB.cur = 'rb-carol'; rbRender(); });
+        await page.click('.p-busca-select input');
+      }
+      await page.fill('.p-busca-select input', 'teste d');
+      L('busca: filtra, mantém só o título do grupo com resultado', await ev(() => [...document.querySelectorAll('.p-combo-lista li')].filter(e => !e.hidden).map(e => e.textContent.trim()).join('|') === 'Português|Teste D (4 para conferir)'));
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(250);
+      L('busca: escolher pela lista troca o aluno', await ev(() => document.querySelector('.p-busca-select input').value.startsWith('Teste D') && RB.cur === 'rb-x3' && document.querySelector('select[data-rb-pick]').value === 'rb-x3'));
+      await ev((b) => { RB.students.length = 0; b.stu.forEach(x => RB.students.push(x)); RB.summary = b.sum; RB.cur = 'rb-carol'; rbRender(); }, bak);
+      await page.click('.rb-stu:has-text("Carol")');
       L('aluno selecionado: Carol (1º ativo do idioma 1º grupo)', await ev(() => document.querySelector('.rb-stu[aria-pressed="true"]').textContent.startsWith('Carol')));
       const counts = await ev(() => [...document.querySelectorAll('.rb-count b')].map(e => e.textContent));
       L('contagens: 4 itens, 1 aprovado, 2 pendentes, 1 cortado', JSON.stringify(counts) === '["4","1","2","1"]', counts);
@@ -613,7 +648,7 @@ const BANK_STUB = (who, appKey) => {
       L('importar: respostas antigas gravadas como importadas e já aplicadas (não vão ao aluno)', imp.reviews.length === 2 && imp.reviews.every(r => r[3] === 'importado' && r[5] === true), imp.reviews);
       L('importar: nenhum cartão criado e nada entregue', imp.cards === 0 || imp.cards === await ev(() => window.__DB.teacher_flashcards.filter(c => c.student_id === 'S2' || c.student_id === 'S3').length));
       L('importar: Manual substituído quando marcado', imp.manual.includes('Manual antigo'), imp.manual);
-      L('importar: tela recarrega com os alunos novos no Banco', await ev(() => [...document.querySelectorAll('.rb-stu')].some(b => b.textContent.startsWith('Ana Importada'))));
+      L('importar: tela recarrega com os alunos novos no Banco', await ev(() => [...document.querySelectorAll('select[data-rb-pick] option')].some(b => b.textContent.startsWith('Ana Importada'))));
       // 2ª importação: não duplica e não sobrescreve o que foi mexido no site
       await ev(() => { const i = window.__DB.review_bank_items.find(x => x.import_key === 'i001' && x.question === 'traffic'); i.status = 'cortado'; i.question = 'traffic (editado aqui)'; });
       await page.evaluate(() => { document.querySelector('details#rb-import').open = true; });
@@ -748,7 +783,7 @@ const BANK_STUB = (who, appKey) => {
       })());
 
       // apagar aluno: bloqueado (tem cartão) e liberado (vazio)
-      await page.click('.rb-stu:has-text("Bloqueada")');
+      await pick('Bloqueada');
       await page.waitForSelector('[data-rb="student-edit"]');
       await page.click('[data-rb="student-edit"]');
       await page.click('[data-rb="student-delete"]');
@@ -758,7 +793,7 @@ const BANK_STUB = (who, appKey) => {
       await page.click('[data-rb="del-archive"]');
       await page.waitForFunction(() => window.__DB.review_bank_students.find(s => s.id === 'rb-blk').status === 'arquivado');
       L('apagar aluno: "só arquivar" arquiva', true);
-      await page.click('.rb-stu:has-text("Antigo")');
+      await pick('Antigo');
       await page.waitForSelector('[data-rb="student-edit"]');
       await page.click('[data-rb="student-edit"]');
       await page.click('[data-rb="student-delete"]');
@@ -771,7 +806,7 @@ const BANK_STUB = (who, appKey) => {
       await shot('gerenciar-apagar');
       await page.click('#rb-del-go');
       await page.waitForFunction(() => !window.__DB.review_bank_students.some(s => s.id === 'rb-old'));
-      L('apagar aluno: some do banco e da lista', await ev(() => ![...document.querySelectorAll('.rb-stu')].some(b => b.textContent.startsWith('Antigo'))));
+      L('apagar aluno: some do banco e da lista', await ev(() => ![...document.querySelectorAll('select[data-rb-pick] option')].some(b => b.textContent.startsWith('Antigo'))));
 
       // ---------- aluno: Observação só depois de responder ----------
       await ev(([appKey, stub]) => {
@@ -813,7 +848,7 @@ const BANK_STUB = (who, appKey) => {
             res.obsBefore = mount.querySelector('.review-observation') ? 1 : 0;
             const input = mount.querySelector('#cloze-review-input'); input.value = typed;
             mount.querySelector('#cloze-review-verify-btn').click();
-            res.almostLabel = !!mount.querySelector('.review-almost'); res.obsAfter = !!mount.querySelector('.review-observation');
+            res.almostLabel = !!mount.querySelector('.review-almost'); res.obsAfter = !!mount.querySelector('.review-observation') || /Concorda com o sujeito/.test((mount.querySelector('.painel-resposta .pr-explicacao') || {}).textContent || ''); // 2026-12-01: a Observação virou a fala da Prof. Brune no painel de resposta
             const msg = (mount.querySelector('.review-almost') || {}).textContent || '';
             const btns = mount.querySelectorAll('.typed-grade .grade-btn').length;
             if (btns) mount.querySelector('.typed-grade [data-grade="' + (pick || 2) + '"]').click(); else mount.querySelector('#cloze-continue-btn').click();

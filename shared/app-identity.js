@@ -13,14 +13,24 @@ window.APP_IDENTITY = {
       "themeColor": "#3498D6",
       "backgroundColor": "#FAF5EA",
       "name": "Francês com Prof. Brune",
-      "shortName": "Francês"
+      "shortName": "Francês",
+      "manifestLang": "pt-BR"
     },
     "zh": {
       "description": "Aprenda chinês (mandarim) com Prof. Brune",
       "themeColor": "#C0231F",
       "backgroundColor": "#FBF4E8",
       "name": "Chinês com Prof. Brune",
-      "shortName": "Chinês"
+      "shortName": "Chinês",
+      "manifestLang": "pt-BR"
+    },
+    "pt": {
+      "description": "Learn Brazilian Portuguese with Prof. Brune",
+      "themeColor": "#009C3B",
+      "backgroundColor": "#FAF5EA",
+      "name": "Portuguese with Prof. Brune",
+      "shortName": "Portuguese",
+      "manifestLang": "en"
     }
   }
 };

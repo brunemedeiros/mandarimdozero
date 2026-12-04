@@ -1,8 +1,9 @@
 // ---------- Mural da professora (migration 087, Etapa 4 do plano) ----------
 // Plano e decisões da autora: docs/plano-professora-privacidade.md ("Etapa 4").
 //
-// Professora (Painel da professora > Mural): seletor Turmas | Alunos. Turmas lista as turmas (criar, alunos, link,
-// nome, apagar); Alunos lista só quem NÃO está em turma (mural individual). Em cada mural: escrever, anexar PDF ou
+// Professora (Painel da professora > Mural; redesenho de 2026-11-30, sem a aba Pessoas): pílula "Início" (resumos e um
+// cartão por turma e por aluno individual) + um menu "Turmas | Alunos" + "Nova turma". No mural da turma, a coluna tem
+// Pessoas (menu de múltipla escolha), Link da turma e Apagar turma; o nome muda pela capa (✏️). Em cada mural: escrever, anexar PDF ou
 // imagem, "Para" a turma toda ou um aluno só, editar/apagar os próprios recados, apagar qualquer post/comentário.
 // Aluno (item "Aluno" > Mural, "+N" no item Aluno e no Mais): o mural individual com a professora e o de cada turma. Posta, comenta e
 // só apaga o que é dele. Link ?turma=CODIGO: cartão para entrar na turma (vira aluno se ainda não for).
@@ -17,10 +18,9 @@ const MURAL_MAX_BYTES = 10 * 1024 * 1024;
 const MURAL_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 const MURAL_CODE_KEY = 'pendingClassroomCode';
 const MURAL_CODE_RE = /^[a-z0-9]{10}$/;
-const MURAL_LANG_DIR = { frances: 'fr', mandarim: 'zh' };
 const MURAL_STATE = {
   list: null,
-  teacher: { tab: 'mural', sel: null, links: {} },
+  teacher: { sel: null, links: {}, covers: {}, focusPeople: false, homeSeq: 0 },
   student: { key: null },
   files: new Map(),     // composer (elemento) -> [{ blob, name, type, size }]
   badgeTimer: null,
@@ -353,6 +353,7 @@ async function renderMuralFeed(board, ctx){
   const posts = Array.isArray(data.posts) ? data.posts : [];
   feed.innerHTML = posts.length ? posts.map(p => muralPostHTML(p, ctx)).join('') : `<p class="profile-empty-note">${t('mural.empty')}</p>`;
   const reload = () => renderMuralFeed(board, ctx);
+  if (data.is_teacher && data.classroom) MURAL_STATE.teacher.covers[data.classroom.id] = data.classroom.cover_color || null;
   const coverSlot = board.querySelector('.mc-cover-slot');
   if (coverSlot){ coverSlot.innerHTML = muralCoverHTML(ctx, data); muralFillCoverPhoto(coverSlot); wireMuralCover(coverSlot, ctx, data, reload); }
   const side = board.querySelector('.mc-side');
@@ -362,7 +363,7 @@ async function renderMuralFeed(board, ctx){
     muralSideHTML(ctx, data).then(html => {
       side.innerHTML = html;
       side.querySelectorAll('[data-mural-open-lesson]').forEach(b => b.addEventListener('click', () => muralOpenLesson(ctx)));
-      side.querySelector('[data-mural-open-people]')?.addEventListener('click', () => { MURAL_STATE.teacher.tab = 'pessoas'; renderTeacherMuralSection(); });
+      if (data.is_teacher) wireMuralSide(side, ctx);
       side.querySelector('[data-mural-review]')?.addEventListener('click', () => { if (typeof startClassReviewSession === 'function') startClassReviewSession(); });
     }).catch(e => { console.error('Erro na coluna do mural:', e); side.innerHTML = ''; });
   }
@@ -512,7 +513,9 @@ function muralCoverHTML(ctx, data){
   const lang = escapeHTML(muralLangWord(APP_KEY));
   let title, sub;
   if (c){
-    title = escapeHTML(c.name);
+    title = isTeacher
+      ? `<button type="button" class="mc-cover-name" data-mural-rename aria-label="${escapeHTML(t('mural.cover.renameAria', { name: c.name }))}" title="${escapeHTML(t('mural.cover.rename'))}">${escapeHTML(c.name)}<span class="mc-cover-pencil" aria-hidden="true">✏️</span></button>`
+      : escapeHTML(c.name);
     const n = (ctx.members || []).length;
     sub = isTeacher ? `${lang} · ${escapeHTML(tp('mural.cover.members', n, { n }))}` : `${lang} · ${escapeHTML(t('mural.cover.with', { name: data.teacher?.name || '' }))}`;
   } else if (isTeacher){
@@ -558,6 +561,7 @@ async function muralFillCoverPhoto(slot){
 function wireMuralCover(slot, ctx, data, reload){
   const c = data.classroom;
   if (!data.is_teacher || !c) return;
+  wireMuralRename(slot, c);
   const btn = slot.querySelector('[data-mural-cover-edit]');
   const box = slot.querySelector('.mc-cover-editor');
   btn?.addEventListener('click', () => { box.hidden = !box.hidden; btn.setAttribute('aria-expanded', String(!box.hidden)); });
@@ -586,7 +590,87 @@ function wireMuralCover(slot, ctx, data, reload){
   });
 }
 
+// Nome da turma direto na capa (só a professora): toca no nome, edita, Enter/Salvar grava e Esc cancela.
+function wireMuralRename(slot, c){
+  const btn = slot.querySelector('[data-mural-rename]');
+  if (!btn) return;
+  const h = btn.closest('.mc-cover-title');
+  btn.addEventListener('click', () => {
+    const keep = h.innerHTML;
+    h.innerHTML = `
+      <form class="mc-rename-form">
+        <label class="sr-only" for="mc-rename-${c.id}">${t('mural.cover.rename')}</label>
+        <input id="mc-rename-${c.id}" class="mc-rename-input" maxlength="60" autocomplete="off" value="${escapeHTML(c.name)}">
+        <button type="submit" class="mc-rename-btn">${t('mural.save')}</button>
+        <button type="button" class="mc-rename-btn mc-rename-cancel" data-mural-rename-cancel>${t('mural.cancel')}</button>
+      </form>`;
+    const form = h.querySelector('form');
+    const input = form.querySelector('input');
+    const cancel = () => { h.innerHTML = keep; wireMuralRename(slot, c); h.querySelector('[data-mural-rename]')?.focus(); };
+    input.focus(); input.select();
+    input.addEventListener('keydown', (e) => { if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); cancel(); } });
+    form.querySelector('[data-mural-rename-cancel]').addEventListener('click', cancel);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = input.value.trim();
+      if (name === c.name){ cancel(); return; }
+      const res = await muralRpc('mural_save_classroom', { p_lang: APP_KEY, p_id: c.id, p_name: input.value });
+      if (res.error){ showToast(muralErrorText(res.error)); input.focus(); return; }
+      showToast(t('mural.manage.saved'));
+      renderTeacherMuralSection();
+    });
+  });
+}
+
 // Coluna ao lado: próximas aulas (professora: desta turma/aluno; aluno: as suas) e, para o aluno, a revisão de hoje.
+// Professora (redesenho de 2026-11-30, sem a aba Pessoas): turma ganha as caixas Pessoas (menu de múltipla escolha) e
+// Link da turma (com Apagar turma no fim); mural individual ganha a caixa curta do aluno (turmas + ficha).
+// ---------- Links da aula (166/167): Meet da turma e do aluno individual, caderno do Banco ----------
+// Só aceita https (o banco também confere). Falha de rede = sem links, o mural continua.
+function muralSafeHttps(u){ return typeof u === 'string' && /^https:\/\/[^\s<>"']+$/.test(u) ? u : ''; }
+async function muralTeacherClassLinks(){
+  try {
+    const res = await muralRpc('teacher_class_links', { p_lang: APP_KEY });
+    if (!res || res.error) return {};
+    (res.classrooms || []).forEach(c => { c.meet_url = muralSafeHttps(c.meet_url); });
+    (res.students || []).forEach(x => { x.meet_url = muralSafeHttps(x.meet_url); x.notebook_url = muralSafeHttps(x.notebook_url); });
+    return res;
+  } catch (e) { return {}; }
+}
+async function muralMyClassLinks(){
+  try {
+    const res = await muralRpc('my_class_links', { p_lang: APP_KEY });
+    if (!res || res.error) return {};
+    res.meet_url = muralSafeHttps(res.meet_url); res.notebook_url = muralSafeHttps(res.notebook_url);
+    (res.classrooms || []).forEach(c => { c.meet_url = muralSafeHttps(c.meet_url); });
+    return res;
+  } catch (e) { return {}; }
+}
+// Campo do Meet (só a professora): turma ('classroom', id da turma) ou aluno individual ('student', id do aluno).
+function muralMeetFormHTML(kind, id, url){
+  return `
+      <form class="mc-meet-form" data-mural-meet-form="${kind}" data-id="${escapeHTML(String(id))}" novalidate>
+        <label class="mc-card-title" for="mc-meet-${kind}-${escapeHTML(String(id))}">${t('mural.meet.label')}</label>
+        <div class="mc-meet-row">
+          <input id="mc-meet-${kind}-${escapeHTML(String(id))}" class="profile-edit-input" type="url" inputmode="url" autocomplete="off" placeholder="https://meet.google.com/..." value="${escapeHTML(url || '')}">
+          <button type="submit" class="btn btn-secondary mural-small-btn">${t('mural.meet.save')}</button>
+        </div>
+        ${url ? `<a class="mural-text-btn mc-card-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${t('mural.links.meet')}</a>` : ''}
+      </form>`;
+}
+function wireMuralMeetForms(side){
+  side.querySelectorAll('[data-mural-meet-form]').forEach(f => f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const val = f.querySelector('input').value.trim();
+    if (val && !/^https:\/\//.test(val)){ showToast(t('mural.meet.invalid')); return; }
+    const res = f.dataset.muralMeetForm === 'classroom'
+      ? await muralRpc('mural_set_classroom_meet', { p_id: Number(f.dataset.id), p_url: val })
+      : await muralRpc('teacher_set_student_meet', { p_student: f.dataset.id, p_lang: APP_KEY, p_url: val });
+    if (!res || res.error){ showToast(res && res.error === 'invalid_url' ? t('mural.meet.invalid') : muralErrorText(res && res.error)); return; }
+    showToast(t('mural.meet.saved'));
+  }));
+}
+
 async function muralSideHTML(ctx, data){
   const parts = [];
   let next = [];
@@ -609,13 +693,26 @@ async function muralSideHTML(ctx, data){
         : `<p class="mural-meta">${t('mural.side.noNext')}</p>`}
       <button type="button" class="mural-text-btn mc-card-link" data-mural-open-lesson>${t('mural.side.seeAll')}</button>
     </section>`);
-  if (data.is_teacher && ctx.classroomId){
-    const n = (ctx.members || []).length;
+  if (data.is_teacher && ctx.classroomId && ctx.classroom){
+    const links = await muralTeacherClassLinks();
+    const room = (links.classrooms || []).find(x => x.id === ctx.classroomId) || {};
+    parts.push(muralPeopleBoxHTML(ctx.classroom, ctx.roster || []));
+    parts.push(muralLinkBoxHTML(ctx.classroom, room.meet_url || ''));
+  }
+  if (data.is_teacher && !ctx.classroomId && ctx.studentId){
+    const rooms = ctx.rooms || [];
     parts.push(`
-      <section class="mc-card">
-        <h4 class="mc-card-title">${t('mural.tab.people')}</h4>
-        <p class="mural-meta">${escapeHTML(tp('mural.cover.members', n, { n }))}</p>
-        <button type="button" class="mural-text-btn mc-card-link" data-mural-open-people>${t('mural.side.peopleCta')}</button>
+      <section class="mc-card mc-student-card">
+        <h4 class="mc-card-title">${t('mural.people.aboutTitle')}</h4>
+        <p class="mural-meta">${rooms.length ? escapeHTML(t('mural.people.rooms', { list: rooms.join(', ') })) : t('mural.people.noRoom')}</p>
+        <button type="button" class="mural-text-btn mc-card-link" data-mural-ficha="${escapeHTML(ctx.studentId)}">${t('mural.people.openFicha')}</button>
+      </section>`);
+    const links = await muralTeacherClassLinks();
+    const me = (links.students || []).find(x => x.student_id === ctx.studentId) || {};
+    parts.push(`
+      <section class="mc-card mc-links-card">
+        ${muralMeetFormHTML('student', ctx.studentId, me.meet_url || '')}
+        ${me.notebook_url ? `<a class="mc-link-row" href="${escapeHTML(me.notebook_url)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📓</span> ${t('mural.links.studentNotebook')} <span class="mural-meta">${t('mural.links.docs')}</span></a>` : ''}
       </section>`);
   }
   if (!data.is_teacher){
@@ -627,8 +724,205 @@ async function muralSideHTML(ctx, data){
         <p class="mural-meta">${n ? escapeHTML(tp('mural.side.reviewN', n, { n })) : t('mural.side.reviewNone')}</p>
         ${n ? `<button type="button" class="btn btn-primary mural-small-btn" data-mural-review>${t('mural.side.reviewCta')}</button>` : ''}
       </section>`);
+    const my = await muralMyClassLinks();
+    const room = ctx.classroomId ? (my.classrooms || []).find(x => x.id === ctx.classroomId) : null;
+    const meet = (room && room.meet_url) || my.meet_url || '';
+    const nb = my.notebook_url || '';
+    if (meet || nb) parts.push(`
+      <section class="mc-card mc-links-card">
+        <h4 class="mc-card-title">${t('mural.links.title')}</h4>
+        ${nb ? `<a class="mc-link-row" href="${escapeHTML(nb)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📓</span> ${t('mural.links.notebook')} <span class="mural-meta">${t('mural.links.docs')}</span></a>` : ''}
+        ${meet ? `<a class="mc-link-row" href="${escapeHTML(meet)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🎥</span> ${t('mural.links.meet')} <span class="mural-meta">${t('mural.links.meetSvc')}</span></a>` : ''}
+      </section>`);
   }
   return parts.join('');
+}
+
+// Liga o que a coluna da professora tem de ação (Pessoas, Link, Apagar, ficha). Chamado depois de pôr o HTML.
+function wireMuralSide(side, ctx){
+  const box = side.querySelector('.mc-people-box');
+  if (box && ctx.classroom) wireMuralPeopleBox(box, ctx.classroom);
+  const link = side.querySelector('.mc-link-card');
+  if (link && ctx.classroom) wireMuralLinkBox(link, ctx.classroom);
+  side.querySelector('[data-mural-ficha]')?.addEventListener('click', (e) => muralOpenFicha(e.currentTarget.dataset.muralFicha));
+  wireMuralMeetForms(side);
+  if (box && MURAL_STATE.teacher.focusPeople){
+    MURAL_STATE.teacher.focusPeople = false;
+    box.scrollIntoView({ block: 'center' });
+    box.querySelector('.mc-pp-btn')?.focus({ preventScroll: true });
+  }
+}
+
+function muralOpenFicha(id){
+  switchTeacherPanelSection('students');
+  // A ficha abre pelo vínculo; espera a lista de alunos carregar (até ~3 s).
+  let tries = 0;
+  const tryOpen = () => {
+    const link = typeof STUDENT_VIEW !== 'undefined' && (STUDENT_VIEW.links || []).find(l => l.student_id === id && l.language_app_key === APP_KEY);
+    if (link && typeof openStudentFicha === 'function') return openStudentFicha(link.id);
+    if (++tries < 30) setTimeout(tryOpen, 100);
+  };
+  setTimeout(tryOpen, 100);
+}
+
+// Busca de nome ou @ (Pessoas da turma): uma regra só para o menu inteiro.
+function muralNameMatches(hay, q){
+  const s = String(q || '').trim().toLowerCase().replace(/^@/, '');
+  return !s || String(hay || '').includes(s);
+}
+
+// Pasta do site pelo registro (T9, 2026-11-30): a turma de português leva ao /pt, não ao /fr; o idioma é o da TURMA.
+function muralClassroomURL(code, appKey){
+  const dir = LanguageRegistry.folderOf(appKey || APP_KEY) || LanguageRegistry.folderOf(APP_KEY);
+  const folders = Object.values(LanguageRegistry.folderMap()).join('|');
+  const root = window.location.pathname.replace(new RegExp('(?:' + folders + ')\\/(?:index\\.html)?$'), '');
+  return `${window.location.origin}${root}${dir}/?turma=${encodeURIComponent(code)}`;
+}
+
+// ---------- Pessoas da turma: menu de múltipla escolha (regras em .claude/rules/menus-suspensos.md) ----------
+// Botão com avatares e nomes; aberto: busca, "Na turma (N)" marcados em cima, "Outros alunos ativos" embaixo
+// (só vínculo ativo neste idioma: é o roster do mural_list) e "Salvar alunos" (mural_set_classroom_members).
+function muralPeopleBoxHTML(c, roster){
+  const memberSet = new Set(c.members || []);
+  const inC = roster.filter(s => memberSet.has(s.id));
+  const others = roster.filter(s => !memberSet.has(s.id));
+  const row = (s) => `
+    <li data-member-name="${escapeHTML(((s.name || '') + ' ' + (s.username || '')).toLowerCase())}">
+      <label class="mural-member mc-pp-item"><input type="checkbox" value="${escapeHTML(s.id)}"${memberSet.has(s.id) ? ' checked' : ''}>
+        ${muralAvatarHTML(s, 'mural-avatar mural-avatar-xs')}<span class="mc-pp-name">${escapeHTML(s.name || '')}</span>
+        ${s.username ? `<span class="mural-meta">@${escapeHTML(s.username)}</span>` : ''}</label></li>`;
+  const names = inC.map(s => s.name || s.username || '').join(', ');
+  const popId = `mc-pp-pop-${c.id}`;
+  return `
+    <section class="mc-card mc-people-box" id="mc-people-${c.id}">
+      <h4 class="mc-card-title" id="mc-pp-title-${c.id}">${t('mural.tab.people')}</h4>
+      ${roster.length ? `
+      <div class="mc-pp">
+        <button type="button" class="mc-pp-btn" aria-haspopup="true" aria-expanded="false" aria-controls="${popId}"
+          aria-label="${escapeHTML(t('mural.people.btnAria', { names: names || t('mural.people.none') }))}">
+          ${inC.length ? `<span class="mc-pp-avs" aria-hidden="true">${inC.slice(0, 3).map(s => muralAvatarHTML(s, 'mural-avatar mural-avatar-xs')).join('')}</span>` : ''}
+          <span class="mc-pp-names">${escapeHTML(names || t('mural.people.none'))}</span>
+          <span class="mc-pp-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="mc-pp-pop" id="${popId}" role="group" aria-labelledby="mc-pp-title-${c.id}" hidden>
+          <label class="sr-only" for="mc-pp-q-${c.id}">${t('mural.manage.filter')}</label>
+          <input id="mc-pp-q-${c.id}" class="profile-edit-input mc-pp-search" autocomplete="off" placeholder="${escapeHTML(t('mural.manage.filter'))}">
+          <div class="mc-pp-scroll">
+            ${inC.length ? `<p class="mc-pp-group">${escapeHTML(t('mural.people.inClass', { n: inC.length }))}</p><ul class="mc-pp-list">${inC.map(row).join('')}</ul>` : ''}
+            ${others.length ? `<p class="mc-pp-group">${t('mural.people.others')}</p><ul class="mc-pp-list">${others.map(row).join('')}</ul>` : ''}
+            <p class="mural-meta mc-pp-nomatch" hidden>${t('mural.people.noMatch')}</p>
+          </div>
+          <p class="mural-composer-hint mc-pp-hint">${t('mural.manage.membersHint')}</p>
+          <button type="button" class="btn btn-primary mural-small-btn mc-pp-save" data-mural-save-members>${t('mural.manage.saveMembers')}</button>
+        </div>
+      </div>` : `<p class="mural-meta">${t('mural.noStudents')}</p>`}
+    </section>`;
+}
+
+function wireMuralPeopleBox(box, c){
+  const wrap = box.querySelector('.mc-pp');
+  if (!wrap) return;
+  const btn = wrap.querySelector('.mc-pp-btn');
+  const pop = wrap.querySelector('.mc-pp-pop');
+  const search = pop.querySelector('.mc-pp-search');
+  const items = () => [search, ...pop.querySelectorAll('.mc-pp-list input[type="checkbox"]'), pop.querySelector('[data-mural-save-members]')];
+  const outside = (e) => { if (!wrap.contains(e.target)) close(false); };
+  function close(focusBtn){
+    if (pop.hidden) return;
+    pop.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('mousedown', outside, true);
+    if (focusBtn) btn.focus();
+  }
+  function open(){
+    pop.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    if (window.MenusSuspensos) window.MenusSuspensos.abrirAcima(wrap, btn, pop);
+    document.addEventListener('mousedown', outside, true);
+    search.focus();
+  }
+  btn.addEventListener('click', () => (pop.hidden ? open() : close(true)));
+  btn.addEventListener('keydown', (e) => { if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && pop.hidden){ e.preventDefault(); open(); } });
+  pop.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(true); return; }
+    if (e.key === 'Enter' && e.target.type === 'checkbox'){ e.preventDefault(); e.target.click(); return; }
+    if (e.key === 'Enter' && e.target === search){ e.preventDefault(); return; }
+    if (e.target === search && (e.key === 'Home' || e.key === 'End')) return;   // no campo, Home/End andam no texto
+    if (window.MenusSuspensos) window.MenusSuspensos.setas(e, items());
+  });
+  search.addEventListener('input', () => {
+    let any = false;
+    pop.querySelectorAll('.mc-pp-list').forEach(ul => {
+      let shown = 0;
+      ul.querySelectorAll('[data-member-name]').forEach(li => { li.hidden = !muralNameMatches(li.dataset.memberName, search.value); if (!li.hidden) shown++; });
+      const title = ul.previousElementSibling;
+      if (title && title.classList.contains('mc-pp-group')) title.hidden = !shown;
+      ul.hidden = !shown;
+      if (shown) any = true;
+    });
+    pop.querySelector('.mc-pp-nomatch').hidden = any;
+  });
+  pop.querySelector('[data-mural-save-members]').addEventListener('click', async () => {
+    const ids = [...pop.querySelectorAll('.mc-pp-list input:checked')].map(i => i.value);
+    const res = await muralRpc('mural_set_classroom_members', { p_id: c.id, p_student_ids: ids });
+    if (res.error){ showToast(muralErrorText(res.error)); return; }
+    close(false);
+    showToast(t('mural.manage.saved'));
+    renderTeacherMuralSection();
+  });
+}
+
+// ---------- Link da turma (+ Apagar turma no fim) ----------
+function muralLinkBoxHTML(c, meetUrl){
+  return `
+    <section class="mc-card mc-link-card">
+      ${muralMeetFormHTML('classroom', c.id, meetUrl)}
+      <h4 class="mc-card-title">${t('mural.manage.link')}</h4>
+      <p class="mural-composer-hint">${t('mural.manage.linkHint')}</p>
+      <div class="mural-link-box"><button type="button" class="btn btn-secondary mural-small-btn" data-mural-link>${t('mural.manage.linkCreate')}</button></div>
+      <button type="button" class="mural-text-btn is-danger mc-del-classroom" data-mural-del-classroom>${t('mural.manage.delete')}</button>
+    </section>`;
+}
+
+function wireMuralLinkBox(host, c){
+  const linkBox = host.querySelector('.mural-link-box');
+  const showLink = (code) => {
+    const url = muralClassroomURL(code, c.language_app_key);
+    const msg = t('mural.manage.linkWhatsText', { name: c.name, url });
+    linkBox.innerHTML = `
+      <div class="tinv-link-field"><label class="sr-only" for="mural-link-${c.id}">${t('mural.manage.link')}</label>
+        <input id="mural-link-${c.id}" class="profile-edit-input" readonly value="${escapeHTML(url)}"></div>
+      <div class="tinv-link-actions">
+        <button type="button" class="btn btn-primary tinv-small-btn" data-mural-link-copy>${t('tinvite.link.copy')}</button>
+        <a class="btn btn-secondary tinv-small-btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${t('tinvite.link.whatsapp')}</a>
+        <button type="button" class="btn tinv-ghost tinv-small-btn" data-mural-link-reset>${t('tinvite.link.reset')}</button>
+      </div>`;
+    linkBox.querySelector('input').addEventListener('focus', (e) => e.target.select());
+    linkBox.querySelector('[data-mural-link-copy]').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(url); showToast(t('tinvite.link.copied')); }
+      catch (e) { const el = linkBox.querySelector('input'); el.focus(); el.select(); }
+    });
+    linkBox.querySelector('[data-mural-link-reset]').addEventListener('click', async () => {
+      if (!confirm(t('tinvite.link.resetConfirm'))) return;
+      const res = await muralRpc('mural_classroom_link', { p_id: c.id, p_reset: true });
+      if (res.error){ showToast(muralErrorText(res.error)); return; }
+      MURAL_STATE.teacher.links[c.id] = res.code; showLink(res.code);
+    });
+  };
+  if (MURAL_STATE.teacher.links[c.id]) showLink(MURAL_STATE.teacher.links[c.id]);
+  else linkBox.querySelector('[data-mural-link]').addEventListener('click', async () => {
+    const res = await muralRpc('mural_classroom_link', { p_id: c.id, p_reset: false });
+    if (res.error){ showToast(muralErrorText(res.error)); return; }
+    MURAL_STATE.teacher.links[c.id] = res.code; showLink(res.code);
+  });
+  host.querySelector('[data-mural-del-classroom]').addEventListener('click', async () => {
+    if (!confirm(t('mural.manage.deleteConfirm', { name: c.name }))) return;
+    const res = await muralRpc('mural_delete_classroom', { p_id: c.id });
+    if (res.error){ showToast(muralErrorText(res.error)); return; }
+    await muralRemoveFiles(res.removed_paths);
+    MURAL_STATE.teacher.sel = 'all';
+    renderTeacherMuralSection();
+  });
 }
 
 function muralOpenLesson(ctx){
@@ -669,9 +963,8 @@ function mountMuralBoard(host, ctx, teacherId){
   renderMuralFeed(board, ctx);
 }
 
-// ---------- Professora: Mural | Pessoas ----------
-// sel: 'all' | 'c:<turma>' | 's:<aluno>'. "Todos" só existe em Pessoas (o mural é sempre de alguém).
-// Aulas e Materiais viraram abas do painel (2026-11-10, shared/teacher-panel.js).
+// ---------- Professora: Início + mural de cada turma/aluno (redesenho de 2026-11-30, sem a aba Pessoas) ----------
+// sel: 'all' (Início) | 'c:<turma>' | 's:<aluno>'. Aulas e Materiais são abas do painel (2026-11-10, shared/teacher-panel.js).
 function muralShowTeacherBox(ids){
   ['mural', 'classlogs', 'materials', 'people'].forEach(s => {
     const el = document.getElementById(`admin-${s}-content`);
@@ -687,33 +980,25 @@ async function renderTeacherMuralSection(){
   const list = await muralLoadList();
   muralApplyBadges();
   const st = MURAL_STATE.teacher;
-  if (!['mural', 'pessoas'].includes(st.tab)) st.tab = 'mural';
   const tch = list?.as_teacher || null;
   if (!tch){ muralShowTeacherBox(['mural']); wrap.innerHTML = `<p class="profile-empty-note">${muralErrorText('not_authorized')}</p>`; return; }
+  if (window.Novidades?.mostrar) window.Novidades.mostrar('mural-professora-2026-11');
   const classrooms = tch.classrooms || [];
   const roster = tch.roster || [];
   // Sem a lista do Mural não dá para conferir a escolha: fica a que veio (ex.: aluno aberto pela ficha em Alunos).
-  const valid = list?.as_teacher ? new Set(['all', ...classrooms.map(c => 'c:' + c.id), ...roster.map(s => 's:' + s.id)]) : null;
-  if (!st.sel || (valid && !valid.has(st.sel))) st.sel = 'all';
-  if (st.tab === 'mural' && st.sel === 'all') st.sel = classrooms.length ? 'c:' + classrooms[0].id : (roster.length ? 's:' + roster[0].id : 'all');
-  const cUnread = (c) => c.unread || 0;
-  const studentSel = st.sel.startsWith('s:') ? st.sel.slice(2) : '';
-  const tabBtn = (key, label, n) => `<button type="button" class="deck-topbar-btn${st.tab === key ? ' is-active' : ''}" role="tab" aria-selected="${st.tab === key}" data-mural-tab="${key}">${label}${muralCountHTML(n || 0)}</button>`;
-  const allUnread = classrooms.reduce((a, c) => a + cUnread(c), 0) + roster.reduce((a, s) => a + (s.unread || 0), 0);
+  const valid = new Set(['all', ...classrooms.map(c => 'c:' + c.id), ...roster.map(s => 's:' + s.id)]);
+  if (!st.sel || !valid.has(st.sel)) st.sel = 'all';
+  const opt = (v, label, n) => `<option value="${escapeHTML(v)}"${st.sel === v ? ' selected' : ''}>${escapeHTML(label)}${n ? ` (${n})` : ''}</option>`;
   if (shell){
     shell.innerHTML = `
       <div class="mc-shell">
-        <div class="deck-topbar panel-subnav mc-tabs" role="tablist" aria-label="${escapeHTML(t('mural.title'))}">
-          ${tabBtn('mural', t('mural.tab.mural'), allUnread)}${tabBtn('pessoas', t('mural.tab.people'))}
-        </div>
         <div class="mc-picker">
-          <span class="mc-picker-label">${t('mural.pick.label')}</span>
-          ${st.tab !== 'mural' ? muralChipHTML('data-mural-sel="all"', t('mural.pick.all'), 0, st.sel === 'all') : ''}
-          ${classrooms.map(c => muralChipHTML(`data-mural-sel="c:${c.id}"`, c.name, cUnread(c), st.sel === 'c:' + c.id)).join('')}
-          ${roster.length ? `<label class="mc-student-pick"><span class="sr-only">${t('mural.pick.student')}</span>
-            <select class="profile-edit-input${studentSel ? ' is-active' : ''}" data-mural-student-select data-p-busca>
-              <option value="">${t('mural.pick.student')}</option>
-              ${roster.map(s => `<option value="${escapeHTML(s.id)}"${s.id === studentSel ? ' selected' : ''}>${escapeHTML(s.name || '')}${s.unread ? ` (${s.unread})` : ''}</option>`).join('')}
+          ${muralChipHTML('data-mural-sel="all"', t('mural.pick.home'), 0, st.sel === 'all')}
+          ${classrooms.length || roster.length ? `<label class="mc-student-pick"><span class="sr-only">${t('mural.pick.any')}</span>
+            <select class="profile-edit-input${st.sel !== 'all' ? ' is-active' : ''}" data-mural-pick data-p-busca aria-label="${escapeHTML(t('mural.pick.any'))}">
+              <option value="">${t('mural.pick.any')}</option>
+              ${classrooms.length ? `<optgroup label="${escapeHTML(t('mural.mode.classrooms'))}">${classrooms.map(c => opt('c:' + c.id, c.name, c.unread || 0)).join('')}</optgroup>` : ''}
+              ${roster.length ? `<optgroup label="${escapeHTML(t('mural.mode.students'))}">${roster.map(s => opt('s:' + s.id, s.name || s.username || '', s.unread || 0)).join('')}</optgroup>` : ''}
             </select></label>` : ''}
           <button type="button" class="mural-chip mural-chip-new" data-mural-new>${t('mural.newClassroom')}</button>
         </div>
@@ -725,11 +1010,10 @@ async function renderTeacherMuralSection(){
           <p class="profile-edit-error" role="alert"></p>
         </form>
       </div>`;
-    shell.querySelectorAll('[data-mural-tab]').forEach(b => b.addEventListener('click', () => { st.tab = b.dataset.muralTab; renderTeacherMuralSection(); }));
     shell.querySelectorAll('[data-mural-sel]').forEach(b => b.addEventListener('click', () => { st.sel = b.dataset.muralSel; renderTeacherMuralSection(); }));
-    shell.querySelector('[data-mural-student-select]')?.addEventListener('change', (e) => {
-      if (!e.target.value) return;
-      st.sel = 's:' + e.target.value; renderTeacherMuralSection();
+    shell.querySelector('[data-mural-pick]')?.addEventListener('change', (e) => {
+      if (!e.target.value || e.target.value === st.sel) return;
+      st.sel = e.target.value; renderTeacherMuralSection();
     });
     const newForm = shell.querySelector('.mural-new-form');
     shell.querySelector('[data-mural-new]').addEventListener('click', () => { newForm.hidden = false; newForm.querySelector('input').focus(); });
@@ -738,172 +1022,109 @@ async function renderTeacherMuralSection(){
       e.preventDefault();
       const res = await muralRpc('mural_save_classroom', { p_lang: APP_KEY, p_id: null, p_name: newForm.querySelector('input').value });
       if (res.error){ newForm.querySelector('.profile-edit-error').textContent = muralErrorText(res.error); return; }
-      st.sel = 'c:' + res.id; st.tab = 'pessoas';
+      st.sel = 'c:' + res.id; st.focusPeople = true;   // turma nova: abre o mural dela com a caixa Pessoas à vista
       renderTeacherMuralSection();
     });
   }
 
-  if (st.tab === 'pessoas'){
-    muralShowTeacherBox(['people']);
-    renderMuralPeople(document.getElementById('admin-people-content'), st, classrooms, roster);
-    return;
-  }
   muralShowTeacherBox(['mural']);
-  if (st.sel === 'all'){ wrap.innerHTML = `<p class="profile-empty-note">${roster.length ? t('mural.pickClassroom') : t('mural.noStudents')}</p>`; return; }
+  if (st.sel === 'all'){ renderMuralHome(wrap, classrooms, roster); return; }
   if (st.sel.startsWith('c:')){
     const c = classrooms.find(x => 'c:' + x.id === st.sel);
     const members = (c.members || []).map(id => roster.find(s => s.id === id)).filter(Boolean);
-    mountMuralBoard(wrap, { role: 'teacher', classroomId: c.id, members }, CURRENT_USER.id);
+    mountMuralBoard(wrap, { role: 'teacher', classroomId: c.id, classroom: c, roster, members }, CURRENT_USER.id);
   } else {
     const s = roster.find(x => 's:' + x.id === st.sel);
-    mountMuralBoard(wrap, { role: 'teacher', studentId: s.id, studentName: s.name }, CURRENT_USER.id);
+    const rooms = classrooms.filter(c => (c.members || []).includes(s.id)).map(c => c.name);
+    mountMuralBoard(wrap, { role: 'teacher', studentId: s.id, studentName: s.name, rooms }, CURRENT_USER.id);
   }
 }
 
-// Pessoas: turma = nome, alunos, link e apagar; aluno = ficha curta; Todos = turmas e alunos.
-function renderMuralPeople(host, st, classrooms, roster){
-  if (!host) return;
-  if (st.sel.startsWith('c:')){
-    const c = classrooms.find(x => 'c:' + x.id === st.sel);
-    host.innerHTML = '<div class="mc-people"></div>';
-    renderMuralManage(host.querySelector('.mc-people'), c, roster, true);
-    return;
-  }
-  const inRooms = (id) => classrooms.filter(c => (c.members || []).includes(id)).map(c => c.name);
-  if (st.sel.startsWith('s:')){
-    const s = roster.find(x => 's:' + x.id === st.sel);
-    const rooms = inRooms(s.id);
-    host.innerHTML = `
-      <div class="mc-people">
-        <div class="mc-person">${muralAvatarHTML(s)}<div><p class="mural-author">${escapeHTML(s.name || '')}</p>
-          ${s.username ? `<p class="mural-meta">@${escapeHTML(s.username)}</p>` : ''}
-          <p class="mural-meta">${rooms.length ? escapeHTML(t('mural.people.rooms', { list: rooms.join(', ') })) : t('mural.people.noRoom')}</p></div></div>
-        <button type="button" class="btn btn-secondary mural-small-btn" data-mural-ficha="${escapeHTML(s.id)}">${t('mural.people.openFicha')}</button>
-      </div>`;
-  } else {
-    host.innerHTML = `
-      <div class="mc-people">
-        ${classrooms.length ? `<p class="panel-h">${t('mural.mode.classrooms')}</p>
-        <ul class="mc-people-list">${classrooms.map(c => `<li><button type="button" class="mural-text-btn" data-mural-sel-go="c:${c.id}">👥 ${escapeHTML(c.name)}</button>
-          <span class="mural-meta">${escapeHTML(tp('mural.cover.members', (c.members || []).length, { n: (c.members || []).length }))}</span></li>`).join('')}</ul>` : ''}
-        <p class="panel-h">${t('mural.mode.students')}</p>
-        ${roster.length ? `<ul class="mc-people-list">${roster.map(s => `<li><button type="button" class="mural-text-btn mc-person-btn" data-mural-sel-go="s:${escapeHTML(s.id)}">${muralAvatarHTML(s, 'mural-avatar mural-avatar-xs')} ${escapeHTML(s.name || '')}</button>
-          <span class="mural-meta">${inRooms(s.id).length ? escapeHTML(inRooms(s.id).join(', ')) : t('mural.people.noRoom')}</span></li>`).join('')}</ul>`
-          : `<p class="profile-empty-note">${t('mural.noStudents')}</p>`}
-      </div>`;
-  }
-  host.querySelectorAll('[data-mural-sel-go]').forEach(b => b.addEventListener('click', () => { st.sel = b.dataset.muralSelGo; renderTeacherMuralSection(); }));
-  host.querySelector('[data-mural-ficha]')?.addEventListener('click', (e) => {
-    const id = e.currentTarget.dataset.muralFicha;
-    switchTeacherPanelSection('students');
-    // A ficha abre pelo vínculo; espera a lista de alunos carregar (até ~3 s).
-    let tries = 0;
-    const tryOpen = () => {
-      const link = typeof STUDENT_VIEW !== 'undefined' && (STUDENT_VIEW.links || []).find(l => l.student_id === id && l.language_app_key === APP_KEY);
-      if (link && typeof openStudentFicha === 'function') return openStudentFicha(link.id);
-      if (++tries < 30) setTimeout(tryOpen, 100);
-    };
-    setTimeout(tryOpen, 100);
-  });
+// Próximas aulas da professora neste idioma (uma consulta só para o Início inteiro).
+async function muralTeacherNextLessons(){
+  const today = muralIsoToday();
+  try {
+    const { data, error } = await supabaseClient.from('teacher_class_logs').select('classroom_id, student_id, class_date, start_time, time_zone')
+      .eq('teacher_id', CURRENT_USER.id).eq('language_app_key', APP_KEY).gte('class_date', today)
+      .order('class_date').order('start_time', { nullsFirst: false }).limit(300);
+    if (error || !Array.isArray(data)) return [];
+    const key = (l) => String(l.class_date) + ' ' + (l.start_time ? String(l.start_time) : '99');
+    return data.filter(l => String(l.class_date) >= today).sort((a, b) => key(a).localeCompare(key(b)));
+  } catch (e) { console.error('Erro nas próximas aulas do Início do mural:', e); return []; }
 }
 
-function muralClassroomURL(code){
-  const dir = MURAL_LANG_DIR[APP_KEY] || 'fr';
-  const root = window.location.pathname.replace(/(?:fr|zh)\/(?:index\.html)?$/, '');
-  return `${window.location.origin}${root}${dir}/?turma=${encodeURIComponent(code)}`;
-}
-
-function renderMuralManage(host, c, roster, open){
-  const memberSet = new Set(c.members || []);
-  host.innerHTML = `
-    <details class="mural-manage"${open ? ' open' : ''}>
-      <summary>${escapeHTML(t('mural.manage.summary', { n: memberSet.size }))}</summary>
-      <div class="mural-manage-body">
-        <form class="mural-manage-name">
-          <label class="panel-h" for="mural-rename-${c.id}">${t('mural.manage.name')}</label>
-          <div class="mural-inline">
-            <input id="mural-rename-${c.id}" class="profile-edit-input" maxlength="60" value="${escapeHTML(c.name)}">
-            <button type="submit" class="btn btn-secondary mural-small-btn">${t('mural.manage.saveName')}</button>
-          </div>
-        </form>
-        <div class="mural-manage-members">
-          <p class="panel-h">${t('mural.manage.members')}</p>
-          <p class="mural-composer-hint">${t('mural.manage.membersHint')}</p>
-          ${roster.length ? `
-            <label class="sr-only" for="mural-member-filter-${c.id}">${t('mural.manage.filter')}</label>
-            <input id="mural-member-filter-${c.id}" class="profile-edit-input mural-member-filter" placeholder="${escapeHTML(t('mural.manage.filter'))}" autocomplete="off">
-            <ul class="mural-member-list">${roster.map(s => `
-              <li data-member-name="${escapeHTML(((s.name || '') + ' ' + (s.username || '')).toLowerCase())}">
-                <label class="mural-member"><input type="checkbox" value="${escapeHTML(s.id)}"${memberSet.has(s.id) ? ' checked' : ''}>
-                  ${muralAvatarHTML(s, 'mural-avatar mural-avatar-xs')}<span>${escapeHTML(s.name || '')}</span>
-                  ${s.username ? `<span class="mural-meta">@${escapeHTML(s.username)}</span>` : ''}</label></li>`).join('')}</ul>
-            <button type="button" class="btn btn-primary mural-small-btn" data-mural-save-members>${t('mural.manage.saveMembers')}</button>`
-          : `<p class="profile-empty-note">${t('mural.noStudents')}</p>`}
+// Início: Recados novos + Próximas aulas e um cartão por turma e por aluno individual (quem não está em turma).
+async function renderMuralHome(wrap, classrooms, roster){
+  const st = MURAL_STATE.teacher;
+  const seq = (st.homeSeq = (st.homeSeq || 0) + 1);
+  if (!classrooms.length && !roster.length){ wrap.innerHTML = `<p class="profile-empty-note">${t('mural.noStudents')}</p>`; return; }
+  wrap.innerHTML = loadingHTML(t('loading.mural'));
+  const [lessons, links] = await Promise.all([muralTeacherNextLessons(), muralTeacherClassLinks()]);
+  if (seq !== st.homeSeq || st.sel !== 'all') return;   // a professora já trocou de tela
+  (links.classrooms || []).forEach(c => { if (c.cover_color) st.covers[c.id] = c.cover_color; });
+  const inRoom = new Set(classrooms.flatMap(c => c.members || []));
+  const solo = roster.filter(s => !inRoom.has(s.id));
+  const nextOf = (cid, sid) => lessons.find(l => (cid ? l.classroom_id === cid : (!l.classroom_id && l.student_id === sid)));
+  const unread = classrooms.reduce((a, c) => a + (c.unread || 0), 0) + roster.reduce((a, s) => a + (s.unread || 0), 0);
+  const first = lessons.find(l => (l.classroom_id && classrooms.some(c => c.id === l.classroom_id)) || (!l.classroom_id && roster.some(s => s.id === l.student_id)));
+  const firstWho = first ? (first.classroom_id ? classrooms.find(c => c.id === first.classroom_id)?.name : roster.find(s => s.id === first.student_id)?.name) : '';
+  const lang = muralLangWord(APP_KEY);
+  const bankOk = typeof hasPermission === 'function' && hasPermission('review_bank');
+  const card = (key, name, sub, n, color, next, isClass) => {
+    const nm = escapeHTML(name || '');
+    const ico = (attr, emoji, label) => `<button type="button" class="mc-hcard-ico${attr === 'data-mural-card-people' ? ' mc-hcard-ico-people' : ''}" ${attr}="${escapeHTML(key)}" aria-label="${escapeHTML(label)}" title="${escapeHTML(label)}"><span aria-hidden="true">${emoji}</span></button>`;
+    return `
+      <article class="mc-hcard" data-mural-card="${escapeHTML(key)}">
+        <button type="button" class="mc-hcard-open" data-mural-sel-go="${escapeHTML(key)}" aria-label="${escapeHTML(t('mural.home.openAria', { name: name || '' }))}">
+          <span class="mc-hcard-cover"${color ? ` style="background-color:${escapeHTML(color)};"` : ''}>
+            <span class="mc-hcard-name">${nm}</span>
+            <span class="mc-hcard-sub">${escapeHTML(sub)}</span>
+            ${n ? `<span class="mc-hcard-new">${escapeHTML(tp('mural.home.newN', n, { n }))}</span>` : ''}
+          </span>
+          <span class="mc-hcard-body">${t('mural.home.nextLabel')} <strong>${next ? escapeHTML(muralLessonWhen(next)) : t('mural.home.noLesson')}</strong></span>
+        </button>
+        <div class="mc-hcard-foot">
+          ${bankOk ? ico('data-mural-card-review', '🗂️', t('mural.home.reviewAria', { name: name || '' })) : ''}
+          ${ico('data-mural-card-lessons', '📅', t('mural.home.lessonsAria', { name: name || '' }))}
+          ${isClass ? ico('data-mural-card-people', '👥', t('mural.home.peopleAria', { name: name || '' })) : ''}
         </div>
-        <div class="mural-manage-link">
-          <p class="panel-h">${t('mural.manage.link')}</p>
-          <p class="mural-composer-hint">${t('mural.manage.linkHint')}</p>
-          <div class="mural-link-box"><button type="button" class="btn btn-secondary mural-small-btn" data-mural-link>${t('mural.manage.linkCreate')}</button></div>
-        </div>
-        <button type="button" class="btn tinv-ghost mural-small-btn is-danger" data-mural-del-classroom>${t('mural.manage.delete')}</button>
-      </div>
-    </details>`;
-  host.querySelector('.mural-manage-name').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const res = await muralRpc('mural_save_classroom', { p_lang: APP_KEY, p_id: c.id, p_name: host.querySelector(`#mural-rename-${c.id}`).value });
-    if (res.error){ showToast(muralErrorText(res.error)); return; }
-    showToast(t('mural.manage.saved'));
-    renderTeacherMuralSection();
-  });
-  host.querySelector('.mural-member-filter')?.addEventListener('input', (e) => {
-    const q = e.target.value.trim().toLowerCase().replace(/^@/, '');
-    host.querySelectorAll('[data-member-name]').forEach(li => { li.hidden = !!q && !li.dataset.memberName.includes(q); });
-  });
-  host.querySelector('[data-mural-save-members]')?.addEventListener('click', async () => {
-    const ids = [...host.querySelectorAll('.mural-member-list input:checked')].map(i => i.value);
-    const res = await muralRpc('mural_set_classroom_members', { p_id: c.id, p_student_ids: ids });
-    if (res.error){ showToast(muralErrorText(res.error)); return; }
-    showToast(t('mural.manage.saved'));
-    renderTeacherMuralSection();
-  });
-  const linkBox = host.querySelector('.mural-link-box');
-  const showLink = (code) => {
-    const url = muralClassroomURL(code);
-    const msg = t('mural.manage.linkWhatsText', { name: c.name, url });
-    linkBox.innerHTML = `
-      <div class="tinv-link-field"><label class="sr-only" for="mural-link-${c.id}">${t('mural.manage.link')}</label>
-        <input id="mural-link-${c.id}" class="profile-edit-input" readonly value="${escapeHTML(url)}"></div>
-      <div class="tinv-link-actions">
-        <button type="button" class="btn btn-primary tinv-small-btn" data-mural-link-copy>${t('tinvite.link.copy')}</button>
-        <a class="btn btn-secondary tinv-small-btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${t('tinvite.link.whatsapp')}</a>
-        <button type="button" class="btn tinv-ghost tinv-small-btn" data-mural-link-reset>${t('tinvite.link.reset')}</button>
-      </div>`;
-    linkBox.querySelector('input').addEventListener('focus', (e) => e.target.select());
-    linkBox.querySelector('[data-mural-link-copy]').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(url); showToast(t('tinvite.link.copied')); }
-      catch (e) { const el = linkBox.querySelector('input'); el.focus(); el.select(); }
-    });
-    linkBox.querySelector('[data-mural-link-reset]').addEventListener('click', async () => {
-      if (!confirm(t('tinvite.link.resetConfirm'))) return;
-      const res = await muralRpc('mural_classroom_link', { p_id: c.id, p_reset: true });
-      if (res.error){ showToast(muralErrorText(res.error)); return; }
-      MURAL_STATE.teacher.links[c.id] = res.code; showLink(res.code);
-    });
+      </article>`;
   };
-  if (MURAL_STATE.teacher.links[c.id]) showLink(MURAL_STATE.teacher.links[c.id]);
-  else linkBox.querySelector('[data-mural-link]').addEventListener('click', async () => {
-    const res = await muralRpc('mural_classroom_link', { p_id: c.id, p_reset: false });
-    if (res.error){ showToast(muralErrorText(res.error)); return; }
-    MURAL_STATE.teacher.links[c.id] = res.code; showLink(res.code);
-  });
-  host.querySelector('[data-mural-del-classroom]').addEventListener('click', async () => {
-    if (!confirm(t('mural.manage.deleteConfirm', { name: c.name }))) return;
-    const res = await muralRpc('mural_delete_classroom', { p_id: c.id });
-    if (res.error){ showToast(muralErrorText(res.error)); return; }
-    await muralRemoveFiles(res.removed_paths);
-    MURAL_STATE.teacher.sel = 'all';
-    renderTeacherMuralSection();
-  });
+  const covers = st.covers || {};
+  wrap.innerHTML = `
+    <div class="mc-home">
+      <div class="mc-home-sum">
+        <section class="mc-card mc-sum mc-sum-unread">
+          <h4 class="mc-card-title">${t('mural.home.unreadTitle')}</h4>
+          <p class="mural-meta">${unread ? escapeHTML(tp('mural.home.unreadN', unread, { n: unread })) : t('mural.home.unreadNone')}</p>
+        </section>
+        <section class="mc-card mc-sum mc-sum-next">
+          <h4 class="mc-card-title">${t('mural.side.next')}</h4>
+          <p class="mural-meta">${first ? `${escapeHTML(muralLessonWhen(first))}${firstWho ? ` · ${escapeHTML(firstWho)}` : ''}` : t('mural.side.noNext')}</p>
+        </section>
+      </div>
+      <h3 class="panel-h mc-home-h">${t('mural.home.listTitle')}</h3>
+      <div class="mc-home-grid">
+        ${classrooms.map(c => card('c:' + c.id, c.name, `${lang} · ${tp('mural.cover.members', (c.members || []).length, { n: (c.members || []).length })}`,
+          c.unread || 0, c.cover_color || covers[c.id] || '', nextOf(c.id, null), true)).join('')}
+        ${solo.map(s => card('s:' + s.id, s.name || s.username || '', `${lang} · ${t('mural.home.individual')}`, s.unread || 0, '', nextOf(null, s.id), false)).join('')}
+      </div>
+    </div>`;
+  wrap.querySelectorAll('[data-mural-sel-go]').forEach(b => b.addEventListener('click', () => { st.sel = b.dataset.muralSelGo; renderTeacherMuralSection(); }));
+  wrap.querySelectorAll('[data-mural-card-people]').forEach(b => b.addEventListener('click', () => { st.sel = b.dataset.muralCardPeople; st.focusPeople = true; renderTeacherMuralSection(); }));
+  wrap.querySelectorAll('[data-mural-card-lessons]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.muralCardLessons;
+    // Aluno: abre Aulas só com as aulas dele (o mesmo atalho da ficha). Turma: Aulas com todas.
+    if (k.startsWith('s:') && typeof ADMIN_CLASS_LOGS_STATE !== 'undefined'){ ADMIN_CLASS_LOGS_STATE.studentIds = new Set([k.slice(2)]); ADMIN_CLASS_LOGS_STATE.fromFicha = true; }
+    switchTeacherPanelSection('classlogs');
+  }));
+  wrap.querySelectorAll('[data-mural-card-review]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.muralCardReview;
+    // Banco de Revisão já aberto no aluno do Banco ligado a esta conta/turma (review-bank.js lê RB.openFor).
+    if (typeof RB !== 'undefined') RB.openFor = k.startsWith('c:') ? { classroomId: Number(k.slice(2)) } : { studentId: k.slice(2) };
+    TEACHER_PANEL_STATE.cardsSub = 'bank';
+    switchTeacherPanelSection('flashcards');
+  }));
 }
 
 // ---------- Aluno ----------
@@ -933,6 +1154,7 @@ async function renderMyMuralView(){
     </div>`;
   wrap.querySelectorAll('[data-mural-key]').forEach(b => b.addEventListener('click', () => { st.key = b.dataset.muralKey; renderMyMuralView(); }));
   mountMuralBoard(wrap.querySelector('.mural-board-host'), cur.ctx, s.teacher.id);
+  if (window.Novidades?.mostrar) window.Novidades.mostrar('mural-aluna-2026-11');
 }
 
 // ---------- Link da turma (?turma=CODIGO) ----------

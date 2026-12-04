@@ -249,6 +249,8 @@ async function loadStateAndRender(){
   await mergeTeacherFlashcardsIntoState();
   await mergeSelfFlashcardsIntoState();
   await loadState();
+  // 168: cartão nunca estudado nasce com o progresso da aula ANTES das notas pendentes (P-084; a nota já contida no item só é confirmada).
+  if (typeof seedBankCardsFromClass === 'function') await seedBankCardsFromClass();
   if (typeof applyPendingBankReviews === 'function') await applyPendingBankReviews();
   // Fase 10: aplica a preferência de frequência de revisão (padrão ou
   // salva) no motor FSRS -- precisa rodar antes de qualquer grading real.
@@ -1015,8 +1017,9 @@ function acqPhaseBannerText(phase){
 // teclado", seletor de nível) estiver aberto por cima do exercício -- sem
 // isso, um Enter ou número pressionado ali clicaria/selecionaria algo na
 // tela de trás, escondida atrás do modal, sem o aluno perceber.
+// .mov-fantasma = desenho da saída animada de uma janela que já fechou (shared/janelas-movimento.js, 0,17 s): não bloqueia o teclado.
 function anyAppModalOpen(){
-  return Array.from(document.querySelectorAll('.app-modal-overlay')).some(m => m.style.display === 'flex');
+  return Array.from(document.querySelectorAll('.app-modal-overlay:not(.mov-fantasma)')).some(m => m.style.display === 'flex');
 }
 
 function addStudyMinutes(){

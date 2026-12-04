@@ -167,7 +167,17 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
       fix: [].concat(...sources.map(g => (g.fix || []).map(f => Object.assign({}, f, { _g: g })))) };
   }).filter(Boolean);
   const findGame = id => games.find(x => x.id === id) || mixes.find(x => x.id === id);
-  const mixOpen = m => m.sources.every(g => conjGameStatus(g).done);
+  // P-065 (decisão da autora, 2026-12-03): abriu uma vez, fica aberta. Os erros feitos na Revisão continuam contando no
+  // jogo de origem (que pode voltar a "não concluído"), mas a Revisão do nível não tranca de novo. Marca: opened (o dia)
+  // no registro da própria Revisão (STATE.conjGames['revisao-a1'].opened), salvo com o resto do progresso.
+  const mixOpen = m => {
+    const r = conjGameRecord(m.id, false);
+    if (r && r.opened) return true;
+    if (!m.sources.every(g => conjGameStatus(g).done)) return false;
+    const w = conjGameRecord(m.id, true);
+    if (w) w.opened = typeof todayStr === 'function' ? todayStr() : new Date().toISOString().slice(0, 10);
+    return true;
+  };
   const mixTitle = m => tt('games.mix.title', { level: m.level });
   // "Tu ou vous?" vira "Tu ou vous" no meio da frase do cartão
   const mixList = m => { const n = m.sources.map(g => plain(L(g.title)).replace(/\s*\?$/, '')); return n.slice(0, -1).join(', ') + tt('games.mix.and') + n[n.length - 1]; };
@@ -359,11 +369,13 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
     const cells = g.items.map(it => { const rec = recOf(it), e = rec && rec.items[String(it.id)]; return e ? (e.ok ? 'is-right' : 'is-wrong') : 'is-new'; });
     const mapLabel = tt('games.intro.mapAria', { seen: st.seen, total: st.total, right: st.right });
     const map = `<div class="cg-intro-map" role="img" aria-label="${esc(mapLabel)}" style="--n:${g.items.length}">${cells.map(c => `<span class="${c}"></span>`).join('')}</div>`;
+    // P-055 (revisão diária, 2026-12-01): "5 de 19 frases vistas, 26% certas" confundia (a % era sobre o jogo todo); agora
+    // conta as certas e a regra diz quantas faltam ("70% (14 de 19)").
     const status = g.mix
-      ? `<p class="cg-intro-rule">${esc(tt('games.intro.status', { seen: st.seen, total: st.total, pct: st.pct }))}</p>`
+      ? `<p class="cg-intro-rule">${esc(tt('games.intro.status', { seen: st.seen, total: st.total, right: st.right }))}</p>`
       : st.done
       ? `<span class="expr-card-seal cg-intro-seal">${esc(tt('games.doneSeal', { pct: st.pct }))}</span>`
-      : `<p class="cg-intro-rule">${esc(st.seen ? tt('games.intro.status', { seen: st.seen, total: st.total, pct: st.pct }) : tt('games.intro.fresh', { total: st.total }))} ${esc(tt('games.intro.rule', { pct: CONJ_GAME_DONE_PCT }))}</p>`;
+      : `<p class="cg-intro-rule">${esc(st.seen ? tt('games.intro.status', { seen: st.seen, total: st.total, right: st.right }) : tt('games.intro.fresh', { total: st.total }))} ${esc(tt('games.intro.rule', { pct: CONJ_GAME_DONE_PCT, need: Math.ceil(st.total * CONJ_GAME_DONE_PCT / 100), total: st.total }))}</p>`;
     const opt = (size, n, sub, title) => `<button type="button" class="cg-intro-opt ${cur === size || !both ? 'is-current' : ''}" data-cg-start="${size}">
         <span class="cg-intro-opt-title">${esc(tt(title, { n }))}</span>
         ${sub ? `<span class="cg-intro-opt-sub">${esc(tt(sub))}</span>` : ''}

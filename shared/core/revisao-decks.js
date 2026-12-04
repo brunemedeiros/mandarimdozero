@@ -561,6 +561,7 @@ function reviewSessionFilterSummary(){
 // contagens por Deck já estão na tabela, então aqui não há números. Aviso
 // quando um filtro de sessão (origem/tag, em "Configurar") está ativo.
 // Com a faixa dos cartões da professora na tela, "Estudar tudo" vira "Estudar a trilha": esse botão não inclui os cartões dela.
+// Sem nada para estudar fora dela, o resumo diz que faltam só os cartões da professora (antes dizia "tudo em dia"; 2026-12-03).
 function classBannerVisible(){
   try { return classReviewTodayCount() > 0; } catch (e) { return false; }
 }
@@ -586,7 +587,7 @@ function renderReviewTodayWidget(){
       <div class="review-today-go">
         ${trueCount ? `<button class="btn btn-secondary review-short-btn" id="review-short-btn" title="${escapeHTML(t('review.today.shortTitle'))}">${escapeHTML(t('review.today.short'))}</button>
         <button class="btn btn-primary review-study-all-btn" id="review-study-all-btn">${escapeHTML(t(classBannerVisible() ? 'review.today.studyPath' : 'review.today.studyAll', { n: trueCount }))}</button>`
-        : `<span class="review-today-done">${escapeHTML(t('review.today.upToDate'))}</span>`}
+        : `<span class="review-today-done">${escapeHTML(t(classBannerVisible() ? 'review.today.onlyTeacher' : 'review.today.upToDate'))}</span>`}
       </div>
     </div>
     ${filterNote}

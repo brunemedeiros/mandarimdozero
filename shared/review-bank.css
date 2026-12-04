@@ -30,8 +30,12 @@
 
 /* alunos */
 .rb-roster{ display:flex; flex-direction:column; gap:10px; }
-.rb-group{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-.rb-group-lbl{ font-size:12px; font-weight:800; color:var(--ink-soft); width:92px; flex:0 0 auto; }
+.rb-pickrow{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.rb-pickrow .rb-pick{ min-width:14rem; max-width:22rem; width:100%; min-height:40px; }
+.rb-todo{ display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; }
+.rb-todo-lbl{ font-size:12px; font-weight:800; color:var(--ink-soft); }
+.rb-todo-list{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+@media (max-width: 899px){ .rb-pickrow .rb-pick{ min-height:44px; font-size:16px; max-width:none; } }
 .rb-stu{ font:inherit; font-weight:700; font-size:14px; border:1px solid var(--paper-line); background:var(--paper-warm); color:var(--ink); border-radius:999px; padding:5px 13px; cursor:pointer; }
 .rb-stu[aria-pressed="true"]{ background:var(--rb-box); border-color:var(--rb-box); color:var(--rb-on-box); font-weight:800; }
 .rb-stu.is-archived{ opacity:.55; font-style:italic; }
@@ -339,11 +343,18 @@
 .rb-struggle-typed .rb-typed-list{ margin:0; }
 .rb-item.is-focus{ outline:2px solid var(--rb-bad); outline-offset:2px; }
 @media (max-width: 600px){ .rb-struggle .rb-btn{ min-height:44px; } }
+/* Busca do menu de alunos (painel-ui.js): o campo fica sem a borda dos campos do Banco (.rb input[type=text] logo acima), senão aparece caixa dentro de caixa. */
+.rb .p-busca-select .p-grupo-entrada input{ border:0; border-radius:0; background:transparent; box-shadow:none; padding:.55rem 0; max-width:none; }
+.rb .p-busca-select .p-grupo-entrada input:focus-visible{ outline:none; } /* o anel de foco é o da caixa redonda (.p-grupo-entrada:focus-within) */
+@media (max-width: 899px){ .rb .p-busca-select .p-grupo-entrada input{ font-size:16px; } }
 
 /* Categorias do Modo aula (2026-11-30): chips abaixo da barra; selecionado = caixa da marca do Banco. */
 .rb-cats{ display:flex; flex-wrap:wrap; gap:6px; padding:8px 16px 0; }
 .rb-cats button{ font:inherit; font-weight:700; font-size:13px; border:1px solid var(--paper-line); background:var(--paper-warm); color:var(--ink); padding:6px 12px; border-radius:99px; cursor:pointer; }
 .rb-cats button[aria-pressed="true"]{ background:var(--rb-box); color:var(--rb-on-box); border-color:var(--rb-box); font-weight:800; }
+/* Modo aula (2026-12-01): letras da correção esperada marcadas na resposta e idioma estudado colorido na explicação */
+.rb-class .rb-sa .rb-fix{ color:inherit; background:color-mix(in srgb, var(--success-fill) 22%, transparent); border-bottom:5px solid var(--success-fill); border-radius:4px; padding:0 1px; }
+.rb-class .rb-sn .pr-fr{ color:var(--seal-red-dark); font-weight:800; }
 
 /* Categorias dentro da sessão dos cartões da professora (2026-12-01): chips no topo, selecionado = caixa da marca. */
 #class-review-cats{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; }

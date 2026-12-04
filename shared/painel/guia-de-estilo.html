@@ -80,7 +80,9 @@ var TOKENS = [
   ['--p-aviso','Atenção','--grade-hard-bg'],
   ['--p-erro','Parado, erro','--error-red (fr) ou --grade-again-bg (zh)'],
   ['--p-info','Informação','--count-new'],
-  ['--p-sobre-vivo','Texto sobre ok, aviso, erro e informação','--on-vivid']
+  ['--p-sobre-vivo','Texto sobre ok, aviso, erro e informação','--on-vivid'],
+  ['--disabled-fill','Fundo do botão desativado (cinza, nos dois temas; decisão da autora, 2026-11-27)','--disabled-fill do site'],
+  ['--on-disabled-fill','Texto do botão desativado (5,2 a 5,8:1 sobre o cinza)','--on-disabled-fill do site']
 ];
 
 var SECOES = [
@@ -94,7 +96,7 @@ var SECOES = [
 '<h1>Título da tela</h1>\n<h2>Título de seção</h2>\n<h3>Título de bloco</h3>\n<p>Texto normal para explicações e dados corridos.</p>\n<p><small>Texto pequeno para notas e legendas.</small></p>\n<p><strong>Texto em negrito</strong> e <a href="#">um link</a>.</p>'}
  ]},
  {id:'botoes', titulo:'Botões', texto:'Pílulas em negrito, como as abas do Ranking. Um botão principal por tela (azul do curso); o resto é secundário ou contorno (bege).', ex:[
-  {t:'Variações', pico:true, uso:'Primário para a ação principal, contorno para ações de apoio, secundário e contraste para casos neutros.', html:
+  {t:'Variações', pico:true, uso:'Primário para a ação principal, contorno para ações de apoio, secundário e contraste para casos neutros. Desabilitado = cinza sólido (--disabled-fill) com texto cinza legível (--on-disabled-fill), nunca transparência. Botão que só depende de marcar uma caixinha fica LIGADO e, ao tocar, explica o que falta; ação sem volta fica desabilitada com uma linha p-ajuda/btn-motivo embaixo dizendo o que falta. Caixinha e chavinha só ficam cinza quando NÃO dá para clicar.', html:
 '<div class="p-acoes">\n  <button>Primário</button>\n  <button class="secondary">Secundário</button>\n  <button class="contrast">Contraste</button>\n  <button class="outline">Contorno</button>\n  <button disabled>Desabilitado</button>\n</div>'},
   {t:'Dois azuis para o botão principal (decisão pendente)', pico:false, uso:'Só faz diferença no francês claro. O azul do Ranking dá 3,2:1 de contraste com o texto branco; o azul um pouco mais escuro dá 4,6:1, que é o mínimo recomendado para texto normal. Nos outros cenários os dois são iguais ou parecidos.', html:
 '<div class="p-acoes">\n  <div><button type="button">Vincular aluno</button><br><small>Azul do Ranking (3,2:1)</small></div>\n  <div><button type="button" style="--pico-primary-background:color-mix(in srgb, var(--p-marca) 55%, var(--p-marca-escura));--pico-primary-border:color-mix(in srgb, var(--p-marca) 55%, var(--p-marca-escura))">Vincular aluno</button><br><small>Um pouco mais escuro (4,6:1)</small></div>\n</div>'},

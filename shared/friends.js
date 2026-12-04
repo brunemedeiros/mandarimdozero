@@ -1005,7 +1005,8 @@ async function friendsMaybeOfferPushFirstFriend(){
   const mode = await friendsPushInviteMode();
   if (!mode) return;
   friendsLsSet(FRIENDS_PUSH_FIRST_KEY, '1');
-  const busy = () => document.querySelector('.app-modal-overlay')
+  // .mov-fantasma = desenho da saída animada de uma janela que já fechou (shared/janelas-movimento.js): não conta como aberta.
+  const busy = () => document.querySelector('.app-modal-overlay:not(.mov-fantasma)')
     || (typeof badgeCelebrationShowing !== 'undefined' && badgeCelebrationShowing)
     || (typeof badgeCelebrationQueue !== 'undefined' && badgeCelebrationQueue.length);
   const started = Date.now();
