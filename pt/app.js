@@ -114,7 +114,8 @@ const STATE = {
     days: { mon:true, tue:true, wed:true, thu:true, fri:true, sat:true, sun:true },
     hour: 8, minute: 0, notifications: false,
     dailyMinutes: 0, // legado (era a unidade da meta antes da Fase 3 -- não lido mais pra nada, só preservado se já existir salvo)
-    dailyLessonsGoal: 0 // 0 = meta ainda não definida; 1/2/3 = Casual/Regular/Intenso
+    dailyLessonsGoal: 0, // 0 = meta ainda não definida; 1/2/3 = Casual/Regular/Intenso (lições + revisão por dia)
+    blocker: null // o que mais trava, respondido na entrada (start/forget/speak/time; index.html, plano de estudo)
   },
   // Fase 10 (configurações simplificadas do motor de memória) -- só 3
   // controles simples, nenhum parâmetro do FSRS exposto diretamente. Ver

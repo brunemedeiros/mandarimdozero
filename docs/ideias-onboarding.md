@@ -15,8 +15,8 @@ Tema: 5 elementos de um onboarding que converte.
 
 Onde pode servir no projeto:
 - Entrada do site (`index.html`, depois de "Você já sabe algo de francês?"): pergunta da dor e tempo por dia, que liga a
-  meta diária que já existe (`shared/wizard.js`, chip "Meta diária" na aba Estudo). **Em proposta (2026-11-28)**, aguardando
-  a aprovação da dona.
+  meta diária que já existe (`shared/wizard.js`, chip "Meta diária" na aba Estudo). **Virou o plano de estudo na entrada**
+  (aprovado em 2026-12-04, `docs/onboarding-plano-entrada.md`).
 - Teste de nivelamento (mora no Google Apps Script; `teste-de-nivelamento-fr/` e `-pt/` são só a moldura): as 5 etapas
   completas, com o plano pronto no resultado e convite para a aula experimental. Precisa do código do Apps Script.
 - E-mail pós-teste (Resend) repetindo as respostas e o plano: exige aviso de privacidade (LGPD) e o documento do advogado.

@@ -424,18 +424,74 @@ function renderDailyGoalChip(){
   // "undefined" no texto nem uma barra cheia sem ter concluído).
   const done = Number(STATE.daily.lessonsForGoal) || 0;
   const pct = Math.min(100, Math.round((done / goal) * 100));
-  const reached = done >= goal;
+  const lessonsOk = done >= goal;
+  // Meta = lições + revisão (decisão da autora, 2026-12-04): a revisão do dia conta feita com uma sessão de qualquer
+  // tamanho hoje, ou quando não há nada para revisar hoje (dailyReviewDoneForGoal).
+  const reviewOk = dailyReviewDoneForGoal();
+  const reached = lessonsOk && reviewOk;
   chip.style.display = 'flex';
   chip.classList.toggle('done', reached);
+  chip.setAttribute('aria-label', tp('wizard.chip.aria', goal, { done, goal, review: t(reviewOk ? 'wizard.chip.reviewDoneWord' : 'wizard.chip.reviewTodo') }));
   chip.innerHTML = `
-    <span class="daily-goal-chip-icon">🎯</span>
-    <div class="daily-goal-chip-body">
-      <div class="daily-goal-chip-label">${tp('wizard.chip.label', goal, { done, goal })}</div>
-      <div class="daily-goal-chip-track"><div class="daily-goal-chip-fill" style="width:${pct}%"></div></div>
+    <span class="daily-goal-chip-icon" aria-hidden="true">🎯</span>
+    <div class="daily-goal-chip-body" aria-hidden="true">
+      <div class="daily-goal-chip-label">${t('wizard.chip.title')}</div>
+      <div class="daily-goal-chip-parts">
+        <div class="daily-goal-chip-part${lessonsOk ? ' ok' : ''}" data-part="lesson">
+          <div class="daily-goal-chip-part-label">📘 ${t(goal === 1 ? 'wizard.chip.lesson' : 'wizard.chip.lessons')} <span class="daily-goal-chip-part-value">${Math.min(done, goal)}/${goal}${lessonsOk ? ' ✓' : ''}</span></div>
+          <div class="daily-goal-chip-track"><div class="daily-goal-chip-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="daily-goal-chip-part${reviewOk ? ' ok' : ''}" data-part="review">
+          <div class="daily-goal-chip-part-label">🔁 ${t('wizard.chip.review')} <span class="daily-goal-chip-part-value">${reviewOk ? '✓' : t('wizard.chip.reviewTodo')}</span></div>
+          <div class="daily-goal-chip-track"><div class="daily-goal-chip-fill" style="width:${reviewOk ? 100 : 0}%"></div></div>
+        </div>
+      </div>
     </div>
-    ${reached ? '<span class="daily-goal-chip-check">✓</span>' : ''}
+    ${reached ? '<span class="daily-goal-chip-check" aria-hidden="true">✓</span>' : ''}
   `;
 }
+
+// Revisão do dia feita para a meta: pelo menos um cartão revisado hoje (registerDailyReviewCard), ou nenhum cartão para
+// hoje na Revisão (mesma fila do "Estudar tudo (N)"). Sem cartão nenhum ainda (conta nova antes da 1ª lição) também conta.
+function dailyReviewDoneForGoal(){
+  ensureDailyBucket();
+  if ((Number(STATE.daily.reviewsDone) || 0) > 0) return true;
+  try {
+    if (typeof getStudyQueue !== 'function' || typeof eligibleReviewPool !== 'function') return false;
+    return getStudyQueue(eligibleReviewPool(), { scope: 'due', newCardsLimit: STATE.studySettings.newCardsPerDay }).length === 0;
+  } catch (e) { return false; }
+}
+
+// Plano escolhido na entrada (index.html, askStudyPlanThenProceed): grava a meta e a trava neste curso, uma vez só e
+// só se a meta ainda não existe (nunca sobrescreve uma meta escolhida em Minhas metas). Devolve true se gravou.
+const ONBOARDING_PLAN_KEY = 'onboarding-plan';
+const ONBOARDING_PLAN_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
+function takeOnboardingPlan(){
+  let raw = null;
+  try { raw = window.localStorage.getItem(ONBOARDING_PLAN_KEY); } catch (e) { return null; }
+  if (!raw) return null;
+  let plan = null;
+  try { plan = JSON.parse(raw); } catch (e) { plan = null; }
+  const stale = !plan || !plan.at || Date.now() - plan.at > ONBOARDING_PLAN_MAX_AGE_MS;
+  if (stale){ try { window.localStorage.removeItem(ONBOARDING_PLAN_KEY); } catch (e) {} return null; }
+  if (plan.appKey !== APP_KEY) return null; // é de outro curso: fica para ele
+  try { window.localStorage.removeItem(ONBOARDING_PLAN_KEY); } catch (e) {}
+  return plan;
+}
+function applyOnboardingPlan(){
+  const plan = takeOnboardingPlan();
+  if (!plan) return false;
+  const goal = STATE.studyGoal;
+  const tier = [1, 2, 3].indexOf(Number(plan.goal)) >= 0 ? Number(plan.goal) : 0;
+  if (tier && !goal.dailyLessonsGoal){
+    goal.dailyLessonsGoal = tier;
+    if (['start', 'forget', 'speak', 'time'].indexOf(plan.blocker) >= 0) goal.blocker = plan.blocker;
+    saveState();
+  }
+  renderDailyGoalChip();
+  return !!plan.startLesson;
+}
+
 document.getElementById('daily-goal-chip')?.addEventListener('click', () => switchTab('goals'));
 
 // O /pt (sem aulas) não tem a aba Metas nem o botão de editar a meta (2026-11-30): sem o botão, nada a ligar.
