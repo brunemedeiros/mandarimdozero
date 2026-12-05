@@ -6,7 +6,7 @@ quais foram resolvidas, move essas para "Resolvidas" e acrescenta as novas.
 
 Formato de cada linha: `- [P-NNN] [desde DD/MM] [Severo já no ar | Severo corrigir antes de ligar | Médio | Leve] #PR · o problema · onde (arquivo:linha) · como conferir que foi resolvido`
 
-Atualizado em: 04/12
+Atualizado em: 05/12
 
 ## Conversa "Banco de Revisão" · https://claude.ai/code/session_01MbTyCoU1yEuwCeRkWS9maB
 - [P-075] [desde 03/12] [Severo já no ar] #599 · "Trazer meu progresso" decide quem tem histórico olhando o `STATE.cards` da aba (pode estar velho) e não confere de novo ao clicar em "Trazer"; a semente grava `reps` = caixa (até 5) e, na junção do progresso, o registro com mais `reps` vence: aba antiga + a aluna estudou o cartão no celular (ex.: Errei, reps 1, 0 XP, então a barreira de save não trava) = a semente sobrescreve a revisão real; o mesmo vale se o Modo aula der nota ao cartão entre a conferência e o clique · `shared/progresso-trazer.js:68` e `:154` · resolvido quando `bankProgressSeed` pular cartão com `reps>0`, `state!=='new'` ou `lastReview` e o progresso for relido antes de montar o plano
@@ -17,66 +17,48 @@ Atualizado em: 04/12
 - [P-079] [desde 03/12] [Leve] #599 · só o cartão principal recebe o progresso: o reverso `-b` e o `-c2` em diante de Cloze continuam novos; o PR não diz se é de propósito · `shared/progresso-trazer.js:60` · resolvido quando a autora confirmar ou o texto do PR/da janela explicar
 - [P-080] [desde 03/12] [Leve] #599 · a semente não grava `fsrsMigrated: true`; cartão que chegou no meio da sessão pode ter a dificuldade recalculada (1 em vez de 5) no próximo carregamento · `shared/progresso-trazer.js:81` · resolvido quando a semente incluir `fsrsMigrated: true`
 - [P-081] [desde 03/12] [Leve] #599 · a semente não passa por `logBankHomeStudy`: o Banco da professora continua vendo o item como estava, enquanto a aluna o vê como "já estudado" (pode ser de propósito) · `shared/progresso-trazer.js` · resolvido quando a autora confirmar ou o PR explicar
-- [P-068] [desde 02/12] [Médio] #597 · os chips de categoria (`#class-review-cats`) só são removidos em `startReviewSession`; ao sair da sessão da professora e abrir Revisão de Deck, de módulo, Palavras difíceis, Revisão rápida ou Combinar, os chips antigos aparecem em cima e tocar num vira Revisão geral · `shared/core/revisao-decks.js:359-381` (limpar em `backToClassReviewTab` e ao abrir as outras sessões, ou chamar `renderClassReviewCats()` em `renderReviewViewInner`) · resolvido quando os chips sumirem fora da sessão da professora
-- [P-069] [desde 02/12] [Leve] #597 · trocar de chip recria a fila: o resumo do fim e o tempo registrado contam só a última fila (responde 5 em Gramática, troca para Tudo com 8, termina: diz 8, foram 13); o PR diz que o resumo soma tudo · `shared/core/licao-base.js:~210` · resolvido quando o resumo somar as respostas da sessão inteira
 - [P-070] [desde 02/12] [Leve] #597 · a troca de chip zera `reviewHistory`, `reviewPeek` e `reviewRequeued` ("‹ Anterior" e refazer nota perdem as respostas de antes; o teto de um reforço por cartão volta a zero) e dispara `lesson_start` de novo no GA4 · `shared/core/revisao-decks.js:~796-799` · resolvido quando a troca preservar esses estados ou a autora aceitar
-- [P-071] [desde 02/12] [Leve] #597 · os chips continuam na tela "Fim da sessão"; tocar num começa sessão nova do zero (de novo `registerStudyToday`, `lesson_complete`, tempo) · `shared/core/licao-base.js:~196-225` · resolvido quando os chips sumirem no fim ou a autora aceitar
-- [P-063] [desde 01/12] [Leve] #590 · o "Mais 5" com categoria escolhida pega só os 60 primeiros vencidos e filtra depois: com mais de 60 vencidos fora da sessão e nenhum da categoria entre eles, o botão some mesmo havendo itens daquela categoria · `shared/review-bank-class.js:139` · resolvido quando o filtro de categoria entrar antes do limite
-- [P-064] [desde 01/12] [Leve] #590 · o "Mais 5" puxa vencidos de qualquer origem sem olhar a aba (Última aula/Erros) e o texto da tela não diz isso; `rbcMoreItems()` é chamado duas vezes na mesma renderização · `shared/review-bank-class.js:139-150` · resolvido quando a autora confirmar ou o texto explicar
+- [P-064] [desde 01/12] [Leve] #590 · o "Mais 5" puxa vencidos de qualquer origem sem olhar a aba (Última aula/Erros) e o texto da tela não diz isso (a chamada dupla de `rbcMoreItems()` foi consertada pelo #620) · `shared/review-bank-class.js:139-150` · resolvido quando a autora confirmar ou o texto explicar
 - [P-003] [desde 25/11] [Leve] #518 · ao juntar fichas, o pedido repetido recusado ganha uma marca dentro do texto que a aluna escreveu · `shared/supabase_migrations/145_review_bank_merge_keep_history.sql:70` · resolvido quando o texto da aluna ficar intacto (a marca em outro campo)
 - [P-016] [desde 26/11] [Leve] #523 · `sair-cartoes/` nasce com `lang="pt-BR"` e `<title>` em português até o JS rodar; no site em inglês pisca português e, sem JS, fica em branco · `sair-cartoes/index.html:2` e `:27` · resolvido quando o título inicial for neutro e houver `<noscript>` nas duas línguas (ainda aberto em 03/12)
 - [P-033] [desde 28/11] [Leve] #546 · a 155 copia os motivos antigos mas não passa `teacher_cards_digest_prefs.frequency='semanal'` para `channels.cartoes_professora_semanal`: quem escolheu o semanal entre 26 e 27/11 pode ter perdido a escolha; não conferido na produção (CLAUDE.md diz que as tabelas antigas estão vazias) · `shared/supabase_migrations/155_cards_digest_anonymous_answers.sql:152-155` · resolvido quando a produção confirmar 0 linhas semanais
 - [P-027] [desde 27/11] [Leve] #532 · botões rosa da página com texto branco `#fff` sobre `#E36BCA` (contraste ~2,9:1) e fora do `docs/email/PADRAO-EMAIL.md:15` (texto escuro); o título do PR sugere que foi pedido da autora, confirmar · `sair-cartoes/index.html:87` e `:94` · resolvido quando a autora confirmar a cor ou o contraste chegar a 4,5:1
 - [P-028] [desde 27/11] [Leve] #532 · documentação desatualizada: `docs/email-cartoes-professora-proposta.md:61` ainda diz "produção pendente" para a 149 (já aplicada) e a prévia `docs/email/previas/sair-cartoes-previa.html` citada no CLAUDE.md não está na `main` · `docs/email-cartoes-professora-proposta.md`, `CLAUDE.md` · resolvido quando as duas frases forem corrigidas
-
-## Conversa "Jogos e Expressões" · https://claude.ai/code/session_01W7mkF4cqrnbH4cNJwzx2XW
-- [P-072] [desde 02/12] [Leve] #598 (mesclado em 03/12, continua aberto) · no zh, resposta errada sem espaços vira uma única "palavra" e o texto digitado inteiro sai vermelho e sublinhado (o fr não perde nada); `typedAttemptWordsHTML` também ignora `LANG_HOOKS.typedAttemptForm`; perguntar à autora se aceita no zh (paridade) · `shared/core/licao-feedback.js` · resolvido quando o zh marcar só os caracteres errados ou a autora aceitar
-- [P-073] [desde 02/12] [Leve] #598 (mesclado em 03/12, continua aberto) · em cartão invertido o prompt é a tradução em português e `painelRespostaMarcarAuto` recebe esse texto como `fonte`: palavras da nota com 4+ letras que coincidem com a tradução ficam pintadas como francês · `shared/core/quase-iguais-pinyin.js:204` e `shared/core/revisao-decks.js`/`revisao-cartoes.js` (~230) · resolvido quando o prompt invertido não entrar como fonte
-- [P-065] [desde 01/12] [Leve] #586 · a Revisão do nível abre só com todos os jogos "concluídos" (70% na última resposta); errar frases dentro da Revisão pode derrubar um jogo abaixo de 70% e trancar a Revisão de novo; confirmar com a autora se é isso mesmo · `shared/conj-games.js:37-49` e `:170` · resolvido quando a autora confirmar ou o comportamento mudar
-
-## Conversa "Trilha fr: Traduza e acento" · https://claude.ai/code/session_01PoUmt27aQgPNkCcnEmkgMN
-
-## Conversa "Menus suspensos" · https://claude.ai/code/session_01W7mkF8t4kkmidka482uXqM
-- [P-061] [desde 30/11] [Leve] #570 · Enter com a lista fechada no combobox de busca não faz `preventDefault`; dentro de um `<form>` (select de vincular aluno) pode enviar com o campo vazio (hipotético, a tela valida) · `shared/painel/painel-ui.js` (~330-390), `shared/teacher-students-ui.js:184` · resolvido quando o Enter for tratado
-
-## Conversa "Parte visual (Banco)" · https://claude.ai/code/session_019LkmMEe9QHUpJmR6yAr7Rr
-
-## Conversa "Central de Controle plano" · https://claude.ai/code/session_01W7mkF6UAWsrJCnTY3YddXY
-- [P-004] [desde 25/11] [Leve] #517 · a contagem "Na aula" de turma ignora a data em que a aluna entrou na turma · `shared/supabase_migrations/146_admin_overview.sql` · resolvido quando a contagem só considerar aulas a partir da entrada da aluna
-- [P-010] [desde 26/11] [Leve] #517 · com o filtro Português os blocos se contradizem (Situação "Em dia", Engajamento e "Em casa" zerados, "Na aula" com números) · `shared/admin-overview.js:50` · resolvido quando houver nota na tela ou a autora decidir o comportamento
-- [P-011] [desde 26/11] [Leve] #517 · "Na aula" de aluno individual usa `r.student_id`; revisões do Modo aula feitas antes de a ficha ter conta ligada (student_id nulo) não entram · `shared/supabase_migrations/146_admin_overview.sql:150-157` · resolvido quando usar o `linked_student_id` da ficha
-- [P-012] [desde 26/11] [Leve] #517 · o número "Alunos" conta contas e a Situação conta vínculos (aluna com 2 idiomas vale 2); o plano 5.5 pede que a Situação bata 15/15 com a aba Alunos e isso não foi registrado como conferido · `shared/admin-overview.js` · resolvido quando a conferência na produção estiver registrada
-- [P-013] [desde 26/11] [Leve] #517 · o plano ainda diz "Nada foi implementado ainda" · `docs/central-de-controle-plano.md:5` · resolvido quando a frase for trocada
-- [P-014] [desde 26/11] [Leve] #517 · texto "horário de Londres (UTC)" impreciso (Londres muda no verão) · `shared/i18n/pt-BR.js:2803` e chave `admin.overview.foot.tz` em en · resolvido quando disser só "UTC"
-
-## Conversa "Auditoria de segurança Cloudflare" · https://claude.ai/code/session_01W7mkF892tX2Tp3R8Ti9E7E
-
-## Conversa "Parte visual" · https://claude.ai/code/session_019LkmMEe9QHUpJmR6yAr7Rr
-
-## Conversa "Google Analytics" · https://claude.ai/code/session_01W7mkF7qKGxhhZKCmUoXrcy
-
-## Conversa "Animações" · https://claude.ai/code/session_01W7mkF6x9GYvaRVyMK1zWSi
-- [P-021] [desde 26/11] [Leve] #521 · a cópia "fantasma" de janela fechada mantém `.app-modal-overlay` e `display:flex` por 170 ms: atalhos do teclado (1-4, r, Enter) ficam bloqueados e o aviso de idade/escolha de @ pode atrasar · `shared/janelas-movimento.js:28-37` · resolvido quando a cópia não contar como modal aberto
-- [P-022] [desde 26/11] [Leve] #521 · rolagem automática para a unidade recém-liberada, sem o aluno pedir (confirmar com a dona) · `shared/core/trilha-licao.js:~95-105` · resolvido quando a dona confirmar ou o comportamento mudar
-
-## Conversa "Revisão rápida e testes" · https://claude.ai/code/session_01W7mkF892tX2Tp3R8Ti9E7E
-
-## Conversa "Abertura e missões animadas" · https://claude.ai/code/session_01W7mkF5YMW3jR8UcQjjYedq
-
-## Conversa "Notificações no celular (Segurança)" · https://claude.ai/code/session_01W7mkF4iqmJot9jd8prH5xV
-
-## Conversa "Passaporte e selos" · https://claude.ai/code/session_01W7mkF561UhmK9d3RKazEz5
-
-## Conversa "Notificações no celular" · https://claude.ai/code/session_01W7mkF4iqmJot9jd8prH5xV
+- [P-089] [desde 05/12] [Médio] #620 · `STATE.reviewSessionCarry` só é zerado em `startReviewSession`; Palavras difíceis e sessão de deck não passam por lá: trocar de categoria na sessão da professora (carry 6), sair e fazer 3 cartões em Palavras difíceis mostra "9 revisados" e grava tempo médio com 9 · `shared/core/revisao-decks.js:373` e `:799`, `shared/core/quase-iguais-simples.js:175` e `:214`, `shared/core/licao-base.js:203` e `:222` · resolvido quando o carry for zerado em todo início de sessão
 
 ## Conversa "Site pt" · https://claude.ai/code/session_01W7mkF52wC7pmhXfot7kN1d
-- [P-084] [desde 04/12] [Médio] #612 · cartão da professora com nota da aula ainda não aplicada nasce sem o progresso da aula: `applyPendingBankReviews` roda antes da cópia e o cartão passa a "ter histórico", então `bankSeedCardFromItem` pula; aluna que quase não abre o site volta a ver o cartão de item antigo como recém-aprendido (não apaga nada) · `shared/core/estado-trilha-desafios.js:252-253`, `shared/review-bank-student.js:157-158` · resolvido quando a cópia do estado do item vier antes das notas pendentes (ou as confirmar sem reaplicar)
-- [P-085] [desde 04/12] [Leve] #612 · a marca `bankSeed` não entra na memória por idioma (`PROGRESS_FIELDS`): em dois cursos do mesmo idioma o outro curso trata o progresso da aula como estudo no site e o "Trazer meu progresso" recusa o de casa · `shared/lang-card-memory.js:20` · resolvido quando `bankSeed` entrar na lista
 - [P-086] [desde 04/12] [Leve] #612 · `tests/registro/test_registry.js` falha 1 (89/90; antes 88/89): "Escrever lembrete" sem `portugues` (`{idioma}` sai vazio no lembrete a aluno de português); já anotado no CLAUDE.md como pendente (migration, função, rascunhos) · `shared/admin-reminder-ui.js:4` e `:14`, `shared/admin-overview.js:17` · resolvido quando o português entrar ali e o teste passar
-- [P-088] [desde 04/12] [Leve] #612 · o CLAUDE.md ainda diz "PR aberto, aguarda a dona mesclar" e "código do site ainda sem PR" para o /pt e a 168, mas o PR foi mesclado · `CLAUDE.md` (linha do App de português sem trilha) · resolvido quando o texto disser mesclado (2026-12-04) e lembrar de conferir a publicação do Pages
+- [P-090] [desde 05/12] [Severo já no ar] #616 · nota da aula dada no MESMO dia, depois de a semente ser tirada, é confirmada e descartada sem `applyMemoryGrade` (`bankSeedCoversEvent` compara só o dia local, e a marca `bankSeed` fica no cartão até ele ser estudado no site): Modo aula 10:00 Errei (semeado às 10:05), 10:20 Bom no mesmo item; a aluna troca de aba e a nota de 10:20 some para sempre, o cartão fica diferente do item (no caso inverso o erro se perde e o intervalo fica longo). Há também janela menor na mesma rodada entre ler o item e buscar as notas · `shared/review-bank-student.js:124-128` (usado em `:99`) · resolvido quando a comparação usar o momento da semente (ex.: `ev.created_at <= bankSeed.at`, com folga de relógio) e o teste `test_semear_aula.js` cobrir "mesmo dia, depois da semente"
+- [P-091] [desde 05/12] [Severo já no ar] #616 · `bankSeed` entrou em `PROGRESS_FIELDS`, mas as cópias em `data._lang` gravadas desde a 168 não têm a marca; no carregamento `_lang` vence o empate e `applyWinners` apaga `bankSeed` do bloco do curso: o cartão passa a contar como "estudado no site", o "Trazer meu progresso" deixa de aceitar o progresso de casa mais recente e a proteção do P-090 deixa de valer. Aba com código antigo aberta volta a gravar sem a marca. Número de cartões afetados NÃO conferido na produção (só leitura sem SQL): precisa contar linhas de `progress` com `bankSeed` num bloco e sem ele em `_lang` · `shared/lang-card-memory.js:27`, `:140`, `:163` · resolvido quando o empate não apagar `bankSeed` (ou `mergeLists` manter a marca) e houver teste com `_lang` SEM a marca e o bloco COM ela
+- [P-092] [desde 05/12] [Leve] #616 · nota da aula confirmada sem reaplicar retorna antes de `trackReviewAnswer('class_mode', ...)`: as notas dos cartões semeados deixam de entrar nos "acertos 7/30 dias" (não mexe no FSRS) · `shared/review-bank-student.js:99` · resolvido quando a nota confirmada também for contada (ou a autora aceitar)
 
-## Conversa "sem identificar (migrations 166/167 de 03/12)" · branch desconhecida
-- [P-087] [desde 04/12] [Médio] sem PR · `166_class_links_meet_notebook` e `167_teacher_class_links_cover` (Staging 30/11, produção 03/12 `20261203135551` e `...135556`) e `167_admin_overview_class_reviews_fix` (produção `20261203135735`? conferir; Staging `20261203135735`) estão aplicadas, mas os arquivos NÃO estão na `main` nem em branch; o CLAUDE.md não cita; sessão de origem não identificada · `shared/supabase_migrations/` · resolvido quando os 3 arquivos entrarem na `main`
+## Conversa "Menus suspensos" · https://claude.ai/code/session_01W7mkF8t4kkmidka482uXqM
+- [P-093] [desde 05/12] [Severo já no ar] #603 · a Política não descreve o que o PR passou a guardar e mostrar: o link do Meet (por turma em `classrooms` e por aluno em `teacher_students`) não aparece em lugar nenhum, e a linha "Cadernos das aulas (Google Docs)" diz "Quem acessa: Professora; a ferramenta de IA", mas desde a 166 o link do caderno também vai para a conta da aluna (`my_class_links`, "Meu caderno") · `shared/privacy-draft.js:284-289`, `ajuda/textos/politica.html:59` (e a versão em inglês) · resolvido quando a Política (e o documento do advogado) citarem Meet e o acesso da própria aluna ao caderno; "novidade vista" cabe em "Progresso de estudo"
+- [P-094] [desde 05/12] [Médio] #603 · o atalho 🗂️ do cartão do Início pode abrir o aluno errado no Banco: sem ficha ligada (ou arquivada) `RB.cur` fica no último aluno aberto e a professora vê o Banco da "Bia" no cartão da "Ana"; a busca por `linked_student_id` não filtra idioma (ficha de pt abre no mural do fr) · `shared/review-bank.js:121-126`, `renderMuralHome` em `shared/mural.js` · resolvido quando filtrar por `language_app_key === APP_KEY` e, sem achar, avisar ou esconder o 🗂️
+- [P-095] [desde 05/12] [Médio] #603 · a janela de novidades da aluna diz que o caderno e o link da aula "agora ficam no seu mural", mas a caixa "Links da aula" só aparece com Meet salvo ou ficha ligada com caderno (os Meets nascem vazios): a maioria vê a janela e não acha a caixa · `shared/novidades.js:43`, `shared/mural.js:1157` · resolvido quando a janela esperar haver link ou o texto mudar (perguntar à Brune qual); precisa conferir na produção quantas alunas ativas têm caderno ou Meet hoje
+- [P-096] [desde 05/12] [Leve] #603 · duas caixas chamadas "Class link" no inglês (`mural.meet.label` e `mural.manage.link`), uma embaixo da outra; a professora pode mandar o link errado · `shared/i18n/en.js`, `muralLinkBoxHTML` em `shared/mural.js` · resolvido quando os dois títulos forem diferentes (ex.: "Class link (Google Meet)" x "Invite link")
+- [P-097] [desde 05/12] [Leve] #603 · no mural da turma sem Meet, "Entrar na aula" usa o Meet individual da aluna (`room.meet_url || my.meet_url`): aluna de dupla que também tem aula sozinha cai na sala errada · `shared/mural.js` (linha `const meet = ...`) · resolvido quando a turma não usar o Meet individual
+- [P-098] [desde 05/12] [Leve] #603 · `my_class_links` entrega o endereço do caderno sem exigir vínculo ativo: ex-aluna com ficha ainda ativa continua recebendo · `shared/supabase_migrations/166_class_links_meet_notebook.sql:69-71` · resolvido quando houver `exists` de vínculo ativo (migration nova; não conferido na produção quantas fichas estão nesse caso)
+- [P-099] [desde 05/12] [Leve] #603 · o artigo de ajuda manda "tocar em Salvar" / "tap Save", mas o botão é "Salvar alunos" / "Save students" · `ajuda/textos/novo-mural.html` e `.en.html` · resolvido quando o texto citar o nome do botão
+
+## Conversa "Animações" · https://claude.ai/code/session_01W7mkF6x9GYvaRVyMK1zWSi
+- [P-100] [desde 05/12] [Médio] #604 · paridade: só `fr/app.js` e `zh/app.js` chamam `repaintExportForUiLanguage` no `onApplied` do `CONTENT_I18N`; o `pt/app.js` tem `ANKI_EXPORT_CONFIG` e `wireAnkiExport` e pode deixar "Unidade" / "Todas as unidades" em português no site em inglês (seletor escondido desde 2026-10-23, nenhum aluno vê hoje) · `pt/app.js:225` (e `:496`, `:604`) · resolvido quando o `onApplied` do pt chamar `repaintExportForUiLanguage`
+
+## Conversa "Jogos e Expressões" · https://claude.ai/code/session_01W7mkF4cqrnbH4cNJwzx2XW
+- [P-104] [desde 05/12] [Leve] #615 · "Você escreveu" no zh: palavra digitada que começa com letra latina ou aspas e tem hanzi gruda no pedaço anterior ("我叫 Ana，我是巴西人" marca o "叫", que está certo; aspas "“朋友”" geram traço sem sentido); só a marcação, não o veredito · `shared/core/licao-feedback.js:92` · resolvido quando o primeiro caractere da palavra sempre abrir peça nova (`sep: true`)
+- [P-105] [desde 05/12] [Leve] #615 · `reviewPanelFonte` só aceita campo com `lang === 'zh'`, mas o pinyin é `zh-pinyin`: no cartão "digite o pinyin" a explicação perde a cor das palavras de 4+ letras (e `o.fonte != null` aceita `''`, sem voltar para `o.frase`); perguntar à Brune se é de propósito · `shared/review-answer-extras.js:141-146`, `shared/core/revisao-cartoes.js:232`, `shared/core/quase-iguais-pinyin.js:204` · resolvido quando `zh-pinyin` contar como idioma estudado só para a marcação ou a autora aceitar
+
+## Conversa "Central de Controle plano" · https://claude.ai/code/session_01W7mkF6UAWsrJCnTY3YddXY
+- [P-107] [desde 05/12] [Leve] #614 · o `coalesce(r.student_id, s.linked_student_id)` faz revisões antigas de turma de uma ficha que virou individual contarem para a conta ligada depois (e, no caso inverso, ficha individual que virou turma perde a contagem da dona); hoje 0 de 81 revisões caem nisso · `shared/supabase_migrations/170_admin_overview_class_reviews_fix.sql:33` · resolvido quando a autora aceitar ou o ramo de turma usar `r.student_id` quando preenchido
+- [P-108] [desde 05/12] [Leve] #614 · nomes desatualizados: variável `ptNote` (vale para qualquer idioma sem site) e comentário "nota do filtro Português (só com ele)" · `shared/admin-overview-ui.js:388`, `tests/central-de-controle/test_overview_ui_unit.js:157` · resolvido quando renomear e corrigir o comentário
+
+## Conversa "Revisão rápida e botões desativados" · https://claude.ai/code/session_01W7mkF5zLCteCJAUJhjs5vM
+- [P-101] [desde 05/12] [Leve] #619 · o botão "Revisar caracteres" do zh perdeu o `data-i18n`: o texto só é escrito em `syncHanziReviewButton()` (dentro de `renderHanziLessonsGrid()`); trocar o idioma do site com a aba Hanzi aberta pode deixá-lo no idioma antigo · `zh/app.js:~1763`, `zh/index.html:5134` · resolvido quando `i18n:change` chamar `syncHanziReviewButton`
+- [P-102] [desde 05/12] [Leve] #619 · sobras sem uso: chaves `review.mode.speed.empty` e `review.today.speedSplitAria` e CSS `.speed-split` nos três `index.html` · `shared/i18n/pt-BR.js`, `en.js`, `fr/index.html`, `zh/index.html`, `pt/index.html` · resolvido quando forem removidas
+- [P-103] [desde 05/12] [Leve] #619 · o botão "Estudar agora" desativado do Deck não tem `aria-describedby` apontando para "Nada para hoje neste Deck" · `shared/deck-browser.js:~663` · resolvido quando a mensagem for ligada ao botão
+
+## Conversa "Nada que identifique aluno" · https://claude.ai/code/session_01W7mkF5DnoS19hWhV1mMa9y
+- [P-106] [desde 05/12] [Médio] #621 · teste que parou de passar: `tests/banco-revisao-gerenciar/run.sh` 137 passou de 27/27 para 26/27; o fixture trocou "Luana B" por "Luana T" (nome inventado) mas o check "juntar: une nomes de agenda..." ainda espera 'Luana B' · `tests/banco-revisao-gerenciar/test_137.sql:45` e `:121` · resolvido quando o check usar o nome novo e voltar a 27/27
 
 ## Perguntas para a autora (não são de nenhuma conversa)
 - (03/12) #599: conferir no artifact (versão 83) se a chave de cada item do código `PBP1.` é igual a `review_bank_items.import_key` e se o artifact usa a mesma normalização e o mesmo carimbo (FNV-1a) de `bankProgressNorm`/`bankProgressHash`; senão o casamento pelo texto nunca casa. Também: quando o site `pt` nascer, `pt/index.html` precisa carregar `shared/progresso-trazer.js`.
@@ -84,8 +66,19 @@ Atualizado em: 04/12
 - (04/12) #598: passo manual da autora ainda pendente: colar `docs/rotina-banco/tarefa-nova-producao.txt` na tarefa agendada do Banco (`trig_01Ta2vz9PGZktySgX5qMxQj9`) agora que o PR foi publicado.
 - (01/12) #590: a rotina da madrugada só gera o Récap sem teto depois do deploy da `review-bank-agent` v11. A produção hoje mostra a função na versão 18, atualizada em 30/11 por volta das 22h50 UTC, quase na hora do merge. Não deu para conferir se o motor novo já está nela. Alunos atrasados vão ter um primeiro Récap bem grande (decisão da autora).
 - (01/12) #591: "soeur" agora é certo na Trilha e no "Digite o que ouviu", mas continua Quase na Revisão, nos Jogos e na Acentuação; pergunta já aberta no PR.
+- (05/12) #616: perguntar se alguém pode contar na produção quantos cartões têm `bankSeed` no bloco do curso e não em `_lang` (P-091); o Claude da madrugada não tem SQL.
+- (05/12) #603: a janela de novidades da aluna deve esperar haver link (P-095)? E a Política precisa de linha nova sobre Meet e caderno (P-093); avisar o advogado.
 
 ## Resolvidas (ficam 7 dias e saem)
+- [P-087] resolvida em 05/12 · #603 · as migrations 166_class_links_meet_notebook e 167_teacher_class_links_cover estão na main; produção confere (`20261203135551`, `20261203135556`)
+- [P-004] [P-011] resolvidas em 05/12 · #614 · migration 170 na produção (`20261204135857`) e no Staging (`20261203135735`)
+- [P-010] [P-012] [P-013] [P-014] resolvidas em 05/12 · #614 · nota para idioma sem site, conferência 14/14/14, plano e rodapé UTC
+- [P-068] [P-069] [P-071] [P-063] resolvidas em 05/12 · #620 · chips somem fora da sessão e na tela final, resumo soma as filas (ver P-089), categoria antes do limite
+- [P-061] resolvida em 05/12 · #603 · Enter no combobox sempre faz `preventDefault`
+- [P-072] [P-073] [P-065] resolvidas em 05/12 · #615 · chinês por caractere, fonte só do campo certo, Revisão do nível fica aberta (ver P-104 e P-105)
+- [P-084] [P-088] resolvidas em 05/12 · #616 · semente antes das notas pendentes; CLAUDE.md atualizado (ver P-090)
+- [P-085] resolvida em 05/12 · #616 · `bankSeed` em `PROGRESS_FIELDS` (mas ver P-091)
+- [P-021] [P-022] resolvidas em 05/12 · #604 · cópia fantasma ignorada e rolagem só se a unidade estiver fora da vista
 - [P-082] resolvida em 04/12 · sem PR · `test_quase_iguais.js` voltou a 2770/2770
 - [P-083] resolvida em 04/12 · #612 · arquivo da 168 está na main e o CLAUDE.md cita
 - [P-055] resolvida em 04/12 · #598 · texto do jogo "N de M frases vistas, K certas"
@@ -127,13 +120,3 @@ Atualizado em: 04/12
 - [P-041] resolvida em 29/11 · #559 · extensão segura no Material de apoio (teste 14/14)
 - [P-042] resolvida em 29/11 · #559 · migration 158 limpa pendências OAuth (cron)
 - [P-043] resolvida em 29/11 · #559 · migration 157 (`select public.is_admin()`)
-- [P-025] resolvida em 28/11 · #546 · Configurações enxerga o resumo semanal e o servidor só envia se o canal estiver marcado
-- [P-006] resolvida em 28/11 · #538 · "Link a caminho" só com "after N seconds"
-- [P-020] resolvida em 28/11 · `test_quase_iguais.js` voltou a 2770/2770
-- [P-031] resolvida em 28/11 · CLAUDE.md não diz mais "aguardando a autora mesclar"
-- [P-015] resolvida em 27/11 · #532 · `sair-cartoes/` agora carrega `anti-moldura.js` e está na lista do teste
-- [P-024] resolvida em 27/11 · #530 · migrations 147 e 148 e `push-send` v13 agora estão na `main` (PR mesclado)
-- [P-008] resolvida em 26/11 · a autora confirmou que não usou o "Juntar" entre 16/11 e 25/11: nenhuma resposta foi perdida antes da migration 145
-- [P-000] resolvida em 25/11 · #517 · migration da Central de Controle renumerada de 145 para 146 (as duas estão na produção sem conflito)
-- [P-001] resolvida em 26/11 · #523 · "Parar de receber" agora abre a página `sair-cartoes/` do site (200 no ar), função `teacher-cards-digest` v5 na produção sem JWT
-- [P-005] resolvida em 26/11 · #509/#527 · `tests/i18n/test_i18n_unit.js` voltou a passar 2333/2333
