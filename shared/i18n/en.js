@@ -3274,9 +3274,23 @@ window.I18N_CATALOG['en'] = {
   'students.created.failed': 'Could not load this student\'s cards right now.', // ALTA
   'students.block.recent': 'Recent activity', // ALTA
   'students.recent.empty': 'No activity recorded yet.', // ALTA
-  'students.block.classes': 'Recent classes', // ALTA
+  'students.block.classes': 'Classes', // ALTA
   'students.classes.all': 'See all classes', // ALTA
   'students.classes.empty': 'No classes logged for this student.', // ALTA
+  'students.classes.error': 'Could not load this student\'s classes right now.', // ALTA
+  'students.classes.done': { one: '{n} class taken', other: '{n} classes taken' }, // ALTA
+  'students.classes.rate': '{pct}% attendance', // ALTA
+  'students.classes.next': 'Next class', // ALTA
+  'students.classes.nextAt': '{day} at {time}', // ALTA
+  'students.classes.noNext': 'No class scheduled.', // ALTA
+  'students.classes.homework': 'Homework', // ALTA
+  'students.classes.homeworkOf': 'From the class on {date}', // ALTA
+  'students.classes.noHomework': 'The last class had no homework.', // ALTA
+  'students.classes.noClassYet': 'No classes yet.', // ALTA
+  'students.classes.meet': 'Join Meet', // ALTA
+  'students.classes.notebook': 'Open notebook', // ALTA
+  'students.classes.recent': 'Latest classes', // ALTA
+  'students.classes.noTopic': 'No topic', // ALTA
   'students.block.answers': 'Review accuracy', // ALTA
   'students.answers.7': 'Last 7 days', // ALTA
   'students.answers.30': 'Last 30 days', // ALTA
@@ -4533,6 +4547,8 @@ window.I18N_CATALOG['en'] = {
   'novidades.cena.aula': 'Class', // ALTA
   'novidades.muralProfessora.title': 'Meet the new Board', // ALTA
   'novidades.muralProfessora.text': 'The Board now opens on a home screen with all your classes and students. Each class\'s students are in the People box.', // ALTA
+  'novidades.fichaAulas.title': 'The student profile is now complete', // ALTA
+  'novidades.fichaAulas.text': 'The profile now shows the classes taken, attendance, the homework from the last class, the next class and buttons for Meet and the notebook.', // ALTA
   'novidades.muralAluna.title': 'Your board has new shortcuts', // ALTA
   'novidades.muralAluna.text': 'Today\'s review, your notebook and the class link now live on your board, all in one place.', // ALTA
   'gate.signup.withEmail': 'Continue with email', // ALTA
