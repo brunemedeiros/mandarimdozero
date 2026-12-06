@@ -172,6 +172,10 @@ const BANK_STUB = (who, appKey) => {
       let n = 0; D.review_bank_reviews.forEach(r => { if (args.p_ids.includes(r.id) && !r.applied_at){ r.applied_at = new Date().toISOString(); n++; } }); return { data: n, error: null };
     }
     // 136: gerenciar alunos e itens (espelham as funções SQL, que têm teste próprio em tests/banco-revisao-gerenciar/)
+    // 171: fichas para a aba Alunos (a janela da ficha saiu do Banco)
+    if (name === 'teacher_roster') return { data: { data: D.review_bank_students.map(s => Object.assign({ waiting_google: 0, waiting_notion: 0, lessons: 0, invite_code: null }, s)) }, error: null };
+    if (name === 'teacher_refresh_waiting') return { data: { ok: true }, error: null };
+    if (name === 'teacher_card_invite_link') return { data: { ok: true, code: 'abcdefghij', language_app_key: (roster(args.p_bank) || {}).language_app_key }, error: null };
     if (name === 'review_bank_student_footprint'){
       const st = roster(args.p_bank_student_id); if (!st) return { data: null, error: { message: 'not_authorized' } };
       const its = D.review_bank_items.filter(i => i.bank_student_id === st.id);
@@ -593,20 +597,20 @@ const BANK_STUB = (who, appKey) => {
       await page.waitForFunction(() => window.__DB.review_bank_settings[0].auto_generate === false);
       L('desligar a geração automática grava na configuração', true);
 
-      // Dono dos dados do aluno: "atualizar automaticamente toda madrugada" (agent_managed), desligado por padrão
-      await page.click('[data-rb="student-edit"]');
-      await page.waitForSelector('[data-form="student"] [data-f="agent_managed"]');
-      L('aluno: caixa de atualização automática existe e vem desmarcada', await ev(() => { const c = document.querySelector('[data-f="agent_managed"]'); return !!c && !c.checked && document.querySelector('[data-form="student"]').textContent.includes(rbt('sfAgent')); }));
-      await page.check('[data-f="agent_managed"]');
-      await page.click('[data-rb="student-save"]');
-      await page.waitForFunction(() => !document.querySelector('[data-form="student"]'));
+      // 171 (2026-12-06): a ficha do aluno saiu do Banco (só o atalho para a aba Alunos); a janela nova (shared/teacher-roster.js) é testada aqui
+      L('Banco: atalho "Editar ficha (na aba Alunos)" no lugar do formulário', await ev(() => !!document.querySelector('[data-rb="go-roster"][data-id]') && !document.querySelector('[data-rb="student-edit"]') && !document.querySelector('[data-rb="student-new"]')));
       const curId = await ev(() => RB.cur);
+      const abrirFicha = async (id) => { await ev(async (x) => { await rosterLoad(); rosterOpenForm(ROSTER.list.find(f => f.id === x)); document.querySelector('#dlg-ficha-aluno details.roster-mais').open = true; }, id); await page.waitForSelector('#dlg-ficha-aluno [data-rf="agent_managed"]'); };
+      const salvarFicha = async () => { await page.click('#dlg-ficha-aluno [type=submit]'); await page.waitForFunction(() => !document.getElementById('dlg-ficha-aluno')); };
+      // Dono dos dados do aluno: "atualizar automaticamente toda madrugada" (agent_managed), desligado por padrão
+      await abrirFicha(curId);
+      L('aluno: caixa de atualização automática existe e vem desmarcada', await ev(() => { const c = document.querySelector('#dlg-ficha-aluno [data-rf="agent_managed"]'); return !!c && !c.checked; }));
+      await page.check('#dlg-ficha-aluno [data-rf="agent_managed"]');
+      await salvarFicha();
       L('aluno: marcar a caixa grava agent_managed no banco', await ev((id) => window.__DB.review_bank_students.find(s => s.id === id).agent_managed === true, curId));
-      await page.click('[data-rb="student-edit"]');
-      await page.waitForSelector('[data-form="student"] [data-f="agent_managed"]');
-      await page.uncheck('[data-f="agent_managed"]');
-      await page.click('[data-rb="student-save"]');
-      await page.waitForFunction(() => !document.querySelector('[data-form="student"]'));
+      await abrirFicha(curId);
+      await page.uncheck('#dlg-ficha-aluno [data-rf="agent_managed"]');
+      await salvarFicha();
       L('aluno: desmarcar devolve o aluno ao Banco antigo', await ev((id) => window.__DB.review_bank_students.find(s => s.id === id).agent_managed === false, curId));
 
       // Importação dos dados do Banco antigo: resumo, gravação sem entregar nada, repetível sem duplicar nem sobrescrever
@@ -695,42 +699,35 @@ const BANK_STUB = (who, appKey) => {
       L('juntar: itens no aluno que fica (sem repetir), aluno que fica selecionado e nome vira nome de agenda', merged.items === 'lb1,lb1b,lb2,lu2' && merged.cur === 'rb-lb' && merged.agenda.includes('Luana') && merged.agenda.includes('Lu'), merged);
       L('juntar: aviso de duplicados some', await ev(() => !document.querySelector('.rb-dup')));
 
-      // editar aluno: caderno, nomes na agenda, última leitura
-      await ev(() => { window.confirm = () => true; });
-      await page.click('[data-rb="student-edit"]');
-      await page.waitForSelector('#rb-agenda-add');
-      L('ficha: tem caderno, nomes na agenda, última leitura e zona de perigo', await ev(() => !!document.querySelector('[data-rb=nb-change]') && !!document.querySelector('#rb-agendachips') && !!document.querySelector('[data-f=last_entry_read]') && !!document.querySelector('.rb-danger')));
-      L('ficha: sem caderno não mostra "Abrir caderno"', await ev(() => !document.querySelector('[data-rb=nb-open]')));
-      await page.click('[data-rb="nb-change"]');
-      await page.fill('#rb-nb-input', 'meu caderno novo');
-      await page.click('[data-rb="nb-use"]');
-      L('caderno: texto que não é link/id é recusado e nada muda', await ev(() => RB.studentForm.notebook_id === null && !/Clique em Salvar/.test(document.querySelector('.rb-edit').textContent)));
+      // editar aluno (janela da aba Alunos): caderno, nomes na agenda, última leitura
+      await abrirFicha('rb-lb');
+      L('ficha: tem caderno, nomes na agenda, última leitura e Apagar', await ev(() => { const d = document.getElementById('dlg-ficha-aluno'); return !!d.querySelector('[data-rf=notebook]') && !!d.querySelector('[data-roster-novo-nome]') && !!d.querySelector('[data-rf=last_entry_read]') && !!d.querySelector('[data-roster-apagar]'); }));
+      await page.fill('#dlg-ficha-aluno [data-rf=notebook]', 'meu caderno novo');
+      await page.click('#dlg-ficha-aluno [type=submit]');
+      await page.waitForFunction(() => document.querySelector('#dlg-ficha-aluno [data-roster-erro]').textContent.length > 0);
+      L('caderno: texto que não é link é recusado e nada muda', await ev(() => window.__DB.review_bank_students.find(s => s.id === 'rb-lb').notebook_id === null));
       const NB = '1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789';
-      await page.fill('#rb-nb-input', 'https://docs.google.com/document/d/' + NB + '/edit');
-      await page.click('[data-rb="nb-use"]');
-      L('caderno: link vira id, avisa que só vale ao salvar e não grava ainda', await ev((nb) => RB.studentForm.notebook_id === nb && /Clique em Salvar/.test(document.querySelector('.rb-edit').textContent) && window.__DB.review_bank_students.find(s => s.id === 'rb-lb').notebook_id === null, NB));
-      await page.fill('#rb-agenda-add', 'Lu B');
-      await page.click('[data-rb="agenda-add"]');
-      await page.fill('[data-f=last_entry_read]', '2026-11-10');
-      L('agenda: nome novo aparece como chip', await ev(() => [...document.querySelectorAll('#rb-agendachips .rb-datechip')].map(e => e.textContent.replace('×', '').trim()).includes('Lu B')));
+      await page.fill('#dlg-ficha-aluno [data-rf=notebook]', 'https://docs.google.com/document/d/' + NB + '/edit');
+      await page.fill('#dlg-ficha-aluno [data-roster-novo-nome]', 'Lu B');
+      await page.press('#dlg-ficha-aluno [data-roster-novo-nome]', 'Enter');
+      await page.fill('#dlg-ficha-aluno [data-rf=last_entry_read]', '2026-11-10');
+      L('agenda: nome novo aparece como chip', await ev(() => [...document.querySelectorAll('#dlg-ficha-aluno [data-roster-nomes] .roster-chip')].map(e => e.textContent.replace('×', '').trim()).includes('Lu B')));
       await shot('gerenciar-ficha');
-      await page.click('[data-rb="student-save"]');
-      await page.waitForFunction(() => !RB.studentForm);
+      await page.click('#dlg-ficha-aluno [type=submit]');
+      await page.waitForSelector('dialog.p-dialogo--alerta[open]');
+      L('caderno: trocar pede confirmação na janela do painel', true);
+      await page.locator('dialog.p-dialogo--alerta[open] footer button').last().click();
+      await page.waitForFunction(() => !document.getElementById('dlg-ficha-aluno'));
       const saved = await ev(() => { const s = window.__DB.review_bank_students.find(x => x.id === 'rb-lb'); return { nb: s.notebook_id, ag: s.agenda_names.join(), lr: s.last_entry_read }; });
       L('salvar: caderno, nomes na agenda e última leitura gravados', saved.nb === NB && saved.ag.includes('Lu B') && saved.lr === '2026-11-10', saved);
-      // salvar o formulário NÃO desfaz o que a rotina da madrugada atualizou depois que ele foi aberto (última leitura, datas, nomes da agenda)
-      await page.click('[data-rb="student-edit"]');
-      await page.waitForSelector('#rb-agenda-add');
+      // salvar a janela NÃO desfaz o que a rotina da madrugada atualizou depois que ela foi aberta (última leitura, datas, nomes da agenda)
+      await abrirFicha('rb-lb');
       await ev(() => { const st = window.__DB.review_bank_students.find(x => x.id === 'rb-lb'); st.last_entry_read = '2026-11-20'; st.lesson_dates = ['2026-11-21']; st.agenda_names = [...st.agenda_names, 'Nome novo da rotina']; });
-      await page.fill('[data-form=student] [data-f=name]', 'Luana Teixeira');
-      await page.click('[data-rb="student-save"]');
-      await page.waitForFunction(() => !RB.studentForm);
-      const keep = await ev(() => { const st = window.__DB.review_bank_students.find(x => x.id === 'rb-lb'); return { lr: st.last_entry_read, ld: st.lesson_dates.join(), ag: st.agenda_names.includes('Nome novo da rotina') }; });
-      L('salvar o formulário sem mexer nesses campos mantém a última leitura, as datas e os nomes que a rotina gravou depois', keep.lr === '2026-11-20' && keep.ld === '2026-11-21' && keep.ag, keep);
-      await page.click('[data-rb="student-edit"]');
-      await page.waitForSelector('[data-rb=nb-open]');
-      L('ficha: com caderno aparece "Abrir caderno"', true);
-      await page.click('[data-rb="student-cancel"]');
+      await page.fill('#dlg-ficha-aluno [data-rf=name]', 'Luana Teixeira');
+      await salvarFicha();
+      const keep = await ev(() => { const st = window.__DB.review_bank_students.find(x => x.id === 'rb-lb'); return { lr: st.last_entry_read, ld: st.lesson_dates.join(), ag: st.agenda_names.includes('Nome novo da rotina'), nm: st.name }; });
+      L('salvar a janela sem mexer nesses campos mantém a última leitura, as datas e os nomes que a rotina gravou depois', keep.lr === '2026-11-20' && keep.ld === '2026-11-21' && keep.ag && keep.nm === 'Luana Teixeira', keep);
+      await ev(async () => { await rbLoadBase(); rbRender(); });
 
       // mover e apagar item (aluno Carol)
       await page.click('.rb-stu:has-text("Carol")');
@@ -782,31 +779,26 @@ const BANK_STUB = (who, appKey) => {
         return true;
       })());
 
-      // apagar aluno: bloqueado (tem cartão) e liberado (vazio)
-      await pick('Bloqueada');
-      await page.waitForSelector('[data-rb="student-edit"]');
-      await page.click('[data-rb="student-edit"]');
-      await page.click('[data-rb="student-delete"]');
-      await page.waitForSelector('[data-form="delete"] [data-rb="del-archive"]');
-      const blk = await ev(() => ({ txt: document.querySelector('[data-form=delete]').textContent.replace(/\s+/g, ' '), go: !!document.getElementById('rb-del-go') }));
-      L('apagar aluno: com cartão entregue explica e não oferece apagar', /cartões entregues/.test(blk.txt) && /arquive em vez de apagar/.test(blk.txt) && !blk.go, blk);
-      await page.click('[data-rb="del-archive"]');
-      await page.waitForFunction(() => window.__DB.review_bank_students.find(s => s.id === 'rb-blk').status === 'arquivado');
-      L('apagar aluno: "só arquivar" arquiva', true);
-      await pick('Antigo');
-      await page.waitForSelector('[data-rb="student-edit"]');
-      await page.click('[data-rb="student-edit"]');
-      await page.click('[data-rb="student-delete"]');
-      await page.waitForSelector('#rb-del-name');
-      L('apagar aluno: botão começa travado', await ev(() => document.getElementById('rb-del-go').disabled));
-      await page.fill('#rb-del-name', 'outro nome');
-      L('apagar aluno: nome errado continua travado', await ev(() => document.getElementById('rb-del-go').disabled));
-      await page.fill('#rb-del-name', 'antigo');
-      L('apagar aluno: nome certo (sem diferenciar maiúsculas) libera', await ev(() => !document.getElementById('rb-del-go').disabled));
+      // apagar ficha (janela da aba Alunos): bloqueada (tem cartão) e liberada (vazia)
+      await abrirFicha('rb-blk');
+      await page.click('#dlg-ficha-aluno [data-roster-apagar]');
+      await page.waitForSelector('dialog.p-dialogo--alerta[open]');
+      const blk = await ev(() => ({ txt: document.querySelector('dialog.p-dialogo--alerta[open]').textContent.replace(/\s+/g, ' '), perigo: !!document.querySelector('dialog.p-dialogo--alerta[open] .p-perigo') }));
+      L('apagar ficha: com cartão entregue explica e não oferece apagar', !blk.perigo && /cartões entregues/.test(blk.txt), blk);
+      await page.locator('dialog.p-dialogo--alerta[open] footer button').first().click();
+      await page.selectOption('#dlg-ficha-aluno [data-rf=status]', 'arquivado');
+      await salvarFicha();
+      L('apagar ficha: no lugar, arquivar pela situação arquiva', await ev(() => window.__DB.review_bank_students.find(s => s.id === 'rb-blk').status === 'arquivado'));
+      await abrirFicha('rb-old');
+      await page.click('#dlg-ficha-aluno [data-roster-apagar]');
+      await page.waitForSelector('dialog.p-dialogo--alerta[open] .p-perigo');
       await shot('gerenciar-apagar');
-      await page.click('#rb-del-go');
+      await page.click('dialog.p-dialogo--alerta[open] .p-perigo');
       await page.waitForFunction(() => !window.__DB.review_bank_students.some(s => s.id === 'rb-old'));
-      L('apagar aluno: some do banco e da lista', await ev(() => ![...document.querySelectorAll('select[data-rb-pick] option')].some(b => b.textContent.startsWith('Antigo'))));
+      await page.waitForFunction(() => !document.getElementById('dlg-ficha-aluno'));
+      L('apagar ficha: confirma na janela do painel, some do banco e a janela fecha', true);
+      await ev(async () => { await rbLoadBase(); rbRender(); });
+      L('apagar ficha: some da lista do Banco', await ev(() => ![...document.querySelectorAll('select[data-rb-pick] option')].some(b => b.textContent.startsWith('Antigo'))));
 
       // ---------- aluno: Observação só depois de responder ----------
       await ev(([appKey, stub]) => {
