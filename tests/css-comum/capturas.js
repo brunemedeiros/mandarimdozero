@@ -13,7 +13,9 @@ const { chromium } = require(require.resolve('playwright', { paths: [process.env
 const H = require('../paridade-sites/quase-iguais-harness.js');
 const ROOT = path.resolve(process.argv[2] || '.'), OUT = path.resolve(process.argv[3] || 'capturas-css');
 const LARG = (process.argv[4] || '1200,390,360').split(',').map(Number), TEMAS = (process.argv[5] || 'light,dark').split(',');
-const SITES = fs.readdirSync(ROOT).filter(d => fs.existsSync(path.join(ROOT, d, 'index.html')) && fs.existsSync(path.join(ROOT, d, 'app.js')));
+const TODOS = fs.readdirSync(ROOT).filter(d => fs.existsSync(path.join(ROOT, d, 'index.html')) && fs.existsSync(path.join(ROOT, d, 'app.js')));
+// CSS_COMUM_SITES=fr,zh limita os sites (o pt, de 2026-12, ainda não abre pelo harness das lições; a prova dele é a cascata).
+const SITES = process.env.CSS_COMUM_SITES ? TODOS.filter(s => process.env.CSS_COMUM_SITES.split(',').includes(s)) : TODOS;
 fs.mkdirSync(OUT, { recursive: true });
 
 (async () => {
