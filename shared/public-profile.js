@@ -121,14 +121,16 @@ async function fetchPublicProfileByUsername(username){
   // pela pessoa -- mesma lógica de openPublicProfileModal (shared/
   // leaderboard.js), badge "em destaque" pode ser calculado por regra
   // (Fundadora/Beta Tester) e nunca aparecer em badge_grants sozinho.
-  const allBadgeIds = new Set(grantedIds);
+  const stats = (statsRes && !statsRes.error) ? statsRes.data : null;
+  const isPublic = !!(stats && !stats.error);
+
+  // Perfil privado visto por quem não é amiga nem professora: só a conquista EM DESTAQUE (escolhida pela pessoa, vem de
+  // profiles), nunca os outros selos dados à mão (P-050, revisão diária, 2026-11-30; a 165 fecha o mesmo no banco).
+  const allBadgeIds = new Set(isPublic ? grantedIds : []);
   if (profile.featured_badge_id) allBadgeIds.add(profile.featured_badge_id);
   const badges = [...allBadgeIds]
     .map(id => ({ id, ...resolveFeaturedBadge(id, catalog, (typeof CURRENT_USER !== 'undefined' && CURRENT_USER && profile.user_id === CURRENT_USER.id) ? ownProfileGender() : null) }))
     .filter(b => b.icon);
-
-  const stats = (statsRes && !statsRes.error) ? statsRes.data : null;
-  const isPublic = !!(stats && !stats.error);
 
   return {
     notFound: false,
@@ -441,7 +443,7 @@ function publicProfileFlashcardRowHTML(c){
       <input type="checkbox" class="public-profile-card-check" data-card-id="${c.id}">
       <div class="admin-badge-info">
         <div class="admin-badge-name">${escapeHTML(c.front)}${c.frontPinyin ? ` (${escapeHTML(c.frontPinyin)})` : ''} → ${escapeHTML(c.backTrans)}</div>
-        ${c.note ? `<div class="admin-badge-desc">${escapeHTML(c.note)}</div>` : ''}
+        ${c.note ? `<div class="admin-badge-desc">${typeof painelRespostaRico === 'function' ? painelRespostaRico(c.note) : escapeHTML(c.note)}</div>` : ''}
       </div>
       <div style="display:flex; gap:6px;">
         <button type="button" class="admin-badge-delete-btn" data-preview-card="${c.id}" title="${t('publicProfile.previewTitle')}">👁</button>
@@ -566,7 +568,7 @@ function openPublicFlashcardPreview(cardId){
     ${c.frontPinyin ? `<div class="profile-edit-label">${t('publicProfile.labelPinyin')}</div><p>${escapeHTML(c.frontPinyin)}</p>` : ''}
     <div class="profile-edit-label">${t('publicProfile.labelBack')}</div>
     <p>${escapeHTML(c.backTrans)}</p>
-    ${c.note ? `<div class="profile-edit-label">${t('publicProfile.labelNote')}</div><p>${escapeHTML(c.note)}</p>` : ''}
+    ${c.note ? `<div class="profile-edit-label">${t('publicProfile.labelNote')}</div><p>${typeof painelRespostaRico === 'function' ? painelRespostaRico(c.note) : escapeHTML(c.note)}</p>` : ''}
     <div class="profile-edit-label">${t('publicProfile.labelDirection')}</div>
     <p>${direction}</p>
   `;

@@ -1,0 +1,175 @@
+// ---------- Janela de novidades (decisão da autora, 2026-11-30; regra em .claude/rules/novidades.md) ----------
+// Toda mudança visível de tela ou de funcionamento ganha uma janela no estilo da do Google Sala de Aula: desenho que muda
+// conforme o assunto, título, uma frase, "Saiba mais" (artigo da Central de Ajuda, na mesma língua do site) e "Entendi".
+// Aparece UMA vez por pessoa, só para quem a mudança atinge ('professora' | 'aluna' | 'todos').
+// API: window.Novidades.mostrar(id) -> Promise<boolean> (true = a janela abriu e foi fechada). Quem liga a chamada no lugar
+// certo é cada tela (ex.: o Mural); este arquivo não chama mostrar() sozinho.
+// "Uma vez por pessoa": a conta guarda a lista em progress.data._meta.novidadesVistas (vale em todos os aparelhos, via
+// mergeProgressMeta de shared/language-pref.js) e o aparelho guarda uma cópia em localStorage por id de usuário (vale
+// mesmo se o banco falhar). Basta uma das duas dizer "já viu" para não mostrar.
+// Papel: 'professora' = quem tem o painel da professora (isTeacherUser, shared/permissions.js; a admin também); 'aluna' =
+// os demais logados. Sem login não mostra nada. Tudo grátis. Código comum a todos os sites; textos em shared/i18n (novidades.*).
+// Depende de: shared/i18n (t, getUiLang), shared/auth.js (CURRENT_USER), shared/permissions.js, shared/language-pref.js.
+// Para criar uma novidade nova: acrescentar um item em NOVIDADES_LISTA, as chaves novidades.<chave>.* em pt-BR e en e o artigo
+// da Central de Ajuda nas duas línguas (docs/ajuda-central-guia-de-escrita.md).
+
+(function(){
+  var META_KEY = 'novidadesVistas';
+  var LS_PREFIX = 'novidades-vistas:';
+
+  function esc(s){
+    return typeof escapeHTML === 'function' ? escapeHTML(String(s))
+      : String(s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+  function tr(k){ return typeof t === 'function' ? t(k) : k; }
+
+  // Desenhos (miniatura da tela nova). Só HTML/CSS; as classes ficam em shared/novidades.css.
+  function cenaMuralProfessora(){
+    return '<div class="nvd-tela"><div class="nvd-pilulas"><i class="on"></i><i></i><i class="longa"></i></div>'
+      + '<div class="nvd-cards"><b></b><b></b><b></b><b></b><b></b><b></b></div></div>';
+  }
+  function cenaMuralAluna(){
+    return '<div class="nvd-tela nvd-tela-2col"><div class="nvd-lado">'
+      + '<div><span>🗂️</span>' + esc(tr('novidades.cena.revisao')) + '</div>'
+      + '<div><span>📓</span>' + esc(tr('novidades.cena.caderno')) + '</div>'
+      + '<div><span>🎥</span>' + esc(tr('novidades.cena.aula')) + '</div></div>'
+      + '<div class="nvd-lado"><div class="nvd-destaque"></div><div></div><div></div></div></div>';
+  }
+
+  // para: 'professora' | 'aluna' | 'todos'. cena: função que devolve o HTML do desenho. artigo: slug na Central de Ajuda.
+  var NOVIDADES_LISTA = [
+    { id: 'mural-professora-2026-11', para: 'professora', cena: cenaMuralProfessora, artigo: 'novo-mural',
+      titulo: 'novidades.muralProfessora.title', texto: 'novidades.muralProfessora.text' },
+    { id: 'mural-aluna-2026-11', para: 'aluna', cena: cenaMuralAluna, artigo: 'mural-da-aluna',
+      titulo: 'novidades.muralAluna.title', texto: 'novidades.muralAluna.text' },
+  ];
+
+  // ---------- Quem já viu ----------
+  function userId(){ return (typeof CURRENT_USER !== 'undefined' && CURRENT_USER && CURRENT_USER.id) || null; }
+  function lsLer(uid){
+    try { var v = JSON.parse(localStorage.getItem(LS_PREFIX + uid) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function lsGravar(uid, lista){ try { localStorage.setItem(LS_PREFIX + uid, JSON.stringify(lista)); } catch (e) { /* aba anônima */ } }
+  async function contaLer(uid){
+    try {
+      if (typeof supabaseClient === 'undefined') return [];
+      var r = await supabaseClient.from('progress').select('data').eq('user_id', uid).maybeSingle();
+      var d = r && r.data && r.data.data;
+      var v = d && d._meta && d._meta[META_KEY];
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  async function contaGravar(uid, id){
+    try {
+      if (typeof mergeProgressMeta !== 'function') return;
+      var atual = await contaLer(uid);
+      if (atual.indexOf(id) >= 0) return;
+      var patch = {}; patch[META_KEY] = atual.concat([id]);
+      await mergeProgressMeta(uid, patch);
+    } catch (e) { /* o aparelho já guardou; vale neste aparelho */ }
+  }
+  async function jaViu(uid, id){
+    if (lsLer(uid).indexOf(id) >= 0) return true;
+    var conta = await contaLer(uid);
+    if (conta.indexOf(id) >= 0){ lsGravar(uid, lsLer(uid).concat([id])); return true; }
+    return false;
+  }
+  function marcarVista(uid, id){
+    var l = lsLer(uid);
+    if (l.indexOf(id) < 0) lsGravar(uid, l.concat([id]));
+    return contaGravar(uid, id);
+  }
+
+  // ---------- Papel ----------
+  async function ehProfessora(){
+    try { if (typeof loadMyPermissions === 'function') await loadMyPermissions(); } catch (e) {}
+    try { if (typeof isTeacherUser === 'function' && isTeacherUser()) return true; } catch (e) {}
+    try {
+      if (typeof ensureProfileLoaded === 'function') await ensureProfileLoaded();
+      return typeof isTeacherOrAdmin === 'function' && !!isTeacherOrAdmin();
+    } catch (e) { return false; }
+  }
+
+  // ---------- Janela ----------
+  var FOCAVEIS = 'a[href], button:not([disabled])';
+  var aberta = false;
+
+  // Mesma língua do site; abre em outra aba para não tirar a pessoa do que ela estava fazendo (lição, revisão).
+  function linkArtigo(slug){
+    var lang = (typeof getUiLang === 'function' && getUiLang() === 'en') ? 'en' : 'pt';
+    return '../ajuda/?lang=' + lang + '#/a/' + encodeURIComponent(slug);
+  }
+
+  function abrir(n, uid){
+    return new Promise(function(resolve){
+      aberta = true;
+      var antes = document.activeElement;
+      var ov = document.createElement('div');
+      ov.className = 'nvd-overlay';
+      ov.id = 'novidades-overlay';
+      ov.innerHTML = '<div class="nvd-jan" role="dialog" aria-modal="true" aria-labelledby="nvd-titulo" aria-describedby="nvd-texto" tabindex="-1">'
+        + '<div class="nvd-cena" aria-hidden="true">'
+        + '<span class="nvd-brilho nvd-b1"></span><span class="nvd-brilho nvd-b2"></span><span class="nvd-brilho nvd-b3"></span>'
+        + n.cena() + '</div>'
+        + '<h2 id="nvd-titulo" class="nvd-titulo">' + esc(tr(n.titulo)) + '</h2>'
+        + '<p id="nvd-texto" class="nvd-texto">' + esc(tr(n.texto)) + '</p>'
+        + '<div class="nvd-bts">'
+        + '<a class="nvd-mais" href="' + esc(linkArtigo(n.artigo)) + '" target="_blank" rel="noopener">' + esc(tr('novidades.btn.more')) + '</a>'
+        + '<button type="button" class="nvd-ok">' + esc(tr('novidades.btn.ok')) + '</button></div></div>';
+      document.body.appendChild(ov);
+      var jan = ov.firstChild, ok = ov.querySelector('.nvd-ok'), mais = ov.querySelector('.nvd-mais');
+      var fechando = false;
+
+      function fechar(){
+        if (fechando) return;
+        fechando = true;
+        document.removeEventListener('keydown', teclas, true);
+        marcarVista(uid, n.id);
+        ov.classList.add('nvd-saindo');
+        var fim = function(){
+          if (ov.parentNode) ov.parentNode.removeChild(ov);
+          aberta = false;
+          try { if (antes && antes.isConnected && antes.focus) antes.focus({ preventScroll: true }); } catch (e) {}
+          resolve(true);
+        };
+        var reduzido = false;
+        try { reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+        if (reduzido) fim(); else setTimeout(fim, 170);
+      }
+      function teclas(e){
+        if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); fechar(); return; }
+        if (e.key !== 'Tab') return;
+        var lista = [].slice.call(jan.querySelectorAll(FOCAVEIS));
+        if (!lista.length) return;
+        var primeiro = lista[0], ultimo = lista[lista.length - 1];
+        if (!jan.contains(document.activeElement)){ e.preventDefault(); primeiro.focus(); }
+        else if (e.shiftKey && document.activeElement === primeiro){ e.preventDefault(); ultimo.focus(); }
+        else if (!e.shiftKey && document.activeElement === ultimo){ e.preventDefault(); primeiro.focus(); }
+      }
+      document.addEventListener('keydown', teclas, true);
+      ok.addEventListener('click', fechar);
+      mais.addEventListener('click', function(){ setTimeout(fechar, 0); }); // o link abre em outra aba; aqui só fecha e marca
+      try { ok.focus({ preventScroll: true }); } catch (e) {}
+    });
+  }
+
+  async function mostrar(id){
+    try {
+      if (aberta || document.getElementById('novidades-overlay')) return false;
+      var n = NOVIDADES_LISTA.filter(function(x){ return x.id === id; })[0];
+      if (!n) return false;
+      var uid = userId();
+      if (!uid) return false;
+      if (n.para !== 'todos'){
+        var prof = await ehProfessora();
+        if ((n.para === 'professora') !== prof) return false;
+      }
+      if (await jaViu(uid, id)) return false;
+      if (aberta || document.getElementById('novidades-overlay')) return false;
+      await abrir(n, uid);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  window.Novidades = { mostrar: mostrar, lista: NOVIDADES_LISTA.map(function(n){ return { id: n.id, para: n.para, artigo: n.artigo }; }) };
+})();

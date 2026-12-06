@@ -10,7 +10,7 @@
 .painel-resposta.is-err .pr-titulo{ color:var(--error-red-text, var(--error-red)); }
 .painel-resposta .pr-marca{ flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:16px; font-weight:900; line-height:1; }
 .painel-resposta.is-ok .pr-marca{ background:var(--success-fill); color:var(--on-success-fill); }
-.painel-resposta.is-err .pr-marca{ background:var(--error-red); color:var(--on-brand-fill); } /* branco nos dois temas, como o texto do Continuar */
+.painel-resposta.is-err .pr-marca{ background:var(--error-fill, #D62619); color:var(--on-error-fill, #FFFFFF); } /* P-056 (2026-12-01): no escuro o --error-red é claro e o ✕ branco ficava com 2,6:1; o par fixo do Continuar dá 4,9:1 nos dois temas */
 .painel-resposta.is-ok .pr-marca::before{ content:'\2713'; }
 .painel-resposta.is-err .pr-marca::before{ content:'\2715'; }
 .painel-resposta[data-estado="quase"] .pr-marca::before{ content:'~'; }
@@ -45,3 +45,8 @@
   .painel-resposta{ animation:pr-sobe .22s ease-out; }
   @keyframes pr-sobe{ from{ transform:translateY(10px); opacity:.4; } to{ transform:none; opacity:1; } }
 }
+/* Revisão (2026-12-01): dica do idioma (acento, tom, forma do Brasil) e os botões Bom/Fácil dentro do painel */
+.painel-resposta .review-almost{ text-align:left; margin:2px 0 0; font-weight:800; font-size:15px; }
+.painel-resposta + .typed-grade{ margin-top:14px; } /* Bom e Fácil logo abaixo do painel, fora da caixa */
+/* Idioma estudado entre {chaves} fora do painel (Observação do cartão Normal, lista do Banco, perfil público): mesma cor da fala */
+.review-observation .pr-fr, .rb-obs .pr-fr, .admin-badge-desc .pr-fr, .profile-edit-label + p .pr-fr{ color:var(--seal-red-dark); font-weight:800; }

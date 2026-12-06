@@ -125,3 +125,40 @@ Rodada com o subagente `regressao`: 331 arquivos, 315 passaram, 15 falharam, 1 p
 - **PR #558 publicado e conferido no ar** (2026-11-28; Actions verde; `if (distractors.length < 3) return null;` em
   `shared/core/licao-exercicios.js` ao vivo): "Complete a frase" nunca com menos de 4 opções. Para fr e zh nada muda hoje (opções
   de sobra); a proteção vale para o começo do site de português. Os cartões da Revisão ficaram como estão (opção A), sem código.
+
+## P-038 (revisão diária, 2026-12-03)
+- **Prévia do cartão de Revisão desativado**: já apresentada à autora em 2026-11-28 (3 jeitos sem cinza: A como está, B borda
+  tracejada, C fundo suave); decisão dela: **A, fica como está** (só o conteúdo apagado e o motivo escrito; `fr/index.html` e
+  `zh/index.html`, regra `.review-mode-card:disabled`). Nada a mudar.
+- **`--disabled-fill` / `--on-disabled-fill` no guia de estilo** (`shared/painel/guia-de-estilo.html`): os dois tons entram na seção
+  Cores (com os valores de cada curso e tema em `shared/painel/guia-paletas.css`, conferidos contra os `index.html` por
+  `tests/painel-ds/test_tokens.js` 88/88) e a seção Botões explica a regra (cinza sólido, nunca transparência; botão de caixinha fica
+  ligado e explica; ação sem volta desativada com o motivo embaixo; caixinha/chavinha cinza só quando não dá para clicar).
+  `tests/painel-ds`: tokens 88/88, contraste 131/131, playwright 194/194 (conta de tons do guia passou de 15 para 17).
+- **Publicado** (2026-12-03): PR #605 (registro da P-018 na `main`) e PR #606 (P-038) mesclados; publicação do GitHub verde e guia de
+  estilo conferido no ar (`shared/painel/guia-paletas.css` com os 8 valores de `--disabled-fill`/`--on-disabled-fill` e a regra na seção
+  Botões de `guia-de-estilo.html`). Telas das alunas sem mudança.
+
+## Revisão rápida com um número só e botões sem nada para hoje (2026-12-04)
+Origem: a autora clicou na Revisão rápida (cartão com "45 · 0 · 4"), recebeu 1 exercício e depois só a tela "Você está em dia".
+Causa: o cartão copiava Novo/Aprendendo/Revisar da tabela de Decks (decisão de 2026-10-29, PR #415), que soma os dois sentidos,
+"Na frase", lacuna e digitar; o jogo só usa palavra (projeção A) de frente e verso ou múltipla escolha. Decisões da autora:
+- **Revisão rápida**: um número só, o da fila do jogo (`speedReviewTodayCount`, `shared/core/exercicios-licao.js`). Com 0, o cartão
+  fica desativado e SEM texto de motivo (o 0 já explica; muda a decisão de 2026-11-27 só para este cartão). Com recorde, o recorde
+  continua na descrição, em negrito no cartão desativado (aprovado como está). `review.mode.speed.empty` deixou de ser usado.
+  "Palavras difíceis" e "Combinar" continuam com o motivo escrito.
+- **Deck > "Estudar agora"** (`shared/deck-browser.js`): Deck com cartões mas nada para hoje = botão desativado + linha "Nada para
+  hoje neste Deck" (`review.deck.nothingToday`; en "Nothing due today in this deck"). Conta = mesma fila de `startDeckReviewSession`.
+- **Hanzi (zh) > "Revisar caracteres (N)"** (`zh/app.js`, `zh.hanzi.reviewAllN`): desativado com 0.
+- Janela (pop-up) no lugar da tela "Você está em dia": recusada a favor de não deixar clicar; a tela fica só como rede de segurança.
+- Grátis x Premium: tudo grátis. Sem banco nem Edge Function.
+- Testes: deck-browser 212/212 (caso novo do Deck sem nada para hoje), quase iguais 2770/2770 (marcador datado para o número e o
+  `disabled` do cartão), revisao-proposta-a 60/60, k2f 34/34, k7 40/40, i18n sem falha nova (19 já falhavam na `main`).
+  `test_desafios_css` estourou o tempo antes e depois da mudança (não toca nos Desafios). Prévia vista: fr/zh, claro/escuro, celular.
+- **Visual do cartão desativado: opção C** (autora, 2026-12-04, depois de ver A/B/C na tela inteira da Revisão, claro/escuro/celular;
+  troca a decisão "A, fica como está" de 2026-11-28 e da P-038): sem sombra, sem borda e fundo suave `rgba(127,110,80,.08)`, também no
+  passar do mouse. Regra `.review-mode-card:disabled` em `fr/index.html` e `zh/index.html`; `pt/index.html` regerado (estava atrás do
+  fr por mudanças de outra conversa: novidades e Mural; `tests/pt-sem-trilha/test_gerador.js` voltou a passar, 1/1) e CSP atualizado.
+  Testes: csp 12/12, revisao-proposta-a 60/60, quase iguais 2770/2770; conferido na tela em fr e zh, claro e escuro (0 erros de página).
+- **Sem janela de novidades** (exceção aberta pela autora em 2026-12-04, regra de `.claude/rules/novidades.md`): conserto pequeno, o
+  botão só deixa de prometer o que não tem; uma janela diria pouco à aluna.

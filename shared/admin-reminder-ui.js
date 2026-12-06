@@ -77,8 +77,11 @@ function remReasonText(ctx){
 // Botão (ou aviso) ao lado do aluno nas listas "Nenhum" e "Parado". info = { lang, recent: { at, status } | null }
 function remListButtonHTML(p, info){
   if (!info || !info.lang) return '';
+  // Só 'sent' é "enviado". 'pending' (a função caiu antes de gravar o resultado) e 'unknown' (sem resposta do Resend) aparecem como
+  // "sem confirmação" (P-053); os dois continuam contando no limite da semana no servidor (163). 'error' não aparece.
   const recent = info.recent && info.recent.status !== 'error' ? info.recent : null;
-  const sent = recent ? `<small class="aov-lembrete-enviado" data-aov-lembrete-enviado>${remEsc(t('admin.overview.rem.list.sent', { date: remDate(recent.at) }))}</small>` : '';
+  const key = recent && recent.status === 'sent' ? 'admin.overview.rem.list.sent' : 'admin.overview.rem.list.unconfirmed';
+  const sent = recent ? `<small class="aov-lembrete-enviado" data-aov-lembrete-enviado="${remEsc(recent.status)}">${remEsc(t(key, { date: remDate(recent.at) }))}</small>` : '';
   return `${sent}<button type="button" class="secondary outline aov-lembrete" data-aov-lembrete="${remEsc(p.user_id)}" data-aov-lembrete-lang="${remEsc(info.lang)}">${remEsc(t('admin.overview.rem.list.button'))}</button>`;
 }
 

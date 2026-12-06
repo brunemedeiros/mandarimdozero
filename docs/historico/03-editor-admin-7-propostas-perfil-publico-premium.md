@@ -1627,7 +1627,7 @@ para todo aluno vinculado por mim?" -- confirmado que o badge já existia
 sessão anterior) mas era só concedido manualmente via "🎖️ Badges". Ao
 conferir o estado real (`badge_grants` x `teacher_students` ativos): 10
 dos 11 vínculos ativos já tinham o badge (concedido manualmente antes),
-só `@hirschbarae` estava sem -- **concedido agora, ao vivo, via SQL**
+só o @ do Barae estava sem -- **concedido agora, ao vivo, via SQL**
 (`mcp__Supabase__execute_sql`, mesmo padrão de "aplicar direto quando é
 aditivo/baixo risco" já usado neste arquivo pra migrations).
 

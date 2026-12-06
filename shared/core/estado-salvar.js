@@ -218,6 +218,8 @@ function mergeConjGamesState(target, saved){
     if (!cur.items || typeof cur.items !== 'object') cur.items = {};
     const rounds = Number(g.rounds);
     cur.rounds = Math.max(Number(cur.rounds) || 0, Number.isFinite(rounds) && rounds > 0 ? Math.floor(rounds) : 0);
+    // Revisão do nível dos Jogos: dia em que abriu (P-065); o mais antigo vence, e uma vez aberta não fecha.
+    if (isDay(g.opened) && !(isDay(cur.opened) && cur.opened <= g.opened)) cur.opened = g.opened;
     if (!g.items || typeof g.items !== 'object') return;
     Object.keys(g.items).forEach(iid => {
       const e = g.items[iid];

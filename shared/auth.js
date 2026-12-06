@@ -61,6 +61,9 @@ function pageSiteLanguage(progressData){
     const live = typeof getUiLang === 'function' ? getUiLang() : 'pt-BR';
     const acct = (typeof uiLanguageFromProgressData === 'function') ? uiLanguageFromProgressData(progressData) : null;
     pageCourseSiteLang = (!accountUiLangFromQuery() && acct) ? acct : live;
+    // Curso que só existe em alguns idiomas de site (o /pt só em inglês): fora deles, o curso desta página é o do 1º idioma
+    // aceito (portugues@en), nunca um curso que não existe (portugues@pt-BR). O idioma salvo na conta não muda.
+    if (typeof clampUiLangToPage === 'function') pageCourseSiteLang = clampUiLangToPage(pageCourseSiteLang) || pageCourseSiteLang;
   }
   return pageCourseSiteLang;
 }
@@ -543,6 +546,8 @@ function askUiLanguageOnFirstAccess(){
   if (progressAccountUiLanguage || pendingAccountUiLanguage || accountUiLangFromQuery()) return;
   if (fromGate){ persistUiLanguageToAccount(fromGate); return; }
   try { if (window.localStorage.getItem('ui-language')) return; } catch (e) {}
+  // Página com um idioma de site só (o /pt): não há o que perguntar; a conta nova fica com esse idioma.
+  try { const only = typeof pageSiteLanguages === 'function' ? pageSiteLanguages() : null; if (only && only.length === 1){ persistUiLanguageToAccount(only[0]); return; } } catch (e) {}
   const modal = document.getElementById('ui-language-first-modal');
   if (!modal || typeof setUiLang !== 'function') return;
   const suggested = uiLanguageSuggestionFromBrowser();

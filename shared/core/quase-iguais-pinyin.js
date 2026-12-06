@@ -200,7 +200,8 @@ function renderMultipleChoiceCard(mountEl, card, localState, callbacks){
         return `<button class="${cls}" data-idx="${i}"${answered ? ' disabled' : ''}>${mark}${escapeHTML(opt.text)}</button>`;
       }).join('')}
     </div>
-    ${answered ? `${reviewObservationHTML(card)}<button class="btn btn-primary btn-block mc-continue-btn" id="mc-continue-btn">${t('common.continue')}<span class="key-enter-hint" aria-hidden="true">Enter</span></button>` : ''}
+    ${answered ? reviewAnswerPanelHTML(card, { estado: localState.wasCorrect ? 'certo' : 'erro', frase: view.correctText,
+        fraseFalavel: isStudyLanguageField(view.correct, APP_KEY), fonte: reviewPanelFonte(view.correct, view.prompt), idContinuar: 'mc-continue-btn' }) : ''}
   `;
 
   wireAudioButtons(mountEl, card.__isPreviewCard);

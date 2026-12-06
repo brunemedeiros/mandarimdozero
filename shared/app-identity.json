@@ -15,6 +15,11 @@
       "description": "Aprenda chinês (mandarim) com Prof. Brune",
       "themeColor": "#C0231F",
       "backgroundColor": "#FBF4E8"
+    },
+    "pt": {
+      "description": "Learn Brazilian Portuguese with Prof. Brune",
+      "themeColor": "#009C3B",
+      "backgroundColor": "#FAF5EA"
     }
   }
 }

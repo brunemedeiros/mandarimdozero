@@ -150,7 +150,7 @@ const nb = (x) => String(x).replace(/\u00a0/g, ' ');
       cards: [...document.querySelectorAll('#signup-grid .lang-card')].map(c => c.querySelector('.lang-name').textContent),
       back: document.querySelector('#gate-signup-course .cad-voltar').getBoundingClientRect().height }));
     check(`${tag}: passo 1 com "${E ? 'Step 1 of 3' : 'Passo 1 de 3'}", foco no título e "Eu falo..." no idioma da entrada`, st.step === (E ? 'Step 1 of 3' : 'Passo 1 de 3') && st.focus === 'H1' && st.pressed && st.pressed.site === want, st);
-    check(`${tag}: passo 1 mostra os cursos do par`, st.cards.join('|') === (E ? 'French|Chinese' : 'Francês|Chinês'), st.cards);
+    check(`${tag}: passo 1 mostra os cursos do par`, st.cards.join('|') === (E ? 'French|Chinese|Portuguese' : 'Francês|Chinês'), st.cards); // Portuguese (beta) só com "I speak English": Etapa 6 do /pt, 2026-12-04
     check(`${tag}: "Voltar" com 44px`, st.back >= 44, st.back);
     let txt = await screenText(page, 'gate-signup-course');
     if (E) check(`${tag}: passo 1 sem português`, !PT_WORDS.test(txt), (txt.match(PT_WORDS) || [])[0]);
@@ -196,18 +196,18 @@ const nb = (x) => String(x).replace(/\u00a0/g, ' ');
     // passo 3
     await visible(page, 'gate-signup-data');
     check(`${tag}: passo 3 com o foco no nome`, await page.evaluate(() => document.activeElement.id === 'signup-name'));
-    await page.fill('#signup-name', 'Raíssa Lima');
+    await page.fill('#signup-name', 'Júlia Souza');
     await waitMsg(page, 'signup', E ? /already taken/ : /já é de outra pessoa/);
     let u = await userState(page, 'signup');
-    check(`${tag}: @ montado do nome (raissa.lima) e já ocupado: aviso, 3 sugestões e campo marcado`, u.v === 'raissa.lima' && /ruim/.test(u.cls) && u.inv === 'true' && u.sugg.join('|') === '@raissalima|@raissa.lima2|@raissa.lima3', u);
-    await page.fill('#signup-email', 'raissa@x.com'); await page.fill('#signup-password', 'segredo1');
+    check(`${tag}: @ montado do nome (julia.souza) e já ocupado: aviso, 3 sugestões e campo marcado`, u.v === 'julia.souza' && /ruim/.test(u.cls) && u.inv === 'true' && u.sugg.join('|') === '@juliasouza|@julia.souza2|@julia.souza3', u);
+    await page.fill('#signup-email', 'julia@x.com'); await page.fill('#signup-password', 'segredo1');
     await page.click('#signup-submit');
     await page.waitForFunction(() => document.getElementById('signup-note').textContent.length > 0);
     check(`${tag}: com @ ocupado não cria a conta`, await page.evaluate((E) => document.getElementById('signup-note').textContent === (E ? 'Pick an available @.' : 'Escolha um @ livre.') && !window.__calls.some(c => c[0] === 'signUp'), E));
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/cadastro-3-ocupado-${tag}.png`, fullPage: true });
     await page.click('#signup-arroba-sugg button:nth-child(2)');
     u = await userState(page, 'signup');
-    check(`${tag}: tocar na sugestão escolhe o @ livre`, u.v === 'raissa.lima2' && /ok/.test(u.cls) && u.inv === 'false' && (E ? /is available/ : /está livre/).test(u.msg) && u.sugg.length === 0, u);
+    check(`${tag}: tocar na sugestão escolhe o @ livre`, u.v === 'julia.souza2' && /ok/.test(u.cls) && u.inv === 'false' && (E ? /is available/ : /está livre/).test(u.msg) && u.sugg.length === 0, u);
     await page.fill('#signup-arroba', 'ab');
     await waitMsg(page, 'signup', E ? /3 to 24/ : /3 a 24/);
     check(`${tag}: @ curto avisa as regras`, /ruim/.test((await userState(page, 'signup')).cls));
@@ -215,19 +215,19 @@ const nb = (x) => String(x).replace(/\u00a0/g, ' ');
     await waitMsg(page, 'signup', E ? /can't be used/ : /não pode ser usado/);
     u = await userState(page, 'signup');
     check(`${tag}: maiúscula e símbolo somem; @ reservado sugere outros`, u.v === 'admin' && u.sugg.length === 3, u);
-    await page.fill('#signup-arroba', 'raissa.oficial');
+    await page.fill('#signup-arroba', 'julia.oficial');
     await waitMsg(page, 'signup', E ? /is available/ : /está livre/);
-    await page.fill('#signup-name', 'Raíssa Lima Souza');
+    await page.fill('#signup-name', 'Júlia Souza Souza');
     await page.waitForTimeout(500);
-    check(`${tag}: depois de mexer no @, mudar o nome não troca o @`, (await userState(page, 'signup')).v === 'raissa.oficial');
+    check(`${tag}: depois de mexer no @, mudar o nome não troca o @`, (await userState(page, 'signup')).v === 'julia.oficial');
     await page.fill('#signup-name', '');
     await page.click('#signup-submit');
     check(`${tag}: sem nome avisa`, await page.evaluate((E) => document.getElementById('signup-note').textContent === (E ? 'Enter your name.' : 'Digite seu nome.') && document.activeElement.id === 'signup-name', E));
-    await page.fill('#signup-name', 'Raíssa Lima');
-    await page.fill('#signup-email', 'raissa');
+    await page.fill('#signup-name', 'Júlia Souza');
+    await page.fill('#signup-email', 'julia');
     await page.click('#signup-submit');
     check(`${tag}: e-mail errado avisa`, await page.evaluate((E) => document.getElementById('signup-note').textContent === (E ? 'Check the email address.' : 'Confira o e-mail.'), E));
-    await page.fill('#signup-email', 'raissa@x.com'); await page.fill('#signup-password', '123');
+    await page.fill('#signup-email', 'julia@x.com'); await page.fill('#signup-password', '123');
     await page.click('#signup-submit');
     check(`${tag}: senha curta avisa`, await page.evaluate((E) => document.getElementById('signup-note').textContent === (E ? 'The password needs at least 8 characters.' : 'A senha precisa ter pelo menos 8 caracteres.'), E));
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/cadastro-senha-curta-${tag}.png`, fullPage: true });
@@ -239,35 +239,45 @@ const nb = (x) => String(x).replace(/\u00a0/g, ' ');
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/cadastro-3-livre-${tag}.png`, fullPage: true });
     await page.click('#signup-submit');
     await visible(page, 'gate-verify');
-    check(`${tag}: cria a conta com nome e idioma do site`, await page.evaluate((w) => window.__calls.some(c => c[0] === 'signUp' && c[1].email === 'raissa@x.com' && c[1].password === 'segredo1' && c[1].options.data.full_name === 'Raíssa Lima' && c[1].options.data.ui_language === w), want));
+    check(`${tag}: cria a conta com nome e idioma do site`, await page.evaluate((w) => window.__calls.some(c => c[0] === 'signUp' && c[1].email === 'julia@x.com' && c[1].password === 'segredo1' && c[1].options.data.full_name === 'Júlia Souza' && c[1].options.data.ui_language === w), want));
     const intent = await page.evaluate(() => JSON.parse(localStorage.getItem('signup-intent') || 'null'));
-    check(`${tag}: guarda curso, idioma e @ até o código`, intent && intent.lang === 'fr' && intent.speak === want && intent.username === 'raissa.oficial' && intent.name === 'Raíssa Lima', intent);
+    check(`${tag}: guarda curso, idioma e @ até o código`, intent && intent.lang === 'fr' && intent.speak === want && intent.username === 'julia.oficial' && intent.name === 'Júlia Souza', intent);
     await page.click('#gate-verify-back-btn');
     await visible(page, 'gate-signup-data');
-    check(`${tag}: "Usar outro e-mail" volta para os dados, sem perder o que foi digitado`, await page.evaluate(() => document.getElementById('signup-name').value === 'Raíssa Lima' && document.getElementById('signup-arroba').value === 'raissa.oficial'));
+    check(`${tag}: "Usar outro e-mail" volta para os dados, sem perder o que foi digitado`, await page.evaluate(() => document.getElementById('signup-name').value === 'Júlia Souza' && document.getElementById('signup-arroba').value === 'julia.oficial'));
     await page.click('#signup-submit');
     await visible(page, 'gate-verify');
     await page.fill('#gate-code', '123456'); await page.click('#gate-verify-btn');
     await visible(page, 'gate-choose-experience');
     const ex = await page.evaluate(() => ({ h: document.getElementById('gate-exp-title').textContent, gate: localStorage.getItem('ui-language-gate'),
       claim: window.__calls.filter(c => c[0] === 'rpc' && c[1][0] === 'claim_my_username').map(c => c[1][1]) }));
-    check(`${tag}: depois do código grava o @ e o nome e vai para a experiência do curso escolhido`, ex.claim.length === 1 && ex.claim[0].p_username === 'raissa.oficial' && ex.claim[0].p_display_name === 'Raíssa Lima'
+    check(`${tag}: depois do código grava o @ e o nome e vai para a experiência do curso escolhido`, ex.claim.length === 1 && ex.claim[0].p_username === 'julia.oficial' && ex.claim[0].p_display_name === 'Júlia Souza'
       && ex.h === (E ? 'Do you already know some French?' : 'Você já sabe algo de francês?') && ex.gate === want, ex);
     check(`${tag}: sem erros de página`, errors.length === 0, errors);
     await ctx.close();
   }
 
-  // 5) quem fala inglês com a página em português: curso em inglês, título do passo 2 em português
+  // 5) quem fala inglês com a página em português: "I speak English" troca a PÁGINA inteira (dona, 2026-12-04; antes trocava só os cursos)
   {
     const { ctx, page } = await open('pt-BR', 'light', 1200);
     await page.click('#gate-signup-link'); await visible(page, 'gate-signup-course');
     await page.click('#gate-signup-course .gate-speak button[data-site="en"]');
+    await waitLang(page, 'en').catch(() => {});
     const cards = await page.evaluate(() => [...document.querySelectorAll('#signup-grid .lang-card')].map(c => c.querySelector('.lang-name').textContent + '/' + ((c.querySelector('.lang-beta') || {}).textContent || '')));
-    check('"Eu falo inglês" troca os cursos (French e Chinese, "em teste" no idioma da página) sem trocar a página', cards.join('|') === 'French/em teste|Chinese/em teste' && await page.evaluate(() => getUiLang() === 'pt-BR'), cards);
+    let txt = await screenText(page, 'gate-signup-course');
+    const top = await page.evaluate(() => ({ cur: document.getElementById('site-lang-current').textContent, ui: getUiLang(), pressed: (document.querySelector('#gate-signup-course .gate-speak button[aria-pressed="true"]') || {}).dataset }));
+    check('"I speak English" troca a página inteira para o inglês (cursos com "beta", passo e título em inglês, menu do alto em English)', cards.join('|') === 'French/beta|Chinese/beta|Portuguese/beta'
+      && top.ui === 'en' && top.cur === 'English' && top.pressed && top.pressed.site === 'en' && /Which language do you want to learn\?/.test(txt) && /Step 1 of 3/.test(txt), { cards, top, txt });
+    check('"I speak English": nada em português no passo 1', !PT_WORDS.test(txt.replace('Eu falo português', '')), (txt.match(PT_WORDS) || [])[0]);
+    await page.click('#gate-signup-course .gate-speak button[data-site="pt-BR"]');
+    await waitLang(page, 'pt-BR').catch(() => {});
+    txt = await screenText(page, 'gate-signup-course');
+    check('"Eu falo português" volta a página para o português', /Qual idioma você quer aprender\?/.test(txt) && /Passo 1 de 3/.test(txt) && await page.evaluate(() => getUiLang() === 'pt-BR' && document.getElementById('site-lang-current').textContent === 'Português'), txt);
+    await page.click('#gate-signup-course .gate-speak button[data-site="en"]'); await waitLang(page, 'en').catch(() => {});
     await page.click('#signup-grid .lang-card[data-lang="zh"]'); await visible(page, 'gate-signup-method');
-    check('passo 2 do chinês: 你好 e título em português', await page.evaluate(() => document.getElementById('signup-method-hello').textContent === '你好！' && document.getElementById('signup-method-hello').getAttribute('lang') === 'zh' && document.getElementById('signup-method-title').textContent === 'Crie sua conta e comece o seu chinês'));
+    check('passo 2 do chinês: 你好 e título em inglês', await page.evaluate(() => document.getElementById('signup-method-hello').textContent === '你好！' && document.getElementById('signup-method-hello').getAttribute('lang') === 'zh' && /Chinese/.test(document.getElementById('signup-method-title').textContent)), await page.evaluate(() => document.getElementById('signup-method-title').textContent));
     await page.check('#signup-age-ack'); await page.click('#signup-email-btn'); await visible(page, 'gate-signup-data');
-    await page.fill('#signup-name', 'Nova Pessoa'); await waitMsg(page, 'signup', /está livre/);
+    await page.fill('#signup-name', 'Nova Pessoa'); await waitMsg(page, 'signup', /is available/);
     await page.fill('#signup-email', 'nova@x.com'); await page.fill('#signup-password', 'segredo1');
     await page.click('#signup-submit'); await visible(page, 'gate-verify');
     // Etapa 6 (decisão da dona, 2026-10-26): o chinês não tem Teste de Nível, então "Você já sabe algo de chinês?" (uma opção
@@ -276,7 +286,7 @@ const nb = (x) => String(x).replace(/\u00a0/g, ' ');
     await page.fill('#gate-code', '123456'); await page.click('#gate-verify-btn');
     await page.waitForFunction(() => window.__went);
     const ex = await page.evaluate(() => ({ gate: localStorage.getItem('ui-language-gate'), ui: getUiLang(), went: window.__went, expShown: getComputedStyle(document.getElementById('gate-choose-experience')).display !== 'none' }));
-    check('"Eu falo inglês" com a página em português: curso em inglês, sem a pergunta de experiência no chinês', ex.gate === 'en' && ex.ui === 'en' && ex.went[0] === 'zh' && ex.went[1] === false && !ex.expShown, ex);
+    check('"I speak English" com a página que abriu em português: curso em inglês, sem a pergunta de experiência no chinês', ex.gate === 'en' && ex.ui === 'en' && ex.went[0] === 'zh' && ex.went[1] === false && !ex.expShown, ex);
     await ctx.close();
   }
 

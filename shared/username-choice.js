@@ -7,7 +7,7 @@
 
 const UCHOICE_RE = /^[a-z0-9]+(\.[a-z0-9]+)*$/;
 
-// "Raíssa  Lima!" -> "raissa.lima" (sem acento, minúsculas, palavras unidas por ponto)
+// "Ána  Souza!" -> "ana.souza" (sem acento, minúsculas, palavras unidas por ponto)
 function uchoiceSlug(text){
   return String(text || '')
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -39,7 +39,7 @@ async function uchoiceCheck(u){
   return data || 'error';
 }
 
-// Primeira sugestão livre a partir do nome: raissa.lima, raissalima, raissa.lima2...
+// Primeira sugestão livre a partir do nome: ana.souza, anasouza, ana.souza2...
 async function uchoiceSuggest(name){
   const base = uchoiceSlug(name);
   if (!base || base.length < 3) return '';
@@ -67,7 +67,7 @@ async function maybeAskUsernameChoice(){
   const { data, error } = await supabaseClient.rpc('my_username_choice_pending');
   if (error || data !== true) return; // sem a 111 no banco, ou já escolheu: nada aparece
   // espera outras janelas (idioma do site, "Eu falo...") fecharem, para não empilhar
-  const otherOpen = () => [...document.querySelectorAll('.app-modal-overlay:not(.uchoice-overlay)')].some(o => o.getClientRects().length > 0);
+  const otherOpen = () => [...document.querySelectorAll('.app-modal-overlay:not(.uchoice-overlay):not(.mov-fantasma)')].some(o => o.getClientRects().length > 0);
   for (let i = 0; i < 120 && otherOpen(); i++){
     await new Promise(r => setTimeout(r, 500));
   }

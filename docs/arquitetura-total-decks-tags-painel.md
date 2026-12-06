@@ -582,7 +582,7 @@ Cards copiados de Deck público recebem:
 
 Exemplo:
 
-`criado-por-catharinaurbani`
+`criado-por-anasouza`
 
 Essa Tag:
 

@@ -220,16 +220,14 @@ const listRows = page => page.evaluate(() => Array.from(document.querySelectorAl
         widget: document.getElementById('review-today-widget').textContent };
     });
     check(lang + ' Speed Review, Palavras difíceis e Combinar na mesma fileira', modes.ids.join() === 'mode-card-speed,mode-card-hard,mode-card-match' && modes.sameRow, modes);
+    // 2026-12-04 (decisão da autora): um número só = o que o JOGO mostra (fila de speedReviewTodayCount), não a divisão da tabela.
     const speed = await page.evaluate(() => {
-      const spans = Array.from(document.querySelectorAll('#mode-card-speed .speed-split span')).map(s => Number(s.textContent));
-      const q = getStudyQueue(eligibleReviewPool(), { scope: 'due', newCardsLimit: STATE.studySettings.newCardsPerDay });
-      const exp = [0, 0, 0];
-      q.forEach(c => { exp[['new', 'learning', 'review'].indexOf(cardStudyBucket(c))]++; });
-      const sp = document.querySelector('#mode-card-speed .speed-split').getBoundingClientRect();
-      const card = document.getElementById('mode-card-speed').getBoundingClientRect();
-      return { spans, exp, fits: sp.width <= card.width, legend: (document.querySelector('#mode-card-speed .speed-split-legend') || {}).textContent };
+      const el = document.getElementById('mode-card-speed');
+      const n = Number(el.querySelector('.count').textContent);
+      const exp = getStudyQueue(speedReviewPool(), { scope: 'due', newCardsLimit: STATE.studySettings.newCardsPerDay }).length;
+      return { n, exp, split: !!el.querySelector('.speed-split'), disabled: el.disabled };
     });
-    check(lang + ' Speed Review mostra Novo/Aprendendo/Revisar da sessão, cabendo no card', speed.spans.join() === speed.exp.join() && speed.fits, speed);
+    check(lang + ' Revisão rápida mostra um número só, o da fila do jogo, e desativa com 0', speed.n === speed.exp && !speed.split && speed.disabled === (speed.exp === 0), speed);
     check(lang + ' sem bloco Flashcard nem seção Revisar', !modes.flash && !modes.revisar, modes);
     const queueLen = await page.evaluate(() => getStudyQueue(eligibleReviewPool(), { scope: 'due', newCardsLimit: STATE.studySettings.newCardsPerDay }).length);
     check(lang + ' "Estudar todos os Decks" só quando há o que estudar', modes.studyAll === queueLen > 0, { modes, queueLen });
@@ -294,6 +292,20 @@ const listRows = page => page.evaluate(() => Array.from(document.querySelectorAl
     const reveal = await page.evaluate(() => ({ grades: document.querySelectorAll('#review-content .grade-btn').length, more: !!document.getElementById('review-more-btn'), txt: document.getElementById('review-content').textContent.includes('Rever mais') }));
     check(lang + ' cartão revelado: 4 notas e sem "Rever mais"', reveal.grades === 4 && !reveal.more && !reveal.txt, reveal);
     await page.evaluate(() => backToReviewModeSelect());
+    // 2026-12-04 (decisão da autora): Deck com cartões mas nada para hoje = "Estudar agora" desativado + "Nada para hoje neste Deck".
+    const nothing = await page.evaluate(() => {
+      const cards = getStudyScopeForDeck(STATE.decks, 9002, eligibleDeckReviewPool());
+      const saved = cards.map(c => ({ c, state: c.state, reps: c.reps, due: c.due }));
+      cards.forEach(c => Object.assign(c, { state: 'review', reps: 3, due: Date.now() + 5 * 86400000 }));
+      openDeckDetail(9002);
+      const w = document.getElementById('review-deck-wrap');
+      const btn = w.querySelector('.deck-overview-study');
+      const out = { disabled: !!(btn && btn.disabled), clickable: !!w.querySelector('[data-deck-study]'), msg: (w.querySelector('.deck-overview-empty-msg') || {}).textContent };
+      saved.forEach(x => Object.assign(x.c, { state: x.state, reps: x.reps, due: x.due }));
+      backToDeckTable();
+      return out;
+    });
+    check(lang + ' Deck sem nada para hoje: Estudar agora desativado com o motivo', nothing.disabled && !nothing.clickable && nothing.msg === 'Nada para hoje neste Deck', nothing);
 
     // Renomear
     await page.evaluate(() => openDeckDetail(9002));

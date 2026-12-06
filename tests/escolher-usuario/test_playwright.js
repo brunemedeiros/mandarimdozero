@@ -63,9 +63,9 @@ async function boot(browser, lang, port, theme, viewport, ui, opts){
 }
 
 // Conta logada com @ aleatório. taken = @ já em uso; pending = precisa escolher
-async function setup(page, { pending = true, name = 'Raíssa Lima', taken = ['raissa.lima'] } = {}){
+async function setup(page, { pending = true, name = 'Júlia Souza', taken = ['julia.souza'] } = {}){
   await page.evaluate(({ pending, name, taken }) => {
-    CURRENT_USER = { id: 'me', email: 'raissa.lima@example.invalid', user_metadata: {} };
+    CURRENT_USER = { id: 'me', email: 'julia.souza@example.invalid', user_metadata: {} };
     PROFILE_CACHE = { user_id: 'me', username: 'u20db052f77', display_name: name || null };
     window.__claims = [];
     window.__RPC.my_username_choice_pending = () => pending;
@@ -79,41 +79,41 @@ const txt = (page, sel) => page.$eval(sel, e => e.textContent.trim());
 
 async function run(browser, port, lang){
   const L = lang;
-  // 1. sugestão a partir do nome: raissa.lima está em uso -> raissalima
+  // 1. sugestão a partir do nome: julia.souza está em uso -> juliasouza
   let { page, errors, ctx } = await boot(browser, lang, port);
   await setup(page);
   await page.evaluate(() => maybeAskUsernameChoice());
   await page.waitForSelector('#username-choice-modal');
   await page.waitForFunction(() => document.getElementById('uchoice-user').value !== '');
-  check(`${L}: nome vem preenchido`, await val(page, '#uchoice-name') === 'Raíssa Lima');
-  check(`${L}: @ sugerido pula o que está em uso (raissa.lima) -> raissalima`, await val(page, '#uchoice-user') === 'raissalima', await val(page, '#uchoice-user'));
+  check(`${L}: nome vem preenchido`, await val(page, '#uchoice-name') === 'Júlia Souza');
+  check(`${L}: @ sugerido pula o que está em uso (julia.souza) -> juliasouza`, await val(page, '#uchoice-user') === 'juliasouza', await val(page, '#uchoice-user'));
   await page.waitForFunction(() => /livre/.test(document.getElementById('uchoice-status').textContent));
   check(`${L}: aviso de que só pode escolher agora`, /só pode ser escolhido agora/.test(await txt(page, '.uchoice-warn')));
   check(`${L}: janela sem botão de fechar`, await page.$('#username-choice-modal .app-modal-close') === null);
   // digitação é limpa: maiúscula, acento, espaço, @
   await page.fill('#uchoice-user', '');
-  await page.type('#uchoice-user', '@Raí Ssa');
-  check(`${L}: campo limpa o que é digitado`, await val(page, '#uchoice-user') === 'raissa', await val(page, '#uchoice-user'));
+  await page.type('#uchoice-user', '@Jú Lia');
+  check(`${L}: campo limpa o que é digitado`, await val(page, '#uchoice-user') === 'julia', await val(page, '#uchoice-user'));
   await page.fill('#uchoice-user', 'ra');
   await page.dispatchEvent('#uchoice-user', 'input');
   check(`${L}: curto demais avisa na hora`, /3 a 24/.test(await txt(page, '#uchoice-status')));
-  await page.fill('#uchoice-user', 'raissa.lima');
+  await page.fill('#uchoice-user', 'julia.souza');
   await page.dispatchEvent('#uchoice-user', 'input');
   await page.waitForFunction(() => /em uso/.test(document.getElementById('uchoice-status').textContent));
   check(`${L}: @ em uso avisa`, true);
   // nome vazio
   await page.fill('#uchoice-name', '');
-  await page.fill('#uchoice-user', 'raissa.l');
+  await page.fill('#uchoice-user', 'julia.l');
   await page.dispatchEvent('#uchoice-user', 'input');
   await page.click('#uchoice-save');
   check(`${L}: nome obrigatório`, /nome/i.test(await txt(page, '.uchoice-error')));
   // salva
-  await page.fill('#uchoice-name', 'Raissa Lima');
+  await page.fill('#uchoice-name', 'Julia Souza');
   await page.click('#uchoice-save');
   await page.waitForSelector('#username-choice-modal', { state: 'detached' });
   const claim = await page.evaluate(() => window.__claims.slice(-1)[0]);
-  check(`${L}: salva @ e nome`, claim && claim.p_username === 'raissa.l' && claim.p_display_name === 'Raissa Lima', claim);
-  check(`${L}: cache atualizado`, await page.evaluate(() => PROFILE_CACHE.username === 'raissa.l' && PROFILE_CACHE.display_name === 'Raissa Lima'));
+  check(`${L}: salva @ e nome`, claim && claim.p_username === 'julia.l' && claim.p_display_name === 'Julia Souza', claim);
+  check(`${L}: cache atualizado`, await page.evaluate(() => PROFILE_CACHE.username === 'julia.l' && PROFILE_CACHE.display_name === 'Julia Souza'));
   check(`${L}: sem erros`, errors.length === 0, errors);
   await ctx.close();
 

@@ -813,17 +813,6 @@ function exprLiteralHTML(c){
   return `<p class="expr-literal"><span class="expr-literal-label">${chT('ch.expr.literal')}:</span> <em>${escapeHtmlChallenge(lit)}</em>${note ? `<br><span class="expr-literal-note">${escapeHtmlChallenge(note)}</span>` : ''}</p>`;
 }
 
-function exprMeaningBoxHTML(c){
-  // Site em outro idioma: o sentido vem da tradução do desafio (fr/challenges.en.js, campo `meaning`) quando existe.
-  const ov = challengeOverlay(c);
-  const meaningShown = (ov && ov.meaning) ? ov.meaning : (c.meaning || {}).pt;
-  // A definição em francês ("significa ...") saiu do painel (decisão da autora, 2026-10-30): ficava colada na expressão em destaque.
-  return `<div class="feedback-inner-box expr-meaning-box"><strong>${escapeHtmlChallenge(c.canonicalExpression)}</strong><br>
-    ${expressionMeaningLineHTML('ch.expr.inPt', 'pt', meaningShown)}
-    ${exprLiteralHTML(c)}
-    ${c.explanation ? `<p class="challenge-explanation">${escapeHtmlChallenge(c.explanation)}</p>` : ''}</div>`;
-}
-
 // Tipo da pergunta da expressão (campo opcional `questionMode` no banco): padrão "O que significa?"; `when` = "Quando se usa isso?",
 // `who` = "Quem diz isso?", `whom` = "A quem se diz isso?". O rótulo vem sempre do idioma do site, nunca da frase em francês do conteúdo.
 function exprQuestionKey(c){
