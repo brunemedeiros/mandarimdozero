@@ -72,6 +72,11 @@ check('nota com rótulos: exemplo sem rótulo é acusado', (() => {
   const t = R0.licoes[0].telas.find(x => x.id === 'g8-nota-quadro'); delete t.rotulos['infirmier, infirmière'];
   return L.conferirTelas(R0).some(m => m.includes('ficou sem rótulo'));
 })());
+check('"nós dizemos" na fala da professora é acusado', (() => {
+  const R0 = JSON.parse(JSON.stringify(require(path.join(ROOT, 'docs/i18n/curriculo/piloto-m1/A1-1/A1-1.json'))));
+  const t = R0.licoes[0].telas.find(x => x.id === 'l1-ex-bonjour'); t.afirmacao['pt-BR'] = 'Dizemos isso às 9h.';
+  return L.conferirTelas(R0).some(m => m.includes('"nós" na fala'));
+})());
 check('texto do erro que repete o título do painel é acusado', acusa(r => { const t = (r.licoes[0].telas || []).find(x => x.opcoes) || tela(r, 'f'); t.explicacao_erro = { x: pt('Quase lá! Tente de novo.') }; }, 'repete o título do painel'));
 check('rótulo "Pergunta" em cartão ou frase é acusado (decisão 361)', acusa(r => { r.cartoes[0].papel_na_funcao = pt('Pergunta'); }, 'rótulo de pergunta')
   && acusa(r => { tela(r, 'f').papel = pt('Pergunta'); }, 'rótulo de pergunta'));

@@ -2145,7 +2145,7 @@
    "vf": [
     {
      "afirmacao": {
-      "pt-BR": "Para falar com dois amigos ao mesmo tempo, usamos <i>vous</i>.",
+      "pt-BR": "Para falar com dois amigos ao mesmo tempo, o certo é <i>vous</i>.",
       "en": null
      },
      "resposta": true,
@@ -2277,7 +2277,7 @@
    "vf": [
     {
      "afirmacao": {
-      "pt-BR": "Para perguntar \"E eu?\", dizemos <i>Et je ?</i>.",
+      "pt-BR": "Para perguntar \"E eu?\", o certo é <i>Et je ?</i>.",
       "en": null
      },
      "resposta": false,
@@ -2489,7 +2489,7 @@
    "vf": [
     {
      "afirmacao": {
-      "pt-BR": "Para soletrar <i>Léo</i>, dizemos \"L, E <i>accent grave</i>, O\".",
+      "pt-BR": "Para soletrar <i>Léo</i>, o certo é \"L, E <i>accent grave</i>, O\".",
       "en": null
      },
      "resposta": false,

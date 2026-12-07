@@ -125,6 +125,23 @@ function conferirTelas(R){
     if (!t.rotulos_parciais) for (const fr of frs) confere(t.rotulos[fr] != null, `tela ${t.id}: o exemplo "${fr}" ficou sem rótulo`);
   }
 
+  // Voz da professora: "em francês", nunca "nós dizemos / usamos" (decisões 350 a 352; achado na conferência dos casos do revisor,
+  // decisão 383). Varre todo texto em pt-BR do rascunho, menos o registro do que está publicado (chave "publicado").
+  const NOS = /\b(dizemos|usamos|falamos|respondemos|perguntamos|escrevemos|cumprimentamos)\b/i;
+  (function anda(o, onde){
+    if (Array.isArray(o)) o.forEach(x => anda(x, onde));
+    else if (o && typeof o === 'object'){
+      for (const [k, v] of Object.entries(o)){
+        if (k === 'publicado') continue;
+        if (k === 'pt-BR' && typeof v === 'string'){
+          const m = v.match(NOS);
+          if (m) problemas.push(`${onde}: "nós" na fala da professora ("${m[0]}"): use "você" ou "em francês"`);
+        }
+        else anda(v, o.id || onde);
+      }
+    }
+  })(R, 'rascunho');
+
   // Lições de cartões: cada cartão uma vez, na ordem; nota depois do gatilho; exercícios coerentes; "Complete" alternando (decisão 342).
   for (const l of comTelas.filter(l => l.tipo !== 'dialogos')){
     const telas = l.telas || [];

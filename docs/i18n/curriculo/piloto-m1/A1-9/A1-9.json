@@ -935,7 +935,7 @@
      "tipo": "vf",
      "fr": "J'habite à Paris.",
      "afirmacao": {
-      "pt-BR": "Com cidade, usamos <i>en</i>.",
+      "pt-BR": "Com cidade, o certo é <i>en</i>.",
       "en": null
      },
      "resposta": false,
@@ -2491,7 +2491,7 @@
    "vf": [
     {
      "afirmacao": {
-      "pt-BR": "Para dizer \"Sou do Rio\", dizemos <i>Je suis brésilienne</i>.",
+      "pt-BR": "Para dizer \"Sou do Rio\", o certo é <i>Je suis brésilienne</i>.",
       "en": null
      },
      "resposta": false,

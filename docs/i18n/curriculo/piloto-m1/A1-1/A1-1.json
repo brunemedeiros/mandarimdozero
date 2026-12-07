@@ -331,7 +331,7 @@
      "tipo": "vf",
      "fr": "Bonjour !",
      "afirmacao": {
-      "pt-BR": "Dizemos isso às 9h, para cumprimentar o padeiro.",
+      "pt-BR": "Às 9h, você diz isso para cumprimentar o padeiro.",
       "en": null
      },
      "resposta": true,
@@ -929,7 +929,7 @@
      "tipo": "vf",
      "fr": "De rien !",
      "afirmacao": {
-      "pt-BR": "Respondemos isso quando alguém diz <i>merci</i>.",
+      "pt-BR": "É a resposta quando alguém diz <i>merci</i>.",
       "en": null
      },
      "resposta": true,
@@ -2452,7 +2452,7 @@
    "vf": [
     {
      "afirmacao": {
-      "pt-BR": "À noite, ao chegar numa loja, dizemos <i>bonsoir</i>.",
+      "pt-BR": "À noite, ao chegar numa loja, você diz <i>bonsoir</i>.",
       "en": null
      },
      "resposta": true,
@@ -2643,7 +2643,7 @@
    "vf": [
     {
      "afirmacao": {
-      "pt-BR": "Com um senhor idoso que você não conhece, perguntamos <i>Comment allez-vous ?</i>",
+      "pt-BR": "Com um senhor idoso que você não conhece, você pergunta <i>Comment allez-vous ?</i>",
       "en": null
      },
      "resposta": true,
@@ -2836,7 +2836,7 @@
    "vf": [
     {
      "afirmacao": {
-      "pt-BR": "Para chamar a atenção de um desconhecido, dizemos <i>excuse-moi</i>.",
+      "pt-BR": "Para chamar a atenção de um desconhecido, o certo é <i>excuse-moi</i>.",
       "en": null
      },
      "resposta": false,
@@ -2976,7 +2976,7 @@
    "subject": "De rien !",
    "emoji": "🙂",
    "afirmacao": {
-    "pt-BR": "Respondemos isso quando alguém diz <i>merci</i>.",
+    "pt-BR": "É a resposta quando alguém diz <i>merci</i>.",
     "en": null
    },
    "resposta": true,
@@ -2990,12 +2990,12 @@
    "subject": "Bonsoir !",
    "emoji": "🌙",
    "afirmacao": {
-    "pt-BR": "Dizemos isso para cumprimentar alguém de manhã.",
+    "pt-BR": "Serve para cumprimentar alguém de manhã.",
     "en": null
    },
    "resposta": false,
    "porque": {
-    "pt-BR": "<strong>Bonsoir</strong> é o cumprimento da noite. De manhã, dizemos <strong>bonjour</strong>.",
+    "pt-BR": "<strong>Bonsoir</strong> é o cumprimento da noite. De manhã, é <strong>bonjour</strong>.",
     "en": null
    },
    "chave": "nova"
