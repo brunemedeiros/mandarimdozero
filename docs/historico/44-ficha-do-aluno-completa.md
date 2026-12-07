@@ -47,4 +47,22 @@ Os outros dois pedidos do vídeo ficam para depois: a aba "Progresso" com conqui
 - 171 no Staging em 2026-12-05 (`20261205233327`).
   - Conferido: o `anon` não executa a função e o `authenticated` executa.
   - O Staging não tem aluna com vínculo e aula registrada, então a conferência com dado real fica para a produção.
-- Produção: pendente da autorização da autora.
+- Produção (autorizada pela autora em 2026-12-07): versão `20261207022426`, texto igual ao arquivo.
+  - Conferido: o `anon` não executa e o `authenticated` executa.
+  - Conferência com os alunos dela (como a conta dela, numa transação com ROLLBACK): os 15 vínculos ativos responderam sem erro.
+    - As aulas feitas batem com a contagem direta em `teacher_class_logs` em 4 alunas (uma delas só com aulas de turma).
+    - Nenhum vínculo tem link do Meet cadastrado, então o botão "Entrar no Meet" ainda não aparece para ninguém.
+    - Muitas aulas antigas (importadas do Notion) não têm presença marcada. Por isso presenças + faltas dá menos que as aulas feitas.
+
+## Troca de nome: "Dever de casa" (pedido da autora, 2026-12-07)
+- Em todo o site em português, "Homework", "Lição de casa" e o "Tarefa" do Mural viraram **"Dever de casa"**. O inglês continua "Homework".
+- O que mudou:
+  - `shared/i18n/pt-BR.js`: ficha, formulário e lista de aulas, área da aluna, erro do formulário, aviso automático do Mural e texto da novidade;
+  - o artigo da Ajuda em pt;
+  - o guia do Design System;
+  - a agenda (`class-calendar-feed`).
+- Não mudou: "Para a próxima aula", porque é o nome da coluna no Notion da autora.
+- Agenda: `class-calendar-feed` **v8** na produção (2026-12-07), código completo, `verify_jwt:false`. Para voltar atrás: a v7, com o rótulo 'Tarefa'.
+  - Conferido: um link com formato válido recebe 200 e o calendário; um link inválido recebe 404.
+- Testes: ics 22/22; unit 72/72; painel-alunos 292/292; painel-professora 913/913; novidades 86/86; mural 682/682; ajuda 723/723;
+  i18n só com as 19 falhas antigas.

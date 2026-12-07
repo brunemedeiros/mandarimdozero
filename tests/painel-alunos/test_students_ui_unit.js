@@ -134,7 +134,7 @@ const link = (id, user, name, key) => ({ id, student_id: 's' + id, username: use
   check('aulas: 1 aula no singular', fr.tsuClassesHTML(S({ done_count: 1 })).includes('1 aula feita'));
   check('aulas: próxima aula com dia da semana, turma e assunto', /data-tsu-proxima[\s\S]*08\/12/.test(ha) && ha.includes('👥 Dupla') && ha.includes('Imparfait'));
   check('aulas: homework da última aula com a data', ha.includes('Da aula de 30/11') && ha.includes('Exercícios 4 e 5\nGravar áudio'));
-  check('aulas: última aula sem homework', fr.tsuClassesHTML(S({ done_count: 1, last: { class_date: '2026-11-30', homework: null } })).includes('A última aula não teve homework.'));
+  check('aulas: última aula sem dever de casa', fr.tsuClassesHTML(S({ done_count: 1, last: { class_date: '2026-11-30', homework: null } })).includes('A última aula não teve dever de casa.'));
   check('aulas: Meet e caderno abrem em outra aba, sem passar o endereço de origem', ha.includes('data-tsu-meet') && ha.includes('href="https://meet.google.com/abc-defg-hij"') && ha.includes('data-tsu-caderno') && (ha.match(/rel="noopener noreferrer"/g) || []).length === 2 && (ha.match(/target="_blank"/g) || []).length === 2);
   check('aulas: só o caderno', (() => { const h = fr.tsuClassesHTML(S({ notebook_url: 'https://docs.google.com/document/d/X/edit' })); return h.includes('data-tsu-caderno') && !h.includes('data-tsu-meet'); })());
   check('aulas: link que não é http(s) não vira botão', !fr.tsuClassesHTML(S({ meet_url: 'javascript:alert(1)', notebook_url: 'https://x.com/" onmouseover="x' })).includes('data-tsu-links'));

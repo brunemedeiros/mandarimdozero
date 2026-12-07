@@ -30,7 +30,7 @@ type Row = {
 
 const TEXTS = {
   pt: {
-    cal: 'Aulas · Prof. Brune', lesson: 'Aula de', topic: 'Tema', homework: 'Tarefa', attendance: 'Presença',
+    cal: 'Aulas · Prof. Brune', lesson: 'Aula de', topic: 'Tema', homework: 'Dever de casa', attendance: 'Presença',
     langs: { frances: 'francês', mandarim: 'mandarim', portugues: 'português' } as Record<string, string>,
   },
   en: {
