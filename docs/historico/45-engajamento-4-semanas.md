@@ -38,4 +38,9 @@
 
 ## Banco
 - Staging: aplicada em 2026-12-07; o `anon` não executa; testada como admin com ROLLBACK.
-- Produção: aguarda a aprovação da prévia.
+- Produção: prévia aprovada pela autora em 2026-12-07; aplicada (`20261207155200`); o `anon` não executa.
+- Conferência como a conta dela, com ROLLBACK:
+  - os 15 vínculos ficam assim: Alto 0, Médio 1, Baixo 4 e Nenhum 10, com média de 1,1 dia;
+  - a contagem direta bateu em 3 alunas (6, 4 e 0 dias);
+  - muitas alunas aparecem em Nenhum porque o Modo aula não é estudo no site; só conta o que a aluna faz sozinha no site.
+- A janela de novidades só aparece para a admin: ela é chamada dentro da Visão Geral, depois da conferência `isAdminUser`.
