@@ -25,6 +25,9 @@ Para cada item recebido, avalie:
 - **Nota seguida de exercício**: ponha lado a lado cada exemplo da nota e o exercício logo depois. Se a resposta (ou a frase inteira) do
   exercício já está escrita num exemplo, o aluno só copia (`E5`), mesmo num V ou F (ex.: nota com "STP = s'il te plaît" e, logo depois,
   V ou F "STP quer dizer s'il te plaît").
+- **Nota com mais de uma regra**: cada regra da nota precisa de pelo menos um exercício antes da próxima explicação (ex.: nota
+  "-eur vira -euse, -ier vira -ière" seguida só de exercícios de *-euse*: falta o de *-ière*, `E1`). Liste as regras da nota e marque
+  qual exercício cobra cada uma.
 - **Exemplos que comparam duas formas**: se um exemplo NÃO tem a estrutura que o título da nota ensina (ex.: *Vous parlez anglais ?* numa
   nota de inversão), o texto precisa anunciar o contraste ("Compare: ... vira ..."); sem o anúncio, é exemplo fora da regra (`N4`).
 

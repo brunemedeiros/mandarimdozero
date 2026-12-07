@@ -1586,7 +1586,7 @@
     "tipo_visivel": "gramática",
     "confianca": "alta",
     "destino": "nota",
-    "texto": "Em várias profissões:<ul><li><strong>-eur</strong> vira <strong>-euse</strong>, com som de <b>z</b>;</li><li><strong>-ier</strong> vira <strong>-ière</strong>, com acento grave, e o <strong>r</strong>, que era mudo, passa a soar.</li><li>mas <strong>professeur</strong> e <strong>ingénieur</strong> ficam com <strong>-eure</strong>, como você viu.</li></ul>",
+    "texto": "Em várias profissões:<ul><li><strong>-eur</strong> vira <strong>-euse</strong>, com som de <b>z</b>;</li><li><strong>-ier</strong> vira <strong>-ière</strong>, com acento grave, e o <strong>r</strong>, que era mudo, passa a soar.</li><li>mas <strong>ingénieur</strong> (como <strong>professeur</strong>, que você já viu) fica com <strong>-eure</strong>.</li></ul>",
     "exemplos": [
      {
       "fr": "vendeur",
@@ -1603,13 +1603,23 @@
      {
       "fr": "infirmière",
       "pt-BR": "enfermeira"
+     },
+     {
+      "fr": "ingénieur",
+      "pt-BR": "engenheiro"
+     },
+     {
+      "fr": "ingénieure",
+      "pt-BR": "engenheira"
      }
     ],
     "formas": [
      "vendeur",
      "vendeuse",
      "infirmier",
-     "infirmière"
+     "infirmière",
+     "ingénieur",
+     "ingénieure"
     ]
    },
    "fonte": {
@@ -2968,6 +2978,14 @@
      {
       "fr": "Je suis de Rio.",
       "pt-BR": "Eu sou do Rio."
+     },
+     {
+      "fr": "Tu es d'où ?",
+      "pt-BR": "De onde você é? (informal)"
+     },
+     {
+      "fr": "Vous êtes d'où ?",
+      "pt-BR": "De onde você é? (formal)"
      }
     ]
    },

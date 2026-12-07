@@ -171,7 +171,7 @@
    },
    "destino": "nota",
    "texto": {
-    "pt-BR": "Em várias profissões:<ul><li><strong>-eur</strong> vira <strong>-euse</strong>, com som de <b>z</b>;</li><li><strong>-ier</strong> vira <strong>-ière</strong>, com acento grave, e o <strong>r</strong>, que era mudo, passa a soar.</li><li>mas <strong>professeur</strong> e <strong>ingénieur</strong> ficam com <strong>-eure</strong>, como você viu.</li></ul>",
+    "pt-BR": "Em várias profissões:<ul><li><strong>-eur</strong> vira <strong>-euse</strong>, com som de <b>z</b>;</li><li><strong>-ier</strong> vira <strong>-ière</strong>, com acento grave, e o <strong>r</strong>, que era mudo, passa a soar.</li><li>mas <strong>ingénieur</strong> (como <strong>professeur</strong>, que você já viu) fica com <strong>-eure</strong>.</li></ul>",
     "en": null
    },
    "exemplos": [
@@ -194,13 +194,25 @@
      "fr": "infirmière",
      "pt-BR": "enfermeira",
      "en": null
+    },
+    {
+     "fr": "ingénieur",
+     "pt-BR": "engenheiro",
+     "en": null
+    },
+    {
+     "fr": "ingénieure",
+     "pt-BR": "engenheira",
+     "en": null
     }
    ],
    "formas": [
     "vendeur",
     "vendeuse",
     "infirmier",
-    "infirmière"
+    "infirmière",
+    "ingénieur",
+    "ingénieure"
    ]
   },
   {
@@ -432,7 +444,9 @@
       "vendeur": "masculino",
       "vendeuse": "feminino",
       "infirmier": "masculino",
-      "infirmière": "feminino"
+      "infirmière": "feminino",
+      "ingénieur": "masculino",
+      "ingénieure": "feminino"
      }
     },
     {

@@ -2486,6 +2486,16 @@
      "fr": "Je suis de Rio.",
      "pt-BR": "Eu sou do Rio.",
      "en": null
+    },
+    {
+     "fr": "Tu es d'où ?",
+     "pt-BR": "De onde você é? (informal)",
+     "en": null
+    },
+    {
+     "fr": "Vous êtes d'où ?",
+     "pt-BR": "De onde você é? (formal)",
+     "en": null
     }
    ],
    "vf": [

@@ -937,6 +937,14 @@
                     {
                       "fr": "Je suis de Rio.",
                       "pt-BR": "Eu sou do Rio."
+                    },
+                    {
+                      "fr": "Tu es d'où ?",
+                      "pt-BR": "De onde você é? (informal)"
+                    },
+                    {
+                      "fr": "Vous êtes d'où ?",
+                      "pt-BR": "De onde você é? (formal)"
                     }
                   ],
                   "momento": {
