@@ -272,8 +272,15 @@ idioma que ela não fala, **quem pega é o revisor**, e o que ele não consegue 
 - Antes: na recapitulação da unidade 8, *infirmier, infirmière* sem o rótulo **-ière**; a nota "Escritas diferentes, mas sons iguais" com rótulos de antes das linhas em par.
 - Depois: rótulo em cada linha, dizendo por que soa igual (**vogal**, **l**, **r**, **não muda**); exceção nomeada `rotulos_parciais` com motivo.
 - Por que mudou: a dona pediu o rótulo; a conferência achou os rótulos antigos.
-- Princípio (qualquer idioma): rótulo é parte da explicação; um que falta parece exceção.
-- Revisor pergunta: "Todas as linhas têm rótulo, e o rótulo diz a razão?" Código: `conferirTelas` (rótulos).
+- Depois (382): na nota do *Pardon* (unidade 1), *Pardon ?* e *Désolé ! Désolée !* ficam **sem** rótulo, de propósito: não há registro
+  a marcar nelas (não existem em versão formal e informal); só o par *Excusez-moi ! / Excuse-moi !* leva "formal" / "informal". A dona: "Não
+  basta olhar apenas se há ou não rótulo, é preciso analisar o rótulo e as opções com / sem ele para ver se é necessário adicionar o rótulo
+  nas que estão sem."
+- Princípio (qualquer idioma): rótulo é parte da explicação. Diante de uma linha sem rótulo, não basta completar: pergunte qual eixo os
+  rótulos marcam (registro, gênero, som, terminação) e se aquela linha tem algo nesse eixo. Se tem, falta rótulo; se não tem, a ausência
+  está certa e é registrada como exceção com o motivo (`rotulos_parciais`).
+- Revisor pergunta: "Que eixo os rótulos desta nota marcam? Cada linha sem rótulo tem algo nesse eixo?" Código: `conferirTelas` (rótulos:
+  acusa a linha sem rótulo e obriga a decidir; a exceção nomeada guarda a decisão).
 
 **N7. Termo gramatical certo, o dos manuais**
 - Decisões: 27, 35, 329, 365.
@@ -582,6 +589,18 @@ idioma que ela não fala, **quem pega é o revisor**, e o que ele não consegue 
 - Por que mudou: pedido da dona (221).
 - Revisor pergunta: "A dona entende este achado sem abrir o mapa?"
 
+**A3b. O que a dona precisa saber vai no chat, não só nos documentos**
+- Decisões: 382.
+- Antes: correções em unidade aprovada e exceções registradas só no `12`, no `excecoes.json` ou neste documento; perguntas com o número da
+  decisão ou o nome técnico ("regra 12", "decisão 285", "`rotulos_parciais`") sem dizer o que eram.
+- Depois: tudo o que ela precisa saber ou decidir vai na mensagem, com o contexto em palavras simples (o que era, o que muda, a
+  alternativa); os documentos servem para conferência e para quem continua o trabalho.
+- Por que mudou: a dona: "esses erros corrigidos não podem vir só em documentos que eu não abro, eles são mais úteis para você verificar. O
+  que é necessário para mim deve ser dito no chat"; e "qual é o jeito antigo e qual é a decisão 285, você age como se eu soubesse de todos
+  os detalhes de cabeça".
+- Princípio (qualquer projeto): nunca presumir que a dona lembra de um número de decisão, de uma regra ou de um campo do dado.
+- Revisor pergunta: "Ela entende e decide só com esta mensagem, sem abrir arquivo nenhum?"
+
 **A4. Perguntar com a alternativa escrita**
 - Decisões: 347, 363, 372.
 - Antes: "está bom ou dividir?" sem a divisão desenhada.
@@ -644,7 +663,7 @@ comenta e aprova. Nada passa para a próxima unidade sem a aprovação da anteri
 | Começar a próxima unidade depois de uma aprovação | Não (367, 372, 375, 378) | Usar as decisões anteriores e estas fichas como modelo |
 | Mudar o mapa congelado (mover cartões, unidades ou frases; unidade nova; ordem dos módulos) | **Sim** (235, 259) | Pedido de mudança com contexto e `auditor-curricular` (regra 11) |
 | Cartão novo fora do mapa | Sim, como proposta no rascunho, com o motivo | Ex.: *moi, c'est…*, *ne… pas* (327), *enchanté / enchantée* (330), *la langue, étudier, un peu* (359) |
-| Exceção a regra (`cartoes_aceitos`, expressão fixa, `rotulos_parciais`) | **Sim, caso a caso** (232) | Em dado, com o número da decisão. As duas do piloto automático estão em aberto (seção 6) |
+| Exceção a regra (`cartoes_aceitos`, expressão fixa, `rotulos_parciais`) | **Sim, caso a caso** (232) | Em dado, com o número da decisão. Explique no chat o contexto (o que a regra barra, por que a exceção, a alternativa e o que ela mexe), não só o nome técnico (382) |
 | Dividir ou não uma lição ou unidade grande | **Pergunte**, com a alternativa escrita | `T3`, `A4` |
 | Tamanho de gramática | Não há teto (381) | `T4` |
 | Nome de unidade | **Sim** | Proponha; ela escolhe (332, 365). Nome de lição vai no rascunho (368, 376) |
@@ -652,7 +671,7 @@ comenta e aprova. Nada passa para a próxima unidade sem a aprovação da anteri
 | Nota de confiança alta | Aprovada com a unidade | Confiança declarada mesmo assim (315) |
 | Fenômeno de som ensinado pelo áudio | **Sim, o ouvido da dona** | `P4` |
 | Trocar exercício de unidade **já aprovada** | **Sim** | Listar antes e depois (374) |
-| Corrigir erro factual numa unidade já aprovada | **Em aberto** (seção 6) | Na dúvida, relate antes de aplicar |
+| Corrigir erro factual numa unidade já aprovada (língua, pronúncia, coerência) | Não (382) | Corrigir e **contar no chat** com antes e depois; troca de exercício, de desenho ou de conteúdo continua pedindo aprovação |
 | Achados da verificação da unidade em andamento | Não | Aplicar e relatar o que ficou de fora e por quê |
 | Regra nova no validador para um erro não voltar | Não | Junto com a correção, com teste (`A7`) |
 | Escolhas de texto dentro das regras (personagens, cena, distratores, ordem das telas) | Não; aceitas com a unidade | *Sam* (356), Camille e Rafael (368) |
@@ -692,19 +711,14 @@ motivo e a ficha); o que ficou para depois e os passos manuais, relistando as pe
 
 ## 6. O que fica em aberto
 
-**Para a dona decidir** (381)
-1. **As duas exceções do piloto automático** (a dona pediu mais contexto):
-   - *Qu'est-ce que tu fais dans la vie ? / Qu'est-ce que vous faites dans la vie ?* como expressão fixa só na unidade 7, "Dizer a
-     profissão" (376). Contexto: os cartões dessas palavras só vêm depois (*faire* em "Verbos muito usados", *dans* em "Dizer onde as coisas
-     estão", *la vie* no A2 em "Comparar antes e agora"); sem a expressão, a unidade não tem como perguntar a profissão. Em `dados/excecoes.json`
-     a entrada está com `"decisoes": []` e "aguarda o OK da dona no rascunho"; foi aceita com a unidade (378), mas sem decisão própria.
-     Alternativa: perguntar só *Tu es médecin ?* / *Vous êtes avocate ?* (sim ou não) até *faire* ser cartão.
-   - `rotulos_parciais` na nota "Pardon, excuse-moi ou excusez-moi?" da unidade 1 (380). Contexto: a nota tem 4 exemplos (*Pardon ?*,
-     *Excusez-moi !*, *Excuse-moi !*, *Désolé ! Désolée !*); só o par leva rótulo (formal / informal), porque os outros dois não têm registro
-     a marcar. Alternativa: rótulos para todos ("pedir para repetir", "quem fala é homem / mulher").
-2. **Erro factual numa unidade já aprovada** (374). Proposta: erro de língua, de pronúncia ou de coerência se corrige e se relata com antes
-   e depois; troca de exercício, de desenho ou de conteúdo pede aprovação.
-3. **Regra 12 do `15`** ainda pede "nota breve ou formulação clara" como versão grátis; a 285 afrouxou para "menção breve" (`G1`).
+**Para a dona decidir**
+1. **Regra 12 do `15` (versão grátis das gramáticas)**: o texto ainda diz que todo conceito de uma gramática Premium precisa antes de uma
+   versão grátis, "nota breve ou formulação clara"; a decisão 285 afrouxou para "basta uma menção breve numa lição anterior" (`G1`). Em
+   aberto até a dona responder (382).
+
+**Resolvidos em 382**: a expressão fixa *Qu'est-ce que tu fais / vous faites dans la vie ?* na unidade 7 fica (a dona não aceita ensinar
+*faire* antes); os rótulos só no par formal / informal da nota do *Pardon* ficam (`N6`); erro factual em unidade aprovada se corrige e se
+conta no chat (`A3b`).
 
 **Registro desatualizado (não precisa da dona)**: o texto da decisão 371 cita a lição `onze-a-vinte`; o dado usa `contar-ate-vinte` (`M4`).
 
