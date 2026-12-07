@@ -1,5 +1,7 @@
 # Lista de verificação da lição curta (verificação independente de cada unidade)
 
+> Antes desta lista, leia a seção 2 e as fichas de `aprendizados.md` (antes, depois e porquê de cada regra); cada achado cita a ficha.
+
 Decisão 374 (a dona, 2026-11-23): a verificação independente de cada unidade passa por esta lista inteira, item por item, antes da
 publicação da maquete. O subagente recebe este arquivo e devolve os achados com o id da tela. O que dá para conferir por código já
 está em `fr/scripts/curriculo_licao_curta.js` (`conferirTelas`); o resto é leitura humana.

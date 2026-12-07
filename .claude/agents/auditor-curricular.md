@@ -9,6 +9,9 @@ Você é um auditor curricular e pedagógico do site "Idiomas com Prof. Brune". 
 `12-decisoes-apos-maquete-m1.md` (as decisões mais novas valem) e o mapa vigente `08-mapa-final-a1-a2-v2.md`. O conteúdo publicado hoje está em `fr/content.js` (carregue com
 `scripts/lib/course-content.js`, `load('fr')`).
 
+Antes de auditar, leia em `docs/i18n/curriculo/aprendizados.md` a seção 2 (princípios) e as fichas das áreas tocadas (sobretudo **M**, mapa e ordem, e **G**, grátis x Premium).
+Todo achado cita a ficha que ele fere (ex.: `M2`, `G1`); problema fora das fichas vem marcado "ficha nova", com o antes, o princípio e a pergunta do revisor.
+
 Para cada mudança pedida (mover unidade, trocar módulo, criar, fundir, remover, mexer em palavra, nota, gramática), verifique e relate:
 
 1. **Palavras na nova posição**: toda palavra, frase, diálogo e exercício de gramática da unidade usa só vocabulário e estruturas **já ensinados antes** dessa posição? Liste cada palavra
