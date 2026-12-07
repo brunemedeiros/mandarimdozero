@@ -68,6 +68,14 @@
 .nvd-ficha-dir i{ height:12px; border-radius:5px; background:var(--paper-warm); border:1px solid var(--paper-line); }
 .nvd-ficha-bts{ display:flex; gap:4px; margin-top:2px; }
 .nvd-ficha-bts b{ display:block; width:34px; height:11px; border-radius:11px; border:1.5px solid var(--nvd-azul); }
+.nvd-eng{ display:flex; flex-direction:column; gap:8px; }
+.nvd-eng-seg{ display:flex; gap:4px; }
+.nvd-eng-seg span{ padding:2px 8px; border-radius:999px; border:1px solid var(--paper-line); font-size:9px; font-weight:800; color:var(--ink-soft, inherit); }
+.nvd-eng-seg span.on{ background:var(--nvd-roxo); border-color:var(--nvd-roxo); color:#fff; }
+.nvd-eng-barras{ display:flex; flex-direction:column; gap:7px; }
+.nvd-eng-barras i{ display:block; height:9px; width:var(--v); border-radius:9px; background:var(--nvd-azul); }
+.nvd-eng-barras i:nth-child(1){ background:var(--nvd-rosa); }
+.nvd-eng-barras i:nth-child(4){ background:var(--nvd-verde); }
 .nvd-brilho{ position:absolute; width:12px; height:12px; clip-path:polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); z-index:1; }
 .nvd-b1{ left:28px; top:30px; background:var(--nvd-brilho-rosa); }
 .nvd-b2{ right:30px; top:18px; background:var(--nvd-brilho-azul); }

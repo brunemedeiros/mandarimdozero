@@ -204,7 +204,7 @@ conversa refazer trabalho. **Não colar os pedidos 1 e 2 daquele resumo** (refar
 
 | Ideia do resumo | Situação |
 |---|---|
-| Visão Geral com ativos, gráfico por dia e faixas de engajamento | Feita (Fase 1): 5 faixas, dias com estudo nos últimos 7 dias (decisão da autora), não 4 faixas em 4 semanas |
+| Visão Geral com ativos, gráfico por dia e faixas de engajamento | Feita (Fase 1): 5 faixas, dias com estudo nos últimos 7 dias (decisão da autora), não 4 faixas em 4 semanas. Em 2026-12-07 a autora pediu também as 4 semanas, como opção do seletor "7 dias \| 4 semanas" (172; histórico 45) |
 | Rosca de status das contas | Feita como Situação (Em dia/Atenção/Parado/Sem estudo) + Plano (Grátis x Premium) |
 | Alertas e pendências | Feita (Fase 2: Precisa de você + luzes das rotinas) |
 | Alunos sem revisar há 7 dias | Faixa "Nenhum" e Situação "Parado", com "Abrir ficha" |

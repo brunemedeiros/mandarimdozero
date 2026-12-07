@@ -44,6 +44,13 @@
       + '<div class="nvd-ficha-dir"><i></i><i></i><i></i></div></div></div>';
   }
 
+  // Engajamento "7 dias | 4 semanas" na Visão Geral (172, 2026-12-07): seletor com "4 semanas" escolhido e 4 barras.
+  function cenaEngajamento4w(){
+    return '<div class="nvd-tela nvd-eng"><div class="nvd-eng-seg"><span>' + esc(tr('admin.overview.eng.window.7d')) + '</span>'
+      + '<span class="on">' + esc(tr('admin.overview.eng.window.4w')) + '</span></div>'
+      + '<div class="nvd-eng-barras"><i style="--v:35%"></i><i style="--v:80%"></i><i style="--v:100%"></i><i style="--v:55%"></i></div></div>';
+  }
+
   // para: 'professora' | 'aluna' | 'todos'. cena: função que devolve o HTML do desenho. artigo: slug na Central de Ajuda.
   var NOVIDADES_LISTA = [
     { id: 'mural-professora-2026-11', para: 'professora', cena: cenaMuralProfessora, artigo: 'novo-mural',
@@ -52,6 +59,9 @@
       titulo: 'novidades.muralAluna.title', texto: 'novidades.muralAluna.text' },
     { id: 'ficha-aulas-2026-12', para: 'professora', cena: cenaFichaAulas, artigo: 'ficha-do-aluno',
       titulo: 'novidades.fichaAulas.title', texto: 'novidades.fichaAulas.text' },
+    // Só a admin vê a Visão Geral; a tela só chama mostrar() lá dentro.
+    { id: 'engajamento-4-semanas-2026-12', para: 'professora', cena: cenaEngajamento4w, artigo: 'engajamento-4-semanas',
+      titulo: 'novidades.engajamento4w.title', texto: 'novidades.engajamento4w.text' },
   ];
 
   // ---------- Quem já viu ----------
