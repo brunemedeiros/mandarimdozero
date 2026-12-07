@@ -58,7 +58,8 @@ const aberta = page => page.evaluate(() => { const o = document.getElementById('
   {
     const { ctx, page, erros } = await abrirSite(browser, base, { lang: 'fr' });
     L('API: window.Novidades.mostrar existe', await page.evaluate(() => typeof window.Novidades.mostrar === 'function'));
-    L('lista tem as duas novidades', await page.evaluate(() => window.Novidades.lista.map(n => n.id).join()) === ID_P + ',' + ID_A);
+    L('lista tem as três novidades (mural x2 e ficha do aluno, 2026-12-05)', await page.evaluate(() => window.Novidades.lista.map(n => n.id).join()) === ID_P + ',' + ID_A + ',ficha-aulas-2026-12');
+    L('ficha do aluno: só para a professora, com artigo', await page.evaluate(() => { const n = window.Novidades.lista.find(x => x.id === 'ficha-aulas-2026-12'); return !!n && n.para === 'professora' && n.artigo === 'ficha-do-aluno'; }));
     L('sem login não mostra', await page.evaluate(id => window.Novidades.mostrar(id), ID_P) === false);
 
     await entrar(page, 'prof-1', true);
@@ -185,7 +186,7 @@ const aberta = page => page.evaluate(() => { const o = document.getElementById('
     await ir('/ajuda/#/a/novo-mural');
     L('pt: artigo novo em português', (await page.textContent('h1')) === 'O novo Mural' && (await page.evaluate(() => document.documentElement.lang)) === 'pt-BR');
     L('pt: faixa amarela NÃO aparece no artigo de novidade', !(await visivel('#faixa')));
-    L('pt: tem Em palavras simples, artigos relacionados e artigo na lateral', await page.evaluate(() => /Em palavras simples/.test(document.body.textContent) && /Artigos relacionados/.test(document.body.textContent) && /Artigos nessa seção/.test(document.body.textContent) && document.querySelectorAll('.lateral a').length === 2));
+    L('pt: tem Em palavras simples, artigos relacionados e artigo na lateral', await page.evaluate(() => /Em palavras simples/.test(document.body.textContent) && /Artigos relacionados/.test(document.body.textContent) && /Artigos nessa seção/.test(document.body.textContent) && document.querySelectorAll('.lateral a').length === 3));  // 3 artigos de Novidades desde 2026-12-05 (ficha do aluno)
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'ajuda-artigo-pt-1200.png'), fullPage: true });
 
     await ir('/ajuda/?lang=en#/a/novo-mural');

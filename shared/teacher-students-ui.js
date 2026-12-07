@@ -277,18 +277,53 @@ function tsuAnswersHTML(overview){
   return `<ul class="p-lista">${row(t('students.answers.7'), a.last7Correct, a.last7Total)}${row(t('students.answers.30'), a.last30Correct, a.last30Total)}</ul>`;
 }
 
-// Aulas recentes: carregadas depois (lista de objetos de teacher_class_logs); logs === undefined = ainda carregando.
-function tsuClassesHTML(logs, studentId){
-  if (logs === undefined) return `<div class="p-carregando" role="status"><span class="p-spinner" aria-hidden="true"></span><span>${tsuEsc(t('students.loading'))}</span></div>`;
-  const items = (logs || []).slice(0, 3);
+// 171 (ficha do aluno completa, 2026-12-05): bloco "Aulas" = números (aulas feitas, presença), próxima aula, homework da
+// última aula, botões do Meet e do caderno e as 5 últimas aulas (individuais e de turma desde a entrada da aluna).
+// sum = resposta de teacher_student_classes_summary; undefined = carregando, null = falhou.
+function tsuHttpUrl(u){ const s = String(u || '').trim(); return /^https?:\/\/[^\s"'<>]+$/i.test(s) ? s : ''; }
+function tsuClassDate(ymd, opts){
+  const d = (typeof classLogLocalDate === 'function') ? classLogLocalDate(ymd) : new Date(String(ymd) + 'T12:00:00');
+  return fmtDate(d, opts || { day: '2-digit', month: '2-digit' });
+}
+function tsuNextClassText(n){
+  const slot = (typeof classLogViewerSlot === 'function') ? classLogViewerSlot(n) : { date: String(n.class_date), time: '' };
+  const day = tsuClassDate(slot.date, { weekday: 'long', day: '2-digit', month: '2-digit' });
+  return slot.time ? t('students.classes.nextAt', { day, time: slot.time }) : day;
+}
+function tsuAttPill(name, color){
+  return (typeof attendancePillHTML === 'function') ? attendancePillHTML(name, color) : `<span class="att-pill">${tsuEsc(name)}</span>`;
+}
+function tsuClassesHTML(sum, studentId){
+  if (sum === undefined) return `<div class="p-carregando" role="status"><span class="p-spinner" aria-hidden="true"></span><span>${tsuEsc(t('students.loading'))}</span></div>`;
+  if (!sum || typeof sum !== 'object') return `<div class="p-alerta p-alerta--erro" role="alert" data-tsu-aulas-erro><span>${tsuEsc(t('students.classes.error'))}</span></div>`;
+  const done = tsuNum(sum.done_count), pres = tsuNum(sum.present_count), abs = tsuNum(sum.absent_count);
+  const rate = pres + abs ? Math.round(pres * 100 / (pres + abs)) : null;
+  const att = (Array.isArray(sum.attendance) ? sum.attendance : []).filter(a => a && a.name)
+    .map(a => `<span class="tsu-aulas-att">${tsuAttPill(a.name, a.color)}<b>${tsuNum(a.count)}</b></span>`).join('');
+  const nums = `<div class="tsu-aulas-numeros" data-tsu-aulas-numeros><p><strong>${tsuEsc(tsuTp('students.classes.done', done))}</strong>${rate === null ? '' : ' · ' + tsuEsc(t('students.classes.rate', { pct: rate }))}</p>${att ? `<div class="tsu-aulas-att-lista">${att}</div>` : ''}</div>`;
+  const n = sum.next && sum.next.class_date ? sum.next : null;
+  const next = `<section data-tsu-proxima><h4>${tsuEsc(t('students.classes.next'))}</h4>${n
+    ? `<p><strong>${tsuEsc(tsuNextClassText(n))}</strong>${n.classroom_name ? ' · 👥 ' + tsuEsc(n.classroom_name) : ''}</p>${n.topic ? `<p class="p-subtitulo">${tsuEsc(n.topic)}</p>` : ''}`
+    : `<p class="p-subtitulo">${tsuEsc(t('students.classes.noNext'))}</p>`}</section>`;
+  const last = sum.last && sum.last.class_date ? sum.last : null;
+  const hw = `<section data-tsu-homework><h4>${tsuEsc(t('students.classes.homework'))}</h4>${last && last.homework
+    ? `<p class="p-subtitulo">${tsuEsc(t('students.classes.homeworkOf', { date: tsuClassDate(last.class_date) }))}</p><p class="tsu-aulas-hw">${tsuEsc(last.homework)}</p>`
+    : `<p class="p-subtitulo">${tsuEsc(t(last ? 'students.classes.noHomework' : 'students.classes.noClassYet'))}</p>`}</section>`;
+  const meet = tsuHttpUrl(sum.meet_url), nb = tsuHttpUrl(sum.notebook_url);
+  const btn = (url, key, attr) => `<a role="button" class="outline" href="${tsuEsc(url)}" target="_blank" rel="noopener noreferrer" ${attr}>${tsuEsc(t(key))}</a>`;
+  const links = (meet || nb) ? `<div class="p-acoes" data-tsu-links>${meet ? btn(meet, 'students.classes.meet', 'data-tsu-meet') : ''}${nb ? btn(nb, 'students.classes.notebook', 'data-tsu-caderno') : ''}</div>` : '';
+  const items = (Array.isArray(sum.recent) ? sum.recent : []).slice(0, 5);
   const list = items.length
-    ? `<ul class="p-lista">${items.map(l => {
-        const d = (typeof classLogLocalDate === 'function') ? classLogLocalDate(l.class_date) : new Date(l.class_date);
-        return `<li><span><b>${tsuEsc(fmtDate(d, { day: '2-digit', month: '2-digit' }))}</b> · ${tsuEsc(l.topic || '')}</span></li>`;
+    ? `<ul class="tsu-aulas-lista">${items.map(l => {
+        const badges = (typeof classLogBadgesHTML === 'function') ? classLogBadgesHTML({ attendanceName: l.attendance_name, attendanceColor: l.attendance_color, skills: l.skills, classroomName: l.classroom_name }) : '';
+        return `<li><span><b>${tsuEsc(tsuClassDate(l.class_date))}</b> · ${tsuEsc(l.topic || t('students.classes.noTopic'))}</span>${badges}</li>`;
       }).join('')}</ul>`
     : `<p class="p-subtitulo">${tsuEsc(t('students.classes.empty'))}</p>`;
-  return `${list}<footer><a href="#" data-ir-secao="classlogs" data-aluno="${tsuEsc(studentId || '')}">${tsuEsc(t('students.classes.all'))}</a></footer>`;
+  return `${nums}<div class="tsu-aulas-grade"><div class="tsu-aulas-col">${next}${hw}${links}</div><section data-tsu-ultimas><h4>${tsuEsc(t('students.classes.recent'))}</h4>${list}</section></div>
+    <footer><a href="#" data-ir-secao="classlogs" data-aluno="${tsuEsc(studentId || '')}">${tsuEsc(t('students.classes.all'))}</a></footer>`;
 }
+function tsuClassesBlockInnerHTML(sum, studentId){ return `<header><h3>${tsuEsc(t('students.block.classes'))}</h3></header>${tsuClassesHTML(sum, studentId)}`; }
+function tsuClassesBlockHTML(st, link){ return st.bare ? '' : `<article data-bloco-aulas>${tsuClassesBlockInnerHTML(st.classes, link.student_id)}</article>`; }
 
 // K.10: Decks do aluno (Meus Decks + os Decks desta professora) em árvore, com as mesmas colunas da lista de Decks do próprio
 // aluno. Só nome e números. decks: undefined = carregando, null = falhou, [] = nenhum.
@@ -343,7 +378,7 @@ function tsuFichaHTML(st, canRemove){
         ${canRemove ? `<details class="p-menu" data-alinhar="fim"><summary role="button" class="outline secondary">${tsuEsc(t('students.act.more'))}</summary><div class="p-menu-lista" role="menu"><button type="button" class="p-menu-item p-menu-item--perigo" role="menuitem" data-remover-vinculo="${tsuEsc(link.id)}">${tsuEsc(t('students.act.remove'))}</button></div></details>` : ''}</div></header>`;
   if (!ov || !Array.isArray(ov.languages)){
     return `<div class="painel"><div class="p-pagina" data-tsu="ficha">${head}<div class="p-alerta p-alerta--erro" role="alert"><span>${tsuEsc(t('students.overviewFailed'))}</span></div>
-      <article data-bloco-criados><header><h3>${tsuEsc(t('students.block.created'))}</h3></header>${tsuCreatedHTML(st.metrics, name, st.bare)}</article>${tsuDecksBlockHTML(st)}</div></div>`;
+      ${tsuClassesBlockHTML(st, link)}<article data-bloco-criados><header><h3>${tsuEsc(t('students.block.created'))}</h3></header>${tsuCreatedHTML(st.metrics, name, st.bare)}</article>${tsuDecksBlockHTML(st)}</div></div>`;
   }
   const switcher = langs.length > 1
     ? `<div class="p-seg" role="toolbar" aria-label="${tsuEsc(t('students.lang.switch.aria'))}">${langs.map(l => `<button type="button" data-ficha-idioma="${tsuEsc(l.key)}" aria-pressed="${lang && l.key === lang.key ? 'true' : 'false'}">${tsuLangLabel(l.key)}</button>`).join('')}</div>` : '';
@@ -351,7 +386,7 @@ function tsuFichaHTML(st, canRemove){
     ? `<div class="p-alerta p-alerta--info"><span>${tsuEsc(t('students.otherSite', { lang: linkedLabel.replace(/<[^>]*>/g, ''), others: langs.map(l => tsuLangLabel(l.key)).join(', ') }))}</span></div>` : '';
   if (!lang){
     return `<div class="painel"><div class="p-pagina" data-tsu="ficha">${head}<div class="p-vazio"><strong>${tsuEsc(t('students.noProgress'))}</strong></div>
-      <article data-bloco-criados><header><h3>${tsuEsc(t('students.block.created'))}</h3></header>${tsuCreatedHTML(st.metrics, name, st.bare)}</article>${tsuDecksBlockHTML(st)}</div></div>`;
+      ${tsuClassesBlockHTML(st, link)}<article data-bloco-criados><header><h3>${tsuEsc(t('students.block.created'))}</h3></header>${tsuCreatedHTML(st.metrics, name, st.bare)}</article>${tsuDecksBlockHTML(st)}</div></div>`;
   }
   const days = tsuDaysSince(lang.lastStudyDay);
   const q = lang.queue && typeof lang.queue === 'object' ? lang.queue : {};
@@ -368,6 +403,7 @@ function tsuFichaHTML(st, canRemove){
       ${tsuIndicatorHTML(t('students.ind.dueCount'), tsuNum(q.due), t('students.ind.dueOf', { total: tsuNum(q.total) || total }))}
       ${tsuIndicatorHTML(t('students.ind.accuracy'), p7 === null ? '—' : p7 + '%', p7 === null ? t('students.ind.accuracyNone') : tsuTp('students.ind.accuracyOf', tsuNum(a.last7Total)))}
     </div>
+    ${tsuClassesBlockHTML(st, link)}
     <div class="p-grade-2">
       <article><header><h3>${tsuEsc(t('students.block.progress'))}</h3></header>${tsuProgressHTML(lang, ov)}</article>
       <article><header><h3>${tsuEsc(t('students.block.activity'))}</h3></header>${act.html}<p class="p-subtitulo" style="margin-top:.6rem">${tsuEsc(tsuTp('students.n.activeDays', act.active) + ' · ' + tsuTp('students.n.lessonsDone', lessons30))}</p></article>
@@ -380,7 +416,6 @@ function tsuFichaHTML(st, canRemove){
       <article><header><h3>${tsuEsc(t('students.block.recent'))}</h3></header>${tsuRecentHTML(ov.timeline)}</article>
       <div style="display:grid;gap:1rem;min-width:0">
         <article><header><h3>${tsuEsc(t('students.block.answers'))}</h3></header>${tsuAnswersHTML(ov)}</article>
-        ${st.bare ? '' : `<article data-bloco-aulas><header><h3>${tsuEsc(t('students.block.classes'))}</h3></header>${tsuClassesHTML(st.logs, link.student_id)}</article>`}
       </div>
     </div>
     ${tsuDecksBlockHTML(st)}
