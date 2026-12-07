@@ -44,3 +44,6 @@
   - a contagem direta bateu em 3 alunas (6, 4 e 0 dias);
   - muitas alunas aparecem em Nenhum porque o Modo aula não é estudo no site; só conta o que a aluna faz sozinha no site.
 - A janela de novidades só aparece para a admin: ela é chamada dentro da Visão Geral, depois da conferência `isAdminUser`.
+
+## Publicação
+- PR #623 (2026-12-07).
