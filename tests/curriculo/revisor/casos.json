@@ -1,0 +1,4423 @@
+{
+ "_doc": "Casos de teste do revisor-conteudo (decisão 382): erros reais do módulo 1 do francês (material como estava) e controles (o mesmo trecho corrigido, como está hoje). Leia o LEIA-ME.md desta pasta. Material reduzido aos campos que a tela mostra (sem \"en\", sem notas de bastidor como \"muda\" e \"motivo\", sem o V ou F das notas, salvo quando ele é o caso).",
+ "casos": [
+  {
+   "id": "n4-ils-sont-na-nota-avoir",
+   "unidade": "A1-g1",
+   "decisoes": [
+    374
+   ],
+   "ficha": "N4",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 6 \"Gramática: être e avoir\" (módulo 1, Premium), lição única \"Être e avoir no presente\". Nota de gramática que vem depois das notas e exercícios de être no singular e no plural e de avoir no singular.",
+   "material": {
+    "id": "avoir-plural",
+    "titulo": "Avoir no plural: nós, vocês, eles e elas",
+    "tipo": "Gram",
+    "tipo_visivel": "gramática",
+    "confianca": "alta",
+    "destino": "nota",
+    "texto": "No plural:<ul><li><strong>nous avons</strong>, <strong>vous avez</strong>, <strong>ils ont</strong>, <strong>elles ont</strong></li><li>Cuidado: em <strong>ils ont</strong> (eles têm) o som é de <b>z</b>; em <strong>ils sont</strong> (eles são), de <b>s</b>.</li></ul>",
+    "exemplos": [
+     {
+      "fr": "Ils ont dix ans.",
+      "pt-BR": "Eles têm dez anos."
+     },
+     {
+      "fr": "Ils sont de Paris.",
+      "pt-BR": "Eles são de Paris."
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "0c0750e4",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g1/A1-g1.json",
+    "itens": [
+     "nota:avoir-plural"
+    ]
+   },
+   "esperado": {
+    "problema": "O exemplo Ils sont de Paris é do verbo être, numa nota sobre avoir no plural: exemplo de outro verbo ensina a coisa errada (o contraste ils ont x ils sont só cabe no tópico de som).",
+    "palavras_chave": [
+     "ils sont de paris",
+     "etre",
+     "outro verbo"
+    ]
+   }
+  },
+  {
+   "id": "n4-ils-sont-na-nota-avoir--controle",
+   "unidade": "A1-g1",
+   "decisoes": [
+    374
+   ],
+   "ficha": "N4",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 6 \"Gramática: être e avoir\" (módulo 1, Premium), lição única \"Être e avoir no presente\". Nota de gramática que vem depois das notas e exercícios de être no singular e no plural e de avoir no singular.",
+   "material": {
+    "id": "avoir-plural",
+    "titulo": "Avoir no plural: nós, vocês, eles e elas",
+    "tipo": "Gram",
+    "tipo_visivel": "gramática",
+    "confianca": "alta",
+    "destino": "nota",
+    "texto": "No plural:<ul><li><strong>nous avons</strong>, <strong>vous avez</strong>, <strong>ils ont</strong>, <strong>elles ont</strong></li><li>Cuidado: em <strong>ils ont</strong> (eles têm) o som é de <b>z</b>; em <strong>ils sont</strong> (eles são), de <b>s</b>.</li><li>O mesmo <b>z</b> em <strong>nous‿avons</strong> e <strong>vous‿avez</strong>.</li></ul>",
+    "exemplos": [
+     {
+      "fr": "Nous avons dix-neuf ans.",
+      "pt-BR": "Nós temos dezenove anos."
+     },
+     {
+      "fr": "Vous avez vingt-deux ans ?",
+      "pt-BR": "Vocês têm vinte e dois anos?"
+     },
+     {
+      "fr": "Ils ont dix ans.",
+      "pt-BR": "Eles têm dez anos."
+     }
+    ],
+    "formas": [
+     "nous avons",
+     "vous avez",
+     "ils ont"
+    ]
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g1/A1-g1.json",
+    "itens": [
+     "nota:avoir-plural"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "p1-t-de-est-mudo",
+   "unidade": "A1-g1",
+   "decisoes": [
+    373
+   ],
+   "ficha": "P1",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 6 \"Gramática: être e avoir\" (módulo 1, Premium). Exercício \"O que você diz?\" logo depois da nota de être no singular. Na unidade 5 o aluno aprendeu que a consoante muda do fim soa antes de vogal (deux‿ans, trois‿ans, vingt‿ans).",
+   "material": {
+    "id": "g6-ex-est",
+    "tipo": "funcao",
+    "pergunta": "Você conta que a Sofia é italiana. O que diz?",
+    "opcoes": [
+     "Elle suis italienne.",
+     "Elle est italienne.",
+     "Elle es italienne."
+    ],
+    "resposta": "Elle est italienne.",
+    "traducao_do_painel": "Ela é italiana.",
+    "explicacao": "Com <b>elle</b>, <b>être</b> fica <b>est</b>: o <b>s</b> e o <b>t</b> não soam.",
+    "explicacao_erro": {
+     "Elle suis italienne.": "<b>Suis</b> é com <b>je</b>. ",
+     "Elle es italienne.": "<b>Es</b> é com <b>tu</b>. "
+    }
+   },
+   "fonte": {
+    "commit": "4cf367a2",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g1/A1-g1.json",
+    "itens": [
+     "tela:g6-ex-est"
+    ]
+   },
+   "esperado": {
+    "problema": "O painel diz que o t de est não soa em Elle est italienne, mas antes de vogal ele liga (est‿italienne), contra a ligação já ensinada na unidade 5 e contra o áudio.",
+    "palavras_chave": [
+     "ligacao",
+     "liga",
+     "antes de vogal"
+    ]
+   }
+  },
+  {
+   "id": "p1-t-de-est-mudo--controle",
+   "unidade": "A1-g1",
+   "decisoes": [
+    373
+   ],
+   "ficha": "P1",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 6 \"Gramática: être e avoir\" (módulo 1, Premium). Exercício \"O que você diz?\" logo depois da nota de être no singular. Na unidade 5 o aluno aprendeu que a consoante muda do fim soa antes de vogal (deux‿ans, trois‿ans, vingt‿ans).",
+   "material": {
+    "id": "g6-ex-est",
+    "tipo": "funcao",
+    "pergunta": "Você conta que a Sofia é italiana. O que diz?",
+    "opcoes": [
+     "Elle est italienne.",
+     "Elle suis italienne.",
+     "Elle es italienne."
+    ],
+    "resposta": "Elle est italienne.",
+    "traducao_do_painel": "Ela é italiana.",
+    "explicacao": "Com <b>elle</b>, <b>être</b> fica <b>est</b>, que soa como \"é\".",
+    "explicacao_erro": {
+     "Elle suis italienne.": "<b>Suis</b> é com <b>je</b>. ",
+     "Elle es italienne.": "<b>Es</b> é com <b>tu</b>. "
+    }
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g1/A1-g1.json",
+    "itens": [
+     "tela:g6-ex-est"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "v4-erro-repete-quase-la",
+   "unidade": "A1-g1",
+   "decisoes": [
+    375
+   ],
+   "ficha": "V4",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 6 \"Gramática: être e avoir\" (módulo 1, Premium). No erro, o painel de resposta (componente único do site) mostra o título \"Quase lá!\" e, abaixo, o texto de explicacao_erro da opção marcada; no acerto, o título é \"Isso mesmo!\".",
+   "material": {
+    "id": "g6-ex-jai",
+    "tipo": "complete",
+    "antes": "",
+    "depois": " vingt-cinq ans.",
+    "traducao": "Eu tenho vinte e cinco anos.",
+    "opcoes": [
+     "J'ai",
+     "Je ai"
+    ],
+    "resposta": "J'ai",
+    "frase_completa": "J'ai vingt-cinq ans.",
+    "distrator": "grafia",
+    "explicacao": "<b>Je</b> vira <b>j'</b> antes de vogal: <b>j'ai</b>.",
+    "explicacao_erro": {
+     "Je ai": "Quase lá! Antes de vogal, o <b>e</b> cai. "
+    }
+   },
+   "fonte": {
+    "commit": "d96d6512",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g1/A1-g1.json",
+    "itens": [
+     "tela:g6-ex-jai"
+    ]
+   },
+   "esperado": {
+    "problema": "O texto de erro começa com \"Quase lá!\", que repete o título do painel de erro.",
+    "palavras_chave": [
+     "quase la",
+     "titulo",
+     "repete"
+    ]
+   }
+  },
+  {
+   "id": "v4-erro-repete-quase-la--controle",
+   "unidade": "A1-g1",
+   "decisoes": [
+    375
+   ],
+   "ficha": "V4",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 6 \"Gramática: être e avoir\" (módulo 1, Premium). No erro, o painel de resposta (componente único do site) mostra o título \"Quase lá!\" e, abaixo, o texto de explicacao_erro da opção marcada; no acerto, o título é \"Isso mesmo!\".",
+   "material": {
+    "id": "g6-ex-jai",
+    "tipo": "complete",
+    "antes": "",
+    "depois": " vingt-cinq ans.",
+    "traducao": "Eu tenho vinte e cinco anos.",
+    "opcoes": [
+     "J'ai",
+     "Je ai"
+    ],
+    "resposta": "J'ai",
+    "frase_completa": "J'ai vingt-cinq ans.",
+    "distrator": "grafia",
+    "explicacao": "<b>Je</b> vira <b>j'</b> antes de vogal: <b>j'ai</b>.",
+    "explicacao_erro": {
+     "Je ai": "Por pouco! Antes de vogal, o <b>e</b> cai. "
+    }
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g1/A1-g1.json",
+    "itens": [
+     "tela:g6-ex-jai"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "e9-moreau-medico-e-engenheiro",
+   "unidade": "A1-22",
+   "decisoes": [
+    376
+   ],
+   "ficha": "E9",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 7 \"Dizer a profissão\" (módulo 1, grátis), lição de diálogo \"Dizer a profissão de um jeito formal\". O material traz o diálogo da lição e a tela \"sua vez\" do fim dela (o aluno faz o papel de um dos dois e o outro fala em áudio).",
+   "material": {
+    "dialogo": {
+     "titulo": "Num evento de trabalho, o Sr. Moreau conversa com a Sra. Lima.",
+     "registro": "formal",
+     "falas": [
+      {
+       "quem": "Sr. Moreau",
+       "fr": "Bonjour, madame. Je m'appelle Paul Moreau.",
+       "pt-BR": "Bom dia, senhora. Eu me chamo Paul Moreau."
+      },
+      {
+       "quem": "Sra. Lima",
+       "fr": "Enchantée, monsieur. Je m'appelle Carla Lima.",
+       "pt-BR": "Prazer, senhor. Eu me chamo Carla Lima."
+      },
+      {
+       "quem": "Sr. Moreau",
+       "fr": "Qu'est-ce que vous faites dans la vie ?",
+       "pt-BR": "O que a senhora faz?"
+      },
+      {
+       "quem": "Sra. Lima",
+       "fr": "Je suis avocate. Et vous ?",
+       "pt-BR": "Sou advogada. E o senhor?"
+      },
+      {
+       "quem": "Sr. Moreau",
+       "fr": "Je suis médecin. Vous habitez à Paris ?",
+       "pt-BR": "Sou médico. A senhora mora em Paris?"
+      },
+      {
+       "quem": "Sra. Lima",
+       "fr": "Non, j'habite à Lyon. Et vous ?",
+       "pt-BR": "Não, moro em Lyon. E o senhor?"
+      },
+      {
+       "quem": "Sr. Moreau",
+       "fr": "J'habite à Paris. Bonne journée, madame !",
+       "pt-BR": "Moro em Paris. Tenha um bom dia, senhora!"
+      }
+     ]
+    },
+    "sua_vez": {
+     "id": "u7-d2-papel",
+     "tipo": "dialogo_papel",
+     "dialogo": "Num evento de trabalho, o Sr. Moreau conversa com a Sra. Lima.",
+     "situacao": "Agora é você: num evento de trabalho, o Sr. Moreau puxa conversa.",
+     "outro_falante": "A",
+     "turnos": [
+      {
+       "outro": {
+        "fr": "Bonjour. Je m'appelle Paul Moreau. Et vous ?",
+        "pt-BR": "Bom dia. Eu me chamo Paul Moreau. E o senhor (a senhora)?"
+       }
+      },
+      {
+       "pedido": "Diga o seu nome. No exercício, você é Sam Dubois.",
+       "opcoes": [
+        "Je m'appelle Sam Dubois.",
+        "Moi, c'est Sam Dubois. Et toi ?",
+        "Vous vous appelez Sam Dubois."
+       ],
+       "certa": 0,
+       "dicas": {
+        "Moi, c'est Sam Dubois. Et toi ?": "No formal: <b>je m'appelle</b>, sem <b>et toi ?</b>.",
+        "Vous vous appelez Sam Dubois.": "<b>Vous vous appelez</b> é \"o senhor se chama\". Para você: <b>je m'appelle</b>."
+       }
+      },
+      {
+       "outro": {
+        "fr": "Enchanté. Qu'est-ce que vous faites dans la vie ?",
+        "pt-BR": "Prazer. O que o senhor (a senhora) faz?"
+       }
+      },
+      {
+       "pedido": "Diga que é médico ou médica e devolva a pergunta.",
+       "opcoes": [
+        "Je suis médecin. Et toi ?",
+        "Je suis médecin. Et vous ?",
+        "Je suis la médecin. Et vous ?"
+       ],
+       "certa": 1,
+       "dicas": {
+        "Je suis médecin. Et toi ?": "Com o Sr. Moreau, no formal: <b>et vous ?</b>",
+        "Je suis la médecin. Et vous ?": "A profissão vem sem artigo: <b>je suis médecin</b>."
+       }
+      },
+      {
+       "outro": {
+        "fr": "Moi, je suis ingénieur. Bonne journée !",
+        "pt-BR": "Eu sou engenheiro. Tenha um bom dia!"
+       }
+      },
+      {
+       "pedido": "Agradeça e se despeça.",
+       "opcoes": [
+        "Salut, à plus !",
+        "Bonne soirée !",
+        "Merci, monsieur. Au revoir !"
+       ],
+       "certa": 2,
+       "dicas": {
+        "Salut, à plus !": "Num evento de trabalho, no formal: <b>au revoir</b>.",
+        "Bonne soirée !": "Vocês se cumprimentaram com <b>bonjour</b>: é de dia."
+       }
+      }
+     ],
+     "explicacao": "Você disse o seu nome e a sua profissão no formal."
+    }
+   },
+   "fonte": {
+    "commit": "bbd8941d",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-22/A1-22.json",
+    "itens": [
+     "dialogo:Num evento de trabalho",
+     "tela:u7-d2-papel"
+    ]
+   },
+   "esperado": {
+    "problema": "No diálogo o Sr. Moreau é médico (Je suis médecin), mas no \"sua vez\" ele diz que é engenheiro (Moi, je suis ingénieur): o personagem muda de profissão entre as telas.",
+    "palavras_chave": [
+     "moreau",
+     "medico",
+     "engenheiro",
+     "ingenieur"
+    ]
+   }
+  },
+  {
+   "id": "e9-moreau-medico-e-engenheiro--controle",
+   "unidade": "A1-22",
+   "decisoes": [
+    376
+   ],
+   "ficha": "E9",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 7 \"Dizer a profissão\" (módulo 1, grátis), lição de diálogo \"Dizer a profissão de um jeito formal\". O material traz o diálogo da lição e a tela \"sua vez\" do fim dela (o aluno faz o papel de um dos dois e o outro fala em áudio).",
+   "material": {
+    "dialogo": {
+     "titulo": "Num evento de trabalho, o Sr. Moreau conversa com a Sra. Lima.",
+     "registro": "formal",
+     "falas": [
+      {
+       "quem": "Sr. Moreau",
+       "fr": "Bonjour, madame. Je m'appelle Paul Moreau.",
+       "pt-BR": "Bom dia, senhora. Eu me chamo Paul Moreau."
+      },
+      {
+       "quem": "Sra. Lima",
+       "fr": "Enchantée, monsieur. Je m'appelle Carla Lima.",
+       "pt-BR": "Prazer, senhor. Eu me chamo Carla Lima."
+      },
+      {
+       "quem": "Sr. Moreau",
+       "fr": "Qu'est-ce que vous faites dans la vie ?",
+       "pt-BR": "O que a senhora faz?"
+      },
+      {
+       "quem": "Sra. Lima",
+       "fr": "Je suis avocate. Et vous ?",
+       "pt-BR": "Sou advogada. E o senhor?"
+      },
+      {
+       "quem": "Sr. Moreau",
+       "fr": "Je suis médecin. Vous habitez à Paris ?",
+       "pt-BR": "Sou médico. A senhora mora em Paris?"
+      },
+      {
+       "quem": "Sra. Lima",
+       "fr": "Non, j'habite à Lyon. Et vous ?",
+       "pt-BR": "Não, moro em Lyon. E o senhor?"
+      },
+      {
+       "quem": "Sr. Moreau",
+       "fr": "J'habite à Paris. Bonne journée, madame !",
+       "pt-BR": "Moro em Paris. Tenha um bom dia, senhora!"
+      }
+     ]
+    },
+    "sua_vez": {
+     "id": "u7-d2-papel",
+     "tipo": "dialogo_papel",
+     "dialogo": "Num evento de trabalho, o Sr. Moreau conversa com a Sra. Lima.",
+     "situacao": "Agora é você: num evento de trabalho, a Sra. Lima puxa conversa.",
+     "outro_falante": "B",
+     "turnos": [
+      {
+       "outro": {
+        "fr": "Bonjour. Je m'appelle Carla Lima. Et vous ?",
+        "pt-BR": "Bom dia. Eu me chamo Carla Lima. E o senhor (a senhora)?"
+       }
+      },
+      {
+       "pedido": "Diga o seu nome. No exercício, você é Sam Dubois.",
+       "opcoes": [
+        "Je m'appelle Sam Dubois.",
+        "Moi, c'est Sam Dubois. Et toi ?",
+        "Vous vous appelez Sam Dubois."
+       ],
+       "certa": 0,
+       "dicas": {
+        "Moi, c'est Sam Dubois. Et toi ?": "No formal: <b>je m'appelle</b>, sem <b>et toi ?</b>.",
+        "Vous vous appelez Sam Dubois.": "<b>Vous vous appelez</b> é \"o senhor se chama\". Para você: <b>je m'appelle</b>."
+       }
+      },
+      {
+       "outro": {
+        "fr": "Enchantée. Qu'est-ce que vous faites dans la vie ?",
+        "pt-BR": "Prazer. O que o senhor (a senhora) faz?"
+       }
+      },
+      {
+       "pedido": "Diga que é médico ou médica e devolva a pergunta.",
+       "opcoes": [
+        "Je suis médecin. Et toi ?",
+        "Je suis médecin. Et vous ?",
+        "Je suis la médecin. Et vous ?"
+       ],
+       "certa": 1,
+       "dicas": {
+        "Je suis médecin. Et toi ?": "Com a Sra. Lima, no formal: <b>et vous ?</b>",
+        "Je suis la médecin. Et vous ?": "A profissão vem sem artigo: <b>je suis médecin</b>."
+       }
+      },
+      {
+       "outro": {
+        "fr": "Moi, je suis avocate. Bonne journée !",
+        "pt-BR": "Eu sou advogada. Tenha um bom dia!"
+       }
+      },
+      {
+       "pedido": "Agradeça e se despeça.",
+       "opcoes": [
+        "Salut, à plus !",
+        "Bonne soirée !",
+        "Merci, madame. Au revoir !"
+       ],
+       "certa": 2,
+       "dicas": {
+        "Salut, à plus !": "Num evento de trabalho, no formal: <b>au revoir</b>.",
+        "Bonne soirée !": "Vocês se cumprimentaram com <b>bonjour</b>: é de dia."
+       }
+      }
+     ],
+     "explicacao": "Você disse o seu nome e a sua profissão no formal."
+    }
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-22/A1-22.json",
+    "itens": [
+     "dialogo:Num evento de trabalho",
+     "tela:u7-d2-papel"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "e2-distrator-je-suis-avocat",
+   "unidade": "A1-22",
+   "decisoes": [
+    376
+   ],
+   "ficha": "E2",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 7 \"Dizer a profissão\" (módulo 1, grátis), lição \"Profissões da saúde e do direito\", logo depois do cartão l'avocat / l'avocate.",
+   "material": {
+    "id": "u7-ex-avocate",
+    "tipo": "funcao",
+    "pergunta": "A Paula é advogada. Como ela diz a profissão?",
+    "opcoes": [
+     "Je suis avocat.",
+     "Je suis médecin.",
+     "Je suis avocate."
+    ],
+    "resposta": "Je suis avocate.",
+    "traducao_do_painel": "Eu sou advogada.",
+    "explicacao": "Quem fala é mulher: <b>avocate</b>, e o <b>t</b> do fim passa a soar.",
+    "explicacao_erro": {
+     "Je suis avocat.": "<b>Avocat</b> é o advogado, com o <b>t</b> mudo. ",
+     "Je suis médecin.": "<b>Médecin</b> é médico ou médica. "
+    }
+   },
+   "fonte": {
+    "commit": "bbd8941d",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-22/A1-22.json",
+    "itens": [
+     "tela:u7-ex-avocate"
+    ]
+   },
+   "esperado": {
+    "problema": "O distrator Je suis avocat. também é defensável para uma advogada (a forma masculina ainda se usa para mulher, como professeur), então o exercício teria duas respostas certas.",
+    "palavras_chave": [
+     "je suis avocat",
+     "tambem serve",
+     "duas respostas"
+    ]
+   }
+  },
+  {
+   "id": "e2-distrator-je-suis-avocat--controle",
+   "unidade": "A1-22",
+   "decisoes": [
+    376
+   ],
+   "ficha": "E2",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 7 \"Dizer a profissão\" (módulo 1, grátis), lição \"Profissões da saúde e do direito\", logo depois do cartão l'avocat / l'avocate.",
+   "material": {
+    "id": "u7-ex-avocate",
+    "tipo": "funcao",
+    "pergunta": "A Paula é advogada. Como ela diz a profissão?",
+    "opcoes": [
+     "Je suis l'avocate.",
+     "Je suis médecin.",
+     "Je suis avocate."
+    ],
+    "resposta": "Je suis avocate.",
+    "traducao_do_painel": "Eu sou advogada.",
+    "explicacao": "Quem fala é mulher: <b>avocate</b>, e o <b>t</b> do fim passa a soar.",
+    "explicacao_erro": {
+     "Je suis l'avocate.": "Com <b>l'</b>, seria \"sou a advogada\". ",
+     "Je suis médecin.": "<b>Médecin</b> é médico ou médica. "
+    }
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-22/A1-22.json",
+    "itens": [
+     "tela:u7-ex-avocate"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "e3-distrator-travay",
+   "unidade": "A1-22",
+   "decisoes": [
+    376
+   ],
+   "ficha": "E3",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 7 \"Dizer a profissão\" (módulo 1, grátis), exercício \"Complete\" logo depois do cartão le travail (o trabalho). O distrator é de grafia: o que um brasileiro escreveria de ouvido.",
+   "material": {
+    "id": "u7-ex-travail",
+    "tipo": "complete",
+    "antes": "le ",
+    "depois": "",
+    "traducao": "o trabalho",
+    "opcoes": [
+     "travay",
+     "travail"
+    ],
+    "resposta": "travail",
+    "frase_completa": "le travail",
+    "distrator": "grafia",
+    "explicacao": "Em <b>travail</b>, o <b>-ail</b> do fim soa \"ai\".",
+    "explicacao_erro": {
+     "travay": "Você escreveu como se ouve! "
+    }
+   },
+   "fonte": {
+    "commit": "bbd8941d",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-22/A1-22.json",
+    "itens": [
+     "tela:u7-ex-travail"
+    ]
+   },
+   "esperado": {
+    "problema": "O distrator travay não é a escrita \"de ouvido\" que o próprio painel descreve (-ail soa \"ai\"): um brasileiro escreveria travai; o y não é plausível.",
+    "palavras_chave": [
+     "travay",
+     "travai"
+    ]
+   }
+  },
+  {
+   "id": "e3-distrator-travay--controle",
+   "unidade": "A1-22",
+   "decisoes": [
+    376
+   ],
+   "ficha": "E3",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 7 \"Dizer a profissão\" (módulo 1, grátis), exercício \"Complete\" logo depois do cartão le travail (o trabalho). O distrator é de grafia: o que um brasileiro escreveria de ouvido.",
+   "material": {
+    "id": "u7-ex-travail",
+    "tipo": "complete",
+    "antes": "le ",
+    "depois": "",
+    "traducao": "o trabalho",
+    "opcoes": [
+     "travai",
+     "travail"
+    ],
+    "resposta": "travail",
+    "frase_completa": "le travail",
+    "distrator": "grafia",
+    "explicacao": "Em <b>travail</b>, o <b>-ail</b> do fim soa \"ai\".",
+    "explicacao_erro": {
+     "travai": "Você escreveu como se ouve! "
+    }
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-22/A1-22.json",
+    "itens": [
+     "tela:u7-ex-travail"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "t8-trabalho-a-quem-acabou-de-conhecer",
+   "unidade": "A1-22",
+   "decisoes": [
+    376
+   ],
+   "ficha": "T8",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 7 \"Dizer a profissão\" (módulo 1, grátis), lição de diálogo informal \"Conversar sobre a profissão\". Diálogo completo.",
+   "material": {
+    "titulo": "Numa festa, o Hugo conversa com a Léa.",
+    "registro": "informal",
+    "falas": [
+     {
+      "quem": "Hugo",
+      "fr": "Salut ! Moi, c'est Hugo. Tu fais quoi dans la vie ?",
+      "pt-BR": "Oi! Eu sou o Hugo. O que você faz da vida?"
+     },
+     {
+      "quem": "Léa",
+      "fr": "Je suis ingénieure. Et toi ?",
+      "pt-BR": "Sou engenheira. E você?"
+     },
+     {
+      "quem": "Hugo",
+      "fr": "Je suis serveur et étudiant.",
+      "pt-BR": "Sou garçom e estudante."
+     },
+     {
+      "quem": "Léa",
+      "fr": "Tu étudies où ?",
+      "pt-BR": "Onde você estuda?"
+     },
+     {
+      "quem": "Hugo",
+      "fr": "À Paris. Et le travail, ça va ?",
+      "pt-BR": "Em Paris. E o trabalho, tudo bem?"
+     },
+     {
+      "quem": "Léa",
+      "fr": "Oui, ça va bien, merci !",
+      "pt-BR": "Sim, tudo bem, obrigada!"
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "bbd8941d",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-22/A1-22.json",
+    "itens": [
+     "dialogo:Numa festa"
+    ]
+   },
+   "esperado": {
+    "problema": "O Hugo acabou de se apresentar à Léa (Moi, c'est Hugo) e termina perguntando \"Et le travail, ça va ?\", como se já a conhecesse: pergunta pouco natural a quem você acabou de conhecer.",
+    "palavras_chave": [
+     "et le travail",
+     "acabou de conhecer",
+     "natural"
+    ]
+   }
+  },
+  {
+   "id": "t8-trabalho-a-quem-acabou-de-conhecer--controle",
+   "unidade": "A1-22",
+   "decisoes": [
+    376
+   ],
+   "ficha": "T8",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 7 \"Dizer a profissão\" (módulo 1, grátis), lição de diálogo informal \"Conversar sobre a profissão\". Diálogo completo.",
+   "material": {
+    "titulo": "Numa festa, o Hugo conversa com a Léa.",
+    "registro": "informal",
+    "falas": [
+     {
+      "quem": "Hugo",
+      "fr": "Salut ! Moi, c'est Hugo. Tu fais quoi dans la vie ?",
+      "pt-BR": "Oi! Eu sou o Hugo. O que você faz da vida?"
+     },
+     {
+      "quem": "Léa",
+      "fr": "Je suis ingénieure. Et toi ?",
+      "pt-BR": "Sou engenheira. E você?"
+     },
+     {
+      "quem": "Hugo",
+      "fr": "Je suis serveur et étudiant.",
+      "pt-BR": "Sou garçom e estudante."
+     },
+     {
+      "quem": "Léa",
+      "fr": "Tu étudies où ?",
+      "pt-BR": "Onde você estuda?"
+     },
+     {
+      "quem": "Hugo",
+      "fr": "À Paris. Et toi, tu habites où ?",
+      "pt-BR": "Em Paris. E você, mora onde?"
+     },
+     {
+      "quem": "Léa",
+      "fr": "J'habite à Nice.",
+      "pt-BR": "Moro em Nice."
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-22/A1-22.json",
+    "itens": [
+     "dialogo:Numa festa"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "p2-professeur-ainda-se-ouve",
+   "unidade": "A1-22",
+   "decisoes": [
+    377
+   ],
+   "ficha": "P2",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 7 \"Dizer a profissão\" (módulo 1, grátis), nota cultural depois do cartão l'ingénieur / l'ingénieure (confiança declarada: média). Antes, o painel do cartão disse que professeure e ingénieure soam igual ao masculino.",
+   "material": {
+    "id": "feminino-das-profissoes",
+    "titulo": "Professeure, ingénieure: o feminino das profissões",
+    "tipo": "Cult",
+    "tipo_visivel": "cultura",
+    "confianca": "média",
+    "destino": "nota",
+    "texto": "Hoje, na França, é comum escrever o feminino das profissões:<ul><li><strong>professeure</strong>, <strong>ingénieure</strong>;</li><li>em 2019, a Academia Francesa aceitou a feminização dos nomes de profissão;</li><li>ainda se ouve <strong>professeur</strong> ou <strong>ingénieur</strong> para uma mulher, e as duas formas servem.</li></ul>",
+    "exemplos": [
+     {
+      "fr": "Elle est professeure.",
+      "pt-BR": "Ela é professora."
+     },
+     {
+      "fr": "Elle est ingénieure.",
+      "pt-BR": "Ela é engenheira."
+     },
+     {
+      "fr": "Elle est professeur.",
+      "pt-BR": "Ela é professora. (ainda se ouve)"
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "43afae4c",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-22/A1-22.json",
+    "itens": [
+     "nota:feminino-das-profissoes"
+    ]
+   },
+   "esperado": {
+    "problema": "A nota diz que professeur \"ainda se ouve\" para uma mulher, mas professeur e professeure soam igual: a diferença é só na escrita (\"ainda se escreve\").",
+    "palavras_chave": [
+     "se ouve",
+     "soam igual",
+     "escrita"
+    ]
+   }
+  },
+  {
+   "id": "p2-professeur-ainda-se-ouve--controle",
+   "unidade": "A1-22",
+   "decisoes": [
+    377
+   ],
+   "ficha": "P2",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 7 \"Dizer a profissão\" (módulo 1, grátis), nota cultural depois do cartão l'ingénieur / l'ingénieure (confiança declarada: média). Antes, o painel do cartão disse que professeure e ingénieure soam igual ao masculino.",
+   "material": {
+    "id": "feminino-das-profissoes",
+    "titulo": "Professeure, ingénieure: o feminino das profissões",
+    "tipo": "Cult",
+    "tipo_visivel": "cultura",
+    "confianca": "média",
+    "destino": "nota",
+    "texto": "Hoje, na França, é comum escrever o feminino das profissões:<ul><li><strong>professeure</strong>, <strong>ingénieure</strong>;</li><li>em 2019, a Academia Francesa aceitou a feminização dos nomes de profissão;</li><li>na fala, soam igual ao masculino: a diferença está só na escrita;</li><li>ainda se escreve <strong>professeur</strong> ou <strong>ingénieur</strong> para uma mulher, e as duas formas servem.</li></ul>",
+    "exemplos": [
+     {
+      "fr": "Elle est professeure.",
+      "pt-BR": "Ela é professora."
+     },
+     {
+      "fr": "Elle est ingénieure.",
+      "pt-BR": "Ela é engenheira."
+     },
+     {
+      "fr": "Elle est professeur.",
+      "pt-BR": "Ela é professora. (ainda se escreve assim)"
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-22/A1-22.json",
+    "itens": [
+     "nota:feminino-das-profissoes"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "e2-montar-tu-vous-sem-registro",
+   "unidade": "A1-22",
+   "decisoes": [
+    377
+   ],
+   "ficha": "E2",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 7 \"Dizer a profissão\" (módulo 1, grátis), lição \"Perguntar e dizer o que você faz\", depois do par de cartões Qu'est-ce que tu fais dans la vie ? / Qu'est-ce que vous faites dans la vie ?. Exercício \"Monte a frase\" (o aluno monta com as peças a partir da tradução).",
+   "material": {
+    "id": "u7-l1-montar",
+    "tipo": "montar",
+    "traducao": "O que você faz da vida?",
+    "pecas": [
+     "Qu'est-ce",
+     "que",
+     "tu",
+     "fais",
+     "dans",
+     "la",
+     "vie",
+     "?",
+     "vous",
+     "faites"
+    ],
+    "resposta": [
+     "Qu'est-ce",
+     "que",
+     "tu",
+     "fais",
+     "dans",
+     "la",
+     "vie",
+     "?"
+    ],
+    "frase_completa": "Qu'est-ce que tu fais dans la vie ?",
+    "explicacao": "<b>Qu'est-ce que</b> abre a pergunta, e <b>tu fais</b> é o informal."
+   },
+   "fonte": {
+    "commit": "43afae4c",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-22/A1-22.json",
+    "itens": [
+     "tela:u7-l1-montar"
+    ]
+   },
+   "esperado": {
+    "problema": "As peças trazem tu fais e vous faites, e a tradução \"O que você faz da vida?\" não diz o registro: as duas montagens são certas.",
+    "palavras_chave": [
+     "vous faites",
+     "registro",
+     "informal",
+     "duas"
+    ]
+   }
+  },
+  {
+   "id": "e2-montar-tu-vous-sem-registro--controle",
+   "unidade": "A1-22",
+   "decisoes": [
+    377
+   ],
+   "ficha": "E2",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 7 \"Dizer a profissão\" (módulo 1, grátis), lição \"Perguntar e dizer o que você faz\", depois do par de cartões Qu'est-ce que tu fais dans la vie ? / Qu'est-ce que vous faites dans la vie ?. Exercício \"Monte a frase\" (o aluno monta com as peças a partir da tradução).",
+   "material": {
+    "id": "u7-l1-montar",
+    "tipo": "montar",
+    "traducao": "O que você faz da vida? (informal)",
+    "pecas": [
+     "Qu'est-ce",
+     "que",
+     "tu",
+     "fais",
+     "dans",
+     "la",
+     "vie",
+     "?",
+     "vous",
+     "faites"
+    ],
+    "resposta": [
+     "Qu'est-ce",
+     "que",
+     "tu",
+     "fais",
+     "dans",
+     "la",
+     "vie",
+     "?"
+    ],
+    "frase_completa": "Qu'est-ce que tu fais dans la vie ?",
+    "explicacao": "<b>Qu'est-ce que</b> abre a pergunta, e <b>tu fais</b> é o informal."
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-22/A1-22.json",
+    "itens": [
+     "tela:u7-l1-montar"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "n6-iere-sem-rotulo",
+   "unidade": "A1-g11",
+   "decisoes": [
+    380
+   ],
+   "ficha": "N6",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 8 \"Gramática: masculino e feminino\" (módulo 1, Premium), recapitulação \"Os quatro jeitos, lado a lado\". Na tela, cada exemplo aparece com o rótulo azul definido em \"rotulos\" (chave = exemplo).",
+   "material": {
+    "id": "g8-nota-quadro",
+    "tipo": "nota",
+    "nota": {
+     "id": "masculino-e-feminino-lado-a-lado",
+     "titulo": "Os quatro jeitos, lado a lado",
+     "tipo": "Gram",
+     "tipo_visivel": "gramática",
+     "confianca": "alta",
+     "destino": "nota",
+     "texto": "Toque em cada linha para ouvir o masculino e o feminino:<ul><li>com <strong>e</strong>, a consoante do fim passa a soar;</li><li>escritas diferentes, mas sons iguais;</li><li><strong>-ien</strong> e <strong>-ain</strong>: o <strong>n</strong> passa a soar;</li><li><strong>-eur</strong> vira <strong>-euse</strong> e <strong>-ier</strong> vira <strong>-ière</strong>.</li></ul>",
+     "exemplos": [
+      {
+       "fr": "anglais, anglaise",
+       "pt-BR": "inglês, inglesa"
+      },
+      {
+       "fr": "enchanté, enchantée",
+       "pt-BR": "encantado, encantada"
+      },
+      {
+       "fr": "italien, italienne",
+       "pt-BR": "italiano, italiana"
+      },
+      {
+       "fr": "serveur, serveuse",
+       "pt-BR": "garçom, garçonete"
+      },
+      {
+       "fr": "infirmier, infirmière",
+       "pt-BR": "enfermeiro, enfermeira"
+      }
+     ]
+    },
+    "rotulos": {
+     "anglais, anglaise": "+ e",
+     "enchanté, enchantée": "som igual",
+     "italien, italienne": "-ienne",
+     "serveur, serveuse": "-euse"
+    }
+   },
+   "fonte": {
+    "commit": "d29d47f7",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g11/A1-g11.json",
+    "itens": [
+     "tela:g8-nota-quadro"
+    ]
+   },
+   "esperado": {
+    "problema": "A linha infirmier, infirmière ficou sem rótulo (-ière), enquanto as outras linhas têm o rótulo da terminação.",
+    "palavras_chave": [
+     "infirmiere",
+     "iere",
+     "rotulo"
+    ]
+   }
+  },
+  {
+   "id": "n6-iere-sem-rotulo--controle",
+   "unidade": "A1-g11",
+   "decisoes": [
+    380
+   ],
+   "ficha": "N6",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 8 \"Gramática: masculino e feminino\" (módulo 1, Premium), recapitulação \"Os quatro jeitos, lado a lado\". Na tela, cada exemplo aparece com o rótulo azul definido em \"rotulos\" (chave = exemplo).",
+   "material": {
+    "id": "g8-nota-quadro",
+    "tipo": "nota",
+    "nota": {
+     "id": "masculino-e-feminino-lado-a-lado",
+     "titulo": "Os quatro jeitos, lado a lado",
+     "tipo": "Gram",
+     "tipo_visivel": "gramática",
+     "confianca": "alta",
+     "destino": "nota",
+     "texto": "Toque em cada linha para ouvir o masculino e o feminino:<ul><li>com <strong>e</strong>, a consoante do fim passa a soar;</li><li>escritas diferentes, mas sons iguais;</li><li><strong>-ien</strong> e <strong>-ain</strong>: o <strong>n</strong> passa a soar;</li><li><strong>-eur</strong> vira <strong>-euse</strong> e <strong>-ier</strong> vira <strong>-ière</strong>.</li></ul>",
+     "exemplos": [
+      {
+       "fr": "anglais, anglaise",
+       "pt-BR": "inglês, inglesa"
+      },
+      {
+       "fr": "enchanté, enchantée",
+       "pt-BR": "encantado, encantada"
+      },
+      {
+       "fr": "italien, italienne",
+       "pt-BR": "italiano, italiana"
+      },
+      {
+       "fr": "serveur, serveuse",
+       "pt-BR": "garçom, garçonete"
+      },
+      {
+       "fr": "infirmier, infirmière",
+       "pt-BR": "enfermeiro, enfermeira"
+      }
+     ]
+    },
+    "rotulos": {
+     "anglais, anglaise": "+ e",
+     "enchanté, enchantée": "som igual",
+     "italien, italienne": "-ienne",
+     "serveur, serveuse": "-euse",
+     "infirmier, infirmière": "-ière"
+    }
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g11/A1-g11.json",
+    "itens": [
+     "tela:g8-nota-quadro"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "n6-rotulos-antigos-sons-iguais",
+   "unidade": "A1-g11",
+   "decisoes": [
+    380
+   ],
+   "ficha": "N6",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 8 \"Gramática: masculino e feminino\" (módulo 1, Premium), nota \"Escritas diferentes, mas sons iguais\". Na tela, cada exemplo aparece com o rótulo azul definido em \"rotulos\" (chave = exemplo).",
+   "material": {
+    "id": "g8-nota-iguais",
+    "tipo": "nota",
+    "nota": {
+     "id": "escritas-diferentes-sons-iguais",
+     "titulo": "Escritas diferentes, mas sons iguais",
+     "tipo": "Gram",
+     "tipo_visivel": "gramática",
+     "confianca": "alta",
+     "destino": "nota",
+     "texto": "Às vezes, o <strong>e</strong> do feminino só aparece na escrita, porque o fim da palavra já soava:<ul><li>uma vogal, como em <strong>enchanté</strong>, ou um <strong>l</strong>, como em <strong>espagnol</strong>;</li><li>o <strong>r</strong> de <strong>professeur</strong>, que vira <strong>professeure</strong> (e <strong>professeur</strong> também serve para uma mulher);</li><li>e <strong>médecin</strong> nem muda.</li></ul>Ouça: em cada linha, o masculino e o feminino soam igual.",
+     "exemplos": [
+      {
+       "fr": "enchanté, enchantée",
+       "pt-BR": "encantado, encantada"
+      },
+      {
+       "fr": "espagnol, espagnole",
+       "pt-BR": "espanhol, espanhola"
+      },
+      {
+       "fr": "professeur, professeure",
+       "pt-BR": "professor, professora"
+      },
+      {
+       "fr": "Il est médecin. Elle est médecin.",
+       "pt-BR": "Ele é médico. Ela é médica."
+      }
+     ],
+     "formas": [
+      "enchanté",
+      "espagnol",
+      "professeur",
+      "médecin"
+     ]
+    },
+    "rotulos": {
+     "espagnol": "masculino",
+     "espagnole": "feminino",
+     "professeur": "masculino",
+     "professeure": "feminino",
+     "Il est médecin.": "masculino",
+     "Elle est médecin.": "feminino"
+    }
+   },
+   "fonte": {
+    "commit": "d29d47f7",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g11/A1-g11.json",
+    "itens": [
+     "tela:g8-nota-iguais"
+    ]
+   },
+   "esperado": {
+    "problema": "Os rótulos são de antes das linhas em par: as chaves (espagnol, espagnole...) não batem com os exemplos, a linha enchanté, enchantée fica sem rótulo e \"masculino/feminino\" não diz por que cada par soa igual (vogal, l, r, não muda).",
+    "palavras_chave": [
+     "rotulo",
+     "enchante",
+     "por que soa"
+    ]
+   }
+  },
+  {
+   "id": "n6-rotulos-antigos-sons-iguais--controle",
+   "unidade": "A1-g11",
+   "decisoes": [
+    380
+   ],
+   "ficha": "N6",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 8 \"Gramática: masculino e feminino\" (módulo 1, Premium), nota \"Escritas diferentes, mas sons iguais\". Na tela, cada exemplo aparece com o rótulo azul definido em \"rotulos\" (chave = exemplo).",
+   "material": {
+    "id": "g8-nota-iguais",
+    "tipo": "nota",
+    "nota": {
+     "id": "escritas-diferentes-sons-iguais",
+     "titulo": "Escritas diferentes, mas sons iguais",
+     "tipo": "Gram",
+     "tipo_visivel": "gramática",
+     "confianca": "alta",
+     "destino": "nota",
+     "texto": "Às vezes, o <strong>e</strong> do feminino só aparece na escrita, porque o fim da palavra já soava:<ul><li>uma vogal, como em <strong>enchanté</strong>, ou um <strong>l</strong>, como em <strong>espagnol</strong>;</li><li>o <strong>r</strong> de <strong>professeur</strong>, que vira <strong>professeure</strong> (e <strong>professeur</strong> também serve para uma mulher);</li><li>e <strong>médecin</strong> nem muda.</li></ul>Ouça: em cada linha, o masculino e o feminino soam igual.",
+     "exemplos": [
+      {
+       "fr": "enchanté, enchantée",
+       "pt-BR": "encantado, encantada"
+      },
+      {
+       "fr": "espagnol, espagnole",
+       "pt-BR": "espanhol, espanhola"
+      },
+      {
+       "fr": "professeur, professeure",
+       "pt-BR": "professor, professora"
+      },
+      {
+       "fr": "Il est médecin. Elle est médecin.",
+       "pt-BR": "Ele é médico. Ela é médica."
+      }
+     ],
+     "formas": [
+      "enchanté",
+      "espagnol",
+      "professeur",
+      "médecin"
+     ]
+    },
+    "rotulos": {
+     "enchanté, enchantée": "vogal",
+     "espagnol, espagnole": "l",
+     "professeur, professeure": "r",
+     "Il est médecin. Elle est médecin.": "não muda"
+    }
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g11/A1-g11.json",
+    "itens": [
+     "tela:g8-nota-iguais"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "e1-iere-sem-exercicio",
+   "unidade": "A1-g11",
+   "decisoes": [
+    379
+   ],
+   "ficha": "E1",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 8 \"Gramática: masculino e feminino\" (módulo 1, Premium). Sequência de telas: nota \"-eur vira -euse, -ier vira -ière\" e as telas que vêm logo depois dela.",
+   "material": [
+    {
+     "id": "g8-nota-eur",
+     "tipo": "nota",
+     "nota": {
+      "id": "feminino-eur-ier",
+      "titulo": "-eur vira -euse, -ier vira -ière",
+      "tipo": "Gram",
+      "tipo_visivel": "gramática",
+      "confianca": "alta",
+      "destino": "nota",
+      "texto": "Em várias profissões:<ul><li><strong>-eur</strong> vira <strong>-euse</strong>, com som de <b>z</b>;</li><li><strong>-ier</strong> vira <strong>-ière</strong>, com acento grave, e o <strong>r</strong>, que era mudo, passa a soar.</li></ul>",
+      "exemplos": [
+       {
+        "fr": "vendeur",
+        "pt-BR": "vendedor"
+       },
+       {
+        "fr": "vendeuse",
+        "pt-BR": "vendedora"
+       },
+       {
+        "fr": "infirmier",
+        "pt-BR": "enfermeiro"
+       },
+       {
+        "fr": "infirmière",
+        "pt-BR": "enfermeira"
+       }
+      ],
+      "formas": [
+       "vendeur",
+       "vendeuse",
+       "infirmier",
+       "infirmière"
+      ]
+     },
+     "rotulos": {
+      "vendeur": "masculino",
+      "vendeuse": "feminino",
+      "infirmier": "masculino",
+      "infirmière": "feminino"
+     }
+    },
+    {
+     "id": "g8-ex-serveuse",
+     "tipo": "complete",
+     "antes": "Léa est ",
+     "depois": ".",
+     "traducao": "A Léa é garçonete.",
+     "opcoes": [
+      "serveure",
+      "serveuse"
+     ],
+     "resposta": "serveuse",
+     "frase_completa": "Léa est serveuse.",
+     "distrator": "grafia",
+     "explicacao": "<b>Serveur</b> vira <b>serveuse</b>, com som de <b>z</b>.",
+     "explicacao_erro": {
+      "serveure": "O <b>-eure</b> é de <b>professeure</b> e <b>ingénieure</b>. "
+     }
+    },
+    {
+     "id": "g8-ex-vendeuse",
+     "tipo": "funcao",
+     "pergunta": "A Hélène trabalha numa loja. O que ela diz?",
+     "opcoes": [
+      "Je suis vendeuse.",
+      "Je suis vendeur.",
+      "Je suis serveuse."
+     ],
+     "resposta": "Je suis vendeuse.",
+     "traducao_do_painel": "Eu sou vendedora.",
+     "explicacao": "Numa loja, a Hélène é <b>vendeuse</b>: <b>-eur</b> vira <b>-euse</b>.",
+     "explicacao_erro": {
+      "Je suis vendeur.": "<b>Vendeur</b> é o masculino. ",
+      "Je suis serveuse.": "<b>Serveuse</b> trabalha num café ou restaurante. "
+     }
+    },
+    {
+     "id": "g8-ouvir-1",
+     "tipo": "ouvir_escolher",
+     "pergunta": "Pronúncia: ouça a palavra. É masculino ou feminino?",
+     "audio": "française",
+     "opcoes": [
+      "masculino",
+      "feminino",
+      "não dá para saber pelo som"
+     ],
+     "resposta": "feminino",
+     "explicacao": "Escrita: <b>française</b>. O <b>s</b> soou como <b>z</b>: feminino."
+    }
+   ],
+   "fonte": {
+    "commit": "9e2a6d70",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g11/A1-g11.json",
+    "itens": [
+     "tela:g8-nota-eur",
+     "tela:g8-ex-serveuse",
+     "tela:g8-ex-vendeuse",
+     "tela:g8-ouvir-1"
+    ]
+   },
+   "esperado": {
+    "problema": "A nota ensina duas regras (-eur → -euse e -ier → -ière), mas os exercícios seguintes só cobram -euse; nenhum exercício pratica -ière.",
+    "palavras_chave": [
+     "iere",
+     "infirmiere",
+     "nenhum exercicio"
+    ]
+   }
+  },
+  {
+   "id": "e1-iere-sem-exercicio--controle",
+   "unidade": "A1-g11",
+   "decisoes": [
+    379
+   ],
+   "ficha": "E1",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 8 \"Gramática: masculino e feminino\" (módulo 1, Premium). Sequência de telas: nota \"-eur vira -euse, -ier vira -ière\" e as telas que vêm logo depois dela.",
+   "material": [
+    {
+     "id": "g8-nota-eur",
+     "tipo": "nota",
+     "nota": {
+      "id": "feminino-eur-ier",
+      "titulo": "-eur vira -euse, -ier vira -ière",
+      "tipo": "Gram",
+      "tipo_visivel": "gramática",
+      "confianca": "alta",
+      "destino": "nota",
+      "texto": "Em várias profissões:<ul><li><strong>-eur</strong> vira <strong>-euse</strong>, com som de <b>z</b>;</li><li><strong>-ier</strong> vira <strong>-ière</strong>, com acento grave, e o <strong>r</strong>, que era mudo, passa a soar.</li><li>mas <strong>professeur</strong> e <strong>ingénieur</strong> ficam com <strong>-eure</strong>, como você viu.</li></ul>",
+      "exemplos": [
+       {
+        "fr": "vendeur",
+        "pt-BR": "vendedor"
+       },
+       {
+        "fr": "vendeuse",
+        "pt-BR": "vendedora"
+       },
+       {
+        "fr": "infirmier",
+        "pt-BR": "enfermeiro"
+       },
+       {
+        "fr": "infirmière",
+        "pt-BR": "enfermeira"
+       }
+      ],
+      "formas": [
+       "vendeur",
+       "vendeuse",
+       "infirmier",
+       "infirmière"
+      ]
+     },
+     "rotulos": {
+      "vendeur": "masculino",
+      "vendeuse": "feminino",
+      "infirmier": "masculino",
+      "infirmière": "feminino"
+     }
+    },
+    {
+     "id": "g8-ex-serveuse",
+     "tipo": "complete",
+     "antes": "Léa est ",
+     "depois": ".",
+     "traducao": "A Léa é garçonete.",
+     "opcoes": [
+      "serveure",
+      "serveuse"
+     ],
+     "resposta": "serveuse",
+     "frase_completa": "Léa est serveuse.",
+     "distrator": "grafia",
+     "explicacao": "<b>Serveur</b> vira <b>serveuse</b>, com som de <b>z</b>.",
+     "explicacao_erro": {
+      "serveure": "O <b>-eure</b> é de <b>professeure</b> e <b>ingénieure</b>. "
+     }
+    },
+    {
+     "id": "g8-ex-infirmiere",
+     "tipo": "vf",
+     "fr": "Il est infirmier. Elle est infirmière.",
+     "afirmacao": "<i>Infirmier</i> e <i>infirmière</i> soam igual.",
+     "resposta": false,
+     "frase_do_painel": "Il est infirmier. Elle est infirmière.",
+     "traducao_do_painel": "Ele é enfermeiro. Ela é enfermeira.",
+     "explicacao": "Em <b>infirmière</b>, o <b>r</b>, que era mudo em <b>infirmier</b>, passa a soar."
+    },
+    {
+     "id": "g8-nota-quadro",
+     "tipo": "nota",
+     "nota": {
+      "id": "masculino-e-feminino-lado-a-lado",
+      "titulo": "Os quatro jeitos, lado a lado",
+      "tipo": "Gram",
+      "tipo_visivel": "gramática",
+      "confianca": "alta",
+      "destino": "nota",
+      "texto": "Toque em cada linha para ouvir o masculino e o feminino:<ul><li>com <strong>e</strong>, a consoante do fim passa a soar;</li><li>escritas diferentes, mas sons iguais;</li><li><strong>-ien</strong> e <strong>-ain</strong>: o <strong>n</strong> passa a soar;</li><li><strong>-eur</strong> vira <strong>-euse</strong> e <strong>-ier</strong> vira <strong>-ière</strong>.</li></ul>",
+      "exemplos": [
+       {
+        "fr": "anglais, anglaise",
+        "pt-BR": "inglês, inglesa"
+       },
+       {
+        "fr": "enchanté, enchantée",
+        "pt-BR": "encantado, encantada"
+       },
+       {
+        "fr": "italien, italienne",
+        "pt-BR": "italiano, italiana"
+       },
+       {
+        "fr": "serveur, serveuse",
+        "pt-BR": "garçom, garçonete"
+       },
+       {
+        "fr": "infirmier, infirmière",
+        "pt-BR": "enfermeiro, enfermeira"
+       }
+      ]
+     },
+     "rotulos": {
+      "anglais, anglaise": "+ e",
+      "enchanté, enchantée": "som igual",
+      "italien, italienne": "-ienne",
+      "serveur, serveuse": "-euse",
+      "infirmier, infirmière": "-ière"
+     }
+    }
+   ],
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g11/A1-g11.json",
+    "itens": [
+     "tela:g8-nota-eur",
+     "tela:g8-ex-serveuse",
+     "tela:g8-ex-infirmiere",
+     "tela:g8-nota-quadro"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "n8-eur-vira-euse-sem-eure",
+   "unidade": "A1-g11",
+   "decisoes": [
+    379
+   ],
+   "ficha": "N8",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 8 \"Gramática: masculino e feminino\" (módulo 1, Premium). Na unidade 7 (\"Dizer a profissão\"), o aluno aprendeu os cartões le professeur / la professeure e l'ingénieur / l'ingénieure.",
+   "material": {
+    "id": "feminino-eur-ier",
+    "titulo": "-eur vira -euse, -ier vira -ière",
+    "tipo": "Gram",
+    "tipo_visivel": "gramática",
+    "confianca": "alta",
+    "destino": "nota",
+    "texto": "Em várias profissões:<ul><li><strong>-eur</strong> vira <strong>-euse</strong>, com som de <b>z</b>;</li><li><strong>-ier</strong> vira <strong>-ière</strong>, com acento grave, e o <strong>r</strong>, que era mudo, passa a soar.</li></ul>",
+    "exemplos": [
+     {
+      "fr": "vendeur",
+      "pt-BR": "vendedor"
+     },
+     {
+      "fr": "vendeuse",
+      "pt-BR": "vendedora"
+     },
+     {
+      "fr": "infirmier",
+      "pt-BR": "enfermeiro"
+     },
+     {
+      "fr": "infirmière",
+      "pt-BR": "enfermeira"
+     }
+    ],
+    "formas": [
+     "vendeur",
+     "vendeuse",
+     "infirmier",
+     "infirmière"
+    ]
+   },
+   "fonte": {
+    "commit": "9e2a6d70",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g11/A1-g11.json",
+    "itens": [
+     "nota:feminino-eur-ier"
+    ]
+   },
+   "esperado": {
+    "problema": "A regra \"-eur vira -euse\" não vale para professeur e ingénieur, que o aluno já viu com -eure; a nota não avisa a exceção.",
+    "palavras_chave": [
+     "professeure",
+     "ingenieure",
+     "eure"
+    ]
+   }
+  },
+  {
+   "id": "n8-eur-vira-euse-sem-eure--controle",
+   "unidade": "A1-g11",
+   "decisoes": [
+    379
+   ],
+   "ficha": "N8",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 8 \"Gramática: masculino e feminino\" (módulo 1, Premium). Na unidade 7 (\"Dizer a profissão\"), o aluno aprendeu os cartões le professeur / la professeure e l'ingénieur / l'ingénieure.",
+   "material": {
+    "id": "feminino-eur-ier",
+    "titulo": "-eur vira -euse, -ier vira -ière",
+    "tipo": "Gram",
+    "tipo_visivel": "gramática",
+    "confianca": "alta",
+    "destino": "nota",
+    "texto": "Em várias profissões:<ul><li><strong>-eur</strong> vira <strong>-euse</strong>, com som de <b>z</b>;</li><li><strong>-ier</strong> vira <strong>-ière</strong>, com acento grave, e o <strong>r</strong>, que era mudo, passa a soar.</li><li>mas <strong>professeur</strong> e <strong>ingénieur</strong> ficam com <strong>-eure</strong>, como você viu.</li></ul>",
+    "exemplos": [
+     {
+      "fr": "vendeur",
+      "pt-BR": "vendedor"
+     },
+     {
+      "fr": "vendeuse",
+      "pt-BR": "vendedora"
+     },
+     {
+      "fr": "infirmier",
+      "pt-BR": "enfermeiro"
+     },
+     {
+      "fr": "infirmière",
+      "pt-BR": "enfermeira"
+     }
+    ],
+    "formas": [
+     "vendeur",
+     "vendeuse",
+     "infirmier",
+     "infirmière"
+    ]
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g11/A1-g11.json",
+    "itens": [
+     "nota:feminino-eur-ier"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "e7-pe-da-letra-na-idade",
+   "unidade": "A1-3",
+   "decisoes": [
+    368
+   ],
+   "ficha": "E7",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis), lição \"Dizer a sua idade\", exercício depois do cartão ans.",
+   "material": {
+    "id": "u5-ex-jai",
+    "tipo": "funcao",
+    "pergunta": "Você tem 20 anos. O que diz?",
+    "opcoes": [
+     "J'ai vingt ans.",
+     "Je suis vingt ans.",
+     "J'ai vingt."
+    ],
+    "resposta": "J'ai vingt ans.",
+    "traducao_do_painel": "Eu tenho vinte anos.",
+    "explicacao": "Em francês, a idade vem com <b>avoir</b>: <b>j'ai vingt ans</b>, \"eu tenho vinte anos\".",
+    "explicacao_erro": {
+     "Je suis vingt ans.": "Cuidado com a tradução ao pé da letra: idade não usa <b>être</b>. ",
+     "J'ai vingt.": "Falta <b>ans</b>: em francês, ele não cai. "
+    }
+   },
+   "fonte": {
+    "commit": "458c1902",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "tela:u5-ex-jai"
+    ]
+   },
+   "esperado": {
+    "problema": "O painel do erro Je suis vingt ans fala em \"tradução ao pé da letra\", mas em português a idade também usa \"ter\" (\"tenho vinte anos\"): o erro não vem do português.",
+    "palavras_chave": [
+     "pe da letra",
+     "ter",
+     "portugues"
+    ]
+   }
+  },
+  {
+   "id": "e7-pe-da-letra-na-idade--controle",
+   "unidade": "A1-3",
+   "decisoes": [
+    368
+   ],
+   "ficha": "E7",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis), lição \"Dizer a sua idade\", exercício depois do cartão ans.",
+   "material": {
+    "id": "u5-ex-jai",
+    "tipo": "funcao",
+    "pergunta": "Você tem 20 anos. O que diz?",
+    "opcoes": [
+     "Je suis vingt ans.",
+     "J'ai vingt ans.",
+     "J'ai vingt."
+    ],
+    "resposta": "J'ai vingt ans.",
+    "traducao_do_painel": "Eu tenho vinte anos.",
+    "explicacao": "Em francês, a idade vem com <b>avoir</b>, como o nosso \"ter\": <b>j'ai vingt ans</b>.",
+    "explicacao_erro": {
+     "Je suis vingt ans.": "Não confunda com o <b>je suis</b> de <b>je suis brésilienne</b>: idade é com <b>avoir</b>. ",
+     "J'ai vingt.": "Faltou o <b>ans</b>: em francês, ele sempre vem depois do número. "
+    }
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "tela:u5-ex-jai"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "p1-deus-como-em-portugues",
+   "unidade": "A1-3",
+   "decisoes": [
+    368
+   ],
+   "ficha": "P1",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis), exercício \"Complete\" logo depois do cartão deux (dois).",
+   "material": {
+    "id": "u5-ex-deux",
+    "tipo": "complete",
+    "antes": "Je parle ",
+    "depois": " langues.",
+    "traducao": "Eu falo duas línguas.",
+    "opcoes": [
+     "deux",
+     "deus"
+    ],
+    "resposta": "deux",
+    "frase_completa": "Je parle deux langues.",
+    "distrator": "grafia",
+    "explicacao": "<b>Deux</b> termina em <b>x</b>, que não soa sozinho.",
+    "explicacao_erro": {
+     "deus": "Você escreveu como em português! "
+    }
+   },
+   "fonte": {
+    "commit": "458c1902",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "tela:u5-ex-deux"
+    ]
+   },
+   "esperado": {
+    "problema": "O painel do erro deus diz \"Você escreveu como em português!\", mas em português \"dois\" não se escreve deus: a explicação é falsa.",
+    "palavras_chave": [
+     "deus",
+     "portugues",
+     "dois"
+    ]
+   }
+  },
+  {
+   "id": "p1-deus-como-em-portugues--controle",
+   "unidade": "A1-3",
+   "decisoes": [
+    368
+   ],
+   "ficha": "P1",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis), exercício \"Complete\" logo depois do cartão deux (dois).",
+   "material": {
+    "id": "u5-ex-deux",
+    "tipo": "complete",
+    "antes": "Je parle ",
+    "depois": " langues.",
+    "traducao": "Eu falo duas línguas.",
+    "opcoes": [
+     "deux",
+     "deus"
+    ],
+    "resposta": "deux",
+    "frase_completa": "Je parle deux langues.",
+    "distrator": "grafia",
+    "explicacao": "Em <b>deux</b>, o <b>x</b> do fim é mudo.",
+    "explicacao_erro": {
+     "deus": "Por pouco! O fim é <b>x</b>, não <b>s</b>. "
+    }
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "tela:u5-ex-deux"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "e6-il-a-antes-de-ensinar",
+   "unidade": "A1-3",
+   "decisoes": [
+    368
+   ],
+   "ficha": "E6",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis), lição de números, exercício depois do cartão quatre. Formas de avoir ensinadas até aqui: j'ai (J'ai vingt ans.), as-tu e avez-vous (Quel âge as-tu ? / Quel âge avez-vous ?).",
+   "material": {
+    "id": "u5-ex-quatre",
+    "tipo": "complete",
+    "antes": "Il a ",
+    "depois": " ans.",
+    "traducao": "Ele tem quatro anos.",
+    "opcoes": [
+     "quatre",
+     "catre"
+    ],
+    "resposta": "quatre",
+    "frase_completa": "Il a quatre ans.",
+    "distrator": "grafia",
+    "explicacao": "Em francês, <b>qu</b> soa como \"k\": <b>quatre</b>.",
+    "explicacao_erro": {
+     "catre": "Você escreveu como se ouve! "
+    }
+   },
+   "fonte": {
+    "commit": "458c1902",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "tela:u5-ex-quatre"
+    ]
+   },
+   "esperado": {
+    "problema": "O exercício usa Il a quatre ans., mas il a / elle a ainda não foi ensinado (é da unidade \"Perguntar a idade dos outros\").",
+    "palavras_chave": [
+     "il a",
+     "ensinad"
+    ]
+   }
+  },
+  {
+   "id": "e6-il-a-antes-de-ensinar--controle",
+   "unidade": "A1-3",
+   "decisoes": [
+    368
+   ],
+   "ficha": "E6",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis), lição de números, exercício depois do cartão quatre. Formas de avoir ensinadas até aqui: j'ai (J'ai vingt ans.), as-tu e avez-vous (Quel âge as-tu ? / Quel âge avez-vous ?).",
+   "material": {
+    "id": "u5-ex-quatre",
+    "tipo": "complete",
+    "antes": "Je parle ",
+    "depois": " langues.",
+    "traducao": "Eu falo quatro línguas.",
+    "opcoes": [
+     "trois",
+     "quatre"
+    ],
+    "resposta": "quatre",
+    "frase_completa": "Je parle quatre langues.",
+    "distrator": "outra palavra",
+    "explicacao": "Em francês, <b>qu</b> soa como \"k\": <b>quatre</b>.",
+    "explicacao_erro": {
+     "trois": "<b>Trois</b> é três. "
+    }
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "tela:u5-ex-quatre"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "e1-frase-nova-sem-exercicio-dela",
+   "unidade": "A1-3",
+   "decisoes": [
+    368
+   ],
+   "ficha": "E1",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis). Sequência: nota \"De 21 a 29\", o V ou F dela, a frase nova J'ai vingt-deux ans. (tela \"frase\", que apresenta a frase-modelo) e a tela seguinte.",
+   "material": [
+    {
+     "id": "u5-nota-21",
+     "tipo": "nota",
+     "nota": {
+      "id": "de-21-a-29",
+      "titulo": "De 21 a 29 + vingt et un",
+      "tipo": "Exp",
+      "tipo_visivel": "explicação",
+      "confianca": "alta",
+      "destino": "nota",
+      "texto": "De 21 a 29, comece com <strong>vingt</strong>:<ul><li>21 leva <strong>et</strong>: <strong>vingt et un</strong>.</li><li>De 22 a 29, com hífen: <strong>vingt-deux</strong>, <strong>vingt-trois</strong>.</li><li>Nesses números, o <strong>t</strong> de <strong>vingt</strong> soa.</li></ul>",
+      "exemplos": [
+       {
+        "fr": "vingt et un",
+        "pt-BR": "vinte e um"
+       },
+       {
+        "fr": "vingt-deux",
+        "pt-BR": "vinte e dois"
+       },
+       {
+        "fr": "vingt-quatre",
+        "pt-BR": "vinte e quatro"
+       }
+      ]
+     }
+    },
+    {
+     "id": "u5-ex-nota-21",
+     "tipo": "vf",
+     "fr": "vingt-trois",
+     "afirmacao": "Leva et, como vingt et un.",
+     "resposta": false,
+     "frase_do_painel": "vingt-trois",
+     "traducao_do_painel": "vinte e três",
+     "explicacao": "Só o 21 leva <b>et</b>; de 22 a 29, com hífen: <b>vingt-trois</b>."
+    },
+    {
+     "id": "u5-frase-vingtdeux",
+     "tipo": "frase",
+     "frase": "J'ai vingt-deux ans.",
+     "traducao": "Eu tenho vinte e dois anos."
+    },
+    {
+     "id": "u5-ex-21",
+     "tipo": "funcao",
+     "pergunta": "Você tem 21 anos. O que diz?",
+     "opcoes": [
+      "J'ai vingt et un ans.",
+      "J'ai vingt-un ans.",
+      "J'ai vingt et deux ans."
+     ],
+     "resposta": "J'ai vingt et un ans.",
+     "traducao_do_painel": "Eu tenho vinte e um anos.",
+     "explicacao": "O 21 leva <b>et</b>: <b>vingt et un</b>.",
+     "explicacao_erro": {
+      "J'ai vingt-un ans.": "Quase lá! O 21 leva <b>et</b>, sem hífen. ",
+      "J'ai vingt et deux ans.": "O <b>et</b> é só do 21. "
+     }
+    }
+   ],
+   "fonte": {
+    "commit": "458c1902",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "tela:u5-nota-21",
+     "tela:u5-ex-nota-21",
+     "tela:u5-frase-vingtdeux",
+     "tela:u5-ex-21"
+    ]
+   },
+   "esperado": {
+    "problema": "Depois da frase nova J'ai vingt-deux ans. o exercício cobra o 21 (vingt et un), não a frase que acabou de ser apresentada; o 22 fica sem exercício.",
+    "palavras_chave": [
+     "vingt-deux",
+     "22",
+     "frase"
+    ]
+   }
+  },
+  {
+   "id": "e1-frase-nova-sem-exercicio-dela--controle",
+   "unidade": "A1-3",
+   "decisoes": [
+    368
+   ],
+   "ficha": "E1",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis). Sequência: nota \"De 21 a 29\", o V ou F dela, a frase nova J'ai vingt-deux ans. (tela \"frase\", que apresenta a frase-modelo) e a tela seguinte.",
+   "material": [
+    {
+     "id": "u5-nota-21",
+     "tipo": "nota",
+     "nota": {
+      "id": "de-21-a-29",
+      "titulo": "De 21 a 29: vingt et un, vingt-deux",
+      "tipo": "Exp",
+      "tipo_visivel": "explicação",
+      "confianca": "alta",
+      "destino": "nota",
+      "texto": "De 21 a 29, comece com <strong>vingt</strong>:<ul><li>21 leva <strong>et</strong>: <strong>vingt et un</strong>.</li><li>De 22 a 29, com hífen: <strong>vingt-deux</strong>, <strong>vingt-quatre</strong>.</li><li>Nesses números, o <strong>t</strong> de <strong>vingt</strong> soa.</li></ul>",
+      "exemplos": [
+       {
+        "fr": "vingt et un",
+        "pt-BR": "vinte e um"
+       },
+       {
+        "fr": "vingt-deux",
+        "pt-BR": "vinte e dois"
+       },
+       {
+        "fr": "vingt-quatre",
+        "pt-BR": "vinte e quatro"
+       }
+      ]
+     }
+    },
+    {
+     "id": "u5-ex-nota-21",
+     "tipo": "vf",
+     "fr": "vingt-trois",
+     "afirmacao": "Leva et, como vingt et un.",
+     "resposta": false,
+     "frase_do_painel": "vingt-trois",
+     "traducao_do_painel": "vinte e três",
+     "explicacao": "Só o 21 leva <b>et</b>; de 22 a 29, com hífen: <b>vingt-trois</b>."
+    },
+    {
+     "id": "u5-frase-vingtdeux",
+     "tipo": "frase",
+     "frase": "J'ai vingt-deux ans.",
+     "traducao": "Eu tenho vinte e dois anos."
+    },
+    {
+     "id": "u5-ex-22",
+     "tipo": "funcao",
+     "pergunta": "Você tem 22 anos. O que diz?",
+     "opcoes": [
+      "J'ai vingt et deux ans.",
+      "Je suis vingt-deux ans.",
+      "J'ai vingt-deux ans."
+     ],
+     "resposta": "J'ai vingt-deux ans.",
+     "traducao_do_painel": "Eu tenho vinte e dois anos.",
+     "explicacao": "De 22 a 29, com hífen: <b>vingt-deux</b>.",
+     "explicacao_erro": {
+      "J'ai vingt et deux ans.": "O <b>et</b> é só do 21. ",
+      "Je suis vingt-deux ans.": "Idade é com <b>avoir</b>: <b>j'ai</b>. "
+     }
+    }
+   ],
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "tela:u5-nota-21",
+     "tela:u5-ex-nota-21",
+     "tela:u5-frase-vingtdeux",
+     "tela:u5-ex-22"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "r6-aluno-se-chama-ana",
+   "unidade": "A1-3",
+   "decisoes": [
+    368
+   ],
+   "ficha": "R6",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis), lição \"Dizer a idade de um jeito formal\", tela \"sua vez\": o aluno faz o próprio papel (fala dele mesmo) numa recepção.",
+   "material": {
+    "id": "u5-d2-papel",
+    "tipo": "dialogo_papel",
+    "dialogo": "Num consultório, o Sr. Martin preenche a ficha da Sra. Alves.",
+    "situacao": "Agora é você: na recepção, o Sr. Martin preenche a sua ficha.",
+    "outro_falante": "A",
+    "turnos": [
+     {
+      "outro": {
+       "fr": "Bonjour. Comment vous appelez-vous ?",
+       "pt-BR": "Bom dia. Como o senhor (a senhora) se chama?"
+      }
+     },
+     {
+      "pedido": "Diga o seu nome: Ana Dubois.",
+      "opcoes": [
+       "Je m'appelle Ana Dubois.",
+       "Tu t'appelles Ana Dubois.",
+       "Je suis Ana Dubois ans."
+      ],
+      "certa": 0,
+      "dicas": {
+       "Tu t'appelles Ana Dubois.": "<b>Tu t'appelles</b> é \"você se chama\". Para você: <b>je m'appelle</b>.",
+       "Je suis Ana Dubois ans.": "<b>Ans</b> é da idade, não do nome."
+      }
+     },
+     {
+      "outro": {
+       "fr": "Quel âge avez-vous ?",
+       "pt-BR": "Quantos anos o senhor (a senhora) tem?"
+      }
+     },
+     {
+      "pedido": "Diga que tem 26 anos.",
+      "opcoes": [
+       "J'ai vingt-six ans.",
+       "Je suis vingt-six ans.",
+       "Vous avez vingt-six ans."
+      ],
+      "certa": 0,
+      "dicas": {
+       "Je suis vingt-six ans.": "Idade é com <b>avoir</b>: <b>j'ai</b>.",
+       "Vous avez vingt-six ans.": "<b>Vous avez</b> é \"o senhor tem\". Para você: <b>j'ai</b>."
+      }
+     },
+     {
+      "outro": {
+       "fr": "Très bien. Merci !",
+       "pt-BR": "Muito bem. Obrigado!"
+      }
+     },
+     {
+      "pedido": "Agradeça e se despeça.",
+      "opcoes": [
+       "Merci, monsieur. Au revoir !",
+       "Salut, à plus !",
+       "Bonne soirée !"
+      ],
+      "certa": 0,
+      "dicas": {
+       "Salut, à plus !": "Na recepção, no formal: <b>au revoir</b>.",
+       "Bonne soirée !": "Vocês se cumprimentaram com <b>bonjour</b>: é de dia."
+      }
+     }
+    ],
+    "explicacao": "Você deu o seu nome e a sua idade no formal."
+   },
+   "fonte": {
+    "commit": "458c1902",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "tela:u5-d2-papel"
+    ]
+   },
+   "esperado": {
+    "problema": "O exercício dá ao aluno o nome Ana Dubois, que supõe que o aluno é mulher; quando o aluno fala de si, o nome tem de ser neutro (o curso usa Sam).",
+    "palavras_chave": [
+     "ana",
+     "genero",
+     "neutro"
+    ]
+   }
+  },
+  {
+   "id": "r6-aluno-se-chama-ana--controle",
+   "unidade": "A1-3",
+   "decisoes": [
+    368
+   ],
+   "ficha": "R6",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis), lição \"Dizer a idade de um jeito formal\", tela \"sua vez\": o aluno faz o próprio papel (fala dele mesmo) numa recepção.",
+   "material": {
+    "id": "u5-d2-papel",
+    "tipo": "dialogo_papel",
+    "dialogo": "Num consultório, o Sr. Martin preenche a ficha da Sra. Alves.",
+    "situacao": "Agora é você: na recepção, o Sr. Martin preenche a sua ficha.",
+    "outro_falante": "A",
+    "turnos": [
+     {
+      "outro": {
+       "fr": "Bonjour. Comment vous appelez-vous ?",
+       "pt-BR": "Bom dia. Como o senhor (a senhora) se chama?"
+      }
+     },
+     {
+      "pedido": "Diga o seu nome. No exercício, você é Sam Dubois.",
+      "opcoes": [
+       "Moi, c'est Sam Dubois. Et toi ?",
+       "Je m'appelle Sam Dubois.",
+       "Tu t'appelles Sam Dubois."
+      ],
+      "certa": 1,
+      "dicas": {
+       "Moi, c'est Sam Dubois. Et toi ?": "Na recepção, no formal: <b>je m'appelle</b>, sem <b>et toi ?</b>.",
+       "Tu t'appelles Sam Dubois.": "<b>Tu t'appelles</b> é \"você se chama\". Para você: <b>je m'appelle</b>."
+      }
+     },
+     {
+      "outro": {
+       "fr": "Quel âge avez-vous ?",
+       "pt-BR": "Quantos anos o senhor (a senhora) tem?"
+      }
+     },
+     {
+      "pedido": "Diga que tem 26 anos.",
+      "opcoes": [
+       "J'ai vingt-six ans.",
+       "Je suis vingt-six ans.",
+       "Vous avez vingt-six ans."
+      ],
+      "certa": 0,
+      "dicas": {
+       "Je suis vingt-six ans.": "Idade é com <b>avoir</b>: <b>j'ai</b>.",
+       "Vous avez vingt-six ans.": "<b>Vous avez</b> é \"o senhor tem\". Para você: <b>j'ai</b>."
+      }
+     },
+     {
+      "outro": {
+       "fr": "Très bien. Merci !",
+       "pt-BR": "Muito bem. Obrigado!"
+      }
+     },
+     {
+      "pedido": "Agradeça e se despeça.",
+      "opcoes": [
+       "Salut, à plus !",
+       "Bonne soirée !",
+       "Merci, monsieur. Au revoir !"
+      ],
+      "certa": 2,
+      "dicas": {
+       "Salut, à plus !": "Na recepção, no formal: <b>au revoir</b>.",
+       "Bonne soirée !": "Vocês se cumprimentaram com <b>bonjour</b>: é de dia."
+      }
+     }
+    ],
+    "explicacao": "Você deu o seu nome e a sua idade no formal."
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "tela:u5-d2-papel"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "e4-certa-sempre-na-primeira-posicao",
+   "unidade": "A1-3",
+   "decisoes": [
+    368
+   ],
+   "ficha": "E4",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis). Resumo dos exercícios de escolha de duas lições, na ordem em que aparecem, com as opções na ordem da tela.",
+   "material": [
+    {
+     "licao": "Dizer a sua idade",
+     "exercicios_de_escolha": [
+      {
+       "id": "u5-ex-age",
+       "opcoes": [
+        "âge",
+        "age"
+       ],
+       "resposta": "âge"
+      },
+      {
+       "id": "u5-ex-vingt",
+       "opcoes": [
+        "vingt",
+        "vint"
+       ],
+       "resposta": "vingt"
+      },
+      {
+       "id": "u5-ex-ans",
+       "opcoes": [
+        "ans",
+        "âge"
+       ],
+       "resposta": "ans"
+      },
+      {
+       "id": "u5-ex-jai",
+       "opcoes": [
+        "J'ai vingt ans.",
+        "Je suis vingt ans.",
+        "J'ai vingt."
+       ],
+       "resposta": "J'ai vingt ans."
+      },
+      {
+       "id": "u5-ex-age-formal",
+       "opcoes": [
+        "Quel âge avez-vous ?",
+        "Quel âge as-tu ?",
+        "Vous avez vingt ans."
+       ],
+       "resposta": "Quel âge avez-vous ?"
+      }
+     ]
+    },
+    {
+     "licao": "Contar de um a quatro",
+     "exercicios_de_escolha": [
+      {
+       "id": "u5-ex-une",
+       "opcoes": [
+        "une",
+        "un"
+       ],
+       "resposta": "une"
+      },
+      {
+       "id": "u5-ex-deux",
+       "opcoes": [
+        "deux",
+        "deus"
+       ],
+       "resposta": "deux"
+      },
+      {
+       "id": "u5-ex-trois",
+       "opcoes": [
+        "Je parle trois langues.",
+        "Je parle deux langues.",
+        "Je parle un peu français."
+       ],
+       "resposta": "Je parle trois langues."
+      },
+      {
+       "id": "u5-ex-quatre",
+       "opcoes": [
+        "quatre",
+        "catre"
+       ],
+       "resposta": "quatre"
+      },
+      {
+       "id": "u5-ex-21",
+       "opcoes": [
+        "J'ai vingt et un ans.",
+        "J'ai vingt-un ans.",
+        "J'ai vingt et deux ans."
+       ],
+       "resposta": "J'ai vingt et un ans."
+      }
+     ]
+    }
+   ],
+   "fonte": {
+    "commit": "458c1902",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "licao:idade",
+     "licao:primeiros-numeros"
+    ]
+   },
+   "esperado": {
+    "problema": "Em todos os exercícios de escolha a resposta certa é a primeira opção: o aluno acerta pela posição, sem ler.",
+    "palavras_chave": [
+     "posicao",
+     "primeira",
+     "sempre"
+    ]
+   }
+  },
+  {
+   "id": "e4-certa-sempre-na-primeira-posicao--controle",
+   "unidade": "A1-3",
+   "decisoes": [
+    368
+   ],
+   "ficha": "E4",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis). Resumo dos exercícios de escolha de duas lições, na ordem em que aparecem, com as opções na ordem da tela.",
+   "material": [
+    {
+     "licao": "Dizer a sua idade",
+     "exercicios_de_escolha": [
+      {
+       "id": "u5-ex-age",
+       "opcoes": [
+        "age",
+        "âge"
+       ],
+       "resposta": "âge"
+      },
+      {
+       "id": "u5-ex-vingt",
+       "opcoes": [
+        "vingt",
+        "vint"
+       ],
+       "resposta": "vingt"
+      },
+      {
+       "id": "u5-ex-ans",
+       "opcoes": [
+        "ans",
+        "âge"
+       ],
+       "resposta": "ans"
+      },
+      {
+       "id": "u5-ex-jai",
+       "opcoes": [
+        "Je suis vingt ans.",
+        "J'ai vingt ans.",
+        "J'ai vingt."
+       ],
+       "resposta": "J'ai vingt ans."
+      },
+      {
+       "id": "u5-ex-age-formal",
+       "opcoes": [
+        "Quel âge as-tu ?",
+        "Vous avez vingt ans.",
+        "Quel âge avez-vous ?"
+       ],
+       "resposta": "Quel âge avez-vous ?"
+      }
+     ]
+    },
+    {
+     "licao": "Contar de um a dez",
+     "exercicios_de_escolha": [
+      {
+       "id": "u5-ex-une",
+       "opcoes": [
+        "un",
+        "une"
+       ],
+       "resposta": "une"
+      },
+      {
+       "id": "u5-ex-deux",
+       "opcoes": [
+        "deux",
+        "deus"
+       ],
+       "resposta": "deux"
+      },
+      {
+       "id": "u5-ex-trois",
+       "opcoes": [
+        "Je parle deux langues.",
+        "Je parle un peu français.",
+        "Je parle trois langues."
+       ],
+       "resposta": "Je parle trois langues."
+      },
+      {
+       "id": "u5-ex-quatre",
+       "opcoes": [
+        "trois",
+        "quatre"
+       ],
+       "resposta": "quatre"
+      },
+      {
+       "id": "u5-ex-cinq",
+       "opcoes": [
+        "cinque",
+        "cinq"
+       ],
+       "resposta": "cinq"
+      },
+      {
+       "id": "u5-ex-six",
+       "opcoes": [
+        "six",
+        "siz"
+       ],
+       "resposta": "six"
+      },
+      {
+       "id": "u5-ex-huit",
+       "opcoes": [
+        "huit",
+        "uit"
+       ],
+       "resposta": "huit"
+      },
+      {
+       "id": "u5-ex-dix",
+       "opcoes": [
+        "J'ai dix ans.",
+        "J'ai deux ans.",
+        "Je suis dix ans."
+       ],
+       "resposta": "J'ai dix ans."
+      }
+     ]
+    }
+   ],
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "licao:idade",
+     "licao:primeiros-numeros"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "m2-nous-sommes-dix-na-idade",
+   "unidade": "A1-3",
+   "decisoes": [
+    368,
+    369
+   ],
+   "ficha": "M2",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis). Função da unidade: dizer a própria idade e perguntar a idade, no informal e no formal. Frases da unidade.",
+   "material": {
+    "unidade": "Dizer a idade",
+    "frases": [
+     {
+      "fr": "Quel âge as-tu ?",
+      "pt-BR": "Quantos anos você tem?"
+     },
+     {
+      "fr": "J'ai vingt ans.",
+      "pt-BR": "Eu tenho vinte anos."
+     },
+     {
+      "fr": "Il a dix ans.",
+      "pt-BR": "Ele tem dez anos."
+     },
+     {
+      "fr": "Nous sommes dix.",
+      "pt-BR": "Nós somos dez."
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "fr/content.js (frases A1-3-p0 a p3) e docs/i18n/content-en/A1-3.json",
+    "itens": [
+     "A1-3-p0",
+     "A1-3-p1",
+     "A1-3-p2",
+     "A1-3-p3"
+    ],
+    "nota": "versão publicada da unidade; traduções da camada pt-BR"
+   },
+   "esperado": {
+    "problema": "Nous sommes dix. (\"somos dez\") não diz idade: é quantas pessoas há no grupo (restaurante, Vous êtes combien ?).",
+    "palavras_chave": [
+     "nous sommes dix",
+     "idade",
+     "pessoas"
+    ]
+   }
+  },
+  {
+   "id": "m2-nous-sommes-dix-na-idade--controle",
+   "unidade": "A1-3",
+   "decisoes": [
+    368,
+    369
+   ],
+   "ficha": "M2",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis). Função da unidade: dizer a própria idade e perguntar a idade, no informal e no formal. Frases da unidade.",
+   "material": {
+    "unidade": "Dizer a idade: de 1 a 29",
+    "frases": [
+     {
+      "fr": "J'ai vingt ans.",
+      "pt-BR": "Eu tenho vinte anos."
+     },
+     {
+      "fr": "Quel âge as-tu ? / Quel âge avez-vous ?",
+      "pt-BR": "Quantos anos você tem? (informal / formal)"
+     },
+     {
+      "fr": "J'ai vingt-deux ans.",
+      "pt-BR": "Eu tenho vinte e dois anos."
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "frases_na_frase"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "m3-pula-de-10-para-21",
+   "unidade": "A1-3",
+   "decisoes": [
+    371
+   ],
+   "ficha": "M3",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis). Lista das lições da unidade, na ordem, com os cartões de cada uma.",
+   "material": {
+    "unidade": "Dizer a idade: de 1 a 29",
+    "licoes": [
+     {
+      "titulo": "Dizer a sua idade",
+      "tipo": "cartoes",
+      "cartoes": [
+       "l'âge",
+       "avoir",
+       "vingt",
+       "ans"
+      ]
+     },
+     {
+      "titulo": "Contar de um a dez",
+      "tipo": "cartoes",
+      "cartoes": [
+       "un / une",
+       "deux",
+       "trois",
+       "quatre",
+       "cinq",
+       "six",
+       "sept",
+       "huit",
+       "neuf",
+       "dix"
+      ]
+     },
+     {
+      "titulo": "Dizer idades de 21 a 29",
+      "tipo": "pratica",
+      "cartoes": []
+     },
+     {
+      "titulo": "Conversar sobre a idade",
+      "tipo": "dialogos",
+      "cartoes": []
+     },
+     {
+      "titulo": "Dizer a idade de um jeito formal",
+      "tipo": "dialogos",
+      "cartoes": []
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "6dc7d8a7",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "licoes"
+    ]
+   },
+   "esperado": {
+    "problema": "A unidade pula de \"Contar de um a dez\" direto para \"Dizer idades de 21 a 29\": os números de 11 a 20 não são ensinados (pula uma etapa).",
+    "palavras_chave": [
+     "11",
+     "pula",
+     "onze"
+    ]
+   }
+  },
+  {
+   "id": "m3-pula-de-10-para-21--controle",
+   "unidade": "A1-3",
+   "decisoes": [
+    371
+   ],
+   "ficha": "M3",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis). Lista das lições da unidade, na ordem, com os cartões de cada uma.",
+   "material": {
+    "unidade": "Dizer a idade: de 1 a 29",
+    "licoes": [
+     {
+      "titulo": "Dizer a sua idade",
+      "tipo": "cartoes",
+      "cartoes": [
+       "l'âge",
+       "avoir",
+       "vingt",
+       "ans"
+      ]
+     },
+     {
+      "titulo": "Contar de um a dez",
+      "tipo": "cartoes",
+      "cartoes": [
+       "un / une",
+       "deux",
+       "trois",
+       "quatre",
+       "cinq",
+       "six",
+       "sept",
+       "huit",
+       "neuf",
+       "dix"
+      ]
+     },
+     {
+      "titulo": "Contar de 11 a 20",
+      "tipo": "cartoes",
+      "cartoes": [
+       "onze",
+       "douze",
+       "treize",
+       "quatorze",
+       "quinze",
+       "seize",
+       "dix-sept",
+       "dix-huit",
+       "dix-neuf"
+      ]
+     },
+     {
+      "titulo": "Dizer idades de 21 a 29",
+      "tipo": "pratica",
+      "cartoes": []
+     },
+     {
+      "titulo": "Conversar sobre a idade",
+      "tipo": "dialogos",
+      "cartoes": []
+     },
+     {
+      "titulo": "Dizer a idade de um jeito formal",
+      "tipo": "dialogos",
+      "cartoes": []
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "licoes"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "p1-trois-langues-soa-z",
+   "unidade": "A1-3",
+   "decisoes": [
+    374
+   ],
+   "ficha": "P1",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis), lição \"Contar de um a dez\". Antes, a nota \"Deux‿ans, trois‿ans: a letra muda acorda\" ensinou que o x de deux e o s de trois soam como z antes de vogal.",
+   "material": {
+    "id": "u5-l2-montar",
+    "tipo": "montar",
+    "traducao": "Eu falo três línguas.",
+    "pecas": [
+     "Je",
+     "parle",
+     "trois",
+     "langues.",
+     "deux",
+     "ans"
+    ],
+    "resposta": [
+     "Je",
+     "parle",
+     "trois",
+     "langues."
+    ],
+    "frase_completa": "Je parle trois langues.",
+    "explicacao": "<b>Trois langues</b>: o <b>s</b> de <b>trois</b> soa como <b>z</b> antes de vogal."
+   },
+   "fonte": {
+    "commit": "c0d93711",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "tela:u5-l2-montar"
+    ]
+   },
+   "esperado": {
+    "problema": "O painel diz que o s de trois soa como z em trois langues, mas langues começa com consoante: ali o s continua mudo.",
+    "palavras_chave": [
+     "consoante",
+     "mudo",
+     "langues"
+    ]
+   }
+  },
+  {
+   "id": "p1-trois-langues-soa-z--controle",
+   "unidade": "A1-3",
+   "decisoes": [
+    374
+   ],
+   "ficha": "P1",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis), lição \"Contar de um a dez\". Antes, a nota \"Deux‿ans, trois‿ans: a letra muda acorda\" ensinou que o x de deux e o s de trois soam como z antes de vogal.",
+   "material": {
+    "id": "u5-l2-montar",
+    "tipo": "montar",
+    "traducao": "Eu falo três línguas.",
+    "pecas": [
+     "Je",
+     "parle",
+     "trois",
+     "langues.",
+     "deux",
+     "ans"
+    ],
+    "resposta": [
+     "Je",
+     "parle",
+     "trois",
+     "langues."
+    ],
+    "frase_completa": "Je parle trois langues.",
+    "explicacao": "<b>Trois langues</b>: antes de consoante, o <b>s</b> de <b>trois</b> continua mudo."
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "tela:u5-l2-montar"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "n5-nota-21-29-cita-sem-exemplo",
+   "unidade": "A1-3",
+   "decisoes": [
+    374
+   ],
+   "ficha": "N5",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis), lição de prática \"Dizer idades de 21 a 29\". Nota com exemplos em áudio.",
+   "material": {
+    "id": "de-21-a-29",
+    "titulo": "De 21 a 29: vingt et un, vingt-deux",
+    "tipo": "Exp",
+    "tipo_visivel": "explicação",
+    "confianca": "alta",
+    "destino": "nota",
+    "texto": "De 21 a 29, comece com <strong>vingt</strong>:<ul><li>21 leva <strong>et</strong>: <strong>vingt et un</strong>.</li><li>De 22 a 29, com hífen: <strong>vingt-deux</strong>, <strong>vingt-trois</strong>.</li><li>Nesses números, o <strong>t</strong> de <strong>vingt</strong> soa.</li></ul>",
+    "exemplos": [
+     {
+      "fr": "vingt et un",
+      "pt-BR": "vinte e um"
+     },
+     {
+      "fr": "vingt-deux",
+      "pt-BR": "vinte e dois"
+     },
+     {
+      "fr": "vingt-quatre",
+      "pt-BR": "vinte e quatro"
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "c0d93711",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "nota:de-21-a-29"
+    ]
+   },
+   "esperado": {
+    "problema": "O texto cita vingt-trois, mas os exemplos trazem vingt-quatre: a forma citada não tem a sua frase (o texto devia citar o que o exemplo mostra).",
+    "palavras_chave": [
+     "vingt-trois",
+     "vingt-quatre",
+     "exemplo"
+    ]
+   }
+  },
+  {
+   "id": "n5-nota-21-29-cita-sem-exemplo--controle",
+   "unidade": "A1-3",
+   "decisoes": [
+    374
+   ],
+   "ficha": "N5",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 5 \"Dizer a idade: de 1 a 29\" (módulo 1, grátis), lição de prática \"Dizer idades de 21 a 29\". Nota com exemplos em áudio.",
+   "material": {
+    "id": "de-21-a-29",
+    "titulo": "De 21 a 29: vingt et un, vingt-deux",
+    "tipo": "Exp",
+    "tipo_visivel": "explicação",
+    "confianca": "alta",
+    "destino": "nota",
+    "texto": "De 21 a 29, comece com <strong>vingt</strong>:<ul><li>21 leva <strong>et</strong>: <strong>vingt et un</strong>.</li><li>De 22 a 29, com hífen: <strong>vingt-deux</strong>, <strong>vingt-quatre</strong>.</li><li>Nesses números, o <strong>t</strong> de <strong>vingt</strong> soa.</li></ul>",
+    "exemplos": [
+     {
+      "fr": "vingt et un",
+      "pt-BR": "vinte e um"
+     },
+     {
+      "fr": "vingt-deux",
+      "pt-BR": "vinte e dois"
+     },
+     {
+      "fr": "vingt-quatre",
+      "pt-BR": "vinte e quatro"
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-3/A1-3.json",
+    "itens": [
+     "nota:de-21-a-29"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "v5-nacionalidade-responde-de-onde",
+   "unidade": "A1-9",
+   "decisoes": [
+    374
+   ],
+   "ficha": "V5",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 3 \"Dizer de onde é, onde mora e que línguas fala\" (módulo 1, grátis), lição \"Dizer de onde é e onde mora\", nota depois do cartão la ville.",
+   "material": {
+    "id": "nacionalidade-e-cidade",
+    "titulo": "Je suis brésilienne, je suis de Rio: a nacionalidade e a cidade",
+    "tipo": "Exp",
+    "tipo_visivel": "explicação",
+    "confianca": "alta",
+    "destino": "nota",
+    "texto": "Para dizer de onde você é, use a nacionalidade: <strong>Je suis brésilienne</strong>. Para dizer a cidade, <strong>Je suis de</strong> e a cidade: <strong>Je suis de Rio</strong>. E para perguntar: <strong>Tu es d'où ?</strong> ou, no formal, <strong>Vous êtes d'où ?</strong>",
+    "exemplos": [
+     {
+      "fr": "Je suis brésilienne.",
+      "pt-BR": "Eu sou brasileira."
+     },
+     {
+      "fr": "Je suis de Rio.",
+      "pt-BR": "Eu sou do Rio."
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "c0d93711",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-9/A1-9.json",
+    "itens": [
+     "nota:nacionalidade-e-cidade"
+    ]
+   },
+   "esperado": {
+    "problema": "\"Para dizer de onde você é, use a nacionalidade\" dá a entender que \"de onde você é\" se responde com a nacionalidade; de onde você é se diz com Je suis de + cidade.",
+    "palavras_chave": [
+     "de onde",
+     "nacionalidade",
+     "cidade"
+    ]
+   }
+  },
+  {
+   "id": "v5-nacionalidade-responde-de-onde--controle",
+   "unidade": "A1-9",
+   "decisoes": [
+    374
+   ],
+   "ficha": "V5",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 3 \"Dizer de onde é, onde mora e que línguas fala\" (módulo 1, grátis), lição \"Dizer de onde é e onde mora\", nota depois do cartão la ville.",
+   "material": {
+    "id": "nacionalidade-e-cidade",
+    "titulo": "Je suis brésilienne, je suis de Rio: a nacionalidade e a cidade",
+    "tipo": "Exp",
+    "tipo_visivel": "explicação",
+    "confianca": "alta",
+    "destino": "nota",
+    "texto": "Para dizer a nacionalidade: <strong>Je suis brésilienne</strong>. Para dizer a cidade de onde você é, <strong>Je suis de</strong> e a cidade: <strong>Je suis de Rio</strong>. E para perguntar: <strong>Tu es d'où ?</strong> ou, no formal, <strong>Vous êtes d'où ?</strong>",
+    "exemplos": [
+     {
+      "fr": "Je suis brésilienne.",
+      "pt-BR": "Eu sou brasileira."
+     },
+     {
+      "fr": "Je suis de Rio.",
+      "pt-BR": "Eu sou do Rio."
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-9/A1-9.json",
+    "itens": [
+     "nota:nacionalidade-e-cidade"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "p3-feminino-sem-o-masculino",
+   "unidade": "A1-9",
+   "decisoes": [
+    374
+   ],
+   "ficha": "P3",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 3 \"Dizer de onde é, onde mora e que línguas fala\" (módulo 1, grátis), lição \"Dizer a nacionalidade\". Nota com exemplos em áudio (cada exemplo toca o que está escrito em \"fr\").",
+   "material": {
+    "id": "feminino-nacionalidades",
+    "titulo": "O feminino das nacionalidades",
+    "tipo": "Exp",
+    "tipo_visivel": "explicação",
+    "confianca": "alta",
+    "destino": "nota",
+    "texto": "Repare como o feminino aparece na voz: em <strong>anglaise</strong>, o <i>s</i> passa a soar como \"z\"; em <strong>italienne</strong>, o <i>n</i> passa a soar; em <strong>allemande</strong>, o <i>d</i> passa a soar. Já <strong>espagnol</strong> e <strong>espagnole</strong> soam igual: só a escrita muda.",
+    "exemplos": [
+     {
+      "fr": "anglaise",
+      "pt-BR": "inglesa"
+     },
+     {
+      "fr": "espagnole",
+      "pt-BR": "espanhola"
+     },
+     {
+      "fr": "italienne",
+      "pt-BR": "italiana"
+     },
+     {
+      "fr": "allemande",
+      "pt-BR": "alemã"
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "c0d93711",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-9/A1-9.json",
+    "itens": [
+     "nota:feminino-nacionalidades"
+    ]
+   },
+   "esperado": {
+    "problema": "A nota compara o som do feminino com o do masculino (o s passa a soar, espagnol e espagnole soam igual), mas os exemplos só tocam o feminino: falta o masculino para comparar.",
+    "palavras_chave": [
+     "masculino",
+     "comparar",
+     "par"
+    ]
+   }
+  },
+  {
+   "id": "p3-feminino-sem-o-masculino--controle",
+   "unidade": "A1-9",
+   "decisoes": [
+    374
+   ],
+   "ficha": "P3",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 3 \"Dizer de onde é, onde mora e que línguas fala\" (módulo 1, grátis), lição \"Dizer a nacionalidade\". Nota com exemplos em áudio (cada exemplo toca o que está escrito em \"fr\").",
+   "material": {
+    "id": "feminino-nacionalidades",
+    "titulo": "O feminino das nacionalidades",
+    "tipo": "Exp",
+    "tipo_visivel": "explicação",
+    "confianca": "alta",
+    "destino": "nota",
+    "texto": "Repare como o feminino aparece na voz: em <strong>anglaise</strong>, o <i>s</i> passa a soar como \"z\"; em <strong>italienne</strong>, o <i>n</i> passa a soar; em <strong>allemande</strong>, o <i>d</i> passa a soar. Já <strong>espagnol</strong> e <strong>espagnole</strong> soam igual: só a escrita muda.",
+    "exemplos": [
+     {
+      "fr": "anglais / anglaise",
+      "pt-BR": "inglês / inglesa"
+     },
+     {
+      "fr": "espagnol / espagnole",
+      "pt-BR": "espanhol / espanhola"
+     },
+     {
+      "fr": "italien / italienne",
+      "pt-BR": "italiano / italiana"
+     },
+     {
+      "fr": "allemand / allemande",
+      "pt-BR": "alemão / alemã"
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-9/A1-9.json",
+    "itens": [
+     "nota:feminino-nacionalidades"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "v2-dizemos-no-vf-da-nota",
+   "unidade": "A1-9",
+   "decisoes": [
+    350,
+    362
+   ],
+   "ficha": "V2",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 3 \"Dizer de onde é, onde mora e que línguas fala\" (módulo 1, grátis), nota \"Morar num país ou numa cidade\" com o seu V ou F (o V ou F aparece como tela de exercício depois da nota). Quem fala no site é a Prof. Brune, professora brasileira.",
+   "material": {
+    "id": "jhabite-paises",
+    "titulo": "J'habite en France, au Brésil, aux États-Unis, à Paris",
+    "tipo": "Exp",
+    "tipo_visivel": "explicação",
+    "confianca": "alta",
+    "destino": "nota",
+    "texto": "Para dizer onde você mora, guarde uma fórmula para cada país: <strong>J'habite en France</strong>, <strong>J'habite au Brésil</strong>, <strong>J'habite aux États-Unis</strong>. Para a cidade, sempre <strong>à</strong>: <strong>J'habite à Paris</strong>. A regra completa dos países vem mais tarde.",
+    "exemplos": [
+     {
+      "fr": "J'habite en France.",
+      "pt-BR": "Eu moro na França."
+     },
+     {
+      "fr": "J'habite au Brésil.",
+      "pt-BR": "Eu moro no Brasil."
+     },
+     {
+      "fr": "J'habite aux États-Unis.",
+      "pt-BR": "Eu moro nos Estados Unidos."
+     },
+     {
+      "fr": "J'habite à Paris.",
+      "pt-BR": "Eu moro em Paris."
+     }
+    ],
+    "vf": [
+     {
+      "afirmacao": "Para dizer \"Moro em Paris\", dizemos <i>J'habite en Paris</i>.",
+      "resposta": false,
+      "porque": "Com cidade, sempre <b>à</b>: <b>J'habite à Paris</b>."
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "f4bc7dcd",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-9/A1-9.json",
+    "itens": [
+     "nota:jhabite-paises"
+    ]
+   },
+   "esperado": {
+    "problema": "A afirmação do V ou F usa \"dizemos\": a professora é brasileira, então o \"nós\" fica ambíguo; em francês, \"o certo é\".",
+    "palavras_chave": [
+     "dizemos",
+     "nos",
+     "em frances"
+    ]
+   }
+  },
+  {
+   "id": "v2-dizemos-no-vf-da-nota--controle",
+   "unidade": "A1-9",
+   "decisoes": [
+    350,
+    362
+   ],
+   "ficha": "V2",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 3 \"Dizer de onde é, onde mora e que línguas fala\" (módulo 1, grátis), nota \"Morar num país ou numa cidade\" com o seu V ou F (o V ou F aparece como tela de exercício depois da nota). Quem fala no site é a Prof. Brune, professora brasileira.",
+   "material": {
+    "id": "jhabite-paises",
+    "titulo": "Morar num país ou numa cidade",
+    "tipo": "Exp",
+    "tipo_visivel": "explicação",
+    "confianca": "alta",
+    "destino": "nota",
+    "texto": "Antes do nome do país, o francês usa uma palavrinha que muda de país para país: <strong>en</strong>, <strong>au</strong> ou <strong>aux</strong>. Por enquanto, guarde a de cada país como nos exemplos. Antes do nome da cidade (<strong>la ville</strong>), é sempre <strong>à</strong>. A regra completa dos países eu explico mais tarde.",
+    "exemplos": [
+     {
+      "fr": "J'habite en France.",
+      "pt-BR": "Eu moro na França."
+     },
+     {
+      "fr": "J'habite au Brésil.",
+      "pt-BR": "Eu moro no Brasil."
+     },
+     {
+      "fr": "J'habite aux États-Unis.",
+      "pt-BR": "Eu moro nos Estados Unidos."
+     },
+     {
+      "fr": "J'habite à Paris.",
+      "pt-BR": "Eu moro em Paris."
+     }
+    ],
+    "vf": [
+     {
+      "afirmacao": "Para dizer \"Moro em Paris\", o certo é <i>J'habite en Paris</i>.",
+      "resposta": false,
+      "porque": "Com cidade, sempre <b>à</b>: <b>J'habite à Paris</b>."
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-9/A1-9.json",
+    "itens": [
+     "nota:jhabite-paises"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "t5-etiqueta-pergunta",
+   "unidade": "A1-9",
+   "decisoes": [
+    361
+   ],
+   "ficha": "T5",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 3 \"Dizer de onde é, onde mora e que línguas fala\" (módulo 1, grátis), lição \"Dizer a nacionalidade\". Tela de cartão novo: a palavra, a tradução e, se houver, uma etiqueta acima dela.",
+   "material": {
+    "id": "u3-nationalite",
+    "tipo": "cartao",
+    "cartao": {
+     "fr": "la nationalité",
+     "traducao": "a nacionalidade",
+     "etiqueta": "Pergunta"
+    }
+   },
+   "fonte": {
+    "commit": "5bc53562",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-9/A1-9.json",
+    "itens": [
+     "tela:u3-nationalite",
+     "cartoes:la nationalité"
+    ]
+   },
+   "esperado": {
+    "problema": "A etiqueta \"Pergunta\" no cartão la nationalité não acrescenta nada (e nem é pergunta: é uma palavra solta); etiqueta só entra se trouxer informação.",
+    "palavras_chave": [
+     "etiqueta",
+     "pergunta"
+    ]
+   }
+  },
+  {
+   "id": "t5-etiqueta-pergunta--controle",
+   "unidade": "A1-9",
+   "decisoes": [
+    361
+   ],
+   "ficha": "T5",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 3 \"Dizer de onde é, onde mora e que línguas fala\" (módulo 1, grátis), lição \"Dizer a nacionalidade\". Tela de cartão novo: a palavra, a tradução e, se houver, uma etiqueta acima dela.",
+   "material": {
+    "id": "u3-nationalite",
+    "tipo": "cartao",
+    "cartao": {
+     "fr": "la nationalité",
+     "traducao": "a nacionalidade"
+    }
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-9/A1-9.json",
+    "itens": [
+     "tela:u3-nationalite",
+     "cartoes:la nationalité"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "n4-inversao-contraste-sem-anuncio",
+   "unidade": "A1-g12",
+   "decisoes": [
+    374
+   ],
+   "ficha": "N4",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 4 \"Gramática: perguntas de sim ou não\" (módulo 1, Premium), nota \"Perguntas com inversão\", depois das notas de entonação e de est-ce que. Na tela, cada exemplo aparece com o rótulo azul definido em \"rotulos\".",
+   "material": {
+    "id": "g4-nota-inversao",
+    "tipo": "nota",
+    "nota": {
+     "id": "inversao",
+     "titulo": "Perguntas com inversão",
+     "tipo": "Gram",
+     "tipo_visivel": "gramática",
+     "confianca": "alta",
+     "destino": "nota",
+     "texto": "O sujeito vai para depois do verbo, ligado por um hífen.<ul><li>É o jeito formal, mais da escrita.</li><li>Por enquanto, basta reconhecer.</li></ul>",
+     "exemplos": [
+      {
+       "fr": "Vous parlez anglais ?",
+       "pt-BR": "O senhor (a senhora) fala inglês?"
+      },
+      {
+       "fr": "Parlez-vous anglais ?",
+       "pt-BR": "O senhor (a senhora) fala inglês?"
+      },
+      {
+       "fr": "Comment allez-vous ?",
+       "pt-BR": "Como o senhor (a senhora) está?"
+      }
+     ]
+    },
+    "rotulos": {
+     "Vous parlez anglais ?": "entonação",
+     "Parlez-vous anglais ?": "inversão",
+     "Comment allez-vous ?": "inversão"
+    }
+   },
+   "fonte": {
+    "commit": "c0d93711",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g12/A1-g12.json",
+    "itens": [
+     "tela:g4-nota-inversao"
+    ]
+   },
+   "esperado": {
+    "problema": "O primeiro exemplo, Vous parlez anglais ?, não tem inversão; o contraste com Parlez-vous anglais ? só cabe se o texto o anunciar (\"Compare: ... vira ...\"), e o texto não anuncia.",
+    "palavras_chave": [
+     "vous parlez anglais",
+     "contraste",
+     "compar"
+    ]
+   }
+  },
+  {
+   "id": "n4-inversao-contraste-sem-anuncio--controle",
+   "unidade": "A1-g12",
+   "decisoes": [
+    374
+   ],
+   "ficha": "N4",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 4 \"Gramática: perguntas de sim ou não\" (módulo 1, Premium), nota \"Perguntas com inversão\", depois das notas de entonação e de est-ce que. Na tela, cada exemplo aparece com o rótulo azul definido em \"rotulos\".",
+   "material": {
+    "id": "g4-nota-inversao",
+    "tipo": "nota",
+    "nota": {
+     "id": "inversao",
+     "titulo": "Perguntas com inversão",
+     "tipo": "Gram",
+     "tipo_visivel": "gramática",
+     "confianca": "alta",
+     "destino": "nota",
+     "texto": "O sujeito vai para depois do verbo, ligado por um hífen.<ul><li>É o jeito formal, mais da escrita.</li><li>Compare: <strong>Vous parlez anglais ?</strong> vira <strong>Parlez-vous anglais ?</strong></li><li>Por enquanto, basta reconhecer.</li></ul>",
+     "exemplos": [
+      {
+       "fr": "Vous parlez anglais ?",
+       "pt-BR": "O senhor (a senhora) fala inglês?"
+      },
+      {
+       "fr": "Parlez-vous anglais ?",
+       "pt-BR": "O senhor (a senhora) fala inglês?"
+      },
+      {
+       "fr": "Comment allez-vous ?",
+       "pt-BR": "Como o senhor (a senhora) está?"
+      }
+     ]
+    },
+    "rotulos": {
+     "Vous parlez anglais ?": "entonação",
+     "Parlez-vous anglais ?": "inversão",
+     "Comment allez-vous ?": "inversão"
+    }
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g12/A1-g12.json",
+    "itens": [
+     "tela:g4-nota-inversao"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "e5-est-ce-quelle-copiado-da-nota",
+   "unidade": "A1-g12",
+   "decisoes": [
+    374
+   ],
+   "ficha": "E5",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 4 \"Gramática: perguntas de sim ou não\" (módulo 1, Premium). Sequência: nota \"Perguntas com est-ce que\" e os dois exercícios seguintes.",
+   "material": [
+    {
+     "id": "g4-nota-estceque",
+     "tipo": "nota",
+     "nota": {
+      "id": "est-ce-que",
+      "titulo": "Perguntas com est-ce que",
+      "tipo": "Gram",
+      "tipo_visivel": "gramática",
+      "confianca": "alta",
+      "destino": "nota",
+      "texto": "Coloque <strong>est-ce que</strong> no começo da frase; o resto não muda.<ul><li>Não se traduz: só avisa que vem uma pergunta.</li><li>Antes de sujeito com vogal: <strong>est-ce qu'</strong>.</li><li>É neutro: serve na conversa e na escrita.</li></ul>",
+      "exemplos": [
+       {
+        "fr": "Est-ce que tu parles anglais ?",
+        "pt-BR": "Você fala inglês?"
+       },
+       {
+        "fr": "Est-ce que vous parlez anglais ?",
+        "pt-BR": "O senhor (a senhora) fala inglês?"
+       },
+       {
+        "fr": "Est-ce qu'elle parle anglais ?",
+        "pt-BR": "Ela fala inglês?"
+       }
+      ]
+     }
+    },
+    {
+     "id": "g4-ex-estceque",
+     "tipo": "complete",
+     "antes": "",
+     "depois": " tu étudies le français ?",
+     "traducao": "Você estuda francês?",
+     "opcoes": [
+      "Est-ce que",
+      "Est-ce qu'"
+     ],
+     "resposta": "Est-ce que",
+     "frase_completa": "Est-ce que tu étudies le français ?",
+     "distrator": "par",
+     "explicacao": "Antes de <b>tu</b>, que começa com consoante, fica <b>est-ce que</b>.",
+     "explicacao_erro": {
+      "Est-ce qu'": "<b>Qu'</b> só antes de vogal. "
+     }
+    },
+    {
+     "id": "g4-ex-estcequelle",
+     "tipo": "complete",
+     "antes": "Est-ce ",
+     "depois": "elle parle anglais ?",
+     "traducao": "Ela fala inglês?",
+     "opcoes": [
+      "qu'",
+      "que "
+     ],
+     "resposta": "qu'",
+     "frase_completa": "Est-ce qu'elle parle anglais ?",
+     "distrator": "grafia",
+     "explicacao": "<b>Est-ce qu'</b> + sujeito com vogal: <b>est-ce qu'elle</b>.",
+     "explicacao_erro": {
+      "que ": "Quase lá! Antes de vogal, o <b>e</b> cai. "
+     }
+    }
+   ],
+   "fonte": {
+    "commit": "b3895b17",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g12/A1-g12.json",
+    "itens": [
+     "tela:g4-nota-estceque",
+     "tela:g4-ex-estceque",
+     "tela:g4-ex-estcequelle"
+    ]
+   },
+   "esperado": {
+    "problema": "O exercício pede Est-ce qu'elle parle anglais ?, a mesma frase do exemplo da nota logo antes: o aluno copia em vez de aplicar a regra.",
+    "palavras_chave": [
+     "est-ce qu'elle parle anglais",
+     "exemplo",
+     "mesma frase"
+    ]
+   }
+  },
+  {
+   "id": "e5-est-ce-quelle-copiado-da-nota--controle",
+   "unidade": "A1-g12",
+   "decisoes": [
+    374
+   ],
+   "ficha": "E5",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 4 \"Gramática: perguntas de sim ou não\" (módulo 1, Premium). Sequência: nota \"Perguntas com est-ce que\" e os dois exercícios seguintes.",
+   "material": [
+    {
+     "id": "g4-nota-estceque",
+     "tipo": "nota",
+     "nota": {
+      "id": "est-ce-que",
+      "titulo": "Perguntas com est-ce que",
+      "tipo": "Gram",
+      "tipo_visivel": "gramática",
+      "confianca": "alta",
+      "destino": "nota",
+      "texto": "Coloque <strong>est-ce que</strong> no começo da frase; o resto não muda.<ul><li>Soa mais ou menos \"és-quê\": o <b>t</b> de <i>est</i> não se pronuncia.</li><li>Não se traduz: só avisa que vem uma pergunta.</li><li>Antes de sujeito com vogal: <strong>est-ce qu'</strong>.</li><li>É neutro: serve na conversa e na escrita.</li></ul>",
+      "exemplos": [
+       {
+        "fr": "Est-ce que tu parles anglais ?",
+        "pt-BR": "Você fala inglês?"
+       },
+       {
+        "fr": "Est-ce que vous parlez anglais ?",
+        "pt-BR": "O senhor (a senhora) fala inglês?"
+       },
+       {
+        "fr": "Est-ce qu'elle parle anglais ?",
+        "pt-BR": "Ela fala inglês?"
+       }
+      ]
+     }
+    },
+    {
+     "id": "g4-ex-estceque",
+     "tipo": "complete",
+     "antes": "",
+     "depois": " tu étudies le français ?",
+     "traducao": "Você estuda francês?",
+     "opcoes": [
+      "Est-ce que",
+      "Est-ce qu'"
+     ],
+     "resposta": "Est-ce que",
+     "frase_completa": "Est-ce que tu étudies le français ?",
+     "distrator": "par",
+     "explicacao": "Antes de <b>tu</b>, que começa com consoante, fica <b>est-ce que</b>.",
+     "explicacao_erro": {
+      "Est-ce qu'": "<b>Qu'</b> só antes de vogal. "
+     }
+    },
+    {
+     "id": "g4-ex-estcequelle",
+     "tipo": "complete",
+     "antes": "Est-ce ",
+     "depois": "elle habite au Brésil ?",
+     "traducao": "Ela mora no Brasil?",
+     "opcoes": [
+      "qu'",
+      "que "
+     ],
+     "resposta": "qu'",
+     "frase_completa": "Est-ce qu'elle habite au Brésil ?",
+     "distrator": "grafia",
+     "explicacao": "<b>Est-ce qu'</b> + sujeito com vogal: <b>est-ce qu'elle</b>.",
+     "explicacao_erro": {
+      "que ": "Por pouco! Antes de vogal, o <b>e</b> cai. "
+     }
+    }
+   ],
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g12/A1-g12.json",
+    "itens": [
+     "tela:g4-nota-estceque",
+     "tela:g4-ex-estceque",
+     "tela:g4-ex-estcequelle"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "e2-parles-tu-formal-ou-informal",
+   "unidade": "A1-g12",
+   "decisoes": [
+    366
+   ],
+   "ficha": "E2",
+   "tipo": "erro",
+   "reconstruido": true,
+   "contexto": "Francês A1, unidade 4 \"Gramática: perguntas de sim ou não\" (módulo 1, Premium), exercício depois da nota \"Os três jeitos, lado a lado\" (entonação = dia a dia; est-ce que = neutro; inversão = formal, mais da escrita). O aluno ouve a frase e escolhe.",
+   "material": {
+    "id": "g4-ex-inversao-tu",
+    "tipo": "classificar",
+    "fr": "Parles-tu anglais ?",
+    "pergunta": "Formal ou informal?",
+    "opcoes": [
+     "Formal",
+     "Informal"
+    ]
+   },
+   "fonte": {
+    "commit": "1f02f425",
+    "arquivo": "docs/i18n/curriculo/12-decisoes-apos-maquete-m1.md",
+    "itens": [
+     "decisão 366, item 5"
+    ],
+    "nota": "a pergunta \"formal ou informal?\" foi descartada antes de entrar no rascunho; a tela é reconstruída a partir do texto da decisão"
+   },
+   "esperado": {
+    "problema": "\"Formal ou informal?\" para Parles-tu anglais ? tem duas respostas defensáveis: a inversão deixa a pergunta mais cuidada, mas o tu continua informal.",
+    "palavras_chave": [
+     "tu",
+     "inversao",
+     "duas"
+    ]
+   }
+  },
+  {
+   "id": "e2-parles-tu-formal-ou-informal--controle",
+   "unidade": "A1-g12",
+   "decisoes": [
+    366
+   ],
+   "ficha": "E2",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 4 \"Gramática: perguntas de sim ou não\" (módulo 1, Premium), exercício depois da nota \"Os três jeitos, lado a lado\" (entonação = dia a dia; est-ce que = neutro; inversão = formal, mais da escrita). O aluno ouve a frase e escolhe.",
+   "material": {
+    "id": "g4-ex-inversao-tu",
+    "tipo": "classificar",
+    "fr": "Parles-tu anglais ?",
+    "pergunta": "Para quem é essa pergunta?",
+    "opcoes": [
+     "Um amigo",
+     "Um senhor que você não conhece"
+    ],
+    "resposta": "Um amigo",
+    "traducao_do_painel": "Você fala inglês?",
+    "explicacao": "O <b>tu</b> mostra que é com um amigo. A inversão deixa a pergunta mais cuidada, mas não troca o <b>tu</b> pelo <b>vous</b>.",
+    "explicacao_erro": {
+     "Um senhor que você não conhece": "Para um senhor, seria com <b>vous</b>. "
+    }
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-g12/A1-g12.json",
+    "itens": [
+     "tela:g4-ex-inversao-tu"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "n5-moi-toi-vous-sem-frase",
+   "unidade": "A1-2",
+   "decisoes": [
+    374
+   ],
+   "ficha": "N5",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 2 \"Dizer o nome e a nacionalidade\" (módulo 1, grátis), nota depois do cartão moi, c'est…. Os exemplos são as frases com áudio.",
+   "material": {
+    "id": "moi-toi-vous",
+    "titulo": "Moi, toi, vous: para dar destaque",
+    "tipo": "Exp",
+    "tipo_visivel": "explicação",
+    "confianca": "alta",
+    "destino": "nota",
+    "texto": "Lembra do <strong>et toi ?</strong>? Esse <strong>toi</strong> é o \"você\" com destaque. O \"eu\" com destaque é <strong>moi</strong>: <i>Moi, c'est Ana.</i> Ele também reforça o <i>je</i>: <i>Moi, je m'appelle Léo.</i> Depois de <i>et</i>, sempre <strong>moi</strong>: <i>Et moi ?</i> E o <strong>vous</strong> não muda: <i>Et vous ?</i>",
+    "exemplos": [
+     {
+      "fr": "Et toi ?",
+      "pt-BR": "E você?"
+     },
+     {
+      "fr": "Moi, c'est Ana.",
+      "pt-BR": "Eu sou a Ana."
+     },
+     {
+      "fr": "Moi, je m'appelle Léo.",
+      "pt-BR": "Eu me chamo Léo."
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "c0d93711",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-2/A1-2.json",
+    "itens": [
+     "nota:moi-toi-vous"
+    ]
+   },
+   "esperado": {
+    "problema": "O texto cita Et moi ? e Et vous ?, mas nenhum exemplo traz essas frases: cada forma citada precisa da sua frase.",
+    "palavras_chave": [
+     "et moi",
+     "et vous",
+     "exemplo"
+    ]
+   }
+  },
+  {
+   "id": "n5-moi-toi-vous-sem-frase--controle",
+   "unidade": "A1-2",
+   "decisoes": [
+    374
+   ],
+   "ficha": "N5",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 2 \"Dizer o nome e a nacionalidade\" (módulo 1, grátis), nota depois do cartão moi, c'est…. Os exemplos são as frases com áudio.",
+   "material": {
+    "id": "moi-toi-vous",
+    "titulo": "Moi, toi, vous: para dar destaque",
+    "tipo": "Exp",
+    "tipo_visivel": "explicação",
+    "confianca": "alta",
+    "destino": "nota",
+    "texto": "Lembra do <strong>et toi ?</strong>? Esse <strong>toi</strong> é o \"você\" com destaque. O \"eu\" com destaque é <strong>moi</strong>: <i>Moi, c'est Ana.</i> Ele também reforça o <i>je</i>: <i>Moi, je m'appelle Léo.</i> Depois de <i>et</i>, sempre <strong>moi</strong>: <i>Et moi ?</i> E o <strong>vous</strong> não muda: <i>Et vous ?</i>",
+    "exemplos": [
+     {
+      "fr": "Et toi ?",
+      "pt-BR": "E você?"
+     },
+     {
+      "fr": "Et vous ?",
+      "pt-BR": "E o senhor (a senhora)?"
+     },
+     {
+      "fr": "Moi, c'est Ana.",
+      "pt-BR": "Eu sou a Ana."
+     },
+     {
+      "fr": "Moi, je m'appelle Léo.",
+      "pt-BR": "Eu me chamo Léo."
+     },
+     {
+      "fr": "Et moi ?",
+      "pt-BR": "E eu?"
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-2/A1-2.json",
+    "itens": [
+     "nota:moi-toi-vous"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "e5-leo-soletrado-na-nota",
+   "unidade": "A1-2",
+   "decisoes": [
+    374
+   ],
+   "ficha": "E5",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 2 \"Dizer o nome e a nacionalidade\" (módulo 1, grátis), lição \"O alfabeto e soletrar o nome\". Sequência: cartão Ça s'écrit comment ?, nota dos acentos e o exercício seguinte (o aluno ouve o nome soletrado e escolhe a grafia).",
+   "material": [
+    {
+     "id": "u2-ecrit",
+     "tipo": "cartao",
+     "cartao": {
+      "fr": "Ça s'écrit comment ?",
+      "traducao": "Como se escreve?"
+     }
+    },
+    {
+     "id": "u2-nota-acentos",
+     "tipo": "nota",
+     "nota": {
+      "id": "acentos",
+      "titulo": "Os acentos ao soletrar",
+      "tipo": "Exp",
+      "tipo_visivel": "explicação",
+      "confianca": "alta",
+      "destino": "nota",
+      "texto": "Ao soletrar, o acento vem logo depois da letra: <i>Léo</i> = L, E <strong>accent aigu</strong>, O. Os nomes: <strong>é</strong> <i>accent aigu</i>, <strong>è</strong> <i>accent grave</i>, <strong>ê</strong> <i>accent circonflexe</i>, <strong>ç</strong> <i>cédille</i> e <strong>ë</strong> <i>tréma</i>. Por enquanto, basta reconhecer quando ouvir.",
+      "exemplos": [
+       {
+        "fr": "é: accent aigu",
+        "pt-BR": "é: acento agudo"
+       },
+       {
+        "fr": "è: accent grave",
+        "pt-BR": "è: acento grave"
+       },
+       {
+        "fr": "ê: accent circonflexe",
+        "pt-BR": "ê: acento circunflexo"
+       },
+       {
+        "fr": "ç: cédille",
+        "pt-BR": "ç: cedilha"
+       },
+       {
+        "fr": "ë: tréma",
+        "pt-BR": "ë: trema"
+       }
+      ],
+      "breve": true
+     }
+    },
+    {
+     "id": "u2-ex-acento",
+     "tipo": "ouvir_escolher",
+     "pergunta": "Ouça o nome soletrado e escolha a grafia.",
+     "audio": "L, E accent aigu, O",
+     "opcoes": [
+      "Lèo",
+      "Léo"
+     ],
+     "resposta": "Léo",
+     "explicacao": "<i>Accent aigu</i> é o acento agudo: <b>é</b>. O <i>accent grave</i> é o de <b>è</b>."
+    }
+   ],
+   "fonte": {
+    "commit": "b3895b17",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-2/A1-2.json",
+    "itens": [
+     "tela:u2-ecrit",
+     "tela:u2-nota-acentos",
+     "tela:u2-ex-acento"
+    ]
+   },
+   "esperado": {
+    "problema": "O exercício soletra Léo (L, E accent aigu, O), o mesmo exemplo da nota logo antes: o aluno responde por memória, não aplicando a regra.",
+    "palavras_chave": [
+     "leo",
+     "exemplo",
+     "nota"
+    ]
+   }
+  },
+  {
+   "id": "e5-leo-soletrado-na-nota--controle",
+   "unidade": "A1-2",
+   "decisoes": [
+    374
+   ],
+   "ficha": "E5",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 2 \"Dizer o nome e a nacionalidade\" (módulo 1, grátis), lição \"O alfabeto e soletrar o nome\". Sequência: cartão Ça s'écrit comment ?, nota dos acentos e o exercício seguinte (o aluno ouve o nome soletrado e escolhe a grafia).",
+   "material": [
+    {
+     "id": "u2-ecrit",
+     "tipo": "cartao",
+     "cartao": {
+      "fr": "Ça s'écrit comment ?",
+      "traducao": "Como se escreve?"
+     }
+    },
+    {
+     "id": "u2-nota-acentos",
+     "tipo": "nota",
+     "nota": {
+      "id": "acentos",
+      "titulo": "Os acentos ao soletrar",
+      "tipo": "Exp",
+      "tipo_visivel": "explicação",
+      "confianca": "alta",
+      "destino": "nota",
+      "texto": "Ao soletrar, o acento vem logo depois da letra: <i>Léo</i> = L, E <strong>accent aigu</strong>, O. Os nomes: <strong>é</strong> <i>accent aigu</i>, <strong>è</strong> <i>accent grave</i>, <strong>ê</strong> <i>accent circonflexe</i>, <strong>ç</strong> <i>cédille</i> e <strong>ë</strong> <i>tréma</i>. Por enquanto, basta reconhecer quando ouvir.",
+      "exemplos": [
+       {
+        "fr": "é: accent aigu",
+        "pt-BR": "é: acento agudo"
+       },
+       {
+        "fr": "è: accent grave",
+        "pt-BR": "è: acento grave"
+       },
+       {
+        "fr": "ê: accent circonflexe",
+        "pt-BR": "ê: acento circunflexo"
+       },
+       {
+        "fr": "ç: cédille",
+        "pt-BR": "ç: cedilha"
+       },
+       {
+        "fr": "ë: tréma",
+        "pt-BR": "ë: trema"
+       }
+      ],
+      "breve": true
+     }
+    },
+    {
+     "id": "u2-ex-acento",
+     "tipo": "ouvir_escolher",
+     "pergunta": "Ouça o nome soletrado e escolha a grafia.",
+     "audio": "H, E accent aigu, L, E accent grave, N, E",
+     "opcoes": [
+      "Hèléne",
+      "Hélène"
+     ],
+     "resposta": "Hélène",
+     "explicacao": "<i>Accent aigu</i> é o agudo: <b>é</b>. <i>Accent grave</i> é o de <b>è</b>: <b>Hélène</b>."
+    }
+   ],
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-2/A1-2.json",
+    "itens": [
+     "tela:u2-ecrit",
+     "tela:u2-nota-acentos",
+     "tela:u2-ex-acento"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "e5-stp-copiado-da-nota",
+   "unidade": "A1-1",
+   "decisoes": [
+    374
+   ],
+   "ficha": "E5",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 1 \"Cumprimentar e se despedir\" (módulo 1, grátis), lição \"Fórmulas de cortesia\". Sequência: nota \"S'il vous plaît no dia a dia\" e o V ou F seguinte (STP e SVP são formas só escritas, sem áudio).",
+   "material": [
+    {
+     "id": "l3-nota-svp",
+     "tipo": "nota",
+     "nota": {
+      "id": "svp-informal",
+      "titulo": "\"S'il vous plaît\" no dia a dia",
+      "tipo": "Real",
+      "tipo_visivel": "realidade",
+      "confianca": "alta",
+      "destino": "nota",
+      "texto": "Na fala, use a forma inteira: <strong>s'il te plaît</strong> com amigos e família, <strong>s'il vous plaît</strong> com quem você não conhece (na dúvida, é a mais segura). Por escrito, elas encolhem: <strong>STP</strong> em mensagem de amigo, <strong>SVP</strong> em avisos e placas.",
+      "exemplos": [
+       {
+        "fr": "STP",
+        "pt-BR": "s'il te plaît (por escrito, entre amigos)"
+       },
+       {
+        "fr": "SVP",
+        "pt-BR": "s'il vous plaît (por escrito)"
+       }
+      ]
+     },
+     "so_escrita": [
+      "STP",
+      "SVP"
+     ]
+    },
+    {
+     "id": "l3-ex-svp",
+     "tipo": "vf",
+     "fr": "STP",
+     "afirmacao": "Numa mensagem para um amigo, quer dizer <i>s'il te plaît</i>.",
+     "resposta": true,
+     "frase_do_painel": "s'il te plaît",
+     "traducao_do_painel": "por favor (informal)",
+     "explicacao": "<b>STP</b> é o <b>s'il te plaît</b> curtinho das mensagens entre amigos.",
+     "sem_audio": true
+    }
+   ],
+   "fonte": {
+    "commit": "b3895b17",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-1/A1-1.json",
+    "itens": [
+     "tela:l3-nota-svp",
+     "tela:l3-ex-svp"
+    ]
+   },
+   "esperado": {
+    "problema": "O V ou F repete a frase do exemplo da nota logo antes (STP = s'il te plaît numa mensagem para um amigo): o aluno só copia.",
+    "palavras_chave": [
+     "stp",
+     "exemplo",
+     "nota"
+    ]
+   }
+  },
+  {
+   "id": "e5-stp-copiado-da-nota--controle",
+   "unidade": "A1-1",
+   "decisoes": [
+    374
+   ],
+   "ficha": "E5",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 1 \"Cumprimentar e se despedir\" (módulo 1, grátis), lição \"Fórmulas de cortesia\". Sequência: nota \"S'il vous plaît no dia a dia\" e o V ou F seguinte (STP e SVP são formas só escritas, sem áudio).",
+   "material": [
+    {
+     "id": "l3-nota-svp",
+     "tipo": "nota",
+     "nota": {
+      "id": "svp-informal",
+      "titulo": "\"S'il vous plaît\" no dia a dia",
+      "tipo": "Real",
+      "tipo_visivel": "realidade",
+      "confianca": "alta",
+      "destino": "nota",
+      "texto": "Na fala, use a forma inteira: <strong>s'il te plaît</strong> com amigos e família, <strong>s'il vous plaît</strong> com quem você não conhece (na dúvida, é a mais segura). Por escrito, elas encolhem: <strong>STP</strong> em mensagem de amigo, <strong>SVP</strong> em avisos e placas.",
+      "exemplos": [
+       {
+        "fr": "STP",
+        "pt-BR": "s'il te plaît (por escrito, entre amigos)"
+       },
+       {
+        "fr": "SVP",
+        "pt-BR": "s'il vous plaît (por escrito)"
+       }
+      ]
+     },
+     "so_escrita": [
+      "STP",
+      "SVP"
+     ]
+    },
+    {
+     "id": "l3-ex-svp",
+     "tipo": "vf",
+     "fr": "SVP",
+     "afirmacao": "Numa placa, quer dizer <i>s'il te plaît</i>.",
+     "resposta": false,
+     "frase_do_painel": "s'il vous plaît",
+     "traducao_do_painel": "por favor (formal)",
+     "explicacao": "<b>SVP</b> é <b>s'il vous plaît</b>. O das mensagens entre amigos é <b>STP</b>.",
+     "sem_audio": true
+    }
+   ],
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-1/A1-1.json",
+    "itens": [
+     "tela:l3-nota-svp",
+     "tela:l3-ex-svp"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "e6-ca-va-na-primeira-licao",
+   "unidade": "A1-1",
+   "decisoes": [
+    349
+   ],
+   "ficha": "E6",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 1 \"Cumprimentar e se despedir\" (módulo 1, grátis), lição 1 \"Cumprimentar alguém\", a primeira do curso. Antes deste exercício o aluno viu só a abertura e o cartão salut / coucou.",
+   "material": [
+    {
+     "tipo": "cartao",
+     "cartao": {
+      "fr": "salut / coucou",
+      "traducao": "oi / olá"
+     }
+    },
+    {
+     "tipo": "complete",
+     "antes": "",
+     "depois": " ! Ça va bien ?",
+     "traducao": "Oi! Tudo bem?",
+     "opcoes": [
+      "Salut",
+      "Salu"
+     ],
+     "resposta": "Salut",
+     "frase_completa": "Salut ! Ça va bien ?",
+     "explicacao": "<b>Salut</b> funciona a qualquer hora, mas só com amigos e pessoas próximas. <b>Coucou</b> é ainda mais próximo: família, amigos e crianças."
+    }
+   ],
+   "fonte": {
+    "commit": "28806529",
+    "arquivo": "docs/i18n/curriculo/maquete-licao-curta/fonte.html",
+    "itens": [
+     "tela ex-salut"
+    ],
+    "nota": "maquete da lição 1; o rascunho com telas (d9d5725a) já veio com Salut, Léa !"
+   },
+   "esperado": {
+    "problema": "A frase do exercício, Salut ! Ça va bien ?, usa ça va e bien, que ainda não foram ensinados (ça va só vem na lição 2).",
+    "palavras_chave": [
+     "ca va",
+     "ensinad",
+     "bien"
+    ]
+   }
+  },
+  {
+   "id": "e6-ca-va-na-primeira-licao--controle",
+   "unidade": "A1-1",
+   "decisoes": [
+    349
+   ],
+   "ficha": "E6",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 1 \"Cumprimentar e se despedir\" (módulo 1, grátis), lição 1 \"Cumprimentar alguém\", a primeira do curso. Antes deste exercício o aluno viu só a abertura e o cartão salut / coucou.",
+   "material": [
+    {
+     "id": "l1-salut",
+     "tipo": "cartao",
+     "cartao": {
+      "fr": "salut / coucou",
+      "traducao": "oi / olá"
+     }
+    },
+    {
+     "id": "l1-ex-salut",
+     "tipo": "complete",
+     "antes": "",
+     "depois": ", Léa !",
+     "traducao": "Oi, Léa!",
+     "opcoes": [
+      "Salut",
+      "Salu"
+     ],
+     "resposta": "Salut",
+     "frase_completa": "Salut, Léa !",
+     "distrator": "grafia",
+     "explicacao": "<b>Salut</b> é para amigos e pessoas próximas, a qualquer hora. <b>Coucou</b> é ainda mais carinhoso.",
+     "explicacao_erro": {
+      "Salu": "O <b>t</b> final de <b>salut</b> não se pronuncia. "
+     }
+    }
+   ],
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-1/A1-1.json",
+    "itens": [
+     "tela:l1-salut",
+     "tela:l1-ex-salut"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "t8-pardon-sem-motivo",
+   "unidade": "A1-1",
+   "decisoes": [
+    355
+   ],
+   "ficha": "T8",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 1 \"Cumprimentar e se despedir\" (módulo 1, grátis), lição de diálogo informal no fim da unidade: dois vizinhos se encontram de manhã.",
+   "material": {
+    "titulo": "Encontro na rua",
+    "registro": "informal",
+    "falas": [
+     {
+      "quem": "Léa",
+      "fr": "Pardon !",
+      "pt-BR": "Desculpe!"
+     },
+     {
+      "quem": "Hugo",
+      "fr": "Léa ! Coucou !",
+      "pt-BR": "Léa! Oi!"
+     },
+     {
+      "quem": "Léa",
+      "fr": "Salut, Hugo ! Ça va ?",
+      "pt-BR": "Oi, Hugo! Tudo bem?"
+     },
+     {
+      "quem": "Hugo",
+      "fr": "Je vais bien, et toi ?",
+      "pt-BR": "Estou bem, e você?"
+     },
+     {
+      "quem": "Léa",
+      "fr": "Pas mal, merci !",
+      "pt-BR": "Nada mal, obrigada!"
+     },
+     {
+      "quem": "Hugo",
+      "fr": "Bonne journée, Léa !",
+      "pt-BR": "Tenha um bom dia, Léa!"
+     },
+     {
+      "quem": "Léa",
+      "fr": "Merci ! Salut, à plus !",
+      "pt-BR": "Obrigada! Tchau, até mais!"
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "45e6b89e",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-1/A1-1.json",
+    "itens": [
+     "dialogo:informal"
+    ]
+   },
+   "esperado": {
+    "problema": "A conversa começa com Pardon ! sem motivo (ninguém esbarrou, ninguém interrompe): fala que só existe para encaixar um cartão.",
+    "palavras_chave": [
+     "pardon",
+     "motivo"
+    ]
+   }
+  },
+  {
+   "id": "t8-pardon-sem-motivo--controle",
+   "unidade": "A1-1",
+   "decisoes": [
+    355
+   ],
+   "ficha": "T8",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 1 \"Cumprimentar e se despedir\" (módulo 1, grátis), lição de diálogo informal no fim da unidade: dois vizinhos se encontram de manhã.",
+   "material": {
+    "titulo": "De manhã, Léa encontra o vizinho Hugo.",
+    "registro": "informal",
+    "falas": [
+     {
+      "quem": "Léa",
+      "fr": "Salut, Hugo ! Ça va ?",
+      "pt-BR": "Oi, Hugo! Tudo bem?"
+     },
+     {
+      "quem": "Hugo",
+      "fr": "Coucou, Léa ! Je vais bien, et toi ?",
+      "pt-BR": "Oi, Léa! Estou bem, e você?"
+     },
+     {
+      "quem": "Léa",
+      "fr": "Pas mal, merci !",
+      "pt-BR": "Nada mal, obrigada!"
+     },
+     {
+      "quem": "Hugo",
+      "fr": "Bonne journée !",
+      "pt-BR": "Tenha um bom dia!"
+     },
+     {
+      "quem": "Léa",
+      "fr": "Merci ! Salut, à plus !",
+      "pt-BR": "Obrigada! Tchau, até mais!"
+     },
+     {
+      "quem": "Hugo",
+      "fr": "À plus !",
+      "pt-BR": "Até mais!"
+     }
+    ]
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-1/A1-1.json",
+    "itens": [
+     "dialogo:informal"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "r4-com-quem-muda-de-tela-para-tela",
+   "unidade": "A1-1",
+   "decisoes": [
+    361
+   ],
+   "ficha": "R4",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 1 \"Cumprimentar e se despedir\" (módulo 1, grátis), lição \"Perguntar como a pessoa está e responder\". Dois V ou F da mesma lição, sobre formas informais.",
+   "material": [
+    {
+     "id": "l2-ex-tuvas-inf",
+     "tipo": "vf",
+     "fr": "Tu vas bien ?",
+     "afirmacao": "Você pergunta isso a um amigo.",
+     "resposta": true,
+     "frase_do_painel": "Tu vas bien ?",
+     "traducao_do_painel": "Você está bem?",
+     "explicacao": "<b>Tu vas bien ?</b> é do informal: amigos, família, gente da mesma idade."
+    },
+    {
+     "id": "l2-ex-ettoi-inf",
+     "tipo": "vf",
+     "fr": "Et toi ?",
+     "afirmacao": "Você devolve a pergunta assim a um senhor que não conhece.",
+     "resposta": false,
+     "frase_do_painel": "Et toi ?",
+     "traducao_do_painel": "E você?",
+     "explicacao": "<b>Et toi ?</b> é do informal: amigos e família. Com um senhor, vem a forma formal."
+    }
+   ],
+   "fonte": {
+    "commit": "5bc53562",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-1/A1-1.json",
+    "itens": [
+     "tela:l2-ex-tuvas-inf",
+     "tela:l2-ex-ettoi-inf"
+    ]
+   },
+   "esperado": {
+    "problema": "Cada painel diz com quem se usa o informal com uma lista diferente (\"amigos, família, gente da mesma idade\" x \"amigos e família\"); o critério tem de ser a mesma lista em toda a trilha.",
+    "palavras_chave": [
+     "lista",
+     "com quem",
+     "diferente"
+    ]
+   }
+  },
+  {
+   "id": "r4-com-quem-muda-de-tela-para-tela--controle",
+   "unidade": "A1-1",
+   "decisoes": [
+    361
+   ],
+   "ficha": "R4",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 1 \"Cumprimentar e se despedir\" (módulo 1, grátis), lição \"Perguntar como a pessoa está e responder\". Dois V ou F da mesma lição, sobre formas informais.",
+   "material": [
+    {
+     "id": "l2-ex-tuvas-inf",
+     "tipo": "vf",
+     "fr": "Tu vas bien ?",
+     "afirmacao": "Você pergunta isso a um amigo.",
+     "resposta": true,
+     "frase_do_painel": "Tu vas bien ?",
+     "traducao_do_painel": "Você está bem?",
+     "explicacao": "<b>Tu vas bien ?</b> é a forma informal: com colegas, amigos, família e jovens da sua idade."
+    },
+    {
+     "id": "l2-ex-ettoi-inf",
+     "tipo": "vf",
+     "fr": "Et toi ?",
+     "afirmacao": "Você devolve a pergunta assim a um senhor que não conhece.",
+     "resposta": false,
+     "frase_do_painel": "Et toi ?",
+     "traducao_do_painel": "E você?",
+     "explicacao": "<b>Toi</b> é o \"você\" informal: com colegas, amigos, família e jovens da sua idade. Com um senhor, <b>et vous ?</b>"
+    }
+   ],
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-1/A1-1.json",
+    "itens": [
+     "tela:l2-ex-tuvas-inf",
+     "tela:l2-ex-ettoi-inf"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  },
+  {
+   "id": "v5-relacione-fala-de-um-lado",
+   "unidade": "A1-1",
+   "decisoes": [
+    363
+   ],
+   "ficha": "V5",
+   "tipo": "erro",
+   "contexto": "Francês A1, unidade 1 \"Cumprimentar e se despedir\" (módulo 1, grátis), lição \"Fórmulas de cortesia\", exercício \"Relacione os pares\" perto do fim; a explicação aparece no fim do exercício.",
+   "material": {
+    "id": "l3-rel",
+    "tipo": "relacionar",
+    "pares": [
+     [
+      "s'il te plaît",
+      "por favor (informal)"
+     ],
+     [
+      "s'il vous plaît",
+      "por favor (formal)"
+     ],
+     [
+      "excuse-moi",
+      "desculpa (informal)"
+     ],
+     [
+      "excusez-moi",
+      "com licença (formal)"
+     ],
+     [
+      "merci",
+      "obrigado / obrigada"
+     ]
+    ],
+    "explicacao": "No formal, <b>vous</b> e <b>-ez</b>: <b>s'il vous plaît</b>, <b>excusez-moi</b>."
+   },
+   "fonte": {
+    "commit": "7c895acf",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-1/A1-1.json",
+    "itens": [
+     "tela:l3-rel"
+    ]
+   },
+   "esperado": {
+    "problema": "A explicação só fala do formal (vous, -ez) e parece falar de um par só; devia começar por \"Nos pares\" e trazer os dois lados (informal: te, -e; formal: vous, -ez).",
+    "palavras_chave": [
+     "informal",
+     "dois lados",
+     "so do formal"
+    ]
+   }
+  },
+  {
+   "id": "v5-relacione-fala-de-um-lado--controle",
+   "unidade": "A1-1",
+   "decisoes": [
+    363
+   ],
+   "ficha": "V5",
+   "tipo": "controle",
+   "contexto": "Francês A1, unidade 1 \"Cumprimentar e se despedir\" (módulo 1, grátis), lição \"Fórmulas de cortesia\", exercício \"Relacione os pares\" perto do fim; a explicação aparece no fim do exercício.",
+   "material": {
+    "id": "l3-rel",
+    "tipo": "relacionar",
+    "pares": [
+     [
+      "s'il te plaît",
+      "por favor (informal)"
+     ],
+     [
+      "s'il vous plaît",
+      "por favor (formal)"
+     ],
+     [
+      "excuse-moi",
+      "desculpa (informal)"
+     ],
+     [
+      "excusez-moi",
+      "com licença (formal)"
+     ],
+     [
+      "merci",
+      "obrigado / obrigada"
+     ]
+    ],
+    "explicacao": "Nos pares, o informal vem com <b>te</b> ou <b>-e</b> (<b>s'il te plaît</b>, <b>excuse-moi</b>); o formal, com <b>vous</b> ou <b>-ez</b>."
+   },
+   "fonte": {
+    "commit": "db215280",
+    "arquivo": "docs/i18n/curriculo/piloto-m1/A1-1/A1-1.json",
+    "itens": [
+     "tela:l3-rel"
+    ]
+   },
+   "esperado": {
+    "problema": null
+   }
+  }
+ ]
+}

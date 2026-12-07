@@ -105,6 +105,15 @@ Regras de código: `.claude/rules/qualidade-de-codigo.md`. Regras por área: `.c
 - **O que não fazer:** não validar o distrator de grafia (é errado de propósito); não pôr frase com palavra de lição posterior num exercício
   (como "Na frase" valia; como exercício, não); não escrever vivência pessoal da professora sem a dona.
 
+## Casos de teste do revisor de conteúdo (decisão 382)
+- **Onde fica:** `tests/curriculo/revisor/` (`casos.json`: erros reais do módulo 1 com o trecho como estava e o controle corrigido;
+  `montar_lote.js`: lote embaralhado por semente + `gabarito.json`; `pontuar.js`: pegou, deixou passar, alarme falso, ficha certa). Uso no `LEIA-ME.md` da pasta.
+- **Como mudar:** caso novo = entrada nova no `casos.json` (erro achado pela dona ou pela verificação, com o commit de antes; controle com a versão
+  corrigida), ficha do `docs/i18n/curriculo/aprendizados.md` que ele exercita, 2 a 4 palavras-chave. Ids não mudam depois de usados.
+- **Como testar:** `node tests/curriculo/test_casos_revisor.js` (estrutura, lote sem vazar o gabarito, pontuação de uma resposta de exemplo).
+- **O que não fazer:** não inventar erro (só o histórico; sem o antes no git, `"reconstruido": true`); não pôr no controle um trecho que ainda
+  tenha outro problema conhecido (o alarme falso deixaria de medir); não mostrar ao revisor as duas versões do mesmo trecho no mesmo lote (`--parte=a|b`).
+
 ## Como testar
 - Testes por tema em `tests/<tema>/`; bateria completa e suítes instáveis: `.claude/rules/testes.md`.
 - Mudou progresso/trilha: rode `tests/curriculo-ids`, `tests/e4/test_progresso_ida_e_volta.js`, `tests/e4/test_core_carregado.js` e as capturas

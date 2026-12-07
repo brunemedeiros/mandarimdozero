@@ -753,7 +753,8 @@ eventos de duração só depois da política de privacidade publicada (297, 305)
   "Antes" da mesma ficha, não para uma ficha nova.
 - **Ao fim de cada unidade**: para cada erro achado pela dona ou pela verificação, confira se ele já tem ficha. Se não tem, crie. Se o erro
   tem padrão, acrescente uma conferência em `conferirTelas` (com teste) ou um item no `checklist-verificacao-licao-curta.md`, e anote na ficha
-  ("Código:" ou "Checklist n").
+  ("Código:" ou "Checklist n"). E todo erro achado vira **caso de teste do revisor** em `tests/curriculo/revisor/casos.json` (o trecho de
+  antes, com o commit, e o corrigido como controle; decisão 382): é com eles que se mede se o `revisor-conteudo` pega o erro (`LEIA-ME.md` da pasta).
 - **Ao fim de cada módulo**: releia a seção 2. Se uma ficha nova trouxe uma pergunta que não está lá, acrescente; se uma pergunta deixou de
   valer, tire.
 - **Alcance**: marque se a ficha vale para qualquer idioma, só para a família latina, só para o idioma, ou para o par pt-BR → idioma. Ao
