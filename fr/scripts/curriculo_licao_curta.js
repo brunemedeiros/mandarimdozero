@@ -114,6 +114,17 @@ function conferirTelas(R){
     confere(/\((in)?formal\)|senhor|senhora|vocês/i.test(tr), `tela ${t.id}: "Monte a frase" com tu e vous sem dizer o registro na tradução`);
   }
 
+  // Nota com rótulos nos exemplos: todo exemplo ganha o seu (a dona, 2026-12-07: na recapitulação da unidade 8,
+  // "infirmier, infirmière" ficou sem o "-ière" que as linhas de cima tinham).
+  for (const l of comTelas) for (const t of l.telas || []){
+    if (t.tipo !== 'nota' || !t.rotulos) continue;
+    const n = R.notas.find(x => x.id === t.nota);
+    const frs = ((n && n.exemplos) || []).map(e => e.fr);
+    for (const k of Object.keys(t.rotulos)) confere(frs.includes(k), `tela ${t.id}: rótulo "${k}" não é de nenhum exemplo da nota`);
+    // Exceção nomeada: rotulos_parciais traz o motivo (ex.: só o par formal / informal leva rótulo).
+    if (!t.rotulos_parciais) for (const fr of frs) confere(t.rotulos[fr] != null, `tela ${t.id}: o exemplo "${fr}" ficou sem rótulo`);
+  }
+
   // Lições de cartões: cada cartão uma vez, na ordem; nota depois do gatilho; exercícios coerentes; "Complete" alternando (decisão 342).
   for (const l of comTelas.filter(l => l.tipo !== 'dialogos')){
     const telas = l.telas || [];

@@ -67,6 +67,11 @@ check('"Monte a frase" com tu e vous sem registro na tradução é acusado', (()
   const comTelaMontar = extra => acusa(r => { (r.licoes[0].telas || []).push(Object.assign({}, base, extra)); }, 'sem dizer o registro');
   return comTelaMontar({}) && !comTelaMontar({ traducao: pt('O que você faz da vida? (informal)') });
 })());
+check('nota com rótulos: exemplo sem rótulo é acusado', (() => {
+  const R0 = JSON.parse(JSON.stringify(require(path.join(ROOT, 'docs/i18n/curriculo/piloto-m1/A1-g11/A1-g11.json'))));
+  const t = R0.licoes[0].telas.find(x => x.id === 'g8-nota-quadro'); delete t.rotulos['infirmier, infirmière'];
+  return L.conferirTelas(R0).some(m => m.includes('ficou sem rótulo'));
+})());
 check('texto do erro que repete o título do painel é acusado', acusa(r => { const t = (r.licoes[0].telas || []).find(x => x.opcoes) || tela(r, 'f'); t.explicacao_erro = { x: pt('Quase lá! Tente de novo.') }; }, 'repete o título do painel'));
 check('rótulo "Pergunta" em cartão ou frase é acusado (decisão 361)', acusa(r => { r.cartoes[0].papel_na_funcao = pt('Pergunta'); }, 'rótulo de pergunta')
   && acusa(r => { tela(r, 'f').papel = pt('Pergunta'); }, 'rótulo de pergunta'));

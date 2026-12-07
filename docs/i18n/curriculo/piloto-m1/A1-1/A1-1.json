@@ -1162,7 +1162,8 @@
      "rotulos": {
       "Excusez-moi !": "formal",
       "Excuse-moi !": "informal"
-     }
+     },
+     "rotulos_parciais": "só o par formal / informal leva rótulo (decisão 360)"
     },
     {
      "id": "l3-frase",

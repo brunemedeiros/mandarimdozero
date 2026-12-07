@@ -334,12 +334,10 @@
      "tipo": "nota",
      "nota": "escritas-diferentes-sons-iguais",
      "rotulos": {
-      "espagnol": "masculino",
-      "espagnole": "feminino",
-      "professeur": "masculino",
-      "professeure": "feminino",
-      "Il est médecin.": "masculino",
-      "Elle est médecin.": "feminino"
+      "enchanté, enchantée": "vogal",
+      "espagnol, espagnole": "l",
+      "professeur, professeure": "r",
+      "Il est médecin. Elle est médecin.": "não muda"
      }
     },
     {
@@ -491,7 +489,8 @@
       "anglais, anglaise": "+ e",
       "enchanté, enchantée": "som igual",
       "italien, italienne": "-ienne",
-      "serveur, serveuse": "-euse"
+      "serveur, serveuse": "-euse",
+      "infirmier, infirmière": "-ière"
      }
     },
     {
