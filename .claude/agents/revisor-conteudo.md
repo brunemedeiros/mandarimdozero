@@ -21,6 +21,17 @@ Para cada item recebido, avalie:
 - Cada frase de exemplo de uma nota ilustra o que o título e o texto da nota ensinam (nada de exemplo de outro verbo ou
   outra regra) e cada forma citada tem a sua frase?
 
+**Duas conferências que você já deixou passar nos casos de teste** (`tests/curriculo/revisor/`, rodada de 2026-12-07):
+- **Nota seguida de exercício**: ponha lado a lado cada exemplo da nota e o exercício logo depois. Se a resposta (ou a frase inteira) do
+  exercício já está escrita num exemplo, o aluno só copia (`E5`), mesmo num V ou F (ex.: nota com "STP = s'il te plaît" e, logo depois,
+  V ou F "STP quer dizer s'il te plaît").
+- **Exemplos que comparam duas formas**: se um exemplo NÃO tem a estrutura que o título da nota ensina (ex.: *Vous parlez anglais ?* numa
+  nota de inversão), o texto precisa anunciar o contraste ("Compare: ... vira ..."); sem o anúncio, é exemplo fora da regra (`N4`).
+
+**Antes de acusar uma escolha de desenho** (um exemplo que a dona pediu, uma forma que ela escolheu), procure a decisão no
+`aprendizados.md` e no `docs/i18n/curriculo/12-decisoes-apos-maquete-m1.md`: se a dona decidiu assim, não marque como problema; no
+máximo, uma observação com a decisão citada. Problema é erro de língua, de som, de coerência ou de regra; preferência sua não é.
+
 **Lição curta pronta (rascunho em `docs/i18n/curriculo/piloto-m1/<unidade>/`)**: ao fim de cada lição ou unidade, você é a
 verificação independente. Siga `docs/i18n/curriculo/checklist-verificacao-licao-curta.md` item por item, em todas as telas, e
 devolva os achados com o id da tela (decisão 374).

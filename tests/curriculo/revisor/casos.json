@@ -155,7 +155,7 @@
     ],
     "resposta": "Elle est italienne.",
     "traducao_do_painel": "Ela é italiana.",
-    "explicacao": "Com <b>elle</b>, <b>être</b> fica <b>est</b>, que soa como \"é\".",
+    "explicacao": "Com <b>elle</b>, <b>être</b> fica <b>est</b>. Aqui o <b>t</b> liga com o <b>i</b> de <b>italienne</b>.",
     "explicacao_erro": {
      "Elle suis italienne.": "<b>Suis</b> é com <b>je</b>. ",
      "Elle es italienne.": "<b>Es</b> é com <b>tu</b>. "
@@ -3053,20 +3053,20 @@
     "texto": "Repare como o feminino aparece na voz: em <strong>anglaise</strong>, o <i>s</i> passa a soar como \"z\"; em <strong>italienne</strong>, o <i>n</i> passa a soar; em <strong>allemande</strong>, o <i>d</i> passa a soar. Já <strong>espagnol</strong> e <strong>espagnole</strong> soam igual: só a escrita muda.",
     "exemplos": [
      {
-      "fr": "anglais / anglaise",
-      "pt-BR": "inglês / inglesa"
+      "fr": "anglais, anglaise",
+      "pt-BR": "inglês, inglesa"
      },
      {
-      "fr": "espagnol / espagnole",
-      "pt-BR": "espanhol / espanhola"
+      "fr": "espagnol, espagnole",
+      "pt-BR": "espanhol, espanhola"
      },
      {
-      "fr": "italien / italienne",
-      "pt-BR": "italiano / italiana"
+      "fr": "italien, italienne",
+      "pt-BR": "italiano, italiana"
      },
      {
-      "fr": "allemand / allemande",
-      "pt-BR": "alemão / alemã"
+      "fr": "allemand, allemande",
+      "pt-BR": "alemão, alemã"
      }
     ]
    },
@@ -3684,7 +3684,7 @@
     "tipo_visivel": "explicação",
     "confianca": "alta",
     "destino": "nota",
-    "texto": "Lembra do <strong>et toi ?</strong>? Esse <strong>toi</strong> é o \"você\" com destaque. O \"eu\" com destaque é <strong>moi</strong>: <i>Moi, c'est Ana.</i> Ele também reforça o <i>je</i>: <i>Moi, je m'appelle Léo.</i> Depois de <i>et</i>, sempre <strong>moi</strong>: <i>Et moi ?</i> E o <strong>vous</strong> não muda: <i>Et vous ?</i>",
+    "texto": "Lembra do <strong>et toi ?</strong>? Esse <strong>toi</strong> é o \"você\" com destaque. O \"eu\" com destaque é <strong>moi</strong>: <i>Moi, c'est Ana.</i> Ele também reforça o <i>je</i>: <i>Moi, je m'appelle Léo.</i> Para o \"eu\", depois de <i>et</i> vem <strong>moi</strong>, nunca <i>je</i>: <i>Et moi ?</i> E o <strong>vous</strong> não muda: <i>Et vous ?</i>",
     "exemplos": [
      {
       "fr": "Et toi ?",

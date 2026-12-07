@@ -904,20 +904,20 @@
                   },
                   "exemplos": [
                     {
-                      "fr": "anglais / anglaise",
-                      "pt-BR": "inglês / inglesa"
+                      "fr": "anglais, anglaise",
+                      "pt-BR": "inglês, inglesa"
                     },
                     {
-                      "fr": "espagnol / espagnole",
-                      "pt-BR": "espanhol / espanhola"
+                      "fr": "espagnol, espagnole",
+                      "pt-BR": "espanhol, espanhola"
                     },
                     {
-                      "fr": "italien / italienne",
-                      "pt-BR": "italiano / italiana"
+                      "fr": "italien, italienne",
+                      "pt-BR": "italiano, italiana"
                     },
                     {
-                      "fr": "allemand / allemande",
-                      "pt-BR": "alemão / alemã"
+                      "fr": "allemand, allemande",
+                      "pt-BR": "alemão, alemã"
                     }
                   ],
                   "decisao": 359
