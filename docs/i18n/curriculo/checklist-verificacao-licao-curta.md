@@ -20,6 +20,8 @@ está em `fr/scripts/curriculo_licao_curta.js` (`conferirTelas`); o resto é lei
 9. Painel diz o que a palavra ou forma é e por que a resposta está certa ou errada; nada de "tradução ao pé da letra" quando o
    português usa a mesma estrutura.
 10. Frases sem repetir à toa entre exemplo e exercício (o exemplo não entrega a resposta do exercício seguinte).
+10a. Diálogo e exercícios do diálogo coerentes entre si: o "sua vez", o "Você entendeu?" e os painéis não contradizem o que os
+    personagens disseram (ex.: o Sr. Moreau médico no diálogo e engenheiro no "sua vez", decisão 376).
 
 ## Voz e língua
 11. Francês correto (gramática, acentos, elisão, espaço antes de ? ! : ;) e tradução natural.

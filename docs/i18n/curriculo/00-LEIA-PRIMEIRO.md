@@ -2,6 +2,8 @@
 
 Objetivo: melhorar o currículo pedagógico do francês (A1 revisado e A2 novo) antes de espelhá-lo no português.
 
+> **Antes de começar um módulo, leia `aprendizados.md`** (como o módulo 1 foi feito: o que precisa da aprovação da dona, julgamento caso a caso, decisões que se contradisseram, erros já pegos e o processo de uma unidade).
+
 ## Ordem de leitura recomendada
 
 | Ordem | Arquivo | O que é | Leia |
