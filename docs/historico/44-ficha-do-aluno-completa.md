@@ -66,3 +66,6 @@ Os outros dois pedidos do vídeo ficam para depois: a aba "Progresso" com conqui
   - Conferido: um link com formato válido recebe 200 e o calendário; um link inválido recebe 404.
 - Testes: ics 22/22; unit 72/72; painel-alunos 292/292; painel-professora 913/913; novidades 86/86; mural 682/682; ajuda 723/723;
   i18n só com as 19 falhas antigas.
+
+## Publicação
+- PR #622 (2026-12-07).
