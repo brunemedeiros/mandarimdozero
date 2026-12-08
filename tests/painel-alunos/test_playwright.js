@@ -57,6 +57,11 @@ const check = (n, c, x) => { if (c) ok++; else { ruim++; console.log('  FALHOU:'
     L('filtros não refizeram a tela inteira (ainda 7 consultas)', (await rpcOv()) === 7);
 
     // ---- ficha ----
+    // 171: próxima aula, Meet e caderno da aluna 1 (presença vem das aulas em memória)
+    await p.evaluate(() => { const d = new Date(Date.now() + 5 * 864e5); const ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      window.__logs.find(l => l.id === 1).attendance_label_id = 61; window.__logs.find(l => l.id === 2).attendance_label_id = 62;
+      window.__classesExtra.s1 = { next: { class_date: ymd, start_time: '19:30:00', time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone, topic: 'Imparfait' },
+        meet_url: 'https://meet.google.com/abc-defg-hij', notebook_url: 'https://docs.google.com/document/d/INVENTADO/edit' }; window.__nextDay = d.getDate(); });
     await p.click('[data-abrir-aluno="1"]'); await p.waitForSelector('[data-tsu="ficha"] .p-resumo');
     L('ficha: trilha Alunos / Marina Alves', (await p.textContent('[data-tsu="ficha"] .p-trilha')).replace(/\s+/g, ' ').trim() === 'Alunos › Marina Alves' || (await p.textContent('[data-tsu="ficha"] .p-trilha')).includes('Marina Alves'));
     L('ficha: o título recebe o foco (leitor de tela anuncia a mudança)', await p.evaluate(() => document.activeElement && document.activeElement.tagName === 'H2' && document.activeElement.textContent === 'Marina Alves'));
@@ -73,6 +78,20 @@ const check = (n, c, x) => { if (c) ok++; else { ruim++; console.log('  FALHOU:'
     L('Decks do aluno: subdeck com recuo maior que o deck de cima', await p.evaluate(() => { const rows = [...document.querySelectorAll('[data-tsu-decks] tbody th')]; return parseFloat(getComputedStyle(rows[1]).paddingLeft) > parseFloat(getComputedStyle(rows[0]).paddingLeft); }));
     L('Decks do aluno: zero aparece apagado', !!(await p.$('[data-tsu-decks] td.is-zero')));
     L('ficha: aula recente aparece', (await p.innerText('[data-bloco-aulas]')).includes('Passé composé com être'));
+    const aulas = await p.innerText('[data-bloco-aulas]');
+    const pt = lang === 'fr';
+    L('aulas (171): título, aulas feitas e presença', pt ? (aulas.includes('Aulas') && aulas.includes('2 aulas feitas') && aulas.includes('presença de 50%')) : true, aulas.slice(0, 300));
+    L('aulas (171): rótulos de presença com contagem', await p.$$eval('[data-bloco-aulas] .tsu-aulas-att', l => l.length === 2 && l.every(e => !!e.querySelector('.att-pill'))));
+    L('aulas (171): próxima aula com o horário e o assunto', aulas.includes('19:30') && aulas.includes('Imparfait'), aulas);
+    L('novidade da ficha pedida ao abrir a ficha', await p.evaluate(() => window.__novidades.includes('ficha-aulas-2026-12')));
+    L('aulas (171): homework da última aula', aulas.includes('Exercícios 4 e 5 da apostila'));
+    L('aulas (171): Meet e caderno abrem em outra aba', await p.evaluate(() => { const m = document.querySelector('[data-tsu-meet]'), c = document.querySelector('[data-tsu-caderno]');
+      return !!m && !!c && m.target === '_blank' && c.target === '_blank' && m.rel.includes('noopener') && c.href.startsWith('https://docs.google.com/'); }));
+    L('aulas (171): bloco em largura cheia logo depois dos indicadores', await p.evaluate(() => { const b = document.querySelector('[data-bloco-aulas]'), r = document.querySelector('[data-tsu="ficha"] .p-resumo');
+      return b.previousElementSibling === r && b.getBoundingClientRect().width > r.getBoundingClientRect().width * 0.95; }));
+    L('aulas (171): rótulo de presença legível (contraste do texto >= 4.5)', await p.evaluate(() => { const e = document.querySelector('[data-bloco-aulas] .att-pill'); const cs = getComputedStyle(e);
+      const rgb = s => { const n = s.match(/[\d.]+/g).slice(0, 3).map(Number); return s.startsWith('color(') ? n.map(v => v * 255) : n; }; const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const a = lum(rgb(cs.color)), b = lum(rgb(cs.backgroundColor)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5; }));
     L('ficha: 30 quadradinhos de atividade, 4 ativos', (await p.$$eval('.p-atividade i', l => l.length)) === 30 && (await p.$$eval('.p-atividade i.on', l => l.length)) === 4);
     L('ficha: a fila empilhada tem texto equivalente', (await p.getAttribute('.p-pilha', 'aria-label')).includes('novos'));
     L('ficha: botões Registrar aula e Criar cartão levam às outras abas', await p.evaluate(() => !!document.querySelector('[data-ir-secao="classlogs"]') && !!document.querySelector('[data-ir-secao="flashcards"]')));
@@ -125,6 +144,8 @@ const check = (n, c, x) => { if (c) ok++; else { ruim++; console.log('  FALHOU:'
     L('celular: botão Abrir com alvo de toque de pelo menos 32px de altura', (await p.$eval('[data-abrir-aluno]', e => e.getBoundingClientRect().height)) >= 28);
     await p.click('[data-abrir-aluno="1"]'); await p.waitForSelector('[data-tsu="ficha"] .p-resumo'); await p.waitForTimeout(300);
     L('celular: sem rolagem horizontal na ficha', await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]));
+    L('celular: aulas em uma coluna e botões do Meet com 44px', await p.evaluate(() => { const g = document.querySelector('.tsu-aulas-grade'); const m = document.querySelector('[data-tsu-meet]');
+      return getComputedStyle(g).gridTemplateColumns.split(' ').length === 1 && m.getBoundingClientRect().height >= 44; }));
     if (OUT) await p.screenshot({ path: path.join(OUT, `alunos-ficha-mobile-${lang}-${scheme}.png`), fullPage: true });
     L('nenhum erro de página', h.errors.length === 0, h.errors);
     await h.close();
