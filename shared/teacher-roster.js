@@ -1,4 +1,4 @@
-// ---------- Cadastro de alunos na aba Alunos (171; pedido da autora 2026-12-06, proposta docs/alunos-cadastro/proposta.md) ----------
+// ---------- Cadastro de alunos na aba Alunos (173; pedido da autora 2026-12-06, proposta docs/alunos-cadastro/proposta.md) ----------
 // A "ficha" do aluno é a mesma de antes (review_bank_students); o Banco de Revisão fica só com os cartões.
 // Abas internas da aba Alunos: Com conta (quadro de sempre) | Ainda sem conta | Ex-alunos.
 //   * "+ Novo aluno" e "Editar": janela com nome, idioma, língua das explicações, nomes na agenda e "Mais opções"

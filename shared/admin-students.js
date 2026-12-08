@@ -212,7 +212,7 @@ async function removeStudentFromFicha(linkId){
 function studentViewBind(wrap){
   if (STUDENT_VIEW.ligado) return;
   STUDENT_VIEW.ligado = true;
-  if (typeof rosterBind === 'function') rosterBind(wrap);   // 171: abas Ainda sem conta | Ex-alunos, Novo aluno, Convidar
+  if (typeof rosterBind === 'function') rosterBind(wrap);   // 173: abas Ainda sem conta | Ex-alunos, Novo aluno, Convidar
   wrap.addEventListener('click', (e) => {
     const q = (sel) => e.target.closest(sel);
     let el;

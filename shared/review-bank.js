@@ -481,7 +481,7 @@ function rbAfterStudentsRender(){
 }
 
 // ---------- formulários do aluno do Banco ----------
-// 171 (2026-12-06): este formulário ficou sem botão (cadastrar e editar a ficha passou para a aba Alunos,
+// 173 (2026-12-06): este formulário ficou sem botão (cadastrar e editar a ficha passou para a aba Alunos,
 // shared/teacher-roster.js). O código fica até a próxima limpeza do Banco; não ligar de novo.
 function rbStudentFormHTML(){
   const f = RB.studentForm, edit = !!f.id;
@@ -897,7 +897,7 @@ function rbWire(wrap){
       else if (a === 'link'){ const pick = document.getElementById('rb-link-pick'); if (!pick) return; const { error } = await supabaseClient.rpc('link_review_bank_student', { p_bank_student_id: id, p_student_id: pick.value }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.linked_student_id = pick.value; await rbReloadCur(); rbRender(); showToast(rbt('linkedDone')); }
       else if (a === 'link-class'){ const pick = document.getElementById('rb-class-pick'); if (!pick) return; const { data, error } = await supabaseClient.rpc('link_review_bank_classroom', { p_bank_student_id: id, p_classroom_id: Number(pick.value) }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.classroom_id = Number(pick.value); s.linked_student_id = null; await rbReloadCur(); rbRender(); showToast(rbt('linkedClassDone', { n: data || 0 })); }
       else if (a === 'unlink'){ const { error } = await supabaseClient.rpc('unlink_review_bank_student', { p_bank_student_id: id }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.linked_student_id = null; s.classroom_id = null; rbRender(); showToast(rbt('unlinkedDone')); }
-      // 171 (2026-12-06): cadastrar e editar a ficha do aluno passou para a aba Alunos; o Banco fica só com os cartões.
+      // 173 (2026-12-06): cadastrar e editar a ficha do aluno passou para a aba Alunos; o Banco fica só com os cartões.
       else if (a === 'go-roster'){ if (typeof rosterOpenFromElsewhere === 'function') await rosterOpenFromElsewhere(id || null); }
       else if (a === 'student-new'){ RB.studentForm = { id: null, name: '', language_app_key: 'portugues', reference_language: 'en', agent_managed: false, lesson_dates: [] }; rbRender(); }
       else if (a === 'student-edit'){ const s = rbStudentById(id); RB.studentForm = { id: s.id, name: s.name, language_app_key: s.language_app_key, reference_language: s.reference_language, status: s.status, agent_managed: !!s.agent_managed, lesson_dates: (s.lesson_dates || []).slice(), notebook_id: s.notebook_id || null, notebook_orig: s.notebook_id || null, agenda_names: (s.agenda_names || []).slice(), last_entry_read: s.last_entry_read || '', last_orig: s.last_entry_read || null, agenda_orig: JSON.stringify(s.agenda_names || []), dates_orig: JSON.stringify((s.lesson_dates || []).slice().sort()), nbEditing: false }; RB.deleting = null; rbRender(); }

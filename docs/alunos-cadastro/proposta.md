@@ -2,7 +2,7 @@
 
 Pedido da autora (2026-12-06): "para cadastrar um aluno eu preciso ir para Cartões ao invés de Alunos. O Banco de revisão
 não deveria ser o local em que adiciono um aluno, deve ser o local em que adiciono/edito/removo/aprovo os cartões deles".
-O Micho (Miguel Cabral Alcocer) será o primeiro aluno cadastrado pelo painel novo.
+O Micho (Miguel) será o primeiro aluno cadastrado pelo painel novo.
 
 ## Levantamento (como é hoje)
 

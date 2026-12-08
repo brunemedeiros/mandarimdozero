@@ -172,7 +172,7 @@ const BANK_STUB = (who, appKey) => {
       let n = 0; D.review_bank_reviews.forEach(r => { if (args.p_ids.includes(r.id) && !r.applied_at){ r.applied_at = new Date().toISOString(); n++; } }); return { data: n, error: null };
     }
     // 136: gerenciar alunos e itens (espelham as funções SQL, que têm teste próprio em tests/banco-revisao-gerenciar/)
-    // 171: fichas para a aba Alunos (a janela da ficha saiu do Banco)
+    // 173: fichas para a aba Alunos (a janela da ficha saiu do Banco)
     if (name === 'teacher_roster') return { data: { data: D.review_bank_students.map(s => Object.assign({ waiting_google: 0, waiting_notion: 0, lessons: 0, invite_code: null }, s)) }, error: null };
     if (name === 'teacher_refresh_waiting') return { data: { ok: true }, error: null };
     if (name === 'teacher_card_invite_link') return { data: { ok: true, code: 'abcdefghij', language_app_key: (roster(args.p_bank) || {}).language_app_key }, error: null };
@@ -597,7 +597,7 @@ const BANK_STUB = (who, appKey) => {
       await page.waitForFunction(() => window.__DB.review_bank_settings[0].auto_generate === false);
       L('desligar a geração automática grava na configuração', true);
 
-      // 171 (2026-12-06): a ficha do aluno saiu do Banco (só o atalho para a aba Alunos); a janela nova (shared/teacher-roster.js) é testada aqui
+      // 173 (2026-12-06): a ficha do aluno saiu do Banco (só o atalho para a aba Alunos); a janela nova (shared/teacher-roster.js) é testada aqui
       L('Banco: atalho "Editar ficha (na aba Alunos)" no lugar do formulário', await ev(() => !!document.querySelector('[data-rb="go-roster"][data-id]') && !document.querySelector('[data-rb="student-edit"]') && !document.querySelector('[data-rb="student-new"]')));
       const curId = await ev(() => RB.cur);
       const abrirFicha = async (id) => { await ev(async (x) => { await rosterLoad(); rosterOpenForm(ROSTER.list.find(f => f.id === x)); document.querySelector('#dlg-ficha-aluno details.roster-mais').open = true; }, id); await page.waitForSelector('#dlg-ficha-aluno [data-rf="agent_managed"]'); };

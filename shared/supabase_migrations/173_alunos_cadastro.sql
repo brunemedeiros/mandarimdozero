@@ -1,4 +1,4 @@
--- 171: cadastro de alunos na aba Alunos (pedido da autora, 2026-12-06; proposta e prévia aprovadas, decisões A e A:
+-- 173: cadastro de alunos na aba Alunos (pedido da autora, 2026-12-06; proposta e prévia aprovadas, decisões A e A:
 -- docs/alunos-cadastro/proposta.md). A "ficha" continua sendo review_bank_students; muda onde ela é criada e o convite.
 -- 1) Convite só daquele aluno: teacher_invite_codes.bank_student_id. O link geral (um por professora e idioma) continua.
 --    Quem aceita o link da ficha fica com a conta ligada à ficha na hora (o mesmo que link_review_bank_student faz) e
@@ -116,7 +116,7 @@ begin
     insert into public.teacher_students (teacher_id, student_id, language_app_key, status, invited_at, responded_at)
     values (v_c.teacher_id, v_me, v_c.language_app_key, 'active', now(), now());
   end if;
-  -- 171: link da ficha. Liga a conta à ficha (se ela ainda não tem conta e a conta não está em outra ficha da professora
+  -- 173: link da ficha. Liga a conta à ficha (se ela ainda não tem conta e a conta não está em outra ficha da professora
   -- nesse idioma) e o link deixa de valer (uso único).
   if v_c.bank_student_id is not null then
     select * into v_s from public.review_bank_students where id = v_c.bank_student_id for update;
