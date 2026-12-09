@@ -894,7 +894,7 @@ function rbWire(wrap){
       else if (a === 'generate-ready'){ b.disabled = true; await rbGenerateReady(id); }
       else if (a === 'link'){ const pick = document.getElementById('rb-link-pick'); if (!pick) return; const { error } = await supabaseClient.rpc('link_review_bank_student', { p_bank_student_id: id, p_student_id: pick.value }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.linked_student_id = pick.value; await rbReloadCur(); rbRender(); showToast(rbt('linkedDone')); }
       else if (a === 'link-class'){ const pick = document.getElementById('rb-class-pick'); if (!pick) return; const { data, error } = await supabaseClient.rpc('link_review_bank_classroom', { p_bank_student_id: id, p_classroom_id: Number(pick.value) }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.classroom_id = Number(pick.value); s.linked_student_id = null; await rbReloadCur(); rbRender(); showToast(rbt('linkedClassDone', { n: data || 0 })); }
-      else if (a === 'unlink'){ const { error } = await supabaseClient.rpc('unlink_review_bank_student', { p_bank_student_id: id }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.linked_student_id = null; s.classroom_id = null; rbRender(); showToast(rbt('unlinkedDone')); }
+      else if (a === 'unlink'){ const s0 = rbStudentById(id); const prev = { student: s0 && s0.linked_student_id, classroom: s0 && s0.classroom_id }; const { error } = await supabaseClient.rpc('unlink_review_bank_student', { p_bank_student_id: id }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.linked_student_id = null; s.classroom_id = null; rbRender(); showToast(rbt('unlinkedDone'), { action: { label: rbt('undo'), onClick: () => rbUndoUnlink(id, prev) } }); }
       else if (a === 'student-new'){ RB.studentForm = { id: null, name: '', language_app_key: 'portugues', reference_language: 'en', agent_managed: false, lesson_dates: [] }; rbRender(); }
       else if (a === 'student-edit'){ const s = rbStudentById(id); RB.studentForm = { id: s.id, name: s.name, language_app_key: s.language_app_key, reference_language: s.reference_language, status: s.status, agent_managed: !!s.agent_managed, lesson_dates: (s.lesson_dates || []).slice(), notebook_id: s.notebook_id || null, notebook_orig: s.notebook_id || null, agenda_names: (s.agenda_names || []).slice(), last_entry_read: s.last_entry_read || '', last_orig: s.last_entry_read || null, agenda_orig: JSON.stringify(s.agenda_names || []), dates_orig: JSON.stringify((s.lesson_dates || []).slice().sort()), nbEditing: false }; RB.deleting = null; rbRender(); }
       else if (a === 'student-cancel'){ RB.studentForm = null; rbRender(); }
@@ -1005,4 +1005,20 @@ function rbWire(wrap){
     O.ord = O.ord.k === c ? { k: c, dir: -O.ord.dir } : { k: c, dir: ['name', 'nextLesson', 'recapGenerated', 'topReason'].includes(c) ? 1 : -1 };
     rbRenderOverview();
   });
+}
+
+// "Desfazer" do aviso de Desvincular (avaliação de Nielsen, 2026-12-09): refaz o vínculo que existia (conta da aluna ou turma)
+// pelas mesmas RPCs do botão Vincular. Desvincular não apaga cartão; a turma só recebe de volta o que faltar (_rb_backfill_student).
+async function rbUndoUnlink(id, prev){
+  const s = rbStudentById(id); if (!s || (!prev.student && !prev.classroom)) return;
+  if (prev.classroom){
+    const { data, error } = await supabaseClient.rpc('link_review_bank_classroom', { p_bank_student_id: id, p_classroom_id: Number(prev.classroom) });
+    if (error) { rbToastErr(error); return; }
+    s.classroom_id = Number(prev.classroom); s.linked_student_id = null;
+    await rbReloadCur(); rbRender(); showToast(rbt('linkedClassDone', { n: data || 0 })); return;
+  }
+  const { error } = await supabaseClient.rpc('link_review_bank_student', { p_bank_student_id: id, p_student_id: prev.student });
+  if (error) { rbToastErr(error); return; }
+  s.linked_student_id = prev.student;
+  await rbReloadCur(); rbRender(); showToast(rbt('linkedDone'));
 }

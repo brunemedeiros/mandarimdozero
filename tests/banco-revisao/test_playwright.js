@@ -546,6 +546,8 @@ const BANK_STUB = (who, appKey) => {
       // 096: trocar a conta pela Turma; "Gerar cartões" entrega uma cópia a cada membro
       await page.click('[data-rb="unlink"]');
       await page.waitForSelector('#rb-class-pick');
+      // avaliação de Nielsen (2026-12-09): o aviso de Desvincular traz "Desfazer" (fica >= 8 s)
+      L('desvincular: o aviso traz o botão Desfazer', await ev(() => [...document.querySelectorAll('#toast-layer .toast-acao')].some(b => /Desfazer|Undo/.test(b.textContent))));
       L('sem vínculo: dá para escolher conta OU turma do mesmo idioma', await ev(() => !!document.querySelector('#rb-link-pick') && document.querySelector('#rb-class-pick').textContent.includes('Dupla (2)')));
       await shot('turma-escolher');
       await page.selectOption('#rb-class-pick', '51');
@@ -564,6 +566,13 @@ const BANK_STUB = (who, appKey) => {
       await page.click('[data-rb="unlink"]');
       await page.waitForSelector('#rb-class-pick');
       L('desvincular a turma volta para "sem conta"', await ev(() => { const s = window.__DB.review_bank_students.find(x => x.id === 'rb-sem'); return !s.classroom_id && !s.linked_student_id; }));
+      await shot('desvincular-desfazer');
+      await ev(() => { const b = [...document.querySelectorAll('#toast-layer .toast-acao')].pop(); b.click(); });
+      await page.waitForFunction(() => !!document.querySelector('.rb-linkline .rb-pill.is-ok'));
+      L('Desfazer refaz o vínculo com a mesma turma (sem cartão repetido)', await ev(() => { const s = window.__DB.review_bank_students.find(x => x.id === 'rb-sem'); return s.classroom_id === 51 && !s.linked_student_id && window.__DB.teacher_flashcards.filter(c => c.bank_item_id === 'i8').length === 2; }));
+      await page.click('[data-rb="unlink"]');
+      await page.waitForSelector('#rb-class-pick');
+      await ev(() => { document.getElementById('toast-layer').innerHTML = ''; });
 
       // Visão geral
       await page.click('[data-rb="view"][data-v="overview"]');
@@ -924,6 +933,13 @@ const BANK_STUB = (who, appKey) => {
       L('sessão do Aluno: só cartões da professora, mesmo motor da Revisão', sess.allTeacher, sess);
       L('sessão do Aluno: link "Sair" e rota #/review/class', /Sair|Exit/.test(sess.back) /* 2026-11-04: o link do topo virou "← Sair" */ && sess.hash === '#/review/class', sess);
       await shot('aluno-revisao-sessao');
+      // avaliação de Nielsen (2026-12-09): o "⋯" continua depois de mostrar a resposta (o cartão se redesenha sozinho)
+      L('cartão da professora: "⋯" antes de mostrar a resposta', await ev(() => !!document.getElementById('rq-open')));
+      await page.click('#flashcard');
+      await page.waitForSelector('.grade-btn, [data-grade]');
+      await page.waitForTimeout(50);
+      L('cartão da professora: "⋯" continua depois de mostrar a resposta', await ev(() => !!document.getElementById('rq-open') && document.querySelectorAll('#rq-open').length === 1));
+      await shot('aluno-revisao-resposta');
       // 114: menu ⋯ do cartão da professora (três opções, cada uma um botão com borda e espaço entre eles)
       await ev(() => {
         window.__DB.teacher_flashcards.push({ id: 991, teacher_id: 'A', student_id: 'S1', language_app_key: APP_KEY, front: 'x', back_trans: 'y', status: 'active', fields: [], card_generation_mode: 'normal', tags: [], bank_item_id: 'i7', revision: 0 });
