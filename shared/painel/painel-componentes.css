@@ -539,7 +539,9 @@
 @media (max-width: 600px){ .painel [data-tsu-links] a{ min-height: 44px; display: inline-flex; align-items: center; } }
 .painel .p-atividade{ display: flex; flex-wrap: wrap; gap: 3px; margin: 0; }
 .painel .p-atividade i{ display: block; width: 14px; height: 14px; border-radius: 3px; background: var(--p-linha); }
-.painel .p-atividade i.on{ background: var(--p-ok); }
+.painel .p-atividade i.on{ background: var(--p-ok); opacity: .45; }
+.painel .p-atividade i.on.a2{ opacity: .75; }
+.painel .p-atividade i.on.a3{ opacity: 1; }
 .painel .p-pilha{ display: flex; height: .9rem; border-radius: 999px; overflow: hidden; background: var(--p-linha); }
 .painel .p-pilha i{ display: block; height: 100%; }
 .painel .p-legenda{ display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: .5rem 0 0; font-size: .85rem; color: var(--p-tinta-suave); }

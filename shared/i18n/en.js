@@ -3267,6 +3267,10 @@ window.I18N_CATALOG['en'] = {
   'students.queue.new': 'new', // ALTA
   'students.queue.learning': 'learning', // ALTA
   'students.queue.review': 'to review', // ALTA
+  'students.queue.toReview': 'to review (already due)',
+  'students.queue.upToDate': 'up to date (not due yet)',
+  'students.queue.weakNote': '{n} weak (wrong 2+ times), also counted in the groups above',
+  'students.n.answers': { one: '{n} answer', other: '{n} answers' },
   'students.queue.weak': 'weak (wrong 2+ times)', // ALTA
   'students.queue.empty': 'No cards in the queue yet.', // ALTA
   'students.block.created': 'Cards you created', // ALTA
