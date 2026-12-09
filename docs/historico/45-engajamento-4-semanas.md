@@ -47,3 +47,12 @@
 
 ## Publicação
 - PR #623 (2026-12-07).
+
+## Lembretes para a faixa Nenhum e comparação (2026-12-09)
+- Foto das faixas em 2026-12-09 (janela 12/11 a 09/12): Alto 0, Médio 1, Baixo 4, Nenhum 12; média 1,1 dia.
+- Rascunhos de lembrete propostos no chat para as 7 alunas de francês da faixa Nenhum que podem receber; quem estuda Português
+  fica sem botão até o /pt abrir para os alunos. O envio é feito pela autora na janela "Escrever lembrete".
+- Comparação agendada para 2027-01-06 às 9h (Brasília), aviso `trig_01CUSeMVwWWKNHX6QQJhpjqa` nesta conversa; a foto com os nomes
+  fica só no texto do aviso, fora do repositório.
+- Achado: a janela do lembrete mostra "Última aula registrada" com data FUTURA (ex.: 08/03/2027), porque `admin_reminder_context`
+  (163) pega o `max(class_date)` incluindo as aulas futuras trazidas do Google Agenda. Conserto precisa de migration; aguarda a autora.
