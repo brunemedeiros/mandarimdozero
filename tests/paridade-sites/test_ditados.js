@@ -58,7 +58,7 @@ const VARIANTS_SRC = `(function(){
       apostrofo_espaco: text.replace(/'/g, "' "),
       apostrofo_curvo: text.replace(/'/g, '\\u2019'),
       aspas_curvas: text.replace(/"/g, '\\u201c'),
-      oe: text.replace(/œ/g, 'oe').replace(/Œ/g, 'Oe'),
+      // (sem a variação "oe" por "œ": desde 2026-12-04 é CERTO no fr novo e erro leve no antigo, diferença autorizada pela dona; testada em tests/familia-latina/)
       espacos: '  ' + text.replace(/ /g, '   ') + '  ',
       quebras: text.replace(/\\. /g, '.\\n'),
       digitos: text.replace(/\\bvingt-cinq\\b/g, '25').replace(/\\bdeux\\b/g, '2').replace(/\\btrois\\b/g, '3').replace(/\\bdix\\b/g, '10').replace(/\\bhuit\\b/g, '8').replace(/\\bsept\\b/g, '7').replace(/\\bquinze\\b/g, '15').replace(/\\bcinq\\b/g, '5'),
