@@ -2253,8 +2253,8 @@ side instead of a vertical list".
 honestidade em vez de inflar certeza**: rodei 2 tentativas via
 Playwright/`getComputedStyle()`/`getBoundingClientRect()` -- a primeira
 com 3 alunos fake, a segunda com 11 alunos fake usando os MESMOS nomes/
-@usuários do print real dela (Virgínia Veneri, Priscila de Mello,
-Marconi Patterson etc.). Nas duas, `display:flex` já calculava
+@usuários do print real dela (Virgínia V., Priscila M.,
+Marconi P. etc.). Nas duas, `display:flex` já calculava
 corretamente em cada `<label>` e as linhas já apareciam empilhadas
 verticalmente (`top` crescente, mesmo `left`/`width`) -- o bug não se
 manifestou no meu ambiente de teste com o código então já mergeado (PR

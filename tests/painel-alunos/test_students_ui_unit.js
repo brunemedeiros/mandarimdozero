@@ -119,9 +119,27 @@ const link = (id, user, name, key) => ({ id, student_id: 's' + id, username: use
   const ch = C(m);
   check('criados: conteúdos x cartões, força sem misturar não iniciados com fracos', ch.includes('2 de 3 (1 não iniciados)') && ch.includes('1 não iniciados · 0 fracos · 1 médios · 1 fortes') && ch.includes('6 (4 novos · 1 aprendendo · 1 em revisão · 2 para hoje)') && ch.includes('1 conteúdo · 2 cartões'));
   // aulas
-  check('aulas: carregando / vazio / lista com data e tópico', fr.tsuClassesHTML(undefined).includes('p-spinner') && fr.tsuClassesHTML([]).includes('Nenhuma aula registrada para este aluno.')
-    && fr.tsuClassesHTML([{ class_date: '2099-02-26', topic: 'futura' }, { class_date: '2026-10-09', topic: 'passada' }]).includes('passada') && !fr.tsuClassesHTML([{ class_date: '2099-02-26', topic: 'futura' }]).includes('futura')
-    && (() => { const h = fr.tsuClassesHTML([{ class_date: '2026-10-09', topic: 'Passé composé' }]); return h.includes('09/10') && h.includes('Passé composé') && h.includes('data-ir-secao="classlogs"'); })());
+  // aulas (171): bloco completo da ficha
+  const S = (o) => Object.assign({ done_count: 0, present_count: 0, absent_count: 0, attendance: [], last: null, next: null, recent: [], meet_url: null, notebook_url: null }, o || {});
+  check('aulas: carregando / falhou', fr.tsuClassesHTML(undefined).includes('p-spinner') && fr.tsuClassesHTML(null).includes('Não foi possível carregar as aulas deste aluno agora.'));
+  let ha = fr.tsuClassesHTML(S(), 's1');
+  check('aulas: aluna sem aulas = vazios claros, sem Meet nem caderno', ha.includes('0 aulas feitas') && !ha.includes('presença de') && ha.includes('Nenhuma aula marcada.') && ha.includes('Ainda não teve aula.')
+    && ha.includes('Nenhuma aula registrada para este aluno.') && !ha.includes('data-tsu-links') && ha.includes('data-ir-secao="classlogs"') && ha.includes('data-aluno="s1"'), ha);
+  const full = S({ done_count: 12, present_count: 11, absent_count: 1, attendance: [{ name: 'Presente', color: 'green', count: 11 }, { name: 'Faltou', color: 'red', count: 1 }],
+    last: { class_date: '2026-11-30', topic: 'Futur proche', homework: 'Exercícios 4 e 5\nGravar áudio' }, next: { class_date: '2026-12-08', start_time: null, topic: 'Imparfait', classroom_name: 'Dupla' },
+    recent: [{ class_date: '2026-11-30', topic: 'Futur proche', skills: [], attendance_name: 'Presente', attendance_color: 'green', classroom_name: null }, { class_date: '2026-11-23', topic: null, skills: [], attendance_name: null, attendance_color: null, classroom_name: 'Dupla' }],
+    meet_url: 'https://meet.google.com/abc-defg-hij', notebook_url: 'https://docs.google.com/document/d/INVENTADO/edit' });
+  ha = fr.tsuClassesHTML(full, 's1');
+  check('aulas: números e presença (11 de 12 com rótulo = 92%)', ha.includes('12 aulas feitas') && ha.includes('presença de 92%') && ha.includes('Presente') && ha.includes('<b>11</b>'), ha.match(/data-tsu-aulas-numeros[\s\S]{0,400}/));
+  check('aulas: 1 aula no singular', fr.tsuClassesHTML(S({ done_count: 1 })).includes('1 aula feita'));
+  check('aulas: próxima aula com dia da semana, turma e assunto', /data-tsu-proxima[\s\S]*08\/12/.test(ha) && ha.includes('👥 Dupla') && ha.includes('Imparfait'));
+  check('aulas: homework da última aula com a data', ha.includes('Da aula de 30/11') && ha.includes('Exercícios 4 e 5\nGravar áudio'));
+  check('aulas: última aula sem dever de casa', fr.tsuClassesHTML(S({ done_count: 1, last: { class_date: '2026-11-30', homework: null } })).includes('A última aula não teve dever de casa.'));
+  check('aulas: Meet e caderno abrem em outra aba, sem passar o endereço de origem', ha.includes('data-tsu-meet') && ha.includes('href="https://meet.google.com/abc-defg-hij"') && ha.includes('data-tsu-caderno') && (ha.match(/rel="noopener noreferrer"/g) || []).length === 2 && (ha.match(/target="_blank"/g) || []).length === 2);
+  check('aulas: só o caderno', (() => { const h = fr.tsuClassesHTML(S({ notebook_url: 'https://docs.google.com/document/d/X/edit' })); return h.includes('data-tsu-caderno') && !h.includes('data-tsu-meet'); })());
+  check('aulas: link que não é http(s) não vira botão', !fr.tsuClassesHTML(S({ meet_url: 'javascript:alert(1)', notebook_url: 'https://x.com/" onmouseover="x' })).includes('data-tsu-links'));
+  check('aulas: últimas aulas com data, tópico e "Sem assunto"', /<b>30\/11[^<]*<\/b> · Futur proche/.test(ha) && /<b>23\/11[^<]*<\/b> · Sem assunto/.test(ha));
+  check('aulas: sem onclick (CSP) e sem chave crua', !/onclick=/i.test(ha) && !ha.includes('students.classes'));
 }
 
 // ---- 4. Escape de HTML (tudo que vem do banco) ----
@@ -130,13 +148,13 @@ const link = (id, user, name, key) => ({ id, student_id: 's' + id, username: use
   const l = link(1, evil, evil, 'frances');
   const lg = lang({ unitsCompleted: [evil], progressSummary: { levelLabel: evil, pct: 1 }, checkpoints: { [evil]: { bestScore: 1 } } });
   const ov = { linkedLanguage: 'frances', languages: [lg], timeline: [{ at: 'x', type: 'tab_switch', name: evil, lang: 'frances', meta: {} }, { at: 'x', type: 'lesson_complete', name: evil, lang: 'frances', meta: { unitId: evil } }], answers: {}, lessonScores: {} };
-  const html = fr.tsuFichaHTML({ link: l, overview: ov, metrics: { contentsTotal: 0, archivedNotes: 0 }, logs: [{ class_date: '2026-10-09', topic: evil }], langKey: null }, true);
+  const html = fr.tsuFichaHTML({ link: l, overview: ov, metrics: { contentsTotal: 0, archivedNotes: 0 }, classes: { done_count: 1, last: { class_date: '2026-10-09', homework: evil }, next: { class_date: '2026-12-09', topic: evil, classroom_name: evil }, recent: [{ class_date: '2026-10-09', topic: evil, classroom_name: evil, attendance_name: evil }], attendance: [{ name: evil, color: evil, count: 1 }] }, langKey: null }, true);
   check('ficha: nenhum <img cru', !html.includes('<img'), html.match(/<img[^>]*>/));
   const rows = [fr.tsuRowData(l, ov)];
   const g = fr.tsuGeralHTML(rows, { busca: evil, curso: '', soAtencao: false }, true, null);
   check('geral: nenhum <img cru (nome, usuário, busca)', !g.includes('<img'), g.match(/<img[^>]*>/));
   check('geral: aspas do valor da busca escapadas', fr.tsuGeralHTML(rows, { busca: '"><script>', curso: '', soAtencao: false }, true, null).includes('value="&quot;&gt;&lt;script&gt;"'));
-  check('classes de aula escapam o tópico', !fr.tsuClassesHTML([{ class_date: '2026-10-09', topic: evil }]).includes('<img'));
+  check('aulas escapam tópico, homework, turma e presença', !fr.tsuClassesHTML({ done_count: 1, last: { class_date: '2026-10-09', homework: evil }, next: { class_date: '2026-12-09', topic: evil, classroom_name: evil }, recent: [{ class_date: '2026-10-09', topic: evil, classroom_name: evil, attendance_name: evil }], attendance: [{ name: evil, color: 'green', count: 1 }] }, evil).includes('<img'));
 }
 
 // ---- 5. Iniciais ----

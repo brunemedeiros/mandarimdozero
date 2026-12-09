@@ -36,10 +36,10 @@ const GATE_STUB = `window.supabase = { createClient: () => {
   const q = () => { const b = new Proxy({}, { get(_, p){ if (p === 'then') return (ok) => ok({ data: null, error: null }); return () => b; } }); return b; };
   return {
     from: q,
-    // 113: @ livre/ocupado no cadastro (raissa.lima ocupado, admin reservado); 111: gravar o @ depois do código
+    // 113: @ livre/ocupado no cadastro (julia.souza ocupado, admin reservado); 111: gravar o @ depois do código
     rpc: async (name, args) => { rec('rpc', [name, args]);
       if (name === 'check_username_signup'){ const u = args.p_username;
-        if (u === 'raissa.lima') return { data: { status: 'taken', suggestions: ['raissalima', 'raissa.lima2', 'raissa.lima3'] }, error: null };
+        if (u === 'julia.souza') return { data: { status: 'taken', suggestions: ['juliasouza', 'julia.souza2', 'julia.souza3'] }, error: null };
         if (u === 'admin') return { data: { status: 'reserved', suggestions: ['admin2', 'admin3', 'admin4'] }, error: null };
         if (window.__checkDown) return { data: null, error: { message: 'offline' } };
         if ((window.__claimTaken || []).indexOf(u) >= 0) return { data: { status: 'taken', suggestions: [u + '2', u + '3'] }, error: null };

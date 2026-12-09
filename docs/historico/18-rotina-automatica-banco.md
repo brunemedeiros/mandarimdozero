@@ -91,8 +91,8 @@ Tarefa nova criada em claude.ai sem agendamento: `trig_015AkoX1hyDJuWs1MimQDTbE`
 a autora precisa abri-la e ligar só Google Drive, Google Calendar e Supabase (Configurações avançadas > Conectores), escolher o modelo e rodar com "Executar agora" antes de agendar (01:50, America/Sao_Paulo).
 
 ### 2026-10-15: primeira execução em produção achou duplicatas
-A primeira rodada da tarefa (22:12 de 14/10, "Executar agora") cadastrou "Luana Baionne" e "Makena Bento de Azevedo" como alunos NOVOS, embora "Luana" e "Makena" já existissem (importados do artifact, não gerenciados). Causa: o estado só mostrava alunos gerenciados e
-`register_student` só comparava o nome exato. Contenção: as duas linhas (sem itens) foram arquivadas e desmarcadas como gerenciadas; apagar de vez exige o SQL Editor (`delete from review_bank_students where import_key like 'agent:%' and name in ('Luana Baionne','Makena Bento de Azevedo')`).
+A primeira rodada da tarefa (22:12 de 14/10, "Executar agora") cadastrou "Luana B." e "Makena B. A." como alunos NOVOS, embora "Luana" e "Makena" já existissem (importados do artifact, não gerenciados). Causa: o estado só mostrava alunos gerenciados e
+`register_student` só comparava o nome exato. Contenção: as duas linhas (sem itens) foram arquivadas e desmarcadas como gerenciadas; apagar de vez exige o SQL Editor (`delete from review_bank_students where import_key like 'agent:%' and name in ('Luana B.','Makena B. A.')`).
 Correção: migration `100_review_bank_agent_other_students` (o estado devolve `other_students`, só identificação), `register_student` recusa duplicata por caderno, nome ou agenda, e o texto da tarefa manda ignorar `other_students`. O ping de produção deu 200 (token do Vault = segredo da função).
 
 ## Pendências
@@ -115,11 +115,11 @@ Correção: migration `100_review_bank_agent_other_students` (o estado devolve `
 - Conector Google Docs NÃO está na lista da tarefa agendada (`mcp_connections`) e a janela "Editar tarefa agendada > Configurações avançadas > Conectores" não permite marcar. Não recriar a tarefa por MCP (a cópia `trig_015AkoX1hyDJuWs1MimQDTbE`, criada assim, ficou sem conectores e foi desligada). Sem o conector, a leitura estruturada do Passo 3 é ignorada e vale o texto simples.
 
 ## Divisão entre os dois Bancos: francês no site, português no artifact (decisão da dona, 2026-11-06; aplicada em 2026-11-09)
-- Mensagem do artifact (a dona confirmou a decisão em 2026-11-09). Causa: as duas rotinas cadastravam sozinhas alunos novos da agenda; Clare, Jordan e Justin ficaram duplicados e Maxi e Taryn Crosby (português) foram parar no site.
+- Mensagem do artifact (a dona confirmou a decisão em 2026-11-09). Causa: as duas rotinas cadastravam sozinhas alunos novos da agenda; Clare, Jordan e Justin ficaram duplicados e Maxi e Taryn C. (português) foram parar no site.
 - Texto da tarefa do site (`trig_01Ta2vz9PGZktySgX5qMxQj9`, igual a `docs/rotina-banco/tarefa-nova-producao.txt`): só processa e só cadastra alunos de francês (pasta de francês e, no outro drive, só caderno de francês; nunca a pasta de português);
   leitura do caderno com HTML primeiro e NUNCA pular um aluno sem tentar todas as formas (HTML, leitura estruturada, text/plain, read_file_content), registrando o motivo e sem mexer em `last_entry_read` se nada funcionar.
   A ordem "text/plain primeiro" da mensagem NÃO foi adotada (só depois de testar num caderno pequeno).
-- Dados (produção, autorizado): `agent_managed = false` para Clare, Jordan, Justin, Maxi e Taryn Crosby (178 itens aprovados e 69 pendentes guardados, nada apagado, sem conta nem cartão); Fred (francês, já existia no site, importado) com `agent_managed = true` (caderno `19HsT4NbULrJIrMhX_FlY7X8VvKO5YL0yp5EaWmIkXQg`, última leitura 28/08).
+- Dados (produção, autorizado): `agent_managed = false` para Clare, Jordan, Justin, Maxi e Taryn C. (178 itens aprovados e 69 pendentes guardados, nada apagado, sem conta nem cartão); Fred (francês, já existia no site, importado) com `agent_managed = true` (última leitura 28/08).
   Estado da rotina depois: 11 alunos gerenciados (todos de francês) e 18 em `other_students`.
 - Atenção Fred: o caderno tem 15 MB (alterado pela última vez em 2026-10-01); a exportação em HTML e o text/plain provavelmente falham. Avisar a dona para arquivá-lo no artifact só depois da primeira leitura bem-sucedida.
 - Regra da dona (2026-11-09): não criar caderno novo nem trocar o `notebook_id` de nenhum aluno sem aprovação explícita (ex.: o caderno do Fred, de 15 MB, foi só uma sugestão).
