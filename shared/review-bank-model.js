@@ -324,7 +324,7 @@ function rbNotebookIdFromInput(text){
 }
 function rbNotebookUrl(id){ return id ? 'https://docs.google.com/document/d/' + encodeURIComponent(id) + '/edit' : ''; }
 const rbNormName = n => String(n == null ? '' : n).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
-// Pares de fichas do mesmo idioma que parecem a mesma pessoa: mesmo caderno, ou um nome começando pelo outro (palavras inteiras, ex. "Luana" e "Luana Baionne").
+// Pares de fichas do mesmo idioma que parecem a mesma pessoa: mesmo caderno, ou um nome começando pelo outro (palavras inteiras, ex. "Ana" e "Ana Souza").
 // `dismissed` = lista de "idA|idB" que a professora marcou "Não é duplicado". Quem fica: a que tem conta/turma, depois a ativa, depois a de nome mais completo.
 function rbDuplicatePairs(students, dismissed){
   const list = (students || []).slice(), skip = new Set(dismissed || []), out = [];

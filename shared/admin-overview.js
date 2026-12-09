@@ -12,9 +12,18 @@ const ADMIN_OVERVIEW = {
   days: 30, scope: 'mine', language: 'all',
   stats: null, statsError: false, reviews: null, reviewsError: false, situation: null, xpAlerts: null, exitSummary: null, attention: null, attentionToken: 0,
   openBand: null, openSit: null,
+  // Engajamento "7 dias | 4 semanas" (172): a escolha fica guardada no aparelho; as 4 semanas só são buscadas quando escolhidas.
+  engWindow: adminOverviewSavedEngWindow(), eng4w: null, eng4wError: false, eng4wToken: 0,
   links: [], reminders: {}, // Escrever lembrete (162): vínculos de Meus alunos e último lembrete de cada aluno (admin_reminders_recent)
   token: 0, bound: false,
 };
+
+function adminOverviewSavedEngWindow(){
+  try { return localStorage.getItem('aov-engajamento-janela') === '4w' ? '4w' : '7d'; } catch (e) { return '7d'; }
+}
+function adminOverviewSaveEngWindow(w){
+  try { localStorage.setItem('aov-engajamento-janela', w); } catch (e) { /* sem armazenamento: só não lembra */ }
+}
 
 function adminOverviewWrap(){ return document.getElementById('admin-overview-content'); }
 
@@ -61,6 +70,30 @@ async function adminOverviewFetchReviews(){
 }
 
 // XP fora do normal (migration 152): falha aqui nunca derruba a Visão Geral (sem lista = sem aviso).
+async function adminOverviewFetchEngagement4w(){
+  const st = ADMIN_OVERVIEW;
+  try {
+    const { data, error } = await supabaseClient.rpc('admin_overview_engagement_4w', { p_scope: st.scope, p_language: st.language });
+    if (error || !data || typeof data !== 'object' || !data.engagement) return null;
+    return data;
+  } catch (e) { return null; }
+}
+// Busca as 4 semanas (se ainda não tem) e redesenha. Filtros mudaram no meio: a resposta velha é descartada pelo token.
+async function adminOverviewLoadEngagement4w(){
+  const st = ADMIN_OVERVIEW;
+  if (st.engWindow !== '4w' || st.eng4w) return;
+  const token = ++st.eng4wToken;
+  st.eng4wError = false;
+  adminOverviewRenderBody();
+  const data = await adminOverviewFetchEngagement4w();
+  if (token !== st.eng4wToken) return;
+  st.eng4w = data; st.eng4wError = !data;
+  // O redesenho troca os botões: quem estava no seletor continua nele (teclado e leitor de tela).
+  const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.aovJanela : null;
+  adminOverviewRenderBody();
+  const again = focused && adminOverviewWrap() && adminOverviewWrap().querySelector(`[data-aov-janela="${focused}"]`); if (again) again.focus();
+}
+
 async function adminOverviewFetchXpAlerts(){
   try {
     const { data, error } = await supabaseClient.rpc('admin_xp_alerts');
@@ -103,6 +136,7 @@ async function adminOverviewLoad(){
   const token = ++st.token;
   st.stats = null; st.statsError = false; st.reviews = null; st.reviewsError = false; st.situation = null; st.xpAlerts = null; st.exitSummary = null;
   st.openBand = null; st.openSit = null; st.links = [];
+  st.eng4w = null; st.eng4wError = false; st.eng4wToken++;
   adminOverviewRenderBody();
   const mine = st.scope === 'mine';
   const [stats, reviews, xpAlerts, exitSummary, reminders] = await Promise.all([adminOverviewFetchStats(), mine ? adminOverviewFetchReviews() : Promise.resolve(null), adminOverviewFetchXpAlerts(), adminOverviewFetchExitSummary(), mine ? adminOverviewFetchReminders() : Promise.resolve({})]);
@@ -113,6 +147,7 @@ async function adminOverviewLoad(){
   if (mine && stats) st.situation = { loading: true, done: 0, total: 0 };
   adminOverviewRenderBody();
   if (mine && stats) adminOverviewLoadSituation(token);
+  if (stats && st.engWindow === '4w') adminOverviewLoadEngagement4w();
 }
 
 // Atalho para a ficha do aluno (aba Alunos do painel da professora). A ficha abre pelo vínculo: espera a lista carregar (até ~3 s),
@@ -144,6 +179,13 @@ function adminOverviewBind(wrap){
     if ((el = q('[data-aov-ir]'))){ adminOverviewGo(el.dataset.aovIr); return; }
     if ((el = q('[data-aov-lembrete]'))){ if (typeof adminReminderOpen === 'function') adminReminderOpen(el.dataset.aovLembrete, el.dataset.aovLembreteLang); return; }
     if ((el = q('[data-aov-ficha]'))){ adminOverviewOpenFicha(el.dataset.aovFicha, el.dataset.aovFichaLang || ''); return; }
+    if ((el = q('[data-aov-janela]'))){
+      const w = el.dataset.aovJanela === '4w' ? '4w' : '7d';
+      if (w !== st.engWindow){ st.engWindow = w; st.openBand = null; adminOverviewSaveEngWindow(w); adminOverviewRenderBody(); adminOverviewLoadEngagement4w(); }
+      const again = adminOverviewWrap().querySelector(`[data-aov-janela="${w}"]`); if (again) again.focus();
+      return;
+    }
+    if ((el = q('[data-aov-eng4w-tentar]'))){ st.eng4w = null; adminOverviewLoadEngagement4w(); return; }
     if ((el = q('[data-aov-faixa]'))){
       const b = el.dataset.aovFaixa;
       st.openBand = st.openBand === b ? null : b;
@@ -211,4 +253,5 @@ function renderAdminOverviewView(){
   wrap.innerHTML = aovPageHTML(ADMIN_OVERVIEW, adminOverviewOpenable, adminOverviewRemindFor);
   adminOverviewLoad();
   adminOverviewLoadAttention();
+  if (window.Novidades && window.Novidades.mostrar) window.Novidades.mostrar('engajamento-4-semanas-2026-12');
 }

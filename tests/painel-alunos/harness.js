@@ -79,6 +79,8 @@ async function abrir({ lang = 'fr', scheme = 'light', width = 1280, height = 100
   await page.goto(`http://127.0.0.1:${server.address().port}/${lang}/index.html`);
   await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false, null, { timeout: 20000 });
   await page.evaluate(([alunos, admin, appKey]) => {
+    // Janela de novidades: só registra o pedido (tests/novidades/ testa a janela em si).
+    window.__novidades = []; if (window.Novidades) window.Novidades.mostrar = async (id) => { window.__novidades.push(id); return false; };
     CURRENT_USER = { id: 'T' }; isAdminUser = () => admin; try { hasPermission = () => true; isTeacherUser = () => true; } catch (e) {}
     const links = alunos.map(a => ({ id: a[0], student_id: 's' + a[0], username: a[1], display_name: a[2], language_app_key: a[3] === 'frances' ? appKey : a[3], status: 'active', created_at: new Date(Date.now() - a[0] * 9e7).toISOString() }));
     fetchMyStudents = async () => links.slice();
@@ -112,6 +114,21 @@ async function abrir({ lang = 'fr', scheme = 'light', width = 1280, height = 100
     fetchClassLogClassrooms = async () => window.__rooms.map(x => ({ ...x }));
     fetchAllClassLogs = async () => ({ logs: window.__logs.map(x => ({ ...x })), truncated: false });
     fetchClassLogs = async (sid) => window.__logs.filter(x => x.student_id === sid).map(x => ({ ...x }));
+    // 171: resumo das aulas da ficha, montado das mesmas aulas em memória (formato validado por tests/ficha-aluno/test_171.sql).
+    window.__classesExtra = {};
+    fetchStudentClassesSummary = async (sid) => {
+      if ((window.__classesFail || []).includes(sid)) return null;
+      const mine = window.__logs.filter(x => x.student_id === sid).sort((a, b) => b.class_date.localeCompare(a.class_date));
+      const lab = (id) => window.__labels.find(l => l.id === id) || null;
+      const ex = window.__classesExtra[sid] || {};
+      const att = {}; mine.forEach(l => { const b = lab(l.attendance_label_id); if (b){ att[b.name] = att[b.name] || { name: b.name, color: b.color, count: 0, as: b.counts_as }; att[b.name].count++; } });
+      const atts = Object.values(att);
+      return { done_count: mine.length, present_count: atts.filter(a => a.as === 'present').reduce((s, a) => s + a.count, 0), absent_count: atts.filter(a => a.as === 'absent').reduce((s, a) => s + a.count, 0),
+        attendance: atts.map(a => ({ name: a.name, color: a.color, count: a.count })),
+        last: mine[0] ? { class_date: mine[0].class_date, topic: mine[0].topic, homework: mine[0].homework } : null,
+        next: ex.next || null, recent: mine.slice(0, 5).map(l => { const b = lab(l.attendance_label_id); return { class_date: l.class_date, topic: l.topic, skills: l.skills || [], attendance_name: b && b.name, attendance_color: b && b.color, classroom_name: null }; }),
+        meet_url: ex.meet_url || null, notebook_url: ex.notebook_url || null };
+    };
     const extras = (o) => ({ attendance_label_id: o.attendanceLabelId ? Number(o.attendanceLabelId) : null, skills: o.skills || [] });
     const vazio = (c, o) => !c.some(Boolean) && !o.attendanceLabelId && !(o.skills || []).length;
     createClassLog = async (o) => { const c = clean(o); if (vazio(c, o)) return { ok: false, error: t('teacherLogs.err.needOneField') };

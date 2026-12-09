@@ -26,6 +26,14 @@ const ANTES = () => {
       plans: { free: mine ? 7 : 25, premium: 0 },
     };
   };
+  // Engajamento em 4 semanas (migration 172, 2026-12-07). window.__falha4w = true simula a função fora do ar.
+  window.__RPC.admin_overview_engagement_4w = (a) => {
+    if (window.__falha4w) throw new Error('falhou');
+    return { today: day(0), from: day(27), avg: 7.5, engagement: {
+      nenhum: [{ user_id: 's7', display_name: 'Novo Aluno', username: 'novato', days: 0, new_account: true }],
+      baixo: [{ user_id: 's2', display_name: 'Rafael Costa', username: 'rafa.costa', days: 4, new_account: false }],
+      medio: [], alto: [{ user_id: 's1', display_name: 'Marina Alves', username: 'marina.alves', days: 19, new_account: false }, { user_id: 's5', display_name: 'Caio Fernandes', username: 'cafer', days: 15, new_account: false }] } };
+  };
   window.__RPC.admin_overview_reviews = (a) => ({ days: a.p_days, totals: { home: 130, class: 24 },
     students: [{ user_id: 's1', display_name: 'Marina Alves', username: 'marina.alves', home: 100, class: 20 }, { user_id: 's2', display_name: 'Rafael Costa', username: 'rafa.costa', home: 30, class: 4 }] });
   window.__RPC.get_teacher_student_overview = (a) => window.__OV(a.p_student_id);
@@ -111,6 +119,27 @@ const ANTES = () => {
     L('nome vindo do banco é texto (sem <img> injetado)', !(await p.$('[data-aov-faixa-lista="alto"] img')) && (await p.textContent('[data-aov-faixa-lista="alto"]')).includes('<img'));
     await p.keyboard.press('Enter');
     L('Enter no botão da faixa fecha a lista (teclado)', await p.$eval('[data-aov-faixa="alto"]', b => b.getAttribute('aria-expanded') === 'false'));
+
+    // ---- engajamento: seletor "7 dias | 4 semanas" (172, 2026-12-07) ----
+    L('seletor: "7 dias" marcado e as 4 semanas ainda não foram buscadas', await p.$eval('[data-aov-janela="7d"]', b => b.getAttribute('aria-pressed') === 'true') && (await rpcs('admin_overview_engagement_4w')).length === 0);
+    await p.click('[data-aov-faixa="medio"]');
+    await p.click('[data-aov-janela="4w"]'); await p.waitForSelector('[data-aov-janela-atual="4w"] [data-aov-faixa]');
+    L('4 semanas: busca com a categoria e o idioma do filtro', JSON.stringify((await rpcs('admin_overview_engagement_4w'))[0]) === JSON.stringify({ p_scope: 'mine', p_language: 'all' }), await rpcs('admin_overview_engagement_4w'));
+    L('4 semanas: 4 faixas, título e "4 semanas" marcado; a faixa aberta antes fecha', (await p.$$eval('[data-aov-faixa]', l => l.length)) === 4 && (await p.innerText('[data-aov="engajamento"] h3')).includes('4 semanas')
+      && await p.$eval('[data-aov-janela="4w"]', b => b.getAttribute('aria-pressed') === 'true') && !(await p.$('[data-aov-faixa-lista] .aov-pessoa')));
+    L('4 semanas: foco fica no botão escolhido', await p.evaluate(() => document.activeElement && document.activeElement.dataset.aovJanela === '4w'));
+    await p.click('[data-aov-faixa="alto"]');
+    L('4 semanas: Alto abre a lista com os 2 alunos e "19 dias com estudo"', (await p.$$eval('[data-aov-faixa-lista="alto"] .aov-pessoa', l => l.length)) === 2 && (await p.innerText('[data-aov-faixa-lista="alto"]')).includes('19 dias com estudo'));
+    await shot('engajamento-4-semanas');
+    L('4 semanas: a escolha fica guardada no aparelho', await p.evaluate(() => localStorage.getItem('aov-engajamento-janela') === '4w'));
+    await p.click('[data-aov-periodo="7"]'); await p.waitForSelector('[data-aov-janela-atual="4w"] [data-aov-faixa]');
+    L('trocar o período mantém 4 semanas e busca de novo', (await rpcs('admin_overview_engagement_4w')).length === 2);
+    await p.evaluate(() => { window.__falha4w = true; }); await p.click('[data-aov-periodo="30"]'); await p.waitForSelector('[data-aov="erro-4w"]');
+    L('4 semanas fora do ar: aviso com "Tentar de novo", sem faixas zeradas, e o resto da página continua', !(await p.$('[data-aov="engajamento"] [data-aov-faixa]')) && !!(await p.$('[data-aov-eng4w-tentar]')) && !!(await p.$('[data-aov="numeros"]')));
+    await p.evaluate(() => { window.__falha4w = false; }); await p.click('[data-aov-eng4w-tentar]'); await p.waitForSelector('[data-aov-janela-atual="4w"] [data-aov-faixa]');
+    L('"Tentar de novo" traz as faixas', (await p.$$eval('[data-aov-faixa]', l => l.length)) === 4);
+    await p.click('[data-aov-janela="7d"]'); await p.waitForSelector('[data-aov-janela-atual="7d"]');
+    L('voltar para 7 dias: 5 faixas de novo, sem nova busca do stats', (await p.$$eval('[data-aov-faixa]', l => l.length)) === 5);
 
     // ---- Situação (mesma regra e mesmos números da aba Alunos) ----
     await p.waitForSelector('[data-aov="situacao"] [data-aov-sit]');

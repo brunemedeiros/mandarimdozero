@@ -82,13 +82,13 @@ function seed(){
   const now = new Date();
   const at = (d, h) => { const x = new Date(now); x.setDate(x.getDate() - d); if (h != null) x.setHours(h, 0, 0, 0); return x.toISOString(); };
   const today = new Date(now.getTime() - 5 * 60000).toISOString();
-  const friend = { user_id: 'u1', category: 'amigos', event_type: 'friend_request', title: null, body: 'Eliezer Belarmino enviou um pedido de amizade 👋', action_tab: 'friends', created_at: today, read_at: null };
+  const friend = { user_id: 'u1', category: 'amigos', event_type: 'friend_request', title: null, body: 'Eliezer Nogueira enviou um pedido de amizade 👋', action_tab: 'friends', created_at: today, read_at: null };
   return [
     Object.assign({ id: 1, language_app_key: 'frances' }, friend),
     Object.assign({ id: 2, language_app_key: 'mandarim' }, friend),
     { id: 3, user_id: 'u1', language_app_key: 'frances', category: 'gamificacao', title: 'Nova conquista! 🥉', body: 'Você desbloqueou o badge "Primeira Amizade" 🤝', created_at: today, read_at: null },
-    { id: 4, user_id: 'u1', language_app_key: 'frances', category: 'mural', title: null, body: "📌 Priscila de Mello postou no mural (turma Jeanne D'Arc): Teste", created_at: at(1, 12), read_at: at(0) },
-    { id: 5, user_id: 'u1', language_app_key: 'frances', category: 'mural', title: null, body: '💬 Eliezer Belarmino comentou no mural: essai', created_at: at(1, 11), read_at: at(0) },
+    { id: 4, user_id: 'u1', language_app_key: 'frances', category: 'mural', title: null, body: "📌 Priscila Duarte postou no mural (turma Jeanne D'Arc): Teste", created_at: at(1, 12), read_at: at(0) },
+    { id: 5, user_id: 'u1', language_app_key: 'frances', category: 'mural', title: null, body: '💬 Eliezer Nogueira comentou no mural: essai', created_at: at(1, 11), read_at: at(0) },
     { id: 6, user_id: 'u1', language_app_key: 'mandarim', category: 'streak', title: null, body: 'Sua sequência no chinês está em risco 🔥', created_at: today, read_at: null },
     { id: 7, user_id: 'u1', language_app_key: 'frances', category: 'revisao', title: null, body: 'Você tem 12 cartões para revisar', created_at: at(3, 12), read_at: at(2) },
   ];

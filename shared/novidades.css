@@ -51,6 +51,31 @@
   padding:0 6px; font-size:10.5px; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; }
 .nvd-lado div span{ font-size:12px; }
 .nvd-lado .nvd-destaque{ height:30px; background:var(--nvd-azul); border-color:var(--nvd-azul); }
+/* Ficha do aluno com o bloco "Aulas" (2026-12-05) */
+.nvd-ficha{ display:flex; flex-direction:column; gap:6px; }
+.nvd-ficha i{ display:block; }
+.nvd-ficha-topo{ display:flex; align-items:center; gap:6px; }
+.nvd-ficha-topo .nvd-av{ width:16px; height:16px; border-radius:50%; background:var(--nvd-azul); }
+.nvd-ficha-topo .nvd-nome{ width:70px; height:8px; border-radius:8px; background:var(--paper-line); }
+.nvd-ficha-att{ display:flex; gap:5px; }
+.nvd-ficha-att i{ width:30px; height:9px; border-radius:9px; }
+.nvd-ficha-att .ok{ background:var(--nvd-verde); }
+.nvd-ficha-att .falta{ background:var(--nvd-rosa); width:22px; }
+.nvd-ficha-2col{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.nvd-ficha-esq, .nvd-ficha-dir{ display:flex; flex-direction:column; gap:5px; }
+.nvd-ficha-esq i, .nvd-ficha-dir i{ height:6px; border-radius:6px; background:var(--paper-line); }
+.nvd-ficha-esq i.forte{ background:var(--nvd-roxo); width:80%; }
+.nvd-ficha-dir i{ height:12px; border-radius:5px; background:var(--paper-warm); border:1px solid var(--paper-line); }
+.nvd-ficha-bts{ display:flex; gap:4px; margin-top:2px; }
+.nvd-ficha-bts b{ display:block; width:34px; height:11px; border-radius:11px; border:1.5px solid var(--nvd-azul); }
+.nvd-eng{ display:flex; flex-direction:column; gap:8px; }
+.nvd-eng-seg{ display:flex; gap:4px; }
+.nvd-eng-seg span{ padding:2px 8px; border-radius:999px; border:1px solid var(--paper-line); font-size:9px; font-weight:800; color:var(--ink-soft, inherit); }
+.nvd-eng-seg span.on{ background:var(--nvd-roxo); border-color:var(--nvd-roxo); color:#fff; }
+.nvd-eng-barras{ display:flex; flex-direction:column; gap:7px; }
+.nvd-eng-barras i{ display:block; height:9px; width:var(--v); border-radius:9px; background:var(--nvd-azul); }
+.nvd-eng-barras i:nth-child(1){ background:var(--nvd-rosa); }
+.nvd-eng-barras i:nth-child(4){ background:var(--nvd-verde); }
 .nvd-brilho{ position:absolute; width:12px; height:12px; clip-path:polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); z-index:1; }
 .nvd-b1{ left:28px; top:30px; background:var(--nvd-brilho-rosa); }
 .nvd-b2{ right:30px; top:18px; background:var(--nvd-brilho-azul); }

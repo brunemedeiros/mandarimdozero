@@ -93,3 +93,14 @@ As duas não mexem nos mesmos arquivos, exceto 2 linhas de `fr/index.html` e `zh
 - **Modo aula**: sem painel. Na resposta de um erro corrigido, as letras que mudaram ficam marcadas em verde (`.rb-fix`,
   `rbcAnswerHTML`); a explicação ganha o idioma estudado colorido (`rbcNoteHTML`).
 
+
+## Pinyin embaixo do hanzi e pinyin com números (2026-12-04, aprovado pela autora)
+
+- Cartões de chinês de digitar e de múltipla escolha: o painel da resposta mostra o pinyin embaixo do hanzi
+  (`transcricao` em `painelRespostaHTML`, classe `.pr-transc`, cinza `--ink-soft`: vermelho no painel verde parecia erro).
+- Cartão de digitar, depois de responder: no lugar da caixa fica o que se tinha de digitar (`compareAnswerText`; no zh o pinyin),
+  não mais o hanzi, que parecia ser o que a aluna escreveu. No fr nada muda (as duas formas são iguais). Só o painel muda; sem janela de novidades
+  (decisão da autora). Grátis para todos.
+- Conserto do pinyin digitado com números (`zh/app.js`, `pinyinToneVowelIndex` e `convertNumberedPinyin`): "o" sozinho recebe o tom
+  ("wo3" -> wǒ; "duo1" -> duō, antes "dūo") e sílabas grudadas convertem ("xue2sheng" -> xuésheng). Antes, "wo3 shi4 xue2sheng" era
+  julgado errado. Teste: `zh/scripts/test_answer_validation.js` (48/48).

@@ -36,8 +36,18 @@ const COLETAR = () => {
 async function coletar(browser, root, site){
   const server = H.serve(root); await new Promise(r => server.listen(0, '127.0.0.1', r));
   try {
-    const { ctx, page, errors } = await H.abrir(browser, server.address().port, site, { width: 1200 });
+    // Só a página carregada (estilos do HTML e dos .css ligados): não depende de o app de cada site terminar de abrir
+    // (o site pt, de 2026-12, abre por outro caminho). Rede de fora bloqueada; service worker desligado.
+    const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1200, height: 900 } });
+    const page = await ctx.newPage(); const errors = [];
+    page.on('pageerror', e => errors.push(String(e.message || e)));
+    await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
+    // Visitante, como no harness das lições: sem isso a página vai para a tela de entrada e a lista sai de outra página.
+    await page.addInitScript((lang) => { try { sessionStorage.setItem('guest_mode', '1'); localStorage.setItem('ui-language', lang); } catch (e) {} }, site === 'pt' ? 'en' : 'pt-BR');
+    await page.goto(`http://127.0.0.1:${server.address().port}/${site}/index.html`, { waitUntil: 'load' });
+    await page.waitForTimeout(1500);
     const r = await page.evaluate(COLETAR);
+    r.url = page.url().replace(/^https?:\/\/[^/]+/, '');
     await ctx.close();
     return Object.assign(r, { errors });
   } finally { server.close(); }
@@ -51,8 +61,9 @@ async function coletar(browser, root, site){
     for (const site of SITES){
       if (!fs.existsSync(path.join(tmp, site, 'index.html'))){ console.log(`  ${site}: não existe em ${REF}, pulado`); continue; }
       const antes = await coletar(browser, tmp, site), depois = await coletar(browser, ROOT, site);
-      check(`${site}: página abre sem erro (antes e depois)`, !antes.errors.length && !depois.errors.length, JSON.stringify({ antes: antes.errors.slice(0, 2), depois: depois.errors.slice(0, 2) }));
+      check(`${site}: mesmos erros de página antes e depois`, JSON.stringify(antes.errors) === JSON.stringify(depois.errors), JSON.stringify({ antes: antes.errors.slice(0, 2), depois: depois.errors.slice(0, 2) }));
       check(`${site}: nenhuma folha de estilo ilegível`, !antes.fora && !depois.fora, JSON.stringify({ antes: antes.fora, depois: depois.fora }));
+      check(`${site}: abriu o próprio app (não a tela de entrada)`, new RegExp(`^/${site}/(index\\.html)?([?#].*)?$`).test(antes.url) && depois.url === antes.url, JSON.stringify({ antes: antes.url, depois: depois.url }));
       const A = antes.regras, B = depois.regras;
       let i = 0; while (i < A.length && i < B.length && A[i] === B[i]) i++;
       const iguais = i === A.length && i === B.length;
