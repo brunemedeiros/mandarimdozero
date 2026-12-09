@@ -571,3 +571,10 @@ APIs do Workspace (Standard grátis; quem não fizer nada fica nele em 2027-04-0
 - Rotina do Banco: "Third-Party Access Tool" (conectores da Anthropic); MCP é com a Anthropic.
 - 4 perguntas no documento do advogado (aba "Auditoria de segurança"). Nada mudou no código. Lembrete para conferir o painel de uso
   da API: `trig_01Te8WP6Bbj1HvSxSHVmMSd1` (2027-03-02). Projeto `transcritor-prof-brune`: fora do repositório, a autora vai dizer o que é.
+
+## Agenda apagada no Google continuava na lista (2026-12-09, opção B da autora)
+
+`gcal_save_calendars` (117) só acrescentava e renomeava. `174_gcal_list_drop_removed` (Staging, 2026-12-09) passa a tirar da lista a
+agenda DESMARCADA que não veio do Google (marcada fica e a leitura avisa do erro; lista vazia não tira nada; eventos e aulas não mudam;
+vale também na reconexão, pela `gcal_save_connection`). Teste `tests/google-agenda-lista/teste_staging.sql`: todos os casos certos.
+Produção: aguardando o ok da autora (só banco; nenhuma Edge Function nem tela muda).
