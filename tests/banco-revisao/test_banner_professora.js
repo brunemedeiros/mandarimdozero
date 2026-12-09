@@ -15,7 +15,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   const browser = await chromium.launch(); const errors = [];
   for (const [lang, theme, width] of [['fr', 'light', 1200], ['fr', 'light', 390], ['fr', 'dark', 1200], ['zh', 'light', 1200], ['zh', 'dark', 390]]) {
     const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height: 900 }, colorScheme: theme });
-    const page = await ctx.newPage(); page.on('pageerror', e => errors.push(`${lang}-${theme}-${width}: ${e.message}`));
+    const page = await ctx.newPage(); page.on('pageerror', e => errors.push(`${lang}-${theme}-${width}: ${e.message + ' @ ' + (e.stack||'').split('\n').slice(1,3).join('|')}`));
     await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
     await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase|\/shared\/vendor\/supabase-js/, r => r.fulfill({ contentType: 'text/javascript', body: STUB }));
     await page.addInitScript(() => { try { sessionStorage.setItem('guest_mode', '1'); } catch (e) {} });
@@ -74,6 +74,11 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     L('Sessão: voltar a Gramática traz só o que falta nela (sem o cartão já respondido)', await ev((id) => STATE.reviewQueue.length === classReviewTodayCount('gramatica') && !STATE.reviewQueue.some(x => x.id === id) && STATE.reviewQueue.every(c => classCardCategory(c) === 'gramatica'), before.id));
     await page.click('#class-review-cats .crb-cat[data-k="tudo"]');
     L('Sessão: voltar para Tudo traz a fila inteira que ainda vence', await ev(() => STATE.reviewQueue.length === classReviewTodayCount()));
+    L('Sessão: as respostas das filas anteriores entram na conta do fim (P-069)', await ev(() => STATE.reviewSessionCarry >= 1));
+    await ev(() => { window.maybeShowStreakCelebration = () => {}; STATE.reviewIndex = STATE.reviewQueue.length; renderReviewView(); });
+    L('Sessão: na tela final os chips somem (P-071)', await ev(() => !document.getElementById('class-review-cats')));
+    await ev(() => { STATE.reviewSessionClassReview = false; renderClassReviewCats(); });
+    L('Sessão: sair da sessão da professora tira os chips (P-068)', await ev(() => !document.getElementById('class-review-cats')));
     await ev(() => { STATE.reviewSessionClassReview = false; switchTab('path'); });
     await page.waitForTimeout(400);
     const tr = await ev(() => { const row = document.querySelector('.trail-continue-row'); if (!row) return null; const [a, b] = [...row.children].map(e => e.getBoundingClientRect()); return { kids: row.children.length, sameRow: Math.abs(a.top - b.top) < 4, stacked: b.top >= a.bottom - 1, txt: row.textContent, ov: document.documentElement.scrollWidth <= window.innerWidth + 1, btn: row.querySelector('.tc-teacher .tc-cta').offsetHeight }; });

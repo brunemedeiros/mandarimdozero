@@ -15,7 +15,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   check('preferência: categoria salva com e-mail = ligado', core.allowsDigest({ cartoes_professora: ['email'] }) === true);
   check('preferência: categoria salva sem e-mail (desligou) = desligado', core.allowsDigest({ cartoes_professora: [] }) === false && core.allowsDigest({ cartoes_professora: ['in_app'] }) === false);
 
-  check('primeiro nome', core.firstName('Francielly Barbosa') === 'Francielly' && core.firstName('  ') === '' && core.firstName(null) === '');
+  check('primeiro nome', core.firstName('Francielly Rocha') === 'Francielly' && core.firstName('  ') === '' && core.firstName(null) === '');
 
   const S = 'segredo-de-teste-com-mais-de-24-caracteres';
   const tk = await core.signUnsubscribe(S, 'user-1');
@@ -32,7 +32,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   check('site em inglês: NADA em português (assunto, html e texto)', ![en].some(m => ptWords.test(m.subject) || ptWords.test(m.html.replace(/<style[\s\S]*?<\/style>/, '')) || ptWords.test(m.text)));
   check('textos em português sem "--" e sem "pra"', ![pn].some(m => /--/.test(m.text) || /\bpra\b/i.test(m.text) || /\bpra\b/i.test(m.subject)));
   check('marca do topo no idioma do e-mail (LANGUAGES WITH PROF BRUNE em inglês, IDIOMAS COM PROF BRUNE em português)', en.html.includes('LANGUAGES WITH PROF BRUNE') && !en.html.includes('IDIOMAS COM') && pn.html.includes('IDIOMAS COM PROF BRUNE') && !pn.html.includes('LANGUAGES WITH'));
-  check('html: padrão Prof Brune (faixa roxa, botão rosa com sombra, foto da assinatura, texto de pré-visualização escondido)', pn.html.includes('#3D167B') && pn.html.includes('box-shadow:4px 4px 0 #22113f') && pn.html.includes('icons/brune-email.jpg') && pn.html.includes('display:none;max-height:0'));
+  check('html: padrão Prof Brune (faixa roxa, botão rosa fechado com base de 3px, foto da assinatura, texto de pré-visualização escondido)', pn.html.includes('#3D167B') && pn.html.includes('background:#C23FA3;border-bottom:3px solid #7E2269') && pn.html.includes('icons/brune-email.jpg') && pn.html.includes('display:none;max-height:0'));
   check('html: link de sair no rodapé e no texto puro', pn.html.includes('https://x.test/sair?u=1&amp;t=2') && pn.text.includes('https://x.test/sair?u=1&t=2'));
   check('html escapa o nome (sem injeção)', E({ lang: 'pt', kind: 'novos', nome: '<img src=x onerror=1>' }).html.includes('&lt;img src=x onerror=1&gt;') && !E({ lang: 'pt', kind: 'novos', nome: '<img src=x onerror=1>' }).html.includes('<img src=x'));
   check('e-mail de teste leva o prefixo TESTE/TEST', E({ lang: 'pt', kind: 'novos', test: true }).subject.startsWith('TESTE: ') && E({ lang: 'en', kind: 'novos', test: true }).subject.startsWith('TEST: '));

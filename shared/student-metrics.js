@@ -24,6 +24,17 @@ async function fetchTeacherStudentMetrics(studentId, languageAppKey){
   return data;
 }
 
+// 171 (ficha do aluno completa, 2026-12-05): resumo das aulas de UMA aluna (feitas, presença, homework da última aula,
+// próxima aula, últimas 5, Meet e caderno), com as aulas de turma desde a entrada dela. null = falhou.
+async function fetchStudentClassesSummary(studentId, languageAppKey){
+  const { data, error } = await supabaseClient.rpc('teacher_student_classes_summary', { p_student: studentId, p_lang: languageAppKey });
+  if (error || !data || data.error){
+    if (error) console.error('Erro ao carregar o resumo das aulas:', error);
+    return null;
+  }
+  return data;
+}
+
 // K.9 (migration 078): Meus Decks do aluno e os Decks desta professora, com
 // Novos/Aprendendo/Para revisar/Devidos por subárvore. Só nome + números.
 async function fetchTeacherStudentDeckCounts(studentId, languageAppKey){

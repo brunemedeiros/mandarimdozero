@@ -373,7 +373,19 @@ function buildSpeedQueue(){
   // deixou de ser lido) -- ver reviewFilterQueue().
   // K2-F: Speed é exercício de vocabulário -> projeção da palavra (A) para a
   // trilha; B continua existindo para Review/FSRS/Deck, só não vira 2ª palavra.
-  return reviewFilterQueue('oldest', projectStudyWordsToA(eligibleReviewPool().filter(hasPlainFrontBack)));
+  return reviewFilterQueue('oldest', speedReviewPool());
+}
+
+// Palavras que a Revisão rápida aceita: só palavra (projeção A), só cartão
+// de frente e verso ou múltipla escolha. O cartão da Revisão conta a partir
+// DESTA fila (sem o teto da sessão), não da tabela de Decks: a tabela soma
+// os dois sentidos, "Na frase", lacuna e digitar, que o jogo não mostra, e o
+// cartão prometia cartões que o jogo não entregava (achado da autora, 2026-12-04).
+function speedReviewPool(){
+  return projectStudyWordsToA(eligibleReviewPool().filter(hasPlainFrontBack));
+}
+function speedReviewTodayCount(){
+  return getStudyQueue(speedReviewPool(), { scope: 'due', newCardsLimit: STATE.studySettings.newCardsPerDay }).length;
 }
 
 function buildSpeedOptions(card){

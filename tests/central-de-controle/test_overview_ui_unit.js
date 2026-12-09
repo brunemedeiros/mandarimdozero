@@ -36,7 +36,8 @@ const ST = (o) => Object.assign({ days: 30, scope: 'mine', language: 'all', stat
 // ---- página e filtros ----
 const page = run('aovPageHTML(S, () => true)', { S: ST() });
 check('página: título e subtítulo', page.includes('Visão Geral') && page.includes('num lugar só'));
-check('filtros: 3 grupos com o escolhido marcado', (page.match(/aria-pressed="true"/g) || []).length === 3 && page.includes('data-aov-periodo="30" aria-pressed="true"') && page.includes('data-aov-quem="mine" aria-pressed="true"') && page.includes('data-aov-idioma="all" aria-pressed="true"'));
+// 2026-12-07: a página tem também o seletor "7 dias | 4 semanas" do Engajamento (172), então são 4 botões marcados (3 filtros + janela).
+check('filtros: 3 grupos com o escolhido marcado (+ janela do engajamento)', (page.match(/aria-pressed="true"/g) || []).length === 4 && page.includes('data-aov-janela="7d" aria-pressed="true"') && page.includes('data-aov-periodo="30" aria-pressed="true"') && page.includes('data-aov-quem="mine" aria-pressed="true"') && page.includes('data-aov-idioma="all" aria-pressed="true"'));
 check('filtros: Português aparece no idioma (decisão da autora)', page.includes('data-aov-idioma="portugues"') && page.includes('Português'));
 check('filtros: categorias Meus alunos, Outras contas, Todas as contas', ['Meus alunos', 'Outras contas', 'Todas as contas'].every(x => page.includes(x)));
 check('filtros: cada grupo tem nome (aria-labelledby)', (page.match(/role="group" aria-labelledby="aov-rot-/g) || []).length === 3);
@@ -68,6 +69,21 @@ const engOpen = run('aovEngagementHTML(S.stats, "nenhum", () => true)');
 check('faixa aberta: aria-expanded e lista com nome escapado, conta nova e "Abrir ficha"', engOpen.includes('data-aov-faixa="nenhum" aria-expanded="true"') && engOpen.includes('&lt;b&gt;Bia&lt;/b&gt;') && !engOpen.includes('<b>Bia</b>') && engOpen.includes('conta nova') && engOpen.includes('data-aov-ficha="u1"'));
 check('faixa aberta sem ficha (Outras contas): sem botão "Abrir ficha"', !run('aovEngagementHTML(S.stats, "nenhum", () => false)').includes('data-aov-ficha'));
 check('faixa aberta: "0 dias com estudo" no plural', engOpen.includes('0 dias com estudo'));
+
+// ---- engajamento: seletor "7 dias | 4 semanas" (172, 2026-12-07) ----
+check('janela padrão (sem win) = 7 dias, seletor com "7 dias" marcado', eng.includes('data-aov-janela="7d" aria-pressed="true"') && eng.includes('data-aov-janela="4w" aria-pressed="false"') && eng.includes('Engajamento nos últimos 7 dias'));
+const E4 = { engagement: { nenhum: [{ user_id: 'u1', display_name: 'Bia', username: 'bia', days: 0, new_account: true }], baixo: [{ user_id: 'u3', display_name: 'Caio', username: 'caio', days: 4, new_account: false }], medio: [], alto: [{ user_id: 'u2', display_name: 'Ana', username: 'ana', days: 20, new_account: false }] } };
+const eng4 = run('aovEngagementHTML(S.stats, null, () => true, null, { window: "4w", eng4w: E4 })', { E4 });
+check('4 semanas: 4 faixas (sem Altíssimo) e título próprio', (eng4.match(/<button type="button" class="aov-faixa/g) || []).length === 4 && !eng4.includes('data-aov-faixa="altissimo"') && eng4.includes('Engajamento nas últimas 4 semanas'));
+check('4 semanas: intervalos 0 / 1 a 5 / 6 a 13 / 14 ou mais', ['(0 dias)', '(1 a 5 dias)', '(6 a 13 dias)', '(14 dias ou mais)'].every(x => eng4.includes(x)));
+check('4 semanas: seletor com "4 semanas" marcado e nota dos 27 dias anteriores', eng4.includes('data-aov-janela="4w" aria-pressed="true"') && eng4.includes('27 dias anteriores'));
+check('4 semanas: faixa vazia desabilitada', /data-aov-faixa="medio"[^>]*disabled/.test(eng4));
+const eng4Open = run('aovEngagementHTML(S.stats, "nenhum", () => true, null, { window: "4w", eng4w: E4 })');
+check('4 semanas: lista aberta diz "conta nova (menos de 4 semanas)"', eng4Open.includes('conta nova (menos de 4 semanas)') && eng4Open.includes('data-aov-ficha="u1"'));
+check('4 semanas: os dados das 4 semanas não vêm do stats de 7 dias', run('aovEngagementHTML(S.stats, "alto", () => true, null, { window: "4w", eng4w: E4 })').includes('20 dias com estudo'));
+check('4 semanas carregando: rodinha, sem faixas', (h => h.includes('data-aov="carregando-4w"') && !h.includes('data-aov-faixa='))(run('aovEngagementHTML(S.stats, null, () => true, null, { window: "4w", eng4w: null })')));
+check('4 semanas com erro: aviso e "Tentar de novo", nunca faixas zeradas', (h => h.includes('data-aov="erro-4w"') && h.includes('data-aov-eng4w-tentar') && !h.includes('data-aov-faixa='))(run('aovEngagementHTML(S.stats, null, () => true, null, { window: "4w", eng4w: null, eng4wError: true })')));
+check('corpo da página passa a janela escolhida', run('aovBodyHTML(Object.assign(S, { engWindow: "4w", eng4w: E4 }), () => true)', { S: ST(), E4 }).includes('data-aov-janela-atual="4w"'));
 
 // ---- Situação ----
 const L = (id, sit, days, failed) => ({ link: { student_id: id, display_name: 'Aluno ' + id, username: id, language_app_key: 'frances' }, situation: sit, days, failed: !!failed });

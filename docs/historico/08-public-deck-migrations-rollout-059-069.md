@@ -393,7 +393,7 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
   entrada, @ sugerido a partir do nome e editável, só pode escolher nesse momento (sem pular); vale para quem tem o @ aleatório
   da 060 (`u` + 10 hex) e ainda não escolheu; contas antigas (@ do e-mail) ficam como estão; @ com letras minúsculas, números e
   ponto entre eles (3 a 24). Para a tag de autoria (`criado-por-*`, ponto vira hífen) continuar única, um @ novo é recusado se
-  outro @ gera a mesma tag (ex.: raissa.lima x raissa_lima). `profiles_protect_identity` só deixa trocar o @ pela
+  outro @ gera a mesma tag (ex.: ana.souza x ana_souza). `profiles_protect_identity` só deixa trocar o @ pela
   `claim_my_username`, uma vez, de aleatório para escolhido. Coluna nova `profiles.username_chosen_at`.
 - Site: `shared/username-choice.js` (janela que não fecha, espera outras janelas fecharem), chamada em `onUserLoggedIn`.
 - Testes: `tests/escolher-usuario/run.sh` (SQL 22/22) e `tests/escolher-usuario/test_playwright.js` (76/76: fr/zh, claro/escuro,

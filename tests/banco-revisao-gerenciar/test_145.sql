@@ -47,7 +47,7 @@ insert into v values ('T','97000000-0000-0000-0000-0000000000a1'), ('A','9700000
 
 -- ficha que FICA (K) e ficha que SAI (D), sem conta; x1 e y1 são o MESMO item (mesma import_key k1); y2 é só da que sai
 insert into review_bank_students(id, teacher_id, name, language_app_key, reference_language, lesson_dates, last_entry_read) values
- (pg_temp.g('K')::uuid, pg_temp.g('T')::uuid, 'Luana Baionne', 'frances', 'pt', array['2026-11-01']::date[], '2026-11-05'),
+ (pg_temp.g('K')::uuid, pg_temp.g('T')::uuid, 'Luana Teixeira', 'frances', 'pt', array['2026-11-01']::date[], '2026-11-05'),
  (pg_temp.g('D')::uuid, pg_temp.g('T')::uuid, 'Luana', 'frances', 'pt', array['2026-11-02']::date[], '2026-11-09');
 insert into review_bank_items(id, teacher_id, bank_student_id, language_app_key, item_type, question, answer, import_key, status, fsrs, level, due_date, last_result, last_review_date) values
  (pg_temp.g('x1')::uuid, pg_temp.g('T')::uuid, pg_temp.g('K')::uuid, 'frances', 'vocabulario', 'mercado', 'le marché', 'k1', 'aprovado', '{"reps":1,"lastReview":"2026-10-01"}'::jsonb, 1, '2026-10-02', 'acertou', '2026-10-01'),
