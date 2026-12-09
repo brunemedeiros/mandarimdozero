@@ -449,6 +449,24 @@ function renderDailyGoalChip(){
     </div>
     ${reached ? '<span class="daily-goal-chip-check" aria-hidden="true">✓</span>' : ''}
   `;
+  maybeShowGoalNovidade();
+}
+
+// Janela de novidades "Sua meta agora inclui a revisão" (regra .claude/rules/novidades.md; pedido da autora, 2026-12-09).
+// Só para quem já tinha meta antes do plano da entrada (studyGoal.blocker vazio), com a Meta de hoje na tela, fora da lição e
+// sem outra janela aberta (confirmação de idade, boas-vindas...). Uma vez por pessoa: quem guarda é shared/novidades.js.
+let goalNovidadeAgendada = false;
+function maybeShowGoalNovidade(){
+  if (goalNovidadeAgendada || !window.Novidades || STATE.studyGoal.blocker) return;
+  if (typeof progressLoadedOk !== 'undefined' && !progressLoadedOk) return;
+  goalNovidadeAgendada = true;
+  setTimeout(() => {
+    const chip = document.getElementById('daily-goal-chip');
+    const visivel = chip && chip.style.display !== 'none' && chip.offsetParent !== null;
+    const ocupado = [...document.querySelectorAll('[aria-modal="true"]')].some(e => e.getClientRects().length > 0) || document.body.classList.contains('lesson-focus');
+    if (!visivel || ocupado){ goalNovidadeAgendada = false; return; } // tenta de novo no próximo desenho da meta
+    window.Novidades.mostrar('meta-licao-revisao-2026-12');
+  }, 1200);
 }
 
 // Revisão do dia feita para a meta: pelo menos um cartão revisado hoje (registerDailyReviewCard), ou nenhum cartão para

@@ -231,6 +231,8 @@ h1{
 button.jp-bloco{ cursor:pointer; }
 button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 16%, var(--elevado)); }
 .jp-bloco--info{ grid-template-columns:auto minmax(0,1fr); }
+/* Dica solta, sem caixa: não pode parecer mais uma opção da lista (pedido da autora, 2026-12-09) */
+.jp-dica{ margin:4px 0 0; text-align:center; font-family:'Nunito', sans-serif; font-size:.9rem; line-height:1.45; color:var(--ink-soft); }
 .jp-bloco b, .jp-opcao b{ display:block; font-size:1rem; font-weight:800; color:var(--ink); }
 .jp-bloco small, .jp-opcao small{ display:block; font-size:.9rem; line-height:1.45; color:var(--ink-soft); }
 .er-seta{ font-size:22px; font-weight:800; color:var(--ink-soft); line-height:1; }
@@ -640,7 +642,7 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
       <button type="button" class="jp-opcao" data-goal="2"><span class="jp-icone" aria-hidden="true">🎯</span><span><b data-i18n="gate.plan.time.2">Uns 10 minutos</b><small data-i18n="wizard.tier.2.desc">2 lições + revisão por dia</small></span><span class="er-seta" aria-hidden="true">›</span></button>
       <button type="button" class="jp-opcao" data-goal="3"><span class="jp-icone jp-tom-ouro" aria-hidden="true">🔥</span><span><b data-i18n="gate.plan.time.3">15 minutos ou mais</b><small data-i18n="wizard.tier.3.desc">3 lições + revisão por dia</small></span><span class="er-seta" aria-hidden="true">›</span></button>
     </div>
-    <p class="jp-bloco jp-tom-ouro jp-bloco--info"><span class="jp-icone" aria-hidden="true">💡</span><span><b data-i18n="gate.choose.footTitle">Pode mudar depois</b><small data-i18n="gate.plan.later">Em Perfil > Minhas metas.</small></span></p>
+    <p class="jp-dica"><span aria-hidden="true">💡</span> <span data-i18n="gate.plan.later">Dá para mudar depois em Perfil > Minhas metas.</span></p>
   </div>
 </div>
 

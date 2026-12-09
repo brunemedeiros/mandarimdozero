@@ -88,6 +88,9 @@ async function openApp(browser, base, app, site, init, theme){
       await page.waitForSelector('#gate-plan-time', { state: 'visible' });
       const s2 = await page.evaluate(() => ({ txt: document.getElementById('gate-plan-time').innerText, opts: [...document.querySelectorAll('#gate-plan-time [data-goal]')].map(b => b.innerText.replace(/\s+/g, ' ').replace(/›/g, '').trim()) }));
       check(`${tag}: tela 2 em lições + revisão`, s2.opts.length === 3 && (E ? /About 5 minutes 1 lesson \+ review per day/.test(s2.opts[0]) : /Uns 5 minutos 1 lição \+ revisão por dia/.test(s2.opts[0])), s2.opts);
+      // Pedido da autora (2026-12-09): "Pode mudar depois" não pode parecer mais uma opção: linha solta, sem caixa nem borda.
+      const dica = await page.evaluate(() => { const d = document.querySelector('#gate-plan-time .jp-dica'); if (!d) return null; const cs = getComputedStyle(d); return { txt: d.innerText.trim(), borda: cs.borderTopWidth, fundo: cs.backgroundColor, caixas: document.querySelectorAll('#gate-plan-time .jp-bloco').length }; });
+      check(`${tag}: tela 2 com a dica solta, sem caixa`, dica && dica.borda === '0px' && dica.fundo === 'rgba(0, 0, 0, 0)' && dica.caixas === 0 && (E ? /You can change this later in Profile > My goals/.test(dica.txt) : /Dá para mudar depois em Perfil > Minhas metas/.test(dica.txt)), dica);
       if (E) check(`${tag}: tela 2 sem português`, !PT_WORDS.test(s2.txt), (s2.txt.match(PT_WORDS) || [])[0]);
       await shot(page, `entrada-${tag}-${theme}-2-tempo`);
       // Voltar da tela 2 volta para a 1, e a 1 continua funcionando

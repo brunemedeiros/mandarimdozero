@@ -51,6 +51,14 @@
       + '<div class="nvd-eng-barras"><i style="--v:35%"></i><i style="--v:80%"></i><i style="--v:100%"></i><i style="--v:55%"></i></div></div>';
   }
 
+  // Meta de hoje com lição + revisão (plano de estudo na entrada, 2026-12-09; docs/onboarding-plano-entrada.md): a caixa da meta com as duas
+  // partes cheias e o ✓ verde. Os rótulos vêm das mesmas chaves da caixa de verdade (shared/wizard.js).
+  function cenaMetaLicaoRevisao(){
+    return '<div class="nvd-tela nvd-meta"><div class="nvd-meta-topo"><span>🎯</span>' + esc(tr('wizard.chip.title')) + '<b class="nvd-meta-ok">✓</b></div>'
+      + '<div class="nvd-meta-parte"><span>📘 ' + esc(tr('wizard.chip.lesson')) + '</span><i></i></div>'
+      + '<div class="nvd-meta-parte nvd-meta-rev"><span>🔁 ' + esc(tr('wizard.chip.review')) + '</span><i></i></div></div>';
+  }
+
   // para: 'professora' | 'aluna' | 'todos'. cena: função que devolve o HTML do desenho. artigo: slug na Central de Ajuda.
   var NOVIDADES_LISTA = [
     { id: 'mural-professora-2026-11', para: 'professora', cena: cenaMuralProfessora, artigo: 'novo-mural',
@@ -62,6 +70,10 @@
     // Só a admin vê a Visão Geral; a tela só chama mostrar() lá dentro.
     { id: 'engajamento-4-semanas-2026-12', para: 'professora', cena: cenaEngajamento4w, artigo: 'engajamento-4-semanas',
       titulo: 'novidades.engajamento4w.title', texto: 'novidades.engajamento4w.text' },
+    // Quem estuda com meta (aluna ou professora). A chamada fica em shared/wizard.js (maybeShowGoalNovidade): só com a Meta de hoje
+    // na tela e só para meta antiga (quem montou a meta pelo plano da entrada já nasceu com a versão nova).
+    { id: 'meta-licao-revisao-2026-12', para: 'todos', cena: cenaMetaLicaoRevisao, artigo: 'meta-licao-revisao',
+      titulo: 'novidades.metaRevisao.title', texto: 'novidades.metaRevisao.text' },
   ];
 
   // ---------- Quem já viu ----------

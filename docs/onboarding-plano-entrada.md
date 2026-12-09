@@ -45,3 +45,13 @@ professora também passam (o convite leva à entrada).
 Teste: `node tests/onboarding-plano/test_playwright.js` (152 verificações com `SHOTS=`, entrada fr/zh x pt-BR/en x claro/escuro,
 app, Meta de hoje, Minhas metas). O teste antigo da entrada (`tests/login-obrigatorio/test_entrada_idioma.js`) passou a pular o
 plano no cadastro do chinês e na volta do Google.
+
+## Janela de novidades (2026-12-09, pedido da autora)
+
+- "Sua meta agora inclui a revisão" (`meta-licao-revisao-2026-12` em `shared/novidades.js`, para `todos`): desenho da Meta de hoje com
+  as duas partes cheias. Só aparece para quem já tinha meta antes do plano da entrada (`studyGoal.blocker` vazio), com a Meta de hoje
+  na tela, fora da lição e sem outra janela aberta; uma vez por pessoa. Chamada: `maybeShowGoalNovidade` em `shared/wizard.js`.
+- Artigo da Central de Ajuda `meta-licao-revisao` (pt-BR e en, categoria Novidades), sem artigos relacionados (nenhum fala da meta).
+- Teste: `tests/novidades/test_playwright.js` (seção 4b).
+- Tela do tempo: "Pode mudar depois" virou uma linha solta (`.jp-dica`), sem caixa, para não parecer mais uma opção (pedido da autora).
+  A mesma caixa na tela "Escolha o idioma" (Etapa 6) ficou como estava.

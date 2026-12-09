@@ -4536,7 +4536,7 @@ window.I18N_CATALOG['en'] = {
   'gate.plan.time.1': 'About 5 minutes', // ALTA
   'gate.plan.time.2': 'About 10 minutes', // ALTA
   'gate.plan.time.3': '15 minutes or more', // ALTA
-  'gate.plan.later': 'In Profile > My goals.', // ALTA
+  'gate.plan.later': 'You can change this later in Profile > My goals.', // ALTA
   'gate.plan.readyTitle': 'Your plan is ready!', // ALTA
   'gate.plan.readySub': "Here's what your study day looks like:", // ALTA
   'gate.plan.goalLabel': 'Daily goal', // ALTA
@@ -4593,6 +4593,8 @@ window.I18N_CATALOG['en'] = {
   'novidades.muralProfessora.text': 'The Board now opens on a home screen with all your classes and students. Each class\'s students are in the People box.', // ALTA
   'novidades.engajamento4w.title': 'Engagement over 7 days or 4 weeks', // ALTA
   'novidades.engajamento4w.text': 'In the Engagement block of the Overview, choose "4 weeks" to see who studied little or a lot over the last month, in 4 bands: none, low, medium and high.', // ALTA
+  'novidades.metaRevisao.title': 'Your goal now includes review', // ALTA
+  'novidades.metaRevisao.text': 'Today\'s goal has two parts: the new lesson and the review. It is complete when both are done, because review is what makes words stick.', // ALTA
   'novidades.fichaAulas.title': 'The student profile is now complete', // ALTA
   'novidades.fichaAulas.text': 'The profile now shows the classes taken, attendance, the homework from the last class, the next class and buttons for Meet and the notebook.', // ALTA
   'novidades.muralAluna.title': 'Your board has new shortcuts', // ALTA
