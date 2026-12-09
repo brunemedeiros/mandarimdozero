@@ -142,6 +142,8 @@ async function renderAdminStudentsView(){
   wrap.innerHTML = tsuGeralHTML(STUDENT_VIEW.rows, STUDENT_VIEW.filtros, canLink, accounts, teacherInviteSectionHTML() + teacherPendingInvitesHTML(invites),
     { aba: STUDENT_VIEW.aba || 'conta', roster: typeof rosterLoad === 'function' });
   wireTeacherInviteSection();
+  // Janela de novidades (só professora, uma vez por pessoa): cadastrar alunos passou para esta aba (173).
+  if (window.Novidades && window.Novidades.mostrar) window.Novidades.mostrar('alunos-cadastro-2026-12');
 }
 
 function studentRefreshTable(){

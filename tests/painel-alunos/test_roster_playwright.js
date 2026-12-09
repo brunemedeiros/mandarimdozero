@@ -63,7 +63,7 @@ const MONTAR = (appKey) => {
     const semConta = await ev(() => document.querySelector('[data-roster-corpo]').innerText.replace(/\s+/g, ' '));
     L('Ainda sem conta: Teodoro com os nomes na agenda e o que espera a conta', semConta.includes('Teodoro') && semConta.includes('Teodoro Lima (Teo)') && semConta.includes(await ev(() => t('students.roster.waiting.google', { n: 3 }))) && semConta.includes(await ev(() => t('students.roster.waiting.notion', { n: 3 }))), semConta);
     L('Ainda sem conta: o quadro dos alunos com conta fica escondido', await ev(() => document.querySelector('[data-tabela-alunos]').hidden && document.querySelector('.p-resumo').hidden));
-    await p.fill('[data-busca-aluno]', 'alcocer');
+    await p.fill('[data-busca-aluno]', 'lima');
     L('busca acha pelo nome na agenda', (await ev(() => document.querySelectorAll('[data-roster-corpo] tbody tr').length)) === 1);
     await p.fill('[data-busca-aluno]', 'zzz');
     L('busca sem resultado: mensagem', (await ev(() => document.querySelectorAll('[data-roster-corpo] tbody tr').length)) === 0);

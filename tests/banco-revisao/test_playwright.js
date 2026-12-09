@@ -259,6 +259,7 @@ const BANK_STUB = (who, appKey) => {
         document.documentElement.setAttribute('data-theme', theme);
         window.__appKey = appKey; window.__uid = who;
         CURRENT_USER = { id: who, email: 'brunemed1310@gmail.com' };
+        if (window.Novidades) window.Novidades.mostrar = async () => false;   // janela de novidades: testada em tests/novidades/
         isAdminUser = () => true; PROFILE_CACHE = { user_id: who, plan_tier: 'premium', admin_mode: true };
         clearMyPermissions();
         const D = window.__DB;

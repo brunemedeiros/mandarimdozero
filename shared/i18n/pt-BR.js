@@ -4646,6 +4646,8 @@ window.I18N_CATALOG['pt-BR'] = {
   'novidades.cena.aula': 'Aula',
   'novidades.muralProfessora.title': 'Conheça o novo Mural',
   'novidades.muralProfessora.text': 'Agora o Mural abre numa tela inicial com todas as suas turmas e alunos. Os alunos de cada turma ficam na caixa Pessoas.',
+  'novidades.alunosCadastro.title': 'Cadastrar alunos agora é na aba Alunos',
+  'novidades.alunosCadastro.text': 'Use "+ Novo aluno" para criar a ficha de quem ainda não tem conta e mande um link só dele. Quando ele aceitar, a conta se liga à ficha sozinha. O Banco de Revisão fica só com os cartões.',
   'novidades.engajamento4w.title': 'Engajamento em 7 dias ou 4 semanas',
   'novidades.engajamento4w.text': 'No bloco Engajamento da Visão Geral, escolha "4 semanas" para ver quem estudou pouco ou muito no último mês, em 4 faixas: nenhum, baixo, médio e alto.',
   'novidades.fichaAulas.title': 'A ficha do aluno ficou completa',

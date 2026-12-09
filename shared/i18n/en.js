@@ -4626,6 +4626,8 @@ window.I18N_CATALOG['en'] = {
   'novidades.cena.aula': 'Class', // ALTA
   'novidades.muralProfessora.title': 'Meet the new Board', // ALTA
   'novidades.muralProfessora.text': 'The Board now opens on a home screen with all your classes and students. Each class\'s students are in the People box.', // ALTA
+  'novidades.alunosCadastro.title': 'Adding students now happens in the Students tab', // ALTA
+  'novidades.alunosCadastro.text': 'Use "+ New student" to create a record for someone who has no account yet and send them a link of their own. When they accept, their account is linked to the record automatically. The Review Bank is now just for cards.', // ALTA
   'novidades.engajamento4w.title': 'Engagement over 7 days or 4 weeks', // ALTA
   'novidades.engajamento4w.text': 'In the Engagement block of the Overview, choose "4 weeks" to see who studied little or a lot over the last month, in 4 bands: none, low, medium and high.', // ALTA
   'novidades.fichaAulas.title': 'The student profile is now complete', // ALTA
