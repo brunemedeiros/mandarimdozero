@@ -1368,8 +1368,10 @@ function pinyinToneVowelIndex(letters){
   if (lower.includes('a')) return lower.indexOf('a');
   if (lower.includes('e')) return lower.indexOf('e');
   if (lower.includes('ou')) return lower.indexOf('o');
+  // "o" entra aqui (2026-12-04): sem ele, "wo3"/"bo2" ficavam sem tom e
+  // "duo1"/"guo2"/"zuo4" punham o tom no "u" ("dūo" em vez de "duō").
   for (let i = lower.length - 1; i >= 0; i--){
-    if ('iuü'.includes(lower[i])) return i;
+    if ('iouü'.includes(lower[i])) return i;
   }
   return -1;
 }
@@ -1398,8 +1400,10 @@ function convertNumberedPinyinSyllable(syllable){
 // espaço e/ou apóstrofo de separação silábica tipo "xi1'an1") de pinyin
 // numerado pra diacrítico. Texto que já não tem sílabas numeradas passa
 // direto sem alteração -- seguro de chamar em qualquer string.
+// Sílabas grudadas também valem ("xue2sheng", "ni3hao3"): o número fecha a sílaba
+// mesmo com letra logo depois (2026-12-04); só não converte quando vem outro dígito.
 function convertNumberedPinyin(str){
-  return str.replace(/[a-zA-Zü]+[1-5]\b/g, convertNumberedPinyinSyllable);
+  return str.replace(/[a-zA-Zü]+[1-5](?![0-9])/g, convertNumberedPinyinSyllable);
 }
 
 // END pinyin-answer-logic

@@ -2856,6 +2856,17 @@ window.I18N_CATALOG['en'] = {
   'admin.overview.chart.empty': 'Nothing in this period.', // ALTA
   'admin.overview.eng.title': 'Engagement in the last 7 days', // ALTA
   'admin.overview.eng.note': 'Counts days with real study (lesson, review, challenge, dictation, conjugation) today and in the 6 days before, whatever period is chosen. Just opening the site doesn\'t count. Click a band to see who is in it.', // ALTA
+  'admin.overview.eng.title4w': 'Engagement in the last 4 weeks', // ALTA
+  'admin.overview.eng.note4w': 'Counts days with real study (lesson, review, challenge, dictation, conjugation) today and in the 27 days before, whatever period is chosen. Just opening the site doesn\'t count. Click a band to see who is in it.', // ALTA
+  'admin.overview.eng.windowLabel': 'Engagement window', // ALTA
+  'admin.overview.eng.window.7d': '7 days', // ALTA
+  'admin.overview.eng.window.4w': '4 weeks', // ALTA
+  'admin.overview.eng.error4w': 'Couldn\'t load the 4-week engagement.', // ALTA
+  'admin.overview.bandRange4w.nenhum': '0 days', // ALTA
+  'admin.overview.bandRange4w.baixo': '1 to 5 days', // ALTA
+  'admin.overview.bandRange4w.medio': '6 to 13 days', // ALTA
+  'admin.overview.bandRange4w.alto': '14 days or more', // ALTA
+  'admin.overview.list.newAccount4w': 'new account (less than 4 weeks)', // ALTA
   'admin.overview.band.nenhum': 'None', // ALTA
   'admin.overview.band.baixo': 'Low', // ALTA
   'admin.overview.band.medio': 'Medium', // ALTA
@@ -3280,9 +3291,23 @@ window.I18N_CATALOG['en'] = {
   'students.created.failed': 'Could not load this student\'s cards right now.', // ALTA
   'students.block.recent': 'Recent activity', // ALTA
   'students.recent.empty': 'No activity recorded yet.', // ALTA
-  'students.block.classes': 'Recent classes', // ALTA
+  'students.block.classes': 'Classes', // ALTA
   'students.classes.all': 'See all classes', // ALTA
   'students.classes.empty': 'No classes logged for this student.', // ALTA
+  'students.classes.error': 'Could not load this student\'s classes right now.', // ALTA
+  'students.classes.done': { one: '{n} class taken', other: '{n} classes taken' }, // ALTA
+  'students.classes.rate': '{pct}% attendance', // ALTA
+  'students.classes.next': 'Next class', // ALTA
+  'students.classes.nextAt': '{day} at {time}', // ALTA
+  'students.classes.noNext': 'No class scheduled.', // ALTA
+  'students.classes.homework': 'Homework', // ALTA
+  'students.classes.homeworkOf': 'From the class on {date}', // ALTA
+  'students.classes.noHomework': 'The last class had no homework.', // ALTA
+  'students.classes.noClassYet': 'No classes yet.', // ALTA
+  'students.classes.meet': 'Join Meet', // ALTA
+  'students.classes.notebook': 'Open notebook', // ALTA
+  'students.classes.recent': 'Latest classes', // ALTA
+  'students.classes.noTopic': 'No topic', // ALTA
   'students.block.answers': 'Review accuracy', // ALTA
   'students.answers.7': 'Last 7 days', // ALTA
   'students.answers.30': 'Last 30 days', // ALTA
@@ -4566,6 +4591,10 @@ window.I18N_CATALOG['en'] = {
   'novidades.cena.aula': 'Class', // ALTA
   'novidades.muralProfessora.title': 'Meet the new Board', // ALTA
   'novidades.muralProfessora.text': 'The Board now opens on a home screen with all your classes and students. Each class\'s students are in the People box.', // ALTA
+  'novidades.engajamento4w.title': 'Engagement over 7 days or 4 weeks', // ALTA
+  'novidades.engajamento4w.text': 'In the Engagement block of the Overview, choose "4 weeks" to see who studied little or a lot over the last month, in 4 bands: none, low, medium and high.', // ALTA
+  'novidades.fichaAulas.title': 'The student profile is now complete', // ALTA
+  'novidades.fichaAulas.text': 'The profile now shows the classes taken, attendance, the homework from the last class, the next class and buttons for Meet and the notebook.', // ALTA
   'novidades.muralAluna.title': 'Your board has new shortcuts', // ALTA
   'novidades.muralAluna.text': 'Today\'s review, your notebook and the class link now live on your board, all in one place.', // ALTA
   'gate.signup.withEmail': 'Continue with email', // ALTA
