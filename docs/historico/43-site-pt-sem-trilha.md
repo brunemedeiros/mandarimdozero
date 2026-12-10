@@ -198,5 +198,5 @@ we cover in class, a few minutes a day. How about logging in today to take a loo
 - **P-092** (Leve): a nota da aula só confirmada também conta uma vez no Analytics (`trackReviewAnswer('class_mode', ...)`).
 - Testes: `tests/banco-revisao/test_semear_aula.js` 31/31 (11 novos; com o código antigo, 6 falham), em UTC, São Paulo e Tóquio; outros testes do Banco
   sem mudança (`test_agent_core.js` 49/50 e `p1-memoria-por-idioma` com TypeError do stub: iguais na `main`).
-- Pendente: contar na produção as linhas de `progress` com `bankSeed` no bloco do curso e sem ela em `_lang` (só leitura; com o conserto, a marca volta
-  sozinha no próximo salvamento).
+- Contagem na produção (2026-12-10, só leitura): 1 conta com a marca no bloco do curso (8 cartões), os 8 também com a marca em `_lang`;
+  0 contas com a marca no bloco e sem ela em `_lang`. Ninguém perdeu a marca até agora.
