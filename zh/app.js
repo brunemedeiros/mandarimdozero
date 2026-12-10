@@ -983,6 +983,20 @@ function renderUnitSummaryHTML(u, seen){
 }
 
 // ---------- Modal: manual da unidade atual ----------
+// Sem nada visto ainda na unidade, o botão fica desativado (abria só "nada aqui ainda"; 2026-12-10). O que foi visto muda
+// a cada passo da lição (palavra apresentada, diálogo feito), então repinta ao abrir a unidade e a cada tela nova.
+function syncUnitManualButton(){
+  const btn = document.getElementById('unit-manual-btn');
+  if (!btn) return;
+  const u = UNITS.find(x => x.id === STATE.currentUnitId);
+  let any = true;
+  try { const s = u && unitSeenContentNow(u); any = !s || s.all || !!(s.vocabIdx.length || s.phraseIdx.length || s.dialogue); } catch (e) {}
+  btn.disabled = !any;
+}
+(function(){
+  const sc = document.getElementById('step-content');
+  if (sc && typeof MutationObserver === 'function') new MutationObserver(() => syncUnitManualButton()).observe(sc, { childList: true });
+})();
 document.getElementById('unit-manual-btn').addEventListener('click', () => {
   const u = UNITS.find(x => x.id === STATE.currentUnitId);
   document.getElementById('unit-manual-title').textContent = t('zh.manual.title', { id: u.id, title: u.title });
