@@ -739,6 +739,6 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
 - `google_calendar_delete_lesson(evento, confirmado)`: só a dona; só evento cancelado; acha a aula pela cópia do evento ou pela outra cópia (176/180);
   aula com algo registrado ou ligada ao Notion só com confirmação (a linha do Notion fica descartada, para a sincronização não recriar a aula); o aviso do
   Mural some sozinho; o evento sai de "Para conferir".
-- Teste local `test_182` 10/10. Staging em 2026-12-10; produção junto com a publicação da tela (aguarda a prévia da autora).
+- Teste local `test_182` 10/10. Staging e produção: ainda não aplicada (o pedido de aplicação no Staging ficou sem resposta); vai junto com a publicação.
 - Levantamento (só leitura, 2026-12-10): mais 11 aulas soltas de eventos cancelados (Rachel 30/10; Turma Jeanne D'Arc 02/11; Evan 02/11 e 20/11;
   Marconi 06/11 e 02/12; Catharina 10/11 e 24/11; Francielly 20/11; aulas da Bea 17/11 e 24/11, a de 17/11 com algo registrado). Nada apagado; aguarda a autora.
