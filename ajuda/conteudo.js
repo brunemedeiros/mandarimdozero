@@ -44,6 +44,8 @@ const AJUDA = {
   ],
   // Cada pergunta: curta = resposta simples (2 a 4 linhas); artigo = slug do texto completo (opcional); ancora = id da seção no artigo.
   perguntas: [
+    { cat: 'novidades', q: 'O que mudou na Meta de hoje?', curta: 'A meta diária agora tem duas partes: a lição nova e a revisão. Ela fica completa quando as duas estão feitas. Se não houver nada para revisar no dia, a revisão já conta como feita.', artigo: 'meta-licao-revisao',
+      en: { q: 'What changed in Today\'s goal?', curta: 'The daily goal now has two parts: the new lesson and the review. It is complete when both are done. If there is nothing to review that day, the review already counts as done.' } },
     { cat: 'novidades', q: 'O que mudou no Mural?', curta: 'O Mural da professora abre numa tela inicial com as turmas e os alunos; o mural de cada aluna ganhou atalhos para a revisão, o caderno e a aula.', artigo: 'novo-mural',
       en: { q: 'What changed on the Board?', curta: 'The teacher\'s Board now opens on a home screen with the classes and students; each student\'s own board has new shortcuts to the review, the notebook and the class.' } },
     { cat: 'novidades', q: 'Onde ficam a revisão, o caderno e a aula no meu mural?', curta: 'No seu mural, a caixa "Revisão de hoje" mostra os cartões da professora e leva à revisão, e o caderno e o link da aula ao vivo aparecem ali depois que a professora coloca.', artigo: 'mural-da-aluna',
@@ -91,6 +93,11 @@ const AJUDA = {
       relacionados: ['ficha-do-aluno', 'novo-mural'],
       en: { titulo: 'Adding students in the Students tab', arquivo: 'textos/cadastrar-alunos.en.html', atualizado: 'December 9, 2026',
         simples: ['To add a student, go to Teacher > Students and tap "+ New student". The Review Bank is now just for cards.', 'Someone without an account gets a link of their own. When they accept, their account is linked to the record automatically and the saved classes from Google Calendar and Notion come in.'] } },
+    { slug: 'meta-licao-revisao', cat: 'novidades', titulo: 'A Meta de hoje: lição + revisão', arquivo: 'textos/meta-licao-revisao.html', estado: 'publicado', atualizado: '9 de dezembro de 2026',
+      simples: ['A Meta de hoje, na aba Estudo, tem duas partes: as lições novas do dia e a revisão.', 'Ela só fica completa quando as duas estão feitas. Uma sessão de revisão de qualquer tamanho já conta.'],
+      relacionados: [], // nenhum artigo de agora fala da meta (coerência: só relacionar o que responde à mesma pergunta)
+      en: { titulo: 'Today\'s goal: lesson + review', arquivo: 'textos/meta-licao-revisao.en.html', atualizado: 'December 9, 2026',
+        simples: ['Today\'s goal, on the Study tab, has two parts: the day\'s new lessons and the review.', 'It is only complete when both are done. A review session of any size counts.'] } },
     { slug: 'engajamento-4-semanas', cat: 'novidades', titulo: 'Engajamento em 7 dias ou 4 semanas', arquivo: 'textos/engajamento-4-semanas.html', estado: 'publicado', atualizado: '7 de dezembro de 2026',
       simples: ['Na Visão Geral, o bloco Engajamento tem dois botões: "7 dias" mostra a última semana e "4 semanas" mostra o último mês.', 'Em "4 semanas", cada aluno entra numa de 4 faixas pelos dias em que estudou de verdade.'],
       relacionados: ['ficha-do-aluno'],
