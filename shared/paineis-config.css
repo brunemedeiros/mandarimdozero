@@ -461,6 +461,8 @@ button.att-swatch[aria-pressed="false"]{ background:transparent; font-weight:600
   .tinv-pending-row{ flex-wrap:wrap; }
   .panel-view .panel-nav{ flex-wrap:nowrap; overflow-x:auto; max-width:100%; justify-content:flex-start; }
   .panel-view .panel-nav .deck-topbar-btn{ white-space:nowrap; }
+  /* Pílulas do Banco de Revisão (2026-12-10): quebram em 2 linhas no celular, para "Cartões avulsos" não sumir pela direita */
+  .panel-view .panel-subnav{ flex-wrap:wrap; overflow-x:visible; }
 }
 /* Modo foco na Conjugação, na Revisão e nos Desafios (shared/activity-focus.js): a sessão
    fica numa coluna centralizada; no topo, o link de voltar e a ⚑ (a da topbar some no foco). */
