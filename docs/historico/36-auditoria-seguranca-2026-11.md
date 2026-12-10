@@ -579,3 +579,13 @@ agenda DESMARCADA que não veio do Google (marcada fica e a leitura avisa do err
 vale também na reconexão, pela `gcal_save_connection`). Teste `tests/google-agenda-lista/teste_staging.sql`: todos os casos certos.
 Produção (2026-12-10, ok da autora): `20261210031510`; função conferida igual à da 117 antes (a `176_gcal_same_event_two_calendars`, de outra conversa,
 não mexeu nela); o mesmo teste deu igual ao Staging e as 3 agendas reais seguiram intactas. Só banco; nenhuma Edge Function nem tela muda.
+
+## Revisão diária de 2026-12-10 (P-122, P-123, P-124)
+
+- P-122: a lista de agendas do Google passa a ler todas as páginas (`supabase/functions/google-calendar/calendar-list.mjs`, `listAllCalendars`;
+  teto de 20 páginas; erro em qualquer página = nada gravado). Teste `tests/google-agenda-lista/test_paginas.mjs` 10/10; `test_google_map.mjs` 9/9
+  (passa a apontar também o arquivo novo); `tests/oauth-confirmar/run.sh` 30/30. `google-calendar` **v10 no Staging** (sobe, sem login = 401).
+  Produção: aguardando o ok da autora (hoje v6; voltar atrás = republicar a v6).
+- P-123: evento de uma agenda que saiu da lista aparece sem o nome da agenda. Na produção (2026-12-10) não há nenhum evento nessa situação (0);
+  decisão com a autora.
+- P-124: 174 registrada no histórico 08.

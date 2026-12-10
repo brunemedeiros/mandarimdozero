@@ -18,6 +18,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { newConfirmCode, isConfirmCode, hashConfirmCode, confirmReturnUrl, CONFIRM_STATUS } from './oauth-confirm.mjs';
+import { listAllCalendars } from './calendar-list.mjs';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -87,10 +88,10 @@ async function gget(path: string, accessToken: string) {
   return { status: r.status, body };
 }
 
+// Todas as páginas da lista (P-122): o Google manda até 250 por vez.
 async function listCalendars(accessToken: string) {
-  const { status, body } = await gget('/users/me/calendarList?minAccessRole=reader&maxResults=250', accessToken);
-  if (status !== 200) throw new Error(`calendarList ${status}`);
-  return (body.items || []).map((c: any) => ({ id: c.id, summary: c.summaryOverride || c.summary, primary: !!c.primary }));
+  return await listAllCalendars((pageToken: string | null) =>
+    gget(`/users/me/calendarList?minAccessRole=reader&maxResults=250${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`, accessToken));
 }
 
 // Evento do Google -> formato do gcal_ingest.
