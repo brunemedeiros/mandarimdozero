@@ -534,15 +534,14 @@
 .janela-painel.painel .profile-edit-avatar-actions b{ font-size:1.02rem; font-weight:800; color:var(--p-tinta); }
 .janela-painel.painel .profile-edit-avatar-actions > span{ font-size:.88rem; color:var(--p-tinta-suave); }
 .janela-painel.painel .profile-edit-avatar-actions .jp-acoes-foto{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
-.janela-painel.painel .pref-row.jp-privacidade{ display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:14px; align-items:start; padding:16px; border-radius:16px; background:color-mix(in srgb, var(--p-marca) 9%, var(--p-elevado)); border:1px solid color-mix(in srgb, var(--p-marca) 22%, var(--p-linha)); }
+/* sem o ícone 👥 (pedido da dona, 2026-12-10): 2 colunas, texto e interruptor */
+.janela-painel.painel .pref-row.jp-privacidade{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:14px; align-items:start; padding:16px; border-radius:16px; background:color-mix(in srgb, var(--p-marca) 9%, var(--p-elevado)); border:1px solid color-mix(in srgb, var(--p-marca) 22%, var(--p-linha)); }
 .janela-painel.painel .jp-ajuda{ display:flex; align-items:center; gap:8px; margin-top:.6rem; padding:8px 12px; border-radius:12px; background:color-mix(in srgb, var(--p-marca) 12%, var(--p-elevado)); font-size:.88rem; font-weight:800; color:var(--p-tinta); }
 /* Trocar de curso */
 .janela-painel.painel .course-confirm{ display:grid; gap:12px; }
 .janela-painel.painel .course-confirm-p{ color:var(--p-tinta); line-height:1.55; }
 @media (max-width:600px){
   .janela-painel.painel button.app-modal-close{ width:44px; height:44px; }
-  .janela-painel.painel .pref-row.jp-privacidade{ grid-template-columns:minmax(0, 1fr) auto; }
-  .janela-painel.painel .pref-row.jp-privacidade > .jp-icone{ display:none; }
   .janela-painel.painel button.jp-opcao{ min-height:44px; }
   .janela-painel.painel button.btn, .janela-painel.painel :is(button.report-severity-btn, button.profile-edit-avatar-btn, button.report-screenshot-btn){ min-height:44px; }
 }
