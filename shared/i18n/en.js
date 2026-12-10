@@ -70,6 +70,10 @@ window.I18N_CATALOG['en'] = {
   'premiumContact.subject': 'I\'d like Premium ({course})', // ALTA -- Etapa 5
   'premiumContact.body': 'Hi, Prof. Brune!\n\nI\'d like to ask for Premium on my account.\n\nMy username: {username}\nCourse: {course}\n\nThank you!', // ALTA -- Etapa 5
   'premiumContact.noUsername': '(no username yet)', // ALTA -- Etapa 5
+  'premiumContact.notOpened': "Email didn't open? Write to {email}", // ALTA
+  'premiumContact.copy': 'Copy email', // ALTA
+  'premiumContact.copied': 'Email copied.', // ALTA
+  'premiumContact.copyFail': "Couldn't copy. The email is {email}", // ALTA
   'flashcardLimit.wouldGenerate': { one: 'This card would create {n} study card, but you only have {remaining} left on your account.', other: 'This card would create {n} study cards, but you only have {remaining} left on your account.' }, // MÉDIA -- política Free; plural real em EN e PT
 
   'flashcardReset.modal.title': '⚠️ Confirm edit', // ALTA
@@ -3937,6 +3941,8 @@ window.I18N_CATALOG['en'] = {
   'rb.typeAria': 'Type', // ALTA
   'rb.unlink': 'Unlink', // ALTA
   'rb.unlinkedDone': 'Student unlinked. Cards already delivered stay with them.', // ALTA
+  'rb.undo': 'Undo', // ALTA
+  'rb.cutUndone': 'Cut undone. The item is back as it was.', // ALTA
   'rb.updatedAt': 'Updated {d}', // ALTA
   'rb.whyMissed': 'Why was it missed?', // ALTA
   'rb.imp.title': 'Import data from the old Review Bank', // ALTA
@@ -4507,6 +4513,13 @@ window.I18N_CATALOG['en'] = {
   'gate.login.signupFailed': 'Couldn\'t create your account right now.', // ALTA
   'gate.login.notConfirmed': 'Your account isn\'t confirmed yet. We sent a new code to your email.', // ALTA
   'gate.login.wrong': 'Wrong email or password.', // ALTA
+  // Nielsen review (2026-12-10): "Logging in...", show-password eye and a way out of the wrong-password error
+  'gate.login.submitting': 'Logging in...', // ALTA
+  'gate.login.wrongHelp': 'Forgot your password or signed up with Google?', // ALTA
+  'gate.login.wrongReset': 'Create a new password', // ALTA
+  'gate.login.wrongGoogle': 'Log in with Google', // ALTA
+  'gate.pass.show': 'Show password', // ALTA
+  'gate.pass.hide': 'Hide password', // ALTA
   'gate.forgot.needEmail': 'Type your email in the field above first.', // ALTA
   'gate.forgot.failed': 'Couldn\'t send the email right now.', // ALTA
   'gate.forgot.sent': 'We sent you a link to reset your password.', // ALTA

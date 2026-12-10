@@ -186,3 +186,17 @@ we cover in class, a few minutes a day. How about logging in today to take a loo
   (banco local) todos ok, 162 com 40/40 (casos novos do português); Visão Geral no navegador 285/285. `tests/registro/test_registry.js`: a falha que
   sobra é de `shared/teacher-roster.js` (cadastro de alunos, 173, outra conversa). `test_i18n_unit` 2340/2359 antes e depois (falhas que já existiam).
 - Grátis x Premium: ferramenta da professora; nada muda para a aluna.
+
+## P-090, P-091 e P-092: nota da aula e a marca da cópia (revisão diária de 2026-12-10)
+
+- **P-090** (Severo, já no ar): `bankSeedCoversEvent` comparava só o DIA; uma nota da aula dada no mesmo dia, depois da cópia do estado do item,
+  era confirmada e perdida. Agora a nota só é "já contida" se for de antes da cópia (`bankSeed.at`) E de antes da última revisão do item
+  (horário exato no FSRS do Modo aula; por dia na escada antiga), com 1 minuto de folga para relógios diferentes. A marca ganha `ladder`
+  (veio da escada antiga ou do FSRS exato); marca antiga sem esse campo decide pelo meio-dia da escada.
+- **P-091** (Severo, já no ar): no empate entre cópias (`mergeLists` de `shared/lang-card-memory.js`), a cópia de `_lang` sem a marca (gravada entre
+  a 168 e o P-085) apagava `bankSeed` do bloco do curso. Agora, no empate, a marca de qualquer cópia é mantida; quem tem MAIS histórico continua vencendo.
+- **P-092** (Leve): a nota da aula só confirmada também conta uma vez no Analytics (`trackReviewAnswer('class_mode', ...)`).
+- Testes: `tests/banco-revisao/test_semear_aula.js` 31/31 (11 novos; com o código antigo, 6 falham), em UTC, São Paulo e Tóquio; outros testes do Banco
+  sem mudança (`test_agent_core.js` 49/50 e `p1-memoria-por-idioma` com TypeError do stub: iguais na `main`).
+- Contagem na produção (2026-12-10, só leitura): 1 conta com a marca no bloco do curso (8 cartões), os 8 também com a marca em `_lang`;
+  0 contas com a marca no bloco e sem ela em `_lang`. Ninguém perdeu a marca até agora.

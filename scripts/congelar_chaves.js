@@ -280,7 +280,7 @@ function runHanzi({ site, write }){
 if (require.main === module){
   const args = process.argv.slice(2);
   const named = args.filter(a => !a.startsWith('--'));
-  const sites = named.length ? named : require('./lib/sites.js').discoverSites(ROOT).map(s => s.site);
+  const sites = named.length ? named : require('./lib/sites.js').discoverTrailSites(ROOT).map(s => s.site); // só sites com aulas (o /pt nasce sem trilha)
   const write = !args.includes('--conferir');
   const codes = sites.map(site => Math.max(run({ site, write }), runHanzi({ site, write })));
   process.exit(Math.max(0, ...codes));

@@ -83,6 +83,10 @@ window.I18N_CATALOG['pt-BR'] = {
   'premiumContact.subject': 'Quero o Premium ({course})',
   'premiumContact.body': 'Olá, Prof. Brune!\n\nQuero pedir o Premium na minha conta.\n\nMeu usuário: {username}\nCurso: {course}\n\nAté mais!',
   'premiumContact.noUsername': '(ainda sem nome de usuário)',
+  'premiumContact.notOpened': "O e-mail não abriu? Escreva para {email}",
+  'premiumContact.copy': 'Copiar e-mail',
+  'premiumContact.copied': 'E-mail copiado.',
+  'premiumContact.copyFail': "Não deu para copiar. O e-mail é {email}",
   // Plural escolhido por n === 1 (Etapa 4: antes era "cartão(ões)");
   // {n} = cartões de estudo que seriam criados, {remaining} = vagas restantes.
   'flashcardLimit.wouldGenerate': { one: 'Este cartão geraria {n} cartão de estudo, mas restam só {remaining} na sua conta.', other: 'Este cartão geraria {n} cartões de estudo, mas restam só {remaining} na sua conta.' }, // Etapa 1/5: aprovado pela dona
@@ -3956,6 +3960,8 @@ window.I18N_CATALOG['pt-BR'] = {
   'rb.typeAria': 'Tipo',
   'rb.unlink': 'Desvincular',
   'rb.unlinkedDone': 'Aluno desvinculado. Os cartões já entregues continuam com ele.',
+  'rb.undo': 'Desfazer',
+  'rb.cutUndone': 'Corte desfeito. O item voltou como estava.',
   'rb.updatedAt': 'Atualizado em {d}',
   'rb.whyMissed': 'Por que errou?',
   'rb.imp.title': 'Importar dados do Banco antigo',
@@ -4527,6 +4533,13 @@ window.I18N_CATALOG['pt-BR'] = {
   'gate.login.signupFailed': 'Não foi possível criar sua conta agora.',
   'gate.login.notConfirmed': 'Sua conta ainda não foi confirmada. Mandamos um código novo para o seu e-mail.',
   'gate.login.wrong': 'E-mail ou senha incorretos.',
+  // avaliação de Nielsen (2026-12-10): "Entrando...", olho da senha e saída para o erro de senha
+  'gate.login.submitting': 'Entrando...',
+  'gate.login.wrongHelp': 'Esqueceu a senha ou criou a conta com o Google?',
+  'gate.login.wrongReset': 'Criar uma senha nova',
+  'gate.login.wrongGoogle': 'Entrar com o Google',
+  'gate.pass.show': 'Mostrar senha',
+  'gate.pass.hide': 'Esconder senha',
   'gate.forgot.needEmail': 'Digite seu e-mail no campo acima primeiro.',
   'gate.forgot.failed': 'Não foi possível enviar o e-mail agora.',
   'gate.forgot.sent': 'Enviamos um link para redefinir sua senha.',
