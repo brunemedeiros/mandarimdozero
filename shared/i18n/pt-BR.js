@@ -4637,6 +4637,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'progImp.errExpired': 'Esse código é de mais de 60 dias. Gere um novo no estudo antigo.',
   'progImp.errEmpty': 'Esse código não tem nenhum item estudado.',
   'progImp.errNetwork': 'Não consegui conferir agora. Tente de novo em instantes.',
+  'progImp.errSave': 'Não consegui confirmar que o progresso foi salvo. Nada foi marcado como trazido; tente de novo em instantes.',
   'progImp.found': 'Encontrei {n} de {total} itens',
   'progImp.rowEnter': 'Vão entrar como "já estudado"',
   'progImp.rowLearning': 'Ainda aprendendo (não mudam)',

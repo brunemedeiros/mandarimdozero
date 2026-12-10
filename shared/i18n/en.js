@@ -3267,10 +3267,10 @@ window.I18N_CATALOG['en'] = {
   'students.queue.new': 'new', // ALTA
   'students.queue.learning': 'learning', // ALTA
   'students.queue.review': 'to review', // ALTA
-  'students.queue.toReview': 'to review (already due)',
-  'students.queue.upToDate': 'up to date (not due yet)',
-  'students.queue.weakNote': '{n} weak (wrong 2+ times), also counted in the groups above',
-  'students.n.answers': { one: '{n} answer', other: '{n} answers' },
+  'students.queue.toReview': 'to review (already due)', // ALTA
+  'students.queue.upToDate': 'up to date (not due yet)', // ALTA
+  'students.queue.weakNote': '{n} weak (wrong 2+ times), also counted in the groups above', // ALTA
+  'students.n.answers': { one: '{n} answer', other: '{n} answers' }, // ALTA
   'students.queue.weak': 'weak (wrong 2+ times)', // ALTA
   'students.queue.empty': 'No cards in the queue yet.', // ALTA
   'students.block.created': 'Cards you created', // ALTA
@@ -4619,6 +4619,7 @@ window.I18N_CATALOG['en'] = {
   'progImp.errExpired': 'That code is more than 60 days old. Create a new one on the old study page.', // ALTA
   'progImp.errEmpty': 'That code has no studied items.', // ALTA
   'progImp.errNetwork': 'I could not check it right now. Try again in a moment.', // ALTA
+  'progImp.errSave': 'I could not confirm the progress was saved. Nothing was marked as brought; try again in a moment.', // ALTA
   'progImp.found': 'I found {n} of {total} items', // ALTA
   'progImp.rowEnter': 'Will be marked as "already studied"', // ALTA
   'progImp.rowLearning': 'Still learning (unchanged)', // ALTA
