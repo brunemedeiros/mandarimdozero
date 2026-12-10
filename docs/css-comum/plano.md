@@ -72,6 +72,7 @@ mapa com as linhas do dia.
 | 4 | Perfil, Admin, Perfil público, Configurações | médio |
 | 5 | Meta de estudo, avisos, toasts, sino, menu no celular | médio |
 | 6 | Lição e Revisão (parte misturada com as regras de pinyin do zh) | médio |
+| 6b (nova, pedida pela autora em 2026-12-10) | Começo da página: topo, abas, barra de baixo do celular, menu lateral, trilha em lista e mapa (cerca de 430 linhas em 7 trechos do 1º `<style>`; o mapa de 2026-12-10 mostra quais) | médio (é a 1ª coisa que toda tela mostra) |
 | 7 | Arremate: juntar arquivos vizinhos quando provado seguro, atualizar `.claude/rules/frontend-fr-zh.md`, registro em `docs/historico/` | baixo |
 
 Cores que são de propósito diferentes (azul/rosa no fr, vermelho/dourado no zh) não impedem a mudança: a regra vira uma só
