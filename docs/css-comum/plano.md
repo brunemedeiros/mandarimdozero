@@ -1,6 +1,6 @@
 # Plano: CSS repetido dos `index.html` para `shared/`
 
-Situação: **etapas 0, 1 e 2a feitas (2026-11-24, 2026-11-29 e 2026-11-30).** Cada etapa só começa com a autorização da autora.
+Situação: **etapas 0, 1, 2a e 2b feitas (2026-11-24 a 2026-12-09).** Cada etapa só começa com a autorização da autora.
 Lista das diferenças fr x zh que vieram antes deste plano, e o que já foi decidido sobre elas: `docs/css-comum/diferencas-fr-zh.md`.
 
 ## Por que
@@ -67,7 +67,7 @@ mapa com as linhas do dia.
 | 0. Preparação (FEITA, 2026-11-24) | Nada. Mapa, teste da cascata, roteiro de capturas e testes antigos lendo o CSS inteiro | nenhum |
 | 1. Piloto (FEITA, 2026-11-29) | Fim do 3º `<style>`: "cara de jogo" (Perfil, Progresso, Conquistas, Ranking, Amigos, sino), 287 linhas, agora em `shared/telas-jogo.css` | baixo |
 | 2a (FEITA, 2026-11-30) | Revisão e Decks (total de hoje, faixa da professora, navegador de Decks, janelas da Revisão), 510 linhas, agora em `shared/revisao-decks.css` | baixo |
-| 2b | Resto do mesmo trecho: acabamento do Perfil, Configurações no Design System, painéis da Professora e do Aluno (Mural, Minhas aulas, sino da professora, convite), ~475 linhas | baixo |
+| 2b (FEITA, 2026-12-09) | Perfil (acabamento), Configurações no Design System, painéis da Professora e do Aluno (Minhas aulas, registro de aula, Mural, sino da professora, convite), 468 linhas, agora em `shared/paineis-config.css` (fr, zh e pt) | baixo |
 | 3 | Carteirinha, Progresso, Amigos, Pódio, Ranking, abas da Conjugação | baixo |
 | 4 | Perfil, Admin, Perfil público, Configurações | médio |
 | 5 | Meta de estudo, avisos, toasts, sino, menu no celular | médio |

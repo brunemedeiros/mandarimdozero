@@ -157,6 +157,36 @@
 .deck-panel-side-item.is-active{ background:var(--paper); font-weight:700; box-shadow: inset 3px 0 0 var(--seal-red); }
 .deck-panel-side-link{ color:var(--seal-red-dark); text-decoration:underline; }
 .deck-panel-side-empty{ padding:0 10px; margin:0; }
+/* Filtro por tag em menu suspenso (2026-12-10; .claude/rules/menus-suspensos.md). Seletores com a classe da peça
+   em cada botão, para o tema do site e o Pico do Painel não mudarem tamanho, sombra nem maiúsculas. */
+.deck-tagmenu{ position:relative; padding:2px 10px 4px; color:var(--ink); }
+.deck-tagmenu button{ margin:0; box-shadow:none; text-transform:none; letter-spacing:0; font:inherit; cursor:pointer; }
+.deck-tagmenu button.deck-tagmenu-trigger{ display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:40px; padding:6px 12px; font-size:14px; font-weight:600; color:var(--ink); background:var(--paper); border:1px solid var(--paper-line); border-radius:10px; text-align:left; transition:border-color var(--mov-menu) ease; }
+.deck-tagmenu button.deck-tagmenu-trigger:hover{ border-color:var(--brand-fill); }
+.deck-tagmenu button.deck-tagmenu-trigger:focus-visible{ outline:2px solid var(--brand-fill); outline-offset:1px; }
+.deck-tagmenu-label{ display:inline-flex; align-items:center; gap:8px; }
+.deck-tagmenu-count{ display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 7px; border-radius:11px; background:var(--brand-fill); color:var(--on-brand-fill); font-size:13px; font-weight:700; }
+.deck-tagmenu-arrow{ font-size:13px; transition:transform var(--mov-menu) ease; }
+.deck-tagmenu.is-open .deck-tagmenu-arrow{ transform:rotate(180deg); }
+.deck-tagmenu-pills{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; align-items:center; }
+.deck-tagmenu button.deck-tagmenu-pill{ display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:2px 5px 2px 11px; font-size:13px; font-weight:600; color:var(--ink); background:var(--paper); border:1px solid var(--brand-fill); border-radius:16px; overflow-wrap:anywhere; text-align:left; }
+.deck-tagmenu-x{ flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:var(--brand-fill); color:var(--on-brand-fill); font-size:13px; line-height:1; }
+.deck-tagmenu button.deck-tagmenu-clear{ background:none; border:none; padding:0 6px; min-height:32px; font-size:13px; color:var(--ink-soft); text-decoration:underline; }
+.deck-tagmenu-pop{ position:fixed; z-index:var(--z-top, 1000); display:flex; flex-direction:column; overflow:hidden; background:var(--paper); border:1px solid var(--paper-line); border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.22); animation:deck-tagmenu-in var(--mov-menu) ease-out; }
+@keyframes deck-tagmenu-in{ from{ opacity:0; } to{ opacity:1; } }
+.deck-tagmenu input.deck-tagmenu-search{ margin:0; width:100%; min-height:40px; padding:8px 12px; font:inherit; font-size:14px; color:var(--ink); background:var(--paper-warm); border:none; border-bottom:1px solid var(--paper-line); border-radius:0; box-shadow:none; outline:none; }
+.deck-tagmenu input.deck-tagmenu-search:focus{ box-shadow:inset 0 -2px 0 var(--brand-fill); }
+.deck-tagmenu-list{ overflow-y:auto; overscroll-behavior:contain; }
+.deck-tagmenu button.deck-tagmenu-row{ display:flex; align-items:center; gap:10px; width:100%; min-height:40px; padding:0 12px; font-size:14px; color:var(--ink); background:none; border:none; border-bottom:1px solid var(--paper-line); border-radius:0; text-align:left; }
+.deck-tagmenu button.deck-tagmenu-row:hover, .deck-tagmenu button.deck-tagmenu-row:focus-visible{ background:var(--paper-warm); outline:none; }
+.deck-tagmenu button.deck-tagmenu-row:focus-visible{ box-shadow:inset 3px 0 0 var(--brand-fill); }
+.deck-tagmenu-box{ flex:0 0 20px; height:20px; display:inline-flex; align-items:center; justify-content:center; border:2px solid var(--ink-soft); border-radius:5px; font-size:13px; line-height:1; }
+.deck-tagmenu-row.is-on .deck-tagmenu-box{ background:var(--brand-fill); border-color:var(--brand-fill); color:var(--on-brand-fill); }
+.deck-tagmenu-name{ flex:1; min-width:0; overflow-wrap:anywhere; }
+.deck-tagmenu-n{ color:var(--ink-soft); font-size:13px; }
+.deck-tagmenu-empty{ margin:0; padding:12px; color:var(--ink-soft); font-size:14px; }
+.deck-tagmenu-foot{ padding:8px; border-top:1px solid var(--paper-line); }
+.deck-tagmenu button.deck-tagmenu-done{ width:100%; min-height:40px; font-size:14px; font-weight:700; color:var(--on-brand-fill); background:var(--brand-fill); border:none; border-radius:10px; }
 .deck-panel-listpane{ display:flex; flex-direction:column; min-height:0; border-right:1px solid var(--paper-line); }
 .deck-panel-listhead{ display:grid; grid-template-columns:26px 1fr 1fr; gap:8px; padding:6px 10px; font-size:12px; font-weight:700; color:var(--ink-soft); border-bottom:1px solid var(--paper-line); }
 .deck-panel-listhead span:first-child{ grid-column:2; }
@@ -193,6 +223,11 @@
   .deck-panel-side{ border-right:none; border-bottom:1px solid var(--paper-line); padding:0; flex:0 0 auto; }
   .deck-panel-side > summary{ display:list-item; cursor:pointer; padding:10px 12px; font-weight:700; font-size:14px; }
   .deck-panel-side[open]{ max-height:45vh; overflow-y:auto; }
+  .deck-tagmenu button.deck-tagmenu-trigger, .deck-tagmenu button.deck-tagmenu-row, .deck-tagmenu button.deck-tagmenu-done,
+  .deck-tagmenu input.deck-tagmenu-search{ min-height:44px; font-size:16px; }
+  .deck-tagmenu button.deck-tagmenu-pill{ min-height:44px; font-size:15px; padding:2px 4px 2px 14px; }
+  .deck-tagmenu-x{ width:36px; height:36px; font-size:16px; }
+  .deck-tagmenu button.deck-tagmenu-clear{ min-height:44px; font-size:15px; padding:0 10px; }
   .deck-panel-listpane{ border-right:none; flex:1 0 auto; }
   .deck-panel-list{ overflow:visible; }
   .deck-panel-editor{ display:none; }

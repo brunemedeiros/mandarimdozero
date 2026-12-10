@@ -43,7 +43,7 @@ async function withPage(site, fn, opts = {}){
   try { return await fn(page, errs); } finally { await ctx.close(); }
 }
 // Erros de página que não são de rede bloqueada (o sandbox não tem CDN; ERR_* é esperado).
-function realErrors(errs){ return errs.filter(e => !/ERR_|Failed to load resource|net::/.test(e)); }
+function realErrors(errs){ return errs.filter(e => !/ERR_|Failed to load resource|net::|Failed to fetch/.test(e)); } // pedidos para fora são bloqueados de propósito no teste; o site avisa "Failed to fetch" ao trocar de aba (2026-12-09)
 async function close(){ if (browser) await browser.close(); browser = null; srv.close(); }
 
 let passed = 0, failed = 0;
