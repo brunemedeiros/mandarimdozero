@@ -332,7 +332,7 @@ async function renderChallengeCategories(){
       <div class="challenge-category-subtitle">${chT('ch.review.subtitle')}</div>
     </button>
   ` : '') + visibleCats.map(cat => `
-    <button class="challenge-category-card" data-category="${cat.type}">
+    <button class="challenge-category-card" data-category="${cat.type}"${listedNow.some(c => c.type === cat.type) ? '' : ' disabled'}>
       <div class="challenge-category-emoji">${cat.emoji}</div>
       <div class="challenge-category-title">${chT('ch.cat.' + cat.type + '.title')}</div>
       <div class="challenge-category-subtitle">${catSubtitle(cat)}</div>

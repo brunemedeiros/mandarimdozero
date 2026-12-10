@@ -77,3 +77,24 @@ $P aulas94 -f "$MIG/138_bank_former_lessons.sql" >/dev/null
 $P aulas94 -f "$MIG/138_bank_former_lessons.sql" >/dev/null
 psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_138.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
 for t in 117 128 132 133 134; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
+# 173: cadastro de alunos na aba Alunos (link da ficha, roster, reler o que espera).
+for f in 089_review_bank_agent.sql 090_review_bank_agent_deck_fix.sql; do $P aulas94 -f "$MIG/$f" >/dev/null 2>&1 || echo "aviso: $f"; done
+$P aulas94 -f "$MIG/173_alunos_cadastro.sql" >/dev/null
+$P aulas94 -f "$MIG/173_alunos_cadastro.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_173.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+# 176: o mesmo evento do Google em duas agendas da professora vira UMA aula.
+$P aulas94 -f "$MIG/176_gcal_same_event_two_calendars.sql" >/dev/null
+$P aulas94 -f "$MIG/176_gcal_same_event_two_calendars.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_176.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+for t in 117 133 134 138 173; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
+# 180: a cópia de uma agenda ainda lida assume a aula; cancelamento olha as outras cópias (P-116).
+$P aulas94 -f "$MIG/180_gcal_copy_takes_over.sql" >/dev/null
+$P aulas94 -f "$MIG/180_gcal_copy_takes_over.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_176.sql" 2>&1 | grep -v '^\s*$' | grep -E 'FALHOU|verificações|ERROR'
+for t in 117 133 134 138 173; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
+# 181: trava por evento (P-120), link da ficha aceito por conta de outra ficha (P-128), permissão do Banco (P-131).
+$P aulas94 -f "$MIG/181_alunos_cadastro_revisao.sql" >/dev/null
+$P aulas94 -f "$MIG/181_alunos_cadastro_revisao.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_181.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+for t in 117 133 134 138 173 176; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
+bash "$HERE/concorrencia_181/run.sh"

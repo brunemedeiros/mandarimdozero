@@ -92,6 +92,9 @@
 .rb-toolbar .rb-new{ margin-left:auto; }
 .rb-fchip{ font:inherit; font-weight:700; font-size:14px; border:1px solid var(--paper-line); background:var(--paper); color:var(--ink); border-radius:999px; padding:5px 13px; cursor:pointer; }
 .rb-fchip[aria-pressed="true"]{ background:var(--rb-box); border-color:var(--rb-box); color:var(--rb-on-box); font-weight:800; }
+.rb-fchip-n{ font-variant-numeric:tabular-nums; opacity:.8; }
+/* filtro sem itens (2026-12-10): apagado, não leva a lista vazia */
+.rb-fchip:disabled{ cursor:not-allowed; background:rgba(127,110,80,.08); border-color:transparent; color:var(--ink); opacity:.5; }
 .rb input[type=search], .rb input[type=text], .rb input[type=date], .rb select, .rb textarea{ font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--paper-line); border-radius:8px; padding:8px 10px; max-width:100%; }
 .rb input[type=search]{ flex:1 1 200px; min-width:0; }
 .rb-list{ display:flex; flex-direction:column; gap:10px; }
@@ -163,6 +166,7 @@
 .rb-modes{ display:inline-flex; gap:3px; padding:3px; border:1px solid var(--paper-line); border-radius:10px; background:var(--paper-warm); }
 .rb-modes button{ font:inherit; font-weight:700; font-size:13px; border:0; background:none; color:var(--ink); padding:7px 12px; border-radius:7px; cursor:pointer; }
 .rb-modes button[aria-pressed="true"]{ background:var(--rb-box); color:var(--rb-on-box); font-weight:800; }
+.rb-modes button:disabled{ opacity:.45; cursor:not-allowed; } /* modo sem itens (2026-12-04) */
 .rb-stage{ flex:1; display:flex; flex-direction:column; justify-content:center; gap:20px; max-width:900px; width:100%; margin:0 auto; padding-block:20px; }
 .rb-dots{ display:flex; gap:6px; flex-wrap:wrap; max-width:1000px; width:100%; margin:12px auto 0; }
 .rb-dot{ width:28px; height:6px; border-radius:3px; background:var(--paper-line); }
@@ -349,7 +353,8 @@
 @media (max-width: 899px){ .rb .p-busca-select .p-grupo-entrada input{ font-size:16px; } }
 
 /* Categorias do Modo aula (2026-11-30): chips abaixo da barra; selecionado = caixa da marca do Banco. */
-.rb-cats{ display:flex; flex-wrap:wrap; gap:6px; padding:8px 16px 0; }
+/* mesma coluna da barra e dos tracinhos (1000px centralizada), senão os chips ficam colados na borda da tela */
+.rb-cats{ display:flex; flex-wrap:wrap; gap:6px; max-width:1000px; width:100%; margin:0 auto; padding:8px 0 0; }
 .rb-cats button{ font:inherit; font-weight:700; font-size:13px; border:1px solid var(--paper-line); background:var(--paper-warm); color:var(--ink); padding:6px 12px; border-radius:99px; cursor:pointer; }
 .rb-cats button[aria-pressed="true"]{ background:var(--rb-box); color:var(--rb-on-box); border-color:var(--rb-box); font-weight:800; }
 /* Modo aula (2026-12-01): letras da correção esperada marcadas na resposta e idioma estudado colorido na explicação */
@@ -367,10 +372,10 @@
 .bpd-veil{ position:fixed; inset:0; z-index:1200; background:rgba(20,15,30,.5); display:flex; align-items:center; justify-content:center; padding:16px; }
 .bpd{ background:var(--paper); color:var(--ink); border:1px solid var(--paper-line); border-radius:16px; padding:18px; width:min(480px,100%); max-height:90vh; overflow:auto; display:flex; flex-direction:column; gap:10px; }
 .bpd h3{ margin:0; font-size:19px; } .bpd p{ margin:0; }
-.bpd-code{ font:600 14px ui-monospace,monospace; color:var(--ink); background:var(--paper-warm); border:2px solid var(--paper-line); border-radius:10px; padding:10px; width:100%; resize:vertical; }
-.bpd-err{ color:var(--bad, #b42318); font-weight:700; min-height:1.2em; }
+.bpd-code{ font:600 16px ui-monospace,monospace; color:var(--ink); background:var(--paper-warm); border:2px solid var(--paper-line); border-radius:10px; padding:10px; width:100%; resize:vertical; }
+.bpd-err{ color:var(--error-red-text); font-weight:700; min-height:1.2em; }
 .bpd-res{ display:flex; flex-direction:column; }
 .bpd-res div{ display:flex; justify-content:space-between; gap:12px; border-top:1px solid var(--paper-line); padding:7px 0; }
-.bpd-res b{ font-variant-numeric:tabular-nums; } .bpd-res b.is-ok{ color:var(--success, #2e7d4f); } .bpd-res b.is-warn{ color:var(--warn, #b45309); }
+.bpd-res b{ font-variant-numeric:tabular-nums; } .bpd-res b.is-ok{ color:var(--jade); } .bpd-res b.is-warn{ color:var(--grade-hard-bg); }
 .bpd-note{ font-size:13px; opacity:.8; }
 .bpd-actions{ display:flex; gap:8px; flex-wrap:wrap; }

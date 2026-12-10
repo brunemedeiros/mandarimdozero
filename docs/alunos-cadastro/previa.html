@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prévia: cadastro de alunos na aba Alunos</title>
+<link rel="stylesheet" href="../../shared/fonts/nunito.css">
+<link rel="stylesheet" href="../../shared/painel/guia-paletas.css">
+<link rel="stylesheet" href="../../shared/painel/vendor/pico.painel.css">
+<link rel="stylesheet" href="../../shared/painel/painel-tokens.css">
+<link rel="stylesheet" href="../../shared/painel/painel-componentes.css">
+<style>
+  body { margin: 0; background: var(--p-fundo, #f6f3ee); font-family: Nunito, sans-serif; }
+  .tela { max-width: 1080px; margin: 0 auto; padding: 24px 16px 40px; }
+  .rot { font: 800 13px/1.2 Nunito, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #8a7f72; margin: 0 0 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #efe9e0; font-size: .85rem; margin: 2px 4px 2px 0; }
+  .chip b { font-weight: 800; opacity: .55; }
+  .linha-acao { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
+  .linha-acao button { width: auto; margin: 0; }
+  table td, table th { vertical-align: middle; }
+  .esperando { font-weight: 800; color: #9a5b00; }
+  .falso-dialogo { max-width: 560px; margin: 0 auto; background: #fff; border-radius: 18px; box-shadow: 0 12px 40px rgba(0,0,0,.18); padding: 22px 24px; }
+  .falso-dialogo h3 { margin: 0 0 14px; }
+  .falso-dialogo footer { display: flex; gap: .6rem; justify-content: flex-end; margin-top: 10px; }
+  .falso-dialogo footer button { width: auto; margin: 0; }
+  .link-box { display: flex; gap: .5rem; align-items: center; }
+  .link-box input { margin: 0; }
+  .link-box button { width: auto; margin: 0; white-space: nowrap; }
+  .nota { background: #eef6ee; border-radius: 12px; padding: 10px 14px; font-size: .92rem; }
+  .riscado { text-decoration: line-through; opacity: .5; }
+  .seta { font-weight: 800; color: #2a7a3a; }
+  @media (max-width: 640px){
+    .p-tabela { overflow: visible !important; }
+    .p-tabela table thead { display: none; }
+    .p-tabela table, .p-tabela table tbody, .p-tabela table tr, .p-tabela table td { display: block; width: 100%; }
+    .p-tabela table tr { padding: 10px 0; }
+    .p-tabela table { min-width: 0 !important; }
+    .p-tabela table td { border: 0 !important; padding: 4px 14px !important; text-align: left !important; white-space: normal !important; }
+    .linha-acao { justify-content: flex-start; }
+  }
+</style></head>
+<body>
+
+<!-- 1) Aba Alunos -->
+<section class="tela" id="t1"><p class="rot">1 · Aba Alunos (nova)</p>
+<div class="painel"><div class="p-pagina">
+  <header class="p-cabecalho"><div><h2>Alunos</h2><span class="p-subtitulo">15 com conta · 17 ainda sem conta</span></div>
+    <div class="p-acoes"><button type="button" class="outline">Atualizar</button><button type="button">+ Novo aluno</button></div></header>
+  <div class="p-seg" role="toolbar"><button type="button" aria-pressed="false">Com conta (15)</button><button type="button" aria-pressed="true">Ainda sem conta (17)</button><button type="button" aria-pressed="false">Ex-alunos (6)</button></div>
+  <div class="p-ferramentas"><input class="p-cresce" type="search" placeholder="Buscar por nome, @usuário ou nome na agenda…"></div>
+  <article class="p-tabela"><table class="striped"><thead><tr><th>Aluno</th><th>Curso</th><th>Nomes na agenda</th><th>Aulas esperando a conta</th><th></th></tr></thead><tbody>
+    <tr><td><strong>Micho</strong><br><span class="p-subtitulo">sem conta no site</span></td><td>Português</td><td><span class="chip">Micho</span><span class="chip">Miguel (Micho)</span></td><td class="esperando">3 do Google · 3 do Notion</td>
+      <td><div class="linha-acao"><button type="button" class="p-pequeno">Convidar</button><button type="button" class="outline secondary p-pequeno">Editar</button></div></td></tr>
+    <tr><td><strong>Ayyoub</strong><br><span class="p-subtitulo">sem conta no site</span></td><td>Português</td><td><span class="chip">Ayyoub</span><span class="chip">Ayyoub A.</span></td><td class="esperando">3 do Google</td>
+      <td><div class="linha-acao"><button type="button" class="p-pequeno">Convidar</button><button type="button" class="outline secondary p-pequeno">Editar</button></div></td></tr>
+    <tr><td><strong>Justin</strong><br><span class="p-subtitulo">sem conta no site · caderno lido toda madrugada</span></td><td>Português</td><td><span class="chip">Justin</span></td><td>—</td>
+      <td><div class="linha-acao"><button type="button" class="p-pequeno">Convidar</button><button type="button" class="outline secondary p-pequeno">Editar</button></div></td></tr>
+  </tbody></table></article>
+  <p class="p-subtitulo" style="margin:0">A aba "Com conta" é o quadro de hoje (Em dia, Atenção, Parado) e a ficha de cada aluno. "Convidar aluno" (busca por @) continua no mesmo lugar.</p>
+</div></div></section>
+
+<!-- 2) Novo aluno -->
+<section class="tela" id="t2"><p class="rot">2 · Janela "Novo aluno"</p>
+<div class="painel"><div class="falso-dialogo">
+  <h3>Novo aluno</h3>
+  <label>Nome<input type="text" value="Micho"></label>
+  <div class="p-grade-2" style="gap:1rem">
+    <label>Idioma que estuda<select><option>Português</option><option>Francês</option></select></label>
+    <label>Língua das explicações<select><option>Inglês</option><option>Português</option><option>Francês</option></select></label>
+  </div>
+  <label>Nomes na agenda (Google Agenda e Notion)
+    <div><span class="chip">Micho <b>×</b></span><span class="chip">Miguel (Micho) <b>×</b></span></div>
+    <input type="text" placeholder="Acrescentar outro nome e apertar Enter"></label>
+  <details><summary>Mais opções (caderno e atualização automática)</summary>
+    <label>Caderno do aluno (Google Doc, opcional)<input type="text" placeholder="https://docs.google.com/document/d/..."></label>
+    <label><input type="checkbox" role="switch"> Atualizar automaticamente (a rotina da madrugada lê o caderno)</label>
+  </details>
+  <div class="nota">Ao salvar, os eventos do Google Agenda e as linhas do Notion com esses nomes saem de "Para conferir" e ficam guardados até ele ter conta.</div>
+  <footer><button type="button" class="secondary">Cancelar</button><button type="button">Salvar e convidar</button><button type="button" class="outline">Só salvar</button></footer>
+</div></div></section>
+
+<!-- 3) Convidar -->
+<section class="tela" id="t3"><p class="rot">3 · Convite do aluno (link só dele)</p>
+<div class="painel"><div class="falso-dialogo">
+  <h3>Convidar Micho</h3>
+  <p class="p-subtitulo" style="margin-top:0">Mande este link para ele. Ele cria a conta (ou entra) e aceita o convite.</p>
+  <div class="link-box"><input type="text" readonly value="app.profbrune.com.br/?convite=k7m2p9x4qa"><button type="button">Copiar</button><button type="button" class="outline">WhatsApp</button></div>
+  <div class="nota" style="margin-top:12px"><span class="seta">Quando ele aceitar:</span> a conta se liga sozinha à ficha "Micho" (sem passar pelo Banco), as 6 aulas guardadas entram em "Aulas registradas" e ele passa para "Com conta".</div>
+  <footer><button type="button" class="secondary">Fechar</button><button type="button" class="outline secondary">Gerar outro link</button></footer>
+</div></div></section>
+
+<!-- 4) Banco -->
+<section class="tela" id="t4"><p class="rot">4 · Banco de Revisão (só cartões)</p>
+<div class="painel"><div class="p-pagina">
+  <header class="p-cabecalho"><div><h2>Banco de Revisão</h2><span class="p-subtitulo">Itens e cartões de cada aluno</span></div>
+    <div class="p-acoes"><button type="button" class="outline riscado">+ Novo aluno</button><button type="button" class="outline riscado">Editar aluno</button></div></header>
+  <div class="p-ferramentas"><select class="p-cresce"><option>Micho · Português (3 para conferir)</option></select></div>
+  <div class="nota">Nome, idioma, nomes na agenda, caderno, arquivar e juntar fichas ficam na aba <b>Alunos</b>. Aqui continuam: itens, aprovar, cortar, editar, Récap, Modo aula e Desempenho.</div>
+</div></div></section>
+</body></html>

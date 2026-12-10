@@ -142,10 +142,14 @@ function reviewAnswerPanelHTML(card, o){
 // Texto-fonte da marcação automática da explicação (P-073, 2026-12-03): só os campos no IDIOMA ESTUDADO. Antes o prompt
 // entrava sempre, e no cartão invertido (prompt em francês, resposta em português) ou no normal (prompt em português) palavras
 // em português da explicação ficavam coloridas como se fossem do idioma estudado.
+// P-105 (2026-12-10): a transcrição do idioma estudado (campo "zh-pinyin") também conta, só aqui na marcação; sem isso o
+// cartão de chinês só com pinyin perdia a cor automática na explicação. Sem nenhum campo do idioma estudado, a fonte fica
+// vazia de propósito (cair na frase voltaria a colorir o português, o erro da P-073).
 function reviewPanelFonte(){
   const est = typeof isStudyLanguageField === 'function' && typeof APP_KEY !== 'undefined';
+  const doIdioma = f => isStudyLanguageField(f, APP_KEY) || isStudyLanguageField({ lang: String(f.lang || '').replace(/-pinyin$/, '') }, APP_KEY);
   return Array.prototype.slice.call(arguments)
-    .filter(f => f && f.text && (!est || isStudyLanguageField(f, APP_KEY)))
+    .filter(f => f && f.text && (!est || doIdioma(f)))
     .map(f => f.text).join(' ');
 }
 function reviewTypedEstado(localState){

@@ -83,4 +83,18 @@ function mountBankRequestMenu(){
   // Dentro da linha do progresso (à direita do "6 / 13"), para nunca cobrir o contador; sem a linha, fica no canto.
   const row = host.querySelector('.review-progress');
   if (row){ b.classList.add('in-row'); row.appendChild(b); } else host.appendChild(b);
+  rqWatchCardRerender(host);
+}
+
+// Os cartões se redesenham sozinhos ao mostrar a resposta (e ao responder múltipla escolha ou digitar), sem passar por
+// renderReviewView(): o "⋯" sumia justo quando a aluna via a resposta e queria sugerir uma correção (avaliação de Nielsen,
+// 2026-12-09). Um observador por #review-content recoloca o botão quando falta e tira quando o cartão deixou de ser da professora.
+let RQ_OBSERVED_HOST = null;
+function rqWatchCardRerender(host){
+  if (RQ_OBSERVED_HOST === host || typeof MutationObserver === 'undefined') return;
+  RQ_OBSERVED_HOST = host;
+  new MutationObserver(() => {
+    const has = !!document.getElementById('rq-open');
+    if (rqCard() ? !has : has) mountBankRequestMenu();
+  }).observe(host, { childList: true, subtree: true });
 }

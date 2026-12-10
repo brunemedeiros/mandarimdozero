@@ -173,6 +173,7 @@ async function startDeckReviewSession(deckId, opts){
   document.getElementById('match-review-content').style.display = 'none';
 
   STATE.reviewSessionStartedAt = Date.now(); STATE.reviewSessionXpStart = STATE.xp;
+  STATE.reviewSessionCarry = 0; // sessão nova nunca herda as respostas de outra fila (P-089)
   renderReviewView();
   if (typeof routerNavigate === 'function') routerNavigate({ type: 'reviewSession', mode: 'flashcard', deckId });
   } finally {
@@ -212,6 +213,7 @@ function openReviewSession(mode, opts){
     STATE.reviewIndex = 0;
     STATE.reviewCardState = null;
     STATE.reviewSessionStartedAt = Date.now(); STATE.reviewSessionXpStart = STATE.xp; // nunca herda o início de uma sessão anterior abandonada
+    STATE.reviewSessionCarry = 0; // idem (P-089)
     renderReviewView();
   } else if (mode === 'match'){
     renderMatchSizePicker();

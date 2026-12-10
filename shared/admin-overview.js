@@ -30,12 +30,17 @@ function adminOverviewWrap(){ return document.getElementById('admin-overview-con
 // Só as contas com vínculo ativo com a admin (Meus alunos) têm ficha para abrir.
 function adminOverviewOpenable(p){ return ADMIN_OVERVIEW.scope === 'mine' && !!p && !!p.user_id; }
 
-// Escrever lembrete (migration 162; shared/admin-reminder*.js): só Meus alunos, pelo vínculo ativo do idioma; Português fica sem botão
-// até o site pt abrir (decisão da autora, 2026-11-29). Quem barra de verdade é o servidor (admin_reminder_claim).
+// Escrever lembrete (migration 162; shared/admin-reminder*.js): só Meus alunos, pelo vínculo ativo do idioma, em todos os idiomas (o Português
+// entrou com a 175, 2026-12-10; sem cartões da professora o servidor desativa). Quem barra de verdade é o servidor (admin_reminder_claim).
 function adminOverviewRemindFor(p, lang){
   const st = ADMIN_OVERVIEW;
   if (st.scope !== 'mine' || !p || !p.user_id) return null;
-  const link = (st.links || []).find(l => l.student_id === p.user_id && l.language_app_key !== 'portugues' && (!lang || l.language_app_key === lang));
+  const mine = (st.links || []).filter(l => l.student_id === p.user_id && (!lang || l.language_app_key === lang));
+  // Sem idioma no filtro ("Todos os idiomas"): prefere o vínculo que não é de português (P-125). No português o texto A fica desativado sem
+  // cartões da professora e o site não tem lição; quem estuda outro idioma também recebe o lembrete dele primeiro.
+  let siteOf = {};
+  try { siteOf = (typeof LanguageRegistry !== 'undefined' && LanguageRegistry.langIdMap(true)) || {}; } catch (e) { siteOf = {}; }
+  const link = lang ? mine[0] : (mine.find(l => siteOf[l.language_app_key] !== 'pt') || mine[0]);
   return link ? { lang: link.language_app_key, recent: st.reminders[p.user_id] || null } : null;
 }
 async function adminOverviewFetchReminders(){

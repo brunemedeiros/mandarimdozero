@@ -123,7 +123,8 @@ async function renderAdminStudentsView(){
   STUDENT_VIEW.linkId = null;
   const canLink = typeof isAdminUser === 'function' && isAdminUser();
   wrap.innerHTML = tsuLoadingHTML(0, 0);
-  const [links, profiles, invites] = await Promise.all([fetchMyStudents(), canLink ? fetchAllProfiles() : Promise.resolve([]), fetchMyPendingInvites()]);
+  const [links, profiles, invites] = await Promise.all([fetchMyStudents(), canLink ? fetchAllProfiles() : Promise.resolve([]), fetchMyPendingInvites(),
+    typeof rosterLoad === 'function' ? rosterLoad() : Promise.resolve()]);
   if (token !== STUDENT_VIEW.token) return;
   STUDENT_VIEW.links = links;
   if (links.length){
@@ -138,8 +139,11 @@ async function renderAdminStudentsView(){
   }
   const accounts = canLink ? studentLinkAccountsHTML(profiles, links) : null;
   STUDENT_VIEW.accounts = accounts;
-  wrap.innerHTML = tsuGeralHTML(STUDENT_VIEW.rows, STUDENT_VIEW.filtros, canLink, accounts, teacherInviteSectionHTML() + teacherPendingInvitesHTML(invites));
+  wrap.innerHTML = tsuGeralHTML(STUDENT_VIEW.rows, STUDENT_VIEW.filtros, canLink, accounts, teacherInviteSectionHTML() + teacherPendingInvitesHTML(invites),
+    { aba: STUDENT_VIEW.aba || 'conta', roster: typeof rosterLoad === 'function' });
   wireTeacherInviteSection();
+  // Janela de novidades (só professora, uma vez por pessoa): cadastrar alunos passou para esta aba (173).
+  if (window.Novidades && window.Novidades.mostrar) window.Novidades.mostrar('alunos-cadastro-2026-12');
 }
 
 function studentRefreshTable(){
@@ -199,7 +203,10 @@ async function removeStudentFromFicha(linkId){
   const opts = { titulo: t('students.remove.title', { name: tsuName(link) }), descricao: t('students.remove.text'), confirmar: t('students.remove.confirm'), cancelar: t('students.dialog.cancel'), perigo: true };
   const ok = (window.PainelUI && PainelUI.confirmar) ? await PainelUI.confirmar(opts) : confirm(opts.descricao);
   if (!ok) return;
-  await removeStudentLink(link.id);
+  const res = await removeStudentLink(link.id);
+  // P-130: só arquiva a ficha se o vínculo saiu de verdade.
+  if (!res || !res.ok){ showToast(t('students.removeFailed')); return; }
+  if (typeof rosterArchiveForLink === 'function') await rosterArchiveForLink(link);   // decisão A (2026-12-06): a ficha vai para Ex-alunos
   delete STUDENT_METRICS_CACHE[link.id];
   showToast(t('students.removed'));
   renderAdminStudentsView();
@@ -209,6 +216,7 @@ async function removeStudentFromFicha(linkId){
 function studentViewBind(wrap){
   if (STUDENT_VIEW.ligado) return;
   STUDENT_VIEW.ligado = true;
+  if (typeof rosterBind === 'function') rosterBind(wrap);   // 173: abas Ainda sem conta | Ex-alunos, Novo aluno, Convidar
   wrap.addEventListener('click', (e) => {
     const q = (sel) => e.target.closest(sel);
     let el;
@@ -264,7 +272,7 @@ function studentViewBind(wrap){
 const ANSWER_HISTORY_START_LABEL = '05/10/2026';
 
 // Rótulos da linha do tempo: nomes das abas do app e das atividades (chaves students.ev.*).
-const STUDENT_PANEL_TAB_NAMES = ['path', 'review', 'profile', 'challenges', 'conjugaison', 'leaderboard', 'progress', 'dictation', 'my-flashcards', 'settings', 'goals', 'support-materials', 'admin-badges', 'hanzi'];
+const STUDENT_PANEL_TAB_NAMES = ['path', 'review', 'profile', 'challenges', 'conjugaison', 'leaderboard', 'progress', 'dictation', 'my-flashcards', 'settings', 'goals', 'support-materials', 'admin-badges', 'hanzi', 'student-panel'];
 const STUDENT_PANEL_ACTIVITY_NAMES = ['vocab_lesson', 'unit_checkpoint', 'flashcard_review', 'match_game', 'speed_review', 'dictation', 'conjugation_session', 'challenge', 'hanzi_lesson', 'hanzi_review'];
 function studentPanelTabLabel(name){ return STUDENT_PANEL_TAB_NAMES.includes(name) ? t('students.ev.tab.' + name) : name; }
 function studentPanelActivityLabel(name){ return STUDENT_PANEL_ACTIVITY_NAMES.includes(name) ? t('students.ev.act.' + name) : name; }

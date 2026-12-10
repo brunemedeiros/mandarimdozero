@@ -124,6 +124,12 @@ function muralSetPill(el, n, labelKey){
 // "+N" do aluno: no item Aluno (barra lateral e menu Mais), no botão Mais do celular e na aba Mural do Aluno.
 // O Perfil não mostra mais o número (decisão da autora, 2026-10-13). Quem mostra/esconde o item Aluno é
 // applyStudentNavVisibility (shared/teacher-panel.js).
+// "Revisar" do aviso de aula só aparece com cartão das aulas para hoje: sem isso levava à tela "Nenhum cartão das
+// aulas para hoje" (decisão da autora, 2026-12-04). Sem a função (fora do app), mantém o botão.
+function muralClassReviewDueNow(){
+  try { return typeof classReviewTodayCount !== 'function' || classReviewTodayCount() > 0; } catch (e) { return true; }
+}
+
 function muralApplyBadges(){
   const list = MURAL_STATE.list;
   const sN = muralStudentUnread(list);
@@ -473,7 +479,7 @@ function muralAutoPostHTML(p, ctx){
       bank = ctx?.role === 'teacher'
         ? `<p class="mural-meta mc-auto-bank"><span>🗂️ ${escapeHTML(tp('mural.auto.bankCardsTeacher', nCards, { n: nCards }))}</span></p>`
         : `<p class="mc-auto-bank"><span>🗂️ ${escapeHTML(tp('mural.auto.bankCards', nCards, { n: nCards }))}</span>
-             <button type="button" class="mural-text-btn mc-auto-open" data-mural-review>${t('mural.auto.reviewNow')}</button></p>`;
+             ${muralClassReviewDueNow() ? `<button type="button" class="mural-text-btn mc-auto-open" data-mural-review>${t('mural.auto.reviewNow')}</button>` : ''}</p>`;
     }
   } else {
     icon = '📎';
@@ -726,7 +732,8 @@ async function muralSideHTML(ctx, data){
       </section>`);
     const my = await muralMyClassLinks();
     const room = ctx.classroomId ? (my.classrooms || []).find(x => x.id === ctx.classroomId) : null;
-    const meet = (room && room.meet_url) || my.meet_url || '';
+    // Mural da turma: só o Meet da turma; o Meet individual é só do mural individual (P-097).
+    const meet = (ctx.classroomId ? room && room.meet_url : my.meet_url) || '';
     const nb = my.notebook_url || '';
     if (meet || nb) parts.push(`
       <section class="mc-card mc-links-card">
@@ -1053,13 +1060,27 @@ async function muralTeacherNextLessons(){
   } catch (e) { console.error('Erro nas próximas aulas do Início do mural:', e); return []; }
 }
 
+// Fichas do Banco de Revisão deste idioma (não arquivadas): o 🗂️ do cartão só aparece se a turma/o aluno tiver uma (2026-12-10).
+// Sem isso o Banco abria no último aluno visto, que é outra pessoa. null = não deu para saber (mostra como antes).
+async function muralTeacherBankKeys(){
+  if (typeof hasPermission !== 'function' || !hasPermission('review_bank')) return null;
+  try {
+    const { data, error } = await supabaseClient.from('review_bank_students').select('linked_student_id, classroom_id, status')
+      .eq('language_app_key', APP_KEY).neq('status', 'arquivado');
+    if (error || !Array.isArray(data)) return null;
+    const keys = new Set();
+    data.forEach(b => { if (b.classroom_id) keys.add('c:' + b.classroom_id); if (b.linked_student_id) keys.add('s:' + b.linked_student_id); });
+    return keys;
+  } catch (e) { return null; }
+}
+
 // Início: Recados novos + Próximas aulas e um cartão por turma e por aluno individual (quem não está em turma).
 async function renderMuralHome(wrap, classrooms, roster){
   const st = MURAL_STATE.teacher;
   const seq = (st.homeSeq = (st.homeSeq || 0) + 1);
   if (!classrooms.length && !roster.length){ wrap.innerHTML = `<p class="profile-empty-note">${t('mural.noStudents')}</p>`; return; }
   wrap.innerHTML = loadingHTML(t('loading.mural'));
-  const [lessons, links] = await Promise.all([muralTeacherNextLessons(), muralTeacherClassLinks()]);
+  const [lessons, links, bankKeys] = await Promise.all([muralTeacherNextLessons(), muralTeacherClassLinks(), muralTeacherBankKeys()]);
   if (seq !== st.homeSeq || st.sel !== 'all') return;   // a professora já trocou de tela
   (links.classrooms || []).forEach(c => { if (c.cover_color) st.covers[c.id] = c.cover_color; });
   const inRoom = new Set(classrooms.flatMap(c => c.members || []));
@@ -1084,7 +1105,7 @@ async function renderMuralHome(wrap, classrooms, roster){
           <span class="mc-hcard-body">${t('mural.home.nextLabel')} <strong>${next ? escapeHTML(muralLessonWhen(next)) : t('mural.home.noLesson')}</strong></span>
         </button>
         <div class="mc-hcard-foot">
-          ${bankOk ? ico('data-mural-card-review', '🗂️', t('mural.home.reviewAria', { name: name || '' })) : ''}
+          ${bankOk && (!bankKeys || bankKeys.has(key)) ? ico('data-mural-card-review', '🗂️', t('mural.home.reviewAria', { name: name || '' })) : ''}
           ${ico('data-mural-card-lessons', '📅', t('mural.home.lessonsAria', { name: name || '' }))}
           ${isClass ? ico('data-mural-card-people', '👥', t('mural.home.peopleAria', { name: name || '' })) : ''}
         </div>
@@ -1121,7 +1142,7 @@ async function renderMuralHome(wrap, classrooms, roster){
   wrap.querySelectorAll('[data-mural-card-review]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.muralCardReview;
     // Banco de Revisão já aberto no aluno do Banco ligado a esta conta/turma (review-bank.js lê RB.openFor).
-    if (typeof RB !== 'undefined') RB.openFor = k.startsWith('c:') ? { classroomId: Number(k.slice(2)) } : { studentId: k.slice(2) };
+    if (typeof RB !== 'undefined') RB.openFor = { lang: APP_KEY, ...(k.startsWith('c:') ? { classroomId: Number(k.slice(2)) } : { studentId: k.slice(2) }) };
     TEACHER_PANEL_STATE.cardsSub = 'bank';
     switchTeacherPanelSection('flashcards');
   }));
@@ -1140,9 +1161,17 @@ async function renderMyMuralView(){
   muralApplyBadges();
   const s = list?.as_student;
   if (!s){ wrap.innerHTML = `<p class="profile-empty-note">${t('mural.noTeacher')}</p>`; return; }
+  const rooms = s.classrooms || [];
+  // Aluna de turma: a pílula do mural individual só aparece se ele tiver algo (decisão da autora, 2026-12-10):
+  // post, aviso não lido ou link do Meet individual. Sem turma, o individual é o único mural e sempre aparece.
+  let showIndividual = !rooms.length || (s.individual_posts || 0) > 0 || (s.individual_unread || 0) > 0;
+  if (!showIndividual){
+    const my = await muralMyClassLinks();
+    showIndividual = !!my.meet_url;
+  }
   const murals = [
-    ...(s.classrooms || []).map(c => ({ key: `c:${c.id}`, label: c.name, unread: c.unread || 0, ctx: { role: 'student', classroomId: c.id } })),
-    { key: 'i', label: t('mural.individualChip', { name: s.teacher?.name || '' }), unread: s.individual_unread || 0, ctx: { role: 'student' } },
+    ...rooms.map(c => ({ key: `c:${c.id}`, label: c.name, unread: c.unread || 0, ctx: { role: 'student', classroomId: c.id } })),
+    ...(showIndividual ? [{ key: 'i', label: t('mural.individualChip', { name: s.teacher?.name || '' }), unread: s.individual_unread || 0, ctx: { role: 'student' } }] : []),
   ];
   const st = MURAL_STATE.student;
   if (!murals.some(m => m.key === st.key)) st.key = (murals.find(m => m.unread > 0) || murals[0]).key;

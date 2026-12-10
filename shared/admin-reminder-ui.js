@@ -9,7 +9,7 @@
 
 const REM_DRAFTS = {
   'pt-BR': {
-    lang: { frances: 'francês', mandarim: 'mandarim' },
+    lang: { fr: 'francês', zh: 'mandarim', pt: 'português' }, // pela pasta do site (registro), nunca pela chave do idioma
     days: (n) => (n === 1 ? '1 dia' : `${n} dias`),
     A: { subject: '{nome}, passei para dar um oi 👋',
       body: 'Oi, {nome}!\n\nVi que faz {dias} que você não estuda {idioma} por aqui. Sem cobrança nenhuma, a vida acontece. Seu progresso está guardadinho, do jeitinho que você deixou.\n\nQue tal 5 minutinhos hoje? Uma revisão rápida já ajuda a não esquecer.' },
@@ -17,9 +17,15 @@ const REM_DRAFTS = {
       body: 'Oi, {nome}!\n\nFaz {dias} que você não aparece por aqui, e eu queria saber como você está. Separei uns cartões com o que vimos nas nossas aulas, eles estão te esperando na Revisão.\n\nSe a rotina apertou, tudo bem: até uma revisão de 5 minutos já faz diferença. Me conta se precisar de ajuda com alguma coisa.' },
     C: { subject: '{nome}, seu {idioma} está te esperando',
       body: 'Oi, {nome}!\n\nVi que você ainda não começou a estudar {idioma} pelo site. Está tudo pronto, é só entrar.\n\nQue tal 5 minutinhos hoje? Dá para começar com uma lição rapidinha. Me conta se precisar de ajuda para começar.' },
+    // Site sem trilha (hoje o /pt): o C não fala em lição (P-127; espelho do inglês, aprovado pela autora em 2026-12-10). Hoje só quem
+    // fala inglês faz o curso de português, então este quase nunca aparece; existe para o C nunca citar lição que o site não tem.
+    bySite: { pt: {
+      C: { subject: '{nome}, seu {idioma} está te esperando',
+        body: 'Oi, {nome}!\n\nVi que você ainda não começou a estudar {idioma} pelo site. É lá que você revisa o que a gente vê na aula, uns minutinhos por dia.\n\nQue tal entrar hoje para dar uma olhada? Me conta se precisar de ajuda para começar.' },
+    } },
   },
   en: {
-    lang: { frances: 'French', mandarim: 'Mandarin Chinese' },
+    lang: { fr: 'French', zh: 'Mandarin Chinese', pt: 'Portuguese' },
     days: (n) => (n === 1 ? '1 day' : `${n} days`),
     A: { subject: '{nome}, just stopping by to say hi 👋',
       body: 'Hi, {nome}!\n\nI noticed it\'s been {dias} since you last studied {idioma} here. No pressure at all, life happens. Your progress is saved, right where you left it.\n\nHow about 5 minutes today? Even a quick review helps it stick.' },
@@ -27,10 +33,19 @@ const REM_DRAFTS = {
       body: 'Hi, {nome}!\n\nIt\'s been {dias} since you last stopped by, and I wanted to see how you\'re doing. I put together some cards with what we covered in class, and they\'re waiting for you in Review.\n\nIf life got busy, that\'s okay: even a 5-minute review makes a difference. Let me know if you need help with anything.' },
     C: { subject: '{nome}, your {idioma} is waiting for you',
       body: 'Hi, {nome}!\n\nI noticed you haven\'t started studying {idioma} on the site yet. Everything\'s ready, just log in.\n\nHow about 5 minutes today? You can start with a quick lesson. Let me know if you need any help getting started.' },
+    // Site sem trilha (hoje o /pt): o C não fala em lição. Texto aprovado pela autora em 2026-12-10 (P-086).
+    bySite: { pt: {
+      C: { subject: '{nome}, your {idioma} is waiting for you',
+        body: 'Hi, {nome}!\n\nI noticed you haven\'t started studying {idioma} on the site yet. This is where you\'ll review what we cover in class, a few minutes a day.\n\nHow about logging in today to take a look? Let me know if you need any help getting started.' },
+    } },
   },
 };
 
 function remEsc(v){ return escapeHTML(v == null ? '' : String(v)); }
+// Chave do idioma (ex.: a do português) -> pasta do site (fr, zh, pt), pelo registro de idiomas.
+function remSiteOf(language){
+  try { return (typeof LanguageRegistry !== 'undefined' && LanguageRegistry.langIdMap(true)[language]) || ''; } catch (e) { return ''; }
+}
 function remUiLang(ctx){ return ctx && ctx.ui_lang === 'en' ? 'en' : 'pt-BR'; }
 // Primeiro nome para o cumprimento (sem nome de verdade: só "Oi!").
 function remFirstName(name){
@@ -48,9 +63,11 @@ function remFill(s, vars){
 function remDraft(ctx){
   const L = REM_DRAFTS[remUiLang(ctx)];
   const v = ['A', 'B', 'C'].includes(ctx && ctx.variant) ? ctx.variant : 'A';
-  const vars = { nome: remFirstName(ctx && ctx.display_name), idioma: L.lang[ctx && ctx.language] || '',
+  const site = remSiteOf(ctx && ctx.language);
+  const vars = { nome: remFirstName(ctx && ctx.display_name), idioma: L.lang[site] || '',
     dias: typeof (ctx && ctx.days) === 'number' ? L.days(ctx.days) : '' };
-  return { subject: remFill(L[v].subject, vars), body: remFill(L[v].body, vars) };
+  const D = (L.bySite && L.bySite[site] && L.bySite[site][v]) || L[v];
+  return { subject: remFill(D.subject, vars), body: remFill(D.body, vars) };
 }
 
 function remDate(iso, withTime){
@@ -69,6 +86,7 @@ function remReasonText(ctx){
     case 'daily_cap': return t('admin.overview.rem.why.daily_cap');
     case 'no_email': return t('admin.overview.rem.why.no_email');
     case 'language_unavailable': return t('admin.overview.rem.why.language_unavailable');
+    case 'no_cards': return t('admin.overview.rem.why.no_cards', { name: nome });
     case 'not_linked': return t('admin.overview.rem.why.not_linked');
     default: return t('admin.overview.rem.why.other');
   }
@@ -142,6 +160,6 @@ function remDoneHTML(ctx, result){
 
 // Erro devolvido pela função -> texto para a professora.
 function remSendErrorText(code){
-  const known = ['weekly_limit', 'email_off', 'daily_cap', 'no_email', 'language_unavailable', 'not_linked', 'invalid_subject', 'invalid_body', 'forbidden', 'resend_failed', 'email_not_configured'];
+  const known = ['weekly_limit', 'email_off', 'daily_cap', 'no_email', 'language_unavailable', 'no_cards', 'not_linked', 'invalid_subject', 'invalid_body', 'forbidden', 'resend_failed', 'email_not_configured'];
   return t(known.includes(code) ? `admin.overview.rem.err.${code}` : 'admin.overview.rem.err.generic');
 }
