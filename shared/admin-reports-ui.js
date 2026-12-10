@@ -45,8 +45,10 @@ function trpRowHTML(r, L){
     <td><button type="button" class="outline secondary p-pequeno" data-ver-report="${trpEsc(r.id)}" aria-label="${trpEsc(t('reports.row.openAria', { category: L.category(r.category) || r.category }))}">${trpEsc(t('admin.reports.row.details'))}</button></td></tr>`;
 }
 
-function trpListHTML(reports, total, L, truncated){
-  if (!reports.length) return `<div class="p-vazio"><strong>${trpEsc(t(total ? 'reports.empty.search' : 'admin.reports.empty'))}</strong></div>`;
+// f = filtros da tela: sem nenhum filtro e sem report, diz "Nenhum report ainda." em vez de "com esse filtro" (2026-12-10).
+function trpNoFilters(f){ return !!f && [f.statusFilter, f.kindFilter, f.languageFilter].every(v => !v || v === 'all'); }
+function trpListHTML(reports, total, L, truncated, f){
+  if (!reports.length) return `<div class="p-vazio"><strong>${trpEsc(t(total ? 'reports.empty.search' : (trpNoFilters(f) ? 'admin.reports.none' : 'admin.reports.empty')))}</strong></div>`;
   return `<article class="p-tabela p-tabela--compacta p-tabela--fluida"><table class="striped"><thead><tr>
     <th scope="col">${trpEsc(t('reports.col.report'))}</th><th scope="col">${trpEsc(t('reports.col.who'))}</th><th scope="col" class="p-oculta-movel">${trpEsc(t('reports.col.where'))}</th><th scope="col" class="p-oculta-movel">${trpEsc(t('reports.col.date'))}</th><th scope="col">${trpEsc(t('reports.col.status'))}</th><th scope="col"><span class="p-so-leitor">${trpEsc(t('reports.menu'))}</span></th>
   </tr></thead><tbody>${reports.map(r => trpRowHTML(r, L)).join('')}</tbody></table></article>
@@ -123,6 +125,6 @@ function trpPageHTML(st){
   return `<div class="painel"><div class="p-pagina" data-trp="pagina">
     <header class="p-cabecalho"><div><h2>${trpEsc(t('reports.title'))}</h2><span class="p-subtitulo">${trpEsc(t('admin.reports.hint'))}</span></div></header>
     ${trpFiltersHTML(st.filtros, st.L, st.languageKeys)}
-    <div data-reports-lista style="display:grid;gap:.5rem">${trpListHTML(shown, st.reports.length, st.L, st.truncated)}</div>
+    <div data-reports-lista style="display:grid;gap:.5rem">${trpListHTML(shown, st.reports.length, st.L, st.truncated, st.filtros)}</div>
   </div></div>`;
 }

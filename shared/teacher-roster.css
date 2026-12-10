@@ -32,3 +32,6 @@
 /* Janela do convite: ar entre o link, os botões e o aviso. */
 .painel #dlg-convite-ficha [data-roster-link] { margin-bottom: .6rem; }
 .painel #dlg-convite-ficha .p-acoes { margin-bottom: .9rem; }
+
+/* P-128: aviso na ficha cujo convite foi aceito por uma conta que já está em outra ficha. */
+.painel .roster-aviso { display: inline-block; margin-top: 4px; font-size: .85em; color: var(--error-red-text, #b3261e); }

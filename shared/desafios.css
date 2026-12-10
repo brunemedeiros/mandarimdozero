@@ -204,6 +204,9 @@
 .challenge-category-card:hover{ transform:none; border-color: color-mix(in srgb, var(--seal-red) 55%, var(--paper-line)); box-shadow: var(--shadow-lift); }
 .challenge-category-card:focus-visible{ outline:3px solid color-mix(in srgb, var(--seal-red) 55%, transparent); outline-offset:2px; }
 .challenge-category-card::after{ content:'›'; grid-area:chev; font-size:26px; line-height:1; color: var(--ink-soft); justify-self:end; }
+/* Categoria sem desafio publicado: desativada no visual dos cartões da Revisão (opção C, 2026-12-10). */
+.challenge-category-card:disabled, .challenge-category-card:disabled:hover{ cursor:not-allowed; transform:none; box-shadow:none; border-color:transparent; background:rgba(127,110,80,.08); }
+.challenge-category-card:disabled .challenge-category-emoji, .challenge-category-card:disabled .challenge-category-title, .challenge-category-card:disabled .challenge-category-subtitle, .challenge-category-card:disabled::after{ opacity:.5; }
 .challenge-category-emoji{
   grid-area:ico; position:relative; width:54px; height:54px; display:grid; place-items:center;
   font-size:25px; border-radius:50%; background: var(--paper-warm);

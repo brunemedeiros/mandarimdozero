@@ -6,8 +6,8 @@ A professora Brune é a dona de tudo isto e pediu explicitamente, para esta tare
 dos alunos que ela marcou para atualização automática; (2) ler os cadernos dela no Google Drive e a agenda dela; (3) gravar, no mesmo projeto Supabase dela, os itens extraídos na caixa de entrada do
 Banco de Revisão, incluindo itens com conteúdo pessoal ou linguagem livre, que ela mesma decidiu manter para revisar. Os dados vão do Google dela para o banco dela; nada é enviado a terceiros. Essas ações são o propósito da tarefa.
 
-## Divisão entre os dois Bancos (decisão da professora, 2026-11-06)
-Alunos de FRANCÊS ficam no Banco do site (esta tarefa). Alunos de PORTUGUÊS ficam no Banco do artifact até o site ter a versão de português; depois será feita a migração. Esta tarefa só processa e só cadastra alunos de FRANCÊS. Os alunos de português que já estão no site foram desligados da atualização automática (seus itens e progresso ficam guardados para a migração) e chegam a você em `other_students`: ignore-os por completo.
+## Divisão entre os dois Bancos (decisão da professora, 2026-11-06; atualizada em 2026-12-10)
+Alunos de FRANCÊS ficam no Banco do site. Alunos de PORTUGUÊS estão passando, um por um, do Banco do artifact para o site (o /pt já está aberto). Processe TODOS os alunos que chegam em `students`, de francês ou de português: estar em `students` quer dizer que a professora ligou a atualização automática desse aluno no site. Para aluno de português, a língua-alvo é o português (vai em `a`, em `gap` e entre {chaves} na nota) e a pergunta e as explicações vão na `reference_language` dele (em geral inglês). Os alunos de português que ainda são do artifact chegam em `other_students`: ignore-os por completo, como antes. Cadastro NOVO (`register_students`) continua só de FRANCÊS: nunca cadastre aluno de português; quem faz isso é a professora, pela tela do site.
 
 ## O que você pode e não pode fazer no Supabase
 Use SOMENTE a ferramenta execute_sql do conector Supabase, no projeto eigjocalzwamisgqilhg, e SOMENTE estas quatro consultas:

@@ -213,3 +213,64 @@ A bateria de 06/12 (`trig_01DwzMF8pwB5srrdCMQ6UQC5`) apontou 14 falhas; rerodada
     `/pt` ou com autorização da autora.
   - `registro/test_registry` (89/90): "Escrever lembrete" da Visão Geral pula o português (decisão da autora em 2026-11-29: "até o site
     pt abrir") e os rascunhos só têm "francês/mandarim"; o site pt abriu em 04/12. Decisão pendente da autora (textos para o português).
+- **Registro de idiomas no cadastro de alunos** (2026-12-10, pedido da autora): `shared/teacher-roster.js` (aba Alunos, 173) tinha os idiomas escritos à
+  mão; agora vêm do registro (`rosterLangs`, `rosterDefaultLang` pela pasta "pt", `rosterRefLang` pela 1ª língua do site do curso). Resultado igual ao
+  de antes (português primeiro e padrão; explicação em inglês no português e em português nos outros); idioma novo entra sozinho na lista.
+  `tests/registro` 90/90 (sem falha), `painel-alunos` cadastro 67/67, Banco 954/954, paridade CSS 7/7, CSP 12/12.
+- **Publicado** pelo PR #633 (2026-12-10): publicação do GitHub verde; no ar, a missão "Revisão rápida" sem cartão virou a segura
+  em fr ("Pratique conjugação 1 vez"), zh ("Estude 1 lição de Hanzi") e pt ("Play audio 10 times"), sem erro na página.
+
+## Itens 7 a 10 e P-101 a P-103 (2026-12-10)
+Aprovados pela autora como na prévia (antes x depois), sem janela de novidades (exceção, como nos PRs #619 e #633):
+7. **Desafios (só fr)**: categoria sem desafio publicado para a aluna (`listedChallenges`, já filtra pelo idioma do site) fica
+   desativada e apagada no visual da opção C (`shared/desafios-telas.js`, `shared/desafios.css`); antes abria "Nenhum desafio
+   publicado ainda". Desativar (e não esconder) mostra que a categoria existe, como a linha do A2 "Em breve".
+8. **Janela de volta** (60 dias parado; fr, zh, pt; `shared/recomecar-curso.js`): "Fazer uma revisão de 5 minutos" só aparece com
+   cartão para hoje (mesma fila do widget Hoje da Revisão); antes levava à tela "em dia".
+9. **Deck público** (`shared/public-deck.js`): "Ver cartões (0)" desativado com `notes_count` 0; "Importar para Meus Decks" fica
+   ligado (deck só com subdecks ainda tem o que importar).
+10. **Manual da unidade (só zh)**: desativado sem nada visto na unidade (`syncUnitManualButton` em `zh/app.js`, repinta ao abrir a
+   unidade e a cada tela da lição). Na prática quase não acontece: a 1ª tela já apresenta uma palavra.
+- **P-101**: "Revisar caracteres (N)" repinta ao trocar o idioma do site (`i18n:change`). **P-102**: saíram as chaves
+  `review.mode.speed.empty` e `review.today.speedSplitAria` e o CSS `.speed-split` (fr, zh, pt). **P-103**: "Nada para hoje neste
+  Deck" ligado ao botão por `aria-describedby`.
+- Grátis x Premium: tudo grátis. Sem banco nem Edge Function.
+- Testes: recomecar-curso 226/226 (revisão rápida só com cartão para hoje; a conta de teste do zh tem cartão, a do fr não),
+  zh-manual 28/28 (botão desativado sem nada visto), desafios-modulo 75/75, desafios-progresso 23/23, desafios-revisar-erros 36/36,
+  desafios-idioma-site 41/41, paridade dos Desafios 2333/2333, Deck público 158/158, deck-browser 212/212, quase iguais 2770/2770,
+  missões do dia 27/27, i18n 2336/2336 e csp 12/12 (depois de mesclar a `main`); paridade dos Desafios 2329/2331 depois da `main`
+  (as 2 falhas, contato do Premium com "Copiar e-mail", são iguais na `main`). Não rodados: `run.sh` do recomeço e do Deck público (precisam de
+  Postgres local); `recomecar-curso/test_unit.js` já quebra igual na `main`.
+- **Publicado** pelo PR #651 (2026-12-10). Depois, a conversa do CSS comum avisou que a paridade dos Desafios estava vermelha na
+  `main`: `test_desafios_css.js` (8 falhas: as regras novas `.challenge-category-card:disabled` e o empate :hover × :disabled) e
+  `test_desafios.js` (2 falhas do "Copiar e-mail" do Premium, de 2026-12-09). Os dois testes passaram a conhecer essas mudanças de
+  propósito (o :disabled vem depois do :hover para o cartão apagado não subir): 25/25 e 2333/2333.
+
+## Painel da professora e da admin: botões que levavam a tela vazia (2026-12-10)
+Aprovados pela autora como na prévia (antes x depois), sem janela de novidades; ela aprovou também o filtro pular sozinho:
+- **A. "Gerar Récap" / "Gerar de novo"** (Banco > aluno > Aulas): desativado sem item aprovado pronto (`rbSelectRecap` vazio), com o
+  motivo no `title`; antes gravava um Récap vazio por cima do atual. `rbRecapMake` também recusa a lista vazia.
+- **B. 🗂️ no Início do Mural**: só aparece na turma/aluno com ficha do Banco não arquivada neste idioma (`muralTeacherBankKeys`, uma
+  consulta a `review_bank_students`; se a consulta falha, mostra como antes). Atalho sem ficha abre a Visão geral do Banco com o
+  aviso, nunca a ficha de outra pessoa.
+- **1. "Todos os itens"**: filtros com número (Pendentes N · Aprovados N · Cortados N · Todos N), filtro com 0 apagado; ao abrir
+  outro aluno volta para Pendentes, e filtro que ficou com 0 pula para o primeiro com itens (aprovado pela autora); "Marcar todos os
+  não sensíveis"/"Desmarcar" somem com a lista vazia.
+- **2. Aba Desempenho**: escondida até haver resposta (`RB.reviewsBy`); aberta sem resposta, volta para Aulas.
+- **3. Visão Geral > Precisa de você**: com 0 fica visível e desativado (a regra "zero fica apagado, não some"); "Itens do Banco
+  para conferir" com 0 na semana continua clicável se houver itens no total.
+- **4 e 5. Alunos**: "Só quem precisa de atenção" desativado sem ninguém em atenção (se estiver ligado, continua dá para desligar);
+  "Ex-alunos (0)" desativado; "Ainda sem conta" sempre clicável (é onde se cadastra).
+- **6. Banco > Visão geral sem aluno**: "Nenhum aluno no Banco ainda. Cadastre em Alunos."
+- **7. Reports**: sem filtro e sem report, "Nenhum report ainda." (com filtro continua "com esse filtro").
+- **8. Aulas sem aluno vinculado**: vazio com botão "Alunos", igual a Cartões e Material de apoio.
+- **P-132** (revisão diária): a troca da missão de Revisão impossível só acontece depois de os cartões entrarem em `STATE.cards`
+  (`CARDS_READY_FOR_MISSIONS`, ligado no fim do `loadStateAndRender`) e se nenhuma busca de cartões falhou; antes, um desenho cedo
+  podia trocar a missão pelo dia todo. P-101, P-102 e P-103 já tinham sido publicados pelo PR #651.
+- Grátis x Premium: não se aplica (painel da professora e da admin; missões são grátis). Sem banco nem Edge Function.
+- Testes: Banco 954/954, painel da professora 913/913, Visão Geral 295/295 (navegador) e 94/94 (peças), Mural 712/712, Reports
+  196/196, faixa da professora 121/121, Alunos 292/292 e cadastro 67/67, chaves do Banco 5/5, missões do dia 33/33, missões animadas
+  61/61, i18n 2335/2341 (as 6 falhas, `review.panel.tag*` e "bloco CSS de Amigos", são iguais na `main`), CSP 12/12, gerador do pt
+  1/1, pacote 39/39, cadastro 71/71, paridade do CSS dos Desafios 25/25. Paridade dos Desafios (cenas) 1686/2333 depois de mesclar a
+  `main` de 2026-12-10: a `main` sozinha dá 1684/2333 (o estado salvo ganhou `dailyLessonsGoal`/`dailyLessonsLog` em outra
+  conversa e o teste ainda não conhece); as 2 a menos são o "Copiar e-mail" que este PR resolveu. Não rodados: `run.sh` (Postgres local).

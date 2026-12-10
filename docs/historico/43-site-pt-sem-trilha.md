@@ -181,7 +181,7 @@ we cover in class, a few minutes a day. How about logging in today to take a loo
   `anon`/`authenticated`, nenhum lembrete gravado antes nem depois.
 - Tela: `shared/admin-reminder-ui.js` (nome do idioma pela pasta do site, via registro; `bySite.pt.C`; motivo `no_cards` em pt-BR e en),
   `shared/admin-overview.js` (botão também no português). Edge Function `admin-send-reminder`: `SITE_OF` com `portugues: 'pt'` (botão do e-mail
-  leva ao /pt); **precisa de novo deploy** junto com a produção.
+  leva ao /pt); **v3 publicada** na produção em 2026-12-10 (shim no commit `88166348` do PR #634; voltar atrás = v2, commit `d01cdd3d`) (P-126).
 - Testes: `tests/lembrete-professora/` ui 58/58, núcleo 54/54, função 43/43, página sair 20/20, navegador 131/131; `tests/central-de-controle/run.sh`
   (banco local) todos ok, 162 com 40/40 (casos novos do português); Visão Geral no navegador 285/285. `tests/registro/test_registry.js`: a falha que
   sobra é de `shared/teacher-roster.js` (cadastro de alunos, 173, outra conversa). `test_i18n_unit` 2340/2359 antes e depois (falhas que já existiam).
@@ -200,3 +200,52 @@ we cover in class, a few minutes a day. How about logging in today to take a loo
   sem mudança (`test_agent_core.js` 49/50 e `p1-memoria-por-idioma` com TypeError do stub: iguais na `main`).
 - Contagem na produção (2026-12-10, só leitura): 1 conta com a marca no bloco do curso (8 cartões), os 8 também com a marca em `_lang`;
   0 contas com a marca no bloco e sem ela em `_lang`. Ninguém perdeu a marca até agora.
+
+## Motor da rotina da madrugada regerado (2026-12-10)
+
+`supabase/functions/review-bank-agent/engine.generated.mjs` estava desatualizado desde as mudanças do /pt de 03 e 04/12 (registro com o `pt` ligado
+e curso en `beta`; T8: tradução do cartão no 1º idioma de site do curso, `en` no português). Regerado com `node scripts/build-review-bank-agent.js`;
+`tests/banco-revisao/test_agent_core.js` 50/50 (era 49/50). No francês e no mandarim o cartão gerado é o mesmo; muda só cartão de português.
+PR #643 mesclado (commit `f475ecc`). Justin, Vincent e Micho (português, com conta) ligaram a atualização automática em 2026-12-10, então a
+`review-bank-agent` **v19** foi publicada na produção no mesmo dia (autorizada): `index.ts` igual ao da v18, motor fixado no commit `f475ecc`,
+core mantido no `c701dba1` (sem mudança). Conferida: sem login 401, com a chave pública e senha errada 401 da própria função (o motor carregou),
+OPTIONS 200. Voltar atrás = republicar com o motor no `c701dba1` (v18).
+
+## P-117, P-118 e P-119: notas da aula na semente (revisão diária de 2026-12-10)
+
+Tudo em `shared/review-bank-student.js` (lado da aluna; vale para todos os sites), mais `shared/lang-card-memory.js`.
+- **P-117 (ack sem conferência)**: o cartão guarda em `bankEvIds` os ids das notas da aula que já entraram nele (aplicadas ou só
+  confirmadas, últimas 40). Se o `ack_my_bank_reviews` falhar, a leitura seguinte só confirma de novo: nada é aplicado nem contado
+  duas vezes. O erro do ack é conferido e vai para o console. `bankEvIds` entrou na memória por idioma (`PROGRESS_FIELDS`); no empate
+  as listas se somam.
+- **P-118**: o horário da cópia (`bankSeed.at`, relógio do aparelho da aluna) só conta na escada antiga; no FSRS não conta mais.
+- **P-119 (Refazer do Modo aula)**: tirar só a folga de 1 minuto faria a própria nota do item voltar a ser aplicada sempre que o relógio do
+  aparelho da professora estivesse atrás do servidor. Em vez disso, entre as notas pendentes do cartão, a que gerou a última revisão do item
+  é a mais próxima dela no tempo (até 1 minuto depois); ela e as de antes ficam dentro, as de depois são aplicadas. O horário escolhido fica
+  em `bankSeed.coveredUpTo`, para a leitura seguinte não escolher outra quando a 1ª já foi confirmada. Função nova `bankSeedCoveredIds(card, eventos)`;
+  `bankSeedCoversEvent` continua para uma nota só.
+- Testes: `tests/banco-revisao/test_semear_aula.js` 41/41 (10 novos; com o código antigo, 8 falham); `test_student_pending` 18/18,
+  `test_agent_core` 50/50, `test_banner_professora` 121/121, `test_trazer_progresso` 13/13, `test_merge_saved_cards` 10/10, `test_model` 74/74,
+  `test_answer_extras` 41/41, `test_import` 11/11, `test_active_teacher` 18/18, `p1-memoria-por-idioma` 67/67. `test_i18n_keys` 4/5 igual
+  na `main` (chaves `openForNoStudent`/`openForNoClass` sem uso, de outra conversa).
+
+## P-125, P-126 e P-127 (revisão diária de 2026-12-10)
+- P-125: na Visão Geral, com "Todos os idiomas", o "Escrever lembrete" usa o vínculo que NÃO é de português quando a aluna tem mais de um
+  (`adminOverviewRemindFor`, `shared/admin-overview.js`, pela pasta do site no registro). Teste novo `tests/central-de-controle/test_remind_for_unit.js` 8/8
+  (7/8 com o código antigo).
+- P-126: a seção do P-086 acima dizia "precisa de novo deploy"; corrigido para a v3 publicada.
+- P-127: `REM_DRAFTS['pt-BR'].bySite.pt.C` (o C do /pt em português, sem "lição", espelho do inglês aprovado); texto aprovado pela autora em 2026-12-10. Hoje só quem fala
+  inglês faz o curso de português, então quase nunca aparece.
+- Banco do Vincent (português, produção, autorizado em 2026-12-10): `last_entry_read` de 23/09 para 04/12 (o arquivo do artifact importado
+  pela autora já trazia as aulas até 04/12), para a rotina da madrugada não reler o caderno desde setembro.
+- Testes: lembrete ui 60/60, núcleo 54/54, função 43/43, página sair 20/20, navegador 131/131; Visão Geral peças 94/94 e navegador 285/285; registro 90/90.
+
+## Rotina da madrugada aceita os alunos de português já no site (2026-12-10, aprovado pela autora)
+- Antes, a seção "Divisão entre os dois Bancos" mandava processar só francês, mas os alunos de português com a atualização automática
+  ligada (Justin, Micho e Vincent) passaram a chegar em `students`: a instrução se contradizia.
+- Texto novo: processa TODOS de `students` (francês e português; língua-alvo português em `a`, `gap` e {chaves}; pergunta e explicações na
+  `reference_language`); os de português ainda no artifact (`other_students`) continuam ignorados; cadastro novo continua só de francês e a
+  pasta de português do Drive continua proibida para cadastro.
+- Tarefa agendada `trig_01Ta2vz9PGZktySgX5qMxQj9` atualizada em 2026-12-10 e cópia `docs/rotina-banco/tarefa-nova-producao.txt` igual.
+- Enquanto os três não forem arquivados no artifact, a rotina antiga ("Recap dos alunos") também lê o caderno deles (cada uma grava no seu Banco).
+- Vincent: sem estudo de casa no artifact (confirmado pela autora), não precisa do "Trazer meu progresso" antes de arquivar.

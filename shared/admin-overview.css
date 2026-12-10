@@ -70,6 +70,8 @@
 .painel .aov-pend-txt{ display: grid; gap: .1rem; }
 .painel .aov-pend-txt small{ color: var(--p-tinta-suave); font-weight: 600; }
 .painel button.aov-pend--zero .aov-pend-num{ color: var(--p-tinta-suave); }
+.painel button.aov-pend:disabled{ cursor: not-allowed; opacity: .6; background: transparent; }
+.painel button.aov-pend:disabled:hover{ background: transparent; border-color: var(--p-borda, transparent); }
 .painel .aov-tudo-em-dia{ margin: 0 0 .6rem; font-weight: 800; }
 .painel .aov-rot-titulo{ margin: 1rem 0 .4rem; font-size: 1rem; }
 .painel .aov-rotinas{ list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }

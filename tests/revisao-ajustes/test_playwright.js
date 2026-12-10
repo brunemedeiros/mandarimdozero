@@ -227,8 +227,9 @@ const listRows = page => page.evaluate(() => Array.from(document.querySelectorAl
       }));
       check(tag + ' nomes amigáveis', labels.a === 'Francês (geral)' && labels.b === 'Módulo 1' && labels.c === 'Nível A1' && labels.d === 'Trilha de Estudo' && labels.e === '#verbo' && labels.f === 'Lição 3', labels);
       await page.click('#review-deck-topbar-home [data-topbar-panel]');
-      await page.waitForSelector('#deck-panel-modal [data-panel-tag]', { state: 'attached' });
-      const chips = await page.evaluate(() => Array.from(document.querySelectorAll('#deck-panel-modal [data-panel-tag]')).map(b => ({ slug: b.dataset.panelTag, text: b.textContent.trim() })));
+      await page.waitForSelector('#deck-panel-modal [data-tagmenu-trigger]', { state: 'attached' });
+      await page.evaluate(() => document.querySelector('#deck-panel-modal [data-tagmenu-trigger]').click());
+      const chips = await page.evaluate(() => Array.from(document.querySelectorAll('#deck-panel-modal [data-tagmenu-tag]')).map(b => ({ slug: b.dataset.tagmenuTag, text: b.querySelector('.deck-tagmenu-name').textContent.trim() })));
       const geral = chips.find(c => /-geral$/.test(c.slug));
       check(tag + ' Painel: tag geral com nome amigável', geral && !geral.text.startsWith('#') && /\(geral\)/.test(geral.text), chips.slice(0, 6));
       check(tag + ' Painel: tag do usuário continua com #', chips.some(c => c.slug === 'verbo' && c.text === '#verbo'), chips.slice(0, 10));
