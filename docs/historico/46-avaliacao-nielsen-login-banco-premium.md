@@ -27,6 +27,20 @@ CSS compartilhado 7/7, CSP 12/12, gerador do /pt 1/1, acessibilidade 60/60, xp-s
 Conjugação 84/84, Voltar do Banco 80/80. Os testes de limite e de planos barravam qualquer "profbrune" no aviso (regra contra o antigo
 "fale com a administração (profbrune)"); passaram a barrar só "(profbrune)".
 
+## Login (2º pedido, 2026-12-10; prévia aprovada pela dona, sem janela de novidades)
+
+| Regra | Grav. | O que mudou | Onde |
+|---|---|---|---|
+| 1 Visibilidade | 2 | "Entrar" vira "Entrando..." com rodinha, travado contra o 2º toque, enquanto o servidor confere a senha; fica na cor da marca (ocupado não é desativado). | `index.html` (`gateLoginBusy`) |
+| 5 Prevenção | 2 | Olho para mostrar/esconder a senha no login, no cadastro e nas 2 senhas novas; não tira o cursor do campo; trocar de tela esconde de novo; o olho próprio do Edge foi escondido. | `index.html` (`[data-senha-olho]`, `esconderSenhas` em `showOnly`) |
+| 9 Recuperar | 2 | Embaixo de "E-mail ou senha incorretos.": "Esqueceu a senha ou criou a conta com o Google?" + "Criar uma senha nova" (abre o Esqueci a senha com o e-mail) e "Entrar com o Google". | `index.html` (`gate-login-help`) |
+
+Textos: chaves `gate.login.submitting`, `gate.login.wrongHelp`, `gate.login.wrongReset`, `gate.login.wrongGoogle`, `gate.pass.show`,
+`gate.pass.hide` (pt-BR e en). Testes: `tests/login-obrigatorio/test_login_nielsen.js` 184/184 (novo: pt-BR e en, claro e escuro, iPhone SE,
+iPhone 16 Pro Max e computador), login 127/127, entrada bilíngue 170/170, esqueci a senha 69/69, CSP 12/12, i18n 2337/2337,
+acessibilidade 60/60, pacote 39/39. Ponto em aberto: no celular, a dica "Senha nova (mínimo 8 caracteres)" fica cortada no fim
+(o olho ocupa o lado direito); sugestão: passar "mínimo 8 caracteres" para uma linha embaixo do campo (muda texto, só com a dona).
+
 ## Pendentes (não pedidos ainda)
 
 | Tela | Regra | Grav. | Correção sugerida |
@@ -44,9 +58,6 @@ Conjugação 84/84, Voltar do Banco 80/80. Os testes de limite e de planos barra
 | Banco, professora | 8 Minimalista | 1 | "Importar dados do Banco antigo" sempre visível. |
 | Banco, professora | 1 e 8 | 1 | Avisos se empilham por cima do cartão no Modo aula (visto no teste, com cliques rápidos). |
 | Banco, professora | (achado lateral) | ? | No iPhone SE (320 px) o topo do Painel com "Admin: ON" passa da largura da tela (bandeira cortada); só a conta da admin. Conferir no iPhone real. |
-| Login | 1 Visibilidade | 2 | "Entrar" não muda nem trava enquanto confere a senha. |
-| Login | 5 Prevenção | 2 | Sem o ícone de olho para ver a senha. |
-| Login | 9 Recuperar | 2 | "E-mail ou senha incorretos." sem caminho (Esqueceu a senha / conta criada pelo Google). |
 | Login | 4 Consistência | 1 | Campo vazio mostra o balão do navegador, no idioma do navegador. |
 | Banco, aluna | 2 Linguagem | 1 | "Aprendendo" e "Pedir para cortar" são termos do Anki/da professora. |
 | Banco, aluna | 6 Reconhecer | 2 | Os cartões da professora ficam em Aluno > Revisão, não na Revisão do menu de baixo (a faixa "N cartões da sua professora" ajuda). |

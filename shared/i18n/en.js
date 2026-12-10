@@ -4515,6 +4515,13 @@ window.I18N_CATALOG['en'] = {
   'gate.login.signupFailed': 'Couldn\'t create your account right now.', // ALTA
   'gate.login.notConfirmed': 'Your account isn\'t confirmed yet. We sent a new code to your email.', // ALTA
   'gate.login.wrong': 'Wrong email or password.', // ALTA
+  // Nielsen review (2026-12-10): "Logging in...", show-password eye and a way out of the wrong-password error
+  'gate.login.submitting': 'Logging in...', // ALTA
+  'gate.login.wrongHelp': 'Forgot your password or signed up with Google?', // ALTA
+  'gate.login.wrongReset': 'Create a new password', // ALTA
+  'gate.login.wrongGoogle': 'Log in with Google', // ALTA
+  'gate.pass.show': 'Show password', // ALTA
+  'gate.pass.hide': 'Hide password', // ALTA
   'gate.forgot.needEmail': 'Type your email in the field above first.', // ALTA
   'gate.forgot.failed': 'Couldn\'t send the email right now.', // ALTA
   'gate.forgot.sent': 'We sent you a link to reset your password.', // ALTA

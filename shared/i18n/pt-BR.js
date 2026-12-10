@@ -4535,6 +4535,13 @@ window.I18N_CATALOG['pt-BR'] = {
   'gate.login.signupFailed': 'Não foi possível criar sua conta agora.',
   'gate.login.notConfirmed': 'Sua conta ainda não foi confirmada. Mandamos um código novo para o seu e-mail.',
   'gate.login.wrong': 'E-mail ou senha incorretos.',
+  // avaliação de Nielsen (2026-12-10): "Entrando...", olho da senha e saída para o erro de senha
+  'gate.login.submitting': 'Entrando...',
+  'gate.login.wrongHelp': 'Esqueceu a senha ou criou a conta com o Google?',
+  'gate.login.wrongReset': 'Criar uma senha nova',
+  'gate.login.wrongGoogle': 'Entrar com o Google',
+  'gate.pass.show': 'Mostrar senha',
+  'gate.pass.hide': 'Esconder senha',
   'gate.forgot.needEmail': 'Digite seu e-mail no campo acima primeiro.',
   'gate.forgot.failed': 'Não foi possível enviar o e-mail agora.',
   'gate.forgot.sent': 'Enviamos um link para redefinir sua senha.',
