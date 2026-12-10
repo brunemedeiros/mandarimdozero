@@ -3654,7 +3654,7 @@ window.I18N_CATALOG['en'] = {
   'rb.endHelped': 'Got it with help', // ALTA
   'rb.endMissed': 'To go over again', // ALTA
   'rb.endRedo': 'Review the missed ones', // ALTA
-  'rb.endMore': '{n} more', // ALTA
+  'rb.endMore': '{n} more that are due', // ALTA
   'rb.catAria': 'Categories', // ALTA
   'rb.cat.tudo': 'All', // ALTA
   'rb.cat.palavras': 'New words and expressions', // ALTA
@@ -4625,7 +4625,7 @@ window.I18N_CATALOG['en'] = {
   'progImp.rowLearning': 'Still learning (unchanged)', // ALTA
   'progImp.rowHas': 'Already have history here (unchanged)', // ALTA
   'progImp.rowMissing': 'Not found here', // ALTA
-  'progImp.safe': 'Nothing is deleted or replaced. It gives no XP. You can bring it again without duplicating anything.', // ALTA
+  'progImp.safe': 'Nothing is deleted or replaced. It gives no XP. You can bring it again without duplicating anything. The progress applies to the main card; the reverse (and other blanks) start from zero.', // ALTA
   'progImp.confirm': { one: 'Bring {n} item', other: 'Bring {n} items' }, // ALTA
   'progImp.doneTitle': { one: 'Done! {n} item brought', other: 'Done! {n} items brought' }, // ALTA
   'progImp.doneBody': 'They show up again in Review when each one is due, as if you had studied them here.', // ALTA
