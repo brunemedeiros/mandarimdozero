@@ -114,6 +114,8 @@ paths:
   botão; rótulo do painel de erro em cinza. Celular: topo só com o logo. Guarda: `tests/paridade-sites/test_visual_licao_topo.js`.
 - **Progresso, Meu Perfil, Amigos e Ranking (base)** (números e conquistas do Progresso, selo "+N", ranking de amigos, janela do perfil público):
   CSS em `shared/progresso-ranking.css`, ligado no meio do 3º `<style>` de cada site (etapa 3 do plano `docs/css-comum/plano.md`).
+- **Perfil, conta e Admin antigo** (perfil público, janelas Editar perfil e Reportar, Preferências, Configurações, preferências de notificação,
+  Badges/Reports/Analytics do Admin antigo): CSS em `shared/perfil-conta-admin.css`, ligado logo depois de `progresso-ranking.css` (etapa 4).
 - **Perfil, Configurações e painéis** (acabamento do Perfil, Configurações no Design System, painéis da Professora e do Aluno, Mural, convite):
   CSS em `shared/paineis-config.css`, ligado logo antes do 4º `<style>` de cada site (etapa 2b do plano `docs/css-comum/plano.md`).
 - **Revisão e Decks** (total de hoje, faixa da professora, navegador de Decks, janelas da Revisão): CSS em `shared/revisao-decks.css`, ligado no meio do
