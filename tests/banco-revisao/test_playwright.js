@@ -566,6 +566,17 @@ const BANK_STUB = (who, appKey) => {
       await page.click('#rb-class [data-c="edit"]');
       await page.click('[data-c="edit-cut"]');
       await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status === 'cortado', firstQ);
+      // P-133 (2026-12-10): cortou, trocou de aluno e só então tocou em Desfazer: o item da Carol não entra nos slides do Evan
+      await ev(async () => { await rbcLoadStudent('rb-evan', RBC.mode); rbcRender(); });
+      await ev(() => [...document.querySelectorAll('#toast-layer .toast-acao')].pop().click());
+      await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status !== 'cortado', firstQ);
+      await page.waitForTimeout(150);
+      L('P-133: Desfazer depois de trocar de aluno não põe o item da Carol nos slides do Evan', await ev((id) => RBC.sid === 'rb-evan' && !RBC.slides.some(i => i.id === id) && RBC.slides.every(i => i.bank_student_id === 'rb-evan'), firstQ));
+      await ev(() => { document.getElementById('toast-layer').innerHTML = ''; });
+      await ev(async () => { await rbcLoadStudent('rb-carol', RBC.mode); rbcRender(); });
+      await page.click('#rb-class [data-c="edit"]');
+      await page.click('[data-c="edit-cut"]');
+      await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status === 'cortado', firstQ);
       await page.click('#rb-class [data-c="close"]');
       await ev(() => { RB.filter = 'pendente'; });
       await page.click('.rb-tabs [data-t=itens]');
