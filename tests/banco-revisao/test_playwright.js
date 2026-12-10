@@ -538,6 +538,17 @@ const BANK_STUB = (who, appKey) => {
       await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status !== 'cortado', firstQ);
       L('Modo aula: Desfazer devolve o item à rodada', await ev((a) => RBC.slides.some(i => i.id === a.id) && RBC.slides[RBC.idx].id === a.id, { id: firstQ }), prevQ);
       await ev(() => { document.getElementById('toast-layer').innerHTML = ''; });
+      // P-133 (2026-12-10): trocou de aluno antes de tocar em Desfazer: o banco volta, mas o item NÃO entra nos cartões do outro aluno
+      await page.click('#rb-class [data-c="edit"]');
+      await page.click('[data-c="edit-cut"]');
+      await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status === 'cortado', firstQ);
+      const guarda = await ev(() => { const g = { sid: RBC.sid, idx: RBC.idx, slides: RBC.slides.slice() }; window.__p133 = g; RBC.sid = '__outro_aluno__'; RBC.slides = []; return g.slides.length; });
+      await ev(() => [...document.querySelectorAll('#toast-layer .toast-acao')].pop().click());
+      await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status !== 'cortado', firstQ);
+      L('P-133: Desfazer depois de trocar de aluno volta o item no banco sem pôr nos cartões do outro aluno', await ev(() => RBC.slides.length === 0), guarda);
+      await ev((id) => { const g = window.__p133, it = RB.itemsBy[g && Object.keys(RB.itemsBy).find(k => (RB.itemsBy[k] || []).some(i => i.id === id))].find(i => i.id === id);
+        RBC.sid = g.sid; RBC.slides = g.slides; RBC.slides.splice(g.idx, 0, it); RBC.idx = g.idx; RBC.done = false; RBC.shown = false; rbcRender(); }, firstQ);
+      await ev(() => { document.getElementById('toast-layer').innerHTML = ''; });
       await page.click('#rb-class [data-c="edit"]');
       await page.click('[data-c="edit-cut"]');
       await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status === 'cortado', firstQ);
