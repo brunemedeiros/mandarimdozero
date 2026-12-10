@@ -217,3 +217,27 @@ A bateria de 06/12 (`trig_01DwzMF8pwB5srrdCMQ6UQC5`) apontou 14 falhas; rerodada
   mão; agora vêm do registro (`rosterLangs`, `rosterDefaultLang` pela pasta "pt", `rosterRefLang` pela 1ª língua do site do curso). Resultado igual ao
   de antes (português primeiro e padrão; explicação em inglês no português e em português nos outros); idioma novo entra sozinho na lista.
   `tests/registro` 90/90 (sem falha), `painel-alunos` cadastro 67/67, Banco 954/954, paridade CSS 7/7, CSP 12/12.
+- **Publicado** pelo PR #633 (2026-12-10): publicação do GitHub verde; no ar, a missão "Revisão rápida" sem cartão virou a segura
+  em fr ("Pratique conjugação 1 vez"), zh ("Estude 1 lição de Hanzi") e pt ("Play audio 10 times"), sem erro na página.
+
+## Itens 7 a 10 e P-101 a P-103 (2026-12-10)
+Aprovados pela autora como na prévia (antes x depois), sem janela de novidades (exceção, como nos PRs #619 e #633):
+7. **Desafios (só fr)**: categoria sem desafio publicado para a aluna (`listedChallenges`, já filtra pelo idioma do site) fica
+   desativada e apagada no visual da opção C (`shared/desafios-telas.js`, `shared/desafios.css`); antes abria "Nenhum desafio
+   publicado ainda". Desativar (e não esconder) mostra que a categoria existe, como a linha do A2 "Em breve".
+8. **Janela de volta** (60 dias parado; fr, zh, pt; `shared/recomecar-curso.js`): "Fazer uma revisão de 5 minutos" só aparece com
+   cartão para hoje (mesma fila do widget Hoje da Revisão); antes levava à tela "em dia".
+9. **Deck público** (`shared/public-deck.js`): "Ver cartões (0)" desativado com `notes_count` 0; "Importar para Meus Decks" fica
+   ligado (deck só com subdecks ainda tem o que importar).
+10. **Manual da unidade (só zh)**: desativado sem nada visto na unidade (`syncUnitManualButton` em `zh/app.js`, repinta ao abrir a
+   unidade e a cada tela da lição). Na prática quase não acontece: a 1ª tela já apresenta uma palavra.
+- **P-101**: "Revisar caracteres (N)" repinta ao trocar o idioma do site (`i18n:change`). **P-102**: saíram as chaves
+  `review.mode.speed.empty` e `review.today.speedSplitAria` e o CSS `.speed-split` (fr, zh, pt). **P-103**: "Nada para hoje neste
+  Deck" ligado ao botão por `aria-describedby`.
+- Grátis x Premium: tudo grátis. Sem banco nem Edge Function.
+- Testes: recomecar-curso 226/226 (revisão rápida só com cartão para hoje; a conta de teste do zh tem cartão, a do fr não),
+  zh-manual 28/28 (botão desativado sem nada visto), desafios-modulo 75/75, desafios-progresso 23/23, desafios-revisar-erros 36/36,
+  desafios-idioma-site 41/41, paridade dos Desafios 2333/2333, Deck público 158/158, deck-browser 212/212, quase iguais 2770/2770,
+  missões do dia 27/27, i18n 2336/2336 e csp 12/12 (depois de mesclar a `main`); paridade dos Desafios 2329/2331 depois da `main`
+  (as 2 falhas, contato do Premium com "Copiar e-mail", são iguais na `main`). Não rodados: `run.sh` do recomeço e do Deck público (precisam de
+  Postgres local); `recomecar-curso/test_unit.js` já quebra igual na `main`.

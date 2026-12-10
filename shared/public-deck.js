@@ -381,7 +381,7 @@ async function renderPublicDeckInto(bodyEl, publicId){
   } else {
     actions = publicDeckGateHTML(v);
     if (v.can_open){
-      actions += `<button type="button" class="btn btn-secondary btn-block" id="public-deck-open-btn">${t('publicDeck.viewCards', { n: d.notes_count })}</button>
+      actions += `<button type="button" class="btn btn-secondary btn-block" id="public-deck-open-btn"${Number(d.notes_count) > 0 ? '' : ' disabled'}>${t('publicDeck.viewCards', { n: d.notes_count })}</button>
         <div id="public-deck-notes-box" style="display:none; margin-top:10px;"></div>`;
     }
     if (v.can_import){
