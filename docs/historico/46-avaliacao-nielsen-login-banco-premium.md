@@ -50,15 +50,18 @@ dentro dele; aba "Aulas de {nome}" com o Récap em acordeão fechado e, em cada 
   vira "Banco de Revisão" e abre nele; uma fileira de pílulas Alunos | Visão geral | Manual de anotações | Cartões avulsos (antes: Cartões | Banco
   e, dentro do Banco, mais uma fileira). Quem não tem o Banco continua vendo "Cartões". No celular as pílulas quebram em 2 linhas
   (`shared/paineis-config.css`). Atalhos que abrem o Banco (`cardsSub='bank'`, Mural e Visão Geral) continuam valendo.
-- **Item com 2 botões** (`rbItemHTML`): Aprovar e Cortar à vista; Editar, Visualizar, Mover e Apagar no menu ⋯ (`details.rb-more`, setas e Esc pelo
-  `MenusSuspensos.setas`, um menu aberto por vez). O Cortar diz no `title` que tira o item da revisão de todos que têm o cartão; o aviso depois do
+- **Item com 2 botões** (`rbItemHTML`): Aprovar e Cortar à vista; Editar, Visualizar, Mover e Apagar (em vermelho, separado) no menu ⋯, que é o
+  "Menu de ações" do Design System (`details.p-menu` dentro de `.painel`, o mesmo da lista de Cartões avulsos; a 1ª prévia esticava o quadro do item e a
+  dona pediu o padrão): abre por cima, setas/Esc/clique fora/abrir para cima pelo `shared/painel/painel-ui.js`; no celular abre para a direita. O Cortar diz no `title` que tira o item da revisão de todos que têm o cartão; o aviso depois do
   corte diz "para toda a turma" quando o aluno é turma.
 - **"Gerar cartões automaticamente"** ganhou a explicação embaixo (`rb.autoHint`, ligada pelo `aria-describedby`).
-- **Aulas de {nome}** (`rb.tab.aulasOf`; "de" porque o site não sabe o gênero de quem é aluno): Récap em `<details>` fechado (abre ao gerar), com o
+- **Itens por aula** (aba `rb.tab.aulas`; a 1ª prévia dizia "Aulas de Carol" e a dona escolheu "Itens por aula"): Récap em `<details>` fechado (abre ao gerar), com o
   número de itens no título; dentro de cada aula a ordem é: pendente com "Para conferir"/proposta/pedido, outros pendentes, aprovados, cortados
   (`rbLessonRank`).
 - **Cadastro**: sem ícones dentro dos campos (fica só o @); "Seu @" virou "Nome de usuário" (cadastro e janela de escolher o @, pt-BR e en);
   "Mínimo de 8 caracteres." numa linha embaixo dos campos de senha (`gate.pass.minHint`, no `aria-describedby`), com o texto de dentro mais curto.
+  Subtítulo do passo 3: "Seu nome e seu nome de usuário aparecem no seu perfil." **Editar perfil** (fr, zh, pt) também sem os ícones 👤 e 📝
+  dentro dos campos (em prévia; "excesso de ícones é marca de site criado por IA", palavras da dona).
 - **P-133**: o Desfazer do corte no Modo aula só devolve o item aos slides se a sessão for do mesmo aluno, modo e categoria (`shared/review-bank-class.js`).
 - **P-134**: o teste de idioma confere à parte a linha "O e-mail não abriu? Escreva para..." das janelas do Premium (`tests/i18n/test_playwright.js` 215/215).
 
