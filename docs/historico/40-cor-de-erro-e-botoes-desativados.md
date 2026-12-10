@@ -234,5 +234,6 @@ Aprovados pela autora como na prévia (antes x depois), sem janela de novidades 
 - Testes: recomecar-curso 226/226 (revisão rápida só com cartão para hoje; a conta de teste do zh tem cartão, a do fr não),
   zh-manual 28/28 (botão desativado sem nada visto), desafios-modulo 75/75, desafios-progresso 23/23, desafios-revisar-erros 36/36,
   desafios-idioma-site 41/41, paridade dos Desafios 2333/2333, Deck público 158/158, deck-browser 212/212, quase iguais 2770/2770,
-  missões do dia 27/27; i18n com as mesmas 19 falhas da `main`. Não rodados: `run.sh` do recomeço e do Deck público (precisam de
+  missões do dia 27/27, i18n 2336/2336 e csp 12/12 (depois de mesclar a `main`); paridade dos Desafios 2329/2331 depois da `main`
+  (as 2 falhas, contato do Premium com "Copiar e-mail", são iguais na `main`). Não rodados: `run.sh` do recomeço e do Deck público (precisam de
   Postgres local); `recomecar-curso/test_unit.js` já quebra igual na `main`.
