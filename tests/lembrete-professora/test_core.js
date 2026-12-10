@@ -16,7 +16,9 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   check('assunto sem caractere de controle', C.validateInput({ student_id: UID, language: 'frances', subject: 'a\u0000b\u000bc\u2028d', body: 'x' }).value.subject === 'a b c d');
   check('mensagem com \\n', ok.value && ok.value.body === 'Oi!\n\nTudo bem?', ok.value);
   check('aluna inválida', C.validateInput({ student_id: 'x', language: 'frances', subject: 'a', body: 'b' }).error === 'invalid_student');
-  check('Português recusado', C.validateInput({ student_id: UID, language: 'portugues', subject: 'a', body: 'b' }).error === 'invalid_language');
+  check('Português aceito (175, 2026-12-10)', C.validateInput({ student_id: UID, language: 'portugues', subject: 'a', body: 'b' }).ok === true);
+  check('Português: botão leva ao /pt', C.buttonUrl('portugues').startsWith('https://app.profbrune.com.br/pt/?'));
+  check('idioma desconhecido recusado', C.validateInput({ student_id: UID, language: 'xx', subject: 'a', body: 'b' }).error === 'invalid_language');
   check('assunto vazio', C.validateInput({ student_id: UID, language: 'frances', subject: '  ', body: 'b' }).error === 'invalid_subject');
   check('assunto longo', C.validateInput({ student_id: UID, language: 'frances', subject: 'x'.repeat(121), body: 'b' }).error === 'invalid_subject');
   check('mensagem vazia', C.validateInput({ student_id: UID, language: 'frances', subject: 'a', body: ' ' }).error === 'invalid_body');

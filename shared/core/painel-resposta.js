@@ -6,6 +6,7 @@
 // painelRespostaHTML({ estado, frase, traducao, lang, ouvir, extra, regra, explicacao, continuar, idContinuar })
 //   estado: 'certo' | 'quase' (conta como acerto, painel verde) | 'erro' | 'revelada' ("Não sei")
 //   frase / traducao: a frase (ou palavra) certa e a tradução no idioma do site; ouvir: true mostra o 🔊 (data-pr-ouvir)
+//   transcricao: a leitura da frase certa embaixo dela (zh: o pinyin; decisão da autora pendente, 2026-12-04)
 //   fraseHTML: no lugar de `frase`, HTML já pronto e escapado por quem chama (ex.: a expressão destacada dentro da frase)
 //   acoes: HTML dos botões de áudio no lugar do 🔊 (ex.: os ícones 🔊 e 🐢 das Expressões, audioIconsHTML)
 //   extra: HTML opcional logo abaixo da frase (ex.: o desenho letra a letra do "quase")
@@ -28,7 +29,7 @@
     const verde = estado === 'certo' || estado === 'quase';
     const fraseIn = o.fraseHTML != null ? o.fraseHTML : (o.frase ? esc(o.frase) : '');
     const frase = fraseIn ? `<div class="pr-frase">
-        <div class="pr-frase-t"><span class="pr-frase-fr"${o.lang ? ` lang="${esc(o.lang)}"` : ''}>${fraseIn}</span>${o.traducao ? `<span class="pr-trad">${esc(o.traducao)}</span>` : ''}</div>
+        <div class="pr-frase-t"><span class="pr-frase-fr"${o.lang ? ` lang="${esc(o.lang)}"` : ''}>${fraseIn}</span>${o.transcricao ? `<span class="pr-transc">${esc(o.transcricao)}</span>` : ''}${o.traducao ? `<span class="pr-trad">${esc(o.traducao)}</span>` : ''}</div>
         ${o.acoes ? `<span class="pr-acoes">${o.acoes}</span>` : ''}${!o.acoes && o.ouvir ? `<button type="button" class="audio-btn pr-ouvir" data-pr-ouvir aria-label="${esc(t0('games.listen'))}" title="${esc(t0('games.listen'))}">🔊</button>` : ''}
       </div>` : '';
     const fala = (o.regra || o.explicacao) ? `<div class="pr-prof">

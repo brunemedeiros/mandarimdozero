@@ -111,7 +111,7 @@ for (const alvo of amostra) {
       () => alvo.includes('/') && A.isAccentAnswerCorrect(typed, alvo) === false && N.isAccentAnswerCorrect(typed, alvo) === true && 'f');
     const o = A.accentAnswerOutcome(typed, alvo), n = N.accentAnswerOutcome(typed, alvo);
     compara('acentuacao-resultado', alvo + ' | ' + typed, o, n,
-      () => (alvo.includes('/') && o === 'fail' && n !== 'fail' && 'f') || (o === 'fail' && n === 'partial' && A.accentAnswerOutcome(semLigadura(typed), semLigadura(alvo)) !== 'fail' && 'a'));
+      () => (alvo.includes('/') && o === 'fail' && n !== 'fail' && 'f') || (o === 'fail' && (n === 'partial' || n === 'ok') && A.accentAnswerOutcome(semLigadura(typed), semLigadura(alvo)) !== 'fail' && 'a'));
   }
 }
 
@@ -138,7 +138,9 @@ for (const ref of frasesDitado) {
     const a = tenta(() => A.evaluateDictation(ref, typed)), b = tenta(() => N.evaluateDictation(ref, typed));
     compara('evaluateDictation', ref + ' | ' + typed, a, b, () =>
       (multiplosValidos(b) && J(comoAntigo(b)) === J(a) && 'e') ||
-      (temDigito(ref) && temDigito(typed) && a.v && b.v && b.v.digitNotes.length < a.v.digitNotes.length && b.v.score >= a.v.score && 'd'));
+      (temDigito(ref) && temDigito(typed) && a.v && b.v && b.v.digitNotes.length < a.v.digitNotes.length && b.v.score >= a.v.score && 'd') ||
+      // (g) 2026-12-04: "oe" por "œ" deixou de ser erro leve (teclado brasileiro não tem a ligadura): nota igual ou maior, menos erros leves
+      (/[œæ]/.test(ref) && a.v && b.v && b.v.score >= a.v.score && b.v.light < a.v.light && 'g'));
     if (a.v) {
       for (const x of a.v.merged) {
         if (x.type === 'match' && x.light) compara('dictationLightNoteText', x.word + ' | ' + x.userWord, A.dictationLightNoteText(x), N.dictationLightNoteText(x));

@@ -384,7 +384,14 @@ const MURAL_FAKE = (who) => {
     L('aluna: vê os 2 recados e o aviso da aula', await ev(() => document.querySelectorAll('#my-mural-content .mural-post').length === 3));
     L('aluna: aviso automático da aula com tema e tarefa', await ev(() => { const a = document.querySelector('#my-mural-content .mc-auto-lesson'); return !!a && a.textContent.includes('Passé composé') && a.textContent.includes('Exercícios 3 e 4') && !!a.querySelector('[data-mural-open-lesson]'); }));
     L('aluna: aviso da aula diz quantos cartões estão na Revisão (122)', await ev(() => document.querySelector('#my-mural-content .mc-auto-lesson .mc-auto-bank')?.textContent.includes(tp('mural.auto.bankCards', 8, { n: 8 }))));
+    // 2026-12-04 (decisão da autora): "Revisar" só aparece com cartão das aulas para hoje (antes levava a uma tela vazia).
+    const semHoje = await ev(() => ({ n: classReviewTodayCount(), btn: !!document.querySelector('#my-mural-content .mc-auto-lesson [data-mural-review]') }));
+    L('aluna: sem cartão das aulas para hoje, o aviso não tem Revisar', semHoje.n > 0 || !semHoje.btn, JSON.stringify(semHoje));
+    await ev(async () => { window.__crtOrig = window.classReviewTodayCount; window.classReviewTodayCount = () => 2; await renderMyMuralView(); });
+    await page.waitForSelector('#my-mural-content .mc-auto-lesson [data-mural-review]');
     L('aluna: botão Revisar do aviso abre a revisão da professora', await ev(() => { const orig = window.startClassReviewSession; let hit = false; window.startClassReviewSession = () => { hit = true; }; document.querySelector('#my-mural-content .mc-auto-lesson [data-mural-review]').click(); window.startClassReviewSession = orig; return hit; }));
+    await ev(async () => { window.classReviewTodayCount = window.__crtOrig; await renderMyMuralView(); });
+    await page.waitForSelector('#my-mural-content .mc-auto-lesson');
     L('aluna: capa da turma com a cor escolhida e sem botão de trocar', await ev(() => /168, 50, 38/.test(getComputedStyle(document.querySelector('#my-mural-content .mc-cover')).backgroundColor) && !document.querySelector('#my-mural-content [data-mural-cover-edit]')));
     await page.waitForSelector('#my-mural-content .mc-side .mc-card');
     await page.waitForSelector('#my-mural-content .mc-links-card');

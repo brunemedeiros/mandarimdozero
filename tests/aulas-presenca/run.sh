@@ -77,3 +77,8 @@ $P aulas94 -f "$MIG/138_bank_former_lessons.sql" >/dev/null
 $P aulas94 -f "$MIG/138_bank_former_lessons.sql" >/dev/null
 psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_138.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
 for t in 117 128 132 133 134; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
+# 173: cadastro de alunos na aba Alunos (link da ficha, roster, reler o que espera).
+for f in 089_review_bank_agent.sql 090_review_bank_agent_deck_fix.sql; do $P aulas94 -f "$MIG/$f" >/dev/null 2>&1 || echo "aviso: $f"; done
+$P aulas94 -f "$MIG/173_alunos_cadastro.sql" >/dev/null
+$P aulas94 -f "$MIG/173_alunos_cadastro.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_173.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'

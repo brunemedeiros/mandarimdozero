@@ -690,3 +690,12 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
   dela, trigger da 077). Staging `20261130215434` (prova desfeita no fim: estranha 0 da privada e 1 da pública, em destaque visível,
   amiga 2, dona 2; zero resíduo). Produção `20261130215456`: 16 selos, md5 `8285a9acf678d25475a8754cbd6a1c84` igual antes e depois;
   nenhuma conta privada tinha selo dado à mão. Desfazer: `alter policy badge_grants_public_read on public.badge_grants using (true);`.
+
+## 173_alunos_cadastro (cadastro de alunos na aba Alunos, 2026-12-09)
+
+- Era 171 na branch; renumerada porque 171 e 172 já eram de outras conversas.
+- Staging `20261209212958`, produção `20261209213040` (autorizada pela autora, "pode aplicar"). Antes de aplicar: `accept_invite_code` e
+  `teacher_invite_link` conferidos iguais nos dois projetos (md5) e iguais à base da 173.
+- Conferido depois: coluna `teacher_invite_codes.bank_student_id`, índices `..._one_live_general` e `..._one_live_card` (o antigo saiu),
+  4 funções novas, `teacher_roster` fechada para anon e `_teacher_reread_waiting` fechada para authenticated; 3 links gerais vivos seguem valendo.
+- Teste local `tests/aulas-presenca/run.sh` (test_173) 10/10. Telas ainda na branch `claude/fervent-noether-9f1ya7` (não publicadas).

@@ -122,7 +122,7 @@ async function clozeType(page, blockF, typed){
     return document.getElementById('accent-feedback-wrap').textContent.replace(/\s+/g, ' ').trim();
   }, [alvo, typed]);
   let txt = await acentuacao('Ma sœur', 'ma soeur');
-  check('Acentuação (a): "ma soeur" por "Ma sœur" = Quase (antes: Errado)', /Quase/.test(txt) && !/Errado/.test(txt), txt);
+  check('Acentuação (a): "ma soeur" por "Ma sœur" = Certo (2026-12-04: teclado brasileiro não tem a ligadura)', /Certo/.test(txt) && !/Errado|Quase/.test(txt), txt);
   txt = await acentuacao('Ma sœur', 'ma sœur');
   check('Acentuação: "ma sœur" = Certo', /Certo/.test(txt), txt);
   txt = await acentuacao('très', 'tres');
@@ -147,11 +147,11 @@ async function clozeType(page, blockF, typed){
   const PT_RE = /você|confira|palavra|leva |Faltou|pequena|quer dizer|desconta/;
   check('ditado (b) site em inglês: nenhuma explicação em português', d.notes.concat(d.titles).every(x => !PT_RE.test(x)), d);
   check('ditado (e) site em inglês: "peut etre" cita o hífen e os acentos', d.notes.some(n => /“Peut-être”: check the hyphen and the accents/.test(n)), d.notes);
-  check('ditado (b) site em inglês: ligadura e homófono la/là em inglês', d.notes.some(n => /uses the letter “œ”/.test(n)) && d.notes.some(n => /“là” means “there”/.test(n)), d.notes);
+  check('ditado (b) site em inglês: homófono la/là em inglês (ligadura não gera mais nota)', !d.notes.some(n => /“œ”/.test(n)) && d.notes.some(n => /“là” means “there”/.test(n)), d.notes);
   check('ditado (b) site em inglês: sinal faltando em inglês', d.titles.some(x => /punctuation mark is missing/.test(x)), d.titles);
   check('ditado (d): "30" do próprio texto não vira "trente" (sem nota de número por extenso)', !d.notes.some(n => /trente/.test(n)), d.notes);
   d = await ditado('pt-BR', typed);
-  check('ditado (b) site em português: textos de sempre', d.notes.some(n => n === '«sœur» usa a letra «œ», que é uma só (você escreveu «soeur»).') && d.notes.some(n => /^«là»: confira os acentos \(você escreveu «la»\)\. «la» é artigo ou pronome; «là» quer dizer "lá\/aí"\.$/.test(n)) && d.titles.includes('Faltou este sinal (não desconta pontos)'), d);
+  check('ditado (b) site em português: textos de sempre', !d.notes.some(n => /«œ»/.test(n)) && d.notes.some(n => /^«là»: confira os acentos \(você escreveu «la»\)\. «la» é artigo ou pronome; «là» quer dizer "lá\/aí"\.$/.test(n)) && d.titles.includes('Faltou este sinal (não desconta pontos)'), d);
   check('ditado (e) site em português: "peut etre" cita o hífen e os acentos', d.notes.some(n => /^«Peut-être»: confira o hífen e os acentos/.test(n)), d.notes);
 
   // ---- Lote 4: teclado de acentos (marcação de sempre, insere no cursor)

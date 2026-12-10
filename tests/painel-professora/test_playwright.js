@@ -146,6 +146,7 @@ const PANEL_STUB = (who) => {
           document.documentElement.setAttribute('data-theme', theme);
           window.__appKey = appKey;
           CURRENT_USER = { id: who, email }; window.__uid = who;
+          if (window.Novidades) window.Novidades.mostrar = async () => false;   // janela de novidades: testada em tests/novidades/
           isAdminUser = () => who === 'A';
           PROFILE_CACHE = { user_id: who, plan_tier: who === 'A' ? 'premium' : 'free', admin_mode: true };
           clearMyPermissions();

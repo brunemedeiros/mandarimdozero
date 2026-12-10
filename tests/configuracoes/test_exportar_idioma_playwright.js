@@ -8,8 +8,24 @@ const H = require('../paridade-sites/quase-iguais-harness.js');
 // Rodar: node tests/configuracoes/test_exportar_idioma_playwright.js
 let ok = 0, bad = 0;
 const check = (n, c, x) => { if (c) ok++; else { bad++; console.log('  FALHOU:', n, x === undefined ? '' : JSON.stringify(x)); } };
+// Paridade (P-100 da revisão diária, 2026-12-10): todo site que tem a exportação (ANKI_EXPORT_CONFIG no app.js) remonta o
+// seletor quando o idioma chega, no onApplied do CONTENT_I18N. Os sites são descobertos sozinhos (o pt e os próximos entram).
+{
+  const fs = require('fs'), path = require('path');
+  const ROOT = path.resolve(__dirname, '..', '..');
+  const sites = fs.readdirSync(ROOT).filter(d => fs.existsSync(path.join(ROOT, d, 'index.html')) && fs.existsSync(path.join(ROOT, d, 'app.js')));
+  check('achou pelo menos fr, zh e pt', ['fr', 'zh', 'pt'].every(s => sites.includes(s)), sites);
+  for (const site of sites){
+    const src = fs.readFileSync(path.join(ROOT, site, 'app.js'), 'utf8');
+    if (!/ANKI_EXPORT_CONFIG\s*=/.test(src)) continue;
+    const onApplied = (src.match(/onApplied:[^\n]*/) || [''])[0];
+    check(`${site}: onApplied remonta o seletor da exportação`, /repaintExportForUiLanguage\(\)/.test(onApplied), onApplied.slice(0, 200));
+  }
+}
+
 (async () => {
   const browser = await chromium.launch();
+  // O pt não tem trilha (sem cartões no boot): nele vale a checagem do código acima.
   for (const site of ['fr', 'zh']) for (const atraso of [0, 1500]){
     const server = H.serve(require('path').resolve(__dirname, '..', '..')); await new Promise(r => server.listen(0, '127.0.0.1', r));
     const port = server.address().port;
@@ -30,6 +46,6 @@ const check = (n, c, x) => { if (c) ok++; else { bad++; console.log('  FALHOU:',
     await ctx.close(); server.close();
   }
   await browser.close();
-  console.log(`Exportar no idioma do site (fr, zh): ${ok}/${ok + bad} verificações${bad ? ' — FALHOU' : ' — OK'}`);
+  console.log(`Exportar no idioma do site (navegador: fr e zh; código: todos os sites): ${ok}/${ok + bad} verificações${bad ? ' — FALHOU' : ' — OK'}`);
   process.exit(bad ? 1 : 0);
 })();

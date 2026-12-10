@@ -132,8 +132,8 @@ const LANG_HOOKS = (typeof defineLangHooks === 'function' ? defineLangHooks : (h
     artigos: ['le', 'la', 'les', "l'", 'un', 'une', 'des'],                       // ditado: "j' ai" -> "j'ai" antes de comparar
     acentoNaDigitacao: 'quase',         // exercícios de digitar da trilha: falta/troca de acento = Quase (decisão da autora, 2026-11-29; era 'tolerante', de 2026-09-16)
     ligadurasNaDigitacao: true,         // "soeur" por "sœur" na trilha (Digite o que ouviu e lacuna digitada)...
-    ligaduraDigitadaCerta: true,        // ...é CERTO (decisão da autora, 2026-11-30; era Quase, de 2026-10-15). Acentuação e Revisão seguem Quase.
-    ligadurasNaAcentuacao: true,        // desafio Acentuação: "soeur" por "sœur" = Quase (idem)
+    ligaduraDigitadaCerta: true,        // ...é CERTO (decisão da autora, 2026-11-30; era Quase, de 2026-10-15). Desde 2026-12-04 vale também na Revisão, Acentuação e Ditado.
+    ligadurasNaAcentuacao: true,        // desafio Acentuação: "soeur" por "sœur" = Certo (2026-12-04; com acento faltando junto, Quase)
     // Teclado de acentos (minúsculas: a comparação já ignora maiúscula).
     gruposDeAcentos: [
       ['à', 'â'],

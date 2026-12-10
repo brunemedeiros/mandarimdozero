@@ -118,7 +118,7 @@ function renderLevelModalList(){
     ` : '';
     return `
       <div class="level-list-row">
-        <button class="level-list-item ${STATE.currentLevel === lvl.id ? 'active' : ''}" data-level="${lvl.id}">
+        <button class="level-list-item ${STATE.currentLevel === lvl.id ? 'active' : ''}" data-level="${lvl.id}"${moduleCount || STATE.currentLevel === lvl.id ? '' : ' disabled'}>
           <div class="level-list-badge">${lvl.id}</div>
           <div>
             <div class="level-list-title">${lvl.label}</div>
