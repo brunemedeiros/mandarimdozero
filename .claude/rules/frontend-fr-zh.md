@@ -2,11 +2,12 @@
 paths:
   - "fr/**"
   - "zh/**"
+  - "pt/**"
   - "index.html"
   - "shared/*.js"
 ---
 
-# Front-end fr/zh (app.js, index.html, CSS)
+# Front-end fr/zh/pt (app.js, index.html, CSS)
 
 - Lição, exercícios, diálogo, Revisão (cartões e Revisão rápida), voz, salvar/carregar, conquistas, trilha, configurações e a
   casca do app são **comuns** em `shared/core/` (`licao-base`, `licao-dialogo`, `licao-exercicios`, `trilha-licao`,
@@ -20,8 +21,8 @@ paths:
   `--on-seal-red` é quase preto; em zh é vermelho e branco. Ler o `:root` do arquivo antes de usar. Texto sobre
   `--error-red`/`--jade` usa `--on-vivid`. Cor nova vira token definido nos 3 blocos de tema (`:root`,
   `@media (prefers-color-scheme: dark)` com `:root:not([data-theme="light"])`, e `:root[data-theme="dark"]`).
-- Toda cor de fundo nova: screenshot Playwright em fr claro, fr escuro, zh claro, zh escuro (skill `teste-navegador`).
-- Alvos de toque >= 44px no celular (só em `@media`), sem rolagem horizontal em 390px.
+- Toda cor de fundo nova: screenshot Playwright em fr claro, fr escuro, zh claro, zh escuro, pt claro, pt escuro (skill `teste-navegador`).
+- Alvos de toque >= 44px no celular (só em `@media`), sem rolagem horizontal em 375px (iPhone SE de 2022, a tela mais estreita testada).
 - Texto vindo de usuário/autor: sempre `escapeHTML()` (escapa aspas; usado em atributos também).
 - URL de mídia de cartão (imagem/áudio) no HTML: sempre `safeMediaUrl()`/`flashcardImageHTML()` (`shared/core/midia-segura.js`), nunca crua. Guarda: `tests/revisao-seguranca/`.
 - Texto visível novo passa por `t()`/`shared/i18n` (ver `.claude/rules/i18n.md`); português não muda sem aprovação.

@@ -49,7 +49,7 @@ Se uma regra deste arquivo ficar específica de uma pasta, mova-a para `.claude/
 - **Terminologia**: "aluno/aluna" = vínculo ativo em `teacher_students`; "usuário/conta" = qualquer perfil.
 - **Falar com a autora por NOME, não por código** (pedido dela, 2026-11-03): em listas, perguntas e pendências, citar sempre o item pela expressão/palavra (ex.: "avoir le cafard", "estar na fossa") junto do id (`expr-lote1-014`); só o id não diz nada para ela.
 - **Cor de botão**: trocar `background` sempre junto com `color`, usando tokens `--on-*` do próprio arquivo;
-  validar fr/zh × claro/escuro (ver `.claude/rules/frontend-fr-zh.md`).
+  validar fr/zh/pt × claro/escuro (ver `.claude/rules/frontend-fr-zh.md`).
 - **Caixas da marca com texto** (botão, aba/chip selecionado, contador; decisão da autora, 2026-10-19, PR 370): fundo
   `var(--brand-fill)` (azul no fr, vermelho no zh) e texto `var(--on-brand-fill)` (branco), igual nos dois temas. Nunca
   `--seal-red` com texto, nem `#fff`/azul fixo. Verde de sucesso (✓, "Continuar" do acerto, selo ok; PR 383, 2026-10-22):
