@@ -125,7 +125,7 @@ async function renderReviewBankView(){
     const hit = RB.students.find(x => x.status !== 'arquivado' && (!f.lang || x.language_app_key === f.lang)
       && (f.classroomId ? x.classroom_id === f.classroomId : x.linked_student_id === f.studentId));
     if (hit){ RB.cur = hit.id; RB.view = 'students'; rbLs.set('cur', hit.id); rbLs.set('view', 'students'); }
-    else { RB.view = 'overview'; showToast(rbt(f.classroomId ? 'openForNoClass' : 'openForNoStudent')); }   // nunca abre na ficha de outra pessoa
+    else { RB.view = 'overview'; showToast(f.classroomId ? rbt('openForNoClass') : rbt('openForNoStudent')); }   // nunca abre na ficha de outra pessoa
   }
   if (RB.cur && !RB.itemsBy[RB.cur]) { try { await rbLoadStudentData(RB.cur); } catch (e) { console.error(e); } }
   rbRender();
@@ -243,6 +243,8 @@ function rbStudentPanelHTML(s){
   // Botões que levavam a tela vazia (2026-12-10): filtros com número e apagados em 0; Desempenho só com respostas.
   const its = RB.itemsBy[s.id];
   const fCount = f => its ? (f === 'todos' ? its.length : its.filter(i => i.status === f).length) : (f === 'todos' ? sum.total : (sum[f] || 0));
+  // Ao abrir outro aluno, volta para Pendentes (ou o 1º filtro com itens); filtro que ficou com 0 pula para o próximo com itens.
+  if (its && RB.filterFor !== s.id){ RB.filterFor = s.id; RB.filter = 'pendente'; }
   if (its && its.length && !fCount(RB.filter)) RB.filter = ['pendente', 'aprovado', 'cortado'].find(f => fCount(f)) || 'todos';
   const hasReviews = !!(RB.reviewsBy[s.id] || []).length;
   if (RB.tab === 'desempenho' && RB.reviewsBy[s.id] && !hasReviews) RB.tab = 'aulas';
@@ -850,7 +852,7 @@ function rbRenderOverview(){
       <td class="n${x.daysSinceEntry !== null && x.daysSinceEntry >= 21 && !x.archived ? ' rb-alert' : ''}">${x.lastEntry ? `${rbDateFmt(x.lastEntry)} · ${rbH(rbt('daysAgo', { n: x.daysSinceEntry }))}` : rbH(rbt('none'))}</td>
       <td>${x.recapUsed ? rbDateFmt(x.recapUsed) : rbH(rbt('none'))}${x.recapGenerated && x.recapGenerated < today && x.recapGenerated > (x.recapUsed || '') ? ` <span class="rb-meta">· ${rbH(rbt('recapUnused', { d: rbDateFmt(x.recapGenerated) }))}</span>` : ''}</td>
       <td class="n">${x.accuracy === null ? rbH(rbt('none')) : `<span class="rb-acc">${x.accuracy}% <i><b style="width:${x.accuracy}%"></b></i></span>`}</td>
-      <td class="n">${x.n30 ? x.errors30 : rbH(rbt('none'))}</td><td>${x.topReason ? rbH(label(x.topReason)) : rbH(rbt('none'))}</td></tr>`).join('') : `<tr><td colspan="9" class="rb-meta" style="text-align:center;padding:22px;">${rbH(rbt(RB.students.length ? 'oEmpty' : 'oNoStudents'))}</td></tr>`}</tbody>`;
+      <td class="n">${x.n30 ? x.errors30 : rbH(rbt('none'))}</td><td>${x.topReason ? rbH(label(x.topReason)) : rbH(rbt('none'))}</td></tr>`).join('') : `<tr><td colspan="9" class="rb-meta" style="text-align:center;padding:22px;">${rbH(RB.students.length ? rbt('oEmpty') : rbt('oNoStudents'))}</td></tr>`}</tbody>`;
 }
 
 // ---------- Manual ----------
