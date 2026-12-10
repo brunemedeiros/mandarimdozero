@@ -42,6 +42,11 @@ const vermelhos = html => (html.match(/<span class="conj-x">([^<]*)<\/span>/g) |
   const h3 = zh.typedAttemptWordsHTML('ni3 hao3 ma', 'nǐ hǎo');
   check('zh pinyin numerado: sílabas certas não ficam vermelhas', JSON.stringify(vermelhos(h3)) === JSON.stringify(['ma']), h3);
   check('zh pinyin numerado: aparece com marca de tom', /nǐ hǎo/.test(h3), h3);
+  const h4 = zh.typedAttemptWordsHTML('我叫 Ana，我是巴西人', '我叫 Ana，我是巴西人。');
+  check('zh misto (P-104): nada vermelho quando está certo', !vermelhos(h4).length, h4);
+  check('zh misto (P-104): "Ana" separado do "叫"', /叫 Ana/.test(h4), h4);
+  const h5 = zh.typedAttemptWordsHTML('我叫 Ane，我是巴西人', '我叫 Ana，我是巴西人。');
+  check('zh misto (P-104): só o nome errado em vermelho', JSON.stringify(vermelhos(h5)) === JSON.stringify(['Ane，']) || JSON.stringify(vermelhos(h5)) === JSON.stringify(['Ane']), h5);
 }
 
 // ---------- P-073: a cor automática só vem do idioma estudado ----------
@@ -51,6 +56,9 @@ const vermelhos = html => (html.match(/<span class="conj-x">([^<]*)<\/span>/g) |
   check('fonte = só o campo em francês (cartão normal)', fr.reviewPanelFonte(respFr, promptPt) === 'Je suis allée au marché.');
   check('fonte = só o campo em francês (cartão invertido)', fr.reviewPanelFonte({ lang: 'pt-BR', text: 'mercado' }, { lang: 'fr', text: 'marché' }) === 'marché');
   check('fonte vazia sem campo do idioma estudado', fr.reviewPanelFonte({ lang: 'pt-BR', text: 'mercado' }, null) === '');
+  const zhc = ctx({}, 'mandarim');
+  check('P-105: campo de pinyin do chinês conta para a cor', zhc.reviewPanelFonte({ lang: 'zh-pinyin', text: 'xuésheng' }, { lang: 'pt-BR', text: 'estudante' }) === 'xuésheng');
+  check('P-105: pinyin do chinês não conta no site de francês', fr.reviewPanelFonte({ lang: 'zh-pinyin', text: 'xuésheng' }) === '');
   const nota = 'Fui ao mercado: com être, use allée.';
   const marcado = fr.painelRespostaMarcarAuto(nota, fr.reviewPanelFonte(respFr, promptPt));
   check('português da explicação não fica colorido', !/\{mercado\}/.test(marcado), marcado);

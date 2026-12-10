@@ -76,7 +76,10 @@ async function fingerprint(browser, root){
   await click('#level-modal-close');
   // escolher o A2 pela janela (nível sem conteúdo)
   await click('#level-toggle-btn');
-  await click('.level-list-item[data-level="A2"]');
+  // 2026-12-04 (decisão da autora): nível sem módulos fica desativado na janela. Para comparar a tela do A2 com o fr de antes,
+  // o clique é forçado nas duas árvores; a linha desativada é conferida à parte (a2_desativado).
+  out.a2_desativado = await page.evaluate(() => !!document.querySelector('.level-list-item[data-level="A2"]').disabled);
+  await page.evaluate(() => { const b = document.querySelector('.level-list-item[data-level="A2"]'); b.disabled = false; b.click(); });
   out.grid_a2 = await html('#units-grid');
   out.titulo_a2 = await html('#path-level-title');
   await page.evaluate(() => { STATE.currentLevel = 'A1'; renderUnitsGrid(); });
@@ -229,11 +232,13 @@ async function fingerprint(browser, root){
         .replace(/<div class=\\"lc-stat\\"><div class=\\"lc-stat-label\\">Estrelas<\/div>.*?<\/div><\/div>\\n\s*/g, '')
         .replace(/(class=\\"unit-block[^"\\]*\bskipped\b[\s\S]*?<div class=\\"ub-frac\\">)[^<]*(<\/div>)/g, '$1$2')
         .replace(/(tm-status\\">Pulada<\/div>[\s\S]*?)<p class=\\"tm-line\\">\d+ de \d+ lições? concluídas?<\/p>/g, '$1');
-      const a = etapa7(etapa6(norm(antes[k]))), b = norm(depois[k]); // etapa7: vocabulário (2026-10-31)
+      if (k === 'a2_desativado') continue; // só existe a partir de 2026-12-04; conferido abaixo
+      const a = etapa7(etapa6(norm(antes[k]))), b = norm(depois[k]).replace(/(data-level=\\"A2\\") disabled(=\\"\\")?/g, '$1'); // A2 desativado (2026-12-04) // etapa7: vocabulário (2026-10-31)
       if (a === b){ iguais++; passed++; continue; }
       let i = 0; while (i < a.length && a[i] === b[i]) i++;
       check('igual ao fr de antes: ' + k, false, { antes: a.slice(Math.max(0, i - 120), i + 200), depois: (b || '').slice(Math.max(0, i - 120), i + 200) });
     }
+    check('nível sem módulos (A2 Em breve) desativado na janela', depois.a2_desativado === true, depois.a2_desativado);
     // sanidade: as cenas mostram o que deviam (não é só "vazio igual a vazio")
     check('trilha tem módulos, Revisão do módulo e Ponto de verificação', /module-label/.test(depois.grid_zerada) && /review-milestone/.test(depois.grid_zerada) && /unit-block checkpoint/.test(depois.grid_zerada));
     check('trilha tem o Teste de Nível', /level-test-card/.test(depois.grid_zerada));

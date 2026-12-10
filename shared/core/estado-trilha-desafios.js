@@ -347,6 +347,41 @@ const DAILY_MISSION_TARGETS = {
   reviews15: 'review', overdue3: 'review', speedReview1: 'review:speed', matchGame1: 'review:match',
   hanzi1: 'hanzi', hanzi2: 'hanzi',
 };
+// Missão de Revisão sem nada para fazer agora (a aluna já revisou tudo): o cartão continua mostrando o progresso,
+// mas fica desativado, sem levar a uma tela "em dia" (decisão da autora, 2026-12-04, mesmo padrão da Revisão rápida).
+function dailyMissionHasTarget(id){
+  try {
+    if (id === 'reviews15' || id === 'overdue3') return typeof trueDueReviewCount !== 'function' || trueDueReviewCount(eligibleReviewPool()) > 0;
+    if (id === 'speedReview1') return typeof speedReviewTodayCount !== 'function' || speedReviewTodayCount() > 0;
+    if (id === 'matchGame1') return typeof missionMatchGameFeasible !== 'function' || missionMatchGameFeasible();
+  } catch (e) {}
+  return true;
+}
+// Nenhuma missão do dia pode ficar impossível (decisão da autora, 2026-12-10). O sorteio da manhã já troca a missão de
+// Revisão sem cartões pela missão segura do site (resolveRevisaoMission); esta função cobre o que acontece DEPOIS:
+// a aluna revisou tudo por outro caminho e a missão de Revisão, ainda não cumprida, ficou sem nada para fazer.
+// Ela vira a missão segura (fr: Conjugação; zh: Caracteres; pt: ouvir áudios), uma vez por dia, e a troca fica gravada
+// em STATE.daily.missions (o notification-cron lê dali). Chamada só ao desenhar as missões, não a cada XP.
+function swapImpossibleRevisaoMission(){
+  try {
+    ensureDailyBucket();
+    const list = STATE.daily.missions;
+    if (!Array.isArray(list) || STATE.daily.missionSwapped) return false;
+    const safeId = LANG_HOOKS && LANG_HOOKS.revisaoFallbackId;
+    if (!safeId || list.some(m => m && m.id === safeId)) return false;
+    const idx = list.findIndex(m => m && DAILY_MISSION_TARGETS[m.id] && /^review/.test(DAILY_MISSION_TARGETS[m.id]));
+    if (idx < 0) return false;
+    const cur = materializeMission(list[idx]);
+    if (!cur || (Number(cur.get(STATE.daily)) || 0) >= cur.target) return false;
+    if (dailyMissionHasTarget(cur.id)) return false;
+    const safe = challengeById(safeId);
+    if (!safe) return false;
+    list[idx] = { id: safe.id, target: safe.target };
+    STATE.daily.missionSwapped = cur.id;
+    saveState();
+    return true;
+  } catch (e) { return false; }
+}
 function openDailyMissionTarget(id){
   const target = DAILY_MISSION_TARGETS[id] || 'path';
   const [tab, mode] = target.split(':');
@@ -441,6 +476,7 @@ function renderDailyChallengesScreen(){
   const snap = STEP_STATE.missionsAtStart || null;
   const atStart = snap && snap.date === (STATE.daily && STATE.daily.date) ? snap.values : null;
   STEP_STATE.missionsAtStart = null;
+  swapImpossibleRevisaoMission();
   const dcList = todaysChallenges().map(c => {
     // Number(...)||0: um campo ausente nunca mais vira NaN silencioso
     // (ver auditoria "O problema dos 100%") -- current fica sempre um
@@ -657,6 +693,7 @@ function renderDailyChallengesStrip(){
   ensureDailyBucket();
   const collapsed = isDailyChallengesStripCollapsed();
   const seen = dcsSeenRead();
+  swapImpossibleRevisaoMission();
   const dcsList = todaysChallenges().map(c => {
     // Number(...)||0: um campo ausente nunca mais vira NaN silencioso (ver
     // auditoria "O problema dos 100%") -- current fica sempre um número
@@ -671,7 +708,7 @@ function renderDailyChallengesStrip(){
     const pct = Math.round((current / c.target) * 100);
     const done = current >= c.target;
     return `
-      <button type="button" class="dcs-card ${done ? 'done' : ''}" data-mission-go="${escapeAttr(String(c.id || ''))}" data-dc="${i}">
+      <button type="button" class="dcs-card ${done ? 'done' : ''}" data-mission-go="${escapeAttr(String(c.id || ''))}" data-dc="${i}"${dailyMissionHasTarget(c.id) ? '' : ' disabled'}>
         <div class="dcs-icon-sq slot-${i}">${c.icon}</div>
         <div class="dcs-body">
           <div class="dcs-card-label">${c.label}</div>

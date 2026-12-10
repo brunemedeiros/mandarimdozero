@@ -162,3 +162,31 @@ Causa: o cartão copiava Novo/Aprendendo/Revisar da tabela de Decks (decisão de
   Testes: csp 12/12, revisao-proposta-a 60/60, quase iguais 2770/2770; conferido na tela em fr e zh, claro e escuro (0 erros de página).
 - **Sem janela de novidades** (exceção aberta pela autora em 2026-12-04, regra de `.claude/rules/novidades.md`): conserto pequeno, o
   botão só deixa de prometer o que não tem; uma janela diria pouco à aluna.
+
+## Botões que levavam a tela vazia: itens 1 a 6 e missão do dia nunca impossível (2026-12-04 a 2026-12-10)
+Origem: depois da Revisão rápida, a autora pediu a lista de outros botões que levavam a uma tela vazia ou "em dia" e aprovou os
+itens 1 a 6 num PR só (itens 7 a 10 ficaram para depois: categorias vazias dos Desafios, janela de volta "5 min", deck público
+vazio, Manual da unidade do zh). Decisões:
+1. **Missões do dia** (`shared/core/estado-trilha-desafios.js`): "Revise 15 cartões", "cartões atrasados", "Revisão rápida" e
+   "Combinar" sem nada para fazer ficam desativadas (`dailyMissionHasTarget`; Combinar pela mesma regra do sorteio,
+   `missionMatchGameFeasible`). **Nenhuma missão do dia pode ficar impossível** (autora, 2026-12-10, retomando uma decisão antiga):
+   a troca da manhã (`resolveRevisaoMission`, desde 2026-09-16) já punha a missão segura quando faltavam cartões; agora, se a aluna
+   revisa tudo por outro caminho durante o dia, a missão de Revisão ainda não cumprida vira a segura (fr Conjugação `conj1`, zh
+   Caracteres `hanzi1`, pt ouvir áudios `listen10`), uma vez por dia (`swapImpossibleRevisaoMission`, marca
+   `STATE.daily.missionSwapped`), gravada em `STATE.daily.missions` (o `notification-cron` lê dali, sem deploy). Sem aviso de
+   troca (aprovado: a missão nova se explica sozinha). Cartão desativado: `.dcs-card:disabled{cursor:default}` em fr/zh.
+2. **Mural > "Revisar"** (`shared/mural.js`): o botão do aviso da aula só aparece com cartão das aulas para hoje
+   (`muralClassReviewDueNow`).
+3. **Aluno, sub-abas vazias** (`shared/teacher-panel.js`, `applyStudentNavVisibility`): Registros de aula, Material e Revisão somem
+   quando não têm nada; a aba ativa escondida volta para o Mural.
+4. **Linha do A2 "Em breve"** na janela de níveis (`shared/core/modulos-niveis.js` + `shared/modulos-niveis.css`): desativada
+   (nível sem módulos que não é o atual), no visual da opção C.
+5. **Modo aula** (`shared/review-bank-class.js`, `shared/review-bank.js`, `shared/review-bank.css`): Récap, Última aula e Erros com
+   o número de itens; modo com 0 desativado; abre no primeiro modo com itens; "Abrir modo aula" desativado se nenhum modo tem itens
+   (no merge com a `main` ficou junto do novo link "Editar aluno em Alunos").
+6. **Google Agenda > caixa de revisão** (`shared/google-calendar.js`): abas com 0 somem; a ativa cai na primeira com itens.
+- Grátis x Premium: tudo grátis. Sem banco nem Edge Function. **Sem janela de novidades** (exceção da autora, 2026-12-10, como no
+  PR #619). Prévia vista pela autora (itens 1 a 6 e antes x depois da troca da missão em fr/zh/pt).
+- Testes: novo `tests/missoes-do-dia/test_troca_missao_impossivel.js` 27/27 (fr/zh/pt); Mural 688/688 (sem Revisar quando não há
+  cartão para hoje, com Revisar quando há); módulos e níveis 91/91 (A2 desativado); missões animadas 61/61; lote 5e 10/10; quase
+  iguais 2770/2770; painel-professora 913/913; banco-revisao playwright 930/930. Google Agenda não tem teste automático.

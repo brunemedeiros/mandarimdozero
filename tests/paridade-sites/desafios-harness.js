@@ -105,7 +105,7 @@ const VARIANTS_SRC = `(function(){
     return {
       certa: text, sem_acento: strip(text), maiusculas: text.toUpperCase(), minusculas: text.toLowerCase(), espacos: '  ' + text.replace(/ /g, '   ') + ' ',
       grave_agudo: text.replace(/é/g, 'è').replace(/à/g, 'á').replace(/ê/g, 'é'), sem_cedilha: text.replace(/ç/g, 'c').replace(/Ç/g, 'C'),
-      oe: text.replace(/œ/g, 'oe').replace(/Œ/g, 'OE'), trema: text.replace(/ë/g, 'e').replace(/ï/g, 'i'), apostrofo: text.replace(/'/g, '\\u2019'),
+      /* sem "oe" por "œ": desde 2026-12-04 é CERTO no fr novo (decisão da autora); testado em tests/familia-latina/ */ trema: text.replace(/ë/g, 'e').replace(/ï/g, 'i'), apostrofo: text.replace(/'/g, '\\u2019'),
       sem_hifen: text.replace(/-/g, ' '), outra: typo(text, rnd), letra_a_mais: text + 'e', vazio: '', so_espaco: '   ', ponto: text + '.',
     };
   };

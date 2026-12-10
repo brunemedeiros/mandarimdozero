@@ -104,6 +104,15 @@ check('lu4 (sem contexto de ü) → lù', convertNumberedPinyinSyllable('lu4'), 
 check('er2 →ér (vogal única "e")', convertNumberedPinyinSyllable('er2'), 'ér');
 check('ma5 → ma (tom neutro, sem marca)', convertNumberedPinyinSyllable('ma5'), 'ma');
 check('já diacrítico passa direto: mǎ → mǎ (não é sílaba numerada)', convertNumberedPinyinSyllable('mǎ'), 'mǎ');
+check('wo3 → wǒ ("o" sozinho recebe o tom)', convertNumberedPinyinSyllable('wo3'), 'wǒ');
+check('duo1 → duō (tom no "o", não no "u")', convertNumberedPinyinSyllable('duo1'), 'duō');
+check('guo2 → guó', convertNumberedPinyinSyllable('guo2'), 'guó');
+check('zuo4 → zuò', convertNumberedPinyinSyllable('zuo4'), 'zuò');
+check('liu2 → liú (ainda na última vogal)', convertNumberedPinyinSyllable('liu2'), 'liú');
+check('gui4 → guì', convertNumberedPinyinSyllable('gui4'), 'guì');
+check('xue2sheng (sílabas grudadas) == xuésheng', normalizePinyinAnswer('xue2sheng'), normalizePinyinAnswer('xuésheng'));
+check('wo3 shi4 xue2sheng == Wǒ shì xuésheng', normalizePinyinAnswer('wo3 shi4 xue2sheng'), normalizePinyinAnswer('Wǒ shì xuésheng'));
+check('ni3hao3 == nǐhǎo', normalizePinyinAnswer('ni3hao3'), normalizePinyinAnswer('nǐhǎo'));
 
 console.log('\n=== Requisito: tecla virtual e teclado físico devem chegar com o mesmo valor ===\n');
 // A teclinha (wirePinyinTonePicker/PINYIN_TONE_GROUPS) insere o MESMO glifo
