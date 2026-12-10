@@ -3944,6 +3944,7 @@ window.I18N_CATALOG['en'] = {
   'rb.unlink': 'Unlink', // ALTA
   'rb.unlinkedDone': 'Student unlinked. Cards already delivered stay with them.', // ALTA
   'rb.undo': 'Undo', // ALTA
+  'rb.cutUndone': 'Cut undone. The item is back as it was.', // ALTA
   'rb.updatedAt': 'Updated {d}', // ALTA
   'rb.whyMissed': 'Why was it missed?', // ALTA
   'rb.imp.title': 'Import data from the old Review Bank', // ALTA

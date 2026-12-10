@@ -18,8 +18,9 @@ efeito real é que os próximos cartões aprovados param de chegar a ela. Gravid
 | Banco, lado da aluna | 3 Controle e 6 Reconhecer | 3 | O "⋯" (pedir para cortar, sugerir correção, parece errado) sumia ao mostrar a resposta, porque o cartão se redesenha sozinho sem passar por `renderReviewView()`. Agora um observador em `#review-content` recoloca o botão. | `shared/review-request.js` (`rqWatchCardRerender`) |
 | Premium ("Fale com a Prof. Brune") | 9 Recuperar de erros | 3 | O `mailto:` não faz nada sem programa de e-mail (Gmail pelo navegador). Embaixo do botão: "O e-mail não abriu? Escreva para contato@profbrune.com.br" + "Copiar e-mail" (sem área de transferência, o aviso mostra o e-mail). Aparece hoje para conta grátis em Meus cartões (limite de 20), Decks públicos e nas janelas dos Jogos/Desafios (essas duas só com o bloqueio ligado). | `shared/permissions.js`, `shared/avisos-acao.css` |
 | Banco, lado da professora | 3 Controle | 2 | "Desvincular" ganhou "Desfazer" no aviso (fica pelo menos 8 s): refaz o vínculo com a mesma conta ou turma pelas RPCs de sempre (turma só recebe o que faltar). `showToast(msg, { action })` aceita um botão. A camada dos avisos passou a ter a largura da tela (até 560 px): antes encolhia para metade da tela no celular. | `shared/review-bank.js` (`rbUndoUnlink`), `shared/toast.js`, `shared/avisos-acao.css` |
+| Banco, professora (lista e Modo aula) | 3 Controle | 2 | "Cortar" ganhou "Desfazer" no aviso (pedido da dona, 2026-12-10): o item volta ao estado de antes e as mesmas cópias voltam a valer (cortar só arquiva; o progresso fica). No Modo aula o item volta para o mesmo lugar da rodada. Exceção: item aprovado que ainda não virou cartão, com conta ou turma ligada, volta para "pendente". O corte feito pela resposta a um pedido da aluna continua sem Desfazer (ele também responde o pedido). | `shared/review-bank.js` (`rbUndoCut`), `shared/review-bank-class.js` |
 
-Testes: `tests/banco-revisao/test_playwright.js` 954/954 (4 verificações novas por combinação), `tests/premium-contato/`
+Testes: `tests/banco-revisao/test_playwright.js` 954/954 depois de juntar com a `main` (verificações novas de Desvincular e Cortar com Desfazer, inclusive no Modo aula), `tests/premium-contato/`
 60/60 (novo: fr, zh e pt em iPhone SE, iPhone 16 Pro Max e computador), `tests/limite-corte/` 38/38, `tests/planos-permissoes/`
 100/105 (os 5 erros do selo dos Jogos já existiam antes), `tests/i18n/test_i18n_unit.js` 2340/2359 (os 19 erros já existiam),
 CSS compartilhado 7/7, CSP 12/12, gerador do /pt 1/1, acessibilidade 60/60, xp-semana 242/242, lição e topo 50/50,
@@ -36,7 +37,6 @@ Conjugação 84/84, Voltar do Banco 80/80. Os testes de limite e de planos barra
 | Premium | 4 Consistência | 1 | Três selos diferentes (🔒 Premium, ⭐ Premium, "Recurso Premium"). |
 | Banco, professora | 8 e 6 | 2 | Cinco fileiras de abas, uma dentro da outra. |
 | Banco, professora | 4 Consistência | 2 | "Cartões" dentro de "Cartões"; "Aulas" do Painel e "Aulas" do aluno. |
-| Banco, professora | 3 Controle | 2 | "Cortar" sem Desfazer (dá para usar o `showToast({ action })` novo). |
 | Banco, professora | 5 Prevenção | 2 | Na lista, "Cortar" não avisa que vale para todos que têm o item (o aviso só existe no Editar do Modo aula). |
 | Banco, professora | 8 Minimalista | 2 | Cinco botões empilhados por item. |
 | Banco, professora | 5 e 6 | 2 | "Gerar cartões automaticamente" sem explicação, longe do que afeta. |

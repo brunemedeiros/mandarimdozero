@@ -424,6 +424,15 @@ const BANK_STUB = (who, appKey) => {
       await page.locator('.rb-item', { hasText: 'rodar (código)' }).locator('[data-rb="cut"]').click();
       await page.waitForFunction(() => window.__DB.teacher_flashcards.find(c => c.front === 'rodar (código)').status === 'archived');
       L('cortar item entregue arquiva o cartão', true);
+      // Desfazer no aviso do Cortar (2026-12-10): volta ao estado de antes e reativa a mesma cópia (sem cartão novo)
+      const antesCorte = await ev(() => ({ n: window.__DB.teacher_flashcards.filter(c => c.front === 'rodar (código)').length }));
+      L('cortar: o aviso traz o botão Desfazer', await ev(() => [...document.querySelectorAll('#toast-layer .toast-acao')].some(b => /Desfazer|Undo/.test(b.textContent))));
+      await ev(() => [...document.querySelectorAll('#toast-layer .toast-acao')].pop().click());
+      await page.waitForFunction(() => window.__DB.teacher_flashcards.find(c => c.front === 'rodar (código)').status === 'active');
+      L('Desfazer o corte: item volta a aprovado e o mesmo cartão volta a valer', await ev((n) => window.__DB.review_bank_items.find(i => i.question === 'rodar (código)').status === 'aprovado' && window.__DB.teacher_flashcards.filter(c => c.front === 'rodar (código)').length === n, antesCorte.n));
+      await ev(() => { document.getElementById('toast-layer').innerHTML = ''; });
+      await page.locator('.rb-item', { hasText: 'rodar (código)' }).locator('[data-rb="cut"]').click();
+      await page.waitForFunction(() => window.__DB.teacher_flashcards.find(c => c.front === 'rodar (código)').status === 'archived');
       await page.click('[data-rb="filter"][data-f="cortado"]');
       await page.locator('.rb-item', { hasText: 'rodar (código)' }).locator('[data-rb="unapprove"]').click();
       await page.waitForTimeout(300);
@@ -523,6 +532,15 @@ const BANK_STUB = (who, appKey) => {
       await page.click('[data-c="edit-cut"]');
       await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status === 'cortado', firstQ);
       L('Cortar dentro da janela corta o item e tira da rodada', await ev((id) => !RBC.slides.some(i => i.id === id), firstQ));
+      // Desfazer no Modo aula (2026-12-10): o item volta para a rodada, no mesmo lugar, com o estado de antes
+      const prevQ = await ev((id) => ({ idx: RBC.idx }), firstQ);
+      await ev(() => [...document.querySelectorAll('#toast-layer .toast-acao')].pop().click());
+      await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status !== 'cortado', firstQ);
+      L('Modo aula: Desfazer devolve o item à rodada', await ev((a) => RBC.slides.some(i => i.id === a.id) && RBC.slides[RBC.idx].id === a.id, { id: firstQ }), prevQ);
+      await ev(() => { document.getElementById('toast-layer').innerHTML = ''; });
+      await page.click('#rb-class [data-c="edit"]');
+      await page.click('[data-c="edit-cut"]');
+      await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status === 'cortado', firstQ);
       await page.click('#rb-class [data-c="close"]');
       await ev(() => { RB.filter = 'pendente'; });
       await page.click('.rb-tabs [data-t=itens]');

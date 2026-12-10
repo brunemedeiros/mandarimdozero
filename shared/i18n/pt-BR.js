@@ -3963,6 +3963,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'rb.unlink': 'Desvincular',
   'rb.unlinkedDone': 'Aluno desvinculado. Os cartões já entregues continuam com ele.',
   'rb.undo': 'Desfazer',
+  'rb.cutUndone': 'Corte desfeito. O item voltou como estava.',
   'rb.updatedAt': 'Atualizado em {d}',
   'rb.whyMissed': 'Por que errou?',
   'rb.imp.title': 'Importar dados do Banco antigo',

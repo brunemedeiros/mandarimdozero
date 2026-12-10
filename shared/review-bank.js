@@ -889,7 +889,7 @@ function rbWire(wrap){
       else if (a === 'req-apply'){ b.disabled = true; await rbRequestApply(id, b.dataset.item); }
       else if (a === 'req-edit'){ RB.editingId = b.dataset.item; RB.adding = false; rbRender(); }
       else if (a === 'cut' && rbRequestsOf(rbFindItem(id) || {}).length){ b.disabled = true; if (await rbDecideRequest(rbRequestsOf(rbFindItem(id))[0].id, 'cortar')){ await rbReloadCur(); rbRender(); showToast(rbt('cutDone')); } else b.disabled = false; }
-      else if (a === 'cut' || a === 'unapprove'){ b.disabled = true; const { error } = await supabaseClient.rpc('set_review_bank_item_status', { p_item_id: id, p_status: a === 'cut' ? 'cortado' : 'pendente' }); if (error) { rbToastErr(error); b.disabled = false; return; } await rbReloadCur(); rbRender(); showToast(a === 'cut' ? rbt('cutDone') : rbt('restored')); }
+      else if (a === 'cut' || a === 'unapprove'){ b.disabled = true; const it0 = rbFindItem(id); const prevStatus = it0 && it0.status; const { error } = await supabaseClient.rpc('set_review_bank_item_status', { p_item_id: id, p_status: a === 'cut' ? 'cortado' : 'pendente' }); if (error) { rbToastErr(error); b.disabled = false; return; } await rbReloadCur(); rbRender(); if (a === 'cut') showToast(rbt('cutDone'), { action: { label: rbt('undo'), onClick: () => rbUndoCut(it0, prevStatus, async () => { await rbReloadCur(); rbRender(); }) } }); else showToast(rbt('restored')); }
       else if (a === 'preview'){ rbPreview(id); }
       else if (a === 'proposal-apply'){ b.disabled = true; await rbProposalApply(id); }
       else if (a === 'proposal-dismiss'){ await supabaseClient.from('review_bank_items').update({ proposal: null }).eq('id', id); await rbReloadCur(); rbRender(); }
@@ -1025,4 +1025,20 @@ async function rbUndoUnlink(id, prev){
   if (error) { rbToastErr(error); return; }
   s.linked_student_id = prev.student;
   await rbReloadCur(); rbRender(); showToast(rbt('linkedDone'));
+}
+
+// "Desfazer" do aviso de Cortar (pedido da dona, 2026-12-10): devolve o item ao estado de antes. Cortar só arquiva os cartões
+// entregues (set_review_bank_item_status não mexe no progresso), então voltar para "aprovado" reativa as mesmas cópias com o
+// progresso de antes. Exceção: item aprovado que ainda não virou cartão, com conta ou turma ligada, não pode voltar a "aprovado"
+// por esta função (use_approve_review_bank_item); ele volta para "pendente" e o aviso diz isso. depois(): redesenha a tela de quem chamou.
+async function rbUndoCut(it, prevStatus, depois){
+  if (!it || !prevStatus || prevStatus === 'cortado') return;
+  const s = rbStudentById(it.bank_student_id);
+  const semCartao = prevStatus === 'aprovado' && !it.teacher_flashcard_id && s && (s.linked_student_id || s.classroom_id);
+  const alvo = semCartao ? 'pendente' : prevStatus;
+  const { error } = await supabaseClient.rpc('set_review_bank_item_status', { p_item_id: it.id, p_status: alvo });
+  if (error) { rbToastErr(error); return; }
+  it.status = alvo;
+  if (typeof depois === 'function') await depois();
+  showToast(alvo === 'pendente' ? rbt('restored') : rbt('cutUndone'));
 }
