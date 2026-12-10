@@ -1819,6 +1819,7 @@ window.I18N_CATALOG['en'] = {
   'admin.reports.filter.allLanguages': 'All languages', // ALTA
   'admin.reports.row.details': 'View details', // ALTA
   'admin.reports.empty': 'No reports found with this filter.', // ALTA
+  'admin.reports.none': 'No reports yet.', // ALTA
   'admin.reports.title': '⚑ Bug reports and suggestions', // ALTA
   'admin.reports.hint': 'Sent through the ⚑ flag (top bar, user menu or inside exercises). Guests can report too. Reports with no account and no email appear as "guest".', // ALTA
   'admin.reports.detail.suggestion': '💡 Suggestion', // ALTA
@@ -3786,6 +3787,7 @@ window.I18N_CATALOG['en'] = {
   'rb.none': '–', // ALTA
   'rb.oAtt': 'Attention', // ALTA
   'rb.oEmpty': 'No students in this filter.', // ALTA
+  'rb.oNoStudents': 'No students in the Bank yet. Add them in Students.', // ALTA
   'rb.oLesson': 'Class', // ALTA
   'rb.openClass': 'Open class mode', // ALTA
   'rb.popupBlocked': 'The browser blocked the print window. Allow pop-ups for this site.', // ALTA

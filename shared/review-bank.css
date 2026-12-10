@@ -92,6 +92,9 @@
 .rb-toolbar .rb-new{ margin-left:auto; }
 .rb-fchip{ font:inherit; font-weight:700; font-size:14px; border:1px solid var(--paper-line); background:var(--paper); color:var(--ink); border-radius:999px; padding:5px 13px; cursor:pointer; }
 .rb-fchip[aria-pressed="true"]{ background:var(--rb-box); border-color:var(--rb-box); color:var(--rb-on-box); font-weight:800; }
+.rb-fchip-n{ font-variant-numeric:tabular-nums; opacity:.8; }
+/* filtro sem itens (2026-12-10): apagado, não leva a lista vazia */
+.rb-fchip:disabled{ cursor:not-allowed; background:rgba(127,110,80,.08); border-color:transparent; color:var(--ink); opacity:.5; }
 .rb input[type=search], .rb input[type=text], .rb input[type=date], .rb select, .rb textarea{ font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--paper-line); border-radius:8px; padding:8px 10px; max-width:100%; }
 .rb input[type=search]{ flex:1 1 200px; min-width:0; }
 .rb-list{ display:flex; flex-direction:column; gap:10px; }

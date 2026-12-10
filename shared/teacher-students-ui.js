@@ -171,7 +171,7 @@ function tsuGeralHTML(rows, f, canLink, accounts, convite, x){
     <div class="p-ferramentas">
       <input class="p-cresce" type="search" placeholder="${tsuEsc(t('students.search.placeholder'))}" aria-label="${tsuEsc(t('students.search.aria'))}" value="${tsuEsc(f.busca || '')}" data-busca-aluno>
       <span class="roster-contents" data-roster-so-conta${aba !== 'conta' ? ' hidden' : ''}>${courseSelect}
-      <label><input type="checkbox" role="switch" data-so-atencao${f.soAtencao ? ' checked' : ''}> ${tsuEsc(t('students.filter.attention'))}</label></span>
+      <label><input type="checkbox" role="switch" data-so-atencao${f.soAtencao ? ' checked' : ''}${!attention && !f.soAtencao ? ' disabled' : ''}> ${tsuEsc(t('students.filter.attention'))}</label></span>
     </div>
     <article class="p-tabela" data-tabela-alunos data-roster-so-conta${aba !== 'conta' ? ' hidden' : ''}>${tsuTableHTML(filtered, f)}</article>
     ${comRoster ? `<article class="p-tabela roster-corpo" data-roster-corpo${aba === 'conta' ? ' hidden' : ''}>${aba !== 'conta' ? rosterTableHTML(aba, f.busca || '') : ''}</article>` : ''}
