@@ -3355,6 +3355,10 @@ window.I18N_CATALOG['en'] = {
   'students.queue.new': 'new', // ALTA
   'students.queue.learning': 'learning', // ALTA
   'students.queue.review': 'to review', // ALTA
+  'students.queue.toReview': 'to review (already due)', // ALTA
+  'students.queue.upToDate': 'up to date (not due yet)', // ALTA
+  'students.queue.weakNote': '{n} weak (wrong 2+ times), also counted in the groups above', // ALTA
+  'students.n.answers': { one: '{n} answer', other: '{n} answers' }, // ALTA
   'students.queue.weak': 'weak (wrong 2+ times)', // ALTA
   'students.queue.empty': 'No cards in the queue yet.', // ALTA
   'students.block.created': 'Cards you created', // ALTA
@@ -3371,6 +3375,7 @@ window.I18N_CATALOG['en'] = {
   'students.created.cardsValue': '{total} ({n} new · {learning} learning · {review} in review · {due} due today)', // ALTA -- Etapa 7 (needs_review)
   'students.created.archived': 'Archived (not counted)', // ALTA
   'students.created.failed': 'Could not load this student\'s cards right now.', // ALTA
+  'students.recent.more': 'Show {n} more events', // ALTA
   'students.block.recent': 'Recent activity', // ALTA
   'students.recent.empty': 'No activity recorded yet.', // ALTA
   'students.block.classes': 'Classes', // ALTA
@@ -3414,6 +3419,7 @@ window.I18N_CATALOG['en'] = {
   'students.ev.tab.support-materials': 'Support materials', // ALTA
   'students.ev.tab.admin-badges': 'Admin panel', // ALTA
   'students.ev.tab.hanzi': 'Hanzi', // ALTA
+  'students.ev.tab.student-panel': 'Student', // ALTA
   'students.ev.act.vocab_lesson': 'path lesson', // ALTA
   'students.ev.act.unit_checkpoint': 'unit completed', // ALTA -- Etapa 7 (needs_review)
   'students.ev.act.flashcard_review': 'card review', // ALTA -- Etapa 7 (needs_review)
@@ -3738,7 +3744,7 @@ window.I18N_CATALOG['en'] = {
   'rb.endHelped': 'Got it with help', // ALTA
   'rb.endMissed': 'To go over again', // ALTA
   'rb.endRedo': 'Review the missed ones', // ALTA
-  'rb.endMore': '{n} more', // ALTA
+  'rb.endMore': '{n} more that are due', // ALTA
   'rb.catAria': 'Categories', // ALTA
   'rb.cat.tudo': 'All', // ALTA
   'rb.cat.palavras': 'New words and expressions', // ALTA
@@ -4743,12 +4749,13 @@ window.I18N_CATALOG['en'] = {
   'progImp.errExpired': 'That code is more than 60 days old. Create a new one on the old study page.', // ALTA
   'progImp.errEmpty': 'That code has no studied items.', // ALTA
   'progImp.errNetwork': 'I could not check it right now. Try again in a moment.', // ALTA
+  'progImp.errSave': 'I could not confirm the progress was saved. Nothing was marked as brought; try again in a moment.', // ALTA
   'progImp.found': 'I found {n} of {total} items', // ALTA
   'progImp.rowEnter': 'Will be marked as "already studied"', // ALTA
   'progImp.rowLearning': 'Still learning (unchanged)', // ALTA
   'progImp.rowHas': 'Already have history here (unchanged)', // ALTA
   'progImp.rowMissing': 'Not found here', // ALTA
-  'progImp.safe': 'Nothing is deleted or replaced. It gives no XP. You can bring it again without duplicating anything.', // ALTA
+  'progImp.safe': 'Nothing is deleted or replaced. It gives no XP. You can bring it again without duplicating anything. The progress applies to the main card; the reverse (and other blanks) start from zero.', // ALTA
   'progImp.confirm': { one: 'Bring {n} item', other: 'Bring {n} items' }, // ALTA
   'progImp.doneTitle': { one: 'Done! {n} item brought', other: 'Done! {n} items brought' }, // ALTA
   'progImp.doneBody': 'They show up again in Review when each one is due, as if you had studied them here.', // ALTA
