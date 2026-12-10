@@ -298,8 +298,16 @@ const BANK_STUB = (who, appKey) => {
       await page.waitForTimeout(400);
       await page.click('[data-teacher-section="flashcards"]');
       await page.waitForSelector('#admin-cards-subnav', { state: 'visible' });
-      L('Cartões tem seletor com Cartões e Banco de Revisão', (await ev(() => [...document.querySelectorAll('#admin-cards-subnav button')].map(b => b.textContent.trim()))).join('|') === 'Cartões|Banco de Revisão');
-      await page.click('[data-cards-sub="bank"]');
+      // 2026-12-10 (avaliação de Nielsen, escolha da dona): com o Banco, a aba do painel se chama "Banco de Revisão" e abre nele;
+      // as pílulas juntam as partes do Banco e os Cartões avulsos (antes: Cartões | Banco de Revisão e, dentro, Alunos | Visão geral | Manual).
+      L('aba do painel se chama Banco de Revisão', (await ev(() => document.querySelector('[data-teacher-section="flashcards"]').textContent.trim())) === 'Banco de Revisão');
+      L('pílulas: Alunos | Visão geral | Manual de anotações | Cartões avulsos', (await ev(() => [...document.querySelectorAll('#admin-cards-subnav button')].map(b => b.textContent.trim()))).join('|') === 'Alunos|Visão geral|Manual de anotações|Cartões avulsos');
+      await page.waitForSelector('.rb-stu');
+      L('abre direto no Banco, com a pílula Alunos marcada e sem a fileira de abas antiga', await ev(() => document.querySelector('[data-cards-sub="students"]').getAttribute('aria-selected') === 'true' && !document.querySelector('#admin-reviewbank-content .rb-tabs[role=tablist] [data-rb="view"]')));
+      L('geração automática explicada embaixo da caixinha', await ev(() => { const h = document.getElementById('rb-auto-hint'); return !!h && /Ligado:.*Desligado:/.test(h.textContent) && document.getElementById('rb-auto').getAttribute('aria-describedby') === 'rb-auto-hint'; }));
+      await page.click('[data-cards-sub="cards"]');
+      L('Cartões avulsos mostra os cartões e esconde o Banco', await ev(() => document.getElementById('admin-flashcards-content').style.display !== 'none' && document.getElementById('admin-reviewbank-content').style.display === 'none' && document.querySelector('[data-cards-sub="cards"]').getAttribute('aria-selected') === 'true'));
+      await page.click('[data-cards-sub="students"]');
       await page.waitForSelector('.rb-stu');
       L('Banco aparece (e a lista de cartões some)', await ev(() => document.getElementById('admin-flashcards-content').style.display === 'none' && document.getElementById('admin-reviewbank-content').style.display !== 'none'));
       const groups = await ev(() => [...document.querySelectorAll('select[data-rb-pick] optgroup')].map(e => e.label.trim()));
@@ -343,7 +351,7 @@ const BANK_STUB = (who, appKey) => {
       const counts = await ev(() => [...document.querySelectorAll('.rb-count b')].map(e => e.textContent));
       L('contagens: 4 itens, 1 aprovado, 2 pendentes, 1 cortado', JSON.stringify(counts) === '["4","1","2","1"]', counts);
       L('Carol vinculada à conta @carol', await ev(() => document.querySelector('.rb-linkline').textContent.includes('@carol')));
-      L('abas do aluno: Desempenho, Aulas e Todos os itens (abre em Aulas)', await ev(() => [...document.querySelectorAll('.rb-tabs [data-rb=tab]')].map(b => b.textContent.trim() + ':' + b.getAttribute('aria-selected')).join() === 'Desempenho:false,Aulas:true,Todos os itens:false'));
+      L('abas do aluno: Desempenho, Aulas e Todos os itens (abre em Aulas)', await ev(() => [...document.querySelectorAll('.rb-tabs [data-rb=tab]')].map(b => b.textContent.trim() + ':' + b.getAttribute('aria-selected')).join() === 'Desempenho:false,Aulas de Carol:true,Todos os itens:false'));
       await page.click('.rb-tabs [data-t=itens]');
       L('"+ Novo item" na mesma linha dos filtros, depois de "Todos"', await ev(() => { const tb = document.querySelector('.rb-toolbar'); const kids = [...tb.children].map(e => e.textContent.trim()); return kids.length === 5 && kids[3] === 'Todos' && kids[4] === '+ Novo item' && !!tb.querySelector('.rb-new'); }));
       L('filtro padrão: Pendentes (2 itens, um com "Para conferir")', await ev(() => document.querySelectorAll('.rb-item').length === 2 && document.querySelectorAll('.rb-doubt').length === 1));
@@ -354,16 +362,31 @@ const BANK_STUB = (who, appKey) => {
       await ev(() => { document.getElementById('rb-stats').open = true; });
       await shot('desempenho');
       await page.click('.rb-tabs [data-t=aulas]');
+      // 2026-12-10 (pedido da dona): Récap em acordeão fechado; dentro de cada aula, o que falta decidir no topo e aprovados no fim
+      L('Récap começa fechado e abre no toque', await ev(() => { const r = document.getElementById('rb-recap'); return !!r && r.tagName === 'DETAILS' && !r.open; }));
+      await page.click('#rb-recap > summary');
+      L('Récap aberto depois do toque', await ev(() => document.getElementById('rb-recap').open));
+      L('aula: pendentes antes dos aprovados, cortados no fim', await ev(() => { const rank = { pendente: 0, aprovado: 1, cortado: 2 };
+        return [...document.querySelectorAll('.rb-lesson')].every(l => { const st = [...l.querySelectorAll('.rb-item')].map(it => it.querySelector('.rb-tag.is-pend') && /pendente|pending/i.test(it.querySelector('.rb-tags').textContent) ? 'pendente' : (/cortado|cut/i.test(it.querySelector('.rb-tags').textContent) ? 'cortado' : 'aprovado'));
+          return st.every((x, k) => k === 0 || rank[st[k - 1]] <= rank[x]); }); }));
       L('Récap: botão para gerar com a data da próxima aula', await ev(() => /Gerar Récap da aula de/.test(document.querySelector('.rb-recap-actions .rb-btn-blue').textContent)));
       L('aba Aulas agrupa os itens por data da aula, a mais recente aberta', await ev(() => { const l = document.querySelectorAll('.rb-lesson'); return l.length >= 1 && l[0].open && l[0].querySelectorAll('.rb-item').length >= 1 && /Aula de/.test(l[0].querySelector('summary').textContent); }));
       await page.click('.rb-tabs [data-t=itens]');
       await shot('banco-carol');
+      L('item: à vista só Aprovar, Cortar e o ⋯; Editar e Visualizar dentro do ⋯', await ev(() => { const it = document.querySelector('.rb-item'); const vis = [...it.querySelectorAll('.rb-actions > .rb-btn')].map(b => b.dataset.rb).join(); const menu = [...it.querySelectorAll('.rb-more-menu [data-rb]')].map(b => b.dataset.rb);
+        return vis === 'approve,cut' && ['item-edit', 'preview', 'item-move'].every(k => menu.includes(k)) && !!it.querySelector('[data-rb="cut"]').title; }));
+      await page.locator('.rb-item').first().locator('.rb-more > summary').click();
+      await page.keyboard.press('ArrowDown');
+      L('⋯: seta para baixo leva ao 1º item do menu', await ev(() => document.activeElement && document.activeElement.dataset.rb === 'item-edit'));
+      await page.keyboard.press('Escape');
+      L('⋯: Esc fecha e devolve o foco ao ⋯', await ev(() => !document.querySelector('.rb-item .rb-more').open && document.activeElement.tagName === 'SUMMARY'));
 
       // caixas azuis: texto branco em negrito
       const blue = await ev(() => { const cs = (s) => { const e = document.querySelector(s); const c = getComputedStyle(e); return { bg: c.backgroundColor, color: c.color, w: c.fontWeight }; }; return { chip: cs('.rb-stu[aria-pressed="true"]'), novo: cs('.rb-new'), aula: cs('[data-rb="class"]') }; });
       L('caixas da marca: --brand-fill (azul no fr, vermelho no zh, 2026-10-19) e texto branco em negrito', Object.values(blue).every(b => b.bg === (lang === 'fr' ? 'rgb(40, 121, 179)' : 'rgb(192, 35, 31)') && b.color === 'rgb(255, 255, 255)' && Number(b.w) >= 700), blue);
 
       // Visualizar: o MESMO cartão que o aluno vai ver (renderers reais da Revisão), com a Observação só depois de revelar
+      await page.locator('.rb-item', { hasText: 'escolher (verbo)' }).locator('.rb-more > summary').click();
       await page.locator('.rb-item', { hasText: 'escolher (verbo)' }).locator('[data-rb="preview"]').click();
       await page.waitForFunction(() => { const m = document.getElementById('flashcard-preview-modal'); return m && m.style.display !== 'none' && m.textContent.includes('escolher'); });
       L('Visualizar abre o cartão como o aluno vê (sem a Observação antes de revelar)', await ev(() => !document.querySelector('#flashcard-preview-modal .review-observation')));
@@ -406,6 +429,7 @@ const BANK_STUB = (who, appKey) => {
 
       // editar item já entregue: corrige sem zerar o progresso (mesmo cartão, mesma revisão)
       await page.click('[data-rb="filter"][data-f="aprovado"]');
+      await page.locator('.rb-item', { hasText: 'rodar (código)' }).locator('.rb-more > summary').click();
       await page.locator('.rb-item', { hasText: 'rodar (código)' }).locator('[data-rb="item-edit"]').click();
       await page.waitForSelector('[data-form="item"]');
       await page.fill('[data-form="item"] [data-f="answer"]', 'exécuter (un programme)');
@@ -413,6 +437,7 @@ const BANK_STUB = (who, appKey) => {
       await page.waitForFunction(() => window.__DB.teacher_flashcards.find(c => c.front === 'rodar (código)').fields[1].content.value === 'exécuter (un programme)');
       const c1b = await ev(() => window.__DB.teacher_flashcards.find(c => c.front === 'rodar (código)'));
       L('corrigir item entregue mantém o mesmo cartão e a revisão (progresso do aluno intacto)', c1b.id === c1.id && c1b.revision === 0 && c1b.fields[0].id === c1.fields[0].id, [c1b.id, c1b.revision]);
+      await page.locator('.rb-item', { hasText: 'rodar (código)' }).locator('.rb-more > summary').click();
       await page.locator('.rb-item', { hasText: 'rodar (código)' }).locator('[data-rb="item-edit"]').click();
       await page.waitForSelector('[data-form="item"]');
       await page.check('[data-f="reset_progress"]');
@@ -598,7 +623,7 @@ const BANK_STUB = (who, appKey) => {
       await ev(() => { document.getElementById('toast-layer').innerHTML = ''; });
 
       // Visão geral
-      await page.click('[data-rb="view"][data-v="overview"]');
+      await page.click('[data-cards-sub="overview"]');
       await page.waitForSelector('#rb-ov-table tbody tr');
       const ov = await ev(() => [...document.querySelectorAll('#rb-ov-table tbody tr')].map(r => r.querySelector('.rb-name').textContent));
       L('Visão geral lista os alunos (arquivado por último)', ov.length === 4 && ov[ov.length - 1] === 'Antigo', ov);
@@ -611,7 +636,7 @@ const BANK_STUB = (who, appKey) => {
       await shot('visao-geral');
 
       // Manual
-      await page.click('[data-rb="view"][data-v="manual"]');
+      await page.click('[data-cards-sub="manual"]');
       await page.click('[data-rb="manual-edit"]');
       await page.fill('#rb-manual-text', '# Regras\n\n- anote **tudo**\n- <script>alert(1)</script>\n');
       await page.click('[data-rb="manual-save"]');
@@ -620,7 +645,7 @@ const BANK_STUB = (who, appKey) => {
       await shot('manual');
 
       // geração automática desligada: item pronto fica pendente
-      await page.click('[data-rb="view"][data-v="students"]');
+      await page.click('[data-cards-sub="students"]');
       await page.click('#rb-auto');
       await page.waitForFunction(() => window.__DB.review_bank_settings[0].auto_generate === false);
       L('desligar a geração automática grava na configuração', true);

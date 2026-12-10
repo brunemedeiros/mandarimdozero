@@ -9,7 +9,7 @@ const RB = {
   ready: false, loading: false,
   students: [], settings: { auto_generate: true, manual_markdown: '' }, links: [], classrooms: [],
   summary: null, itemsBy: {}, reviewsBy: {}, recapBy: {}, reqBy: {},
-  view: 'students', tab: 'aulas', cur: null, filter: 'pendente', type: '', q: '', limit: 60,
+  view: 'students', tab: 'aulas', recapOpen: false, cur: null, filter: 'pendente', type: '', q: '', limit: 60,
   editingId: null, adding: false, studentForm: null, manualEditing: false, importPlan: null, importOpen: false,
   sel: {}, moving: null, deleting: null, merge: null, openFor: null,
   overview: { ord: { k: 'pending', dir: -1 }, f: { lg: 'todos', att: '0', aula: '0', q: '' }, data: null, loading: false, at: null },
@@ -134,11 +134,13 @@ async function renderReviewBankView(){
 function rbRender(){
   const wrap = document.getElementById('admin-reviewbank-content');
   if (!wrap) return;
-  const tabs = [['students', 'tabStudents'], ['overview', 'tabOverview'], ['manual', 'tabManual']];
+  // As partes do Banco (Alunos | Visão geral | Manual de anotações) viraram pílulas do painel, junto com Cartões avulsos
+  // (#admin-cards-subnav, shared/teacher-panel.js; avaliação de Nielsen, 2026-12-10). Aqui fica só a geração automática, com explicação.
+  if (typeof paintTeacherCardsSubnav === 'function') paintTeacherCardsSubnav();
   wrap.innerHTML = `<div class="rb">
-    <div class="rb-topline">
-      <div class="leaderboard-tabs rb-tabs" role="tablist" style="margin:0;">${tabs.map(([v, k]) => `<button class="leaderboard-tab${RB.view === v ? ' active' : ''}" role="tab" aria-selected="${RB.view === v}" data-rb="view" data-v="${v}">${rbH(rbt(k))}</button>`).join('')}</div>
-      <div class="rb-head-actions"><label class="rb-meta" style="display:inline-flex;gap:6px;align-items:center;"><input type="checkbox" id="rb-auto" ${RB.settings.auto_generate !== false ? 'checked' : ''}> ${rbH(rbt('autoLabel'))}</label></div>
+    <div class="rb-auto">
+      <label class="rb-auto-lbl"><input type="checkbox" id="rb-auto" aria-describedby="rb-auto-hint" ${RB.settings.auto_generate !== false ? 'checked' : ''}> ${rbH(rbt('autoLabel'))}</label>
+      <p class="rb-meta" id="rb-auto-hint">${rbH(rbt('autoHint'))}</p>
     </div>
     <p class="rb-hint">${rbH(rbt('intro'))}</p>
     <div id="rb-main">${RB.view === 'students' ? rbStudentsHTML() : RB.view === 'overview' ? rbOverviewShell() : rbManualHTML()}</div>
@@ -247,7 +249,7 @@ function rbStudentPanelHTML(s){
     <div class="rb-linkline">${rbLinkLineHTML(s)}</div>
     ${ready.length && rbHasTarget(s) ? `<div class="rb-ready"><span>${rbH(rbt('readyBanner', { n: ready.length }))}</span><button class="rb-btn rb-btn-blue" data-rb="generate-ready" data-id="${rbH(s.id)}">${rbH(rbt('generateReady'))}</button></div>` : ''}
     <div class="rb-counts" aria-live="polite">${counts.map(([v, k]) => `<div class="rb-count"><b>${v}</b><span>${rbH(rbt(k))}</span></div>`).join('')}</div>
-    <div class="rb-tabs" role="tablist" aria-label="${rbH(rbt('tabsAria'))}">${['desempenho', 'aulas', 'itens'].map(k => `<button class="rb-fchip" role="tab" data-rb="tab" data-t="${k}" aria-selected="${RB.tab === k}" aria-pressed="${RB.tab === k}">${rbH(rbt('tab.' + k))}</button>`).join('')}</div>
+    <div class="rb-tabs" role="tablist" aria-label="${rbH(rbt('tabsAria'))}">${['desempenho', 'aulas', 'itens'].map(k => `<button class="rb-fchip" role="tab" data-rb="tab" data-t="${k}" aria-selected="${RB.tab === k}" aria-pressed="${RB.tab === k}">${rbH(k === 'aulas' ? rbt('tab.aulasOf', { name: s.name }) : rbt('tab.' + k))}</button>`).join('')}</div>
     ${RB.tab === 'desempenho' ? rbStruggleHTML(s) + rbStatsHTML(s) : ''}
     ${RB.tab === 'aulas' ? rbRecapHTML(s) + rbLessonsHTML(s) : ''}
     ${RB.tab !== 'itens' ? '' : `<section style="display:flex;flex-direction:column;gap:12px;">
@@ -266,6 +268,12 @@ function rbStudentPanelHTML(s){
     </section>`}</div>`;
 }
 
+// Ordem dos itens dentro de uma aula (pedido da dona, 2026-12-10): o que falta decidir no topo ("Para conferir" primeiro, depois
+// os outros pendentes); aprovados vão para o fim e, depois deles, só os cortados. Dentro de cada grupo, a ordem de antes.
+const RB_LESSON_ORDER = { pendente: 0, aprovado: 2, cortado: 3 };
+function rbLessonRank(i){ return i.status === 'pendente' ? (rbStr(i.check_note) || rbHasPendingProposal(i) || rbRequestsOf(i).length ? 0 : 1) : (RB_LESSON_ORDER[i.status] != null ? RB_LESSON_ORDER[i.status] : 1); }
+function rbLessonSort(list){ return list.map((i, k) => [i, k]).sort((x, y) => rbLessonRank(x[0]) - rbLessonRank(y[0]) || x[1] - y[1]).map(x => x[0]); }
+
 // Aba Aulas: os itens do aluno agrupados pela data da aula (a mais recente aberta), com os mesmos botões da lista.
 function rbLessonsHTML(s){
   const items = RB.itemsBy[s.id] || [];
@@ -278,7 +286,7 @@ function rbLessonsHTML(s){
     const pill = (v, key, cls) => v ? `<span class="rb-pill${cls ? ' ' + cls : ''}">${rbH(rbt(key))} ${v}</span>` : '';
     return `<details class="rb-lesson"${k === 0 ? ' open' : ''}><summary><strong>${d ? rbH(rbt('lessonOf', { d: rbDateFmt(d) })) : rbH(rbt('lessonNoDate'))}</strong>
       <span class="rb-lesson-pills">${pill(n('aprovado'), 'cApproved', 'is-ok')}${pill(n('pendente'), 'cToCheck', 'is-pend')}${pill(n('cortado'), 'cCut', '')}</span></summary>
-      <div class="rb-list">${g.map(i => rbItemHTML(i, s)).join('')}</div></details>`;
+      <div class="rb-list">${rbLessonSort(g).map(i => rbItemHTML(i, s)).join('')}</div></details>`;
   }).join('')}</div>`;
 }
 
@@ -295,6 +303,7 @@ function rbListHTML(s){
   return shown.map(i => rbItemHTML(i, s)).join('') + (all.length > shown.length ? `<button class="rb-btn" data-rb="more" style="align-self:center;">${rbH(rbt('more'))}</button>` : '');
 }
 
+// À vista só Aprovar e Cortar; Editar, Visualizar, Mover e Apagar moram no ⋯ (avaliação de Nielsen, 2026-12-10, escolha da dona).
 function rbItemHTML(i, s){
   if (RB.editingId === i.id) return `<article class="rb-item" data-item="${rbH(i.id)}">${rbItemFormHTML(i, s)}</article>`;
   const prop = i.proposal && typeof i.proposal === 'object' && Object.keys(i.proposal).length ? i.proposal : null;
@@ -319,11 +328,11 @@ function rbItemHTML(i, s){
     </div>
     <div class="rb-actions">
       ${i.status !== 'aprovado' ? `<button class="rb-btn rb-btn-ok" data-rb="approve" data-id="${rbH(i.id)}">${rbH(rbt('approve'))}</button>` : `<button class="rb-btn" data-rb="unapprove" data-id="${rbH(i.id)}">${rbH(rbt('backToPending'))}</button>`}
-      ${i.status !== 'cortado' ? `<button class="rb-btn rb-btn-cut" data-rb="cut" data-id="${rbH(i.id)}">${rbH(rbt('cut'))}</button>` : `<button class="rb-btn" data-rb="unapprove" data-id="${rbH(i.id)}">${rbH(rbt('restore'))}</button>`}
-      <button class="rb-btn" data-rb="item-edit" data-id="${rbH(i.id)}">${rbH(rbt('edit'))}</button>
-      <button class="rb-btn" data-rb="preview" data-id="${rbH(i.id)}">${rbH(rbt('preview'))}</button>
+      ${i.status !== 'cortado' ? `<button class="rb-btn rb-btn-cut" data-rb="cut" data-id="${rbH(i.id)}" title="${rbH(rbt('cutHint'))}">${rbH(rbt('cut'))}</button>` : `<button class="rb-btn" data-rb="unapprove" data-id="${rbH(i.id)}">${rbH(rbt('restore'))}</button>`}
       <details class="rb-more"${RB.moving === i.id ? ' open' : ''}><summary class="rb-btn" aria-label="${rbH(rbt('moreActions'))}" title="${rbH(rbt('moreActions'))}">⋯</summary>
         <div class="rb-more-menu">
+          <button class="rb-btn" data-rb="item-edit" data-id="${rbH(i.id)}">${rbH(rbt('edit'))}</button>
+          <button class="rb-btn" data-rb="preview" data-id="${rbH(i.id)}">${rbH(rbt('preview'))}</button>
           <button class="rb-btn" data-rb="item-move" data-id="${rbH(i.id)}">${rbH(rbt('itemMove'))}</button>
           ${i.teacher_flashcard_id ? `<span class="rb-meta">${rbH(rbt('itemHasCardHint'))}</span>` : `<button class="rb-btn rb-btn-cut" data-rb="item-delete" data-id="${rbH(i.id)}">${rbH(rbt('itemDelete'))}</button>`}
         </div></details>
@@ -471,10 +480,11 @@ function rbRecapHTML(s){
   const lessonDate = rbNextLesson(s);
   const list = rc ? (rc.item_ids || []).map(id => items.find(x => x.id === id)).filter(Boolean) : [];
   const head = rc ? rbt('recapTitle', { d: rbDateFmt(rc.class_date) }) : rbt('recapNext');
-  return `<section class="rb-recap" aria-label="${rbH(head)}"><h4>${rbH(head)}</h4>
+  // Acordeão fechado por padrão (pedido da dona, 2026-12-10: o Récap ocupava a tela toda); abre no toque.
+  return `<details class="rb-recap" id="rb-recap"${RB.recapOpen ? ' open' : ''}><summary><span class="rb-recap-head">${rbH(head)}</span>${list.length ? ` <span class="rb-pill">${rbH(tp('rb.recapCount', list.length, { n: list.length }))}</span>` : ''}</summary>
     ${list.length ? `<ol>${list.map(i => { const p = rbPromptText(i, rbPromptLabels()); return `<li><span class="rb-q">${p.prefix ? rbH(p.prefix) + ' ' : ''}${p.wrong ? '✕ ' : ''}${rbH(p.text)}</span><br><span class="rb-a">${rbH(i.answer)}</span></li>`; }).join('')}</ol><p class="rb-hint">${rbH(rbt('recapHint'))}</p>` : `<p class="rb-hint" style="margin:0;">${rbH(rbt('recapEmpty'))}</p>`}
     <div class="rb-recap-actions"><button class="rb-btn rb-btn-blue" data-rb="recap-make" data-id="${rbH(s.id)}">${rbH(rc ? rbt('recapRemake', { d: rbDateFmt(lessonDate) }) : rbt('recapMake', { d: rbDateFmt(lessonDate) }))}</button>
-      ${list.length ? `<button class="rb-btn" data-rb="recap-print" data-id="${rbH(s.id)}" data-answers="1">${rbH(rbt('printAnswers'))}</button><button class="rb-btn" data-rb="recap-print" data-id="${rbH(s.id)}">${rbH(rbt('printStudent'))}</button>` : ''}</div></section>`;
+      ${list.length ? `<button class="rb-btn" data-rb="recap-print" data-id="${rbH(s.id)}" data-answers="1">${rbH(rbt('printAnswers'))}</button><button class="rb-btn" data-rb="recap-print" data-id="${rbH(s.id)}">${rbH(rbt('printStudent'))}</button>` : ''}</div></details>`;
 }
 function rbPromptLabels(){ return { say: rbt('say'), fix: rbt('fix') }; }
 
@@ -892,7 +902,7 @@ function rbWire(wrap){
       else if (a === 'req-apply'){ b.disabled = true; await rbRequestApply(id, b.dataset.item); }
       else if (a === 'req-edit'){ RB.editingId = b.dataset.item; RB.adding = false; rbRender(); }
       else if (a === 'cut' && rbRequestsOf(rbFindItem(id) || {}).length){ b.disabled = true; if (await rbDecideRequest(rbRequestsOf(rbFindItem(id))[0].id, 'cortar')){ await rbReloadCur(); rbRender(); showToast(rbt('cutDone')); } else b.disabled = false; }
-      else if (a === 'cut' || a === 'unapprove'){ b.disabled = true; const it0 = rbFindItem(id); const prevStatus = it0 && it0.status; const { error } = await supabaseClient.rpc('set_review_bank_item_status', { p_item_id: id, p_status: a === 'cut' ? 'cortado' : 'pendente' }); if (error) { rbToastErr(error); b.disabled = false; return; } await rbReloadCur(); rbRender(); if (a === 'cut') showToast(rbt('cutDone'), { action: { label: rbt('undo'), onClick: () => rbUndoCut(it0, prevStatus, async () => { await rbReloadCur(); rbRender(); }) } }); else showToast(rbt('restored')); }
+      else if (a === 'cut' || a === 'unapprove'){ b.disabled = true; const it0 = rbFindItem(id); const prevStatus = it0 && it0.status; const { error } = await supabaseClient.rpc('set_review_bank_item_status', { p_item_id: id, p_status: a === 'cut' ? 'cortado' : 'pendente' }); if (error) { rbToastErr(error); b.disabled = false; return; } await rbReloadCur(); rbRender(); if (a === 'cut') showToast(rbt(rbStudentById(it0 && it0.bank_student_id) && rbStudentById(it0.bank_student_id).classroom_id ? 'cutDoneClass' : 'cutDone'), { action: { label: rbt('undo'), onClick: () => rbUndoCut(it0, prevStatus, async () => { await rbReloadCur(); rbRender(); }) } }); else showToast(rbt('restored')); }
       else if (a === 'preview'){ rbPreview(id); }
       else if (a === 'proposal-apply'){ b.disabled = true; await rbProposalApply(id); }
       else if (a === 'proposal-dismiss'){ await supabaseClient.from('review_bank_items').update({ proposal: null }).eq('id', id); await rbReloadCur(); rbRender(); }
@@ -975,7 +985,7 @@ function rbWire(wrap){
         RB.merge = null; delete RB.itemsBy[m.drop]; delete RB.itemsBy[m.keep];
         await rbLoadBase(); RB.cur = m.keep; rbLs.set('cur', m.keep); await rbLoadStudentData(m.keep); rbRender(); showToast(rbt('dupDone'));
       }
-      else if (a === 'recap-make'){ b.disabled = true; await rbRecapMake(id); }
+      else if (a === 'recap-make'){ b.disabled = true; RB.recapOpen = true; await rbRecapMake(id); }
       else if (a === 'recap-print'){ rbPrintRecap(id, !!b.dataset.answers); }
       else if (a === 'class'){ if (typeof openReviewBankClass === 'function') openReviewBankClass(id, 'recap'); }
       else if (a === 'ov-refresh'){ rbLoadOverview(true); }
@@ -1001,6 +1011,20 @@ function rbWire(wrap){
     else if (el.id === 'rb-ov-aula'){ RB.overview.f.aula = el.value; rbLs.set('ov-filters', JSON.stringify(RB.overview.f)); rbRenderOverview(); }
     else if (el.dataset && el.dataset.rb === 'pick'){ if (el.checked) RB.sel[el.dataset.id] = true; else delete RB.sel[el.dataset.id]; rbUpdateBatchBar(); }
     else if (el.dataset && el.dataset.f === 'item_type'){ const box = el.closest('[data-form=item]'); const w = box.querySelector('[data-only=erro]'); if (w) w.hidden = el.value !== 'erro'; }
+  });
+  // Menu ⋯ de cada item (menus suspensos: setas andam, Esc fecha e devolve o foco ao ⋯; abrir um fecha os outros).
+  wrap.addEventListener('toggle', (e) => {
+    // Récap: aberto/fechado vale enquanto a tela estiver aberta (gerar o Récap redesenha a tela e ele continua aberto)
+    if (e.target.id === 'rb-recap'){ RB.recapOpen = e.target.open; return; }
+    const d = e.target; if (!d.classList || !d.classList.contains('rb-more') || !d.open) return;
+    wrap.querySelectorAll('.rb-more[open]').forEach(o => { if (o !== d) o.open = false; });
+  }, true);
+  wrap.addEventListener('keydown', (e) => {
+    const more = e.target.closest && e.target.closest('.rb-more[open]');
+    if (!more) return;
+    const btns = more.querySelectorAll('.rb-more-menu button');
+    if (e.key === 'Escape'){ e.preventDefault(); more.open = false; more.querySelector('summary').focus(); return; }
+    if (window.MenusSuspensos && window.MenusSuspensos.setas(e, btns)) return;
   });
   wrap.addEventListener('keydown', (e) => {
     const th = e.target.closest && e.target.closest('#rb-ov-table th'); if (!th) return;

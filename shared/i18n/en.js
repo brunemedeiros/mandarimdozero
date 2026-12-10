@@ -3616,6 +3616,13 @@ window.I18N_CATALOG['en'] = {
   'rb.openForNoClass': 'This class is not linked to a Review Bank record in this language yet. Pick one from the list.', // ALTA
   'rb.intro': 'Everything that comes out of your class notebooks. Pick a student, then approve or cut items. Items for students with an account become cards in Teacher cards. Items with a doubt stay in Pending for you to check.', // ALTA
   'rb.autoLabel': 'Create cards automatically', // ALTA
+  // Nielsen review (2026-12-10): Bank pills, auto-generation explanation, class cut and lessons tab with the name
+  'rb.sub.loose': 'Single cards', // ALTA
+  'rb.autoHint': 'On: an item without "To check", from a student with an account or a class, becomes a card without your approval (except Mandarin, which needs pinyin). Off: you approve one by one. Applies to all students.', // ALTA
+  'rb.cutHint': 'Removes the item from the review of everyone who has this card. You can undo it.', // ALTA
+  'rb.cutDoneClass': 'Item cut for the whole class.', // ALTA
+  'rb.tab.aulasOf': "{name}'s lessons", // ALTA
+  'rb.recapCount': { one: '{n} item', other: '{n} items' }, // ALTA
   'rb.autoOn': 'Automatic creation is on.', // ALTA
   'rb.autoOff': 'Automatic creation is off.', // ALTA
   'rb.tabStudents': 'Students', // ALTA

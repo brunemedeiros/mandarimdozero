@@ -3829,9 +3829,13 @@ body.hide-pinyin .prompt-pinyin{
       <button class="deck-topbar-btn" role="tab" aria-selected="false" data-teacher-section="materials" data-i18n="panel.tab.materialsShort">Materiais</button>
     </div>
     <div id="admin-students-content"></div>
-    <div id="admin-cards-subnav" class="deck-topbar panel-nav panel-subnav" role="tablist" style="display:none;" aria-label="Cartões ou Banco de Revisão">
-      <button class="deck-topbar-btn is-active" role="tab" aria-selected="true" data-cards-sub="cards" data-i18n="rb.sub.cards">Cartões</button>
-      <button class="deck-topbar-btn" role="tab" aria-selected="false" data-cards-sub="bank" data-i18n="rb.sub.bank">Banco de Revisão</button>
+    <!-- Banco de Revisão (avaliação de Nielsen, 2026-12-10): com a permissão review_bank, a aba Cartões do painel vira "Banco de Revisão"
+         e estas pílulas juntam as partes do Banco com os "Cartões avulsos" (antes eram 2 fileiras: Cartões | Banco e, dentro do Banco, Alunos | Visão geral | Manual). -->
+    <div id="admin-cards-subnav" class="deck-topbar panel-nav panel-subnav" role="tablist" style="display:none;" aria-label="Banco de Revisão" data-i18n-attr="aria-label:rb.sub.bank">
+      <button class="deck-topbar-btn is-active" role="tab" aria-selected="true" data-cards-sub="students" data-i18n="rb.tabStudents">Alunos</button>
+      <button class="deck-topbar-btn" role="tab" aria-selected="false" data-cards-sub="overview" data-i18n="rb.tabOverview">Visão geral</button>
+      <button class="deck-topbar-btn" role="tab" aria-selected="false" data-cards-sub="manual" data-i18n="rb.tabManual">Manual de anotações</button>
+      <button class="deck-topbar-btn" role="tab" aria-selected="false" data-cards-sub="cards" data-i18n="rb.sub.loose">Cartões avulsos</button>
     </div>
     <div id="admin-flashcards-content" style="display:none;"></div>
     <div id="admin-reviewbank-content" style="display:none;"></div>

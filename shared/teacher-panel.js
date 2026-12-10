@@ -17,7 +17,8 @@
 // (shared/admin-class-logs.js); Materiais é o Material de apoio (shared/admin-support-materials.js).
 const TEACHER_PANEL_SECTIONS = ['students', 'flashcards', 'mural', 'classlogs', 'materials'];
 const TEACHER_PANEL_CONTAINERS = ['students', 'flashcards', 'reviewbank', 'classlogs', 'materials', 'mural', 'people'];
-const TEACHER_PANEL_STATE = { section: 'students', cardsSub: 'cards' };
+// cardsSub: 'bank' (Banco de Revisão) ou 'cards' (Cartões avulsos). Quem tem o Banco abre nele (avaliação de Nielsen, 2026-12-10).
+const TEACHER_PANEL_STATE = { section: 'students', cardsSub: 'bank' };
 
 function switchTeacherPanelSection(section){
   if (!TEACHER_PANEL_SECTIONS.includes(section)) section = 'students';
@@ -34,20 +35,23 @@ function switchTeacherPanelSection(section){
   });
   const shell = document.getElementById('admin-mural-shell');
   if (shell) shell.style.display = section === 'mural' ? '' : 'none';
-  // Cartões tem 2 partes: Cartões e Banco de Revisão (só com a permissão review_bank, plano Professora).
+  // Com a permissão review_bank (plano Professora), a aba "Cartões" vira "Banco de Revisão" e as pílulas embaixo juntam
+  // Alunos | Visão geral | Manual de anotações (partes do Banco) e Cartões avulsos (avaliação de Nielsen, 2026-12-10: antes
+  // havia "Cartões" dentro de "Cartões" e uma fileira de abas a mais). Sem a permissão, a aba continua "Cartões", sem pílulas.
   const subnav = document.getElementById('admin-cards-subnav');
   const bankOk = typeof hasPermission === 'function' && hasPermission('review_bank');
-  const bank = section === 'flashcards' && bankOk && TEACHER_PANEL_STATE.cardsSub === 'bank';
+  const bank = section === 'flashcards' && bankOk && TEACHER_PANEL_STATE.cardsSub !== 'cards';
+  const tabBtn = document.querySelector('[data-teacher-section="flashcards"]');
+  if (tabBtn){
+    const key = bankOk ? 'rb.sub.bank' : 'panel.tab.cards';
+    if (tabBtn.getAttribute('data-i18n') !== key){ tabBtn.setAttribute('data-i18n', key); tabBtn.textContent = t(key); }
+  }
   if (subnav) subnav.style.display = section === 'flashcards' && bankOk ? '' : 'none';
   const cardsEl = document.getElementById('admin-flashcards-content');
   const bankEl = document.getElementById('admin-reviewbank-content');
   if (cardsEl) cardsEl.style.display = section === 'flashcards' && !bank ? '' : 'none';
   if (bankEl) bankEl.style.display = bank ? '' : 'none';
-  document.querySelectorAll('[data-cards-sub]').forEach(btn => {
-    const on = btn.dataset.cardsSub === (bank ? 'bank' : 'cards');
-    btn.classList.toggle('is-active', on);
-    btn.setAttribute('aria-selected', on ? 'true' : 'false');
-  });
+  paintTeacherCardsSubnav();
   if (section === 'students'){ document.getElementById('admin-students-content').style.display = ''; renderAdminStudentsView(); }
   else if (section === 'flashcards') (bank ? renderReviewBankView() : renderAdminFlashcardsView());
   else if (section === 'classlogs'){
@@ -300,9 +304,24 @@ function applyTeacherBellBadges(){
 document.querySelectorAll('[data-teacher-section]').forEach(btn => {
   btn.addEventListener('click', () => switchTeacherPanelSection(btn.dataset.teacherSection));
 });
+// Pílulas do Banco: a ativa é "Cartões avulsos" ou a parte do Banco aberta (RB.view, de shared/review-bank.js).
+function paintTeacherCardsSubnav(){
+  const cards = TEACHER_PANEL_STATE.cardsSub === 'cards';
+  const view = typeof RB !== 'undefined' && RB.view ? RB.view : 'students';
+  document.querySelectorAll('[data-cards-sub]').forEach(btn => {
+    const on = cards ? btn.dataset.cardsSub === 'cards' : btn.dataset.cardsSub === view;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+}
 document.querySelectorAll('[data-cards-sub]').forEach(btn => {
   btn.addEventListener('click', () => {
-    TEACHER_PANEL_STATE.cardsSub = btn.dataset.cardsSub === 'bank' ? 'bank' : 'cards';
+    const v = btn.dataset.cardsSub;
+    if (v === 'cards') TEACHER_PANEL_STATE.cardsSub = 'cards';
+    else {
+      TEACHER_PANEL_STATE.cardsSub = 'bank';
+      if (typeof RB !== 'undefined'){ RB.view = v; if (typeof rbLs !== 'undefined') rbLs.set('view', v); }
+    }
     switchTeacherPanelSection('flashcards');
   });
 });

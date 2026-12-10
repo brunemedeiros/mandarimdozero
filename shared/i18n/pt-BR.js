@@ -3635,6 +3635,13 @@ window.I18N_CATALOG['pt-BR'] = {
   'rb.openForNoClass': 'Esta turma ainda não está ligada a uma ficha do Banco de Revisão deste idioma. Escolha na lista.',
   'rb.intro': 'Tudo o que sai dos cadernos de aula. Escolha um aluno, aprove ou corte os itens. Itens de alunos com conta viram cartões em Cartões da professora. Os itens com dúvida ficam em Pendentes para você conferir.',
   'rb.autoLabel': 'Gerar cartões automaticamente',
+  // avaliação de Nielsen (2026-12-10): pílulas do Banco, explicação da geração automática, corte de turma e aba de aulas com o nome
+  'rb.sub.loose': 'Cartões avulsos',
+  'rb.autoHint': 'Ligado: o item sem "Para conferir", de aluno com conta ou turma, vira cartão sem você aprovar (menos no mandarim, que precisa de pinyin). Desligado: você aprova um por um. Vale para todos os alunos.',
+  'rb.cutHint': 'Tira o item da revisão de todos que têm este cartão. Dá para desfazer.',
+  'rb.cutDoneClass': 'Item cortado para toda a turma.',
+  'rb.tab.aulasOf': 'Aulas de {name}',
+  'rb.recapCount': { one: '{n} item', other: '{n} itens' },
   'rb.autoOn': 'Geração automática ligada.',
   'rb.autoOff': 'Geração automática desligada.',
   'rb.tabStudents': 'Alunos',

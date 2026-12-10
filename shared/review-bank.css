@@ -11,6 +11,11 @@
 .rb [hidden]{ display:none !important; }
 .rb-subnav{ margin:0 0 4px; }
 .rb-topline{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+/* Geração automática com a explicação embaixo (avaliação de Nielsen, 2026-12-10) */
+.rb-auto{ display:flex; flex-direction:column; gap:2px; }
+.rb-auto-lbl{ display:inline-flex; gap:8px; align-items:center; font-weight:800; font-size:14px; color:var(--ink); cursor:pointer; }
+.rb-auto-lbl input{ width:18px; height:18px; }
+.rb-auto .rb-meta{ margin:0 0 0 26px; max-width:70ch; }
 .rb-hint{ font-size:13px; color:var(--ink-soft); line-height:1.5; margin:0; max-width:64ch; }
 .rb-h{ font-size:15px; font-weight:800; color:var(--ink); margin:0; }
 .rb-meta{ font-size:13px; color:var(--ink-soft); }
@@ -57,6 +62,14 @@
 /* récap */
 .rb-recap{ background:var(--paper-warm); border:1px solid var(--paper-line); border-radius:var(--radius); padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
 .rb-recap h4{ margin:0; font-size:15px; font-weight:800; }
+/* Récap em acordeão (2026-12-10): fechado por padrão, abre no toque; seta gira ao abrir */
+.rb-recap:not([open]){ gap:0; }
+.rb-recap > summary{ cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:15px; font-weight:800; min-height:32px; }
+.rb-recap > summary::-webkit-details-marker{ display:none; }
+.rb-recap > summary::before{ content:"›"; display:inline-block; font-size:20px; line-height:1; color:var(--ink-soft); transition:transform var(--mov-menu, .15s) ease; }
+.rb-recap[open] > summary::before{ transform:rotate(90deg); }
+.rb-recap > summary:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; border-radius:6px; }
+@media (max-width:640px){ .rb-recap > summary{ min-height:44px; } }
 .rb-recap ol{ margin:0; padding-left:22px; display:flex; flex-direction:column; gap:8px; }
 .rb-recap .rb-q{ font-weight:700; }
 .rb-recap .rb-a{ color:var(--rb-answer); font-weight:800; }
@@ -323,6 +336,8 @@
 .rb-more > summary{ list-style:none; text-align:center; letter-spacing:2px; }
 .rb-more > summary::-webkit-details-marker{ display:none; }
 .rb-more-menu{ display:flex; flex-direction:column; gap:6px; margin-top:6px; padding:8px; background:var(--paper); border:1px solid var(--paper-line); border-radius:12px; }
+.rb-more[open] > summary{ background:var(--paper-warm, var(--paper)); }
+.rb-more-menu .rb-btn{ width:100%; }
 .rb-line input[type=date]{ flex:0 0 auto; width:190px; }
 
 /* Etapa 3 (143): o que foi digitado ao errar e itens com erros seguidos. Vermelho = --rb-wrong/--rb-bad (iguais no fr e no zh). */
