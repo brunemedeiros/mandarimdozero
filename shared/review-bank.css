@@ -68,7 +68,7 @@
 .rb-recap > summary::-webkit-details-marker{ display:none; }
 .rb-recap > summary::before{ content:"›"; display:inline-block; font-size:20px; line-height:1; color:var(--ink-soft); transition:transform var(--mov-menu, .15s) ease; }
 .rb-recap[open] > summary::before{ transform:rotate(90deg); }
-.rb-recap > summary:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; border-radius:6px; }
+.rb-recap > summary:focus-visible{ outline:2px solid var(--seal-red); outline-offset:3px; border-radius:6px; }
 @media (max-width:640px){ .rb-recap > summary{ min-height:44px; } }
 .rb-recap ol{ margin:0; padding-left:22px; display:flex; flex-direction:column; gap:8px; }
 .rb-recap .rb-q{ font-weight:700; }
