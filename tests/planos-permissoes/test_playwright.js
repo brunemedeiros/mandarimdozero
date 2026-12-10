@@ -98,7 +98,7 @@ async function openAs(page, kind, seedCount = 0){
       return { text: m.innerText, href: a && a.getAttribute('href'), btn: a && a.textContent, disabled: document.getElementById('my-create-flashcard-btn').disabled }; });
     const mail = decodeURIComponent(lim.href || '');
     check(`${lang}: no teto o botão Criar trava`, lim.disabled === true, lim);
-    check(`${lang}: aviso de limite fala da conta e do Premium, sem "profbrune"`, /20 cartões próprios ativos/.test(lim.text) && /somando todos os cursos/.test(lim.text) && !/profbrune|administração/.test(lim.text), lim.text);
+    check(`${lang}: aviso de limite fala da conta e do Premium, sem "profbrune"`, /20 cartões próprios ativos/.test(lim.text) && /somando todos os cursos/.test(lim.text) && !/\(profbrune\)|administração/.test(lim.text) /* 2026-12-09: o e-mail de verdade (contato@profbrune.com.br) pode aparecer na linha de reserva; o que não pode é o antigo "(profbrune)" */, lim.text);
     check(`${lang}: botão "Fale com a Prof. Brune" abre o e-mail com assunto e texto preenchidos`, /Fale com a Prof\. Brune/.test(lim.btn) && mail.startsWith('mailto:contato@profbrune.com.br?subject=Quero o Premium (' + course + ')') && mail.includes('Meu usuário: @aluna.teste') && mail.includes('Curso: ' + course), mail);
     if (OUT){
       await page.setViewportSize({ width: 390, height: 844 });
@@ -115,7 +115,7 @@ async function openAs(page, kind, seedCount = 0){
     await page.waitForFunction(() => t('premiumContact.button') === 'Contact Prof. Brune', null, { timeout: 8000 });
     const en = await ev(() => { openFlashcardLimitModal(); const m = document.getElementById('flashcard-limit-modal'); const a = m.querySelector('a[data-premium-contact]'); return { text: m.innerText, href: a && a.getAttribute('href') }; });
     const mailEn = decodeURIComponent(en.href || '');
-    check(`${lang}/en: aviso e botão em inglês`, /Contact Prof\. Brune/.test(en.text) && /on your account, counting all courses/.test(en.text) && !/Fale|conta|Premium:\s*com/.test(en.text), en.text);
+    check(`${lang}/en: aviso e botão em inglês`, /Contact Prof\. Brune/.test(en.text) && /on your account, counting all courses/.test(en.text) && !/Fale|\bconta\b|Premium:\s*com/.test(en.text) /* \bconta\b: o e-mail contato@ da linha de reserva (2026-12-09) não é a palavra "conta" */, en.text);
     check(`${lang}/en: e-mail em inglês com @ e curso`, mailEn.includes("subject=I'd like Premium (" + (lang === 'fr' ? 'French' : 'Mandarin') + ')') && mailEn.includes('My username: @aluna.teste') && !/Olá|Meu usuário/.test(mailEn), mailEn);
     await ev(() => { document.getElementById('flashcard-limit-modal').style.display = 'none'; setUiLang('pt-BR'); });
     await page.waitForFunction(() => t('premiumContact.button') === 'Fale com a Prof. Brune', null, { timeout: 8000 });

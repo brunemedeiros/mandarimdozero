@@ -70,6 +70,10 @@ window.I18N_CATALOG['en'] = {
   'premiumContact.subject': 'I\'d like Premium ({course})', // ALTA -- Etapa 5
   'premiumContact.body': 'Hi, Prof. Brune!\n\nI\'d like to ask for Premium on my account.\n\nMy username: {username}\nCourse: {course}\n\nThank you!', // ALTA -- Etapa 5
   'premiumContact.noUsername': '(no username yet)', // ALTA -- Etapa 5
+  'premiumContact.notOpened': "Email didn't open? Write to {email}", // ALTA
+  'premiumContact.copy': 'Copy email', // ALTA
+  'premiumContact.copied': 'Email copied.', // ALTA
+  'premiumContact.copyFail': "Couldn't copy. The email is {email}", // ALTA
   'flashcardLimit.wouldGenerate': { one: 'This card would create {n} study card, but you only have {remaining} left on your account.', other: 'This card would create {n} study cards, but you only have {remaining} left on your account.' }, // MÉDIA -- política Free; plural real em EN e PT
 
   'flashcardReset.modal.title': '⚠️ Confirm edit', // ALTA
@@ -3939,6 +3943,8 @@ window.I18N_CATALOG['en'] = {
   'rb.typeAria': 'Type', // ALTA
   'rb.unlink': 'Unlink', // ALTA
   'rb.unlinkedDone': 'Student unlinked. Cards already delivered stay with them.', // ALTA
+  'rb.undo': 'Undo', // ALTA
+  'rb.cutUndone': 'Cut undone. The item is back as it was.', // ALTA
   'rb.updatedAt': 'Updated {d}', // ALTA
   'rb.whyMissed': 'Why was it missed?', // ALTA
   'rb.imp.title': 'Import data from the old Review Bank', // ALTA
