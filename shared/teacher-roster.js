@@ -11,16 +11,22 @@
 
 const ROSTER = { list: [], loaded: false, form: null };
 
-// Língua das explicações sugerida = língua da tradução do curso no registro ('en' no português; 'pt' nos outros).
+// Idiomas pelo registro (languages/registry.js), nunca pela chave escrita à mão (tests/registro, 2026-12-10).
+// Língua das explicações: a 1ª língua do site do curso (português -> inglês; francês e chinês -> português).
 function rosterRefLang(lang){
-  const b = typeof LanguageRegistry !== 'undefined' ? LanguageRegistry.baseTranslationLangOf(lang) : null;
-  return b === 'en' ? 'en' : 'pt';
+  const base = (typeof LanguageRegistry !== 'undefined' && LanguageRegistry.baseTranslationLangOf) ? LanguageRegistry.baseTranslationLangOf(lang) : null;
+  return base === 'en' ? 'en' : 'pt';
 }
-// Idiomas do registro, com o que tem mais fichas primeiro (é o que já vem escolhido no "+ Novo aluno").
+// Idioma que abre o formulário de aluno novo e vem primeiro na lista: o português (a maioria dos alunos; pela pasta do site, "pt").
+function rosterDefaultLang(){
+  const pt = typeof LanguageRegistry !== 'undefined' ? LanguageRegistry.byId('pt') : null;
+  return pt ? pt.appKey : (rosterLangs()[0] || '');
+}
+// Todos os idiomas ligados no registro, com o padrão primeiro (hoje: português, francês, chinês; idioma novo entra sozinho).
 function rosterLangs(){
-  const keys = typeof LanguageRegistry !== 'undefined' ? LanguageRegistry.appKeys(true) : [];
-  const n = k => ROSTER.list.filter(f => f.language_app_key === k).length;
-  return keys.map((k, i) => ({ k, i, n: n(k) })).sort((a, b) => b.n - a.n || a.i - b.i).map(x => x.k);
+  const all = typeof LanguageRegistry !== 'undefined' ? LanguageRegistry.appKeys(true) : [];
+  const pt = typeof LanguageRegistry !== 'undefined' ? LanguageRegistry.byId('pt') : null;
+  return pt && all.includes(pt.appKey) ? [pt.appKey].concat(all.filter(k => k !== pt.appKey)) : all;
 }
 function rosterNorm(s){ return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
 
@@ -90,8 +96,8 @@ function rosterTableHTML(aba, busca){
 // ---------- Janela da ficha ----------
 function rosterFormFrom(f){
   return {
-    id: f ? f.id : null, name: f ? f.name : '', language_app_key: f ? f.language_app_key : (rosterLangs()[0] || null),
-    reference_language: f ? f.reference_language : rosterRefLang(rosterLangs()[0]), status: f ? f.status : 'ativo', agent_managed: !!(f && f.agent_managed),
+    id: f ? f.id : null, name: f ? f.name : '', language_app_key: f ? f.language_app_key : rosterDefaultLang(),
+    reference_language: f ? f.reference_language : 'en', status: f ? f.status : 'ativo', agent_managed: !!(f && f.agent_managed),
     notebook_id: f ? (f.notebook_id || '') : '', notebook_orig: f ? (f.notebook_id || '') : '',
     agenda_names: f ? (f.agenda_names || []).slice() : [], agenda_orig: JSON.stringify(f ? (f.agenda_names || []) : []),
     last_entry_read: f ? (f.last_entry_read || '') : '', last_orig: f ? (f.last_entry_read || '') : '',
