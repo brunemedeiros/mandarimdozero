@@ -70,6 +70,17 @@ Testes: `tests/banco-revisao/test_playwright.js` 1020/1020 (também 1193/1193 co
 `tests/i18n/test_playwright.js` 215/215. `tests/i18n/test_i18n_unit.js` 2335/2341: as 6 falhas já existem na `main` (chaves `review.panel.tag*` e bloco CSS de Amigos).
 O motor da rotina do Banco não mudou (só `review-bank-model.js`/`review-bank-import.js` entram nele): sem novo deploy.
 
+## Prévias de 2026-12-10 (4º pedido; aguardam aprovação da dona)
+
+- **"Crie uma senha nova" com visual de carta** (como o "Link a caminho!"): sai o cadeado 🔒; a marca no topo, envelope com a
+  faixa de correio aéreo, selo com o logo, "De Prof. Brune" e "Para <e-mail da conta>" (some se a conta não tiver e-mail), as 2
+  senhas dentro da carta e o botão embaixo. Ao salvar, cai o carimbo "Senha salva" ("Saved" em inglês; "Senha trocada" não cabia
+  no círculo) e a pessoa entra 1,1 s depois (0,3 s com animação reduzida). Chave nova `gate.newPass.stamp`. `.fp-carimbo[hidden]`
+  precisa de `display:none` (a regra do carimbo usa `display:grid`, que vence o atributo `hidden`).
+  Teste: `tests/login-obrigatorio/test_playwright.js` 136/136 (3 conferências novas da carta).
+- **Editar perfil, bloco "Compartilhe sua jornada"** sem 👥 e ✅, em 2 colunas (commit 78eb60ac).
+- **Motor da rotina do Banco regerado** (só os nomes da 1ª lição de cada curso, que a rotina não usa): sem deploy.
+
 ## Pendentes (não pedidos ainda)
 
 | Tela | Regra | Grav. | Correção sugerida |

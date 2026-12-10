@@ -4590,6 +4590,7 @@ window.I18N_CATALOG['en'] = {
   'gate.newPass.mismatch': 'The two passwords don\'t match.', // ALTA
   'gate.newPass.same': 'The new password has to be different from the old one.', // ALTA
   'gate.newPass.failed': 'Couldn\'t save right now. Ask for a new link in "Forgot your password?".', // ALTA
+  'gate.newPass.stamp': 'Saved', // ALTA (needs_review)
   'gate.newPass.saved': 'New password saved!', // ALTA
   'gate.link.confirmar.title': 'Activate your account', // ALTA
   'gate.link.confirmar.sub': 'Tap the button to confirm your email and log in.', // ALTA
