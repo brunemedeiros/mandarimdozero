@@ -31,6 +31,11 @@ const SAFE = { fr: 'conj1', zh: 'hanzi1', pt: 'listen10' };
         STATE.daily.reviewsDone = feito; STATE.daily.speedReviewSessions = feito;
       };
       const semCartao = () => { window.trueDueReviewCount = () => 0; window.speedReviewTodayCount = () => 0; };
+      // 0) P-132: antes de os cartões entrarem (boot ainda carregando) ou com a busca de cartões falha, não troca
+      semCartao(); preparar('speedReview1', 1, 0);
+      CARDS_READY_FOR_MISSIONS = false; res.antesDeCarregar = swapImpossibleRevisaoMission();
+      CARDS_READY_FOR_MISSIONS = true; CARD_FETCH_FAILED.teacher = true; res.buscaFalhou = swapImpossibleRevisaoMission();
+      CARD_FETCH_FAILED.teacher = false; res.intacta = STATE.daily.missions[1].id;
       // 1) sem cartão e não cumprida: troca para a segura, uma vez
       semCartao(); preparar('speedReview1', 1, 0);
       res.trocou = swapImpossibleRevisaoMission();
@@ -52,6 +57,8 @@ const SAFE = { fr: 'conj1', zh: 'hanzi1', pt: 'listen10' };
       return res;
     });
     const safe = SAFE[site];
+    ok(r.antesDeCarregar === false, `${site}: P-132: cartões ainda não carregados, não troca`);
+    ok(r.buscaFalhou === false && r.intacta === 'speedReview1', `${site}: P-132: busca de cartões da professora falhou, não troca`, r);
     ok(r.trocou === true && r.depois === safe, `${site}: Revisão rápida sem cartão vira a missão segura (${safe})`, r);
     ok(r.marca === 'speedReview1', `${site}: guarda qual missão foi trocada`, r.marca);
     ok(r.outras[0] === 'streak1' && r.outras[1] === 'xp50', `${site}: as outras duas missões não mudam`, r.outras);
