@@ -1104,7 +1104,7 @@
      "resposta": false,
      "frase_do_painel": "Excuse-moi !",
      "traducao_do_painel": {
-      "pt-BR": "Desculpa!",
+      "pt-BR": "Com licença! / Desculpa!",
       "en": null
      },
      "explicacao": {
@@ -1137,7 +1137,7 @@
      ],
      "resposta": "Excusez-moi !",
      "traducao_do_painel": {
-      "pt-BR": "Com licença!",
+      "pt-BR": "Com licença! / Desculpe!",
       "en": null
      },
      "explicacao": {
@@ -1211,11 +1211,11 @@
       ],
       [
        "excuse-moi",
-       "desculpa (informal)"
+       "com licença, desculpa (informal)"
       ],
       [
        "excusez-moi",
-       "com licença (formal)"
+       "com licença, desculpe (formal)"
       ],
       [
        "merci",
@@ -2817,7 +2817,7 @@
     },
     {
      "fr": "Excuse-moi !",
-     "pt-BR": "Desculpa! (com amigos)",
+     "pt-BR": "Com licença! / Desculpa! (com amigos)",
      "en": null
     },
     {

@@ -303,9 +303,9 @@
      "id": "g4-ex-estcequelle",
      "tipo": "complete",
      "antes": "Est-ce ",
-     "depois": "elle habite au Brésil ?",
+     "depois": "il habite au Brésil ?",
      "traducao": {
-      "pt-BR": "Ela mora no Brasil?",
+      "pt-BR": "Ele mora no Brasil?",
       "en": null
      },
      "opcoes": [
@@ -313,10 +313,10 @@
       "que "
      ],
      "resposta": "qu'",
-     "frase_completa": "Est-ce qu'elle habite au Brésil ?",
+     "frase_completa": "Est-ce qu'il habite au Brésil ?",
      "distrator": "grafia",
      "explicacao": {
-      "pt-BR": "<b>Est-ce qu'</b> + sujeito com vogal: <b>est-ce qu'elle</b>.",
+      "pt-BR": "<b>Est-ce qu'</b> + sujeito com vogal: <b>est-ce qu'il</b>.",
       "en": null
      },
      "explicacao_erro": {

@@ -711,10 +711,7 @@ motivo e a ficha); o que ficou para depois e os passos manuais, relistando as pe
 
 ## 6. O que fica em aberto
 
-**Para a dona decidir**
-1. **Regra 12 do `15` (versão grátis das gramáticas)**: o texto ainda diz que todo conceito de uma gramática Premium precisa antes de uma
-   versão grátis, "nota breve ou formulação clara"; a decisão 285 afrouxou para "basta uma menção breve numa lição anterior" (`G1`). Em
-   aberto até a dona responder (382).
+**Para a dona decidir**: nada em aberto do módulo 1 (a regra 12 do `15` foi atualizada para a menção breve da 285 na decisão 386).
 
 **Resolvidos em 382**: a expressão fixa *Qu'est-ce que tu fais / vous faites dans la vie ?* na unidade 7 fica (a dona não aceita ensinar
 *faire* antes); os rótulos só no par formal / informal da nota do *Pardon* ficam (`N6`); erro factual em unidade aprovada se corrige e se

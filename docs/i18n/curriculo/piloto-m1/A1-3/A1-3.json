@@ -1339,19 +1339,19 @@
       "en": null
      },
      "opcoes": [
-      "huit",
-      "uit"
+      "sept",
+      "huit"
      ],
      "resposta": "huit",
      "frase_completa": "J'ai huit ans.",
-     "distrator": "grafia",
+     "distrator": "outra palavra",
      "explicacao": {
-      "pt-BR": "O <b>h</b> de <b>huit</b> não se pronuncia, mas se escreve; o <b>t</b> do fim soa.",
+      "pt-BR": "Oito anos: <b>huit</b>. O <b>h</b> não se pronuncia, mas se escreve; o <b>t</b> do fim soa.",
       "en": null
      },
      "explicacao_erro": {
-      "uit": {
-       "pt-BR": "O <b>h</b> não soa, mas se escreve. ",
+      "sept": {
+       "pt-BR": "<b>Sept</b> é sete. ",
        "en": null
       }
      }
@@ -1393,8 +1393,8 @@
       "en": null
      },
      "opcoes": [
-      "J'ai dix ans.",
       "J'ai deux ans.",
+      "J'ai dix ans.",
       "Je suis dix ans."
      ],
      "resposta": "J'ai dix ans.",

@@ -2461,16 +2461,16 @@
       {
        "id": "u5-ex-huit",
        "opcoes": [
-        "huit",
-        "uit"
+        "sept",
+        "huit"
        ],
        "resposta": "huit"
       },
       {
        "id": "u5-ex-dix",
        "opcoes": [
-        "J'ai dix ans.",
         "J'ai deux ans.",
+        "J'ai dix ans.",
         "Je suis dix ans."
        ],
        "resposta": "J'ai dix ans."
@@ -3537,16 +3537,16 @@
      "id": "g4-ex-estcequelle",
      "tipo": "complete",
      "antes": "Est-ce ",
-     "depois": "elle habite au Brésil ?",
-     "traducao": "Ela mora no Brasil?",
+     "depois": "il habite au Brésil ?",
+     "traducao": "Ele mora no Brasil?",
      "opcoes": [
       "qu'",
       "que "
      ],
      "resposta": "qu'",
-     "frase_completa": "Est-ce qu'elle habite au Brésil ?",
+     "frase_completa": "Est-ce qu'il habite au Brésil ?",
      "distrator": "grafia",
-     "explicacao": "<b>Est-ce qu'</b> + sujeito com vogal: <b>est-ce qu'elle</b>.",
+     "explicacao": "<b>Est-ce qu'</b> + sujeito com vogal: <b>est-ce qu'il</b>.",
      "explicacao_erro": {
       "que ": "Por pouco! Antes de vogal, o <b>e</b> cai. "
      }
@@ -4413,11 +4413,11 @@
      ],
      [
       "excuse-moi",
-      "desculpa (informal)"
+      "com licença, desculpa (informal)"
      ],
      [
       "excusez-moi",
-      "com licença (formal)"
+      "com licença, desculpe (formal)"
      ],
      [
       "merci",
