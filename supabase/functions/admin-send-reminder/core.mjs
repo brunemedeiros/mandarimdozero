@@ -7,7 +7,7 @@ import { brandEmailHtml, esc } from '../teacher-cards-digest/core.mjs';
 import { splitTitle } from '../notification-cron/email-brand.mjs';
 
 export const APP_URL = 'https://app.profbrune.com.br/';
-export const SITE_OF = { frances: 'fr', mandarim: 'zh' }; // Português fica sem lembrete até o site pt abrir (decisão da autora, 2026-11-29)
+export const SITE_OF = { frances: 'fr', mandarim: 'zh', portugues: 'pt' }; // Português desde a 175 (P-086, 2026-12-10)
 export const MAX_SUBJECT = 120;
 export const MAX_BODY = 2000;
 export const REPLY_TO = 'contato@profbrune.com.br';

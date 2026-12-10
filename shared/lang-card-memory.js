@@ -111,7 +111,11 @@
         var id = String(e.id);
         if (e.firstLearnedDate && (!firstDate[id] || String(e.firstLearnedDate) < String(firstDate[id]))) firstDate[id] = e.firstLearnedDate;
         if (!Object.prototype.hasOwnProperty.call(byId, id)){ ids.push(id); byId[id] = e; source[id] = li; return; }
-        if (compareHistory(e, byId[id]) > 0){ byId[id] = e; source[id] = li; }
+        var cmp = compareHistory(e, byId[id]);
+        if (cmp > 0){ byId[id] = e; source[id] = li; }
+        // P-091 (revisão diária de 2026-12-10): no EMPATE, a marca da aula (bankSeed) nunca se perde. As cópias em _lang gravadas
+        // entre a 168 e o P-085 não têm a marca; sem isto, a cópia sem marca vencia o empate e apagava a marca do bloco do curso.
+        else if (cmp === 0 && e.bankSeed && !byId[id].bankSeed) byId[id] = Object.assign({}, byId[id], { bankSeed: e.bankSeed });
       });
     });
     ids.forEach(function(id){

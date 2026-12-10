@@ -47,6 +47,7 @@
 <link rel="preload" as="script" href="../shared/student-metrics.js">
 <link rel="preload" as="script" href="../shared/teacher-students-ui.js">
 <link rel="preload" as="script" href="../shared/admin-students.js">
+<link rel="preload" as="script" href="../shared/teacher-roster.js">
 <link rel="preload" as="script" href="../shared/admin-plans-ui.js">
 <link rel="preload" as="script" href="../shared/admin-premium.js">
 <link rel="preload" as="script" href="../shared/privacy-draft.js">
@@ -225,6 +226,7 @@ try{
 <link rel="stylesheet" href="../shared/painel/vendor/pico.painel.css">
 <link rel="stylesheet" href="../shared/painel/painel-tokens.css">
 <link rel="stylesheet" href="../shared/painel/painel-componentes.css">
+<link rel="stylesheet" href="../shared/teacher-roster.css">
 <link rel="stylesheet" href="../shared/review-bank.css">
 <link rel="stylesheet" href="../shared/licao-feedback.css">
 <link rel="stylesheet" href="../shared/painel-resposta.css">
@@ -1665,6 +1667,7 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
   border-radius: 12px; padding:10px 12px;
 }
 .dcs-card.done{ border-color: var(--jade); background: rgba(58,115,89,0.06); }
+.dcs-card:disabled{ cursor:default; } /* missão de Revisão sem nada para hoje: não leva a tela vazia (2026-12-04) */
 .dcs-icon-sq{
   flex-shrink:0; width:34px; height:34px; border-radius:10px; font-size:17px;
   display:flex; align-items:center; justify-content:center;
@@ -3310,6 +3313,7 @@ body.lesson-focus .acq-phase-banner{ margin-bottom:10px; padding:4px 12px; }
 </style>
 <!-- Revisão e Decks: comuns aos sites, no mesmo ponto onde as regras estavam (etapa 2a do CSS comum) -->
 <link rel="stylesheet" href="../shared/revisao-decks.css">
+<link rel="stylesheet" href="../shared/avisos-acao.css">
 <!-- Perfil, Configurações e painéis: comuns aos sites, no mesmo ponto onde as regras estavam (etapa 2b do CSS comum) -->
 <link rel="stylesheet" href="../shared/paineis-config.css">
 <style>
@@ -4377,6 +4381,7 @@ body.lesson-focus .acq-phase-banner{ margin-bottom:10px; padding:4px 12px; }
 <script src="../shared/student-metrics.js"></script>
 <script src="../shared/teacher-students-ui.js"></script>
 <script src="../shared/admin-students.js"></script>
+<script src="../shared/teacher-roster.js"></script>
 <script src="../shared/admin-plans-ui.js"></script>
 <script src="../shared/admin-premium.js"></script>
 <script src="../shared/privacy-draft.js"></script>

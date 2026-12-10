@@ -70,6 +70,10 @@ window.I18N_CATALOG['en'] = {
   'premiumContact.subject': 'I\'d like Premium ({course})', // ALTA -- Etapa 5
   'premiumContact.body': 'Hi, Prof. Brune!\n\nI\'d like to ask for Premium on my account.\n\nMy username: {username}\nCourse: {course}\n\nThank you!', // ALTA -- Etapa 5
   'premiumContact.noUsername': '(no username yet)', // ALTA -- Etapa 5
+  'premiumContact.notOpened': "Email didn't open? Write to {email}", // ALTA
+  'premiumContact.copy': 'Copy email', // ALTA
+  'premiumContact.copied': 'Email copied.', // ALTA
+  'premiumContact.copyFail': "Couldn't copy. The email is {email}", // ALTA
   'flashcardLimit.wouldGenerate': { one: 'This card would create {n} study card, but you only have {remaining} left on your account.', other: 'This card would create {n} study cards, but you only have {remaining} left on your account.' }, // MÉDIA -- política Free; plural real em EN e PT
 
   'flashcardReset.modal.title': '⚠️ Confirm edit', // ALTA
@@ -2989,6 +2993,7 @@ window.I18N_CATALOG['en'] = {
   'admin.overview.rem.why.daily_cap': 'You already sent 15 reminders today. You can send more tomorrow.', // ALTA
   'admin.overview.rem.why.no_email': 'This account has no email.', // ALTA
   'admin.overview.rem.why.language_unavailable': 'The Portuguese site is not open yet.', // ALTA
+  'admin.overview.rem.why.no_cards': '{name} has no teacher cards in Portuguese yet. The Portuguese site only has Review, so the reminder waits until there are cards.', // ALTA
   'admin.overview.rem.why.not_linked': 'This account is no longer linked to you in this language.', // ALTA
   'admin.overview.rem.why.other': 'It cannot be sent right now.', // ALTA
   'admin.overview.rem.err.weekly_limit': 'A reminder already went to this person in the last 7 days.', // ALTA
@@ -2996,6 +3001,7 @@ window.I18N_CATALOG['en'] = {
   'admin.overview.rem.err.daily_cap': 'You already sent 15 reminders today. You can send more tomorrow.', // ALTA
   'admin.overview.rem.err.no_email': 'This account has no email.', // ALTA
   'admin.overview.rem.err.language_unavailable': 'The Portuguese site is not open yet.', // ALTA
+  'admin.overview.rem.err.no_cards': 'This account has no teacher cards in Portuguese yet.', // ALTA
   'admin.overview.rem.err.not_linked': 'This account is no longer linked to you in this language.', // ALTA
   'admin.overview.rem.err.invalid_subject': 'Write a subject (up to 120 characters).', // ALTA
   'admin.overview.rem.err.invalid_body': 'Write the message (up to 2,000 characters).', // ALTA
@@ -3189,6 +3195,74 @@ window.I18N_CATALOG['en'] = {
   'perm.review_bank': 'Review Bank (automatic cards for the student)', // ALTA -- Etapa 5 (antes aparecia em português)
   'plans.chip.premium': 'Premium', // ALTA
   'panel.students.inviteSoon': 'For now, students are linked by the admin. Soon you will be able to invite a student, who accepts from their own profile.', // ALTA
+  'students.roster.tabs.aria': 'Student groups', // ALTA
+  'students.roster.tab.account': 'With account', // ALTA
+  'students.roster.tab.noAccount': 'No account yet', // ALTA
+  'students.roster.tab.former': 'Former students', // ALTA
+  'students.roster.subtitle': '{conta} with an account · {sem} without an account yet', // ALTA
+  'students.roster.new': '+ New student', // ALTA
+  'students.roster.edit': 'Edit', // ALTA
+  'students.roster.invite': 'Invite', // ALTA
+  'students.roster.editCard': 'Edit record', // ALTA
+  'students.roster.col.agenda': 'Calendar names', // ALTA
+  'students.roster.col.waiting': 'Lessons waiting for the account', // ALTA
+  'students.roster.col.actions': 'Actions', // ALTA
+  'students.roster.waiting.google': '{n} from Google Calendar', // ALTA
+  'students.roster.waiting.notion': '{n} from Notion', // ALTA
+  'students.roster.sub.noAccount': 'no account on the site', // ALTA
+  'students.roster.sub.agent': 'notebook read every night', // ALTA
+  'students.roster.sub.formerAccount': 'former student with an account', // ALTA
+  'students.roster.sub.formerNoAccount': 'former student without an account', // ALTA
+  'students.roster.sub.lessons': '{n} lessons in the history', // ALTA
+  'students.roster.empty.noAccount': 'No students without an account.', // ALTA
+  'students.roster.empty.noAccountHint': 'Use "+ New student" for anyone who does not have an account yet: Google Calendar and Notion will recognize their name right away.', // ALTA
+  'students.roster.empty.former': 'No former students.', // ALTA
+  'students.roster.loadFailed': 'The student records could not be loaded right now. Try "Refresh data".', // ALTA
+  'students.roster.f.newTitle': 'New student', // ALTA
+  'students.roster.f.editTitle': "{name}'s record", // ALTA
+  'students.roster.f.name': 'Name', // ALTA
+  'students.roster.f.lang': 'Language they study', // ALTA
+  'students.roster.f.ref': 'Language of the explanations', // ALTA
+  'students.roster.f.agenda': 'Calendar names (Google Calendar and Notion)', // ALTA
+  'students.roster.f.agendaPh': 'Add a name and press Enter', // ALTA
+  'students.roster.f.agendaHint': 'Write the name as it appears in the event title or in the student column in Notion.', // ALTA
+  'students.roster.f.agendaNone': 'No names yet.', // ALTA
+  'students.roster.f.agendaDel': 'Remove the name {name}', // ALTA
+  'students.roster.f.status': 'Status', // ALTA
+  'students.roster.f.active': 'Active', // ALTA
+  'students.roster.f.archived': 'Former student (archived)', // ALTA
+  'students.roster.f.linkedTo': 'Account on the site: {who}', // ALTA
+  'students.roster.f.hasAccount': 'Already has an account and accepted your invite? Link the record to:', // ALTA
+  'students.roster.f.hasAccountNo': 'Not yet', // ALTA
+  'students.roster.f.more': 'More options (notebook and automatic updates)', // ALTA
+  'students.roster.f.notebook': 'Student notebook (Google Doc, optional)', // ALTA
+  'students.roster.f.agent': 'Update automatically (the nightly routine reads the notebook)', // ALTA
+  'students.roster.f.lastRead': 'Last notebook reading', // ALTA
+  'students.roster.f.lastReadHint': 'The routine reads the notebook from the day after this date. Clear it to read everything again.', // ALTA
+  'students.roster.f.newNote': 'When you save, Google Calendar events and Notion rows with these names leave "To check" and are kept until the student has an account.', // ALTA
+  'students.roster.f.delete': 'Delete record', // ALTA
+  'students.roster.f.save': 'Save', // ALTA
+  'students.roster.f.saveInvite': 'Save and invite', // ALTA
+  'students.roster.f.saveOnly': 'Save only', // ALTA
+  'students.roster.err.name': "Write the student's name.", // ALTA
+  'students.roster.err.notebook': 'This address does not look like a Google Doc. Paste the full document link.', // ALTA
+  'students.roster.err.save': 'Could not save right now. Please try again.', // ALTA
+  'students.roster.err.invite': 'Could not create the invite link right now.', // ALTA
+  'students.roster.nb.title': 'Change the notebook?', // ALTA
+  'students.roster.nb.text': "The nightly routine will start reading {name}'s new notebook.", // ALTA
+  'students.roster.nb.confirm': 'Change the notebook', // ALTA
+  'students.roster.saved': "{name}'s record saved.", // ALTA
+  'students.roster.deleted': "{name}'s record deleted.", // ALTA
+  'students.roster.del.title': "Delete {name}'s record?", // ALTA
+  'students.roster.del.text': '{items} Review Bank items and {recaps} recaps will be deleted. This cannot be undone. To keep everything, choose "Former student (archived)" as the status.', // ALTA
+  'students.roster.del.blockedTitle': "{name}'s record cannot be deleted", // ALTA
+  'students.roster.del.blockedText': 'It already has delivered cards or reviews. To take it off the list, choose "Former student (archived)" as the status.', // ALTA
+  'students.roster.inv.title': 'Invite {name}', // ALTA
+  'students.roster.inv.text': 'Send this link to them. They create an account (or sign in) and accept the invite.', // ALTA
+  'students.roster.inv.after': 'When {name} accepts, the account is linked to this record automatically and the saved Google Calendar and Notion lessons appear in "Logged lessons". The link works only once.', // ALTA
+  'students.roster.ref.en': 'English', // ALTA
+  'students.roster.ref.pt': 'Portuguese', // ALTA
+  'students.roster.ref.fr': 'French', // ALTA
   'students.title': 'Students', // ALTA
   'students.count': { one: '{n} active student', other: '{n} active students' }, // ALTA
   'students.link.btn': 'Link a student', // ALTA
@@ -3583,7 +3657,8 @@ window.I18N_CATALOG['en'] = {
   'rb.colErrors': 'Mistakes (30 days)', // ALTA
   'rb.colReason': 'Most common reason', // ALTA
   'rb.active': 'Active', // ALTA
-  'rb.addStudent': '+ Add student', // ALTA
+  'rb.addStudentInStudents': '+ Add student (in the Students tab)', // ALTA
+  'rb.editStudentInStudents': 'Edit record (in the Students tab)', // ALTA
   'rb.all': 'All', // ALTA
   'rb.allTypes': 'All types', // ALTA
   'rb.answerHidden': 'Answer hidden', // ALTA
@@ -3641,7 +3716,6 @@ window.I18N_CATALOG['en'] = {
   'rb.cutDone': 'Item cut.', // ALTA
   'rb.daysAgo': '{n} days ago', // ALTA
   'rb.edit': 'Edit', // ALTA
-  'rb.editStudent': 'Edit student', // ALTA
   'rb.emptyFilter': 'No items in this filter.', // ALTA
   'rb.emptyStudent': 'No items for this student yet. Add the first one with "+ New item".', // ALTA
   'rb.endAll': 'All correct this round.', // ALTA
@@ -3869,6 +3943,8 @@ window.I18N_CATALOG['en'] = {
   'rb.typeAria': 'Type', // ALTA
   'rb.unlink': 'Unlink', // ALTA
   'rb.unlinkedDone': 'Student unlinked. Cards already delivered stay with them.', // ALTA
+  'rb.undo': 'Undo', // ALTA
+  'rb.cutUndone': 'Cut undone. The item is back as it was.', // ALTA
   'rb.updatedAt': 'Updated {d}', // ALTA
   'rb.whyMissed': 'Why was it missed?', // ALTA
   'rb.imp.title': 'Import data from the old Review Bank', // ALTA
@@ -4439,6 +4515,13 @@ window.I18N_CATALOG['en'] = {
   'gate.login.signupFailed': 'Couldn\'t create your account right now.', // ALTA
   'gate.login.notConfirmed': 'Your account isn\'t confirmed yet. We sent a new code to your email.', // ALTA
   'gate.login.wrong': 'Wrong email or password.', // ALTA
+  // Nielsen review (2026-12-10): "Logging in...", show-password eye and a way out of the wrong-password error
+  'gate.login.submitting': 'Logging in...', // ALTA
+  'gate.login.wrongHelp': 'Forgot your password or signed up with Google?', // ALTA
+  'gate.login.wrongReset': 'Create a new password', // ALTA
+  'gate.login.wrongGoogle': 'Log in with Google', // ALTA
+  'gate.pass.show': 'Show password', // ALTA
+  'gate.pass.hide': 'Hide password', // ALTA
   'gate.forgot.needEmail': 'Type your email in the field above first.', // ALTA
   'gate.forgot.failed': 'Couldn\'t send the email right now.', // ALTA
   'gate.forgot.sent': 'We sent you a link to reset your password.', // ALTA
@@ -4558,6 +4641,8 @@ window.I18N_CATALOG['en'] = {
   'novidades.cena.aula': 'Class', // ALTA
   'novidades.muralProfessora.title': 'Meet the new Board', // ALTA
   'novidades.muralProfessora.text': 'The Board now opens on a home screen with all your classes and students. Each class\'s students are in the People box.', // ALTA
+  'novidades.alunosCadastro.title': 'Adding students now happens in the Students tab', // ALTA
+  'novidades.alunosCadastro.text': 'Use "+ New student" to create a record for someone who has no account yet and send them a link of their own. When they accept, their account is linked to the record automatically. The Review Bank is now just for cards.', // ALTA
   'novidades.engajamento4w.title': 'Engagement over 7 days or 4 weeks', // ALTA
   'novidades.engajamento4w.text': 'In the Engagement block of the Overview, choose "4 weeks" to see who studied little or a lot over the last month, in 4 bands: none, low, medium and high.', // ALTA
   'novidades.fichaAulas.title': 'The student profile is now complete', // ALTA
