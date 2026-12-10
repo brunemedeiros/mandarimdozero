@@ -4655,7 +4655,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'novidades.fichaAulas.title': 'A ficha do aluno ficou completa',
   'novidades.fichaAulas.text': 'Agora a ficha mostra as aulas feitas, a presença, o dever de casa da última aula, a próxima aula e os botões do Meet e do caderno.',
   'novidades.muralAluna.title': 'Seu mural ganhou atalhos',
-  'novidades.muralAluna.text': 'Revisão de hoje, seu caderno e o link da aula agora ficam no seu mural, tudo num lugar só.',
+  'novidades.muralAluna.text': 'A revisão de hoje agora fica no seu mural. Quando a professora colocar, o seu caderno e o link da aula também aparecem aqui.',
   'gate.signup.withEmail': 'Continuar com e-mail',
   'gate.signup.dataTitle': 'Seus dados',
   'gate.signup.dataSub': 'Seu nome e seu @ aparecem no seu perfil.',

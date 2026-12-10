@@ -4635,7 +4635,7 @@ window.I18N_CATALOG['en'] = {
   'novidades.fichaAulas.title': 'The student profile is now complete', // ALTA
   'novidades.fichaAulas.text': 'The profile now shows the classes taken, attendance, the homework from the last class, the next class and buttons for Meet and the notebook.', // ALTA
   'novidades.muralAluna.title': 'Your board has new shortcuts', // ALTA
-  'novidades.muralAluna.text': 'Today\'s review, your notebook and the class link now live on your board, all in one place.', // ALTA
+  'novidades.muralAluna.text': 'Today\'s review now lives on your board. Once your teacher adds them, your notebook and the class link show up here too.', // ALTA
   'gate.signup.withEmail': 'Continue with email', // ALTA
   'gate.signup.dataTitle': 'Your details', // ALTA
   'gate.signup.dataSub': 'Your name and your @ appear on your profile.', // ALTA
