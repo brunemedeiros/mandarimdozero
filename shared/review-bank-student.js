@@ -80,6 +80,17 @@ function bankReviewTargetCard(teacherFlashcardId){
   return (STATE.cards || []).find(c => c.origin === 'teacher' && String(c.rowId) === rowId && !String(c.id).endsWith('-b')) || null;
 }
 
+// P-117 (revisão diária de 2026-12-10): o cartão guarda os ids das notas da aula que já entraram nele (aplicadas ou só confirmadas).
+// Se o ack falhar (sem rede, erro do banco), a próxima leitura traz a mesma nota de novo: ela é só confirmada outra vez, nunca aplicada
+// duas vezes. A lista viaja com o progresso (também na memória por idioma, shared/lang-card-memory.js) e guarda só as últimas 40.
+const BANK_EV_MEMORY = 40;
+function bankEvSeen(card, id){ return !!card && Array.isArray(card.bankEvIds) && card.bankEvIds.indexOf(String(id)) >= 0; }
+function bankEvMark(card, id){
+  const list = Array.isArray(card.bankEvIds) ? card.bankEvIds.slice() : [];
+  if (list.indexOf(String(id)) < 0) list.push(String(id));
+  card.bankEvIds = list.slice(-BANK_EV_MEMORY);
+}
+
 async function applyPendingBankReviews(){
   if (typeof supabaseClient === 'undefined' || typeof CURRENT_USER === 'undefined' || !CURRENT_USER) return 0;
   if (typeof progressLoadedOk !== 'undefined' && !progressLoadedOk) return 0;
@@ -88,31 +99,43 @@ async function applyPendingBankReviews(){
   if (res.error) res = await supabaseClient.rpc('get_my_pending_bank_reviews', { p_language_app_key: APP_KEY });
   const { data, error } = res;
   if (error || !Array.isArray(data) || !data.length) return 0;
+  // Notas de cada cartão juntas: a semente da aula decide quais já estão dentro do estado copiado olhando as do mesmo cartão (P-119).
+  const byCard = new Map();
+  data.forEach(ev => { const k = String(ev.teacher_flashcard_id); if (!byCard.has(k)) byCard.set(k, []); byCard.get(k).push(ev); });
+  const covered = new Map();
   const toAck = [];
-  let applied = 0;
+  let applied = 0, marked = false;
   data.forEach(ev => {
     const card = bankReviewTargetCard(ev.teacher_flashcard_id);
     if (!card) return;
     if (card.flashcardStatus === 'active'){
+      if (bankEvSeen(card, ev.id)){ toAck.push(ev.id); return; } // P-117: já entrou numa leitura anterior; só falta o ack
       const grade = (ev.grade !== undefined && ev.grade !== null) ? Number(ev.grade) : BANK_OUTCOME_GRADE[ev.outcome];
-      // P-084/P-090: cartão que nasceu com o estado do item (bankSeed) e não foi estudado depois: a nota da aula dada ANTES da cópia
-      // JÁ está dentro do estado do item (o Modo aula grava no item). Só confirma (ack), sem aplicar de novo; nota dada depois é aplicada.
-      if (bankSeedCoversEvent(card, ev.created_at)){
+      // P-084/P-090: cartão que nasceu com o estado do item (bankSeed) e não foi estudado depois: a nota da aula que já está dentro
+      // do estado do item (o Modo aula grava no item) só é confirmada (ack), sem aplicar de novo; nota dada depois é aplicada.
+      if (!covered.has(card)) covered.set(card, bankSeedCoveredIds(card, byCard.get(String(ev.teacher_flashcard_id)) || []));
+      if (covered.get(card).has(ev.id)){
         // P-092: a nota da aula conta uma vez no Analytics mesmo quando só é confirmada.
         if (typeof trackReviewAnswer === 'function' && grade >= 0 && grade <= 3) trackReviewAnswer('class_mode', card, grade);
+        bankEvMark(card, ev.id); marked = true;
         toAck.push(ev.id);
         return;
       }
       if (grade === undefined || !(grade >= 0 && grade <= 3)) return;
       applyMemoryGrade(card, grade, new Date(ev.created_at).getTime() || Date.now());
       if (typeof trackReviewAnswer === 'function') trackReviewAnswer('class_mode', card, grade);
+      bankEvMark(card, ev.id); marked = true;
       applied += 1;
     }
     toAck.push(ev.id);
   });
   if (!toAck.length) return 0;
-  if (applied) await saveState();
-  await supabaseClient.rpc('ack_my_bank_reviews', { p_ids: toAck });
+  if (applied || marked) await saveState();
+  // P-117: o ack pode falhar; a marca no cartão (bankEvIds) impede aplicar de novo, e a próxima leitura tenta o ack outra vez.
+  try {
+    const ack = await supabaseClient.rpc('ack_my_bank_reviews', { p_ids: toAck });
+    if (ack && ack.error) console.warn('ack_my_bank_reviews:', ack.error.message || ack.error);
+  } catch (e) { console.warn('ack_my_bank_reviews:', e && e.message); }
   return applied;
 }
 
@@ -122,24 +145,46 @@ async function applyPendingBankReviews(){
 // Regras: 1) cartão com qualquer histórico no site nunca muda; 2) item sem progresso (novo) não muda nada; 3) sem XP, sem sequência,
 // sem conquistas e sem estatística; 4) roda ANTES das respostas pendentes da aula (P-084, revisão diária de 2026-12-04: antes rodava
 // depois e a nota pendente dava histórico ao cartão, que ficava sem o intervalo longo do item); a nota pendente do mesmo dia ou de antes
-// já está no item e só é confirmada (bankSeedCoversEvent; P-090: só a de ANTES da cópia), então nada é contado duas vezes; 5) só conta individual (a 168 não devolve item de Turma). Marca `bankSeed` no cartão: o "Trazer meu progresso"
+// já está no item e só é confirmada (bankSeedCoveredIds; P-090, P-118 e P-119), então nada é contado duas vezes; 5) só conta individual (a 168 não devolve item de Turma). Marca `bankSeed` no cartão: o "Trazer meu progresso"
 // (shared/progresso-trazer.js) sabe que esse histórico veio da aula e deixa o progresso de casa entrar se for mais recente.
-// A nota da aula está DENTRO do estado copiado? (P-090, revisão diária de 2026-12-10: antes comparava só o dia, e uma nota dada no mesmo
-// dia DEPOIS da cópia era confirmada e perdida.) Duas condições, as duas com 1 minuto de folga para relógios diferentes:
-//  1) a nota é de antes da cópia (bankSeed.at, relógio do aparelho da aluna; o horário da nota é do servidor);
-//  2) a nota é de antes da última revisão do item: com o estado FSRS (Modo aula desde a 112) o horário é exato (relógio do aparelho da
-//     professora, gravado junto com a nota); na escada antiga o item só guarda o dia (meio-dia local), então compara por dia.
+// Quais notas da aula estão DENTRO do estado copiado? (P-090, P-118 e P-119, revisões diárias de 2026-12-10.)
+//  - Escada antiga (item vindo do artifact, só guarda o DIA da última revisão, ao meio-dia local): a nota precisa ser de antes da cópia
+//    (bankSeed.at, relógio do aparelho da aluna, com 1 minuto de folga) e do mesmo dia da última revisão ou de antes.
+//  - FSRS (Modo aula desde a 112): o horário da última revisão é exato (relógio do aparelho da professora) e o da nota é do servidor, então
+//    a nota que GEROU a última revisão é a mais próxima dela (até 1 minuto depois, pela diferença dos relógios). Ela e as de antes estão
+//    dentro; as de depois (ex.: o "Refazer" do Modo aula segundos depois) são aplicadas. O horário da cópia não conta (P-118). A nota
+//    escolhida fica guardada em bankSeed.coveredUpTo, para a leitura seguinte não escolher outra quando a 1ª já foi confirmada (P-119).
 const BANK_SEED_CLOCK_SLACK_MS = 60000;
 function bankLocalDay(ms){ const d = new Date(ms); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
 function bankSeedIsLadderTime(ms){ const d = new Date(ms); return d.getHours() === 12 && d.getMinutes() === 0 && d.getSeconds() === 0 && d.getMilliseconds() === 0; }
-function bankSeedCoversEvent(card, createdAt){
-  if (!card || !card.bankSeed || bankCardHasSiteHistory(card)) return false;
-  const ev = new Date(createdAt).getTime(), last = Number(card.bankSeed.lastReview), at = Number(card.bankSeed.at);
-  if (!Number.isFinite(ev) || !Number.isFinite(last)) return false;
-  if (Number.isFinite(at) && ev > at + BANK_SEED_CLOCK_SLACK_MS) return false;
+function bankSeedCoveredIds(card, events){
+  const out = new Set();
+  if (!card || !card.bankSeed || bankCardHasSiteHistory(card)) return out;
+  const last = Number(card.bankSeed.lastReview), at = Number(card.bankSeed.at);
+  if (!Number.isFinite(last)) return out;
+  const evs = (events || []).map(e => ({ id: e.id, t: new Date(e.created_at).getTime() })).filter(e => Number.isFinite(e.t));
   const ladder = typeof card.bankSeed.ladder === 'boolean' ? card.bankSeed.ladder : bankSeedIsLadderTime(last); // marca antiga: pelo meio-dia
-  if (ladder) return bankLocalDay(ev) <= bankLocalDay(last);
-  return ev <= last + BANK_SEED_CLOCK_SLACK_MS;
+  if (ladder){
+    evs.forEach(e => {
+      if (Number.isFinite(at) && e.t > at + BANK_SEED_CLOCK_SLACK_MS) return;
+      if (bankLocalDay(e.t) <= bankLocalDay(last)) out.add(e.id);
+    });
+    return out;
+  }
+  let upTo = Number(card.bankSeed.coveredUpTo);
+  if (!Number.isFinite(upTo)){
+    const cand = evs.filter(e => e.t <= last + BANK_SEED_CLOCK_SLACK_MS);
+    if (!cand.length) return out;
+    upTo = cand.reduce((m, e) => (Math.abs(e.t - last) < Math.abs(m - last) ? e.t : m), cand[0].t);
+    card.bankSeed = Object.assign({}, card.bankSeed, { coveredUpTo: upTo });
+  }
+  evs.forEach(e => { if (e.t <= upTo) out.add(e.id); });
+  return out;
+}
+// Uma nota só (testes e diagnóstico): as mesmas regras, sem outras notas do mesmo cartão para comparar.
+function bankSeedCoversEvent(card, createdAt){
+  const probe = card && card.bankSeed ? Object.assign({}, card, { bankSeed: Object.assign({}, card.bankSeed) }) : card;
+  return bankSeedCoveredIds(probe, [{ id: '__one', created_at: createdAt }]).has('__one');
 }
 function bankCardHasSiteHistory(card){
   if (!card) return true;
