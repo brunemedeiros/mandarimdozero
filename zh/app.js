@@ -32,29 +32,7 @@ keepStudyVoiceAwake(); // shared/core/voz.js
 
 
 // ---------- Ordem dos traços (Hanzi Writer) — modo animação ----------
-// Etapa 4 da abertura mais leve (2026-12-09, docs/historico/41-abertura-mais-leve.md): a biblioteca vem do jsdelivr só quando
-// a aluna for usar (✍️ ou o passo "Escrever" da lição de hanzi), com o mesmo lacre (SRI) que tinha no <head>. Antes ela vinha
-// na abertura, de outro servidor, e travava a montagem da página. Os desenhos de cada caractere já vinham de lá na hora do uso.
-// Uma vez só; se falhar (sem internet), a próxima tentativa busca de novo. Endereço liberado na CSP por scripts/csp-atualizar.js.
-const HANZI_WRITER_SRC = 'https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js';
-const HANZI_WRITER_SRI = 'sha384-p2WzfM2NW1JYnm3bFTXjUZyzgPx3NMnP4qIJN5M+PqItIAWRvwKyM7f/ZdFLFUad';
-let hanziWriterPromise = null;
-function carregarHanziWriter(){
-  if (typeof HanziWriter !== 'undefined') return Promise.resolve(true);
-  if (!hanziWriterPromise){
-    hanziWriterPromise = new Promise(resolve => {
-      const s = document.createElement('script');
-      s.src = HANZI_WRITER_SRC;
-      s.integrity = HANZI_WRITER_SRI;
-      s.crossOrigin = 'anonymous';
-      s.async = true;
-      s.onload = () => resolve(typeof HanziWriter !== 'undefined');
-      s.onerror = () => { s.remove(); resolve(false); };
-      document.head.appendChild(s);
-    }).then(ok => { if (!ok) hanziWriterPromise = null; return ok; });
-  }
-  return hanziWriterPromise;
-}
+const HANZI_WRITER_SUPPORTED = typeof HanziWriter !== 'undefined';
 
 function strokeBtnHTML(hanziText){
   const safe = hanziText.replace(/"/g, '&quot;');
@@ -79,9 +57,8 @@ function extractHanziChars(text){
 }
 
 let strokeWriterInstances = [];
-let strokeModalOpenSeq = 0; // a janela mais recente vence (abrir de novo ou fechar enquanto a biblioteca chega)
 
-async function openStrokeModal(hanziText){
+function openStrokeModal(hanziText){
   const chars = extractHanziChars(hanziText);
   const modal = document.getElementById('stroke-modal');
   const titleEl = document.getElementById('stroke-modal-title');
@@ -89,19 +66,11 @@ async function openStrokeModal(hanziText){
 
   titleEl.textContent = t('zh.stroke.title', { hanzi: hanziText });
 
-  if (chars.length && typeof HanziWriter === 'undefined'){
-    const seq = ++strokeModalOpenSeq;
-    strokeWriterInstances = [];
-    bodyEl.innerHTML = loadingHTML(t('loading.strokes'));
+  if (!HANZI_WRITER_SUPPORTED){
+    bodyEl.innerHTML = `<p class="stroke-unavailable">${t('zh.stroke.loadFailed')}</p>`;
     modal.style.display = 'flex';
-    const ok = await carregarHanziWriter();
-    if (seq !== strokeModalOpenSeq || modal.style.display === 'none') return;
-    if (!ok){
-      bodyEl.innerHTML = `<p class="stroke-unavailable">${t('zh.stroke.loadFailed')}</p>`;
-      return;
-    }
+    return;
   }
-  ++strokeModalOpenSeq;
 
   if (!chars.length){
     bodyEl.innerHTML = `<p class="stroke-unavailable">${t('zh.stroke.noChars')}</p>`;
@@ -2168,7 +2137,6 @@ function renderHanziViewCard(char, contentEl, nextBtn){
     speakChinese(char.char, contentEl.querySelector('.audio-btn'), true);
   }
 
-  carregarHanziWriter(); // já pede a biblioteca para o passo "Escrever" abrir pronto
   nextBtn.textContent = t('zh.hanzi.nowWriteArrow');
   nextBtn.style.display = 'flex';
   nextBtn.onclick = () => {
@@ -2192,21 +2160,17 @@ function renderHanziWriteCard(char, contentEl, nextBtn){
   `;
   nextBtn.style.display = 'none'; // avança automaticamente ao completar o desenho
 
-  // Biblioteca baixada só agora (normalmente já chegou: o passo "Ver" pede antes). Se a aluna saiu da tela enquanto
-  // chegava, não desenha nada.
   if (typeof HanziWriter === 'undefined'){
-    const target = document.getElementById('hanzi-write-target');
-    target.innerHTML = loadingHTML(t('loading.strokes'));
-    carregarHanziWriter().then(ok => {
-      if (!target.isConnected) return;
-      if (ok) renderHanziWriteCard(char, contentEl, nextBtn);
-      else showHanziWriterUnavailable(nextBtn);
-    });
+    document.getElementById('hanzi-write-target').innerHTML =
+      `<p class="stroke-unavailable">${t('zh.hanzi.writerNotLoaded')}</p>`;
+    // Sem o recurso, permite seguir em frente mesmo assim pra não travar o app.
+    nextBtn.style.display = 'flex';
+    nextBtn.textContent = t('common.continueArrow');
+    nextBtn.onclick = () => advanceHanziAfterWrite();
     return;
   }
 
   const feedbackEl = document.getElementById('hanzi-write-feedback');
-
 
   const writer = HanziWriter.create('hanzi-write-target', char.char, {
     width: 220,
@@ -2256,15 +2220,6 @@ function renderHanziWriteCard(char, contentEl, nextBtn){
     writer.hideCharacter();
     startQuiz();
   });
-}
-
-// Sem a biblioteca (sem internet), deixa seguir em frente para não travar a lição.
-function showHanziWriterUnavailable(nextBtn){
-  document.getElementById('hanzi-write-target').innerHTML =
-    `<p class="stroke-unavailable">${t('zh.hanzi.writerNotLoaded')}</p>`;
-  nextBtn.style.display = 'flex';
-  nextBtn.textContent = t('common.continueArrow');
-  nextBtn.onclick = () => advanceHanziAfterWrite();
 }
 
 function advanceHanziAfterWrite(){

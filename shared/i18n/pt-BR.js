@@ -4755,7 +4755,6 @@ window.I18N_CATALOG['pt-BR'] = {
   'loading.muralSide': 'Carregando as informações da turma...',
   'loading.myClasses': 'Carregando suas aulas...',
   'loading.notion': 'Carregando o Notion...',
-  'loading.strokes': 'Carregando a ordem dos traços...',
   'loading.myCards': 'Carregando seus cartões...',
   'loading.googleCalendar': 'Carregando a Google Agenda...',
   'loading.calendarLink': 'Carregando o link da agenda...',

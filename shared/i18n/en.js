@@ -4736,7 +4736,6 @@ window.I18N_CATALOG['en'] = {
   'loading.muralSide': 'Loading class details...', // ALTA
   'loading.myClasses': 'Loading your classes...', // ALTA
   'loading.notion': 'Loading Notion...', // ALTA
-  'loading.strokes': 'Loading the stroke order...', // ALTA
   'loading.myCards': 'Loading your cards...', // ALTA
   'loading.googleCalendar': 'Loading Google Calendar...', // ALTA
   'loading.calendarLink': 'Loading the calendar link...', // ALTA
