@@ -11,7 +11,17 @@
 
 const ROSTER = { list: [], loaded: false, form: null };
 
-function rosterRefLang(lang){ return lang === 'portugues' ? 'en' : 'pt'; }
+// Língua das explicações sugerida = língua da tradução do curso no registro ('en' no português; 'pt' nos outros).
+function rosterRefLang(lang){
+  const b = typeof LanguageRegistry !== 'undefined' ? LanguageRegistry.baseTranslationLangOf(lang) : null;
+  return b === 'en' ? 'en' : 'pt';
+}
+// Idiomas do registro, com o que tem mais fichas primeiro (é o que já vem escolhido no "+ Novo aluno").
+function rosterLangs(){
+  const keys = typeof LanguageRegistry !== 'undefined' ? LanguageRegistry.appKeys(true) : [];
+  const n = k => ROSTER.list.filter(f => f.language_app_key === k).length;
+  return keys.map((k, i) => ({ k, i, n: n(k) })).sort((a, b) => b.n - a.n || a.i - b.i).map(x => x.k);
+}
 function rosterNorm(s){ return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
 
 async function rosterLoad(){
@@ -80,8 +90,8 @@ function rosterTableHTML(aba, busca){
 // ---------- Janela da ficha ----------
 function rosterFormFrom(f){
   return {
-    id: f ? f.id : null, name: f ? f.name : '', language_app_key: f ? f.language_app_key : 'portugues',
-    reference_language: f ? f.reference_language : 'en', status: f ? f.status : 'ativo', agent_managed: !!(f && f.agent_managed),
+    id: f ? f.id : null, name: f ? f.name : '', language_app_key: f ? f.language_app_key : (rosterLangs()[0] || null),
+    reference_language: f ? f.reference_language : rosterRefLang(rosterLangs()[0]), status: f ? f.status : 'ativo', agent_managed: !!(f && f.agent_managed),
     notebook_id: f ? (f.notebook_id || '') : '', notebook_orig: f ? (f.notebook_id || '') : '',
     agenda_names: f ? (f.agenda_names || []).slice() : [], agenda_orig: JSON.stringify(f ? (f.agenda_names || []) : []),
     last_entry_read: f ? (f.last_entry_read || '') : '', last_orig: f ? (f.last_entry_read || '') : '',
@@ -103,7 +113,7 @@ function rosterFreeAccounts(lang){
 
 function rosterDialogHTML(){
   const f = ROSTER.form, edit = !!f.id;
-  const langs = ['portugues', 'frances', 'mandarim'];
+  const langs = rosterLangs();
   const refs = ['en', 'pt', 'fr'];
   const accounts = edit && !f.linked_student_id && !f.classroom_id ? rosterFreeAccounts(f.language_app_key) : [];
   const linkedLink = f.linked_student_id ? (STUDENT_VIEW.links || []).find(l => l.student_id === f.linked_student_id && l.language_app_key === f.language_app_key) : null;
