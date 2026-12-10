@@ -219,7 +219,7 @@ function reportsRefreshList(){
   const box = document.querySelector('[data-reports-lista]');
   if (!box) return;
   const L = ADMIN_REPORTS_LABELS;
-  box.innerHTML = trpListHTML(trpFilterReports(ADMIN_REPORTS_CACHE, ADMIN_REPORTS_STATE.busca, L), ADMIN_REPORTS_CACHE.length, L, ADMIN_REPORTS_VIEW.truncated);
+  box.innerHTML = trpListHTML(trpFilterReports(ADMIN_REPORTS_CACHE, ADMIN_REPORTS_STATE.busca, L), ADMIN_REPORTS_CACHE.length, L, ADMIN_REPORTS_VIEW.truncated, ADMIN_REPORTS_STATE);
 }
 
 // Busca de novo no servidor (filtros de status, tipo e idioma) e atualiza só a lista, sem refazer a página (mantém o foco e a busca).
