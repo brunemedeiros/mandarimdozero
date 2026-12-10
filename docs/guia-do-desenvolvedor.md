@@ -94,6 +94,7 @@ Regras de código: `.claude/rules/qualidade-de-codigo.md`. Regras por área: `.c
   Laboratório de áudio para ouvir a voz do site antes de decidir: Action "Áudio TTS" (`fr/scripts/audio_lab.py`, modos `entonacao` e `ligacao`; artefato `laboratorio-audio`).
   Maquete clicável gerada dos rascunhos (lista `RASCUNHOS` do `docs/i18n/curriculo/maquete-licao-curta/gerar.js`; unidade nova = uma linha ali; `fonte.html`
   tem só o desenho e os comentários `WHY`; tela sem comentário mostra o nome do tipo).
+  Teste de navegador da maquete: `node tests/curriculo/maquete/andar.js <unidade> [--tema=] [--largura=] [--fotos=] [--telas=]` percorre todas as lições respondendo certo e conta telas e erros de JS (`tests/curriculo/maquete/LEIA-ME.md`); tipo de tela novo na maquete = caso novo em `agir()`.
   Voz da professora (todo texto que fala com o aluno): `docs/voz-da-professora.md`.
 - **Como mudar:** texto de tela ou nota só no rascunho (nunca no `index.html`, que é gerado); depois `node .../maquete-licao-curta/gerar.js`
   (`--antes=<commit>` mostra o texto anterior ao lado, para revisão).
