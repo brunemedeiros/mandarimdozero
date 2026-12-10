@@ -726,7 +726,8 @@ async function muralSideHTML(ctx, data){
       </section>`);
     const my = await muralMyClassLinks();
     const room = ctx.classroomId ? (my.classrooms || []).find(x => x.id === ctx.classroomId) : null;
-    const meet = (room && room.meet_url) || my.meet_url || '';
+    // Mural da turma: só o Meet da turma; o Meet individual é só do mural individual (P-097).
+    const meet = (ctx.classroomId ? room && room.meet_url : my.meet_url) || '';
     const nb = my.notebook_url || '';
     if (meet || nb) parts.push(`
       <section class="mc-card mc-links-card">
@@ -1121,7 +1122,7 @@ async function renderMuralHome(wrap, classrooms, roster){
   wrap.querySelectorAll('[data-mural-card-review]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.muralCardReview;
     // Banco de Revisão já aberto no aluno do Banco ligado a esta conta/turma (review-bank.js lê RB.openFor).
-    if (typeof RB !== 'undefined') RB.openFor = k.startsWith('c:') ? { classroomId: Number(k.slice(2)) } : { studentId: k.slice(2) };
+    if (typeof RB !== 'undefined') RB.openFor = { lang: APP_KEY, ...(k.startsWith('c:') ? { classroomId: Number(k.slice(2)) } : { studentId: k.slice(2) }) };
     TEACHER_PANEL_STATE.cardsSub = 'bank';
     switchTeacherPanelSection('flashcards');
   }));

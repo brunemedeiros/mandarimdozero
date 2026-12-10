@@ -3611,6 +3611,8 @@ window.I18N_CATALOG['pt-BR'] = {
   // ---- Banco de Revisão (Professora > Cartões) ----
   'rb.sub.cards': 'Cartões',
   'rb.sub.bank': 'Banco de Revisão',
+  'rb.openForNoStudent': 'Este aluno ainda não tem ficha no Banco de Revisão deste idioma. Escolha o aluno na lista.',
+  'rb.openForNoClass': 'Esta turma ainda não está ligada a uma ficha do Banco de Revisão deste idioma. Escolha na lista.',
   'rb.intro': 'Tudo o que sai dos cadernos de aula. Escolha um aluno, aprove ou corte os itens. Itens de alunos com conta viram cartões em Cartões da professora. Os itens com dúvida ficam em Pendentes para você conferir.',
   'rb.autoLabel': 'Gerar cartões automaticamente',
   'rb.autoOn': 'Geração automática ligada.',

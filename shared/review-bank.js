@@ -121,8 +121,11 @@ async function renderReviewBankView(){
   // Atalho "Revisão" do Início do Mural (shared/mural.js): abre no aluno do Banco ligado à conta ou à turma, se houver.
   if (RB.openFor){
     const f = RB.openFor; RB.openFor = null;
-    const hit = RB.students.find(x => x.status !== 'arquivado' && (f.classroomId ? x.classroom_id === f.classroomId : x.linked_student_id === f.studentId));
+    // Só a ficha do idioma deste site: a mesma conta pode ter ficha em francês e em português (P-094).
+    const hit = RB.students.find(x => x.status !== 'arquivado' && (!f.lang || x.language_app_key === f.lang)
+      && (f.classroomId ? x.classroom_id === f.classroomId : x.linked_student_id === f.studentId));
     if (hit){ RB.cur = hit.id; RB.view = 'students'; rbLs.set('cur', hit.id); rbLs.set('view', 'students'); }
+    else showToast(rbt(f.classroomId ? 'openForNoClass' : 'openForNoStudent'));
   }
   if (RB.cur && !RB.itemsBy[RB.cur]) { try { await rbLoadStudentData(RB.cur); } catch (e) { console.error(e); } }
   rbRender();
