@@ -34,3 +34,8 @@ chegarem; conforme a corrida, o seletor ficava com "Unidade", "Todas as unidades
 porque o painel está arquivado. Conserto: `repaintExportForUiLanguage` (`shared/anki-export.js`), chamado pelo `onApplied` do
 `CONTENT_I18N` de cada site (como a trilha); mantém a unidade escolhida. Teste novo: `tests/configuracoes/test_exportar_idioma_playwright.js`
 (12/12; sem o conserto, 0/12). Neutralização do seletor no `test_quase_iguais.js` (a árvore antiga tem o defeito).
+
+P-100 da revisão diária (2026-12-10): o site `pt` (criado depois deste conserto) não chamava `repaintExportForUiLanguage` no `onApplied`;
+corrigido em `pt/app.js`. O teste `tests/configuracoes/test_exportar_idioma_playwright.js` ganhou uma checagem que descobre os sites sozinha
+e barra quem tiver `ANKI_EXPORT_CONFIG` sem essa chamada (16/16; sem a correção, aponta o `pt`). No navegador o teste segue só com fr e zh
+(o `pt` não tem trilha, então não tem cartões no boot).
