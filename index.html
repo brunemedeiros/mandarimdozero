@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-yZEWDDyyAZBwunJhjUOwgnSh1O47hWR1az7F9CXWtSg=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-L1zg0X0cB4q4Lm+QI1etxhFBlOWY8RnXEMG/JRg2/dc=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
 <!-- preload:scripts/csp-atualizar.js -->
 <link rel="preload" as="script" href="shared/anti-moldura.js">
 <link rel="preload" as="script" href="shared/consent.js">
@@ -187,6 +187,9 @@ h1{
 @media (hover:hover){ .senha-olho:hover{ color:var(--ink); background:color-mix(in srgb, var(--ink) 6%, transparent); } }
 .senha-olho:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
 .senha-olho svg{ width:22px; height:22px; }
+/* Dica "Mínimo de 8 caracteres." numa linha embaixo do campo (antes ficava no fim da dica de dentro, cortada pelo olho no celular). */
+.senha-dica{ margin:-4px 0 0; font-size:13px; line-height:1.45; color:var(--ink-soft); }
+.cad-campo .senha-dica{ margin-top:0; }
 /* "Entrando...": o botão fica na cor da marca, com rodinha (ocupado não é desativado). */
 .btn.is-busy:disabled{ background:var(--brand-fill); color:var(--on-brand-fill); border-color:var(--brand-fill); cursor:progress; }
 .btn-rodinha{ display:inline-block; width:1em; height:1em; margin-right:.5em; vertical-align:-.15em; border-radius:50%;
@@ -474,7 +477,8 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
       </div>
       <div class="cad-campo">
         <label for="signup-password" data-i18n="gate.login.passwordLabel">Senha</label>
-        <div class="jp-campo senha-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="signup-password" class="gate-input" autocomplete="new-password" minlength="8" placeholder="Crie uma senha (mínimo 8 caracteres)" data-i18n-attr="placeholder:gate.signup.passwordPh"><button type="button" class="senha-olho" data-senha-olho="signup-password" aria-pressed="false" aria-label="Mostrar senha"></button></div>
+        <div class="jp-campo senha-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="signup-password" class="gate-input" autocomplete="new-password" minlength="8" placeholder="Crie uma senha" data-i18n-attr="placeholder:gate.signup.passwordPh" aria-describedby="signup-password-dica"><button type="button" class="senha-olho" data-senha-olho="signup-password" aria-pressed="false" aria-label="Mostrar senha"></button></div>
+        <p class="senha-dica" id="signup-password-dica" data-i18n="gate.pass.minHint">Mínimo de 8 caracteres.</p>
       </div>
       <button type="submit" class="btn btn-primary btn-block" id="signup-submit" data-i18n="gate.login.signupSubmit">Criar conta grátis</button>
     </form>
@@ -601,7 +605,8 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
     </div>
     <form id="gate-new-password-form">
       <label class="sr-only" for="gate-new-password-input" style="position:absolute;left:-9999px;" data-i18n="gate.newPass.label">Senha nova</label>
-      <div class="jp-campo senha-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="gate-new-password-input" class="gate-input" placeholder="Senha nova (mínimo 8 caracteres)" data-i18n-attr="placeholder:gate.newPass.ph" autocomplete="new-password" required minlength="8"><button type="button" class="senha-olho" data-senha-olho="gate-new-password-input" aria-pressed="false" aria-label="Mostrar senha"></button></div>
+      <div class="jp-campo senha-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="gate-new-password-input" class="gate-input" placeholder="Senha nova" data-i18n-attr="placeholder:gate.newPass.ph" autocomplete="new-password" required minlength="8" aria-describedby="gate-new-password-dica"><button type="button" class="senha-olho" data-senha-olho="gate-new-password-input" aria-pressed="false" aria-label="Mostrar senha"></button></div>
+      <p class="senha-dica" id="gate-new-password-dica" data-i18n="gate.pass.minHint">Mínimo de 8 caracteres.</p>
       <label class="sr-only" for="gate-new-password-confirm" style="position:absolute;left:-9999px;" data-i18n="gate.newPass.repeat">Repita a senha nova</label>
       <div class="jp-campo senha-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="gate-new-password-confirm" class="gate-input" placeholder="Repita a senha nova" data-i18n-attr="placeholder:gate.newPass.repeat" autocomplete="new-password" required minlength="8"><button type="button" class="senha-olho" data-senha-olho="gate-new-password-confirm" aria-pressed="false" aria-label="Mostrar senha"></button></div>
       <button type="submit" class="btn btn-primary btn-block" id="gate-new-password-btn" data-i18n="gate.newPass.submit">Salvar senha nova</button>
@@ -1413,9 +1418,12 @@ document.getElementById('signup-name').addEventListener('input', (e) => {
 // voltar a digitar. O campo do @ tem a própria marcação (.cad-arroba), então não entra aqui.
 function gateMarkFieldError(el, noteId){
   if (!el || el.closest('.cad-arroba')) return;
+  // a dica fixa do campo (ex.: "Mínimo de 8 caracteres.") continua lida junto com o erro e fica quando o erro some
+  if (el.dataset.descBase === undefined) el.dataset.descBase = el.getAttribute('aria-describedby') || '';
+  const base = el.dataset.descBase;
   el.setAttribute('aria-invalid', 'true');
-  if (noteId) el.setAttribute('aria-describedby', noteId);
-  el.addEventListener('input', () => { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }, { once: true });
+  if (noteId) el.setAttribute('aria-describedby', base ? noteId + ' ' + base : noteId);
+  el.addEventListener('input', () => { el.removeAttribute('aria-invalid'); if (base) el.setAttribute('aria-describedby', base); else el.removeAttribute('aria-describedby'); }, { once: true });
 }
 function signupError(text, focusEl){
   const note = document.getElementById('signup-note');
