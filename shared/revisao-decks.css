@@ -549,3 +549,7 @@
   .janela-painel.painel button.btn, .janela-painel.painel :is(button.report-severity-btn, button.profile-edit-avatar-btn, button.report-screenshot-btn){ min-height:44px; }
 }
 
+
+/* Revisão, cartão de digitar e de lacuna: espaço entre o cartão e a caixa de responder. Antes a caixa ficava colada na borda
+   de baixo do cartão e passava por cima dela durante a entrada do cartão (pedido da autora, 2026-12-10). Vale para todos os sites. */
+.flashcard + .cloze-type-wrap{ margin-top:18px; }

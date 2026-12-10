@@ -25,6 +25,9 @@
     // P-085 (2026-12-04): marca do progresso que veio da AULA (shared/review-bank-student.js, migration 168); sem ela aqui, a memória
     // por idioma perdia a marca e o "Trazer meu progresso" deixava de saber que aquele histórico era só o da aula.
     'bankSeed',
+    // P-117 (2026-12-10): ids das notas da aula que já entraram no cartão (shared/review-bank-student.js); sem eles, um ack que falhou
+    // fazia a mesma nota ser aplicada de novo na leitura seguinte.
+    'bankEvIds',
   ];
   // Identidade da entrada (o servidor usa origin/rowId/flashcardStatus para contar; ver o desenho, seção 6).
   var IDENTITY_FIELDS = ['id', 'origin', 'rowId', 'flashcardStatus', 'teacherId'];
@@ -115,7 +118,17 @@
         if (cmp > 0){ byId[id] = e; source[id] = li; }
         // P-091 (revisão diária de 2026-12-10): no EMPATE, a marca da aula (bankSeed) nunca se perde. As cópias em _lang gravadas
         // entre a 168 e o P-085 não têm a marca; sem isto, a cópia sem marca vencia o empate e apagava a marca do bloco do curso.
-        else if (cmp === 0 && e.bankSeed && !byId[id].bankSeed) byId[id] = Object.assign({}, byId[id], { bankSeed: e.bankSeed });
+        else if (cmp === 0){
+          var cur = byId[id], extra = {};
+          if (e.bankSeed && (!cur.bankSeed || (e.bankSeed.coveredUpTo != null && cur.bankSeed.coveredUpTo == null))) extra.bankSeed = e.bankSeed;
+          // P-117: no empate, as notas da aula já confirmadas se somam (a confirmação sem nova nota não muda reps nem lastReview).
+          if (Array.isArray(e.bankEvIds) && e.bankEvIds.length){
+            var evIds = Array.isArray(cur.bankEvIds) ? cur.bankEvIds.slice() : [];
+            e.bankEvIds.forEach(function(x){ if (evIds.indexOf(x) < 0) evIds.push(x); });
+            if (evIds.length !== (cur.bankEvIds || []).length) extra.bankEvIds = evIds.slice(-40);
+          }
+          if (Object.keys(extra).length) byId[id] = Object.assign({}, cur, extra);
+        }
       });
     });
     ids.forEach(function(id){

@@ -302,9 +302,38 @@ async function rosterOpenInvite(id, reset){
 }
 
 // ---------- Aluno com conta: "Editar ficha" (cria a ficha na primeira vez, decisão A) ----------
+// Ficha sem conta (ativa, sem turma, mesmo idioma) cujo nome ou "nome na agenda" bate com o nome ou o @ da conta.
+function rosterFichaSemContaPara(link){
+  const alvo = new Set();
+  [link.display_name, link.username].forEach(v => {
+    const n = rosterNorm(v).replace(/[._-]+/g, ' ').trim();
+    if (n){ alvo.add(n); alvo.add(n.split(/\s+/)[0]); }
+  });
+  const bate = v => { const n = rosterNorm(v).trim(); return !!n && (alvo.has(n) || alvo.has(n.split(/\s+/)[0])); };
+  return ROSTER.list.find(x => x.language_app_key === link.language_app_key && x.status !== 'arquivado' && !x.linked_student_id
+    && !x.classroom_id && [x.name].concat(x.agenda_names || []).some(bate)) || null;
+}
+
 async function rosterOpenForLink(link){
   if (!ROSTER.loaded) await rosterLoad();
   let f = ROSTER.list.find(x => x.linked_student_id === link.student_id && x.language_app_key === link.language_app_key);
+  // P-115 (revisão diária, 2026-12-10): quem foi cadastrado sem conta e entrou pelo link geral (ou por turma) já tem uma ficha
+  // em "Ainda sem conta", com as aulas guardadas do Google Agenda e do Notion. Antes de criar outra, oferecer essa ficha.
+  if (!f){
+    const par = rosterFichaSemContaPara(link);
+    if (par){
+      const ok = await PainelUI.confirmar({ titulo: t('students.roster.match.title', { name: par.name }),
+        descricao: t('students.roster.match.text', { conta: link.display_name || link.username || '?', name: par.name }),
+        confirmar: t('students.roster.match.yes'), cancelar: t('students.roster.match.no') });
+      if (ok){
+        const { error } = await supabaseClient.rpc('link_review_bank_student', { p_bank_student_id: par.id, p_student_id: link.student_id });
+        if (error){ console.error('Erro ao ligar a conta à ficha:', error); showToast(t('students.roster.err.save')); return; }
+        await supabaseClient.rpc('teacher_refresh_waiting');
+        await rosterLoad();
+        f = ROSTER.list.find(x => x.id === par.id) || par;
+      }
+    }
+  }
   if (!f){
     const r = await supabaseClient.from('review_bank_students').insert({
       teacher_id: CURRENT_USER.id, name: link.display_name || link.username || '?', language_app_key: link.language_app_key,

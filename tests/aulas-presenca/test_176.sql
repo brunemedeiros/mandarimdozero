@@ -55,6 +55,51 @@ insert into r select (select google_event_ref from teacher_class_logs where teac
   = (select min(id) from google_calendar_events where user_id = '17600000-0000-0000-0000-0000000000a1' and event_id = 'mesmo1'),
   'a aula continua presa à primeira cópia';
 
+-- 180 (P-116): a agenda da cópia dona deixa de ser lida
+create or replace function pg_temp.ev2(id text, s text, st text default 'confirmed') returns jsonb language sql as $$
+  select pg_temp.ev(id, s) || jsonb_build_object('status', st) $$;
+grant execute on function pg_temp.ev2(text, text, text) to public;
+-- com as duas agendas lidas, cancelar só numa cópia não-dona não leva nada à revisão (a dona cuida)
+set local role service_role;
+select gcal_ingest('17600000-0000-0000-0000-0000000000a1', 'pessoal@x', jsonb_build_array(pg_temp.ev2('outro2', '2026-12-04T15:00:00-03:00', 'cancelled')), 't5', false);
+reset role;
+insert into r select (select count(*) from teacher_class_logs where teacher_id = '17600000-0000-0000-0000-0000000000a1' and class_date = '2026-12-04') = 2,
+  '180: cancelamento nunca apaga aula';
+select pg_temp.as_user('17600000-0000-0000-0000-0000000000a1'); set local role authenticated;
+select google_calendar_set_source('aulas@x', false, 'all');
+reset role;
+-- remarcado no Google: só a agenda pessoal é lida agora
+set local role service_role;
+select gcal_ingest('17600000-0000-0000-0000-0000000000a1', 'pessoal@x', jsonb_build_array(pg_temp.ev('mesmo1', '2026-12-05T09:00:00-03:00')), 't6', false);
+reset role;
+insert into r select (select count(*) = 1 and min(class_date) = '2026-12-05' and min(start_time) = '09:00' from teacher_class_logs
+  where teacher_id = '17600000-0000-0000-0000-0000000000a1' and google_event_ref in (select id from google_calendar_events where event_id = 'mesmo1')),
+  '180: remarcação chega pela agenda que ainda é lida (aula muda de dia e hora, sem duplicar)';
+insert into r select (select google_event_ref from teacher_class_logs where teacher_id = '17600000-0000-0000-0000-0000000000a1' and class_date = '2026-12-05')
+  = (select id from google_calendar_events where user_id = '17600000-0000-0000-0000-0000000000a1' and event_id = 'mesmo1' and calendar_id = 'pessoal@x'),
+  '180: a cópia da agenda lida assume a aula';
+-- cancelado: a cópia lida vai para revisão (antes virava "ignorado" sem aviso)
+set local role service_role;
+select gcal_ingest('17600000-0000-0000-0000-0000000000a1', 'aulas@x', jsonb_build_array(pg_temp.ev('mesmo3', '2026-12-08T11:00:00-03:00')), 't7', false);
+reset role;
+select pg_temp.as_user('17600000-0000-0000-0000-0000000000a1'); set local role authenticated;
+select google_calendar_set_source('aulas@x', true, 'all');
+reset role;
+set local role service_role;
+select gcal_ingest('17600000-0000-0000-0000-0000000000a1', 'aulas@x', jsonb_build_array(pg_temp.ev('mesmo3', '2026-12-08T11:00:00-03:00')), 't8', false);
+select gcal_ingest('17600000-0000-0000-0000-0000000000a1', 'pessoal@x', jsonb_build_array(pg_temp.ev('mesmo3', '2026-12-08T11:00:00-03:00')), 't9', false);
+reset role;
+select pg_temp.as_user('17600000-0000-0000-0000-0000000000a1'); set local role authenticated;
+select google_calendar_set_source('aulas@x', false, 'all');
+reset role;
+set local role service_role;
+select gcal_ingest('17600000-0000-0000-0000-0000000000a1', 'pessoal@x', jsonb_build_array(pg_temp.ev2('mesmo3', '2026-12-08T11:00:00-03:00', 'cancelled')), 't10', false);
+reset role;
+insert into r select (select match_state from google_calendar_events where user_id = '17600000-0000-0000-0000-0000000000a1' and event_id = 'mesmo3' and calendar_id = 'pessoal@x') = 'cancelled',
+  '180: cancelado com a agenda dona desligada vai para revisão';
+insert into r select (select count(*) from teacher_class_logs where teacher_id = '17600000-0000-0000-0000-0000000000a1' and class_date = '2026-12-08') = 1,
+  '180: e a aula continua lá (nada se apaga)';
+
 select case when ok then 'ok   ' else 'FALHOU ' end || name from r;
 select (select count(*) from r where ok) || '/' || (select count(*) from r) || ' verificações (176)';
 rollback;
