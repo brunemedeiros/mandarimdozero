@@ -106,11 +106,14 @@ async function assignStudentToTeacher(studentUsername, languageAppKey){
 // a professora que não é admin só pode marcar 'removed' (policy da 076), o
 // que também guarda o histórico do vínculo.
 async function removeStudentLink(linkId){
+  // 2026-12-06: a admin também só marca 'removed' (antes apagava a linha e o histórico do ex-aluno sumia, como no caso da
+  // Carmen); apagar só se a marcação falhar.
+  const { error } = await supabaseClient.from('teacher_students').update({ status: 'removed' }).eq('id', linkId);
+  if (!error) return { ok: true };
   const admin = typeof isAdminUser === 'function' && isAdminUser();
-  const { error } = admin
-    ? await supabaseClient.from('teacher_students').delete().eq('id', linkId)
-    : await supabaseClient.from('teacher_students').update({ status: 'removed' }).eq('id', linkId);
-  return { ok: !error };
+  if (!admin) return { ok: false };
+  const del = await supabaseClient.from('teacher_students').delete().eq('id', linkId);
+  return { ok: !del.error };
 }
 
 // Fase 5.1 do sistema de alunas particulares (ver CLAUDE.md, seção

@@ -207,7 +207,10 @@ function gcalReviewHTML(){
   const open = all.filter(e => !isOutside(e) && !e.skipped_at);
   const skipped = all.filter(e => !isOutside(e) && e.skipped_at);
   const outside = gcalOutsideGroups(all.filter(isOutside));
-  const tab = ['skipped', 'outside'].includes(GCAL_STATE.tab) ? GCAL_STATE.tab : 'open';
+  // Abas com 0 ficam escondidas, como no Notion (decisão da autora, 2026-12-04); a escolhida vazia cai na primeira com itens.
+  const lists = { open, skipped, outside };
+  let tab = ['skipped', 'outside'].includes(GCAL_STATE.tab) ? GCAL_STATE.tab : 'open';
+  if (!lists[tab].length) tab = ['open', 'skipped', 'outside'].find(k => lists[k].length) || 'open';
   const time = e => (e.start_at ? new Date(e.start_at).getTime() : 0);
   const list = (tab === 'skipped' ? skipped : tab === 'outside' ? outside : open).slice()
     .sort((a, b) => GCAL_STATE.sort === 'oldest' ? time(a) - time(b) : time(b) - time(a));
@@ -216,7 +219,7 @@ function gcalReviewHTML(){
   const itemHTML = tab === 'outside' ? gcalOutsideItemHTML : gcalReviewItemHTML;
   const hint = tab === 'skipped' ? 'panel.gcal.skippedHint' : tab === 'outside' ? 'panel.gcal.outsideHint' : '';
   const empty = tab === 'skipped' ? 'panel.gcal.emptySkipped' : tab === 'outside' ? 'panel.gcal.emptyOutside' : 'panel.gcal.emptyOpen';
-  const tabBtn = (key, label) => `<button type="button" class="gcal-tab${tab === key ? ' is-active' : ''}" data-gcal-tab="${key}" aria-pressed="${tab === key}">${label}</button>`;
+  const tabBtn = (key, label) => !lists[key].length ? '' : `<button type="button" class="gcal-tab${tab === key ? ' is-active' : ''}" data-gcal-tab="${key}" aria-pressed="${tab === key}">${label}</button>`;
   return `<section class="notion-revisao gcal-revisao">
     <div class="notion-revisao-topo">
       <strong class="aulas-titulo">${t('panel.gcal.reviewTitle', { n: open.length })}</strong>

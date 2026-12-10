@@ -102,7 +102,7 @@ const PANEL_STUB = (who) => {
         await ev(([who, appKey, theme, stub]) => {
           document.documentElement.setAttribute('data-theme', theme);
           window.__appKey = appKey;
-          CURRENT_USER = { id: who, email: who + '@x.com' }; window.__uid = who;
+          CURRENT_USER = { id: who, email: who + '@x.com' }; window.__uid = who; if (window.Novidades) window.Novidades.mostrar = async () => false;   // janela de novidades: testada em tests/novidades/
           isAdminUser = () => false;
           PROFILE_CACHE = { user_id: who, plan_tier: 'free', admin_mode: false };
           clearMyPermissions();

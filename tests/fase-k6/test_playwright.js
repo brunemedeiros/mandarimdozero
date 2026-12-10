@@ -46,7 +46,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false, null, { timeout: 15000 });
     const L = (n, c, x) => check(lang + ' ' + n, c, x);
     await page.evaluate((appKey) => {
-      CURRENT_USER = { id: 'T' }; isAdminUser = () => true;
+      CURRENT_USER = { id: 'T' }; isAdminUser = () => true; if (window.Novidades) window.Novidades.mostrar = async () => false;   // janela de novidades: testada em tests/novidades/
       fetchMyStudents = async () => [1,2,3,4,5,6].map(n => ({ id: n, student_id: 'd' + n, username: 'al' + n, display_name: 'Aluno ' + n, language_app_key: appKey, status: 'active' }));
       fetchAllProfiles = async () => [];
       switchTab('teacher-panel'); switchTeacherPanelSection('students');

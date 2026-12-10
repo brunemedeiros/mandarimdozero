@@ -87,7 +87,8 @@ function typedAttemptWordsHTML(typed, expected, formOverride){
       if (!HAN.test(w)){ out.push({ w, sep: out.length > 0 }); return; }
       let primeira = true;
       Array.from(w).forEach(ch => {
-        if (HAN.test(ch) || !out.length || !primeira && HAN.test(out[out.length - 1].w.slice(-1))) out.push({ w: ch, sep: primeira && out.length > 0 });
+        // P-104 (2026-12-10): o 1º caractere da palavra sempre abre peça nova ("我叫 Ana，我是": "Ana" não gruda no "叫")
+        if (primeira || HAN.test(ch) || !out.length || HAN.test(out[out.length - 1].w.slice(-1))) out.push({ w: ch, sep: primeira && out.length > 0 });
         else out[out.length - 1].w += ch; // pontuação ou letra colada fica com a peça anterior
         primeira = false;
       });

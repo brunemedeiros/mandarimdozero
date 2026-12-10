@@ -344,6 +344,11 @@ function applyStudentNavVisibility(){
   const hasTeacher = typeof MURAL_STATE !== 'undefined' && !!(MURAL_STATE.list && MURAL_STATE.list.as_student);
   const on = logged && (hasTeacher || STUDENT_TEACHER_NAV.logs > 0 || STUDENT_TEACHER_NAV.materials > 0 || studentHasClassReviewCards());
   document.querySelectorAll('#student-panel-btn, .student-only-nav').forEach(el => { el.style.display = on ? '' : 'none'; });
+  // Sub-abas sem nada dentro ficam escondidas (decisão da autora, 2026-12-04); o Mural fica sempre.
+  const has = { classlogs: STUDENT_TEACHER_NAV.logs > 0, materials: STUDENT_TEACHER_NAV.materials > 0, revisao: studentHasClassReviewCards() };
+  Object.keys(has).forEach(sec => document.querySelectorAll(`[data-student-section="${sec}"]`).forEach(el => { el.style.display = has[sec] ? '' : 'none'; }));
+  if (typeof STUDENT_PANEL_STATE !== 'undefined' && has[STUDENT_PANEL_STATE.section] === false && document.querySelector('[data-student-section="mural"]')
+    && document.getElementById('my-mural-content') && document.getElementById('my-mural-content').style.display === 'none') switchStudentPanelSection('mural');
 }
 
 // Cartões da professora (Banco de Revisão) no idioma atual -- a aba Aluno > Revisão existe por causa deles.
