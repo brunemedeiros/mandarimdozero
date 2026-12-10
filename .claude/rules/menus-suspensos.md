@@ -23,4 +23,9 @@ Decisão da autora (2026-11-29, a partir do vídeo "The perfect dropdown"). Vale
 5. **Tempo**: menu pequeno abre em `var(--mov-menu)` (150 ms, `shared/movimento.css`) e fecha um pouco mais rápido; gaveta e janela
    200 a 300 ms; "reduzir movimento" do aparelho zera tudo (já é global em `shared/movimento.css`). Nunca número solto.
 
+6. **Menu flutua, nunca estica o quadro** (2026-12-10, o ⋯ do Banco empurrava o item): a lista do menu é `position:absolute` por cima da tela.
+   Não inventar menu novo: Painel e telas da professora usam o "Menu de ações" do Design System (`details.p-menu` + `.p-menu-lista` +
+   `.p-menu-item`, dentro de um `.painel`; `data-alinhar="fim"` abre para a esquerda); telas da aluna usam `.deck-more-menu` (`shared/menus.*`).
+   Ao testar, abrir o menu e conferir que a altura do quadro não mudou e que a lista cabe na largura da tela (ex.: `tests/banco-revisao/test_playwright.js`, "⋯: abre por cima").
+
 Números são regra prática do projeto; mudar só com a autora.

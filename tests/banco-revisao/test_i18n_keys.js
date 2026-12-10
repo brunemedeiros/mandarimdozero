@@ -30,7 +30,12 @@ check(`todas as ${all.length} chaves usadas existem em pt-BR`, !missPt.length, m
 check('todas as chaves usadas existem em en', !missEn.length, missEn);
 const ptKeys = Object.keys(pt).filter(k => k.startsWith('rb.')).sort().join(), enKeys = Object.keys(en).filter(k => k.startsWith('rb.')).sort().join();
 check('pt-BR e en têm o mesmo conjunto rb.*', ptKeys === enKeys);
-const unused = Object.keys(pt).filter(k => k.startsWith('rb.')).map(k => k.slice(3)).filter(k => !all.includes(k));
+// "Sem uso" só vale depois de procurar o nome da chave escrito no código (JS do Banco e do Painel, e o HTML dos sites): uma chamada
+// como rbt(cond ? 'a' : 'b') escapa da busca por rbt('...') acima e já deu alarme falso (2026-12-10). A chave achada assim conta como usada.
+const html = ['fr/index.html', 'zh/index.html', 'pt/index.html'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+const extra = ['shared/teacher-panel.js', 'shared/mural.js', 'shared/admin-overview.js'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+const escrita = (k) => new RegExp(`['"\`]${k.replace(/\./g, '\\.')}['"\`]`).test(src + extra) || html.includes(`"rb.${k}"`) || (src + extra).includes(`'rb.${k}'`);
+const unused = Object.keys(pt).filter(k => k.startsWith('rb.')).map(k => k.slice(3)).filter(k => !all.includes(k) && !escrita(k));
 check('nenhuma chave rb.* sobrando sem uso', !unused.length, unused);
 const bad = Object.entries(pt).filter(([k, v]) => k.startsWith('rb.') && (/--/.test(v) || /\bpra\b/i.test(v)));
 check('texto visível sem "--" e sem "pra"', !bad.length, bad);
