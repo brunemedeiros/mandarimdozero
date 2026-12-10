@@ -239,3 +239,13 @@ Tudo em `shared/review-bank-student.js` (lado da aluna; vale para todos os sites
 - Banco do Vincent (português, produção, autorizado em 2026-12-10): `last_entry_read` de 23/09 para 04/12 (o arquivo do artifact importado
   pela autora já trazia as aulas até 04/12), para a rotina da madrugada não reler o caderno desde setembro.
 - Testes: lembrete ui 60/60, núcleo 54/54, função 43/43, página sair 20/20, navegador 131/131; Visão Geral peças 94/94 e navegador 285/285; registro 90/90.
+
+## Rotina da madrugada aceita os alunos de português já no site (2026-12-10, aprovado pela autora)
+- Antes, a seção "Divisão entre os dois Bancos" mandava processar só francês, mas os alunos de português com a atualização automática
+  ligada (Justin, Micho e Vincent) passaram a chegar em `students`: a instrução se contradizia.
+- Texto novo: processa TODOS de `students` (francês e português; língua-alvo português em `a`, `gap` e {chaves}; pergunta e explicações na
+  `reference_language`); os de português ainda no artifact (`other_students`) continuam ignorados; cadastro novo continua só de francês e a
+  pasta de português do Drive continua proibida para cadastro.
+- Tarefa agendada `trig_01Ta2vz9PGZktySgX5qMxQj9` atualizada em 2026-12-10 e cópia `docs/rotina-banco/tarefa-nova-producao.txt` igual.
+- Enquanto os três não forem arquivados no artifact, a rotina antiga ("Recap dos alunos") também lê o caderno deles (cada uma grava no seu Banco).
+- Vincent: sem estudo de casa no artifact (confirmado pela autora), não precisa do "Trazer meu progresso" antes de arquivar.
