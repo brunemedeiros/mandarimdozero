@@ -399,7 +399,6 @@ window.I18N_CATALOG['en'] = {
   'review.mode.hard.desc': 'The ones you miss most', // ALTA
   'review.mode.match.name': 'Match', // MÉDIA -- nome do jogo; alternativa: "Matching"
   'review.mode.match.desc': 'Pairs game', // ALTA
-  'review.mode.speed.empty': 'No cards for today', // ALTA
   'review.mode.hard.empty': 'No hard words yet', // ALTA
   'review.mode.match.needWords': 'Needs {n} words', // ALTA
   'review.insufficientTitle': 'Not enough vocabulary yet', // ALTA
@@ -1145,7 +1144,6 @@ window.I18N_CATALOG['en'] = {
   'review.today.studyPath': 'Study the path ({n})', // ALTA
   'review.today.upToDate': 'You\'re all caught up for today.', // ALTA -- Revisão nova
   'review.today.onlyTeacher': 'Only your teacher\'s cards are left for today.', // ALTA -- 2026-12-03
-  'review.today.speedSplitAria': 'New {new}, Learning {learning}, Review {review}', // ALTA -- Revisão nova
   'review.backToDeck': '← Back to Deck', // ALTA -- Revisão nova
   'review.backToStudent': '← Back to Student', // ALTA
   'review.exitSession': '← Exit', // ALTA

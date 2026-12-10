@@ -1888,6 +1888,8 @@ function gradeHanziCard(grade){
   renderHanziReviewView();
 }
 
+// Idioma do site trocado com a tela aberta: o texto do botão (com o número) é montado aqui, então repinta (P-101, 2026-12-10).
+window.addEventListener('i18n:change', syncHanziReviewButton);
 document.getElementById('hanzi-review-all-btn').addEventListener('click', () => {
   document.getElementById('hanzi-lessons-wrap').style.display = 'none';
   document.getElementById('hanzi-lesson-study-wrap').style.display = 'none';
