@@ -710,3 +710,13 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
 - Limpeza autorizada na produção: apagadas as cópias vazias (sem presença, assunto, anotação, dever, linha do Notion nem post do Mural) das aulas de 04/12 do
   Micho e do Vincent; ficaram as originais (a do Vincent tem assunto, presença e post). Depois, as duas cópias do Google relidas: continuam ligadas à aula que ficou;
   0 eventos com aula dupla.
+
+## 180_gcal_copy_takes_over (P-116 da revisão diária, 2026-12-10)
+
+- Problema (sobre a 176): a aula ficava presa à cópia do evento lida primeiro; se a professora deixasse de ler a agenda dessa cópia, a remarcação
+  deixava a aula com dia e hora antigos e o cancelamento virava "ignorado" sem aviso.
+- Conserto: `_gcal_source_active`; `_gcal_materialize` deixa a cópia de uma agenda ainda lida assumir a aula (troca `google_event_ref`, acerta dia e
+  hora); `_gcal_apply` (= a da 138, conferida igual no Staging e na produção sem comentários, + o trecho 180) faz o cancelamento olhar as outras cópias.
+- Conferido na produção (só leitura): as 14 cópias repetidas estão nas duas agendas da autora, as duas lidas; 1 aula ligada em cada.
+- Teste local `test_176` 11/11 (sem a 180 as 3 verificações novas falham); 117 45/45, 133 12/12, 134 6/6, 138 9/9, 173 10/10.
+- Staging em 2026-12-10. **Produção: pendente** (a aplicação foi barrada pelo controle de permissões da sessão; aguarda a autora).
