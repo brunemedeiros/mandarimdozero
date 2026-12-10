@@ -206,5 +206,7 @@ we cover in class, a few minutes a day. How about logging in today to take a loo
 `supabase/functions/review-bank-agent/engine.generated.mjs` estava desatualizado desde as mudanças do /pt de 03 e 04/12 (registro com o `pt` ligado
 e curso en `beta`; T8: tradução do cartão no 1º idioma de site do curso, `en` no português). Regerado com `node scripts/build-review-bank-agent.js`;
 `tests/banco-revisao/test_agent_core.js` 50/50 (era 49/50). No francês e no mandarim o cartão gerado é o mesmo; muda só cartão de português.
-**Sem deploy**: a `review-bank-agent` na produção continua na v18 (shims no commit `c701dba1`); publicar quando o 1º aluno de português ligar a
-atualização automática (hoje nenhum), só com a autorização da autora.
+PR #643 mesclado (commit `f475ecc`). Justin, Vincent e Micho (português, com conta) ligaram a atualização automática em 2026-12-10, então a
+`review-bank-agent` **v19** foi publicada na produção no mesmo dia (autorizada): `index.ts` igual ao da v18, motor fixado no commit `f475ecc`,
+core mantido no `c701dba1` (sem mudança). Conferida: sem login 401, com a chave pública e senha errada 401 da própria função (o motor carregou),
+OPTIONS 200. Voltar atrás = republicar com o motor no `c701dba1` (v18).
