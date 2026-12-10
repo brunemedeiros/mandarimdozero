@@ -51,7 +51,7 @@ Se a ferramenta Agent não existir nesta sessão, rode os testes você mesma(o) 
 Ao falar de conteúdo, cite sempre a palavra/expressão junto do id (ex.: "avoir le cafard" (expr-lote1-014)). Formato:
 
 Revisão de DD/MM · N PRs, M sessões
-🔴 Severo (n)
+🔴 Severo (n) (TODOS os Severos abertos, novos e antigos, "já no ar" primeiro; antigo leva "P-NNN · há N dias"; decisão da autora, 2026-12-04: um Severo antigo nunca some do topo, e "Severo (0)" só quando não há nenhum aberto)
   [já no ar | corrigir antes de ligar] #NNN <título curto> · <problema em uma frase>. Sessão: <link ou branch>
 🟡 Médio (n)
   ...
@@ -60,10 +60,9 @@ Revisão de DD/MM · N PRs, M sessões
 ✅ Sem problema: #NNN, #NNN
 (Só é achado o que tem um problema concreto. "Nada errado" vai para ✅, nunca para Leve.)
 Resolvido desde ontem: P-NNN <descrição curta> (#PR que resolveu)
-Continua aberto (COMPLETO: toda pendência aberta do pendencias.md, de qualquer gravidade, inclusive Leve e inclusive de conversa sem PR hoje; decisão da autora, 2026-12-01): agrupado por conversa: Conversa <título> <link>: P-NNN [gravidade] <descrição curta> · há N dias (uma linha por pendência)
 Testes: <suíte passou/total, só as que falharam ou mudaram; e as "não rodado" com o motivo>
 
-Para colar nas sessões (a autora copia e cola; você NÃO envia). OBRIGATÓRIO (decisão da autora, 2026-12-01; ela já teve que pedir isso várias vezes e não quer abrir o pendencias.md): um texto para CADA conversa que tenha pelo menos uma pendência aberta, nova ou antiga, de QUALQUER gravidade (Leve também), mesmo que a conversa não tenha PR hoje. Cada texto leva o link da conversa e TODAS as pendências abertas dela, uma por uma, cada uma com o número P-NNN, o que corrigir e onde (arquivo:linha). Proibido: "P-NNN continua aberto" sem dizer o que fazer; "ver pendencias.md"; juntar várias pendências numa só frase vaga. Pendência que depende de decisão da autora entra assim: "P-NNN: perguntar à Brune se ...". Formato:
+Para colar nas sessões (a autora copia e cola; você NÃO envia). OBRIGATÓRIO (decisão da autora, 2026-12-01; ela já teve que pedir isso várias vezes e não quer abrir o pendencias.md): um texto para CADA conversa que tenha pelo menos uma pendência aberta, nova ou antiga, de QUALQUER gravidade (Leve também), mesmo que a conversa não tenha PR hoje. Cada texto leva o link da conversa e TODAS as pendências abertas dela, uma por uma, cada uma com o número P-NNN, o que corrigir e onde (arquivo:linha). Os textos para colar substituem a antiga lista "Continua aberto" (decisão da autora, 2026-12-04): não repita a lista. Proibido: "P-NNN continua aberto" sem dizer o que fazer; "ver pendencias.md"; juntar várias pendências numa só frase vaga. Pendência que depende de decisão da autora entra assim: "P-NNN: perguntar à Brune se ...". Formato:
   Conversa <título> · <link> (PRs #NNN): "<texto pronto: P-NNN: o que corrigir e onde. P-NNN: ...>"
 Conferência antes de enviar: conte as pendências abertas no pendencias.md novo (Passo 5) e as que aparecem nos textos para colar; os dois números têm que ser iguais. Se não forem, complete os textos antes de enviar.
 

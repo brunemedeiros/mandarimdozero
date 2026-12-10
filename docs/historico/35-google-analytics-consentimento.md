@@ -312,6 +312,23 @@ então no modo básico essa visita não chega ao GA4 (a origem fica registrada n
   o JavaScript roda). É o candidato a evento principal (estrela) quando aparecer. Também só conta depois do "Aceitar"; quem
   clica no botão antes de escolher abre o formulário normalmente, sem medição. Estrela já dada: `abrir_teste_nivelamento`;
   faltam `sign_up` e `click` aparecerem.
+- 2026-12-09: eventos principais (estrela) marcados pela dona: `abrir_aulas`, `abrir_formulario_aulas`,
+  `abrir_teste_nivelamento` e `click` (o `purchase` é padrão do Google, sem uso). Teste no Tempo real (janela anônima,
+  `/aulas/?utm_source=teste`, Aceitar, botão): chegaram `page_view`, `abrir_aulas`, `click` e `abrir_formulario_aulas`.
+- `sign_up` ainda sem aparecer (2026-12-09). Investigado:
+  - O site envia: `ProfBruneConsent.signUp()` (`shared/consent.js`) é chamado pelo `index.html` no fim do cadastro em 3
+    passos e na escolha do curso de conta nova (até 30 min) que entrou pelo "Entrar com Google" da tela de Entrar; o
+    convite da professora (`/fr/?convite=`) também passa por um desses dois caminhos.
+  - O envio sobrevive ao redirecionamento imediato para o curso: o gtag junta o evento por uns 5 s e, ao sair da página,
+    manda na hora (conferido no registro de rede do Chromium com o `gtag.js` de verdade e o `/collect` desviado para um
+    endereço local, sem nenhum dado chegar ao Google). O `page.on('request')` do Playwright NÃO enxerga esse envio da
+    saída da página: não usar só ele para concluir que o evento se perdeu.
+  - Contas criadas desde a Fase 3 (produção, 16/11 a 09/12): 4, todas pelo Google (21/11, 29/11 e duas em 09/12, essas duas
+    com professora). Causas prováveis de não aparecer: a pessoa não clicou em "Aceitar" no aviso antes de terminar o cadastro
+    (o aviso não trava a tela; quem recusa ou ignora não é medido, pela lei); e as contas do mesmo dia levam até 24 a 48 h
+    para entrar na lista de Eventos (o Tempo real só mostra os últimos 30 min).
+  - Conclusão: o `sign_up` do GA4 sempre conta MENOS que o real; a contagem completa de contas novas é a do banco (Visão
+    Geral do Painel de Admin). Nada mudou no código.
 
 ## Pontos em aberto
 

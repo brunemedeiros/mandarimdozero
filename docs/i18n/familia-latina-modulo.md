@@ -143,3 +143,7 @@ mesma palavra. Contrações e grafia antiga ficam como estavam (meio ponto com e
   também quando a diferença é só o "œ" (pode merecer texto próprio; não criei texto novo em português sem aprovação).
 - No ditado, a palavra composta digitada separada aparece junta na explicação ("você escreveu «peutetre»"): já era assim.
 - O `/pt` (página, `pt/lang-hooks.js`) e o grupo D da E4 continuam para depois.
+
+## Ligadura "oe"/"ae" = CERTO em todo lugar (autora, 2026-12-04)
+
+Teclado brasileiro não tem `œ`/`æ`: digitar `oe`/`ae` é CERTO na Trilha (digitadas), na Revisão (cartões digitados), na Acentuação e no Ditado (sem meio ponto de erro leve, sem nota). Se faltar acento junto (ex.: "a la soeur" por "à la sœur"), segue Quase. Código: `ligaduraCerta` em `avaliarUmaDigitada`, `resultadoAcentuacao(…, ligaduras)`, `matchItem` do ditado (`soLigadura`) e `typedAnswerVerdict` em `shared/review-answer-extras.js`. Testes: `tests/familia-latina/`, `tests/banco-revisao/test_answer_extras.js`, `fr/scripts/test_answer_validation.js`; a paridade antes x depois ignora a variação "oe" (diferença autorizada, regra (g)).
