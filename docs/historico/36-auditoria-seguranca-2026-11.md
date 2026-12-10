@@ -589,3 +589,12 @@ não mexeu nela); o mesmo teste deu igual ao Staging e as 3 agendas reais seguir
 - P-123: evento de uma agenda que saiu da lista aparece sem o nome da agenda. Na produção (2026-12-10) não há nenhum evento nessa situação (0);
   decisão com a autora.
 - P-124: 174 registrada no histórico 08.
+
+## Adesão às notificações no celular, 2 semanas depois do PR #530 (2026-12-10, tarefa agendada)
+
+- `push_subscriptions` na produção: **2 aparelhos, os 2 da autora** (Chrome/Opera no Android); 0 de alunas; iPhone 0. Criados desde 26/11: 1 (da autora,
+  o reteste de 26/11). Ou seja, nenhuma aluna ativou.
+- Uso desde 26/11 (`usage_events`, sem a admin): 7 contas abriram o site; só **2 concluíram lição** (5 lições), que é quando o convite aparece (a
+  partir da 2ª lição); **4 revisaram cartões** (731 respostas), e na Revisão não há convite. O convite quase não teve chance de aparecer.
+- O site não registra no servidor se o convite apareceu, se a pessoa clicou ou se o navegador recusou (fica só no aparelho). Sugestões para a autora:
+  medir esses 3 passos em `usage_events`; mostrar o convite também ao terminar uma sessão de Revisão (onde as alunas estão).
