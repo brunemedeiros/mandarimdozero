@@ -136,7 +136,7 @@ const LANG_HOOKS = (typeof defineLangHooks === 'function' ? defineLangHooks : (h
   reorderDoneHTML: (p) => phraseFeedbackDetailHTML(p, p.t),
   fullSentenceExercises: (u) => buildFullSentenceExercises(u),
   unitEyebrow: (u) => isGrammarUnit(u) ? t('trail.eyebrow.grammar') : t('zh.path.unit.eyebrow', { id: u.id, total: UNITS.length }),
-  afterOpenUnit: (u) => { const manualBtn = document.getElementById('unit-manual-btn'); if (manualBtn) manualBtn.style.display = isGrammarUnit(u) ? 'none' : ''; },
+  afterOpenUnit: (u) => { const manualBtn = document.getElementById('unit-manual-btn'); if (manualBtn) manualBtn.style.display = isGrammarUnit(u) ? 'none' : ''; if (typeof syncUnitManualButton === 'function') syncUnitManualButton(); },
   trailAfterUnit: (u) => buildStoryCheckpointCard(u),
   trailMap: (root) => renderTrailMapView(root),
   introWordHTML: (v) => `<div class="vocab-card-pinyin">${v.p}</div>

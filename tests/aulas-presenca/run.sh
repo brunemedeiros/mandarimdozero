@@ -87,3 +87,8 @@ $P aulas94 -f "$MIG/176_gcal_same_event_two_calendars.sql" >/dev/null
 $P aulas94 -f "$MIG/176_gcal_same_event_two_calendars.sql" >/dev/null
 psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_176.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
 for t in 117 133 134 138 173; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
+# 180: a cópia de uma agenda ainda lida assume a aula; cancelamento olha as outras cópias (P-116).
+$P aulas94 -f "$MIG/180_gcal_copy_takes_over.sql" >/dev/null
+$P aulas94 -f "$MIG/180_gcal_copy_takes_over.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_176.sql" 2>&1 | grep -v '^\s*$' | grep -E 'FALHOU|verificações|ERROR'
+for t in 117 133 134 138 173; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done

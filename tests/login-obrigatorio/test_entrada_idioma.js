@@ -47,6 +47,15 @@ const nb = (x) => String(x).replace(/\u00a0/g, ' ');
   const userState = (page, p) => page.evaluate((p) => ({ v: document.getElementById(p + '-arroba').value, msg: document.getElementById(p + '-arroba-msg').textContent,
     cls: document.getElementById(p + '-arroba-box').className, inv: document.getElementById(p + '-arroba').getAttribute('aria-invalid'),
     sugg: [...document.querySelectorAll('#' + p + '-arroba-sugg button')].map(b => b.textContent) }), p);
+  // Plano de estudo na entrada (2026-12-04): conta nova com curso de trilha passa por "O que mais te trava..." antes de
+  // ir ao curso; aqui só pula (o plano tem o teste próprio em tests/onboarding-plano/). Devolve true se a tela apareceu.
+  const skipPlan = async (page) => {
+    await page.waitForFunction(() => window.__went || getComputedStyle(document.getElementById('gate-plan-blocker')).display !== 'none', null, { timeout: 8000 });
+    const shown = await page.evaluate(() => getComputedStyle(document.getElementById('gate-plan-blocker')).display !== 'none');
+    if (shown) await page.click('#gate-plan-skip');
+    await page.waitForFunction(() => window.__went);
+    return shown;
+  };
   const waitMsg = (page, p, re) => page.waitForFunction(([p, src]) => new RegExp(src).test(document.getElementById(p + '-arroba-msg').textContent), [p, re.source], { timeout: 5000 });
 
   // 1) idioma inicial pelo navegador
@@ -284,7 +293,7 @@ const nb = (x) => String(x).replace(/\u00a0/g, ' ');
     // só) é pulada e a entrada segue direto para o curso. O teste segura a ida (goToLanguageApp) para conferir o idioma.
     await page.evaluate(() => { window.__went = null; goToLanguageApp = (id, knows) => { window.__went = [id, !!knows]; }; });
     await page.fill('#gate-code', '123456'); await page.click('#gate-verify-btn');
-    await page.waitForFunction(() => window.__went);
+    check('chinês: o plano de estudo aparece antes de ir ao curso (e "Pular" segue)', await skipPlan(page));
     const ex = await page.evaluate(() => ({ gate: localStorage.getItem('ui-language-gate'), ui: getUiLang(), went: window.__went, expShown: getComputedStyle(document.getElementById('gate-choose-experience')).display !== 'none' }));
     check('"I speak English" com a página que abriu em português: curso em inglês, sem a pergunta de experiência no chinês', ex.gate === 'en' && ex.ui === 'en' && ex.went[0] === 'zh' && ex.went[1] === false && !ex.expShown, ex);
     await ctx.close();
@@ -341,7 +350,7 @@ const nb = (x) => String(x).replace(/\u00a0/g, ' ');
     // Etapa 6: chinês sem Teste de Nível vai direto para o curso (sem "Você já sabe algo de chinês?").
     await page.evaluate(() => { window.__went = null; window.__goOrig = goToLanguageApp; goToLanguageApp = (id, knows) => { window.__went = [id, !!knows]; }; });
     await page.evaluate(() => afterAuthResolved({ id: 'g1' }));
-    await page.waitForFunction(() => window.__went);
+    check('volta do Google: o plano de estudo também aparece', await skipPlan(page));
     check('volta do Google: segue direto para o curso escolhido (zh, sem a pergunta de experiência), sem gravar @', await page.evaluate(() => window.__went[0] === 'zh' && window.__went[1] === false && getComputedStyle(document.getElementById('gate-choose-experience')).display === 'none' && !window.__calls.some(c => c[0] === 'rpc' && c[1][0] === 'claim_my_username')));
     check('volta do Google: grava a data da confirmação de idade (ack_my_age)', await page.evaluate(() => window.__calls.some(c => c[0] === 'rpc' && c[1][0] === 'ack_my_age')));
     await page.evaluate(() => { goToLanguageApp = window.__goOrig; });

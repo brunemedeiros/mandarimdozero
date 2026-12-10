@@ -403,7 +403,6 @@ window.I18N_CATALOG['en'] = {
   'review.mode.hard.desc': 'The ones you miss most', // ALTA
   'review.mode.match.name': 'Match', // MÉDIA -- nome do jogo; alternativa: "Matching"
   'review.mode.match.desc': 'Pairs game', // ALTA
-  'review.mode.speed.empty': 'No cards for today', // ALTA
   'review.mode.hard.empty': 'No hard words yet', // ALTA
   'review.mode.match.needWords': 'Needs {n} words', // ALTA
   'review.insufficientTitle': 'Not enough vocabulary yet', // ALTA
@@ -1076,6 +1075,12 @@ window.I18N_CATALOG['en'] = {
   'review.panel.tags': 'Tags', // ALTA -- Revisão nova
   'review.panel.noTags': 'No tags.', // ALTA -- Revisão nova
   'review.panel.manageTags': 'Manage tags', // ALTA -- Revisão nova
+  'review.panel.tagFilter': 'Filter by tag', // ALTA -- menu de tags (2026-12-10)
+  'review.panel.tagSearch': 'Search tags', // ALTA -- menu de tags (2026-12-10)
+  'review.panel.tagNone': 'No tags found.', // ALTA -- menu de tags (2026-12-10)
+  'review.panel.tagDone': 'Done', // ALTA -- menu de tags (2026-12-10)
+  'review.panel.tagClear': 'Clear', // ALTA -- menu de tags (2026-12-10)
+  'review.panel.tagRemove': 'Remove tag {tag}', // ALTA -- menu de tags (2026-12-10)
   'review.panel.noMatch': 'No cards match this filter.', // ALTA -- Revisão nova
   'review.panel.emptyScope': 'No cards here yet. Study Path cards show up as you finish lessons.', // ALTA -- Revisão nova
   'review.panel.selectNamed': 'Select {name}', // ALTA -- Revisão nova
@@ -1149,7 +1154,6 @@ window.I18N_CATALOG['en'] = {
   'review.today.studyPath': 'Study the path ({n})', // ALTA
   'review.today.upToDate': 'You\'re all caught up for today.', // ALTA -- Revisão nova
   'review.today.onlyTeacher': 'Only your teacher\'s cards are left for today.', // ALTA -- 2026-12-03
-  'review.today.speedSplitAria': 'New {new}, Learning {learning}, Review {review}', // ALTA -- Revisão nova
   'review.backToDeck': '← Back to Deck', // ALTA -- Revisão nova
   'review.backToStudent': '← Back to Student', // ALTA
   'review.exitSession': '← Exit', // ALTA
@@ -1228,9 +1232,9 @@ window.I18N_CATALOG['en'] = {
   'wizard.tier.1.label': 'Light', // MÉDIA
   'wizard.tier.2.label': 'Steady', // MÉDIA
   'wizard.tier.3.label': 'Intense', // ALTA
-  'wizard.tier.1.desc': '1 lesson per day', // ALTA
-  'wizard.tier.2.desc': '2 lessons per day', // ALTA
-  'wizard.tier.3.desc': '3+ lessons per day', // ALTA
+  'wizard.tier.1.desc': '1 lesson + review per day', // ALTA
+  'wizard.tier.2.desc': '2 lessons + review per day', // ALTA
+  'wizard.tier.3.desc': '3+ lessons + review per day', // ALTA
   'wizard.q.objective': 'What is your main goal in learning {language}?', // ALTA
   'wizard.q.level': 'What level do you want to reach?', // ALTA
   'wizard.q.days': 'Which days of the week do you want to study?', // ALTA
@@ -1255,7 +1259,13 @@ window.I18N_CATALOG['en'] = {
   'wizard.card.todayLessons': { one: '{done} / {goal} lesson', other: '{done} / {goal} lessons' }, // ALTA
   'wizard.card.estimate': 'At this pace, you will reach your goal by <strong>{date}</strong>.', // ALTA
   'wizard.card.estimateNone': 'Select at least one day of the week so we can calculate your goal.', // ALTA
-  'wizard.chip.label': { one: 'Daily goal · {done}/{goal} lesson', other: 'Daily goal · {done}/{goal} lessons' }, // ALTA
+  'wizard.chip.title': "Today's goal", // ALTA
+  'wizard.chip.lesson': 'Lesson', // ALTA
+  'wizard.chip.lessons': 'Lessons', // ALTA
+  'wizard.chip.review': 'Review', // ALTA
+  'wizard.chip.reviewTodo': 'to do', // ALTA
+  'wizard.chip.aria': { one: "Today's goal: {done} of {goal} lesson, review {review}", other: "Today's goal: {done} of {goal} lessons, review {review}" }, // ALTA
+  'wizard.chip.reviewDoneWord': 'done', // ALTA
   'auth.levelTestHint': '🎓 You said you already know the basics — check out "{title}" below to skip ahead to the next level.', // ALTA
   'auth.guestLabel': 'Guest', // ALTA
   'auth.myAccount': 'My account', // ALTA
@@ -3218,6 +3228,10 @@ window.I18N_CATALOG['en'] = {
   'students.roster.empty.noAccountHint': 'Use "+ New student" for anyone who does not have an account yet: Google Calendar and Notion will recognize their name right away.', // ALTA
   'students.roster.empty.former': 'No former students.', // ALTA
   'students.roster.loadFailed': 'The student records could not be loaded right now. Try "Refresh data".', // ALTA
+  'students.roster.match.title': 'Link to {name}\'s record?', // ALTA
+  'students.roster.match.text': '{conta} already has a record without an account: "{name}", with the saved classes from Google Calendar and Notion. Link the account to that record instead of creating another one?', // ALTA
+  'students.roster.match.yes': 'Link to record', // ALTA
+  'students.roster.match.no': 'Create a new record', // ALTA
   'students.roster.f.newTitle': 'New student', // ALTA
   'students.roster.f.editTitle': "{name}'s record", // ALTA
   'students.roster.f.name': 'Name', // ALTA
@@ -3598,6 +3612,8 @@ window.I18N_CATALOG['en'] = {
   // ---- Banco de Revisão (Professora > Cartões) ----
   'rb.sub.cards': 'Cards', // ALTA
   'rb.sub.bank': 'Review Bank', // ALTA
+  'rb.openForNoStudent': 'This student has no Review Bank record in this language yet. Pick a student from the list.', // ALTA
+  'rb.openForNoClass': 'This class is not linked to a Review Bank record in this language yet. Pick one from the list.', // ALTA
   'rb.intro': 'Everything that comes out of your class notebooks. Pick a student, then approve or cut items. Items for students with an account become cards in Teacher cards. Items with a doubt stay in Pending for you to check.', // ALTA
   'rb.autoLabel': 'Create cards automatically', // ALTA
   'rb.autoOn': 'Automatic creation is on.', // ALTA
@@ -4364,7 +4380,7 @@ window.I18N_CATALOG['en'] = {
   'mural.manage.filter': 'Search by name or @', // ALTA
   'mural.manage.saveMembers': 'Save students', // ALTA
   'mural.manage.saved': 'Class updated!', // ALTA
-  'mural.manage.link': 'Class link', // ALTA
+  'mural.manage.link': 'Invite link', // ALTA
   'mural.manage.linkHint': 'Whoever opens the link joins the class and, if not your student yet, becomes one.', // ALTA
   'mural.manage.linkCreate': 'Create class link', // ALTA
   'mural.manage.linkWhatsText': 'Hi! This is the link for the {name} class. Just open it and join: {url}', // ALTA
@@ -4601,6 +4617,33 @@ window.I18N_CATALOG['en'] = {
   'gate.login.passwordLabel': 'Password', // ALTA
   'gate.login.noAccount': 'Don\'t have an account?', // ALTA
   'gate.signup.back': 'Back', // ALTA
+  'gate.plan.step': 'Your plan · {n} of {total}', // ALTA
+  'gate.plan.blockerTitle': "What's holding you back with {lang}?", // ALTA
+  'gate.plan.blockerSub': 'This helps us set up your start.', // ALTA
+  'gate.plan.blocker.start': "I don't know where to start", // ALTA
+  'gate.plan.blocker.forget': 'I forget what I learn', // ALTA
+  'gate.plan.blocker.speak': 'I freeze when I have to speak', // ALTA
+  'gate.plan.blocker.time': "I don't have time", // ALTA
+  'gate.plan.skip': 'Skip', // ALTA
+  'gate.plan.timeTitle': 'How much time a day do you want to study?', // ALTA
+  'gate.plan.timeSub': 'Every day has a new lesson and a review: the review is what makes words stick.', // ALTA
+  'gate.plan.time.1': 'About 5 minutes', // ALTA
+  'gate.plan.time.2': 'About 10 minutes', // ALTA
+  'gate.plan.time.3': '15 minutes or more', // ALTA
+  'gate.plan.later': 'You can change this later in Profile > My goals.', // ALTA
+  'gate.plan.readyTitle': 'Your plan is ready!', // ALTA
+  'gate.plan.readySub': "Here's what your study day looks like:", // ALTA
+  'gate.plan.goalLabel': 'Daily goal', // ALTA
+  'gate.plan.goal.1': '1 lesson + review (about 5 minutes)', // ALTA
+  'gate.plan.goal.2': '2 lessons + review (about 10 minutes)', // ALTA
+  'gate.plan.goal.3': '3 or more lessons + review (15 minutes or more)', // ALTA
+  'gate.plan.whyLabel': 'For what holds you back', // MÉDIA
+  'gate.plan.why.start': 'No need to plan anything: the lessons go in the right order, one at a time.', // ALTA
+  'gate.plan.why.forget': 'Review brings each word back on the right day, before you forget it.', // ALTA
+  'gate.plan.why.speak': 'Every word has audio, so you can listen and repeat from lesson one.', // ALTA
+  'gate.plan.why.time': 'A lesson fits in a coffee break.', // ALTA
+  'gate.plan.firstLabel': 'First lesson', // ALTA
+  'gate.plan.start': 'Start the first lesson', // ALTA
   'gate.signup.step': 'Step {n} of 3', // ALTA
   'gate.signup.haveAccount': 'Already have an account?', // ALTA
   'gate.signup.loginLink': 'Log in', // ALTA
@@ -4646,10 +4689,12 @@ window.I18N_CATALOG['en'] = {
   'novidades.alunosCadastro.text': 'Use "+ New student" to create a record for someone who has no account yet and send them a link of their own. When they accept, their account is linked to the record automatically. The Review Bank is now just for cards.', // ALTA
   'novidades.engajamento4w.title': 'Engagement over 7 days or 4 weeks', // ALTA
   'novidades.engajamento4w.text': 'In the Engagement block of the Overview, choose "4 weeks" to see who studied little or a lot over the last month, in 4 bands: none, low, medium and high.', // ALTA
+  'novidades.metaRevisao.title': 'Your goal now includes review', // ALTA
+  'novidades.metaRevisao.text': 'Today\'s goal has two parts: the new lesson and the review. It is complete when both are done, because review is what makes words stick.', // ALTA
   'novidades.fichaAulas.title': 'The student profile is now complete', // ALTA
   'novidades.fichaAulas.text': 'The profile now shows the classes taken, attendance, the homework from the last class, the next class and buttons for Meet and the notebook.', // ALTA
   'novidades.muralAluna.title': 'Your board has new shortcuts', // ALTA
-  'novidades.muralAluna.text': 'Today\'s review, your notebook and the class link now live on your board, all in one place.', // ALTA
+  'novidades.muralAluna.text': 'Today\'s review now lives on your board. Once your teacher adds them, your notebook and the class link show up here too.', // ALTA
   'gate.signup.withEmail': 'Continue with email', // ALTA
   'gate.signup.dataTitle': 'Your details', // ALTA
   'gate.signup.dataSub': 'Your name and your @ appear on your profile.', // ALTA

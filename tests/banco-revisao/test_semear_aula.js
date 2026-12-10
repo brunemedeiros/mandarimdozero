@@ -105,6 +105,80 @@ check('cartão em aprendizado hoje (sem reps, com lastReview) conta como estudad
     old.bankSeed = { from: 'aula', at: seedAt, lastReview: old.lastReview, reps: 3 };
     check('P-090: marca antiga sem `ladder` (escada): mesmo dia confirma', R('bankSeedCoversEvent(__c, __e)', { c: old, e: new Date(Date.parse('2026-12-03T08:00:00')).toISOString() }) === true);
   }
+  { // P-117, P-118 e P-119 (revisão diária, 2026-12-10)
+    const t1 = NOW - 3600000;
+    const fs = { state: 'review', stability: 60, difficulty: 4, lastReview: t1, due: NOW + 59 * DAY, reps: 7, lapses: 0, fsrsReps: 7, fsrsLapses: 0, interval: 60 };
+    let pending = [], ackErr = false;
+    const acked = []; let graded = 0; const tracked = [];
+    ctx.trackReviewAnswer = (mode, cd, g) => tracked.push([mode, cd.id, g]);
+    ctx.applyMemoryGrade = (cd, g, when) => { graded++; cd.reps = (cd.reps || 0) + 1; cd.lastReview = when; cd.state = 'learning'; cd.stability = 1; };
+    let classState = [];
+    ctx.supabaseClient = { rpc: async (fn, args) => {
+      if (fn === 'get_my_bank_card_class_state') return { data: classState };
+      if (fn === 'get_my_pending_bank_grades') return { data: pending.filter(e => !acked.includes(e.id)) };
+      if (fn === 'ack_my_bank_reviews') { if (ackErr) return { error: { message: 'sem rede' } }; acked.push(...args.p_ids); return { data: null }; }
+      return { error: { code: 'x' } };
+    } };
+    const ev = (id, cardId, ms, grade) => ({ id, teacher_flashcard_id: cardId, grade: grade == null ? 2 : grade, created_at: new Date(ms).toISOString() });
+    const realNow = Date.now;
+    const seed = async (cards, at) => { ctx.STATE.cards = cards; Date.now = () => at; try { await R('seedBankCardsFromClass()'); } finally { Date.now = realNow; } };
+
+    // P-119: "Refazer" do Modo aula 30 s depois, as duas notas pendentes juntas: a 1ª (a do item) é confirmada, a 2ª é aplicada
+    const r1 = card('t51', 51);
+    classState = [{ teacher_flashcard_id: 51, fsrs: { ...fs } }];
+    pending = [ev('a1', 51, t1 + 5000, 0), ev('a2', 51, t1 + 30000, 2)];
+    await seed([r1], NOW); await R('applyPendingBankReviews()');
+    check('P-119: Refazer 30 s depois, na mesma leitura: a 2ª nota é aplicada', graded === 1 && r1.reps === 8 && acked.includes('a1') && acked.includes('a2'), { graded, reps: r1.reps, acked });
+
+    // P-119: a cópia acontece entre as duas notas; a 2ª só chega na leitura seguinte e não pode ser engolida
+    graded = 0;
+    const r2 = card('t52', 52);
+    classState = [{ teacher_flashcard_id: 52, fsrs: { ...fs } }];
+    pending = [ev('b1', 52, t1 + 5000, 0)];
+    await seed([r2], NOW); await R('applyPendingBankReviews()');
+    check('P-119: 1ª leitura só com a nota do item: confirmada e guardada como limite', graded === 0 && r2.reps === 7 && acked.includes('b1') && r2.bankSeed.coveredUpTo === t1 + 5000, r2.bankSeed);
+    pending.push(ev('b2', 52, t1 + 30000, 2));
+    await R('applyPendingBankReviews()');
+    check('P-119: 2ª leitura com o Refazer 30 s depois: aplicado (antes ficava dentro da folga de 1 minuto e se perdia)', graded === 1 && r2.reps === 8 && acked.includes('b2'), { graded, reps: r2.reps });
+
+    // relógio da professora adiantado: as duas notas antes da última revisão do item estão dentro
+    graded = 0;
+    const r3 = card('t53', 53);
+    classState = [{ teacher_flashcard_id: 53, fsrs: { ...fs } }];
+    pending = [ev('c1', 53, t1 - 40000, 0), ev('c2', 53, t1 - 20000, 2)];
+    await seed([r3], NOW); await R('applyPendingBankReviews()');
+    check('P-119: relógio da professora adiantado (as 2 notas antes da última revisão): só confirmadas', graded === 0 && r3.reps === 7 && acked.includes('c1') && acked.includes('c2'), { graded, acked });
+
+    // P-118: FSRS com o relógio da aluna ATRASADO (cópia marcada 2 h antes da nota do item): a nota continua dentro
+    const late = card('t54', 54, { state: 'review', reps: 7, lastReview: t1 });
+    late.bankSeed = { from: 'aula', at: t1 - 2 * 3600000, lastReview: t1, reps: 7, ladder: false };
+    check('P-118: no FSRS o horário da cópia não conta (relógio da aluna atrasado)', R('bankSeedCoversEvent(__c, __e)', { c: late, e: new Date(t1 + 10000).toISOString() }) === true);
+    const lateL = card('t55', 55, { state: 'review', reps: 3, lastReview: Date.parse('2026-12-03T12:00:00') });
+    lateL.bankSeed = { from: 'aula', at: Date.parse('2026-12-03T08:00:00'), lastReview: lateL.lastReview, reps: 3, ladder: true };
+    check('P-118: na escada antiga o horário da cópia continua contando', R('bankSeedCoversEvent(__c, __e)', { c: lateL, e: new Date(Date.parse('2026-12-03T10:00:00')).toISOString() }) === false);
+
+    // P-117: o ack falha; na leitura seguinte a mesma nota não é aplicada de novo nem contada de novo no Analytics
+    graded = 0; tracked.length = 0;
+    const k = card('t56', 56, { state: 'review', reps: 2, lastReview: NOW - 5 * DAY, due: NOW, stability: 5 });
+    ctx.STATE.cards = [k];
+    classState = [];
+    pending = [ev('d1', 56, NOW - 1000, 2)];
+    ackErr = true;
+    saves.length = 0;
+    await R('applyPendingBankReviews()');
+    check('P-117: ack falhou: a nota foi aplicada uma vez, marcada no cartão e salva', graded === 1 && k.reps === 3 && (k.bankEvIds || []).includes('d1') && saves.length === 1, { graded, ids: k.bankEvIds });
+    await R('applyPendingBankReviews()');
+    check('P-117: leitura seguinte (ack ainda falhando): não aplica de novo nem conta de novo', graded === 1 && k.reps === 3 && tracked.length === 1, { graded, tracked });
+    ackErr = false;
+    await R('applyPendingBankReviews()');
+    check('P-117: com a rede de volta, só confirma', graded === 1 && acked.includes('d1'), acked);
+
+    // P-117: a marca viaja na memória por idioma; no empate as marcas se somam
+    const M = require(path.join(ROOT, 'shared/lang-card-memory.js'));
+    const back = M.blockForLoad({ _lang: { portugues: { cards: [{ id: 't8', origin: 'teacher', reps: 4, lastReview: 1, bankEvIds: ['x1'] }] } },
+      'portugues@en': { cards: [{ id: 't8', origin: 'teacher', reps: 4, lastReview: 1, bankEvIds: ['x2'] }] } }, 'portugues', 'portugues@en');
+    check('P-117: bankEvIds na memória por idioma e somados no empate', M.PROGRESS_FIELDS.includes('bankEvIds') && ['x1', 'x2'].every(x => (back.cards[0].bankEvIds || []).includes(x)), back.cards[0]);
+  }
   { // P-085: a marca da aula sobrevive à memória por idioma (_lang) ao carregar
     const M = require(path.join(ROOT, 'shared/lang-card-memory.js'));
     const back = M.blockForLoad({ _lang: { portugues: { cards: [{ id: 't5', origin: 'teacher', reps: 4, lastReview: 1, bankSeed: { from: 'aula', lastReview: 1, reps: 4 } }] } },
