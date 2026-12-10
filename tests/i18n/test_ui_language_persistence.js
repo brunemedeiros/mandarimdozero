@@ -10,7 +10,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const clone = o => JSON.parse(JSON.stringify(o));
 
-function fakeEl(){ return { addEventListener(){}, style: { removeProperty(){} }, classList: { add(){}, remove(){}, toggle(){} }, textContent: '' }; }
+function fakeEl(){ return { addEventListener(){}, setAttribute(){}, removeAttribute(){}, getAttribute(){ return null; }, /* aria-expanded do menu Mais (2026-11-29) */ style: { removeProperty(){} }, classList: { add(){}, remove(){}, toggle(){} }, textContent: '' }; }
 
 function makeAuthEnv({ row = null, search = '', uiLang = 'pt-BR', upsertDelayMs = 0, readDelayMs = 0 } = {}){
   const db = { row: row ? clone(row) : null, upserts: [] };

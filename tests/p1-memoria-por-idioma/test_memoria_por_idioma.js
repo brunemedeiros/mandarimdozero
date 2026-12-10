@@ -68,7 +68,7 @@ const DAY = 86400000, T0 = Date.UTC(2026, 9, 1);
 }
 
 // ---------- (B) integração ----------
-function fakeEl(){ return { addEventListener(){}, style: { removeProperty(){} }, classList: { add(){}, remove(){}, toggle(){}, contains(){ return false; } }, textContent: '' }; }
+function fakeEl(){ return { addEventListener(){}, setAttribute(){}, removeAttribute(){}, getAttribute(){ return null; }, /* aria-expanded do menu Mais (2026-11-29) */ style: { removeProperty(){} }, classList: { add(){}, remove(){}, toggle(){}, contains(){ return false; } }, textContent: '' }; }
 const teacherCard = (row, suffix) => ({ id: 't' + row + (suffix || ''), origin: 'teacher', rowId: row, teacherId: 'prof', flashcardStatus: 'active', deckId: 9, tags: [], note: { fields: ['bonjour', 'olá'] }, cardInstance: { k: 1 },
   ef: 2.5, interval: 0, reps: 0, due: 0, lapses: 0 });
 const selfCard = (row) => ({ id: 's' + row, origin: 'self', rowId: row, flashcardStatus: 'active', deckId: 8, tags: [], note: { fields: ['chat', 'gato'] }, cardInstance: { k: 2 }, ef: 2.5, interval: 0, reps: 0, due: 0, lapses: 0 });
