@@ -1,0 +1,8 @@
+/* Meta de hoje na aba Estudo, com duas partes: lições e revisão (plano de estudo da entrada, 2026-12-04).
+   A caixa (.daily-goal-chip, trilho e preenchimento) continua no <style> de cada site; aqui só as duas partes
+   desenhadas por renderDailyGoalChip (shared/wizard.js). */
+.daily-goal-chip-parts{ display:flex; gap:14px; margin-top:6px; }
+.daily-goal-chip-part{ flex:1; min-width:0; }
+.daily-goal-chip-part-label{ font-size:13px; font-weight:800; color: var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.daily-goal-chip-part-value{ font-weight:700; color: var(--ink-soft); }
+.daily-goal-chip-part.ok .daily-goal-chip-part-value{ color: var(--jade); }

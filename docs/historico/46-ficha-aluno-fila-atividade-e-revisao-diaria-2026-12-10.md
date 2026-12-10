@@ -1,0 +1,8 @@
+# Ficha do aluno: Fila e Atividade, e pendências da revisão diária (2026-12-10)
+
+- Migration `173_ficha_aluno_fila_e_atividade` (arquivo `shared/supabase_migrations/173_ficha_aluno_fila_e_atividade.sql`; existe outra 173, `173_alunos_cadastro`, da main): Staging e produção (2026-12-10). `get_teacher_student_overview` passa a devolver `queue` (só cartões da professora, 4 grupos) e `answerDays` (respostas por dia, 31 dias). Cliente em `shared/teacher-students-ui.js`.
+- Migration `176_merge_review_bank_decision_note`: Staging e produção (2026-12-10). A marca do pedido repetido ao juntar fichas vai para `review_bank_requests.decision_note`, não mais no texto da aluna (P-003). A produção tinha 0 pedidos.
+- Português: três fichas migradas do artifact para o Banco do site e arquivadas no artifact; em uma delas foram removidos 99 itens duplicados (chaves antigas) mantendo as chaves `ag-`, com nível e datas copiados; a tabela de cópia de segurança foi apagada a pedido da dona.
+- "Trazer meu progresso": relê o progresso antes de montar o plano e antes de gravar, confere no servidor antes de dizer "Pronto" (P-074/P-075), semente com `fsrsMigrated` (P-080). Texto da janela avisa que a volta e as outras lacunas começam do zero (P-079). Não conta como estudo em casa (P-081, decisão: não contar).
+- `reviewSessionCarry` zerado em toda sessão (P-089); trocar de categoria na sessão da professora preserva histórico e não refaz `lesson_start` (P-070); "Mais N que já venceram" (P-064); botão rosa fechado em `sair-cartoes` (P-027); teste de i18n ajustado (P-076).
+- Testes: banco-revisao (Playwright 930/930, faixa 121/121, trazer progresso 16/16, carry 4 checks), painel-alunos 74/74 e 292/292, i18n 2336/2338 (2 falhas antigas).

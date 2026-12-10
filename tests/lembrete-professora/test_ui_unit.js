@@ -63,6 +63,11 @@ d = run('remDraft(X)', { X: C({ ui_lang: 'en', language: 'portugues', variant: '
 check('pt B en: assunto', d.subject === 'Ana, I miss seeing you study Portuguese' && d.body.includes('waiting for you in Review'), d);
 d = run('remDraft(X)', { X: C({ ui_lang: 'en', language: 'portugues', variant: 'C', days: null }) });
 check('pt C en: sem lição', d.subject === 'Ana, your Portuguese is waiting for you' && !/lesson/i.test(d.body) && d.body.includes('review what we cover in class'), d);
+// P-127 (2026-12-10): no pt-BR o C do /pt também não fala em lição
+d = run('remDraft(X)', { X: C({ ui_lang: 'pt-BR', language: 'portugues', variant: 'C', days: null }) });
+check('pt C pt-BR: sem lição', d.subject === 'Ana, seu português está te esperando' && !/lição/i.test(d.body) && d.body.includes('revisa o que a gente vê na aula'), d);
+d = run('remDraft(X)', { X: C({ ui_lang: 'pt-BR', language: 'frances', variant: 'C', days: null }) });
+check('fr C pt-BR: segue com a lição', d.body.includes('lição rapidinha'), d);
 d = run('remDraft(X)', { X: C({ ui_lang: 'en', language: 'frances', variant: 'C', days: null }) });
 check('fr C en: segue com a lição', d.body.includes('quick lesson') && d.body.includes('studying French'), d);
 check('pt no_cards: motivo com o nome', run('remReasonText(X)', { X: C({ can_send: false, reason: 'no_cards', language: 'portugues' }) }).includes('Ana Souza'));

@@ -27,6 +27,8 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     await ev(([lang, theme]) => {
       document.documentElement.setAttribute('data-theme', theme);
       saveState = async () => {}; CLASS_ACTIVE_TEACHER_ID = 'A';
+      // P-074/P-075: o fluxo relê o progresso e confere no servidor; aqui o servidor é simulado (cartões montados na mão)
+      loadState = async () => {}; progressLoadedOk = true; bankProgressVerifySaved = async () => true;
     }, [lang, theme]);
     // sem cartões da professora: nenhuma faixa
     await ev(() => { switchTab('review'); });
