@@ -41,6 +41,32 @@ iPhone 16 Pro Max e computador), login 127/127, entrada bilíngue 170/170, esque
 acessibilidade 60/60, pacote 39/39. Ponto em aberto: no celular, a dica "Senha nova (mínimo 8 caracteres)" fica cortada no fim
 (o olho ocupa o lado direito); sugestão: passar "mínimo 8 caracteres" para uma linha embaixo do campo (muda texto, só com a dona).
 
+## Banco da professora, gravidade 2, e ajustes do cadastro (3º pedido, 2026-12-10; sem janela de novidades)
+
+Escolhas da dona (perguntas desta conversa): "Aprovar e Cortar à vista"; o Banco vira aba do Painel e os cartões avulsos viram pílula
+dentro dele; aba "Aulas de {nome}" com o Récap em acordeão fechado e, em cada aula, o que falta decidir no topo e os aprovados no fim.
+
+- **Aba "Banco de Revisão"** (`shared/teacher-panel.js`, `fr|zh/index.html`; `pt` gerado): para quem tem a permissão `review_bank`, a aba Cartões
+  vira "Banco de Revisão" e abre nele; uma fileira de pílulas Alunos | Visão geral | Manual de anotações | Cartões avulsos (antes: Cartões | Banco
+  e, dentro do Banco, mais uma fileira). Quem não tem o Banco continua vendo "Cartões". No celular as pílulas quebram em 2 linhas
+  (`shared/paineis-config.css`). Atalhos que abrem o Banco (`cardsSub='bank'`, Mural e Visão Geral) continuam valendo.
+- **Item com 2 botões** (`rbItemHTML`): Aprovar e Cortar à vista; Editar, Visualizar, Mover e Apagar no menu ⋯ (`details.rb-more`, setas e Esc pelo
+  `MenusSuspensos.setas`, um menu aberto por vez). O Cortar diz no `title` que tira o item da revisão de todos que têm o cartão; o aviso depois do
+  corte diz "para toda a turma" quando o aluno é turma.
+- **"Gerar cartões automaticamente"** ganhou a explicação embaixo (`rb.autoHint`, ligada pelo `aria-describedby`).
+- **Aulas de {nome}** (`rb.tab.aulasOf`; "de" porque o site não sabe o gênero de quem é aluno): Récap em `<details>` fechado (abre ao gerar), com o
+  número de itens no título; dentro de cada aula a ordem é: pendente com "Para conferir"/proposta/pedido, outros pendentes, aprovados, cortados
+  (`rbLessonRank`).
+- **Cadastro**: sem ícones dentro dos campos (fica só o @); "Seu @" virou "Nome de usuário" (cadastro e janela de escolher o @, pt-BR e en);
+  "Mínimo de 8 caracteres." numa linha embaixo dos campos de senha (`gate.pass.minHint`, no `aria-describedby`), com o texto de dentro mais curto.
+- **P-133**: o Desfazer do corte no Modo aula só devolve o item aos slides se a sessão for do mesmo aluno, modo e categoria (`shared/review-bank-class.js`).
+- **P-134**: o teste de idioma confere à parte a linha "O e-mail não abriu? Escreva para..." das janelas do Premium (`tests/i18n/test_playwright.js` 215/215).
+
+Testes: `tests/banco-revisao/test_playwright.js` 1020/1020 (também 1193/1193 com as larguras do iPhone SE e do 16 Pro Max), `tests/painel-cartoes/test_playwright.js`
+268/268, `tests/login-obrigatorio/` (Nielsen 264/264, login 127/127, entrada bilíngue 172/172, esqueci a senha 69/69), `tests/csp/` 12/12,
+`tests/i18n/test_playwright.js` 215/215. `tests/i18n/test_i18n_unit.js` 2335/2341: as 6 falhas já existem na `main` (chaves `review.panel.tag*` e bloco CSS de Amigos).
+O motor da rotina do Banco não mudou (só `review-bank-model.js`/`review-bank-import.js` entram nele): sem novo deploy.
+
 ## Pendentes (não pedidos ainda)
 
 | Tela | Regra | Grav. | Correção sugerida |
@@ -49,11 +75,6 @@ acessibilidade 60/60, pacote 39/39. Ponto em aberto: no celular, a dica "Senha n
 | Premium | 10 Ajuda | 2 | Janela diz só o recurso bloqueado; falta o que o Premium inclui e como funciona. |
 | Premium | 1 Visibilidade | 2 | Sem "pedido enviado" depois do e-mail. |
 | Premium | 4 Consistência | 1 | Três selos diferentes (🔒 Premium, ⭐ Premium, "Recurso Premium"). |
-| Banco, professora | 8 e 6 | 2 | Cinco fileiras de abas, uma dentro da outra. |
-| Banco, professora | 4 Consistência | 2 | "Cartões" dentro de "Cartões"; "Aulas" do Painel e "Aulas" do aluno. |
-| Banco, professora | 5 Prevenção | 2 | Na lista, "Cortar" não avisa que vale para todos que têm o item (o aviso só existe no Editar do Modo aula). |
-| Banco, professora | 8 Minimalista | 2 | Cinco botões empilhados por item. |
-| Banco, professora | 5 e 6 | 2 | "Gerar cartões automaticamente" sem explicação, longe do que afeta. |
 | Banco, professora | 2 Linguagem | 1 | "Récap", "Sensível", "Vinculado". |
 | Banco, professora | 8 Minimalista | 1 | "Importar dados do Banco antigo" sempre visível. |
 | Banco, professora | 1 e 8 | 1 | Avisos se empilham por cima do cartão no Modo aula (visto no teste, com cliques rápidos). |
