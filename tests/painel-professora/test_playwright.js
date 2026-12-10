@@ -146,6 +146,7 @@ const PANEL_STUB = (who) => {
           document.documentElement.setAttribute('data-theme', theme);
           window.__appKey = appKey;
           CURRENT_USER = { id: who, email }; window.__uid = who;
+          if (window.Novidades) window.Novidades.mostrar = async () => false;   // janela de novidades: testada em tests/novidades/
           isAdminUser = () => who === 'A';
           PROFILE_CACHE = { user_id: who, plan_tier: who === 'A' ? 'premium' : 'free', admin_mode: true };
           clearMyPermissions();
@@ -309,7 +310,7 @@ const PANEL_STUB = (who) => {
       L('aulas: lista mostra a Presença colorida', await ev(() => document.querySelector('#admin-classlogs-list-box .att-pill').dataset.color === 'green'));
       // Proposta 3 (2026-11-10): Alunos + Turmas viraram "Para quem"; com alguém escolhido, a caixa volta fechada e mostra o nome.
       L('Para quem: depois de registrar fica fechado, numa linha, com o nome escolhido', await ev(() => { const d = document.querySelector('[data-classlog-who]'); return !!d && !d.open && /Sofia|S/.test(document.getElementById('admin-classlog-who-names').textContent) && !!d.querySelector('[data-classlog-classroom-checkbox]'); }), await ev(() => document.getElementById('admin-classlog-who-names').textContent));
-      L('Nova aula: Tópico e Lição de casa lado a lado; Observações e Notas em Mais campos (fechado)', await ev(() => { const c = document.querySelector('#admin-create-class-log-form .aulas-colunas'); const m = document.querySelector('#admin-create-class-log-form details.aulas-mais'); return !!c && !!c.querySelector('#admin-class-log-topic') && !!c.querySelector('#admin-class-log-homework') && !!m && !m.open && !!m.querySelector('#admin-class-log-observations') && !!m.querySelector('#admin-class-log-notes'); }));
+      L('Nova aula: Tópico e Dever de casa lado a lado; Observações e Notas em Mais campos (fechado)', await ev(() => { const c = document.querySelector('#admin-create-class-log-form .aulas-colunas'); const m = document.querySelector('#admin-create-class-log-form details.aulas-mais'); return !!c && !!c.querySelector('#admin-class-log-topic') && !!c.querySelector('#admin-class-log-homework') && !!m && !m.open && !!m.querySelector('#admin-class-log-observations') && !!m.querySelector('#admin-class-log-notes'); }));
       await ev(() => { document.querySelector('[data-classlog-who]').open = true; document.querySelector('[data-classlog-who-menu]').open = true; });
       // só Presença (Faltou), para a turma
       await page.uncheck('[data-classlog-student-checkbox][value="S"]');

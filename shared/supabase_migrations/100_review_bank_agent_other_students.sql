@@ -1,5 +1,5 @@
 -- Correção do estado da rotina: a tarefa só via os alunos gerenciados, então tratou alunos que JÁ existem no Banco (ainda do artifact) como novos e
--- cadastrou duplicatas ("Luana Baionne" ao lado de "Luana", "Makena Bento de Azevedo" ao lado de "Makena"; achado na primeira execução em produção, 2026-10-15).
+-- cadastrou duplicatas ("Luana B." ao lado de "Luana", "Makena B. A." ao lado de "Makena"; achado na primeira execução em produção, 2026-10-15).
 -- Agora `review_bank_agent_state()` também devolve `other_students`: os alunos ativos que NÃO são gerenciados (id, nome, idioma, caderno, nomes na agenda), sem itens e sem
 -- dados pessoais, só para a tarefa saber que eles existem e NÃO cadastrar nem mexer. (A função `register_student` da Edge Function também passou a recusar duplicata por caderno/nome/agenda.)
 -- Aditiva (create or replace); nenhum DROP.

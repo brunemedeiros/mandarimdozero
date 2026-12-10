@@ -123,7 +123,8 @@ async function renderAdminStudentsView(){
   STUDENT_VIEW.linkId = null;
   const canLink = typeof isAdminUser === 'function' && isAdminUser();
   wrap.innerHTML = tsuLoadingHTML(0, 0);
-  const [links, profiles, invites] = await Promise.all([fetchMyStudents(), canLink ? fetchAllProfiles() : Promise.resolve([]), fetchMyPendingInvites()]);
+  const [links, profiles, invites] = await Promise.all([fetchMyStudents(), canLink ? fetchAllProfiles() : Promise.resolve([]), fetchMyPendingInvites(),
+    typeof rosterLoad === 'function' ? rosterLoad() : Promise.resolve()]);
   if (token !== STUDENT_VIEW.token) return;
   STUDENT_VIEW.links = links;
   if (links.length){
@@ -138,8 +139,11 @@ async function renderAdminStudentsView(){
   }
   const accounts = canLink ? studentLinkAccountsHTML(profiles, links) : null;
   STUDENT_VIEW.accounts = accounts;
-  wrap.innerHTML = tsuGeralHTML(STUDENT_VIEW.rows, STUDENT_VIEW.filtros, canLink, accounts, teacherInviteSectionHTML() + teacherPendingInvitesHTML(invites));
+  wrap.innerHTML = tsuGeralHTML(STUDENT_VIEW.rows, STUDENT_VIEW.filtros, canLink, accounts, teacherInviteSectionHTML() + teacherPendingInvitesHTML(invites),
+    { aba: STUDENT_VIEW.aba || 'conta', roster: typeof rosterLoad === 'function' });
   wireTeacherInviteSection();
+  // Janela de novidades (só professora, uma vez por pessoa): cadastrar alunos passou para esta aba (173).
+  if (window.Novidades && window.Novidades.mostrar) window.Novidades.mostrar('alunos-cadastro-2026-12');
 }
 
 function studentRefreshTable(){
@@ -163,6 +167,8 @@ async function openStudentFicha(linkId){
   studentRenderFicha();
   const h = wrap.querySelector('[data-tsu="ficha"] h2'); if (h){ h.tabIndex = -1; h.focus({ preventScroll: true }); }
   const top = wrap.getBoundingClientRect().top + window.scrollY - 90; window.scrollTo({ top: Math.max(0, top) });
+  // Janela de novidades (só professora, uma vez por pessoa): a ficha ganhou o bloco "Aulas" completo (171).
+  if (window.Novidades && window.Novidades.mostrar) window.Novidades.mostrar('ficha-aulas-2026-12');
   // Cartões criados e aulas chegam depois, sem refazer a página inteira.
   const fill = (sel, html) => { const w = studentViewWrap(), el = w && w.querySelector(sel); if (el && token === STUDENT_VIEW.token) el.innerHTML = html; };
   const name = tsuName(link);
@@ -171,10 +177,10 @@ async function openStudentFicha(linkId){
     c.metrics = m || null;
     fill('[data-bloco-criados]', `<header><h3>${escapeHTML(t('students.block.created'))}</h3></header>${tsuCreatedHTML(c.metrics, name)}`);
   }
-  if (c.logs === undefined){
-    const logs = await fetchClassLogs(link.student_id, link.language_app_key);
-    c.logs = logs || [];
-    fill('[data-bloco-aulas]', `<header><h3>${escapeHTML(t('students.block.classes'))}</h3></header>${tsuClassesHTML(c.logs, link.student_id)}`);
+  if (c.classes === undefined){
+    // 171: resumo das aulas (aulas feitas, presença, homework, próxima aula, Meet e caderno). null = falhou.
+    c.classes = typeof fetchStudentClassesSummary === 'function' ? await fetchStudentClassesSummary(link.student_id, link.language_app_key) : null;
+    fill('[data-bloco-aulas]', tsuClassesBlockInnerHTML(c.classes, link.student_id));
   }
   if (c.decks === undefined){
     // K.10 (078): Decks do aluno, em árvore, só nome e números.
@@ -188,7 +194,7 @@ function studentRenderFicha(){
   const link = STUDENT_VIEW.links.find(l => String(l.id) === String(STUDENT_VIEW.linkId));
   if (!wrap || !link) return;
   const c = STUDENT_METRICS_CACHE[link.id] || {};
-  wrap.innerHTML = tsuFichaHTML({ link, overview: c.overview || null, metrics: c.metrics, logs: c.logs, decks: c.decks, langKey: STUDENT_VIEW.fichaLang }, true);
+  wrap.innerHTML = tsuFichaHTML({ link, overview: c.overview || null, metrics: c.metrics, classes: c.classes, decks: c.decks, langKey: STUDENT_VIEW.fichaLang }, true);
 }
 
 async function removeStudentFromFicha(linkId){
@@ -198,6 +204,7 @@ async function removeStudentFromFicha(linkId){
   const ok = (window.PainelUI && PainelUI.confirmar) ? await PainelUI.confirmar(opts) : confirm(opts.descricao);
   if (!ok) return;
   await removeStudentLink(link.id);
+  if (typeof rosterArchiveForLink === 'function') await rosterArchiveForLink(link);   // decisão A (2026-12-06): a ficha vai para Ex-alunos
   delete STUDENT_METRICS_CACHE[link.id];
   showToast(t('students.removed'));
   renderAdminStudentsView();
@@ -207,6 +214,7 @@ async function removeStudentFromFicha(linkId){
 function studentViewBind(wrap){
   if (STUDENT_VIEW.ligado) return;
   STUDENT_VIEW.ligado = true;
+  if (typeof rosterBind === 'function') rosterBind(wrap);   // 173: abas Ainda sem conta | Ex-alunos, Novo aluno, Convidar
   wrap.addEventListener('click', (e) => {
     const q = (sel) => e.target.closest(sel);
     let el;
@@ -349,5 +357,5 @@ async function fetchStudentPanelData(studentId, lang){
 
 // Corpo da ficha (indicadores, progresso, atividade, fila, cartões criados, respostas, Decks) sem cabeçalho nem Aulas.
 function renderStudentPanelHTML(overview, metrics, decks){
-  return tsuFichaHTML({ link: null, overview, metrics, logs: null, decks, langKey: null, bare: true }, false);
+  return tsuFichaHTML({ link: null, overview, metrics, decks, langKey: null, bare: true }, false);
 }

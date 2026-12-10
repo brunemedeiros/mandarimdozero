@@ -19,12 +19,12 @@ create or replace function pg_temp.ev(id text, title text, s text, e text, extra
                             'status', 'confirmed', 'attendees', '[]'::jsonb) || extra $$;
 grant execute on function pg_temp.ev(text, text, text, text, jsonb) to public;
 
--- T professora; A (Ana, conta, francês, "Cat" no Banco); E (Evan, português, sem conta no começo)
+-- T professora; A (Ana, conta, francês, "Lena" no Banco); O (Otávio, português, sem conta no começo)
 insert into auth.users(id, email) values ('11700000-0000-0000-0000-0000000000a1','t117@x.invalid'),
- ('11700000-0000-0000-0000-0000000000b1','ana117@x.invalid'), ('11700000-0000-0000-0000-0000000000c1','evan117@x.invalid'),
+ ('11700000-0000-0000-0000-0000000000b1','ana117@x.invalid'), ('11700000-0000-0000-0000-0000000000c1','otavio117@x.invalid'),
  ('11700000-0000-0000-0000-0000000000d1','outro117@x.invalid');
-insert into profiles(user_id, display_name) values ('11700000-0000-0000-0000-0000000000a1','Prof'), ('11700000-0000-0000-0000-0000000000b1','Catharina Soares'),
- ('11700000-0000-0000-0000-0000000000c1','Evan E'), ('11700000-0000-0000-0000-0000000000d1','Outro')
+insert into profiles(user_id, display_name) values ('11700000-0000-0000-0000-0000000000a1','Prof'), ('11700000-0000-0000-0000-0000000000b1','Helena Prado'),
+ ('11700000-0000-0000-0000-0000000000c1','Otávio Reis'), ('11700000-0000-0000-0000-0000000000d1','Outro')
  on conflict (user_id) do update set display_name = excluded.display_name;
 insert into account_roles(user_id, role) values ('11700000-0000-0000-0000-0000000000a1','teacher'), ('11700000-0000-0000-0000-0000000000d1','teacher');
 insert into teacher_students(teacher_id, student_id, language_app_key, status) values
@@ -32,13 +32,13 @@ insert into teacher_students(teacher_id, student_id, language_app_key, status) v
 insert into classrooms(teacher_id, language_app_key, name) values ('11700000-0000-0000-0000-0000000000a1','frances','Sandra e Eduardo');
 insert into v select 'K', id::text from classrooms where name = 'Sandra e Eduardo' and teacher_id = '11700000-0000-0000-0000-0000000000a1';
 insert into review_bank_students(teacher_id, name, language_app_key, agenda_names, linked_student_id) values
- ('11700000-0000-0000-0000-0000000000a1','Catharina','frances', array['Cat','Catharina'], '11700000-0000-0000-0000-0000000000b1');
+ ('11700000-0000-0000-0000-0000000000a1','Helena','frances', array['Lena','Helena'], '11700000-0000-0000-0000-0000000000b1');
 insert into review_bank_students(teacher_id, name, language_app_key, agenda_names) values
- ('11700000-0000-0000-0000-0000000000a1','Evan','portugues', array['Evan']);
+ ('11700000-0000-0000-0000-0000000000a1','Otávio','portugues', array['Otávio']);
 insert into review_bank_students(teacher_id, name, language_app_key, agenda_names, classroom_id) values
  ('11700000-0000-0000-0000-0000000000a1','Sandra e Eduardo','frances', array['Sandra e Eduardo'], pg_temp.g('K')::bigint);
-insert into v select 'BE', id::text from review_bank_students where name = 'Evan' and teacher_id = '11700000-0000-0000-0000-0000000000a1';
--- aula antiga importada do Notion, sem horário, mesma data do evento da Cat
+insert into v select 'BE', id::text from review_bank_students where name = 'Otávio' and teacher_id = '11700000-0000-0000-0000-0000000000a1';
+-- aula antiga importada do Notion, sem horário, mesma data do evento da Lena
 insert into teacher_class_logs(teacher_id, student_id, language_app_key, class_date, topic)
  values ('11700000-0000-0000-0000-0000000000a1','11700000-0000-0000-0000-0000000000b1','frances','2026-10-26','Tema do Notion');
 insert into v select 'LOLD', id::text from teacher_class_logs where topic = 'Tema do Notion';
@@ -58,13 +58,13 @@ reset role;
 set local role service_role;
 insert into r select jsonb_array_length(gcal_sync_plan(null)) = 1 and (gcal_sync_plan(null) -> 0 ->> 'refresh_token') = 'refresh-xyz', 'plano de sincronização com as 2 agendas';
 select gcal_ingest('11700000-0000-0000-0000-0000000000a1', 'trab@x', jsonb_build_array(
-  pg_temp.ev('e1', 'Cat - Prof. Brune', '2026-10-26T16:00:00-03:00', '2026-10-26T17:00:00-03:00'),
+  pg_temp.ev('e1', 'Lena - Prof. Brune', '2026-10-26T16:00:00-03:00', '2026-10-26T17:00:00-03:00'),
   pg_temp.ev('e3', 'Aulas de francês', '2026-10-27T14:00:00-03:00', '2026-10-27T15:00:00-03:00'),
   pg_temp.ev('e5', 'Sandra e Eduardo - Prof. Brune', '2026-10-26T11:00:00-03:00', '2026-10-26T12:30:00-03:00')
 ), 'tok1', true);
 select gcal_ingest('11700000-0000-0000-0000-0000000000a1', 'primary@x', jsonb_build_array(
   pg_temp.ev('p1', 'Almoço', '2026-10-26T12:00:00-03:00', '2026-10-26T13:00:00-03:00'),
-  pg_temp.ev('p2', 'Evan', '2026-10-26T10:00:00-03:00', '2026-10-26T11:00:00-03:00'),
+  pg_temp.ev('p2', 'Otávio', '2026-10-26T10:00:00-03:00', '2026-10-26T11:00:00-03:00'),
   pg_temp.ev('p3', 'Aniversário Ana', '2026-10-26', '2026-10-27', '{"all_day":true,"start":null,"end":null}'),
   pg_temp.ev('p4', 'Agendamento - Prof. Brune', '2026-10-28T15:00:00-03:00', '2026-10-28T16:00:00-03:00',
              '{"attendees":[{"email":"ana117@x.invalid","name":"Ana"}]}'),
@@ -72,7 +72,7 @@ select gcal_ingest('11700000-0000-0000-0000-0000000000a1', 'primary@x', jsonb_bu
 ), 'tokp', true);
 reset role;
 create temp view st as select event_id, match_state, match_reason from google_calendar_events;
-insert into r select (select match_state from st where event_id='e1') = 'linked', '"Cat - Prof. Brune" reconhecida pelo nome na agenda do Banco';
+insert into r select (select match_state from st where event_id='e1') = 'linked', '"Lena - Prof. Brune" reconhecida pelo nome na agenda do Banco';
 insert into r select (select google_event_ref is not null and start_time = '16:00' and duration_minutes = 60 and topic = 'Tema do Notion'
                         from teacher_class_logs where id = pg_temp.g('LOLD')::bigint), 'aula antiga do Notion ligada ao evento e ganhou 16:00 / 60 min, sem perder o tema';
 insert into r select (select count(*) from teacher_class_logs where student_id = '11700000-0000-0000-0000-0000000000b1' and class_date = '2026-10-26') = 1, 'não duplicou a aula do dia';
@@ -85,7 +85,7 @@ insert into r select (select match_state from st where event_id='p3') = 'ignored
 insert into r select (select title is null and attendees = '[]'::jsonb from google_calendar_events where event_id = 'p1')
   and (select title is null from google_calendar_events where event_id = 'p3'), 'evento pessoal ignorado não guarda título nem convidados';
 insert into r select (select title from google_calendar_events where event_id = 'e3') = 'Aulas de francês', 'evento para revisar mantém o título (a professora precisa ver)';
-insert into r select (select match_state from st where event_id='p2') = 'no_account', 'Evan sem conta no site: guardado esperando';
+insert into r select (select match_state from st where event_id='p2') = 'no_account', 'Otávio sem conta no site: guardado esperando';
 insert into r select (select match_state from st where event_id='p4') = 'linked'
   and exists (select 1 from teacher_class_logs where student_id = '11700000-0000-0000-0000-0000000000b1' and class_date = '2026-10-28' and start_time = '15:00'),
   'agendamento reconhecido pelo e-mail do convidado';
@@ -94,16 +94,16 @@ insert into r select (select sync_token from google_calendar_sources where calen
 -- mesma leitura de novo, nada mudou: não reprocessa
 set local role service_role;
 insert into r select (gcal_ingest('11700000-0000-0000-0000-0000000000a1', 'trab@x', jsonb_build_array(
-  pg_temp.ev('e1', 'Cat - Prof. Brune', '2026-10-26T16:00:00-03:00', '2026-10-26T17:00:00-03:00')), null, false) -> 'counts' ->> 'same') = '1', 'evento sem mudança não é reprocessado';
+  pg_temp.ev('e1', 'Lena - Prof. Brune', '2026-10-26T16:00:00-03:00', '2026-10-26T17:00:00-03:00')), null, false) -> 'counts' ->> 'same') = '1', 'evento sem mudança não é reprocessado';
 reset role;
 -- arrastou no Google: 16:00 -> 17:30
 set local role service_role;
 select gcal_ingest('11700000-0000-0000-0000-0000000000a1', 'trab@x', jsonb_build_array(
-  pg_temp.ev('e1', 'Cat - Prof. Brune', '2026-10-26T17:30:00-03:00', '2026-10-26T18:30:00-03:00')), 'tok2', false);
+  pg_temp.ev('e1', 'Lena - Prof. Brune', '2026-10-26T17:30:00-03:00', '2026-10-26T18:30:00-03:00')), 'tok2', false);
 reset role;
 insert into r select (select start_time = '17:30' from teacher_class_logs where id = pg_temp.g('LOLD')::bigint), 'mudou no Google, o site acompanha (mesma aula)';
 
--- professora resolve "Aulas de francês" = Catharina, lembrando a regra
+-- professora resolve "Aulas de francês" = Helena, lembrando a regra
 insert into v select 'E_' || event_id, id::text from google_calendar_events;
 select pg_temp.as_user('11700000-0000-0000-0000-0000000000a1'); set local role authenticated;
 insert into r select (select count(*) from google_calendar_review_list()) = 1, 'caixa de revisar mostra 1 evento';
@@ -130,7 +130,7 @@ insert into r select true, 'na caixa: ' || coalesce((select string_agg(title || 
 insert into r select (google_calendar_status() -> 'counts' ->> 'no_account')::int = 1 and google_calendar_status() ->> 'google_email' = 'brune@gmail.invalid', 'status para a tela';
 reset role;
 
--- Evan ganha conta e vínculo: o evento guardado vira aula
+-- Otávio ganha conta e vínculo: o evento guardado vira aula
 insert into teacher_students(teacher_id, student_id, language_app_key, status) values
  ('11700000-0000-0000-0000-0000000000a1','11700000-0000-0000-0000-0000000000c1','portugues','active');
 update review_bank_students set linked_student_id = '11700000-0000-0000-0000-0000000000c1' where id = pg_temp.g('BE')::uuid;
@@ -138,7 +138,7 @@ set local role service_role;
 select gcal_retry_waiting('11700000-0000-0000-0000-0000000000a1');
 reset role;
 insert into r select (select match_state from st where event_id='p2') = 'linked'
-  and exists (select 1 from teacher_class_logs where student_id = '11700000-0000-0000-0000-0000000000c1' and start_time = '10:00'), 'Evan vinculado: aula aparece com 10:00';
+  and exists (select 1 from teacher_class_logs where student_id = '11700000-0000-0000-0000-0000000000c1' and start_time = '10:00'), 'Otávio vinculado: aula aparece com 10:00';
 
 -- 118: evento não reconhecido (aluna fora da lista) fica na caixa e entra sozinho quando a aluna ganha conta e vínculo
 set local role service_role;

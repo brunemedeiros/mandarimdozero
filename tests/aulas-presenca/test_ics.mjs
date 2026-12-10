@@ -29,7 +29,7 @@ L('título do aluno', ics.includes('SUMMARY:Aula de francês · Prof Brune'));
 L('cancelada: rótulo no título e não ocupa horário', ics.includes('SUMMARY:Cancelada pela professora: Aula de mandarim · Turma Jeanne') && /UID:aula-2@[\s\S]*?TRANSP:TRANSPARENT/.test(ics));
 L('aula normal ocupa horário', /UID:aula-1@[\s\S]*?TRANSP:OPAQUE/.test(ics));
 const unfolded = ics.replace(/\r\n /g, '');
-L('escapa ; , e quebra de linha', unfolded.includes('Tema: Subjonctif\\; exceções\\, e mais\\nTarefa: Ex. 3\\nEx. 4'), unfolded.split('\r\n').find(l => l.startsWith('DESCRIPTION')));
+L('escapa ; , e quebra de linha', unfolded.includes('Tema: Subjonctif\\; exceções\\, e mais\\nDever de casa: Ex. 3\\nEx. 4'), unfolded.split('\r\n').find(l => l.startsWith('DESCRIPTION')));
 L('linhas com no máximo 75 bytes', lines.every(l => Buffer.byteLength(l) <= 75), lines.filter(l => Buffer.byteLength(l) > 75));
 L('dobra sem partir acento', unfolded.includes('Tema: ' + 'É'.repeat(60)));
 L('link do site do idioma', ics.includes('URL:https://app.profbrune.com.br/fr/') && ics.includes('URL:https://app.profbrune.com.br/zh/'));

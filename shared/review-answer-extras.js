@@ -37,9 +37,13 @@ function typedAnswerVerdict(typed, forms, opts){
   const strict = _answerStrictForm(typed);
   if (!strict) return 'errou';
   if (list.some(f => _answerStrictForm(f) === strict)) return 'ok';
+  // "soeur" por "sœur", "coeur" por "cœur": teclado brasileiro não tem a ligadura, então "oe" no lugar de "œ" é CERTO
+  // (decisão da autora, 2026-12-04; era quase). Falta de acento junto com a ligadura continua quase (mais abaixo).
+  const strictLig = _answerLigatureFold(strict);
+  if (list.some(f => _answerLigatureFold(_answerStrictForm(f)) === strictLig)) return 'ok';
   const loose = _answerLooseForm(typed);
   if (list.some(f => _answerLooseForm(f) === loose)) return 'quase';
-  // "soeur" por "sœur", "coeur" por "cœur": ligadura escrita com duas letras = quase (mesma regra da trilha).
+  // ligadura escrita com duas letras JUNTO com falta de acento = quase.
   const lig = _answerLigatureFold(loose);
   if (list.some(f => _answerLigatureFold(_answerLooseForm(f)) === lig)) return 'quase';
   if (opts && opts.semAproximar) return 'errou';
@@ -128,7 +132,7 @@ function reviewAnswerPanelHTML(card, o){
   const traducao = String(o.traducao == null ? '' : o.traducao).replace(/<[^>]*>/g, '').trim();
   const fora = o.rodape || '';
   return painelRespostaHTML({
-    estado: o.estado, frase: o.frase, traducao,
+    estado: o.estado, frase: o.frase, traducao, transcricao: o.transcricao || '',
     acoes: o.fraseFalavel && o.frase && typeof audioBtnHTML === 'function' ? audioBtnHTML(escapeHTML(o.frase), 'audio-btn-md') : '',
     extra: (o.hint || '') + youWrote,
     explicacao: note ? painelRespostaRico(auto) : '',

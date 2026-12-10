@@ -36,12 +36,43 @@
       + '<div class="nvd-lado"><div class="nvd-destaque"></div><div></div><div></div></div></div>';
   }
 
+  // Ficha do aluno com o bloco "Aulas" (171, 2026-12-05): números com presença, próxima aula, homework, Meet/caderno e últimas aulas.
+  function cenaFichaAulas(){
+    return '<div class="nvd-tela nvd-ficha"><div class="nvd-ficha-topo"><i class="nvd-av"></i><i class="nvd-nome"></i></div>'
+      + '<div class="nvd-ficha-att"><i class="ok"></i><i class="falta"></i></div>'
+      + '<div class="nvd-ficha-2col"><div class="nvd-ficha-esq"><i class="forte"></i><i></i><i></i><div class="nvd-ficha-bts"><b></b><b></b></div></div>'
+      + '<div class="nvd-ficha-dir"><i></i><i></i><i></i></div></div></div>';
+  }
+
+  // Engajamento "7 dias | 4 semanas" na Visão Geral (172, 2026-12-07): seletor com "4 semanas" escolhido e 4 barras.
+  function cenaEngajamento4w(){
+    return '<div class="nvd-tela nvd-eng"><div class="nvd-eng-seg"><span>' + esc(tr('admin.overview.eng.window.7d')) + '</span>'
+      + '<span class="on">' + esc(tr('admin.overview.eng.window.4w')) + '</span></div>'
+      + '<div class="nvd-eng-barras"><i style="--v:35%"></i><i style="--v:80%"></i><i style="--v:100%"></i><i style="--v:55%"></i></div></div>';
+  }
+
+  // Cadastro de alunos na aba Alunos (173, 2026-12-09): "+ Novo aluno", abas Com conta | Ainda sem conta | Ex-alunos e o Convidar da ficha.
+  function cenaAlunosCadastro(){
+    return '<div class="nvd-tela nvd-cad"><div class="nvd-cad-topo"><i class="nvd-cad-tit"></i><b>' + esc(tr('students.roster.new')) + '</b></div>'
+      + '<div class="nvd-cad-abas"><span>' + esc(tr('students.roster.tab.account')) + '</span><span class="on">' + esc(tr('students.roster.tab.noAccount')) + '</span>'
+      + '<span>' + esc(tr('students.roster.tab.former')) + '</span></div>'
+      + '<div class="nvd-cad-linha"><i class="nvd-av"></i><i class="nvd-cad-nome"></i><u>' + esc(tr('students.roster.invite')) + '</u></div>'
+      + '<div class="nvd-cad-linha"><i class="nvd-av nvd-av-2"></i><i class="nvd-cad-nome curto"></i><u>' + esc(tr('students.roster.invite')) + '</u></div></div>';
+  }
+
   // para: 'professora' | 'aluna' | 'todos'. cena: função que devolve o HTML do desenho. artigo: slug na Central de Ajuda.
   var NOVIDADES_LISTA = [
     { id: 'mural-professora-2026-11', para: 'professora', cena: cenaMuralProfessora, artigo: 'novo-mural',
       titulo: 'novidades.muralProfessora.title', texto: 'novidades.muralProfessora.text' },
     { id: 'mural-aluna-2026-11', para: 'aluna', cena: cenaMuralAluna, artigo: 'mural-da-aluna',
       titulo: 'novidades.muralAluna.title', texto: 'novidades.muralAluna.text' },
+    { id: 'ficha-aulas-2026-12', para: 'professora', cena: cenaFichaAulas, artigo: 'ficha-do-aluno',
+      titulo: 'novidades.fichaAulas.title', texto: 'novidades.fichaAulas.text' },
+    // Só a admin vê a Visão Geral; a tela só chama mostrar() lá dentro.
+    { id: 'engajamento-4-semanas-2026-12', para: 'professora', cena: cenaEngajamento4w, artigo: 'engajamento-4-semanas',
+      titulo: 'novidades.engajamento4w.title', texto: 'novidades.engajamento4w.text' },
+    { id: 'alunos-cadastro-2026-12', para: 'professora', cena: cenaAlunosCadastro, artigo: 'cadastrar-alunos',
+      titulo: 'novidades.alunosCadastro.title', texto: 'novidades.alunosCadastro.text' },
   ];
 
   // ---------- Quem já viu ----------
