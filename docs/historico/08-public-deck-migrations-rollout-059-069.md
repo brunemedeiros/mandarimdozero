@@ -731,3 +731,14 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
 - P-131: `teacher_card_invite_link`, `teacher_roster` e `teacher_refresh_waiting` exigem também `has_permission('review_bank')` (a autora tem: papel teacher).
 - Teste local `test_181` 4/4; 117 45/45, 133 12/12, 134 6/6, 138 9/9, 173 10/10, 176 11/11.
 - Staging e produção em 2026-12-10 (produção autorizada pela autora: "pode aplicar a 181 e publicar"; base conferida igual antes de aplicar).
+
+## 182_gcal_delete_cancelled_lesson ("Apagar a aula" de evento cancelado no Google, 2026-12-10)
+
+- Caso da Rachel (20/11 feriado e 27/11 remarcada): o site nunca apagava a aula de evento cancelado; em "Para conferir" só havia "Manter a aula" e
+  "Soltar do Google". As duas aulas (vazias) foram apagadas com autorização da autora em 2026-12-10.
+- `google_calendar_delete_lesson(evento, confirmado)`: só a dona; só evento cancelado; acha a aula pela cópia do evento ou pela outra cópia (176/180);
+  aula com algo registrado ou ligada ao Notion só com confirmação (a linha do Notion fica descartada, para a sincronização não recriar a aula); o aviso do
+  Mural some sozinho; o evento sai de "Para conferir".
+- Teste local `test_182` 10/10. Staging em 2026-12-10; produção junto com a publicação da tela (aguarda a prévia da autora).
+- Levantamento (só leitura, 2026-12-10): mais 11 aulas soltas de eventos cancelados (Rachel 30/10; Turma Jeanne D'Arc 02/11; Evan 02/11 e 20/11;
+  Marconi 06/11 e 02/12; Catharina 10/11 e 24/11; Francielly 20/11; aulas da Bea 17/11 e 24/11, a de 17/11 com algo registrado). Nada apagado; aguarda a autora.

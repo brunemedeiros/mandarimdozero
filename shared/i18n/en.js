@@ -4205,8 +4205,12 @@ window.I18N_CATALOG['en'] = {
   'panel.gcal.remember': 'Remember for future events from this person (or with this title)', // ALTA
   'panel.gcal.noTitle': '(no title)', // ALTA
   'panel.gcal.noAccountGroup': 'Students without a site account', // ALTA
-  'panel.gcal.cancelledHint': 'This event was deleted or canceled in Google. The lesson stays on the site with everything you recorded.', // ALTA
+  'panel.gcal.cancelledHint': 'This event was deleted or canceled in Google. The lesson stays on the site with everything you recorded until you choose what to do.', // ALTA
   'panel.gcal.keep': 'Keep the lesson', // ALTA
+  'panel.gcal.deleteLesson': 'Delete the lesson', // ALTA
+  'panel.gcal.deleteLessonTitle': 'Delete this lesson from the site?', // ALTA
+  'panel.gcal.deleteLessonText': 'This lesson already has things recorded (topic, attendance, notes or a Notion row). All of it leaves the site with the lesson, and the Notion row is no longer read. This cannot be undone.', // ALTA
+  'panel.gcal.lessonDeleted': 'Lesson deleted.', // ALTA
   'panel.gcal.unlink': 'Unlink from Google', // ALTA
   'panel.gcal.saved': 'Done.', // ALTA
   'panel.gcal.reconnect': 'Connect again', // ALTA
@@ -4697,6 +4701,8 @@ window.I18N_CATALOG['en'] = {
   'novidades.muralProfessora.text': 'The Board now opens on a home screen with all your classes and students. Each class\'s students are in the People box.', // ALTA
   'novidades.alunosCadastro.title': 'Adding students now happens in the Students tab', // ALTA
   'novidades.alunosCadastro.text': 'Use "+ New student" to create a record for someone who has no account yet and send them a link of their own. When they accept, their account is linked to the record automatically. The Review Bank is now just for cards.', // ALTA
+  'novidades.apagarAula.title': 'Lesson canceled in Google? Now you can delete it', // ALTA
+  'novidades.apagarAula.text': 'When an event is canceled in Google Calendar, it shows up in "To check". Besides keeping the lesson, you can now delete it from the site. If it already has something recorded, the site asks first.', // ALTA
   'novidades.engajamento4w.title': 'Engagement over 7 days or 4 weeks', // ALTA
   'novidades.engajamento4w.text': 'In the Engagement block of the Overview, choose "4 weeks" to see who studied little or a lot over the last month, in 4 bands: none, low, medium and high.', // ALTA
   'novidades.metaRevisao.title': 'Your goal now includes review', // ALTA

@@ -453,6 +453,18 @@ const PANEL_STUB = (who) => {
       await ev(() => { delete window.__gcalResolved; document.querySelector('#admin-gcal-box [data-gcal-do="restore"]').click(); });
       await page.waitForFunction(() => !!window.__gcalResolved);
       L('google (120): trazer de volta manda p_action restore', await ev(() => window.__gcalResolved.p_action === 'restore'));
+      // 182: evento cancelado no Google ganha "Apagar a aula"; com algo registrado, pergunta antes.
+      L('google (182): cancelado mostra Manter, Soltar e Apagar a aula', await ev(() => { const h = gcalReviewItemHTML({ id: 501, title: 'Rachel', start_at: '2026-11-20T21:00:00Z', time_zone: 'America/Sao_Paulo', match_state: 'cancelled', attendees: [] });
+        return h.includes('data-gcal-do="keep"') && h.includes('data-gcal-do="unlink"') && h.includes('data-gcal-do="delete-lesson"'); }));
+      const delOk = await ev(async () => {
+        const calls = []; const rpc0 = supabaseClient.rpc.bind(supabaseClient);
+        supabaseClient.rpc = async (n, a) => { if (n === 'google_calendar_delete_lesson'){ calls.push(a.p_confirm); return { data: a.p_confirm ? { ok: true, deleted: true } : { needs_confirm: true }, error: null }; } return rpc0(n, a); };
+        const pc = PainelUI.confirmar; PainelUI.confirmar = async () => true;
+        await gcalDeleteLesson(501, null);
+        PainelUI.confirmar = pc; supabaseClient.rpc = rpc0;
+        return calls.join(',');
+      });
+      L('google (182): pede confirmação e só então apaga (p_confirm false, depois true)', delOk === 'false,true', delOk);
       await ev(() => document.querySelector('[data-gcal-tab="open"]').click());
       await ev(() => { delete window.__gcalResolved; document.querySelector('#admin-gcal-box .gcal-review-item [data-gcal-do="skip"]').click(); });
       await page.waitForFunction(() => !!window.__gcalResolved);
