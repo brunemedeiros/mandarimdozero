@@ -44,7 +44,7 @@ Depois: migration (2 tabelas + preferência), função, agendamento, testes, e-m
 
 ## Página "Parar de receber" v2 e resumo semanal (2026-11-26)
 
-Decisões da dona (conversa de 25 e 26/11, prévia `docs/email/previas/sair-cartoes-previa.html`, pesquisa de 12 marcas no Gmail dela):
+Decisões da dona (conversa de 25 e 26/11, a prévia aprovada não foi para o repositório; a página no ar `sair-cartoes/` é a referência, pesquisa de 12 marcas no Gmail dela):
 - A página do site `sair-cartoes/` (não mais HTML da função, que o Supabase entrega como `text/plain`) tem na 1ª tela: motivo (lista vertical:
   recebo e-mails demais, estou sem tempo agora, os cartões não servem para mim, não é mais do meu interesse, prefiro ver tudo no site, outro motivo),
   "Parar de receber", "Prefiro 1 resumo por semana" e "Continuar recebendo". O motivo é pedido com destaque, mas **não trava** o botão
@@ -55,7 +55,7 @@ Decisões da dona (conversa de 25 e 26/11, prévia `docs/email/previas/sair-cart
 - Motivos ficam **anônimos** (sem user_id nem e-mail), para a promessa "não fica no seu perfil de estudo" ser verdadeira. Leitura:
   função `cards_digest_exit_summary()` (só `is_teacher()`); ainda sem tela no Painel.
 - Quem religa o aviso do dia em Configurações > Notificações volta ao diário (o diário vence o semanal).
-- Migration `149_cards_digest_weekly_reasons` (Staging 2026-11-26; produção pendente). Voltar atrás: shim da função no commit da v5 (`33be805`).
+- Migration `149_cards_digest_weekly_reasons` (Staging e produção, 2026-11-26). Voltar atrás: shim da função no commit da v5 (`33be805`).
 - Motivos na Visão Geral do Painel de Admin (pedido da dona, 2026-11-27): bloco "E-mail de cartões novos: por que saem" (respostas, quantos estão no resumo
   semanal agora, barras por motivo com o "(N escolheram o resumo semanal)", e o texto do "Outro motivo"; nota de anonimato). Lê a função
   `cards_digest_exit_summary()` (já na produção desde a 149); sem a função ou sem resposta, o bloco some. Só a admin vê. Sem migration.

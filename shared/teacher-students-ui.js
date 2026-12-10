@@ -171,7 +171,7 @@ function tsuGeralHTML(rows, f, canLink, accounts, convite, x){
     <div class="p-ferramentas">
       <input class="p-cresce" type="search" placeholder="${tsuEsc(t('students.search.placeholder'))}" aria-label="${tsuEsc(t('students.search.aria'))}" value="${tsuEsc(f.busca || '')}" data-busca-aluno>
       <span class="roster-contents" data-roster-so-conta${aba !== 'conta' ? ' hidden' : ''}>${courseSelect}
-      <label><input type="checkbox" role="switch" data-so-atencao${f.soAtencao ? ' checked' : ''}> ${tsuEsc(t('students.filter.attention'))}</label></span>
+      <label><input type="checkbox" role="switch" data-so-atencao${f.soAtencao ? ' checked' : ''}${!attention && !f.soAtencao ? ' disabled' : ''}> ${tsuEsc(t('students.filter.attention'))}</label></span>
     </div>
     <article class="p-tabela" data-tabela-alunos data-roster-so-conta${aba !== 'conta' ? ' hidden' : ''}>${tsuTableHTML(filtered, f)}</article>
     ${comRoster ? `<article class="p-tabela roster-corpo" data-roster-corpo${aba === 'conta' ? ' hidden' : ''}>${aba !== 'conta' ? rosterTableHTML(aba, f.busca || '') : ''}</article>` : ''}
@@ -199,29 +199,38 @@ function tsuLoadingHTML(done, total){
 
 /* ---------------- Ficha do aluno ---------------- */
 
-function tsuActivityHTML(activityDays){
+function tsuActivityHTML(activityDays, answerDays){
   const log = activityDays && typeof activityDays === 'object' ? activityDays : {};
+  const ans = answerDays && typeof answerDays === 'object' ? answerDays : {};
   const days = studentPanelLastDays(30);
-  const active = days.filter(d => tsuNum(log[d]) > 0).length;
+  let active = 0, answers = 0;
   const cells = days.map((d, i) => {
-    const n = tsuNum(log[d]);
-    return `<i${n > 0 ? ' class="on"' : ''} title="${tsuEsc(tsuDaysLabel(days.length - 1 - i))}"></i>`;
+    const n = tsuNum(ans[d]);
+    const on = n > 0 || tsuNum(log[d]) > 0;
+    if (on) active++;
+    answers += n;
+    const lvl = n >= 30 ? ' a3' : n >= 10 ? ' a2' : on ? ' a1' : '';
+    const tip = tsuDaysLabel(days.length - 1 - i) + (n > 0 ? ' · ' + tsuTp('students.n.answers', n) : '');
+    return `<i${on ? ` class="on${lvl}"` : ''} title="${tsuEsc(tip)}"></i>`;
   }).join('');
-  return { active, html: `<div class="p-atividade" role="img" aria-label="${tsuEsc(t('students.block.activity'))}: ${active}">${cells}</div>` };
+  return { active, answers, html: `<div class="p-atividade" role="img" aria-label="${tsuEsc(t('students.block.activity'))}: ${active}">${cells}</div>` };
 }
 
 function tsuQueueHTML(q){
   q = q && typeof q === 'object' ? q : {};
+  const hasNew = typeof q.toReview === 'number';
   const parts = [
-    ['new', tsuNum(q.new), 'var(--p-info)'], ['learning', tsuNum(q.learning), 'var(--p-aviso)'], ['review', tsuNum(q.review), 'var(--p-ok)'],
+    ['new', tsuNum(q.new), 'var(--p-info)'], ['learning', tsuNum(q.learning), 'var(--p-aviso)'],
+    ['toReview', hasNew ? tsuNum(q.toReview) : tsuNum(q.review), 'var(--p-ok)'],
   ];
+  if (hasNew) parts.push(['upToDate', tsuNum(q.upToDate), 'var(--p-borda-campo)']);
   const total = parts.reduce((s, p) => s + p[1], 0);
   if (!total) return `<p class="p-subtitulo">${tsuEsc(t('students.queue.empty'))}</p>`;
   const bar = parts.filter(p => p[1] > 0).map(p => `<i style="width:${(p[1] * 100 / total).toFixed(2)}%;background:${p[2]}"></i>`).join('');
   const label = parts.map(p => `${p[1]} ${t('students.queue.' + p[0])}`).join(', ');
-  const legend = parts.map(p => `<span style="--k:${p[2]}"><b>${p[1]}</b> ${tsuEsc(t('students.queue.' + p[0]))}</span>`).join('')
-    + `<span style="--k:var(--p-erro)"><b>${tsuNum(q.weak)}</b> ${tsuEsc(t('students.queue.weak'))}</span>`;
-  return `<div class="p-pilha" role="img" aria-label="${tsuEsc(label)}">${bar}</div><div class="p-legenda">${legend}</div>`;
+  const legend = parts.map(p => `<span style="--k:${p[2]}"><b>${p[1]}</b> ${tsuEsc(t('students.queue.' + p[0]))}</span>`).join('');
+  return `<div class="p-pilha" role="img" aria-label="${tsuEsc(label)}">${bar}</div><div class="p-legenda">${legend}</div>`
+    + `<p class="p-subtitulo" style="margin-top:.5rem">${t('students.queue.weakNote', { n: '<b>' + tsuNum(q.weak) + '</b>' })}</p>`;
 }
 
 function tsuListRow(label, value){
@@ -263,14 +272,17 @@ function tsuCreatedHTML(m, name, bare){
     ${tsuListRow(t('students.created.total'), tsuNum(m.contentsTotal))}
     ${tsuListRow(t('students.created.studied'), t('students.created.studiedValue', { studied: tsuNum(m.contentsStudied), total: tsuNum(m.contentsTotal), notStarted: tsuNum(m.contentsNotStarted) }))}
     ${tsuListRow(t('students.created.strength'), t('students.created.strengthValue', { notStarted: tsuNum(m.contentsStrengthNotStarted), weak: tsuNum(m.contentsStrengthWeak), medium: tsuNum(m.contentsStrengthMedium), strong: tsuNum(m.contentsStrengthStrong) }))}
-    ${tsuListRow(t('students.created.cards'), t('students.created.cardsValue', { total: tsuNum(m.cardsTotal), n: tsuNum(m.cardsNew), learning: tsuNum(m.cardsLearning), review: tsuNum(m.cardsReview), due: tsuNum(m.cardsDue) }))}
     ${arch}</ul>`;
 }
 
 function tsuRecentHTML(timeline){
-  const items = Array.isArray(timeline) ? timeline.slice(0, 8) : [];
-  if (!items.length) return `<p class="p-subtitulo">${tsuEsc(t('students.recent.empty'))}</p>`;
-  return `<ul class="p-lista">${items.map(ev => `<li><span>${tsuEsc(studentPanelEventTime(ev.at))} · ${studentPanelEventLabel(ev)}</span></li>`).join('')}</ul>`;
+  // 15 eventos à vista e o resto (até os 50 que o servidor entrega) dentro de "Ver mais", para achar problemas de estudo sem abrir o banco.
+  const all = Array.isArray(timeline) ? timeline : [];
+  if (!all.length) return `<p class="p-subtitulo">${tsuEsc(t('students.recent.empty'))}</p>`;
+  const row = ev => `<li><span>${tsuEsc(studentPanelEventTime(ev.at))} · ${studentPanelEventLabel(ev)}</span></li>`;
+  const more = all.slice(15);
+  return `<ul class="p-lista">${all.slice(0, 15).map(row).join('')}</ul>` +
+    (more.length ? `<details class="p-mais"><summary>${tsuEsc(t('students.recent.more', { n: more.length }))}</summary><ul class="p-lista">${more.map(row).join('')}</ul></details>` : '');
 }
 
 function tsuAnswersHTML(overview){
@@ -393,12 +405,12 @@ function tsuFichaHTML(st, canRemove){
   }
   const days = tsuDaysSince(lang.lastStudyDay);
   const q = lang.queue && typeof lang.queue === 'object' ? lang.queue : {};
-  const act = tsuActivityHTML(lang.activityDays);
+  const act = tsuActivityHTML(lang.activityDays, lang.answerDays);
   const lessons30 = studentPanelLastDays(30).reduce((s, d) => s + tsuNum((lang.dailyLessons || {})[d]), 0);
   const a = ov.answers && typeof ov.answers === 'object' ? ov.answers : {};
   const p7 = studentPanelPct(a.last7Correct, a.last7Total);
   const lastAccess = Array.isArray(ov.timeline) && ov.timeline[0] ? studentPanelEventTime(ov.timeline[0].at) : '';
-  const total = tsuNum(q.new) + tsuNum(q.learning) + tsuNum(q.review);
+  const total = tsuNum(q.total) || (tsuNum(q.new) + tsuNum(q.learning) + tsuNum(q.review));
   return `<div class="painel"><div class="p-pagina" data-tsu="ficha">${head}${switcher}${note}${tsuRestartHTML(ov, lang)}
     <div class="p-resumo">
       ${tsuIndicatorHTML(t('students.ind.last'), tsuDaysLabel(days), lastAccess ? t('students.ind.lastAccess', { when: lastAccess }) : t('students.ind.noRecord'))}
@@ -409,7 +421,7 @@ function tsuFichaHTML(st, canRemove){
     ${tsuClassesBlockHTML(st, link)}
     <div class="p-grade-2">
       <article><header><h3>${tsuEsc(t('students.block.progress'))}</h3></header>${tsuProgressHTML(lang, ov)}</article>
-      <article><header><h3>${tsuEsc(t('students.block.activity'))}</h3></header>${act.html}<p class="p-subtitulo" style="margin-top:.6rem">${tsuEsc(tsuTp('students.n.activeDays', act.active) + ' · ' + tsuTp('students.n.lessonsDone', lessons30))}</p></article>
+      <article><header><h3>${tsuEsc(t('students.block.activity'))}</h3></header>${act.html}<p class="p-subtitulo" style="margin-top:.6rem">${tsuEsc(tsuTp('students.n.activeDays', act.active) + ' · ' + tsuTp('students.n.answers', act.answers) + ' · ' + tsuTp('students.n.lessonsDone', lessons30))}</p></article>
     </div>
     <div class="p-grade-2">
       <article><header><h3>${tsuEsc(t('students.block.queue'))}</h3></header>${tsuQueueHTML(q)}</article>
