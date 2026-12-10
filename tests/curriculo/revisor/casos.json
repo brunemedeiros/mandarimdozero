@@ -3353,7 +3353,7 @@
      "tipo_visivel": "gramática",
      "confianca": "alta",
      "destino": "nota",
-     "texto": "O sujeito vai para depois do verbo, ligado por um hífen.<ul><li>É o jeito formal, mais da escrita.</li><li>Compare: <strong>Vous parlez anglais ?</strong> vira <strong>Parlez-vous anglais ?</strong></li><li>Por enquanto, basta reconhecer.</li></ul>",
+     "texto": "O sujeito vai para depois do verbo, ligado por um hífen.<ul><li>É o jeito formal, mais da escrita; na fala, aparece em fórmulas como <strong>Comment allez-vous ?</strong></li><li>Compare: <strong>Vous parlez anglais ?</strong> vira <strong>Parlez-vous anglais ?</strong></li><li>Por enquanto, basta reconhecer.</li></ul>",
      "exemplos": [
       {
        "fr": "Vous parlez anglais ?",
