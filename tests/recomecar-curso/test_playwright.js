@@ -288,8 +288,10 @@ async function comeback(browser, base, app, o){
       focus: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.comeback : null,
       scrollX: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }; });
   check(`${tag}: janela "Que bom te ver de volta" aparece`, c.open && (o.lang === 'en' ? /Great to see you back/ : /Que bom te ver de volta/).test(c.text), c.text.slice(0, 120));
-  check(`${tag}: caminhos: continuar, revisão rápida, ${app === 'fr' ? 'Ponto de verificação, ' : ''}recomeçar`,
-    c.ids[0] === 'continue' && c.ids[1] === 'review' && c.ids[c.ids.length - 1] === 'restart' && (app !== 'fr' || c.ids.includes('checkpoint')), c.ids);
+  // 2026-12-10 (decisão da autora): "revisão de 5 minutos" só aparece com cartão para hoje (na conta de teste do fr não há; na do zh há).
+  const due = await page.evaluate(() => getStudyQueue(eligibleReviewPool(), { scope: 'due', newCardsLimit: STATE.studySettings.newCardsPerDay }).length);
+  check(`${tag}: caminhos: continuar, ${app === 'fr' ? 'Ponto de verificação, ' : ''}recomeçar; revisão rápida só com cartão para hoje (${due})`,
+    c.ids[0] === 'continue' && c.ids.includes('review') === (due > 0) && (!due || c.ids[1] === 'review') && c.ids[c.ids.length - 1] === 'restart' && (app !== 'fr' || c.ids.includes('checkpoint')), c.ids);
   check(`${tag}: sem culpa (nada de "perdeu", "sumiu", "abandonou")`, !/perdeu|sumiu|abandon|lost your|missed/i.test(c.text));
   check(`${tag}: foco no primeiro caminho`, c.focus === 'continue', c.focus);
   if (mobile) check(`${tag}: caminhos com 44px e sem rolagem lateral`, c.minH >= 44 && !c.scrollX, c);
@@ -298,6 +300,11 @@ async function comeback(browser, base, app, o){
   const d = await dbOf(page);
   const ck = o.lang === 'en' ? BLOCK[app] + '@en' : BLOCK[app] + '@pt-BR';
   check(`${tag}: dia mostrado gravado em _meta.comebackSeen (uma vez por retorno)`, d.row._meta && d.row._meta.comebackSeen && d.row._meta.comebackSeen[ck] === dayAgo(70), d.row._meta);
+  // Com cartão para hoje, a revisão rápida aparece logo depois de "continuar" e abre a Revisão.
+  const cd = await page.evaluate(() => { const orig = getStudyQueue; getStudyQueue = (pool, opts) => (opts && opts.scope === 'due') ? [{ id: 'x' }] : orig(pool, opts);
+    RecomecarCurso._state.seenFor = null; RecomecarCurso.maybeShowComeback(0); getStudyQueue = orig;
+    return [...document.querySelectorAll('#comeback-modal [data-comeback]')].map(b => b.dataset.comeback); });
+  check(`${tag}: com cartão para hoje, revisão rápida logo depois de continuar`, cd[0] === 'continue' && cd[1] === 'review', cd);
   await page.click('[data-comeback="review"]');
   await page.waitForTimeout(500);
   check(`${tag}: "Revisão rápida" fecha a janela e abre a Revisão`, await page.evaluate(() => document.getElementById('comeback-modal').style.display === 'none' && document.getElementById('view-review').classList.contains('active')));

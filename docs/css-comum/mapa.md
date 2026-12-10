@@ -1,11 +1,11 @@
 # Mapa dos trechos de CSS iguais entre fr e zh
 
-Gerado por `node scripts/css-comum-mapa.js 30` em 2026-12-06 (só leitura). Plano: `docs/css-comum/plano.md`.
+Gerado por `node scripts/css-comum-mapa.js 30` em 2026-12-09 (só leitura). Plano: `docs/css-comum/plano.md`.
 As linhas mudam toda semana: gerar de novo no começo de cada etapa.
 
-- Blocos de estilo (regra, `@media` inteiro...): fr 1635, zh 1807; **1464 iguais e na mesma ordem**
-  (89.5% do fr).
-- Trechos contínuos iguais: 59; com 30 linhas ou mais: **19**, somando 2436 linhas do fr
+- Blocos de estilo (regra, `@media` inteiro...): fr 1261, zh 1433; **1090 iguais e na mesma ordem**
+  (86.4% do fr).
+- Trechos contínuos iguais: 58; com 30 linhas ou mais: **18**, somando 1970 linhas do fr
   (o resto são trechos curtos entre regras que só existem num site).
 
 | # | fr (linhas) | zh (linhas) | Blocos | Linhas | Seções |
@@ -28,4 +28,3 @@ As linhas mudam toda semana: gerar de novo no começo de cada etapa.
 | 16 | 2978-3086 (`<style>` 3) | 3197-3304 (`<style>` 3) | 40 | 109 | (sem título de seção) |
 | 17 | 3122-3169 (`<style>` 3) | 3342-3389 (`<style>` 3) | 20 | 48 | User pill / dropdown |
 | 18 | 3171-3270 (`<style>` 3) | 3419-3518 (`<style>` 3) | 30 | 100 | Sino de notificações (Fase 1) · Reportar (Fase 2 -- projeto "Report global") · Fase 3 (mobile): alvos de toque de 44px e "Prática" promovida |
-| 19 | 3327-3792 (`<style>` 4) | 3575-4039 (`<style>` 4) | 374 | 466 | Perfil: passada de design (Visão geral, Metas, Progresso, Amigos) · Configurações no Design System do painel (Pico escopado em .painel, 2026-10-17) · Lições: opções de múltipla escolha com o mesmo dourado das outras · Painéis (Admin, Professora, Minhas aulas): passada de design 2026-10-12 |

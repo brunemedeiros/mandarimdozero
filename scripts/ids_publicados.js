@@ -14,7 +14,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
-const { discoverSites } = require('./lib/sites.js');
+const { discoverSites, discoverTrailSites } = require('./lib/sites.js');
 const ledgerPath = site => path.join(ROOT, site, 'published_ids.json');
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const appKeyOf = site => { const s = discoverSites(ROOT).find(x => x.site === site); if (!s) throw new Error('site desconhecido: ' + site); return s.appKey; };
@@ -167,9 +167,9 @@ function runSite(site, conferir){
 if (require.main === module){
   const args = process.argv.slice(2);
   const named = args.filter(a => !a.startsWith('--'));
-  const sites = named.length ? named : discoverSites(ROOT).map(s => s.site);
+  const sites = named.length ? named : discoverTrailSites(ROOT).map(s => s.site); // só sites com aulas (o /pt nasce sem trilha)
   const codes = sites.map(site => runSite(site, args.includes('--conferir')));
   process.exit(Math.max(0, ...codes));
 }
 
-module.exports = { buildStudyCards, buildHanziIds, currentIds, readLedger, readChanges, checkLedger, ledgerPath, runSite, discoverSites: () => discoverSites(ROOT) };
+module.exports = { buildStudyCards, buildHanziIds, currentIds, readLedger, readChanges, checkLedger, ledgerPath, runSite, discoverSites: () => discoverTrailSites(ROOT) }; // os testes do currículo olham só os sites com aulas

@@ -41,7 +41,7 @@ const closeModal = page => page.evaluate(() => { document.getElementById('flashc
     let m = await modal(page);
     L('A arquivo: só as 2 primeiras Notes criadas', await ev(() => { const t = window.__DB.own_flashcards.filter(r => r.fields).map(r => r.fields[0].content.value); return t.length === 2 && t[0] === 'c1' && t[1] === 'c2'; }));
     L('A aviso com números reais', m.text.includes('Esta importação criaria 3 cartões, mas sua conta pode possuir apenas 20') && m.text.includes('apenas os primeiros 2 cartões foram criados'), m.text);
-    L('A convite ao Premium destacado', m.cta && /Premium/.test(m.text) && /Prof\. Brune/.test(m.text) && !/administração|profbrune/.test(m.text), m.text);
+    L('A convite ao Premium destacado', m.cta && /Premium/.test(m.text) && /Prof\. Brune/.test(m.text) && !/administração|\(profbrune\)/.test(m.text) /* 2026-12-09: o e-mail real da linha de reserva pode aparecer; o antigo "(profbrune)" não */, m.text);
     L('A botão Fale com a Prof. Brune abre o e-mail com @ e curso', mailOk(m, lang === 'fr' ? 'Francês' : 'Mandarim'), m.mail);
     await closeModal(page);
 

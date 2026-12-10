@@ -101,7 +101,32 @@ function premiumContactMailto(){
 function premiumContactButtonHTML(){
   const tt = (k) => (typeof t === 'function' ? t(k) : k);
   const esc = (s) => (typeof escapeHTML === 'function' ? escapeHTML(String(s)) : String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
-  return `<a class="btn btn-primary btn-block premium-contact-btn" data-premium-contact href="${esc(premiumContactMailto())}">📧 ${esc(tt('premiumContact.button'))}</a>`;
+  // Linha de reserva (avaliação de Nielsen, 2026-12-09): o mailto só abre se o aparelho tiver um programa de e-mail; quem usa o
+  // Gmail pelo navegador clicava e nada acontecia. O endereço fica escrito, com "Copiar e-mail" (clique tratado abaixo, sem onclick: CSP).
+  const alt = esc(typeof t === 'function' ? t('premiumContact.notOpened', { email: '\u0000' }) : '\u0000')
+    .replace('\u0000', `<strong class="premium-contact-email">${esc(PREMIUM_CONTACT_EMAIL)}</strong>`);
+  return `<a class="btn btn-primary btn-block premium-contact-btn" data-premium-contact href="${esc(premiumContactMailto())}">📧 ${esc(tt('premiumContact.button'))}</a>`
+    + `<p class="premium-contact-alt">${alt} <button type="button" class="premium-contact-copy" data-premium-copy>${esc(tt('premiumContact.copy'))}</button></p>`;
+}
+
+// "Copiar e-mail" da linha de reserva: um ouvinte só, para todo aviso Premium (Meus cartões, Decks públicos, Jogos, Desafios).
+async function copyPremiumContactEmail(){
+  const tt = (k, p) => (typeof t === 'function' ? t(k, p) : k);
+  const say = (m) => { if (typeof showToast === 'function') showToast(m); };
+  try {
+    await navigator.clipboard.writeText(PREMIUM_CONTACT_EMAIL);
+    say(tt('premiumContact.copied'));
+  } catch (e) {
+    say(tt('premiumContact.copyFail', { email: PREMIUM_CONTACT_EMAIL }));
+  }
+}
+if (typeof document !== 'undefined'){
+  document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-premium-copy]') : null;
+    if (!b) return;
+    e.preventDefault();
+    copyPremiumContactEmail();
+  });
 }
 
 // Mostra/esconde a navegação que depende de papel (não do Admin Mode):
