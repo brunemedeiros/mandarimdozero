@@ -351,7 +351,7 @@ const BANK_STUB = (who, appKey) => {
       const counts = await ev(() => [...document.querySelectorAll('.rb-count b')].map(e => e.textContent));
       L('contagens: 4 itens, 1 aprovado, 2 pendentes, 1 cortado', JSON.stringify(counts) === '["4","1","2","1"]', counts);
       L('Carol vinculada à conta @carol', await ev(() => document.querySelector('.rb-linkline').textContent.includes('@carol')));
-      L('abas do aluno: Desempenho, Aulas e Todos os itens (abre em Aulas)', await ev(() => [...document.querySelectorAll('.rb-tabs [data-rb=tab]')].map(b => b.textContent.trim() + ':' + b.getAttribute('aria-selected')).join() === 'Desempenho:false,Aulas de Carol:true,Todos os itens:false'));
+      L('abas do aluno: Desempenho, Aulas e Todos os itens (abre em Aulas)', await ev(() => [...document.querySelectorAll('.rb-tabs [data-rb=tab]')].map(b => b.textContent.trim() + ':' + b.getAttribute('aria-selected')).join() === 'Desempenho:false,Itens por aula:true,Todos os itens:false'));
       await page.click('.rb-tabs [data-t=itens]');
       L('"+ Novo item" na mesma linha dos filtros, depois de "Todos"', await ev(() => { const tb = document.querySelector('.rb-toolbar'); const kids = [...tb.children].map(e => e.textContent.trim()); return kids.length === 5 && kids[3] === 'Todos' && kids[4] === '+ Novo item' && !!tb.querySelector('.rb-new'); }));
       L('filtro padrão: Pendentes (2 itens, um com "Para conferir")', await ev(() => document.querySelectorAll('.rb-item').length === 2 && document.querySelectorAll('.rb-doubt').length === 1));
@@ -373,20 +373,26 @@ const BANK_STUB = (who, appKey) => {
       L('aba Aulas agrupa os itens por data da aula, a mais recente aberta', await ev(() => { const l = document.querySelectorAll('.rb-lesson'); return l.length >= 1 && l[0].open && l[0].querySelectorAll('.rb-item').length >= 1 && /Aula de/.test(l[0].querySelector('summary').textContent); }));
       await page.click('.rb-tabs [data-t=itens]');
       await shot('banco-carol');
-      L('item: à vista só Aprovar, Cortar e o ⋯; Editar e Visualizar dentro do ⋯', await ev(() => { const it = document.querySelector('.rb-item'); const vis = [...it.querySelectorAll('.rb-actions > .rb-btn')].map(b => b.dataset.rb).join(); const menu = [...it.querySelectorAll('.rb-more-menu [data-rb]')].map(b => b.dataset.rb);
+      L('item: à vista só Aprovar, Cortar e o ⋯; Editar e Visualizar dentro do ⋯', await ev(() => { const it = document.querySelector('.rb-item'); const vis = [...it.querySelectorAll('.rb-actions > .rb-btn')].map(b => b.dataset.rb).join(); const menu = [...it.querySelectorAll('.p-menu-lista [data-rb]')].map(b => b.dataset.rb);
         return vis === 'approve,cut' && ['item-edit', 'preview', 'item-move'].every(k => menu.includes(k)) && !!it.querySelector('[data-rb="cut"]').title; }));
-      await page.locator('.rb-item').first().locator('.rb-more > summary').click();
+      const altFechado = await ev(() => document.querySelector('.rb-item').offsetHeight);
+      await page.locator('.rb-item').first().locator('.p-menu > summary').click();
+      // 2026-12-10 (pedido da dona): o ⋯ é o "Menu de ações" do Design System: abre por cima, sem esticar o quadro do item
+      L('⋯: abre por cima (p-menu do Design System) sem esticar o quadro do item', await ev((h) => { const it = document.querySelector('.rb-item'); const l = it.querySelector('.p-menu-lista'); return it.querySelector('details.p-menu').open && getComputedStyle(l).position === 'absolute' && it.offsetHeight === h && !!it.closest('.rb') && !!l.closest('.painel'); }, altFechado));
+      L('⋯: o menu aberto cabe inteiro na largura da tela', await ev(() => { const r = document.querySelector('.rb-item .p-menu-lista').getBoundingClientRect(); return r.left >= 0 && r.right <= document.documentElement.clientWidth; }));
+      L('⋯: Apagar fica em vermelho e separado dos outros', await ev(() => { const it = document.querySelector('.rb-item'); return !!it.querySelector('.p-menu-sep') && it.querySelector('.p-menu-item--perigo') && /Apagar|Delete/.test(it.querySelector('.p-menu-item--perigo').textContent); }));
+      await shot('item-menu-aberto');
       await page.keyboard.press('ArrowDown');
       L('⋯: seta para baixo leva ao 1º item do menu', await ev(() => document.activeElement && document.activeElement.dataset.rb === 'item-edit'));
       await page.keyboard.press('Escape');
-      L('⋯: Esc fecha e devolve o foco ao ⋯', await ev(() => !document.querySelector('.rb-item .rb-more').open && document.activeElement.tagName === 'SUMMARY'));
+      L('⋯: Esc fecha e devolve o foco ao ⋯', await ev(() => !document.querySelector('.rb-item details.p-menu').open && document.activeElement.tagName === 'SUMMARY'));
 
       // caixas azuis: texto branco em negrito
       const blue = await ev(() => { const cs = (s) => { const e = document.querySelector(s); const c = getComputedStyle(e); return { bg: c.backgroundColor, color: c.color, w: c.fontWeight }; }; return { chip: cs('.rb-stu[aria-pressed="true"]'), novo: cs('.rb-new'), aula: cs('[data-rb="class"]') }; });
       L('caixas da marca: --brand-fill (azul no fr, vermelho no zh, 2026-10-19) e texto branco em negrito', Object.values(blue).every(b => b.bg === (lang === 'fr' ? 'rgb(40, 121, 179)' : 'rgb(192, 35, 31)') && b.color === 'rgb(255, 255, 255)' && Number(b.w) >= 700), blue);
 
       // Visualizar: o MESMO cartão que o aluno vai ver (renderers reais da Revisão), com a Observação só depois de revelar
-      await page.locator('.rb-item', { hasText: 'escolher (verbo)' }).locator('.rb-more > summary').click();
+      await page.locator('.rb-item', { hasText: 'escolher (verbo)' }).locator('.p-menu > summary').click();
       await page.locator('.rb-item', { hasText: 'escolher (verbo)' }).locator('[data-rb="preview"]').click();
       await page.waitForFunction(() => { const m = document.getElementById('flashcard-preview-modal'); return m && m.style.display !== 'none' && m.textContent.includes('escolher'); });
       L('Visualizar abre o cartão como o aluno vê (sem a Observação antes de revelar)', await ev(() => !document.querySelector('#flashcard-preview-modal .review-observation')));
@@ -429,7 +435,7 @@ const BANK_STUB = (who, appKey) => {
 
       // editar item já entregue: corrige sem zerar o progresso (mesmo cartão, mesma revisão)
       await page.click('[data-rb="filter"][data-f="aprovado"]');
-      await page.locator('.rb-item', { hasText: 'rodar (código)' }).locator('.rb-more > summary').click();
+      await page.locator('.rb-item', { hasText: 'rodar (código)' }).locator('.p-menu > summary').click();
       await page.locator('.rb-item', { hasText: 'rodar (código)' }).locator('[data-rb="item-edit"]').click();
       await page.waitForSelector('[data-form="item"]');
       await page.fill('[data-form="item"] [data-f="answer"]', 'exécuter (un programme)');
@@ -437,7 +443,7 @@ const BANK_STUB = (who, appKey) => {
       await page.waitForFunction(() => window.__DB.teacher_flashcards.find(c => c.front === 'rodar (código)').fields[1].content.value === 'exécuter (un programme)');
       const c1b = await ev(() => window.__DB.teacher_flashcards.find(c => c.front === 'rodar (código)'));
       L('corrigir item entregue mantém o mesmo cartão e a revisão (progresso do aluno intacto)', c1b.id === c1.id && c1b.revision === 0 && c1b.fields[0].id === c1.fields[0].id, [c1b.id, c1b.revision]);
-      await page.locator('.rb-item', { hasText: 'rodar (código)' }).locator('.rb-more > summary').click();
+      await page.locator('.rb-item', { hasText: 'rodar (código)' }).locator('.p-menu > summary').click();
       await page.locator('.rb-item', { hasText: 'rodar (código)' }).locator('[data-rb="item-edit"]').click();
       await page.waitForSelector('[data-form="item"]');
       await page.check('[data-f="reset_progress"]');
@@ -799,7 +805,7 @@ const BANK_STUB = (who, appKey) => {
       await page.waitForSelector('.rb-item');
       await page.click('.rb-tabs [data-t=itens]');
       await page.waitForSelector('[data-item="m1"]');
-      await page.click('[data-item="m1"] .rb-more > summary');
+      await page.click('[data-item="m1"]  .p-menu > summary');
       await page.click('[data-item="m1"] [data-rb="item-move"]');
       const moveOpts = await ev(() => [...document.querySelectorAll('#rb-move-pick option')].map(o => o.textContent.trim()));
       L('mover: só alunos ativos do mesmo idioma (sem arquivado e sem português)', moveOpts.includes('Luana Teixeira') && moveOpts.includes('Bloqueada') && !moveOpts.includes('Antigo') && !moveOpts.includes('Evan') && !moveOpts.includes('Carol'), moveOpts);
@@ -807,7 +813,7 @@ const BANK_STUB = (who, appKey) => {
       await page.click('[data-rb="move-confirm"]');
       await page.waitForFunction(() => window.__DB.review_bank_items.find(i => i.id === 'm1').bank_student_id === 'rb-lb');
       L('mover: item foi para o outro aluno e saiu da lista da Carol', await ev(() => !document.querySelector('[data-item="m1"]')));
-      await page.click('[data-item="m2"] .rb-more > summary');
+      await page.click('[data-item="m2"]  .p-menu > summary');
       await page.click('[data-item="m2"] [data-rb="item-delete"]');
       await page.waitForFunction(() => !window.__DB.review_bank_items.some(i => i.id === 'm2'));
       L('apagar item: some do banco (confirmou)', await ev(() => !document.querySelector('[data-item="m2"]')));

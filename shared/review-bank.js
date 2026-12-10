@@ -125,7 +125,7 @@ async function renderReviewBankView(){
     const hit = RB.students.find(x => x.status !== 'arquivado' && (!f.lang || x.language_app_key === f.lang)
       && (f.classroomId ? x.classroom_id === f.classroomId : x.linked_student_id === f.studentId));
     if (hit){ RB.cur = hit.id; RB.view = 'students'; rbLs.set('cur', hit.id); rbLs.set('view', 'students'); }
-    else showToast(rbt(f.classroomId ? 'openForNoClass' : 'openForNoStudent'));
+    else showToast(f.classroomId ? rbt('openForNoClass') : rbt('openForNoStudent'));
   }
   if (RB.cur && !RB.itemsBy[RB.cur]) { try { await rbLoadStudentData(RB.cur); } catch (e) { console.error(e); } }
   rbRender();
@@ -249,7 +249,7 @@ function rbStudentPanelHTML(s){
     <div class="rb-linkline">${rbLinkLineHTML(s)}</div>
     ${ready.length && rbHasTarget(s) ? `<div class="rb-ready"><span>${rbH(rbt('readyBanner', { n: ready.length }))}</span><button class="rb-btn rb-btn-blue" data-rb="generate-ready" data-id="${rbH(s.id)}">${rbH(rbt('generateReady'))}</button></div>` : ''}
     <div class="rb-counts" aria-live="polite">${counts.map(([v, k]) => `<div class="rb-count"><b>${v}</b><span>${rbH(rbt(k))}</span></div>`).join('')}</div>
-    <div class="rb-tabs" role="tablist" aria-label="${rbH(rbt('tabsAria'))}">${['desempenho', 'aulas', 'itens'].map(k => `<button class="rb-fchip" role="tab" data-rb="tab" data-t="${k}" aria-selected="${RB.tab === k}" aria-pressed="${RB.tab === k}">${rbH(k === 'aulas' ? rbt('tab.aulasOf', { name: s.name }) : rbt('tab.' + k))}</button>`).join('')}</div>
+    <div class="rb-tabs" role="tablist" aria-label="${rbH(rbt('tabsAria'))}">${['desempenho', 'aulas', 'itens'].map(k => `<button class="rb-fchip" role="tab" data-rb="tab" data-t="${k}" aria-selected="${RB.tab === k}" aria-pressed="${RB.tab === k}">${rbH(rbt('tab.' + k))}</button>`).join('')}</div>
     ${RB.tab === 'desempenho' ? rbStruggleHTML(s) + rbStatsHTML(s) : ''}
     ${RB.tab === 'aulas' ? rbRecapHTML(s) + rbLessonsHTML(s) : ''}
     ${RB.tab !== 'itens' ? '' : `<section style="display:flex;flex-direction:column;gap:12px;">
@@ -329,13 +329,14 @@ function rbItemHTML(i, s){
     <div class="rb-actions">
       ${i.status !== 'aprovado' ? `<button class="rb-btn rb-btn-ok" data-rb="approve" data-id="${rbH(i.id)}">${rbH(rbt('approve'))}</button>` : `<button class="rb-btn" data-rb="unapprove" data-id="${rbH(i.id)}">${rbH(rbt('backToPending'))}</button>`}
       ${i.status !== 'cortado' ? `<button class="rb-btn rb-btn-cut" data-rb="cut" data-id="${rbH(i.id)}" title="${rbH(rbt('cutHint'))}">${rbH(rbt('cut'))}</button>` : `<button class="rb-btn" data-rb="unapprove" data-id="${rbH(i.id)}">${rbH(rbt('restore'))}</button>`}
-      <details class="rb-more"${RB.moving === i.id ? ' open' : ''}><summary class="rb-btn" aria-label="${rbH(rbt('moreActions'))}" title="${rbH(rbt('moreActions'))}">⋯</summary>
-        <div class="rb-more-menu">
-          <button class="rb-btn" data-rb="item-edit" data-id="${rbH(i.id)}">${rbH(rbt('edit'))}</button>
-          <button class="rb-btn" data-rb="preview" data-id="${rbH(i.id)}">${rbH(rbt('preview'))}</button>
-          <button class="rb-btn" data-rb="item-move" data-id="${rbH(i.id)}">${rbH(rbt('itemMove'))}</button>
-          ${i.teacher_flashcard_id ? `<span class="rb-meta">${rbH(rbt('itemHasCardHint'))}</span>` : `<button class="rb-btn rb-btn-cut" data-rb="item-delete" data-id="${rbH(i.id)}">${rbH(rbt('itemDelete'))}</button>`}
-        </div></details>
+      <span class="painel rb-acoes-menu"><details class="p-menu" data-alinhar="fim"><summary class="rb-btn" aria-label="${rbH(rbt('moreActions'))}" title="${rbH(rbt('moreActions'))}">⋯</summary>
+        <div class="p-menu-lista" role="menu">
+          <button type="button" class="p-menu-item" role="menuitem" data-rb="item-edit" data-id="${rbH(i.id)}">${rbH(rbt('edit'))}</button>
+          <button type="button" class="p-menu-item" role="menuitem" data-rb="preview" data-id="${rbH(i.id)}">${rbH(rbt('preview'))}</button>
+          <button type="button" class="p-menu-item" role="menuitem" data-rb="item-move" data-id="${rbH(i.id)}">${rbH(rbt('itemMove'))}</button>
+          <div class="p-menu-sep" role="separator"></div>
+          ${i.teacher_flashcard_id ? `<button type="button" class="p-menu-item p-menu-item--perigo" role="menuitem" aria-disabled="true" aria-describedby="rb-nodel-${rbH(i.id)}">${rbH(rbt('itemDelete'))}</button><span class="p-menu-rotulo rb-menu-nota" id="rb-nodel-${rbH(i.id)}">${rbH(rbt('itemHasCardHint'))}</span>` : `<button type="button" class="p-menu-item p-menu-item--perigo" role="menuitem" data-rb="item-delete" data-id="${rbH(i.id)}">${rbH(rbt('itemDelete'))}</button>`}
+        </div></details></span>
     </div>${rbMovePanelHTML(i)}</article>`;
 }
 
@@ -1012,20 +1013,9 @@ function rbWire(wrap){
     else if (el.dataset && el.dataset.rb === 'pick'){ if (el.checked) RB.sel[el.dataset.id] = true; else delete RB.sel[el.dataset.id]; rbUpdateBatchBar(); }
     else if (el.dataset && el.dataset.f === 'item_type'){ const box = el.closest('[data-form=item]'); const w = box.querySelector('[data-only=erro]'); if (w) w.hidden = el.value !== 'erro'; }
   });
-  // Menu ⋯ de cada item (menus suspensos: setas andam, Esc fecha e devolve o foco ao ⋯; abrir um fecha os outros).
-  wrap.addEventListener('toggle', (e) => {
-    // Récap: aberto/fechado vale enquanto a tela estiver aberta (gerar o Récap redesenha a tela e ele continua aberto)
-    if (e.target.id === 'rb-recap'){ RB.recapOpen = e.target.open; return; }
-    const d = e.target; if (!d.classList || !d.classList.contains('rb-more') || !d.open) return;
-    wrap.querySelectorAll('.rb-more[open]').forEach(o => { if (o !== d) o.open = false; });
-  }, true);
-  wrap.addEventListener('keydown', (e) => {
-    const more = e.target.closest && e.target.closest('.rb-more[open]');
-    if (!more) return;
-    const btns = more.querySelectorAll('.rb-more-menu button');
-    if (e.key === 'Escape'){ e.preventDefault(); more.open = false; more.querySelector('summary').focus(); return; }
-    if (window.MenusSuspensos && window.MenusSuspensos.setas(e, btns)) return;
-  });
+  // Récap: aberto/fechado vale enquanto a tela estiver aberta (gerar o Récap redesenha a tela e ele continua aberto).
+  // O menu ⋯ de cada item é o p-menu do Design System: setas, Esc, clique fora e "abre para cima" vêm do shared/painel/painel-ui.js.
+  wrap.addEventListener('toggle', (e) => { if (e.target.id === 'rb-recap') RB.recapOpen = e.target.open; }, true);
   wrap.addEventListener('keydown', (e) => {
     const th = e.target.closest && e.target.closest('#rb-ov-table th'); if (!th) return;
     if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); th.click(); }

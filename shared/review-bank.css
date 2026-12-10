@@ -332,12 +332,15 @@
 .rb-pickline input{ width:18px; height:18px; }
 .rb-batchbar{ position:sticky; bottom:10px; z-index:5; display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px; padding:10px 14px; border-radius:14px; background:var(--brand-fill); color:var(--on-brand-fill); font-weight:800; box-shadow:var(--shadow-card); }
 .rb-batchbar[hidden]{ display:none; }
-.rb-more{ position:relative; display:inline-block; }
-.rb-more > summary{ list-style:none; text-align:center; letter-spacing:2px; }
-.rb-more > summary::-webkit-details-marker{ display:none; }
-.rb-more-menu{ display:flex; flex-direction:column; gap:6px; margin-top:6px; padding:8px; background:var(--paper); border:1px solid var(--paper-line); border-radius:12px; }
-.rb-more[open] > summary{ background:var(--paper-warm, var(--paper)); }
-.rb-more-menu .rb-btn{ width:100%; }
+/* Menu ⋯ do item (2026-12-10, pedido da dona): o "Menu de ações" do Design System (details.p-menu, shared/painel/), que abre por cima
+   da tela sem esticar o quadro do item, igual ao ⋯ da lista de Cartões avulsos. O .painel em volta só dá o escopo das peças do painel. */
+.rb-acoes-menu{ display:inline-block; line-height:normal; background:none; }
+.rb-acoes-menu details.p-menu > summary.rb-btn{ display:inline-flex; align-items:center; justify-content:center; letter-spacing:2px; width:auto; color:var(--ink); }
+.rb-acoes-menu details.p-menu[open] > summary.rb-btn{ background:var(--paper-warm, var(--paper)); }
+.rb-acoes-menu .p-menu-lista{ z-index:40; min-width:11rem; }
+.rb-acoes-menu .rb-menu-nota{ padding-left:.7rem; max-width:14rem; white-space:normal; font-weight:700; }
+/* Onde os botões do item ficam em linha, embaixo (celular), o ⋯ fica à esquerda: o menu abre para a direita, para não sair da tela */
+@media (max-width:640px){ .rb .rb-acoes-menu details.p-menu[data-alinhar="fim"] > .p-menu-lista{ left:0; right:auto; } }
 .rb-line input[type=date]{ flex:0 0 auto; width:190px; }
 
 /* Etapa 3 (143): o que foi digitado ao errar e itens com erros seguidos. Vermelho = --rb-wrong/--rb-bad (iguais no fr e no zh). */
