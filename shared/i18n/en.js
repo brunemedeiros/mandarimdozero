@@ -4452,7 +4452,7 @@ window.I18N_CATALOG['en'] = {
   'uchoice.sub': 'This is how your friends and your teacher will find you on the site.', // ALTA
   'uchoice.nameLabel': 'Your name', // ALTA
   'uchoice.namePlaceholder': 'E.g. Jane Smith', // ALTA
-  'uchoice.userLabel': 'Your @', // ALTA
+  'uchoice.userLabel': 'Username', // ALTA
   'uchoice.rules': 'Lowercase letters, numbers and dots (e.g. jane.smith), 3 to 24 characters.', // ALTA
   'uchoice.warn': 'Heads up: you can only choose your @ now. It can\'t be changed later. You can change your name anytime in your profile.', // ALTA
   'uchoice.save': 'Save', // ALTA
@@ -4707,7 +4707,7 @@ window.I18N_CATALOG['en'] = {
   'gate.signup.dataSub': 'Your name and your @ appear on your profile.', // ALTA
   'gate.signup.name': 'Name', // ALTA
   'gate.signup.namePh': 'Your name', // ALTA
-  'gate.signup.username': 'Your @', // ALTA
+  'gate.signup.username': 'Username', // ALTA
   'gate.signup.userFree': '@{u} is available.', // ALTA
   'gate.signup.userTaken': '@{u} is already taken. How about one of these?', // ALTA
   'gate.signup.userTakenNoSugg': '@{u} is already taken.', // ALTA

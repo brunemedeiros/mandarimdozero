@@ -176,8 +176,7 @@ h1{
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='black' stroke-width='2.2'/%3E%3Crect x='10.9' y='6.5' width='2.2' height='7.5' rx='1.1'/%3E%3Ccircle cx='12' cy='17.2' r='1.35'/%3E%3C/svg%3E") center/contain no-repeat;
           mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='black' stroke-width='2.2'/%3E%3Crect x='10.9' y='6.5' width='2.2' height='7.5' rx='1.1'/%3E%3Ccircle cx='12' cy='17.2' r='1.35'/%3E%3C/svg%3E") center/contain no-repeat; }
 .jp-campo{ position:relative; }
-.jp-campo-ico{ position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:1.1rem; line-height:1; pointer-events:none; }
-.jp-campo .gate-input{ padding-left:2.8rem; }
+/* Campos sem ícone dentro (pedido da dona, 2026-12-10): só o @ do nome de usuário continua (.cad-arroba). */
 /* Olho da senha (avaliação de Nielsen, 2026-12-10): mostra/esconde o que foi digitado; o do Edge some para não ter dois. */
 .senha-campo{ position:relative; }
 .senha-campo .gate-input{ padding-right:3.2rem; }
@@ -464,10 +463,10 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
     <form id="signup-form" novalidate>
       <div class="cad-campo">
         <label for="signup-name" data-i18n="gate.signup.name">Nome</label>
-        <div class="jp-campo"><span class="jp-campo-ico" aria-hidden="true">👤</span><input type="text" id="signup-name" class="gate-input" autocomplete="name" maxlength="60" placeholder="Seu nome" data-i18n-attr="placeholder:gate.signup.namePh"></div>
+        <div class="jp-campo"><input type="text" id="signup-name" class="gate-input" autocomplete="name" maxlength="60" placeholder="Seu nome" data-i18n-attr="placeholder:gate.signup.namePh"></div>
       </div>
       <div class="cad-campo">
-        <label for="signup-arroba" data-i18n="gate.signup.username">Seu @</label>
+        <label for="signup-arroba" data-i18n="gate.signup.username">Nome de usuário</label>
         <div class="cad-arroba" id="signup-arroba-box"><span class="pre" aria-hidden="true">@</span><input type="text" id="signup-arroba" name="arroba" class="gate-input" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other" autocapitalize="none" spellcheck="false" maxlength="24" aria-describedby="signup-arroba-msg signup-arroba-help"><span class="st" id="signup-arroba-icon" aria-hidden="true"></span></div>
         <p class="cad-msg" id="signup-arroba-msg" aria-live="polite"></p>
         <div class="cad-sugestoes" id="signup-arroba-sugg"></div>
@@ -475,11 +474,11 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
       </div>
       <div class="cad-campo">
         <label for="signup-email" data-i18n="gate.login.emailLabel">E-mail</label>
-        <div class="jp-campo"><span class="jp-campo-ico" aria-hidden="true">📧</span><input type="email" id="signup-email" class="gate-input" autocomplete="email" placeholder="seu@email.com" data-i18n-attr="placeholder:gate.login.emailPh"></div>
+        <div class="jp-campo"><input type="email" id="signup-email" class="gate-input" autocomplete="email" placeholder="seu@email.com" data-i18n-attr="placeholder:gate.login.emailPh"></div>
       </div>
       <div class="cad-campo">
         <label for="signup-password" data-i18n="gate.login.passwordLabel">Senha</label>
-        <div class="jp-campo senha-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="signup-password" class="gate-input" autocomplete="new-password" minlength="8" placeholder="Crie uma senha" data-i18n-attr="placeholder:gate.signup.passwordPh" aria-describedby="signup-password-dica"><button type="button" class="senha-olho" data-senha-olho="signup-password" aria-pressed="false" aria-label="Mostrar senha"></button></div>
+        <div class="jp-campo senha-campo"><input type="password" id="signup-password" class="gate-input" autocomplete="new-password" minlength="8" placeholder="Crie uma senha" data-i18n-attr="placeholder:gate.signup.passwordPh" aria-describedby="signup-password-dica"><button type="button" class="senha-olho" data-senha-olho="signup-password" aria-pressed="false" aria-label="Mostrar senha"></button></div>
         <p class="senha-dica" id="signup-password-dica" data-i18n="gate.pass.minHint">Mínimo de 8 caracteres.</p>
       </div>
       <button type="submit" class="btn btn-primary btn-block" id="signup-submit" data-i18n="gate.login.signupSubmit">Criar conta grátis</button>
@@ -498,7 +497,7 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
     </div>
     <form id="retry-form" novalidate>
       <div class="cad-campo">
-        <label for="retry-arroba" data-i18n="gate.signup.username">Seu @</label>
+        <label for="retry-arroba" data-i18n="gate.signup.username">Nome de usuário</label>
         <div class="cad-arroba" id="retry-arroba-box"><span class="pre" aria-hidden="true">@</span><input type="text" id="retry-arroba" name="arroba" class="gate-input" autocomplete="off" data-lpignore="true" data-1p-ignore data-form-type="other" autocapitalize="none" spellcheck="false" maxlength="24" aria-describedby="retry-arroba-msg retry-arroba-help"><span class="st" id="retry-arroba-icon" aria-hidden="true"></span></div>
         <p class="cad-msg" id="retry-arroba-msg" aria-live="polite"></p>
         <div class="cad-sugestoes" id="retry-arroba-sugg"></div>
@@ -551,7 +550,7 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
     <form id="gate-forgot-form" novalidate class="fp-form">
       <div class="cad-campo">
         <label for="gate-forgot-email" data-i18n="gate.login.emailLabel">E-mail</label>
-        <div class="jp-campo"><span class="jp-campo-ico" aria-hidden="true">✉️</span><input type="email" id="gate-forgot-email" class="gate-input" placeholder="seu@email.com" data-i18n-attr="placeholder:gate.login.emailPh" autocomplete="email" required></div>
+        <div class="jp-campo"><input type="email" id="gate-forgot-email" class="gate-input" placeholder="seu@email.com" data-i18n-attr="placeholder:gate.login.emailPh" autocomplete="email" required></div>
       </div>
       <p class="gate-note" id="gate-forgot-note" role="status"></p>
       <button type="submit" class="btn btn-primary btn-block" id="gate-forgot-send-btn" data-i18n="gate.forgotAsk.submit">Enviar link</button>
@@ -607,10 +606,10 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
     </div>
     <form id="gate-new-password-form">
       <label class="sr-only" for="gate-new-password-input" style="position:absolute;left:-9999px;" data-i18n="gate.newPass.label">Senha nova</label>
-      <div class="jp-campo senha-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="gate-new-password-input" class="gate-input" placeholder="Senha nova" data-i18n-attr="placeholder:gate.newPass.ph" autocomplete="new-password" required minlength="8" aria-describedby="gate-new-password-dica"><button type="button" class="senha-olho" data-senha-olho="gate-new-password-input" aria-pressed="false" aria-label="Mostrar senha"></button></div>
+      <div class="jp-campo senha-campo"><input type="password" id="gate-new-password-input" class="gate-input" placeholder="Senha nova" data-i18n-attr="placeholder:gate.newPass.ph" autocomplete="new-password" required minlength="8" aria-describedby="gate-new-password-dica"><button type="button" class="senha-olho" data-senha-olho="gate-new-password-input" aria-pressed="false" aria-label="Mostrar senha"></button></div>
       <p class="senha-dica" id="gate-new-password-dica" data-i18n="gate.pass.minHint">Mínimo de 8 caracteres.</p>
       <label class="sr-only" for="gate-new-password-confirm" style="position:absolute;left:-9999px;" data-i18n="gate.newPass.repeat">Repita a senha nova</label>
-      <div class="jp-campo senha-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="gate-new-password-confirm" class="gate-input" placeholder="Repita a senha nova" data-i18n-attr="placeholder:gate.newPass.repeat" autocomplete="new-password" required minlength="8"><button type="button" class="senha-olho" data-senha-olho="gate-new-password-confirm" aria-pressed="false" aria-label="Mostrar senha"></button></div>
+      <div class="jp-campo senha-campo"><input type="password" id="gate-new-password-confirm" class="gate-input" placeholder="Repita a senha nova" data-i18n-attr="placeholder:gate.newPass.repeat" autocomplete="new-password" required minlength="8"><button type="button" class="senha-olho" data-senha-olho="gate-new-password-confirm" aria-pressed="false" aria-label="Mostrar senha"></button></div>
       <button type="submit" class="btn btn-primary btn-block" id="gate-new-password-btn" data-i18n="gate.newPass.submit">Salvar senha nova</button>
     </form>
     <p class="gate-note" id="gate-new-password-note" role="status"></p>
