@@ -124,6 +124,12 @@ function muralSetPill(el, n, labelKey){
 // "+N" do aluno: no item Aluno (barra lateral e menu Mais), no botão Mais do celular e na aba Mural do Aluno.
 // O Perfil não mostra mais o número (decisão da autora, 2026-10-13). Quem mostra/esconde o item Aluno é
 // applyStudentNavVisibility (shared/teacher-panel.js).
+// "Revisar" do aviso de aula só aparece com cartão das aulas para hoje: sem isso levava à tela "Nenhum cartão das
+// aulas para hoje" (decisão da autora, 2026-12-04). Sem a função (fora do app), mantém o botão.
+function muralClassReviewDueNow(){
+  try { return typeof classReviewTodayCount !== 'function' || classReviewTodayCount() > 0; } catch (e) { return true; }
+}
+
 function muralApplyBadges(){
   const list = MURAL_STATE.list;
   const sN = muralStudentUnread(list);
@@ -473,7 +479,7 @@ function muralAutoPostHTML(p, ctx){
       bank = ctx?.role === 'teacher'
         ? `<p class="mural-meta mc-auto-bank"><span>🗂️ ${escapeHTML(tp('mural.auto.bankCardsTeacher', nCards, { n: nCards }))}</span></p>`
         : `<p class="mc-auto-bank"><span>🗂️ ${escapeHTML(tp('mural.auto.bankCards', nCards, { n: nCards }))}</span>
-             <button type="button" class="mural-text-btn mc-auto-open" data-mural-review>${t('mural.auto.reviewNow')}</button></p>`;
+             ${muralClassReviewDueNow() ? `<button type="button" class="mural-text-btn mc-auto-open" data-mural-review>${t('mural.auto.reviewNow')}</button>` : ''}</p>`;
     }
   } else {
     icon = '📎';

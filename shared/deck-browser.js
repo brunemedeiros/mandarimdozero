@@ -663,7 +663,7 @@ function renderDeckDetail(){
   const todayCount = c.total ? deckBrowserTodayCount(decks, nodeId) : 0;
   const studyHTML = c.total
     ? (todayCount === 0
-      ? `<div class="deck-overview-empty"><button type="button" class="btn btn-primary deck-overview-study" disabled>${escapeHTML(t('review.deck.studyNow'))}</button><p class="deck-overview-empty-msg">${escapeHTML(t('review.deck.nothingToday'))}</p></div>`
+      ? `<div class="deck-overview-empty"><button type="button" class="btn btn-primary deck-overview-study" disabled aria-describedby="deck-overview-nothing-today">${escapeHTML(t('review.deck.studyNow'))}</button><p class="deck-overview-empty-msg" id="deck-overview-nothing-today">${escapeHTML(t('review.deck.nothingToday'))}</p></div>`
       : `<button type="button" class="btn btn-primary deck-overview-study" data-deck-study>${escapeHTML(t('review.deck.studyNow'))}</button>`)
     : `<div class="deck-overview-empty"><p class="deck-overview-empty-msg">${escapeHTML(t('review.deck.emptyDeck'))}</p>${canAddHere ? `<button type="button" class="btn btn-primary deck-overview-study" data-deck-empty-add>${escapeHTML(t('review.deck.addCard'))}</button>` : ''}</div>`;
   wrap.innerHTML = `

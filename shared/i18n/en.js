@@ -70,6 +70,10 @@ window.I18N_CATALOG['en'] = {
   'premiumContact.subject': 'I\'d like Premium ({course})', // ALTA -- Etapa 5
   'premiumContact.body': 'Hi, Prof. Brune!\n\nI\'d like to ask for Premium on my account.\n\nMy username: {username}\nCourse: {course}\n\nThank you!', // ALTA -- Etapa 5
   'premiumContact.noUsername': '(no username yet)', // ALTA -- Etapa 5
+  'premiumContact.notOpened': "Email didn't open? Write to {email}", // ALTA
+  'premiumContact.copy': 'Copy email', // ALTA
+  'premiumContact.copied': 'Email copied.', // ALTA
+  'premiumContact.copyFail': "Couldn't copy. The email is {email}", // ALTA
   'flashcardLimit.wouldGenerate': { one: 'This card would create {n} study card, but you only have {remaining} left on your account.', other: 'This card would create {n} study cards, but you only have {remaining} left on your account.' }, // MÉDIA -- política Free; plural real em EN e PT
 
   'flashcardReset.modal.title': '⚠️ Confirm edit', // ALTA
@@ -399,7 +403,6 @@ window.I18N_CATALOG['en'] = {
   'review.mode.hard.desc': 'The ones you miss most', // ALTA
   'review.mode.match.name': 'Match', // MÉDIA -- nome do jogo; alternativa: "Matching"
   'review.mode.match.desc': 'Pairs game', // ALTA
-  'review.mode.speed.empty': 'No cards for today', // ALTA
   'review.mode.hard.empty': 'No hard words yet', // ALTA
   'review.mode.match.needWords': 'Needs {n} words', // ALTA
   'review.insufficientTitle': 'Not enough vocabulary yet', // ALTA
@@ -1151,7 +1154,6 @@ window.I18N_CATALOG['en'] = {
   'review.today.studyPath': 'Study the path ({n})', // ALTA
   'review.today.upToDate': 'You\'re all caught up for today.', // ALTA -- Revisão nova
   'review.today.onlyTeacher': 'Only your teacher\'s cards are left for today.', // ALTA -- 2026-12-03
-  'review.today.speedSplitAria': 'New {new}, Learning {learning}, Review {review}', // ALTA -- Revisão nova
   'review.backToDeck': '← Back to Deck', // ALTA -- Revisão nova
   'review.backToStudent': '← Back to Student', // ALTA
   'review.exitSession': '← Exit', // ALTA
@@ -2995,6 +2997,7 @@ window.I18N_CATALOG['en'] = {
   'admin.overview.rem.why.daily_cap': 'You already sent 15 reminders today. You can send more tomorrow.', // ALTA
   'admin.overview.rem.why.no_email': 'This account has no email.', // ALTA
   'admin.overview.rem.why.language_unavailable': 'The Portuguese site is not open yet.', // ALTA
+  'admin.overview.rem.why.no_cards': '{name} has no teacher cards in Portuguese yet. The Portuguese site only has Review, so the reminder waits until there are cards.', // ALTA
   'admin.overview.rem.why.not_linked': 'This account is no longer linked to you in this language.', // ALTA
   'admin.overview.rem.why.other': 'It cannot be sent right now.', // ALTA
   'admin.overview.rem.err.weekly_limit': 'A reminder already went to this person in the last 7 days.', // ALTA
@@ -3002,6 +3005,7 @@ window.I18N_CATALOG['en'] = {
   'admin.overview.rem.err.daily_cap': 'You already sent 15 reminders today. You can send more tomorrow.', // ALTA
   'admin.overview.rem.err.no_email': 'This account has no email.', // ALTA
   'admin.overview.rem.err.language_unavailable': 'The Portuguese site is not open yet.', // ALTA
+  'admin.overview.rem.err.no_cards': 'This account has no teacher cards in Portuguese yet.', // ALTA
   'admin.overview.rem.err.not_linked': 'This account is no longer linked to you in this language.', // ALTA
   'admin.overview.rem.err.invalid_subject': 'Write a subject (up to 120 characters).', // ALTA
   'admin.overview.rem.err.invalid_body': 'Write the message (up to 2,000 characters).', // ALTA
@@ -3945,6 +3949,8 @@ window.I18N_CATALOG['en'] = {
   'rb.typeAria': 'Type', // ALTA
   'rb.unlink': 'Unlink', // ALTA
   'rb.unlinkedDone': 'Student unlinked. Cards already delivered stay with them.', // ALTA
+  'rb.undo': 'Undo', // ALTA
+  'rb.cutUndone': 'Cut undone. The item is back as it was.', // ALTA
   'rb.updatedAt': 'Updated {d}', // ALTA
   'rb.whyMissed': 'Why was it missed?', // ALTA
   'rb.imp.title': 'Import data from the old Review Bank', // ALTA
@@ -4515,6 +4521,13 @@ window.I18N_CATALOG['en'] = {
   'gate.login.signupFailed': 'Couldn\'t create your account right now.', // ALTA
   'gate.login.notConfirmed': 'Your account isn\'t confirmed yet. We sent a new code to your email.', // ALTA
   'gate.login.wrong': 'Wrong email or password.', // ALTA
+  // Nielsen review (2026-12-10): "Logging in...", show-password eye and a way out of the wrong-password error
+  'gate.login.submitting': 'Logging in...', // ALTA
+  'gate.login.wrongHelp': 'Forgot your password or signed up with Google?', // ALTA
+  'gate.login.wrongReset': 'Create a new password', // ALTA
+  'gate.login.wrongGoogle': 'Log in with Google', // ALTA
+  'gate.pass.show': 'Show password', // ALTA
+  'gate.pass.hide': 'Hide password', // ALTA
   'gate.forgot.needEmail': 'Type your email in the field above first.', // ALTA
   'gate.forgot.failed': 'Couldn\'t send the email right now.', // ALTA
   'gate.forgot.sent': 'We sent you a link to reset your password.', // ALTA

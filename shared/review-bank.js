@@ -243,7 +243,7 @@ function rbStudentPanelHTML(s){
   const counts = [[sum.total, 'cItems'], [sum.aprovado, 'cApproved'], [sum.pendente, 'cToCheck'], [sum.cortado, 'cCut']];
   return `<div style="display:flex;flex-direction:column;gap:14px;">
     <div class="rb-head"><h3>${rbH(s.name)} <span class="rb-pill">${rbH(rbLangLabel(s.language_app_key))}${s.status === 'arquivado' ? ' · ' + rbH(rbt('archived')) : ''}</span></h3>
-      <div class="rb-head-actions"><button class="rb-link" data-rb="go-roster" data-id="${rbH(s.id)}">${rbH(rbt('editStudentInStudents'))}</button><button class="rb-btn rb-btn-blue" data-rb="class" data-id="${rbH(s.id)}">${rbH(rbt('openClass'))}</button></div></div>
+      <div class="rb-head-actions"><button class="rb-link" data-rb="go-roster" data-id="${rbH(s.id)}">${rbH(rbt('editStudentInStudents'))}</button><button class="rb-btn rb-btn-blue" data-rb="class" data-id="${rbH(s.id)}"${typeof rbcFirstModeWithItems === 'function' && RB.itemsBy[s.id] && !rbcFirstModeWithItems(s, 'recap') ? ' disabled' : ''}>${rbH(rbt('openClass'))}</button></div></div>
     <div class="rb-linkline">${rbLinkLineHTML(s)}</div>
     ${ready.length && rbHasTarget(s) ? `<div class="rb-ready"><span>${rbH(rbt('readyBanner', { n: ready.length }))}</span><button class="rb-btn rb-btn-blue" data-rb="generate-ready" data-id="${rbH(s.id)}">${rbH(rbt('generateReady'))}</button></div>` : ''}
     <div class="rb-counts" aria-live="polite">${counts.map(([v, k]) => `<div class="rb-count"><b>${v}</b><span>${rbH(rbt(k))}</span></div>`).join('')}</div>
@@ -892,14 +892,14 @@ function rbWire(wrap){
       else if (a === 'req-apply'){ b.disabled = true; await rbRequestApply(id, b.dataset.item); }
       else if (a === 'req-edit'){ RB.editingId = b.dataset.item; RB.adding = false; rbRender(); }
       else if (a === 'cut' && rbRequestsOf(rbFindItem(id) || {}).length){ b.disabled = true; if (await rbDecideRequest(rbRequestsOf(rbFindItem(id))[0].id, 'cortar')){ await rbReloadCur(); rbRender(); showToast(rbt('cutDone')); } else b.disabled = false; }
-      else if (a === 'cut' || a === 'unapprove'){ b.disabled = true; const { error } = await supabaseClient.rpc('set_review_bank_item_status', { p_item_id: id, p_status: a === 'cut' ? 'cortado' : 'pendente' }); if (error) { rbToastErr(error); b.disabled = false; return; } await rbReloadCur(); rbRender(); showToast(a === 'cut' ? rbt('cutDone') : rbt('restored')); }
+      else if (a === 'cut' || a === 'unapprove'){ b.disabled = true; const it0 = rbFindItem(id); const prevStatus = it0 && it0.status; const { error } = await supabaseClient.rpc('set_review_bank_item_status', { p_item_id: id, p_status: a === 'cut' ? 'cortado' : 'pendente' }); if (error) { rbToastErr(error); b.disabled = false; return; } await rbReloadCur(); rbRender(); if (a === 'cut') showToast(rbt('cutDone'), { action: { label: rbt('undo'), onClick: () => rbUndoCut(it0, prevStatus, async () => { await rbReloadCur(); rbRender(); }) } }); else showToast(rbt('restored')); }
       else if (a === 'preview'){ rbPreview(id); }
       else if (a === 'proposal-apply'){ b.disabled = true; await rbProposalApply(id); }
       else if (a === 'proposal-dismiss'){ await supabaseClient.from('review_bank_items').update({ proposal: null }).eq('id', id); await rbReloadCur(); rbRender(); }
       else if (a === 'generate-ready'){ b.disabled = true; await rbGenerateReady(id); }
       else if (a === 'link'){ const pick = document.getElementById('rb-link-pick'); if (!pick) return; const { error } = await supabaseClient.rpc('link_review_bank_student', { p_bank_student_id: id, p_student_id: pick.value }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.linked_student_id = pick.value; await rbReloadCur(); rbRender(); showToast(rbt('linkedDone')); }
       else if (a === 'link-class'){ const pick = document.getElementById('rb-class-pick'); if (!pick) return; const { data, error } = await supabaseClient.rpc('link_review_bank_classroom', { p_bank_student_id: id, p_classroom_id: Number(pick.value) }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.classroom_id = Number(pick.value); s.linked_student_id = null; await rbReloadCur(); rbRender(); showToast(rbt('linkedClassDone', { n: data || 0 })); }
-      else if (a === 'unlink'){ const { error } = await supabaseClient.rpc('unlink_review_bank_student', { p_bank_student_id: id }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.linked_student_id = null; s.classroom_id = null; rbRender(); showToast(rbt('unlinkedDone')); }
+      else if (a === 'unlink'){ const s0 = rbStudentById(id); const prev = { student: s0 && s0.linked_student_id, classroom: s0 && s0.classroom_id }; const { error } = await supabaseClient.rpc('unlink_review_bank_student', { p_bank_student_id: id }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.linked_student_id = null; s.classroom_id = null; rbRender(); showToast(rbt('unlinkedDone'), { action: { label: rbt('undo'), onClick: () => rbUndoUnlink(id, prev) } }); }
       // 173 (2026-12-06): cadastrar e editar a ficha do aluno passou para a aba Alunos; o Banco fica só com os cartões.
       else if (a === 'go-roster'){ if (typeof rosterOpenFromElsewhere === 'function') await rosterOpenFromElsewhere(id || null); }
       else if (a === 'student-new'){ RB.studentForm = { id: null, name: '', language_app_key: 'portugues', reference_language: 'en', agent_managed: false, lesson_dates: [] }; rbRender(); }
@@ -1012,4 +1012,36 @@ function rbWire(wrap){
     O.ord = O.ord.k === c ? { k: c, dir: -O.ord.dir } : { k: c, dir: ['name', 'nextLesson', 'recapGenerated', 'topReason'].includes(c) ? 1 : -1 };
     rbRenderOverview();
   });
+}
+
+// "Desfazer" do aviso de Desvincular (avaliação de Nielsen, 2026-12-09): refaz o vínculo que existia (conta da aluna ou turma)
+// pelas mesmas RPCs do botão Vincular. Desvincular não apaga cartão; a turma só recebe de volta o que faltar (_rb_backfill_student).
+async function rbUndoUnlink(id, prev){
+  const s = rbStudentById(id); if (!s || (!prev.student && !prev.classroom)) return;
+  if (prev.classroom){
+    const { data, error } = await supabaseClient.rpc('link_review_bank_classroom', { p_bank_student_id: id, p_classroom_id: Number(prev.classroom) });
+    if (error) { rbToastErr(error); return; }
+    s.classroom_id = Number(prev.classroom); s.linked_student_id = null;
+    await rbReloadCur(); rbRender(); showToast(rbt('linkedClassDone', { n: data || 0 })); return;
+  }
+  const { error } = await supabaseClient.rpc('link_review_bank_student', { p_bank_student_id: id, p_student_id: prev.student });
+  if (error) { rbToastErr(error); return; }
+  s.linked_student_id = prev.student;
+  await rbReloadCur(); rbRender(); showToast(rbt('linkedDone'));
+}
+
+// "Desfazer" do aviso de Cortar (pedido da dona, 2026-12-10): devolve o item ao estado de antes. Cortar só arquiva os cartões
+// entregues (set_review_bank_item_status não mexe no progresso), então voltar para "aprovado" reativa as mesmas cópias com o
+// progresso de antes. Exceção: item aprovado que ainda não virou cartão, com conta ou turma ligada, não pode voltar a "aprovado"
+// por esta função (use_approve_review_bank_item); ele volta para "pendente" e o aviso diz isso. depois(): redesenha a tela de quem chamou.
+async function rbUndoCut(it, prevStatus, depois){
+  if (!it || !prevStatus || prevStatus === 'cortado') return;
+  const s = rbStudentById(it.bank_student_id);
+  const semCartao = prevStatus === 'aprovado' && !it.teacher_flashcard_id && s && (s.linked_student_id || s.classroom_id);
+  const alvo = semCartao ? 'pendente' : prevStatus;
+  const { error } = await supabaseClient.rpc('set_review_bank_item_status', { p_item_id: it.id, p_status: alvo });
+  if (error) { rbToastErr(error); return; }
+  it.status = alvo;
+  if (typeof depois === 'function') await depois();
+  showToast(alvo === 'pendente' ? rbt('restored') : rbt('cutUndone'));
 }

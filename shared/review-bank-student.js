@@ -94,10 +94,15 @@ async function applyPendingBankReviews(){
     const card = bankReviewTargetCard(ev.teacher_flashcard_id);
     if (!card) return;
     if (card.flashcardStatus === 'active'){
-      // P-084: cartão que acabou de nascer com o estado do item (bankSeed) e não foi estudado depois: a nota da aula daquele dia ou de
-      // antes JÁ está dentro do estado do item (o Modo aula grava no item). Só confirma (ack), sem aplicar de novo.
-      if (bankSeedCoversEvent(card, ev.created_at)){ toAck.push(ev.id); return; }
       const grade = (ev.grade !== undefined && ev.grade !== null) ? Number(ev.grade) : BANK_OUTCOME_GRADE[ev.outcome];
+      // P-084/P-090: cartão que nasceu com o estado do item (bankSeed) e não foi estudado depois: a nota da aula dada ANTES da cópia
+      // JÁ está dentro do estado do item (o Modo aula grava no item). Só confirma (ack), sem aplicar de novo; nota dada depois é aplicada.
+      if (bankSeedCoversEvent(card, ev.created_at)){
+        // P-092: a nota da aula conta uma vez no Analytics mesmo quando só é confirmada.
+        if (typeof trackReviewAnswer === 'function' && grade >= 0 && grade <= 3) trackReviewAnswer('class_mode', card, grade);
+        toAck.push(ev.id);
+        return;
+      }
       if (grade === undefined || !(grade >= 0 && grade <= 3)) return;
       applyMemoryGrade(card, grade, new Date(ev.created_at).getTime() || Date.now());
       if (typeof trackReviewAnswer === 'function') trackReviewAnswer('class_mode', card, grade);
@@ -117,14 +122,24 @@ async function applyPendingBankReviews(){
 // Regras: 1) cartão com qualquer histórico no site nunca muda; 2) item sem progresso (novo) não muda nada; 3) sem XP, sem sequência,
 // sem conquistas e sem estatística; 4) roda ANTES das respostas pendentes da aula (P-084, revisão diária de 2026-12-04: antes rodava
 // depois e a nota pendente dava histórico ao cartão, que ficava sem o intervalo longo do item); a nota pendente do mesmo dia ou de antes
-// já está no item e só é confirmada (bankSeedCoversEvent), então nada é contado duas vezes; 5) só conta individual (a 168 não devolve item de Turma). Marca `bankSeed` no cartão: o "Trazer meu progresso"
+// já está no item e só é confirmada (bankSeedCoversEvent; P-090: só a de ANTES da cópia), então nada é contado duas vezes; 5) só conta individual (a 168 não devolve item de Turma). Marca `bankSeed` no cartão: o "Trazer meu progresso"
 // (shared/progresso-trazer.js) sabe que esse histórico veio da aula e deixa o progresso de casa entrar se for mais recente.
-// Dia (local) de uma data: a escada antiga guarda a última revisão como "meio-dia daquele dia", então a comparação é por dia.
+// A nota da aula está DENTRO do estado copiado? (P-090, revisão diária de 2026-12-10: antes comparava só o dia, e uma nota dada no mesmo
+// dia DEPOIS da cópia era confirmada e perdida.) Duas condições, as duas com 1 minuto de folga para relógios diferentes:
+//  1) a nota é de antes da cópia (bankSeed.at, relógio do aparelho da aluna; o horário da nota é do servidor);
+//  2) a nota é de antes da última revisão do item: com o estado FSRS (Modo aula desde a 112) o horário é exato (relógio do aparelho da
+//     professora, gravado junto com a nota); na escada antiga o item só guarda o dia (meio-dia local), então compara por dia.
+const BANK_SEED_CLOCK_SLACK_MS = 60000;
 function bankLocalDay(ms){ const d = new Date(ms); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+function bankSeedIsLadderTime(ms){ const d = new Date(ms); return d.getHours() === 12 && d.getMinutes() === 0 && d.getSeconds() === 0 && d.getMilliseconds() === 0; }
 function bankSeedCoversEvent(card, createdAt){
   if (!card || !card.bankSeed || bankCardHasSiteHistory(card)) return false;
-  const ev = new Date(createdAt).getTime(), last = Number(card.bankSeed.lastReview);
-  return Number.isFinite(ev) && Number.isFinite(last) && bankLocalDay(ev) <= bankLocalDay(last);
+  const ev = new Date(createdAt).getTime(), last = Number(card.bankSeed.lastReview), at = Number(card.bankSeed.at);
+  if (!Number.isFinite(ev) || !Number.isFinite(last)) return false;
+  if (Number.isFinite(at) && ev > at + BANK_SEED_CLOCK_SLACK_MS) return false;
+  const ladder = typeof card.bankSeed.ladder === 'boolean' ? card.bankSeed.ladder : bankSeedIsLadderTime(last); // marca antiga: pelo meio-dia
+  if (ladder) return bankLocalDay(ev) <= bankLocalDay(last);
+  return ev <= last + BANK_SEED_CLOCK_SLACK_MS;
 }
 function bankCardHasSiteHistory(card){
   if (!card) return true;
@@ -141,7 +156,9 @@ function bankSeedCardFromItem(card, item, nowMs){
   const st = rbItemFsrsCard(item);
   if (!st || !st.state || st.state === 'new' || !Number.isFinite(Number(st.due))) return false;
   BANK_SEED_FIELDS.forEach(k => { if (st[k] !== undefined && st[k] !== null) card[k] = st[k]; });
-  card.bankSeed = { from: 'aula', at: nowMs || Date.now(), lastReview: card.lastReview, reps: card.reps || 0 };
+  // ladder: o estado veio da escada antiga (o item só sabe o DIA da última revisão), não do FSRS exato do Modo aula (P-090).
+  const ladder = !(item && item.fsrs && typeof item.fsrs === 'object' && item.fsrs.state && item.fsrs.state !== 'new');
+  card.bankSeed = { from: 'aula', at: nowMs || Date.now(), lastReview: card.lastReview, reps: card.reps || 0, ladder };
   return true;
 }
 async function seedBankCardsFromClass(){

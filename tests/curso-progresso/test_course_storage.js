@@ -31,7 +31,7 @@ check('flag ligada: pt-BR continua na chave legada', CS.courseStorageKeyFor('man
 check('registro no _meta.courses é respeitado em courseStorageKeyFor', CS.courseStorageKeyFor('frances', 'pt-BR', { _meta: { courses: { 'frances@pt-BR': { storageKey: 'frances' } } } }) === 'frances');
 
 // ---------- ambiente de auth (mesmo molde de tests/i18n/test_ui_language_persistence.js) ----------
-function fakeEl(){ return { addEventListener(){}, style: { removeProperty(){} }, classList: { add(){}, remove(){}, toggle(){} }, textContent: '' }; }
+function fakeEl(){ return { addEventListener(){}, setAttribute(){}, removeAttribute(){}, getAttribute(){ return null; }, /* aria-expanded do menu Mais (2026-11-29) */ style: { removeProperty(){} }, classList: { add(){}, remove(){}, toggle(){} }, textContent: '' }; }
 function makeEnv({ authSrc, row, appKey, uiLang, state, flagOn }){
   const db = { row: row ? clone(row) : null, upserts: [], applied: [], weekly: [], legacyCalls: 0 };
   const supabaseClient = { from(table){

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-scebkZOT/Up1tk+/kKkJ/Ascm2N8dUoLz6wq8rfDqu0=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-yZEWDDyyAZBwunJhjUOwgnSh1O47hWR1az7F9CXWtSg=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
 <!-- preload:scripts/csp-atualizar.js -->
 <link rel="preload" as="script" href="shared/anti-moldura.js">
 <link rel="preload" as="script" href="shared/consent.js">
@@ -178,6 +178,31 @@ h1{
 .jp-campo{ position:relative; }
 .jp-campo-ico{ position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:1.1rem; line-height:1; pointer-events:none; }
 .jp-campo .gate-input{ padding-left:2.8rem; }
+/* Olho da senha (avaliação de Nielsen, 2026-12-10): mostra/esconde o que foi digitado; o do Edge some para não ter dois. */
+.senha-campo{ position:relative; }
+.senha-campo .gate-input{ padding-right:3.2rem; }
+.senha-campo input::-ms-reveal, .senha-campo input::-ms-clear{ display:none; }
+.senha-olho{ position:absolute; right:4px; top:50%; transform:translateY(-50%); width:42px; height:42px; display:grid; place-items:center;
+  padding:0; border:0; border-radius:10px; background:none; color:var(--ink-soft); cursor:pointer; }
+@media (hover:hover){ .senha-olho:hover{ color:var(--ink); background:color-mix(in srgb, var(--ink) 6%, transparent); } }
+.senha-olho:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+.senha-olho svg{ width:22px; height:22px; }
+/* "Entrando...": o botão fica na cor da marca, com rodinha (ocupado não é desativado). */
+.btn.is-busy:disabled{ background:var(--brand-fill); color:var(--on-brand-fill); border-color:var(--brand-fill); cursor:progress; }
+.btn-rodinha{ display:inline-block; width:1em; height:1em; margin-right:.5em; vertical-align:-.15em; border-radius:50%;
+  border:2.5px solid currentColor; border-right-color:transparent; animation:btnRodinha .8s linear infinite; }
+@keyframes btnRodinha{ to{ transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce){ .btn-rodinha{ animation:none; border-right-color:currentColor; opacity:.6; } }
+/* Saída para o erro de senha: senha nova ou Google. */
+.gate-login-ajuda{ margin-top:-4px; text-align:center; font-size:13px; color:var(--ink-soft); }
+.gate-login-ajuda p{ margin:0 0 6px; }
+.gate-login-ajuda-botoes{ display:flex; justify-content:center; align-items:center; gap:4px 18px; flex-wrap:wrap; }
+@media (max-width:640px){
+  .senha-olho{ width:44px; height:44px; right:3px; }
+  .gate-login-ajuda-botoes{ gap:0 18px; }
+  .gate-login-ajuda .gate-link-btn{ min-height:44px; display:inline-flex; align-items:center; }
+  .gate-login-ajuda p{ margin-bottom:0; }
+}
 /* ---------- Esqueceu a senha, versão C (2026-11-16): carta com faixa de correio aéreo (azul do fr, vermelho do zh) ---------- */
 .fp-card{ position:relative; overflow:hidden; }
 .fp-topo{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
@@ -359,7 +384,7 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
       </div>
       <div class="cad-campo">
         <label for="gate-password" data-i18n="gate.login.passwordLabel">Senha</label>
-        <input type="password" id="gate-password" class="gate-input" placeholder="Sua senha" data-i18n-attr="placeholder:gate.login.password" autocomplete="current-password" required minlength="6">
+        <div class="senha-campo"><input type="password" id="gate-password" class="gate-input" placeholder="Sua senha" data-i18n-attr="placeholder:gate.login.password" autocomplete="current-password" required minlength="6"><button type="button" class="senha-olho" data-senha-olho="gate-password" aria-pressed="false" aria-label="Mostrar senha"></button></div>
       </div>
       <div class="gate-forgot-row">
         <button type="button" class="gate-link-btn" id="gate-forgot-btn" data-i18n="gate.login.forgot">Esqueceu sua senha?</button>
@@ -367,6 +392,14 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
       <button type="submit" class="btn btn-primary btn-block" id="gate-submit-btn" data-i18n="gate.login.submit">Entrar</button>
     </form>
     <p class="gate-note" id="gate-login-note" role="status"></p>
+    <!-- Erro de senha com saída (avaliação de Nielsen, regra 9): senha nova ou entrar pelo Google. -->
+    <div class="gate-login-ajuda" id="gate-login-help" hidden>
+      <p data-i18n="gate.login.wrongHelp">Esqueceu a senha ou criou a conta com o Google?</p>
+      <div class="gate-login-ajuda-botoes">
+        <button type="button" class="gate-link-btn" id="gate-login-help-reset" data-i18n="gate.login.wrongReset">Criar uma senha nova</button>
+        <button type="button" class="gate-link-btn" id="gate-login-help-google" data-i18n="gate.login.wrongGoogle">Entrar com o Google</button>
+      </div>
+    </div>
     <p class="cad-alt"><span data-i18n="gate.login.noAccount">Não tem conta?</span> <button type="button" class="gate-link-btn cad-alt-link" id="gate-signup-link" data-i18n="gate.login.signupLink">Crie sua conta grátis</button></p>
   </div>
 </div>
@@ -441,7 +474,7 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
       </div>
       <div class="cad-campo">
         <label for="signup-password" data-i18n="gate.login.passwordLabel">Senha</label>
-        <div class="jp-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="signup-password" class="gate-input" autocomplete="new-password" minlength="8" placeholder="Crie uma senha (mínimo 8 caracteres)" data-i18n-attr="placeholder:gate.signup.passwordPh"></div>
+        <div class="jp-campo senha-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="signup-password" class="gate-input" autocomplete="new-password" minlength="8" placeholder="Crie uma senha (mínimo 8 caracteres)" data-i18n-attr="placeholder:gate.signup.passwordPh"><button type="button" class="senha-olho" data-senha-olho="signup-password" aria-pressed="false" aria-label="Mostrar senha"></button></div>
       </div>
       <button type="submit" class="btn btn-primary btn-block" id="signup-submit" data-i18n="gate.login.signupSubmit">Criar conta grátis</button>
     </form>
@@ -568,9 +601,9 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
     </div>
     <form id="gate-new-password-form">
       <label class="sr-only" for="gate-new-password-input" style="position:absolute;left:-9999px;" data-i18n="gate.newPass.label">Senha nova</label>
-      <div class="jp-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="gate-new-password-input" class="gate-input" placeholder="Senha nova (mínimo 8 caracteres)" data-i18n-attr="placeholder:gate.newPass.ph" autocomplete="new-password" required minlength="8"></div>
+      <div class="jp-campo senha-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="gate-new-password-input" class="gate-input" placeholder="Senha nova (mínimo 8 caracteres)" data-i18n-attr="placeholder:gate.newPass.ph" autocomplete="new-password" required minlength="8"><button type="button" class="senha-olho" data-senha-olho="gate-new-password-input" aria-pressed="false" aria-label="Mostrar senha"></button></div>
       <label class="sr-only" for="gate-new-password-confirm" style="position:absolute;left:-9999px;" data-i18n="gate.newPass.repeat">Repita a senha nova</label>
-      <div class="jp-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="gate-new-password-confirm" class="gate-input" placeholder="Repita a senha nova" data-i18n-attr="placeholder:gate.newPass.repeat" autocomplete="new-password" required minlength="8"></div>
+      <div class="jp-campo senha-campo"><span class="jp-campo-ico" aria-hidden="true">🔒</span><input type="password" id="gate-new-password-confirm" class="gate-input" placeholder="Repita a senha nova" data-i18n-attr="placeholder:gate.newPass.repeat" autocomplete="new-password" required minlength="8"><button type="button" class="senha-olho" data-senha-olho="gate-new-password-confirm" aria-pressed="false" aria-label="Mostrar senha"></button></div>
       <button type="submit" class="btn btn-primary btn-block" id="gate-new-password-btn" data-i18n="gate.newPass.submit">Salvar senha nova</button>
     </form>
     <p class="gate-note" id="gate-new-password-note" role="status"></p>
@@ -639,6 +672,7 @@ function gateSiteLang(){ return getUiLang() === 'en' ? 'en' : 'pt-BR'; }
 const GUEST_MODE_FLAG = 'guest_mode'; // mesma chave usada por shared/auth.js dentro de cada idioma
 
 function showOnly(id){
+  if (typeof esconderSenhas === 'function') esconderSenhas();
   ['gate-loading', 'gate-login', 'gate-signup-course', 'gate-signup-method', 'gate-signup-data', 'gate-signup-retry', 'gate-verify', 'gate-forgot', 'gate-forgot-sent',
    'gate-confirm-link', 'gate-new-password', 'gate-choose-language', 'gate-choose-experience'].forEach(x => {
     document.getElementById(x).style.display = (x === id) ? '' : 'none';
@@ -915,29 +949,83 @@ document.getElementById('gate-google-btn').addEventListener('click', async () =>
 // Idioma do site de quem está se cadastrando (vira user_metadata.ui_language, lido pelos modelos de e-mail do Supabase
 // Auth em docs/email/supabase/bilingue/). É o idioma do site escolhido no topo da entrada (que começa pelo do navegador).
 function gateUiLanguage(){ return gateSiteLang(); }
+// "Entrando...": enquanto o servidor confere a senha, o botão avisa e não aceita um 2º toque (avaliação de Nielsen, 2026-12-10).
+function gateLoginBusy(on){
+  const btn = document.getElementById('gate-submit-btn');
+  btn.disabled = on;
+  btn.classList.toggle('is-busy', on);
+  if (on){
+    btn.setAttribute('aria-busy', 'true');
+    const roda = document.createElement('span'); roda.className = 'btn-rodinha'; roda.setAttribute('aria-hidden', 'true');
+    btn.replaceChildren(roda, document.createTextNode(t('gate.login.submitting')));
+  }
+  else { btn.removeAttribute('aria-busy'); btn.textContent = t('gate.login.submit'); }
+}
+function gateLoginHelp(show){ document.getElementById('gate-login-help').hidden = !show; }
+document.getElementById('gate-login-help-reset').addEventListener('click', showForgotRequest);
+document.getElementById('gate-login-help-google').addEventListener('click', () => document.getElementById('gate-google-btn').click());
 document.getElementById('gate-email-form').addEventListener('submit', async (e) => {
   e.preventDefault();
+  const btn = document.getElementById('gate-submit-btn');
+  if (btn.disabled) return;
   const email = document.getElementById('gate-email').value.trim();
   const password = document.getElementById('gate-password').value;
   const note = document.getElementById('gate-login-note');
   note.textContent = ''; note.className = 'gate-note';
+  gateLoginHelp(false);
   gatePendingPassword = password;
-  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-  if (error && (error.code === 'email_not_confirmed' || /not confirmed/i.test(error.message || ''))){
-    await supabaseClient.auth.resend({ type: 'signup', email });
-    showVerify(email, t('gate.login.notConfirmed'));
-    return;
-  }
-  if (error){
-    note.textContent = t('gate.login.wrong');
-    note.className = 'gate-note err';
-    // O servidor não diz qual dos dois está errado: os dois ficam marcados; o cursor vai para a senha.
-    gateMarkFieldError(document.getElementById('gate-email'), 'gate-login-note');
-    gateMarkFieldError(document.getElementById('gate-password'), 'gate-login-note');
-    document.getElementById('gate-password').focus();
-    return;
-  }
-  await afterAuthResolved(data.user);
+  gateLoginBusy(true);
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error && (error.code === 'email_not_confirmed' || /not confirmed/i.test(error.message || ''))){
+      await supabaseClient.auth.resend({ type: 'signup', email });
+      showVerify(email, t('gate.login.notConfirmed'));
+      return;
+    }
+    if (error){
+      note.textContent = t('gate.login.wrong');
+      note.className = 'gate-note err';
+      // Caminho de saída: quem esqueceu a senha ou criou a conta pelo Google (e por isso não tem senha).
+      gateLoginHelp(true);
+      // O servidor não diz qual dos dois está errado: os dois ficam marcados; o cursor vai para a senha.
+      gateMarkFieldError(document.getElementById('gate-email'), 'gate-login-note');
+      gateMarkFieldError(document.getElementById('gate-password'), 'gate-login-note');
+      document.getElementById('gate-password').focus();
+      return;
+    }
+    await afterAuthResolved(data.user);
+  } finally { gateLoginBusy(false); }
+});
+
+// Olho da senha (avaliação de Nielsen, 2026-12-10): mostra/esconde o que foi digitado, sem perder a posição do cursor.
+// Ao trocar de tela, toda senha volta a ficar escondida.
+const SENHA_OLHO_SVG = {
+  ver: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  esconder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.6 3.6"/><path d="M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>',
+};
+function paintSenhaOlho(btn){
+  const showing = btn.getAttribute('aria-pressed') === 'true';
+  btn.innerHTML = showing ? SENHA_OLHO_SVG.esconder : SENHA_OLHO_SVG.ver;
+  btn.setAttribute('aria-label', t(showing ? 'gate.pass.hide' : 'gate.pass.show'));
+}
+function setSenhaVisivel(btn, show){
+  const inp = document.getElementById(btn.dataset.senhaOlho);
+  if (!inp) return;
+  const a = inp.selectionStart, b = inp.selectionEnd;
+  inp.type = show ? 'text' : 'password';
+  btn.setAttribute('aria-pressed', String(show));
+  paintSenhaOlho(btn);
+  return { inp, a, b };
+}
+function esconderSenhas(){ document.querySelectorAll('[data-senha-olho]').forEach(btn => { if (btn.getAttribute('aria-pressed') === 'true') setSenhaVisivel(btn, false); }); }
+document.querySelectorAll('[data-senha-olho]').forEach(btn => {
+  paintSenhaOlho(btn);
+  // mousedown sem foco: o cursor continua no campo enquanto a pessoa toca no olho
+  btn.addEventListener('mousedown', (e) => e.preventDefault());
+  btn.addEventListener('click', () => {
+    const r = setSenhaVisivel(btn, btn.getAttribute('aria-pressed') !== 'true');
+    if (r && document.activeElement === r.inp && r.a != null){ try { r.inp.setSelectionRange(r.a, r.b); } catch (_){} }
+  });
 });
 
 // Esqueceu a senha: trava o botão enquanto envia e, enviado, mostra a tela "Confira seu e-mail" (gate-forgot-sent).
@@ -1431,6 +1519,9 @@ function paintSiteLang(){
 function paintGateTexts(){
   // aviso de erro/sucesso já mostrado ficaria no idioma anterior: some ao trocar o idioma
   ['gate-login-note', 'gate-new-password-note'].forEach(id => { const n = document.getElementById(id); if (n){ n.textContent = ''; n.className = 'gate-note'; } });
+  gateLoginHelp(false);
+  document.querySelectorAll('[data-senha-olho]').forEach(paintSenhaOlho);
+  { const sb = document.getElementById('gate-submit-btn'); if (sb && sb.classList.contains('is-busy')) gateLoginBusy(true); }
   ['signup-note', 'signup-method-note', 'retry-note'].forEach(id => { const n = document.getElementById(id); if (n){ n.textContent = ''; n.className = 'gate-note'; } });
   paintSiteLang();
   paintSignupTexts();

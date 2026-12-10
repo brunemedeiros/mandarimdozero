@@ -82,3 +82,8 @@ for f in 089_review_bank_agent.sql 090_review_bank_agent_deck_fix.sql; do $P aul
 $P aulas94 -f "$MIG/173_alunos_cadastro.sql" >/dev/null
 $P aulas94 -f "$MIG/173_alunos_cadastro.sql" >/dev/null
 psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_173.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+# 176: o mesmo evento do Google em duas agendas da professora vira UMA aula.
+$P aulas94 -f "$MIG/176_gcal_same_event_two_calendars.sql" >/dev/null
+$P aulas94 -f "$MIG/176_gcal_same_event_two_calendars.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_176.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+for t in 117 133 134 138 173; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done

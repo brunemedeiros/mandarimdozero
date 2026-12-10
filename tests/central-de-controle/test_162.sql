@@ -63,7 +63,22 @@ insert into r select (admin_reminder_context('16200000-0000-0000-0000-0000000000
 insert into r select (admin_reminder_context('16200000-0000-0000-0000-0000000000a3', 'frances') ->> 'variant') = 'C'
                  and admin_reminder_context('16200000-0000-0000-0000-0000000000a3', 'frances') -> 'days' = 'null'::jsonb, 'Cris nunca estudou: C, sem dias';
 insert into r select (admin_reminder_context('16200000-0000-0000-0000-0000000000a4', 'frances') ->> 'reason') = 'email_off', 'Duda desligou: não envia';
-insert into r select (admin_reminder_context('16200000-0000-0000-0000-0000000000a5', 'portugues') ->> 'reason') = 'language_unavailable', 'Português: sem lembrete por ora';
+-- Português (175, P-086, 2026-12-10): liberado, menos o texto A (sem cartões da professora), que fica desativado com 'no_cards'
+insert into r select (admin_reminder_context('16200000-0000-0000-0000-0000000000a5', 'portugues') ->> 'variant') = 'C'
+                 and (admin_reminder_context('16200000-0000-0000-0000-0000000000a5', 'portugues') ->> 'can_send')::boolean, 'Português nunca estudou: C liberado';
+reset role;
+insert into progress(user_id, data) values ('16200000-0000-0000-0000-0000000000a5', jsonb_build_object('portugues@en', jsonb_build_object('lastStudyDay', to_char((now() at time zone 'America/Sao_Paulo')::date - 10, 'YYYY-MM-DD'))))
+  on conflict (user_id) do update set data = excluded.data;
+select pg_temp.as_user('16200000-0000-0000-0000-0000000000ad'); set local role authenticated;
+insert into r select (admin_reminder_context('16200000-0000-0000-0000-0000000000a5', 'portugues') ->> 'reason') = 'no_cards'
+                 and not (admin_reminder_context('16200000-0000-0000-0000-0000000000a5', 'portugues') ->> 'can_send')::boolean, 'Português sem cartões (A): desativado, no_cards';
+insert into r select (admin_reminder_claim('16200000-0000-0000-0000-0000000000a5', 'portugues', 'oi') ->> 'reason') = 'no_cards', 'Português A: o envio também recusa';
+reset role;
+insert into teacher_flashcards(teacher_id, student_id, language_app_key, front, back_trans, status) values
+  ('16200000-0000-0000-0000-0000000000ad','16200000-0000-0000-0000-0000000000a5','portugues','oi','hi','active');
+select pg_temp.as_user('16200000-0000-0000-0000-0000000000ad'); set local role authenticated;
+insert into r select (admin_reminder_context('16200000-0000-0000-0000-0000000000a5', 'portugues') ->> 'variant') = 'B'
+                 and (admin_reminder_context('16200000-0000-0000-0000-0000000000a5', 'portugues') ->> 'can_send')::boolean, 'Português com cartões: B liberado';
 insert into r select (admin_reminder_context('16200000-0000-0000-0000-0000000000a6', 'frances') ->> 'reason') = 'not_linked'
                  and not (admin_reminder_context('16200000-0000-0000-0000-0000000000a6', 'frances') ? 'display_name'), 'sem vínculo: recusado e sem dados';
 insert into r select (admin_reminder_context('16200000-0000-0000-0000-0000000000a7', 'frances') ->> 'reason') = 'email_off', 'sem preferência salva: e-mail exige opt-in';

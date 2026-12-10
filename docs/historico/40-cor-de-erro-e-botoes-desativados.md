@@ -162,3 +162,82 @@ Causa: o cartão copiava Novo/Aprendendo/Revisar da tabela de Decks (decisão de
   Testes: csp 12/12, revisao-proposta-a 60/60, quase iguais 2770/2770; conferido na tela em fr e zh, claro e escuro (0 erros de página).
 - **Sem janela de novidades** (exceção aberta pela autora em 2026-12-04, regra de `.claude/rules/novidades.md`): conserto pequeno, o
   botão só deixa de prometer o que não tem; uma janela diria pouco à aluna.
+
+## Botões que levavam a tela vazia: itens 1 a 6 e missão do dia nunca impossível (2026-12-04 a 2026-12-10)
+Origem: depois da Revisão rápida, a autora pediu a lista de outros botões que levavam a uma tela vazia ou "em dia" e aprovou os
+itens 1 a 6 num PR só (itens 7 a 10 ficaram para depois: categorias vazias dos Desafios, janela de volta "5 min", deck público
+vazio, Manual da unidade do zh). Decisões:
+1. **Missões do dia** (`shared/core/estado-trilha-desafios.js`): "Revise 15 cartões", "cartões atrasados", "Revisão rápida" e
+   "Combinar" sem nada para fazer ficam desativadas (`dailyMissionHasTarget`; Combinar pela mesma regra do sorteio,
+   `missionMatchGameFeasible`). **Nenhuma missão do dia pode ficar impossível** (autora, 2026-12-10, retomando uma decisão antiga):
+   a troca da manhã (`resolveRevisaoMission`, desde 2026-09-16) já punha a missão segura quando faltavam cartões; agora, se a aluna
+   revisa tudo por outro caminho durante o dia, a missão de Revisão ainda não cumprida vira a segura (fr Conjugação `conj1`, zh
+   Caracteres `hanzi1`, pt ouvir áudios `listen10`), uma vez por dia (`swapImpossibleRevisaoMission`, marca
+   `STATE.daily.missionSwapped`), gravada em `STATE.daily.missions` (o `notification-cron` lê dali, sem deploy). Sem aviso de
+   troca (aprovado: a missão nova se explica sozinha). Cartão desativado: `.dcs-card:disabled{cursor:default}` em fr/zh.
+2. **Mural > "Revisar"** (`shared/mural.js`): o botão do aviso da aula só aparece com cartão das aulas para hoje
+   (`muralClassReviewDueNow`).
+3. **Aluno, sub-abas vazias** (`shared/teacher-panel.js`, `applyStudentNavVisibility`): Registros de aula, Material e Revisão somem
+   quando não têm nada; a aba ativa escondida volta para o Mural.
+4. **Linha do A2 "Em breve"** na janela de níveis (`shared/core/modulos-niveis.js` + `shared/modulos-niveis.css`): desativada
+   (nível sem módulos que não é o atual), no visual da opção C.
+5. **Modo aula** (`shared/review-bank-class.js`, `shared/review-bank.js`, `shared/review-bank.css`): Récap, Última aula e Erros com
+   o número de itens; modo com 0 desativado; abre no primeiro modo com itens; "Abrir modo aula" desativado se nenhum modo tem itens
+   (no merge com a `main` ficou junto do novo link "Editar aluno em Alunos").
+6. **Google Agenda > caixa de revisão** (`shared/google-calendar.js`): abas com 0 somem; a ativa cai na primeira com itens.
+- Grátis x Premium: tudo grátis. Sem banco nem Edge Function. **Sem janela de novidades** (exceção da autora, 2026-12-10, como no
+  PR #619). Prévia vista pela autora (itens 1 a 6 e antes x depois da troca da missão em fr/zh/pt).
+- Testes: novo `tests/missoes-do-dia/test_troca_missao_impossivel.js` 27/27 (fr/zh/pt); Mural 688/688 (sem Revisar quando não há
+  cartão para hoje, com Revisar quando há); módulos e níveis 91/91 (A2 desativado); missões animadas 61/61; lote 5e 10/10; quase
+  iguais 2770/2770; painel-professora 913/913; banco-revisao playwright 930/930. Google Agenda não tem teste automático.
+
+## Testes desatualizados da bateria semanal de 06/12 (2026-12-09, pedido da autora)
+A bateria de 06/12 (`trig_01DwzMF8pwB5srrdCMQ6UQC5`) apontou 14 falhas; rerodadas em 09/12 na `main`:
+- **Já resolvida por outra conversa:** `css-comum/test_cascata` (12/12, commit 3b856d92).
+- **Consertadas aqui (só testes e scripts de apoio, nada do site nem do servidor):**
+  - Site SEM trilha (`/pt`, lista de aulas vazia): `scripts/lib/sites.js` ganhou `siteHasTrail`/`discoverTrailSites`; `congelar_chaves`,
+    `ids_publicados` e `gerar_mapa_cron` (que também quebravam) e os testes de `curriculo-ids` só olham sites com aulas; o `/pt` entra
+    sozinho quando tiver aulas. `curriculo-ids` 38/38, 24/24, 26/26; os três `--conferir` voltam a funcionar.
+  - Imitação de elemento sem `setAttribute` (menu "Mais", 2026-11-29): `curso-progresso` (47/47, 124/124), `i18n/test_ui_language_persistence`
+    (39/39), `p1-memoria-por-idioma` (67/67).
+  - Funções novas fora da lista carregada pelos testes: `classReviewCategory`/`classCardCategory` (categorias, 01/12) em
+    `tests/fase-e/harness.js` e `fase-i` (67/67); `speedReviewPool` (contagem da Revisão rápida, 04/12) em `k2f/test_unit` (58/58).
+  - `revisao-seguranca` A3: opção achada pelo texto sem o número do atalho (`speedOptionText`) e "Failed to fetch" (rede bloqueada de
+    propósito no teste) fora dos erros de página: 26/26; pasta inteira verde.
+  - `i18n`: textos aprovados anotados (`progImp.*` do Trazer meu progresso, `answerPanel.almost`; iguais em pt e en de propósito:
+    `answerPanel.teacher`, `courseMenu.speak.en`, `courses.betaEn`, `courses.group.en`): 2337/2337.
+  - Regressão: os 33 testes que usam o `harness` comum e os 5 que usam a lista de sites, todos verdes.
+- **Deixadas falhando de propósito (não são teste desatualizado):**
+  - `banco-revisao/test_agent_core` (49/50): a rotina automática do Banco roda uma cópia do código anterior ao português ligado (04/12).
+    Consertar = regerar `engine.generated.mjs` e publicar de novo a função `review-bank-agent` (produção): fica com a conversa do
+    `/pt` ou com autorização da autora.
+  - `registro/test_registry` (89/90): "Escrever lembrete" da Visão Geral pula o português (decisão da autora em 2026-11-29: "até o site
+    pt abrir") e os rascunhos só têm "francês/mandarim"; o site pt abriu em 04/12. Decisão pendente da autora (textos para o português).
+- **Registro de idiomas no cadastro de alunos** (2026-12-10, pedido da autora): `shared/teacher-roster.js` (aba Alunos, 173) tinha os idiomas escritos à
+  mão; agora vêm do registro (`rosterLangs`, `rosterDefaultLang` pela pasta "pt", `rosterRefLang` pela 1ª língua do site do curso). Resultado igual ao
+  de antes (português primeiro e padrão; explicação em inglês no português e em português nos outros); idioma novo entra sozinho na lista.
+  `tests/registro` 90/90 (sem falha), `painel-alunos` cadastro 67/67, Banco 954/954, paridade CSS 7/7, CSP 12/12.
+- **Publicado** pelo PR #633 (2026-12-10): publicação do GitHub verde; no ar, a missão "Revisão rápida" sem cartão virou a segura
+  em fr ("Pratique conjugação 1 vez"), zh ("Estude 1 lição de Hanzi") e pt ("Play audio 10 times"), sem erro na página.
+
+## Itens 7 a 10 e P-101 a P-103 (2026-12-10)
+Aprovados pela autora como na prévia (antes x depois), sem janela de novidades (exceção, como nos PRs #619 e #633):
+7. **Desafios (só fr)**: categoria sem desafio publicado para a aluna (`listedChallenges`, já filtra pelo idioma do site) fica
+   desativada e apagada no visual da opção C (`shared/desafios-telas.js`, `shared/desafios.css`); antes abria "Nenhum desafio
+   publicado ainda". Desativar (e não esconder) mostra que a categoria existe, como a linha do A2 "Em breve".
+8. **Janela de volta** (60 dias parado; fr, zh, pt; `shared/recomecar-curso.js`): "Fazer uma revisão de 5 minutos" só aparece com
+   cartão para hoje (mesma fila do widget Hoje da Revisão); antes levava à tela "em dia".
+9. **Deck público** (`shared/public-deck.js`): "Ver cartões (0)" desativado com `notes_count` 0; "Importar para Meus Decks" fica
+   ligado (deck só com subdecks ainda tem o que importar).
+10. **Manual da unidade (só zh)**: desativado sem nada visto na unidade (`syncUnitManualButton` em `zh/app.js`, repinta ao abrir a
+   unidade e a cada tela da lição). Na prática quase não acontece: a 1ª tela já apresenta uma palavra.
+- **P-101**: "Revisar caracteres (N)" repinta ao trocar o idioma do site (`i18n:change`). **P-102**: saíram as chaves
+  `review.mode.speed.empty` e `review.today.speedSplitAria` e o CSS `.speed-split` (fr, zh, pt). **P-103**: "Nada para hoje neste
+  Deck" ligado ao botão por `aria-describedby`.
+- Grátis x Premium: tudo grátis. Sem banco nem Edge Function.
+- Testes: recomecar-curso 226/226 (revisão rápida só com cartão para hoje; a conta de teste do zh tem cartão, a do fr não),
+  zh-manual 28/28 (botão desativado sem nada visto), desafios-modulo 75/75, desafios-progresso 23/23, desafios-revisar-erros 36/36,
+  desafios-idioma-site 41/41, paridade dos Desafios 2333/2333, Deck público 158/158, deck-browser 212/212, quase iguais 2770/2770,
+  missões do dia 27/27, i18n 2336/2336 e csp 12/12 (depois de mesclar a `main`); paridade dos Desafios 2329/2331 depois da `main`
+  (as 2 falhas, contato do Premium com "Copiar e-mail", são iguais na `main`). Não rodados: `run.sh` do recomeço e do Deck público (precisam de
+  Postgres local); `recomecar-curso/test_unit.js` já quebra igual na `main`.

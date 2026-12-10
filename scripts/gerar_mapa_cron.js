@@ -27,7 +27,7 @@ const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const TARGETS = ['supabase/functions/notification-cron/index.ts'];
 // Sites descobertos sozinhos (scripts/lib/sites.js); cada um com o seu <site>/curriculum-changes.js (C1 da paridade: o zh
 // também tem). Ordem alfabética (fr, zh), a mesma de antes: o trecho gerado não muda.
-const LANGS = require('./lib/sites.js').discoverSites(ROOT).map(s => ({
+const LANGS = require('./lib/sites.js').discoverTrailSites(ROOT).map(s => ({ // só sites com aulas (o /pt nasce sem trilha, 2026-12-09)
   lang: s.site, appKey: s.appKey,
   changes: fs.existsSync(path.join(ROOT, s.site, 'curriculum-changes.js')) ? s.site + '/curriculum-changes.js' : null,
 }));
