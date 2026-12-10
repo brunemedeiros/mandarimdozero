@@ -2989,6 +2989,7 @@ window.I18N_CATALOG['en'] = {
   'admin.overview.rem.why.daily_cap': 'You already sent 15 reminders today. You can send more tomorrow.', // ALTA
   'admin.overview.rem.why.no_email': 'This account has no email.', // ALTA
   'admin.overview.rem.why.language_unavailable': 'The Portuguese site is not open yet.', // ALTA
+  'admin.overview.rem.why.no_cards': '{name} has no teacher cards in Portuguese yet. The Portuguese site only has Review, so the reminder waits until there are cards.', // ALTA
   'admin.overview.rem.why.not_linked': 'This account is no longer linked to you in this language.', // ALTA
   'admin.overview.rem.why.other': 'It cannot be sent right now.', // ALTA
   'admin.overview.rem.err.weekly_limit': 'A reminder already went to this person in the last 7 days.', // ALTA
@@ -2996,6 +2997,7 @@ window.I18N_CATALOG['en'] = {
   'admin.overview.rem.err.daily_cap': 'You already sent 15 reminders today. You can send more tomorrow.', // ALTA
   'admin.overview.rem.err.no_email': 'This account has no email.', // ALTA
   'admin.overview.rem.err.language_unavailable': 'The Portuguese site is not open yet.', // ALTA
+  'admin.overview.rem.err.no_cards': 'This account has no teacher cards in Portuguese yet.', // ALTA
   'admin.overview.rem.err.not_linked': 'This account is no longer linked to you in this language.', // ALTA
   'admin.overview.rem.err.invalid_subject': 'Write a subject (up to 120 characters).', // ALTA
   'admin.overview.rem.err.invalid_body': 'Write the message (up to 2,000 characters).', // ALTA

@@ -167,3 +167,21 @@ Textos novos (pt-BR e en, confiança ALTA): `fieldEditor.lang.pt/en`, `toast.voi
 - P-088: a linha do CLAUDE.md foi atualizada na branch (PR #612 publicado); chega à `main` com o próximo PR.
 - P-086 ("Escrever lembrete" com o português): continua pendente; precisa migration (a 163 recusa `portugues`), novo deploy da `admin-send-reminder`
   e rascunhos em inglês sem "lição", com a aprovação da dona.
+
+## P-086: "Escrever lembrete" com o português (2026-12-10)
+
+Decisões da autora (2026-12-10): idioma chamado "Portuguese"; o texto A (já estudou, sem cartões da professora) fica **desativado** no português
+(no /pt não há trilha: a aluna abriria a Revisão sem nada); B igual ao dos outros idiomas; C novo, sem "lição" ("This is where you'll review what
+we cover in class, a few minutes a day. How about logging in today to take a look?").
+
+- Migration `175_teacher_reminders_portugues` (o 174 já era da outra conversa, `174_gcal_list_drop_removed`): só troca `_reminder_check`;
+  português deixa de ser `language_unavailable` e o A do português volta `no_cards`. **Staging: aplicada** (`20261210022654`); conferida com dados
+  temporários desfeitos (C liberado até a regra seguinte, A = `no_cards`, B liberado, francês igual) e contagem/hash iguais antes e depois.
+  Produção: pendente (autorização da autora).
+- Tela: `shared/admin-reminder-ui.js` (nome do idioma pela pasta do site, via registro; `bySite.pt.C`; motivo `no_cards` em pt-BR e en),
+  `shared/admin-overview.js` (botão também no português). Edge Function `admin-send-reminder`: `SITE_OF` com `portugues: 'pt'` (botão do e-mail
+  leva ao /pt); **precisa de novo deploy** junto com a produção.
+- Testes: `tests/lembrete-professora/` ui 58/58, núcleo 54/54, função 43/43, página sair 20/20, navegador 131/131; `tests/central-de-controle/run.sh`
+  (banco local) todos ok, 162 com 40/40 (casos novos do português); Visão Geral no navegador 285/285. `tests/registro/test_registry.js`: a falha que
+  sobra é de `shared/teacher-roster.js` (cadastro de alunos, 173, outra conversa). `test_i18n_unit` 2340/2359 antes e depois (falhas que já existiam).
+- Grátis x Premium: ferramenta da professora; nada muda para a aluna.

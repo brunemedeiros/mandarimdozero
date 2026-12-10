@@ -65,7 +65,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   r = await J(await post(ALUNA)); check('aluna: 403', r.s === 403 && r.j.error === 'forbidden', r);
   check('aluna: nada enviado', S.sent.length === 0);
   r = await J(await post(ADMIN, '{')); check('json quebrado: 400', r.s === 400, r);
-  r = await J(await post(ADMIN, body({ language: 'portugues' }))); check('Português: 400', r.s === 400 && r.j.error === 'invalid_language', r);
+  r = await J(await post(ADMIN, body({ language: 'xx' }))); check('idioma desconhecido: 400', r.s === 400 && r.j.error === 'invalid_language', r);
   r = await J(await post(ADMIN, body({ body: '' }))); check('mensagem vazia: 400', r.s === 400 && r.j.error === 'invalid_body', r);
 
   reset(); S.claim = { ok: false, reason: 'weekly_limit', next_allowed_at: '2026-12-05T10:00:00Z' };
