@@ -125,7 +125,7 @@ async function renderReviewBankView(){
     const hit = RB.students.find(x => x.status !== 'arquivado' && (!f.lang || x.language_app_key === f.lang)
       && (f.classroomId ? x.classroom_id === f.classroomId : x.linked_student_id === f.studentId));
     if (hit){ RB.cur = hit.id; RB.view = 'students'; rbLs.set('cur', hit.id); rbLs.set('view', 'students'); }
-    else showToast(rbt(f.classroomId ? 'openForNoClass' : 'openForNoStudent'));
+    else showToast(f.classroomId ? rbt('openForNoClass') : rbt('openForNoStudent'));
   }
   if (RB.cur && !RB.itemsBy[RB.cur]) { try { await rbLoadStudentData(RB.cur); } catch (e) { console.error(e); } }
   rbRender();
