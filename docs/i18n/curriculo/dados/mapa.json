@@ -1806,7 +1806,7 @@
                   "versao_gratis_de": [
                     "A1-g2"
                   ],
-                  "observacao": "título antigo \"mon / ma\"; logo depois de le père, porque apresentar a família pede \"meu pai\" desde o começo",
+                  "observacao": "título antigo \"mon / ma\"; logo depois de le père, porque apresentar a família pede \"meu pai\" desde o começo; com o mon antes de vogal (mon avocate), para a regra não ficar falsa com mon amie",
                   "momento": {
                     "licao": 1,
                     "depois_de": "le père"
@@ -1819,6 +1819,10 @@
                     {
                       "fr": "ma famille",
                       "pt-BR": "minha família"
+                    },
+                    {
+                      "fr": "mon avocate",
+                      "pt-BR": "minha advogada"
                     }
                   ]
                 },
@@ -1848,7 +1852,7 @@
                   ]
                 },
                 {
-                  "titulo": "le, la, l', les: o plural se ouve no artigo",
+                  "titulo": "le, la, les, mes: o plural se ouve na palavrinha da frente",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -1856,7 +1860,7 @@
                   "versao_gratis_de": [
                     "A1-g17"
                   ],
-                  "observacao": "gancho les parents; inclui mes parents (o plural do possessivo) com a mesma ideia: quem mostra o plural é a palavrinha da frente",
+                  "observacao": "título antigo \"le, la, l', les: o plural se ouve no artigo\"; gancho les parents; inclui mes parents (o plural do possessivo) com a mesma ideia: quem mostra o plural é a palavrinha da frente; o mes tem exercício próprio antes da nota seguinte",
                   "momento": {
                     "licao": 1,
                     "depois_de": "les parents"
@@ -1906,28 +1910,28 @@
                   "versao_gratis_de": [
                     "A1-g17"
                   ],
-                  "observacao": "gatilho: a frase Non, je n'ai pas de frère. (tela logo antes); o diálogo da lição 4 usa a mesma resposta (decisões 64 e 126)",
+                  "observacao": "gatilho: a frase Non, je n'ai pas de frère. (tela logo antes); com avoir; antes de vogal, d' (pas d'avocat; o exercício depois de l'enfant pede pas d'enfants); o diálogo da lição 4 usa a mesma resposta (decisões 64 e 126)",
                   "momento": {
                     "licao": 2,
                     "depois_de": "la sœur"
                   },
                   "exemplos": [
                     {
-                      "fr": "Tu as un frère ? Non, je n'ai pas de frère.",
-                      "pt-BR": "Você tem um irmão? Não, não tenho irmão."
-                    },
-                    {
                       "fr": "Tu as une sœur ? Non, je n'ai pas de sœur.",
                       "pt-BR": "Você tem uma irmã? Não, não tenho irmã."
                     },
                     {
-                      "fr": "Tu as des frères ? Non, je n'ai pas de frère.",
-                      "pt-BR": "Você tem irmãos? Não, não tenho irmão."
+                      "fr": "Tu as des frères et sœurs ? Non, je n'ai pas de frères et sœurs.",
+                      "pt-BR": "Você tem irmãos? Não, não tenho irmãos."
+                    },
+                    {
+                      "fr": "Tu as un avocat ? Non, je n'ai pas d'avocat.",
+                      "pt-BR": "Você tem um advogado? Não, não tenho advogado."
                     }
                   ]
                 },
                 {
-                  "titulo": "son / sa: concorda com a coisa, não com o dono",
+                  "titulo": "son / sa: combina com a palavra, não com a pessoa",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -1935,7 +1939,7 @@
                   "versao_gratis_de": [
                     "A1-g2"
                   ],
-                  "observacao": "gancho son mari / sa femme (o 08 dizia sa sœur): o casal mostra melhor que o possessivo não segue o dono",
+                  "observacao": "título antigo \"son / sa: concorda com a coisa, não com o dono\"; gancho son mari / sa femme (o 08 dizia sa sœur): o casal mostra melhor que o possessivo não segue a pessoa; com o son antes de vogal, como mon",
                   "momento": {
                     "licao": 3,
                     "depois_de": "la femme"
@@ -1977,7 +1981,7 @@
                 {
                   "licao": 1,
                   "id": "nuclear",
-                  "titulo": "Apresentar os pais",
+                  "titulo": "Apresentar os pais e os avós",
                   "observacao": "reaproveita o id da lição publicada \"Família nuclear\" (decisão 284): a função continua"
                 },
                 {
@@ -2018,9 +2022,9 @@
                   "falas": []
                 },
                 {
-                  "titulo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+                  "titulo": "No consulado, o Sr. Leroy preenche o pedido de visto da Sra. Santos.",
                   "registro": "formal",
-                  "origem": "novo",
+                  "origem": "novo (pedido de visto no consulado)",
                   "licao": 5,
                   "falas": []
                 }

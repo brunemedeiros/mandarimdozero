@@ -284,8 +284,8 @@
    "pt-BR": "O marido e a esposa moram em Paris.",
    "en": null,
    "ilustra": "la femme",
-   "papel": "essencial",
-   "motivo": "só palavras vistas (habiter é da unidade 3)"
+   "papel": "so_exemplo",
+   "motivo": "habitent: a forma de ils / elles de habiter ainda não foi ensinada (decisão 211)"
   }
  ],
  "frases_que_saem": [],
@@ -310,7 +310,7 @@
    },
    "destino": "nota",
    "texto": {
-    "pt-BR": "Para dizer \"meu\" e \"minha\", olhe a palavra que vem depois:<ul><li><strong>mon</strong> com palavra masculina: <strong>mon père</strong>;</li><li><strong>ma</strong> com palavra feminina: <strong>ma famille</strong>;</li><li>como no português, não importa se quem fala é homem ou mulher: só a palavra decide.</li></ul>",
+    "pt-BR": "Para dizer \"meu\" e \"minha\", olhe a palavra que vem depois:<ul><li><strong>mon</strong> com palavra masculina: <strong>mon père</strong>;</li><li><strong>ma</strong> com palavra feminina que começa com consoante: <strong>ma famille</strong>;</li><li>antes de vogal, sempre <strong>mon</strong>, mesmo com palavra feminina: <strong>mon avocate</strong>;</li><li>como no português, não importa se quem fala é homem ou mulher: só a palavra decide.</li></ul>",
     "en": null
    },
    "exemplos": [
@@ -322,6 +322,11 @@
     {
      "fr": "ma famille",
      "pt-BR": "minha família",
+     "en": null
+    },
+    {
+     "fr": "mon avocate",
+     "pt-BR": "minha advogada",
      "en": null
     }
    ],
@@ -355,7 +360,7 @@
    },
    "destino": "nota",
    "texto": {
-    "pt-BR": "Para chamar o pai e a mãe, os franceses dizem <strong>papa</strong> e <strong>maman</strong>, em qualquer idade:<ul><li>é o nosso \"pai\" e \"mãe\" de casa, não o \"papai\" e a \"mamãe\" de criança;</li><li>para falar deles com outras pessoas, os adultos costumam usar o possessivo: <strong>ma mère</strong>.</li></ul>",
+    "pt-BR": "Para chamar o pai e a mãe, os franceses dizem <strong>papa</strong> e <strong>maman</strong>:<ul><li>serve para criança e para adulto: é o nosso \"pai\" e \"mãe\" de casa, sem o tom infantil de \"papai\" e \"mamãe\";</li><li>para falar deles com outras pessoas, os adultos costumam usar o possessivo: <strong>ma mère</strong>.</li></ul>",
     "en": null
    },
    "exemplos": [
@@ -393,7 +398,7 @@
    "id": "plural-no-artigo",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "le, la, l', les: o plural se ouve no artigo",
+    "pt-BR": "le, la, les, mes: o plural se ouve na palavrinha da frente",
     "en": null
    },
    "tipo": "Exp",
@@ -507,23 +512,23 @@
    },
    "destino": "nota",
    "texto": {
-    "pt-BR": "Antes da palavra, a pergunta traz <strong>un</strong> (um), <strong>une</strong> (uma) ou <strong>des</strong> (o plural). Na resposta:<ul><li>depois de <strong>pas</strong>, os três viram <strong>de</strong>;</li><li>como no português, que também tira o \"um\": \"não tenho irmão\".</li></ul>",
+    "pt-BR": "Antes da palavra, a pergunta traz <strong>un</strong> (um), <strong>une</strong> (uma) ou <strong>des</strong> (o plural). Na resposta:<ul><li>depois de <strong>pas</strong>, com <strong>avoir</strong> (ter), os três viram <strong>de</strong>;</li><li>antes de vogal, <strong>de</strong> vira <strong>d'</strong>;</li><li>como no português, que também tira o \"um\": \"não tenho irmão\".</li></ul>",
     "en": null
    },
    "exemplos": [
-    {
-     "fr": "Tu as un frère ? Non, je n'ai pas de frère.",
-     "pt-BR": "Você tem um irmão? Não, não tenho irmão.",
-     "en": null
-    },
     {
      "fr": "Tu as une sœur ? Non, je n'ai pas de sœur.",
      "pt-BR": "Você tem uma irmã? Não, não tenho irmã.",
      "en": null
     },
     {
-     "fr": "Tu as des frères ? Non, je n'ai pas de frère.",
-     "pt-BR": "Você tem irmãos? Não, não tenho irmão.",
+     "fr": "Tu as des frères et sœurs ? Non, je n'ai pas de frères et sœurs.",
+     "pt-BR": "Você tem irmãos? Não, não tenho irmãos.",
+     "en": null
+    },
+    {
+     "fr": "Tu as un avocat ? Non, je n'ai pas d'avocat.",
+     "pt-BR": "Você tem um advogado? Não, não tenho advogado.",
      "en": null
     }
    ],
@@ -545,7 +550,7 @@
    "id": "son-sa",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "son / sa: concorda com a coisa, não com o dono",
+    "pt-BR": "son / sa: combina com a palavra, não com a pessoa",
     "en": null
    },
    "tipo": "Exp",
@@ -560,7 +565,7 @@
    },
    "destino": "nota",
    "texto": {
-    "pt-BR": "Para dizer \"dele\" ou \"dela\", use <strong>son</strong> e <strong>sa</strong>. Como <strong>mon</strong> e <strong>ma</strong>, eles combinam com a palavra que vem depois:<ul><li><strong>son</strong> com palavra masculina, seja o dono homem ou mulher;</li><li><strong>sa</strong> com palavra feminina, também para os dois.</li></ul>",
+    "pt-BR": "Para dizer \"dele\" ou \"dela\", use <strong>son</strong> e <strong>sa</strong>. Como <strong>mon</strong> e <strong>ma</strong>, eles combinam com a palavra que vem depois:<ul><li><strong>son</strong> com palavra masculina, seja de um homem ou de uma mulher;</li><li><strong>sa</strong> com palavra feminina, também para os dois (e <strong>son</strong> antes de vogal, como <strong>mon</strong>).</li></ul>",
     "en": null
    },
    "exemplos": [
@@ -578,12 +583,12 @@
    "vf": [
     {
      "afirmacao": {
-      "pt-BR": "Em <i>Paul et sa femme</i>, o <i>sa</i> mostra que o dono é mulher.",
+      "pt-BR": "Em <i>Paul et sa femme</i>, o <i>sa</i> mostra que a pessoa é mulher.",
       "en": null
      },
      "resposta": false,
      "porque": {
-      "pt-BR": "<b>Sa</b> combina com <b>femme</b>, não com o dono: o Paul é homem.",
+      "pt-BR": "<b>Sa</b> combina com <b>femme</b>, não com a pessoa: o Paul é homem.",
       "en": null
      }
     }
@@ -706,7 +711,7 @@
   },
   {
    "titulo": {
-    "pt-BR": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+    "pt-BR": "No consulado, o Sr. Leroy preenche o pedido de visto da Sra. Santos.",
     "en": null
    },
    "registro": "formal",
@@ -725,8 +730,22 @@
     {
      "chave": "nova",
      "falante": "A",
-     "fr": "Bonjour, madame. Vous êtes mariée ?",
-     "pt-BR": "Bom dia, senhora. A senhora é casada?",
+     "fr": "Bonjour, madame. Comment vous appelez-vous ?",
+     "pt-BR": "Bom dia, senhora. Como a senhora se chama?",
+     "en": null
+    },
+    {
+     "chave": "nova",
+     "falante": "B",
+     "fr": "Bonjour, monsieur. Je m'appelle Ana Santos.",
+     "pt-BR": "Bom dia, senhor. Eu me chamo Ana Santos.",
+     "en": null
+    },
+    {
+     "chave": "nova",
+     "falante": "A",
+     "fr": "Merci. Vous êtes mariée ?",
+     "pt-BR": "Obrigado. A senhora é casada?",
      "en": null
     },
     {
@@ -761,7 +780,7 @@
      "chave": "nova",
      "falante": "B",
      "fr": "Oui, j'ai deux enfants : un fils et une fille.",
-     "pt-BR": "Sim, tenho dois filhos: um menino e uma menina.",
+     "pt-BR": "Sim, tenho dois filhos: um filho e uma filha.",
      "en": null
     },
     {
@@ -772,7 +791,7 @@
      "en": null
     }
    ],
-   "muda": "novo: o diálogo formal da unidade, numa situação em que perguntar a família é natural (a ficha para alugar um apartamento pede o estado civil e os filhos)"
+   "muda": "novo: o diálogo formal da unidade, num pedido de visto no consulado, onde o formulário pede o estado civil e os filhos (na França, a ficha para alugar não pode pedir o estado civil, por isso a imobiliária saiu)"
   }
  ],
  "licoes": [
@@ -782,7 +801,7 @@
    "id_novo": false,
    "titulo": {
     "publicado": "Família nuclear",
-    "pt-BR": "Apresentar os pais",
+    "pt-BR": "Apresentar os pais e os avós",
     "en": null,
     "a_confirmar": false
    },
@@ -855,7 +874,7 @@
       "en": null
      },
      "explicacao": {
-      "pt-BR": "<b>Mon père</b> é \"meu pai\": a frase diz o nome do pai de quem fala.",
+      "pt-BR": "<b>Mon père</b> é \"meu pai\", e <b>s'appelle</b> é o \"se chama\" de <b>il</b> e <b>elle</b>.",
       "en": null
      }
     },
@@ -865,7 +884,8 @@
      "nota": "mon-ma",
      "rotulos": {
       "mon père": "masculino",
-      "ma famille": "feminino"
+      "ma famille": "feminino",
+      "mon avocate": "vogal"
      }
     },
     {
@@ -923,7 +943,7 @@
      },
      "explicacao_erro": {
       "C'est mon mère.": {
-       "pt-BR": "<b>Mon</b> vai com palavra masculina. ",
+       "pt-BR": "<b>Mon</b> vai com palavra masculina ou antes de vogal. ",
        "en": null
       },
       "C'est ma père.": {
@@ -1060,6 +1080,33 @@
      }
     },
     {
+     "id": "u9-ex-mes",
+     "tipo": "complete",
+     "antes": "",
+     "depois": " grands-parents sont de Lyon.",
+     "traducao": {
+      "pt-BR": "Os meus avós são de Lyon.",
+      "en": null
+     },
+     "opcoes": [
+      "Ma",
+      "Mes"
+     ],
+     "resposta": "Mes",
+     "frase_completa": "Mes grands-parents sont de Lyon.",
+     "distrator": "palavra",
+     "explicacao": {
+      "pt-BR": "No plural, <b>mes</b>: <b>mes grands-parents</b>.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "Ma": {
+       "pt-BR": "<b>Ma</b> é para uma palavra feminina no singular. ",
+       "en": null
+      }
+     }
+    },
+    {
      "id": "u9-nota-almoco",
      "tipo": "nota",
      "nota": "almoco-de-domingo"
@@ -1069,7 +1116,7 @@
      "tipo": "vf",
      "fr": "le déjeuner du dimanche",
      "afirmacao": {
-      "pt-BR": "Muitas vezes, reúne pais, filhos e avós.",
+      "pt-BR": "Domingo, 13h, a família toda à mesa: é o <i>déjeuner du dimanche</i>.",
       "en": null
      },
      "resposta": true,
@@ -1117,7 +1164,7 @@
      "id": "u9-l1-montar",
      "tipo": "montar",
      "traducao": {
-      "pt-BR": "Os meus pais e os meus avós moram em Paris.",
+      "pt-BR": "Os meus pais e os meus avós são de Paris.",
       "en": null
      },
      "pecas": [
@@ -1126,8 +1173,8 @@
       "et",
       "mes",
       "grands-parents",
-      "habitent",
-      "à",
+      "sont",
+      "de",
       "Paris.",
       "Ma",
       "les"
@@ -1138,11 +1185,11 @@
       "et",
       "mes",
       "grands-parents",
-      "habitent",
-      "à",
+      "sont",
+      "de",
       "Paris."
      ],
-     "frase_completa": "Mes parents et mes grands-parents habitent à Paris.",
+     "frase_completa": "Mes parents et mes grands-parents sont de Paris.",
      "explicacao": {
       "pt-BR": "No plural, <b>mes</b>: <b>mes parents</b>, <b>mes grands-parents</b>.",
       "en": null
@@ -1298,7 +1345,7 @@
      "id": "u9-ex-irmaos-formal",
      "tipo": "funcao",
      "pergunta": {
-      "pt-BR": "Você conhece a avó de uma amiga e quer saber se ela tem irmãos. O que você diz?",
+      "pt-BR": "Você acabou de conhecer a avó de uma amiga e quer saber se ela tem irmãos. O que você diz?",
       "en": null
      },
      "opcoes": [
@@ -1392,9 +1439,9 @@
      "tipo": "nota",
      "nota": "pas-de",
      "rotulos": {
-      "Tu as un frère ? Non, je n'ai pas de frère.": "un",
       "Tu as une sœur ? Non, je n'ai pas de sœur.": "une",
-      "Tu as des frères ? Non, je n'ai pas de frère.": "des"
+      "Tu as des frères et sœurs ? Non, je n'ai pas de frères et sœurs.": "des",
+      "Tu as un avocat ? Non, je n'ai pas d'avocat.": "un + vogal"
      }
     },
     {
@@ -1457,6 +1504,33 @@
      }
     },
     {
+     "id": "u9-ex-pas-denfants",
+     "tipo": "complete",
+     "antes": "Vous avez des enfants ? Non, je n'ai pas ",
+     "depois": "enfants.",
+     "traducao": {
+      "pt-BR": "O senhor (a senhora) tem filhos? Não, não tenho filhos.",
+      "en": null
+     },
+     "opcoes": [
+      "d'",
+      "des"
+     ],
+     "resposta": "d'",
+     "frase_completa": "Vous avez des enfants ? Non, je n'ai pas d'enfants.",
+     "distrator": "palavra",
+     "explicacao": {
+      "pt-BR": "Depois de <b>pas</b>, <b>des</b> vira <b>de</b>, e antes de vogal, <b>d'</b>: <b>pas d'enfants</b>.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "des": {
+       "pt-BR": "Por pouco! ",
+       "en": null
+      }
+     }
+    },
+    {
      "id": "u9-fils",
      "tipo": "cartao",
      "cartao": "le fils"
@@ -1502,7 +1576,7 @@
      "frase_completa": "J'ai un fils et une fille.",
      "distrator": "palavra",
      "explicacao": {
-      "pt-BR": "<b>Fille</b> é a filha (e também \"menina\"). O <b>-ille</b> soa \"iy\", como em <b>famille</b>.",
+      "pt-BR": "<b>Fille</b> é a filha (e também \"menina\"). Aqui o <b>-ille</b> soa \"iy\", como em <b>famille</b>, mas em <b>ville</b> soa \"vil\".",
       "en": null
      },
      "explicacao_erro": {
@@ -1709,6 +1783,38 @@
      }
     },
     {
+     "id": "u9-ex-son-pere",
+     "tipo": "funcao",
+     "pergunta": {
+      "pt-BR": "Como se diz \"a Ana e o pai dela\"?",
+      "en": null
+     },
+     "opcoes": [
+      "Ana et sa père.",
+      "Ana et son père.",
+      "Ana et sa mère."
+     ],
+     "resposta": "Ana et son père.",
+     "traducao_do_painel": {
+      "pt-BR": "a Ana e o pai dela",
+      "en": null
+     },
+     "explicacao": {
+      "pt-BR": "<b>Père</b> é masculino: <b>son père</b>, mesmo sendo o pai da Ana.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "Ana et sa père.": {
+       "pt-BR": "No português é \"dela\", mas <b>père</b> pede <b>son</b>. ",
+       "en": null
+      },
+      "Ana et sa mère.": {
+       "pt-BR": "<b>Sa mère</b> é a mãe dela. ",
+       "en": null
+      }
+     }
+    },
+    {
      "id": "u9-marie",
      "tipo": "cartao",
      "cartao": "marié / mariée"
@@ -1871,7 +1977,7 @@
      "tipo": "dialogo_cena",
      "dialogo": "No intervalo da aula, a Julie conversa com o Antoine.",
      "foco": {
-      "pt-BR": "Ouça com atenção: repare em como eles perguntam quantos irmãos cada um tem.",
+      "pt-BR": "Ouça com atenção: repare em como o Antoine pergunta quantos irmãos a Julie tem.",
       "en": null
      }
     },
@@ -2013,7 +2119,7 @@
      "tipo": "dialogo_papel",
      "dialogo": "No intervalo da aula, a Julie conversa com o Antoine.",
      "situacao": {
-      "pt-BR": "Agora é você: numa festa, você mostra uma foto da sua família à Julie.",
+      "pt-BR": "Agora é você: numa festa, a Julie puxa conversa, e você mostra uma foto da sua família no celular.",
       "en": null
      },
      "outro_falante": "A",
@@ -2144,7 +2250,7 @@
     {
      "id": "u9-d2-cena",
      "tipo": "dialogo_cena",
-     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+     "dialogo": "No consulado, o Sr. Leroy preenche o pedido de visto da Sra. Santos.",
      "foco": {
       "pt-BR": "Ouça com atenção: repare em como o Sr. Leroy pergunta da família no formal.",
       "en": null
@@ -2153,7 +2259,7 @@
     {
      "id": "u9-d2-ouvir",
      "tipo": "dialogo_ouvir",
-     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+     "dialogo": "No consulado, o Sr. Leroy preenche o pedido de visto da Sra. Santos.",
      "pergunta": {
       "pt-BR": "Eles se falam de um jeito formal ou informal?",
       "en": null
@@ -2177,13 +2283,13 @@
     {
      "id": "u9-d2-ler",
      "tipo": "dialogo_ler",
-     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos."
+     "dialogo": "No consulado, o Sr. Leroy preenche o pedido de visto da Sra. Santos."
     },
     {
      "id": "u9-d2-vf",
      "tipo": "dialogo_vf",
-     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
-     "fala": 3,
+     "dialogo": "No consulado, o Sr. Leroy preenche o pedido de visto da Sra. Santos.",
+     "fala": 5,
      "afirmacao": {
       "pt-BR": "Aqui, a Sra. Santos diz que o marido é médico.",
       "en": null
@@ -2197,33 +2303,41 @@
     {
      "id": "u9-d2-montar",
      "tipo": "dialogo_montar",
-     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+     "dialogo": "No consulado, o Sr. Leroy preenche o pedido de visto da Sra. Santos.",
      "distratores": {
       "0": {
-       "texto": "Bonjour, madame. Tu es mariée ?",
+       "texto": "Bonjour, madame. Comment tu t'appelles ?",
        "tipo": "registro"
       },
       "1": {
-       "texto": "Oui, je suis mariée. Mon mari s'apelle Paulo.",
+       "texto": "Bonjour, monsieur. Je m'apelle Ana Santos.",
        "tipo": "grafia"
       },
       "2": {
-       "texto": "Votre mari et brésilien ?",
-       "tipo": "grafia"
+       "texto": "Merci. Tu es mariée ?",
+       "tipo": "registro"
       },
       "3": {
-       "texto": "Oui, il est brésilienne. Il est ingénieur.",
+       "texto": "Oui, je suis mariée. Mon mari s'apelle Paulo.",
        "tipo": "grafia"
       },
       "4": {
-       "texto": "Tu as des enfants ?",
-       "tipo": "registro"
+       "texto": "Votre mari et brésilien ?",
+       "tipo": "grafia"
       },
       "5": {
-       "texto": "Oui, j'ai deux enfant : un fils et une fille.",
+       "texto": "Oui, il est brézilien. Il est ingénieur.",
        "tipo": "grafia"
       },
       "6": {
+       "texto": "Tu as des enfants ?",
+       "tipo": "registro"
+      },
+      "7": {
+       "texto": "Oui, j'ai deux enfant : un fils et une fille.",
+       "tipo": "grafia"
+      },
+      "8": {
        "texto": "Très bien. Merci, salut !",
        "tipo": "registro"
       }
@@ -2236,8 +2350,8 @@
     {
      "id": "u9-d2-lacuna",
      "tipo": "dialogo_lacuna",
-     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
-     "fala": 1,
+     "dialogo": "No consulado, o Sr. Leroy preenche o pedido de visto da Sra. Santos.",
+     "fala": 3,
      "antes": "Oui, je suis ",
      "depois": ". Mon mari s'appelle Paulo.",
      "opcoes": [
@@ -2253,16 +2367,16 @@
     {
      "id": "u9-d2-ordenar",
      "tipo": "dialogo_ordenar",
-     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+     "dialogo": "No consulado, o Sr. Leroy preenche o pedido de visto da Sra. Santos.",
      "explicacao": {
-      "pt-BR": "O casamento, o marido, os filhos e o agradecimento.",
+      "pt-BR": "O nome, o casamento, o marido, os filhos e o agradecimento.",
       "en": null
      }
     },
     {
      "id": "u9-d2-entendeu",
      "tipo": "dialogo_entendeu",
-     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+     "dialogo": "No consulado, o Sr. Leroy preenche o pedido de visto da Sra. Santos.",
      "pergunta": {
       "pt-BR": "Quantos filhos a Sra. Santos tem?",
       "en": null
@@ -2277,7 +2391,7 @@
        "en": null
       },
       {
-       "pt-BR": "Dois: um menino e uma menina",
+       "pt-BR": "Dois: um filho e uma filha",
        "en": null
       }
      ],
@@ -2290,46 +2404,46 @@
     {
      "id": "u9-d2-papel",
      "tipo": "dialogo_papel",
-     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+     "dialogo": "No consulado, o Sr. Leroy preenche o pedido de visto da Sra. Santos.",
      "situacao": {
-      "pt-BR": "Agora é você: na imobiliária, o Sr. Leroy preenche a sua ficha.",
+      "pt-BR": "Agora é você: na secretaria de uma escola de francês, um funcionário faz a sua matrícula.",
       "en": null
      },
      "outro_falante": "A",
      "turnos": [
       {
        "outro": {
-        "fr": "Bonjour. Vous avez des enfants ?",
-        "pt-BR": "Bom dia. O senhor (a senhora) tem filhos?",
+        "fr": "Bonjour. Comment vous appelez-vous ?",
+        "pt-BR": "Bom dia. Como o senhor (a senhora) se chama?",
         "en": null
        }
       },
       {
        "pedido": {
-        "pt-BR": "Diga que tem uma filha.",
+        "pt-BR": "Diga o seu nome. No exercício, você é Sam Dubois.",
         "en": null
        },
        "opcoes": [
-        "J'ai un fils.",
-        "J'ai une fille.",
-        "Vous avez une fille."
+        "Moi, c'est Sam. Et toi ?",
+        "Je m'appelle Sam Dubois.",
+        "Vous vous appelez Sam Dubois."
        ],
        "certa": 1,
        "dicas": {
-        "J'ai un fils.": {
-         "pt-BR": "<b>Un fils</b> é um filho. Uma filha: <b>une fille</b>.",
+        "Moi, c'est Sam. Et toi ?": {
+         "pt-BR": "Na secretaria, no formal: <b>je m'appelle</b>, sem <b>et toi ?</b>.",
          "en": null
         },
-        "Vous avez une fille.": {
-         "pt-BR": "<b>Vous avez</b> é \"o senhor tem\". Para você: <b>j'ai</b>.",
+        "Vous vous appelez Sam Dubois.": {
+         "pt-BR": "<b>Vous vous appelez</b> é \"o senhor se chama\". Para você: <b>je m'appelle</b>.",
          "en": null
         }
        }
       },
       {
        "outro": {
-        "fr": "Votre famille habite en France ?",
-        "pt-BR": "A sua família mora na França?",
+        "fr": "Merci. Votre famille habite en France ?",
+        "pt-BR": "Obrigado. A sua família mora na França?",
         "en": null
        }
       },
@@ -2346,7 +2460,7 @@
        "certa": 0,
        "dicas": {
         "Mon famille habite au Brésil.": {
-         "pt-BR": "<b>Famille</b> é feminina: <b>ma famille</b>.",
+         "pt-BR": "<b>Famille</b> é feminina e começa com consoante: <b>ma famille</b>.",
          "en": null
         },
         "Ma famille habite en Brésil.": {
@@ -2357,8 +2471,8 @@
       },
       {
        "outro": {
-        "fr": "Très bien. Merci. Bonne journée !",
-        "pt-BR": "Muito bem. Obrigado. Tenha um bom dia!",
+        "fr": "Très bien. Bonne journée !",
+        "pt-BR": "Muito bem. Tenha um bom dia!",
         "en": null
        }
       },
@@ -2375,33 +2489,33 @@
        "certa": 2,
        "dicas": {
         "Salut, à plus !": {
-         "pt-BR": "Na imobiliária, no formal: <b>au revoir</b>.",
+         "pt-BR": "Na secretaria, no formal: <b>au revoir</b>.",
          "en": null
         },
         "Bonne soirée !": {
-         "pt-BR": "Vocês se cumprimentaram com <b>bonjour</b>: é de dia.",
+         "pt-BR": "Ele desejou <b>bonne journée</b>: ainda é de dia. E faltou agradecer.",
          "en": null
         }
        }
       }
      ],
      "explicacao": {
-      "pt-BR": "Você falou da sua família no formal, com <b>vous</b>.",
+      "pt-BR": "Você disse o seu nome e falou da sua família no formal, com <b>vous</b>.",
       "en": null
      }
     },
     {
      "id": "u9-d2-fim",
      "tipo": "dialogo_fim",
-     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+     "dialogo": "No consulado, o Sr. Leroy preenche o pedido de visto da Sra. Santos.",
      "fala": {
       "pt-BR": "Parabéns! Você falou da família no formal.",
       "en": null
      },
      "frases": [
-      0,
       2,
-      4
+      4,
+      6
      ]
     }
    ]
