@@ -181,7 +181,7 @@ we cover in class, a few minutes a day. How about logging in today to take a loo
   `anon`/`authenticated`, nenhum lembrete gravado antes nem depois.
 - Tela: `shared/admin-reminder-ui.js` (nome do idioma pela pasta do site, via registro; `bySite.pt.C`; motivo `no_cards` em pt-BR e en),
   `shared/admin-overview.js` (botão também no português). Edge Function `admin-send-reminder`: `SITE_OF` com `portugues: 'pt'` (botão do e-mail
-  leva ao /pt); **precisa de novo deploy** junto com a produção.
+  leva ao /pt); **v3 publicada** na produção em 2026-12-10 (shim no commit `88166348` do PR #634; voltar atrás = v2, commit `d01cdd3d`) (P-126).
 - Testes: `tests/lembrete-professora/` ui 58/58, núcleo 54/54, função 43/43, página sair 20/20, navegador 131/131; `tests/central-de-controle/run.sh`
   (banco local) todos ok, 162 com 40/40 (casos novos do português); Visão Geral no navegador 285/285. `tests/registro/test_registry.js`: a falha que
   sobra é de `shared/teacher-roster.js` (cadastro de alunos, 173, outra conversa). `test_i18n_unit` 2340/2359 antes e depois (falhas que já existiam).
@@ -228,3 +228,14 @@ Tudo em `shared/review-bank-student.js` (lado da aluna; vale para todos os sites
   `test_agent_core` 50/50, `test_banner_professora` 121/121, `test_trazer_progresso` 13/13, `test_merge_saved_cards` 10/10, `test_model` 74/74,
   `test_answer_extras` 41/41, `test_import` 11/11, `test_active_teacher` 18/18, `p1-memoria-por-idioma` 67/67. `test_i18n_keys` 4/5 igual
   na `main` (chaves `openForNoStudent`/`openForNoClass` sem uso, de outra conversa).
+
+## P-125, P-126 e P-127 (revisão diária de 2026-12-10)
+- P-125: na Visão Geral, com "Todos os idiomas", o "Escrever lembrete" usa o vínculo que NÃO é de português quando a aluna tem mais de um
+  (`adminOverviewRemindFor`, `shared/admin-overview.js`, pela pasta do site no registro). Teste novo `tests/central-de-controle/test_remind_for_unit.js` 8/8
+  (7/8 com o código antigo).
+- P-126: a seção do P-086 acima dizia "precisa de novo deploy"; corrigido para a v3 publicada.
+- P-127: `REM_DRAFTS['pt-BR'].bySite.pt.C` (o C do /pt em português, sem "lição", espelho do inglês aprovado); texto aprovado pela autora em 2026-12-10. Hoje só quem fala
+  inglês faz o curso de português, então quase nunca aparece.
+- Banco do Vincent (português, produção, autorizado em 2026-12-10): `last_entry_read` de 23/09 para 04/12 (o arquivo do artifact importado
+  pela autora já trazia as aulas até 04/12), para a rotina da madrugada não reler o caderno desde setembro.
+- Testes: lembrete ui 60/60, núcleo 54/54, função 43/43, página sair 20/20, navegador 131/131; Visão Geral peças 94/94 e navegador 285/285; registro 90/90.
