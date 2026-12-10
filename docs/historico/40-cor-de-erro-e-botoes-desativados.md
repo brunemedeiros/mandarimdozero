@@ -213,3 +213,7 @@ A bateria de 06/12 (`trig_01DwzMF8pwB5srrdCMQ6UQC5`) apontou 14 falhas; rerodada
     `/pt` ou com autorização da autora.
   - `registro/test_registry` (89/90): "Escrever lembrete" da Visão Geral pula o português (decisão da autora em 2026-11-29: "até o site
     pt abrir") e os rascunhos só têm "francês/mandarim"; o site pt abriu em 04/12. Decisão pendente da autora (textos para o português).
+- **Registro de idiomas no cadastro de alunos** (2026-12-10, pedido da autora): `shared/teacher-roster.js` (aba Alunos, 173) tinha os idiomas escritos à
+  mão; agora vêm do registro (`rosterLangs`, `rosterDefaultLang` pela pasta "pt", `rosterRefLang` pela 1ª língua do site do curso). Resultado igual ao
+  de antes (português primeiro e padrão; explicação em inglês no português e em português nos outros); idioma novo entra sozinho na lista.
+  `tests/registro` 90/90 (sem falha), `painel-alunos` cadastro 67/67, Banco 954/954, paridade CSS 7/7, CSP 12/12.
