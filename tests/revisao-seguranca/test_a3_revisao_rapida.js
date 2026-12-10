@@ -18,7 +18,7 @@ async function run(page, exit){
     const ids = SPEED_STATE.queue.map(c => c.id);
     const snap = () => ids.map(id => { const c = STATE.cards.find(x => x.id === id); return { id, state: c.state, lapses: c.fsrsLapses || 0, reps: c.fsrsReps || 0 }; });
     const daily0 = JSON.stringify(STATE.daily && STATE.daily.speedReviewSessions);
-    const btn = [...document.querySelectorAll('.speed-option')].find(b => b.textContent === cardAnswerText(SPEED_STATE.queue[0]));
+    const btn = [...document.querySelectorAll('.speed-option')].find(b => speedOptionText(b) === cardAnswerText(SPEED_STATE.queue[0])); // texto sem o número do atalho (2026-11-28)
     btn.click();                       // acerta o 1o
     const before = snap();
     const index0 = SPEED_STATE.index;
