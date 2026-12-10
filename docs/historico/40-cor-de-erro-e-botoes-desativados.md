@@ -270,5 +270,7 @@ Aprovados pela autora como na prévia (antes x depois), sem janela de novidades;
 - Grátis x Premium: não se aplica (painel da professora e da admin; missões são grátis). Sem banco nem Edge Function.
 - Testes: Banco 954/954, painel da professora 913/913, Visão Geral 295/295 (navegador) e 94/94 (peças), Mural 712/712, Reports
   196/196, faixa da professora 121/121, Alunos 292/292 e cadastro 67/67, chaves do Banco 5/5, missões do dia 33/33, missões animadas
-  61/61, i18n 2338/2342 (as 4 falhas `review.panel.tag*` são iguais na `main`), CSP 12/12, gerador do pt 1/1, pacote 39/39. Não
-  rodados: `run.sh` (Postgres local).
+  61/61, i18n 2335/2341 (as 6 falhas, `review.panel.tag*` e "bloco CSS de Amigos", são iguais na `main`), CSP 12/12, gerador do pt
+  1/1, pacote 39/39, cadastro 71/71, paridade do CSS dos Desafios 25/25. Paridade dos Desafios (cenas) 1686/2333 depois de mesclar a
+  `main` de 2026-12-10: a `main` sozinha dá 1684/2333 (o estado salvo ganhou `dailyLessonsGoal`/`dailyLessonsLog` em outra
+  conversa e o teste ainda não conhece); as 2 a menos são o "Copiar e-mail" que este PR resolveu. Não rodados: `run.sh` (Postgres local).
