@@ -54,4 +54,5 @@ plano no cadastro do chinês e na volta do Google.
 - Artigo da Central de Ajuda `meta-licao-revisao` (pt-BR e en, categoria Novidades), sem artigos relacionados (nenhum fala da meta).
 - Teste: `tests/novidades/test_playwright.js` (seção 4b).
 - Tela do tempo: "Pode mudar depois" virou uma linha solta (`.jp-dica`), sem caixa, para não parecer mais uma opção (pedido da autora).
-  A mesma caixa na tela "Escolha o idioma" (Etapa 6) ficou como estava.
+  A mesma troca foi feita na tela "Qual idioma você quer aprender?" (Etapa 6), a pedido da autora (2026-12-10): a chave
+  `gate.choose.footTitle` ficou sem uso no HTML.

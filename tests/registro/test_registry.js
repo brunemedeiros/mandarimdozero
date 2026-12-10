@@ -57,6 +57,9 @@ const EXCECOES = {
   'review-bank-model.js': 'lista de idiomas fixa (migrar para o registro)',
   'review-bank.js': 'lista de idiomas fixa (migrar para o registro)',
   'teacher-invites.js': 'lista de idiomas fixa (migrar para o registro)',
+  // Rascunhos do lembrete (P-086, 2026-12-10): a chave do idioma já vem do registro (remSiteOf); só a PALAVRA "mandarim" do texto aprovado pela
+  // autora casa com a busca (o registro chama de "Chinês"/"Chinese" e o rascunho, de "mandarim"/"Mandarin Chinese").
+  'admin-reminder-ui.js': 'palavra "mandarim" no texto aprovado do rascunho',
 };
 const dir = path.join(root, 'shared');
 const bad = [];

@@ -52,8 +52,10 @@ check('duas formas: uma letra errada numa forma sozinha continua quase', E('alle
 check('vírgula dentro de uma forma só não é separador', E('bonjour, madame', 'bonjour, madame / salut') === 'ok');
 check('uma forma só continua igual', E('bonjour', 'bonjour') === 'ok' && E('', 'bonjour') === 'errou');
 // "oe" no lugar de "œ" = quase (mesma regra da trilha, 2026-10-18)
-check('oe por œ = quase', V('soeur', ['sœur']) === 'quase' && V('Coeur', ['cœur']) === 'quase');
-check('ae por æ = quase', V('curriculum vitae', ['curriculum vitæ']) === 'quase');
+// 2026-12-04 (autora): "oe" por "œ" é CERTO (teclado brasileiro não tem a ligadura; era quase); com acento faltando junto, segue quase
+check('oe por œ = ok', V('soeur', ['sœur']) === 'ok' && V('Coeur', ['cœur']) === 'ok');
+check('oe por œ E acento faltando = quase', V('a la soeur', ['à la sœur']) === 'quase');
+check('ae por æ = ok (2026-12-04, como oe por œ)', V('curriculum vitae', ['curriculum vitæ']) === 'ok');
 check('œ digitado certo = ok', V('sœur', ['sœur']) === 'ok');
 check('oe por œ numa das duas formas = quase', E('soeur / frere', 'sœur / frère') === 'quase');
 check('oe por œ com outra letra errada = errou', V('soeor', ['sœur']) === 'errou');

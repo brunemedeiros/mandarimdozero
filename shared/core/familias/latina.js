@@ -165,6 +165,12 @@
   // contar como 'partial'; o fr de hoje NÃO passa ligaduras (achado: "soeur" por "sœur" dá 'fail').
   function resultadoAcentuacao(studentAnswer, targetText, ligaduras) {
     if (acentuacaoCerta(studentAnswer, targetText)) return 'ok';
+    // Teclado brasileiro não tem a ligadura: "oe" no lugar de "œ" é CERTO (decisão da autora, 2026-12-04; era 'partial'),
+    // desde que o acento esteja certo (acento junto com a ligadura segue 'partial').
+    if (ligaduras && ligaduras.length) {
+      var fold = function (s) { var x = String(s); ligaduras.forEach(function (par) { x = x.split(par[0]).join(par[1]); }); return x; };
+      if (acentuacaoCerta(fold(studentAnswer), fold(targetText))) return 'ok';
+    }
     var alvos = formasDigitaveis(targetText);
     if (alvos.length < 2) alvos = [targetText];
     var vars = alvos.length > 1 ? variantesDigitadas(studentAnswer, targetText) : [studentAnswer];
@@ -457,7 +463,9 @@
       };
       var matchItem = function (i, j) {
         var flag = userTok.contracao ? userTok.contracao[j] : null;
-        var light = !!flag || correctTok.strictWords[i] !== userTok.strictWords[j];
+        // Ligadura digitada com duas letras ("soeur" por "sœur") NÃO é erro leve: o teclado brasileiro não tem a ligadura (autora, 2026-12-04).
+        var soLigadura = LIG.length > 0 && correctTok.strictWords[i] !== userTok.strictWords[j] && tiraLigaduras(correctTok.strictWords[i]) === tiraLigaduras(userTok.strictWords[j]);
+        var light = !!flag || (correctTok.strictWords[i] !== userTok.strictWords[j] && !soLigadura);
         var item = {
           type: 'match', word: correctTok.words[i], punctAfter: correctTok.punctAfter[i],
           light: light, userWord: userTok.words[j],

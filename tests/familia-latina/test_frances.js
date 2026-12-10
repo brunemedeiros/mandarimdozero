@@ -41,9 +41,12 @@ check('Acentuação: "très" certo', FR.resultadoAcentuacao('très', 'très'), '
 check('Acentuação: "tres" = quase', FR.resultadoAcentuacao('tres', 'très'), 'partial');
 check('Acentuação: "garcon" por "garçon" = quase', FR.resultadoAcentuacao('garcon', 'garçon'), 'partial');
 check('Acentuação: "Noel" por "Noël" = quase', FR.resultadoAcentuacao('Noel', 'Noël'), 'partial');
-check('fr (a): Acentuação: "soeur" por "sœur" = quase (antes: errado)', FR.resultadoAcentuacao('soeur', 'sœur'), 'partial');
+// decisão da autora de 2026-12-04: teclado brasileiro não tem a ligadura, "oe" por "œ" é CERTO também na Acentuação (era 'partial')
+check('fr (a): Acentuação: "soeur" por "sœur" = ok (2026-12-04)', FR.resultadoAcentuacao('soeur', 'sœur'), 'ok');
+check('fr (a): Acentuação: ligadura E acento faltando ("ma soeur est la") continua partial', FR.resultadoAcentuacao('ma soeur est la', 'Ma sœur est là'), 'partial');
+check('fr (a): Acentuação: "soeurs" por "sœur" continua fail', FR.resultadoAcentuacao('soeurs', 'sœur'), 'fail');
 check('genérica sem ligaduras: "soeur" por "sœur" = errado', FL.resultadoAcentuacao('soeur', 'sœur'), 'fail');
-check('genérica com ligaduras: "soeur" = quase', FL.resultadoAcentuacao('soeur', 'sœur', CFG.ligaduras), 'partial');
+check('genérica com ligaduras: "soeur" = ok (2026-12-04; era partial)', FL.resultadoAcentuacao('soeur', 'sœur', CFG.ligaduras), 'ok');
 check('tipos: "élève" x "elève" = faltou agudo', FL.tiposDeErroDeAcento('élève', 'elève').map(x => x.tipo + ':' + x.marca), ['faltou:agudo']);
 check('tipos: "òu" por "où" = acento na letra errada (sobrou no o, faltou no u)', FL.tiposDeErroDeAcento('où', 'òu').map(x => x.tipo + ':' + (x.marca || x.marcaDigitada) + '@' + x.posicao), ['sobrou:grave@0', 'faltou:grave@1']);
 
@@ -52,9 +55,8 @@ let r = FR.avaliarDitado("J'ai vingt-cinq ans et je suis française.", "j' ai 25
 check('ditado: "j\' ai" junta (elisão), 25 vira vingt-cinq, française sem cedilha = leve', resumo(r), "J'ai vingt-cinq ans et je suis ~française.:accent");
 check('ditado: nota de "j\' ai ... 25 ... francaise" (6,5 de 7)', r.score, 93);
 r = FR.avaliarDitado('Elle est ma sœur.', 'elle est ma soeur.');
-check('ditado: "soeur" = erro leve (meio ponto) de ligadura, como antes', resumo(r), 'Elle est ma ~sœur.:ligature');
-check('ditado: explicação da ligadura (pt-BR, igual a antes)', FR.textoErroLeve(r.merged[3]), '«sœur» usa a letra «œ», que é uma só (você escreveu «soeur»).');
-check('ditado (b): explicação da ligadura no site em inglês', FR_EN.textoErroLeve(r.merged[3]), '“sœur” uses the letter “œ”, which is a single letter (you wrote “soeur”).');
+// decisão da autora de 2026-12-04: no ditado, "oe" por "œ" NÃO é erro leve (teclado brasileiro não tem a ligadura); nota cheia
+check('ditado: "soeur" por "sœur" = certo, sem meio ponto (2026-12-04)', [resumo(r), r.score, r.light], ['Elle est ma sœur.', 100, 0]);
 r = FR.avaliarDitado('Il va à Paris.', 'il va a Paris.');
 check('ditado: "a" por "à" = leve de acento com a nota do homófono', FR.textoErroLeve(r.merged[2]), '«à»: confira os acentos (você escreveu «a»). «a» é o verbo avoir (il a); «à» é preposição (à Paris).');
 check('ditado (b): a mesma explicação no site em inglês, sem português', FR_EN.textoErroLeve(r.merged[2]), '“à”: check the accents (you wrote “a”). “a” is the verb avoir (il a); “à” is a preposition (à Paris).');
@@ -69,7 +71,7 @@ check('ditado (e): a explicação cita os dois (pt-BR)', FR.textoErroLeve(r.merg
 check('ditado (e): a explicação cita os dois (inglês)', FR_EN.textoErroLeve(r.merged[0]), '“Peut-être”: check the hyphen and the accents (you wrote “peutetre”).');
 check('ditado (e): continua valendo meio ponto', r.score, 50);
 r = FR.avaliarDitado("Ma sœur est arrivée aujourd'hui.", "ma soeur est arrivee aujourdhui.");
-check('ditado: três palavras com um erro leve cada continuam com um motivo só', resumo(r), "Ma ~sœur:ligature est ~arrivée:accent ~aujourd'hui.:apostrophe");
+check('ditado: ligadura certa; as outras duas palavras com um erro leve cada continuam com um motivo só', resumo(r), "Ma sœur est ~arrivée:accent ~aujourd'hui.:apostrophe");
 check('ditado: "peut être" (só sem hífen) = leve de hífen', resumo(FR.avaliarDitado('Peut-être.', 'peut être.')), '~Peut-être.:hyphen');
 check('ditado: "virgule" por extenso tira meio ponto', FR.avaliarDitado('Bonjour, Sophie.', 'bonjour virgule Sophie.').spokenPunct.length, 1);
 r = FR.avaliarDitado('Il fait 30 degrés.', 'il fait 30 degrés.');

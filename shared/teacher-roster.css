@@ -1,0 +1,34 @@
+/* Cadastro de alunos na aba Alunos (173, shared/teacher-roster.js). Peças do Design System do painel (.painel). */
+.painel [data-roster-so-conta][hidden], .painel [data-roster-corpo][hidden] { display: none !important; }
+.painel .roster-contents { display: contents; }
+.painel .roster-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .6rem; margin: .1rem .25rem .1rem 0;
+  border-radius: 999px; background: var(--p-superficie-2, var(--paper-warm)); font-size: .88rem; line-height: 1.5; }
+.painel .roster-chip button { all: unset; cursor: pointer; font-weight: 800; opacity: .6; padding: 0 .15rem; }
+.painel .roster-chip button:hover, .painel .roster-chip button:focus-visible { opacity: 1; outline: 2px solid currentColor; border-radius: 4px; }
+.painel .roster-acoes { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
+.painel .roster-acoes button { width: auto; margin: 0; }
+.painel .roster-esperando { font-weight: 800; }
+.painel .roster-duas { display: grid; grid-template-columns: 1fr; gap: 0 1rem; }
+@media (min-width: 600px) { .painel .roster-duas { grid-template-columns: 1fr 1fr; } }
+.painel .roster-agenda { border: 0; padding: 0; margin: 0 0 1rem; }
+.painel .roster-agenda legend { font-weight: 600; margin-bottom: .35rem; }
+.painel .roster-agenda input { margin: .4rem 0 .25rem; }
+.painel .roster-mais { margin: .25rem 0 1rem; }
+.painel .roster-mais > summary { font-weight: 700; cursor: pointer; }
+.painel #dlg-ficha-aluno footer, .painel #dlg-convite-ficha footer { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; }
+.painel #dlg-ficha-aluno footer button, .painel #dlg-convite-ficha footer button { width: auto; margin: 0; }
+.painel .p-perigo-texto { margin-right: auto !important; color: var(--error-red-text, #b3261e); }
+/* Celular: a tabela vira cartões (uma linha por aluno), sem rolagem para o lado. */
+@media (max-width: 640px) {
+  .painel .roster-tabela thead { display: none; }
+  .painel .roster-corpo { overflow: visible !important; }
+  .painel .roster-tabela { min-width: 0 !important; }
+  .painel .roster-tabela, .painel .roster-tabela tbody, .painel .roster-tabela tr, .painel .roster-tabela td { display: block; width: 100%; }
+  .painel .roster-tabela tr { padding: .6rem 0; }
+  .painel .roster-tabela td { border: 0 !important; padding: .2rem .9rem !important; text-align: left !important; white-space: normal !important; }
+  .painel .roster-acoes { justify-content: flex-start; }
+  .painel .roster-acoes button { min-height: 44px; }
+}
+/* Janela do convite: ar entre o link, os botões e o aviso. */
+.painel #dlg-convite-ficha [data-roster-link] { margin-bottom: .6rem; }
+.painel #dlg-convite-ficha .p-acoes { margin-bottom: .9rem; }
