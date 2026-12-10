@@ -641,6 +641,8 @@ async function fingerprintEn(browser, root){
         // nesse botão (mesmo id), e a classe sai; as Expressões e o resto da cena continuam comparados.
         // Ícones de áudio em shared (PR 443, 2026-11-06): o 🐢 ganhou uma classe de tamanho opcional, e sem ela sobra um espaço no fim
         // do class ("audio-btn audio-btn-slow "). Não muda nada na tela; o espaço sai.
+        // "Fale com a Prof. Brune" (2026-12-09, prévia aprovada pela dona): o e-mail escrito + "Copiar e-mail" embaixo do botão são novos de propósito.
+        b = b.replace(/<p class=(\\*)"premium-contact-alt\1">[\s\S]*?<\/p>/g, '');
         b = b.replace(/(class=(\\*)"audio-btn[^"\\]*?) +(\2")/g, '$1$3');
         b = b.replace(/(challenge-complete-btn(?: correct-feedback-continue)?(\\*)" id=\2"challenge-complete-btn\2"[^>]*>)Continuar →</g, '$1✅ Concluir<').replace(/ correct-feedback-continue/g, '');
         // Expressões em passos (2026-10-26, docs/historico/23-auditoria-telas-de-exercicio.md): a pergunta e a devolutiva das Expressões mudaram
