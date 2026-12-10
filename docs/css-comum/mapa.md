@@ -3,9 +3,9 @@
 Gerado por `node scripts/css-comum-mapa.js 30` em 2026-12-10 (só leitura). Plano: `docs/css-comum/plano.md`.
 As linhas mudam toda semana: gerar de novo no começo de cada etapa.
 
-- Blocos de estilo (regra, `@media` inteiro...): fr 1255, zh 1428; **1084 iguais e na mesma ordem**
-  (86.4% do fr).
-- Trechos contínuos iguais: 58; com 30 linhas ou mais: **18**, somando 1963 linhas do fr
+- Blocos de estilo (regra, `@media` inteiro...): fr 1083, zh 1256; **912 iguais e na mesma ordem**
+  (84.2% do fr).
+- Trechos contínuos iguais: 59; com 30 linhas ou mais: **19**, somando 1682 linhas do fr
   (o resto são trechos curtos entre regras que só existem num site).
 
 | # | fr (linhas) | zh (linhas) | Blocos | Linhas | Seções |
@@ -23,8 +23,9 @@ As linhas mudam toda semana: gerar de novo no começo de cada etapa.
 | 11 | 1575-1607 (`<style>` 3) | 1815-1847 (`<style>` 3) | 15 | 33 | (sem título de seção) |
 | 12 | 1618-1693 (`<style>` 3) | 1958-2033 (`<style>` 3) | 41 | 76 | Desafios de hoje (estilo Busuu/Duolingo) |
 | 13 | 1803-1926 (`<style>` 3) | 2093-2216 (`<style>` 3) | 55 | 124 | Bloco hero + filtro de fila (Fase 12, reformulado 4x após · Acesso a "Configurar sessão" (5ª rodada de grilling): saiu · "Suas palavras" (resumo fracas/medianas/fortes) |
-| 14 | 2008-2675 (`<style>` 3) | 2248-2903 (`<style>` 3) | 383 | 668 | Progress / gamification view · Meu Perfil · Amigos (Perfil > Amigos) + selo "+N" + ranking de amigos · Ranking (Leaderboard) |
-| 15 | 2765-2964 (`<style>` 3) | 2962-3163 (`<style>` 3) | 102 | 200 | Tela de sequência de streak (estilo Duolingo) · Plano de estudo com meta diária (estilo Busuu) · Assistente de meta de estudo (wizard multi-tela) · Lembrete de revisão acumulada (pop-up de rodapé) |
-| 16 | 2973-3081 (`<style>` 3) | 3193-3300 (`<style>` 3) | 40 | 109 | (sem título de seção) |
-| 17 | 3117-3164 (`<style>` 3) | 3338-3385 (`<style>` 3) | 20 | 48 | User pill / dropdown |
-| 18 | 3166-3265 (`<style>` 3) | 3415-3514 (`<style>` 3) | 30 | 100 | Sino de notificações (Fase 1) · Reportar (Fase 2 -- projeto "Report global") · Fase 3 (mobile): alvos de toque de 44px e "Prática" promovida |
+| 14 | 2008-2049 (`<style>` 3) | 2248-2279 (`<style>` 3) | 26 | 42 | (sem título de seção) |
+| 15 | 2056-2400 (`<style>` 4) | 2286-2628 (`<style>` 4) | 185 | 345 | Badges (admin) · Reports (admin) · Analytics (admin) · Perfil público (Fase 1, ver CLAUDE.md) |
+| 16 | 2490-2689 (`<style>` 4) | 2687-2888 (`<style>` 4) | 102 | 200 | Tela de sequência de streak (estilo Duolingo) · Plano de estudo com meta diária (estilo Busuu) · Assistente de meta de estudo (wizard multi-tela) · Lembrete de revisão acumulada (pop-up de rodapé) |
+| 17 | 2698-2806 (`<style>` 4) | 2918-3025 (`<style>` 4) | 40 | 109 | (sem título de seção) |
+| 18 | 2842-2889 (`<style>` 4) | 3063-3110 (`<style>` 4) | 20 | 48 | User pill / dropdown |
+| 19 | 2891-2990 (`<style>` 4) | 3140-3239 (`<style>` 4) | 30 | 100 | Sino de notificações (Fase 1) · Reportar (Fase 2 -- projeto "Report global") · Fase 3 (mobile): alvos de toque de 44px e "Prática" promovida |
