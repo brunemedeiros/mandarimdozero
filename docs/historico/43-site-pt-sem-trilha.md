@@ -200,3 +200,11 @@ we cover in class, a few minutes a day. How about logging in today to take a loo
   sem mudança (`test_agent_core.js` 49/50 e `p1-memoria-por-idioma` com TypeError do stub: iguais na `main`).
 - Contagem na produção (2026-12-10, só leitura): 1 conta com a marca no bloco do curso (8 cartões), os 8 também com a marca em `_lang`;
   0 contas com a marca no bloco e sem ela em `_lang`. Ninguém perdeu a marca até agora.
+
+## Motor da rotina da madrugada regerado (2026-12-10)
+
+`supabase/functions/review-bank-agent/engine.generated.mjs` estava desatualizado desde as mudanças do /pt de 03 e 04/12 (registro com o `pt` ligado
+e curso en `beta`; T8: tradução do cartão no 1º idioma de site do curso, `en` no português). Regerado com `node scripts/build-review-bank-agent.js`;
+`tests/banco-revisao/test_agent_core.js` 50/50 (era 49/50). No francês e no mandarim o cartão gerado é o mesmo; muda só cartão de português.
+**Sem deploy**: a `review-bank-agent` na produção continua na v18 (shims no commit `c701dba1`); publicar quando o 1º aluno de português ligar a
+atualização automática (hoje nenhum), só com a autorização da autora.
