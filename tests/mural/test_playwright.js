@@ -343,8 +343,11 @@ const MURAL_FAKE = (who) => {
     if (width <= 700) L('Início no celular: uma coluna', await ev(() => { const g = [...document.querySelectorAll('.mc-hcard')]; return g.length > 1 && g[0].getBoundingClientRect().left === g[1].getBoundingClientRect().left; }));
     await shot('professora-inicio');
     L('ícone Aulas do aluno abre Aulas só com as aulas dele', await ev(() => { const o = window.switchTeacherPanelSection; let got = null; window.switchTeacherPanelSection = (s) => { got = s; }; document.querySelector('[data-mural-card="s:S2"] [data-mural-card-lessons]').click(); window.switchTeacherPanelSection = o; const ok = got === 'classlogs' && ADMIN_CLASS_LOGS_STATE.fromFicha === true && ADMIN_CLASS_LOGS_STATE.studentIds.has('S2'); ADMIN_CLASS_LOGS_STATE.fromFicha = false; return ok; }));
-    await ev(() => { window.__hp = window.hasPermission; window.hasPermission = (k) => k === 'review_bank' || window.__hp(k); renderTeacherMuralSection(); });
+    // 2026-12-10: o ícone 🗂️ só aparece para quem tem ficha no Banco (a turma tem; a Anabela, S2, não).
+    await ev(([cid, appKey]) => { window.__DB.review_bank_students = [{ id: 'RB1', classroom_id: cid, linked_student_id: null, language_app_key: appKey, status: 'ativo' }];
+      window.__hp = window.hasPermission; window.hasPermission = (k) => k === 'review_bank' || window.__hp(k); renderTeacherMuralSection(); }, [cid, appKey]);
     await page.waitForSelector('[data-mural-card-review]');
+    L('ícone Revisão só na turma com ficha no Banco (aluna sem ficha fica sem)', await ev((cid) => !!document.querySelector(`[data-mural-card="c:${cid}"] [data-mural-card-review]`) && !document.querySelector('[data-mural-card="s:S2"] [data-mural-card-review]'), cid));
     L('ícone Revisão (com o Banco) abre o Banco de Revisão da turma', await ev((cid) => { const o = window.switchTeacherPanelSection; let got = null; window.switchTeacherPanelSection = (s) => { got = s; }; document.querySelector(`[data-mural-card="c:${cid}"] [data-mural-card-review]`).click(); window.switchTeacherPanelSection = o; const ok = got === 'flashcards' && TEACHER_PANEL_STATE.cardsSub === 'bank' && RB.openFor && RB.openFor.classroomId === cid; TEACHER_PANEL_STATE.cardsSub = 'cards'; RB.openFor = null; return ok; }, cid));
     await ev(() => { window.hasPermission = window.__hp; });
     await page.click(`[data-mural-card="c:${cid}"] [data-mural-card-people]`);

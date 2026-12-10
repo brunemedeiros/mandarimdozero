@@ -1060,13 +1060,27 @@ async function muralTeacherNextLessons(){
   } catch (e) { console.error('Erro nas próximas aulas do Início do mural:', e); return []; }
 }
 
+// Fichas do Banco de Revisão deste idioma (não arquivadas): o 🗂️ do cartão só aparece se a turma/o aluno tiver uma (2026-12-10).
+// Sem isso o Banco abria no último aluno visto, que é outra pessoa. null = não deu para saber (mostra como antes).
+async function muralTeacherBankKeys(){
+  if (typeof hasPermission !== 'function' || !hasPermission('review_bank')) return null;
+  try {
+    const { data, error } = await supabaseClient.from('review_bank_students').select('linked_student_id, classroom_id, status')
+      .eq('language_app_key', APP_KEY).neq('status', 'arquivado');
+    if (error || !Array.isArray(data)) return null;
+    const keys = new Set();
+    data.forEach(b => { if (b.classroom_id) keys.add('c:' + b.classroom_id); if (b.linked_student_id) keys.add('s:' + b.linked_student_id); });
+    return keys;
+  } catch (e) { return null; }
+}
+
 // Início: Recados novos + Próximas aulas e um cartão por turma e por aluno individual (quem não está em turma).
 async function renderMuralHome(wrap, classrooms, roster){
   const st = MURAL_STATE.teacher;
   const seq = (st.homeSeq = (st.homeSeq || 0) + 1);
   if (!classrooms.length && !roster.length){ wrap.innerHTML = `<p class="profile-empty-note">${t('mural.noStudents')}</p>`; return; }
   wrap.innerHTML = loadingHTML(t('loading.mural'));
-  const [lessons, links] = await Promise.all([muralTeacherNextLessons(), muralTeacherClassLinks()]);
+  const [lessons, links, bankKeys] = await Promise.all([muralTeacherNextLessons(), muralTeacherClassLinks(), muralTeacherBankKeys()]);
   if (seq !== st.homeSeq || st.sel !== 'all') return;   // a professora já trocou de tela
   (links.classrooms || []).forEach(c => { if (c.cover_color) st.covers[c.id] = c.cover_color; });
   const inRoom = new Set(classrooms.flatMap(c => c.members || []));
@@ -1091,7 +1105,7 @@ async function renderMuralHome(wrap, classrooms, roster){
           <span class="mc-hcard-body">${t('mural.home.nextLabel')} <strong>${next ? escapeHTML(muralLessonWhen(next)) : t('mural.home.noLesson')}</strong></span>
         </button>
         <div class="mc-hcard-foot">
-          ${bankOk ? ico('data-mural-card-review', '🗂️', t('mural.home.reviewAria', { name: name || '' })) : ''}
+          ${bankOk && (!bankKeys || bankKeys.has(key)) ? ico('data-mural-card-review', '🗂️', t('mural.home.reviewAria', { name: name || '' })) : ''}
           ${ico('data-mural-card-lessons', '📅', t('mural.home.lessonsAria', { name: name || '' }))}
           ${isClass ? ico('data-mural-card-people', '👥', t('mural.home.peopleAria', { name: name || '' })) : ''}
         </div>
