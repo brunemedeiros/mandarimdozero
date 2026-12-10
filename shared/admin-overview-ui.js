@@ -408,8 +408,8 @@ function aovBodyHTML(st, openable, remindFor){
   // P-010: idioma escolhido no filtro que ainda NÃO tem site aberto (registro de idiomas, `enabled`) deixa os blocos parecendo se
   // contradizer (Engajamento e "Em casa" zerados, "Na aula" com números): uma nota explica de onde vem cada número. Hoje todos os
   // idiomas do registro têm site aberto, então a nota não aparece; ela volta sozinha num idioma novo antes de o site abrir (autora, 2026-12-04).
-  const ptNote = aovLanguageWithoutSite(st.language) ? `<p class="p-subtitulo p-nota" data-aov="nota-sem-site">${aovEsc(t('admin.overview.note.noSite', { lang: aovLangLabel(st.language) }))}</p>` : '';
-  return `${ptNote}${aovXpAlertsHTML(st.xpAlerts)}${aovKpisHTML(st.stats, st.scope)}
+  const noSiteNote = aovLanguageWithoutSite(st.language) ? `<p class="p-subtitulo p-nota" data-aov="nota-sem-site">${aovEsc(t('admin.overview.note.noSite', { lang: aovLangLabel(st.language) }))}</p>` : '';
+  return `${noSiteNote}${aovXpAlertsHTML(st.xpAlerts)}${aovKpisHTML(st.stats, st.scope)}
     ${aovChartsHTML(st.stats)}
     ${aovWeekdayHTML(st.stats, st.days)}
     <div class="p-grade-2 aov-blocos">

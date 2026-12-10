@@ -69,3 +69,10 @@ Os outros dois pedidos do vídeo ficam para depois: a aba "Progresso" com conqui
 
 ## Publicação
 - PR #622 (2026-12-07).
+
+## P-109 e P-110 (migration 178, 2026-12-10)
+- Decisões da autora: juntar as aulas registradas na ficha do Banco antes de ela ser ligada à conta (P-109) e tirar Faltou,
+  cancelada e remarcada de "Aulas feitas" (P-110; continuam na presença e nas últimas aulas).
+- Prévia (produção, só leitura): "Aulas feitas" cai de 1 a 12 por aluna (ex.: Marconi 32 → 20, Carol 85 → 78); nenhuma aluna
+  ligada tem hoje aula só na ficha do Banco, então o P-109 é preventivo.
+- Texto da Ajuda (`ajuda/textos/ficha-do-aluno.html` e `.en.html`) atualizado. Staging `20261210113524`; produção aguarda aprovação.
