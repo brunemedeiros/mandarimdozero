@@ -12,7 +12,7 @@ installT(ctx);
 ctx.fmtDate = (d, o) => new Intl.DateTimeFormat('pt-BR', o).format(d);
 ctx.fmtNumber = (n, o) => new Intl.NumberFormat('pt-BR', o).format(n);
 vm.createContext(ctx);
-for (const f of ['shared/admin-overview-ui.js', 'shared/admin-reminder-ui.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx);
+for (const f of ['languages/registry.js', 'shared/admin-overview-ui.js', 'shared/admin-reminder-ui.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx);
 const run = (code, vars) => { Object.assign(ctx, vars || {}); return vm.runInContext(code, ctx); };
 const C = (o) => Object.assign({ can_send: true, reason: null, display_name: 'Ana Souza', ui_lang: 'pt-BR', language: 'frances', days: 12, variant: 'A', student_id: 'u1' }, o || {});
 
@@ -56,7 +56,18 @@ check('nunca estudou: info', h.includes('Nunca estudou pelo site') && h.includes
 h = run('remFormHTML(X, remDraft(X))', { X: C({ can_send: false, reason: 'weekly_limit', last_manual_at: '2026-11-27T13:00:00Z', next_allowed_at: '2026-12-04T13:00:00Z' }) });
 check('limite: Enviar desligado com motivo e datas', /data-rem-enviar disabled/.test(h) && h.includes('data-rem-motivo="weekly_limit"') && h.includes('27/11') && h.includes('04/12'), h.match(/btn-motivo[^<]*<?/));
 check('limite: campos desligados', h.includes('id="lembrete-texto" rows="10" maxlength="2000" disabled'));
-for (const r of ['email_off', 'daily_cap', 'no_email', 'language_unavailable', 'not_linked', 'xyz']){
+// Português (175, P-086, 2026-12-10): A e B iguais aos outros idiomas; C sem "lição"; A desativado pelo servidor (no_cards)
+d = run('remDraft(X)', { X: C({ ui_lang: 'en', language: 'portugues', variant: 'A' }) });
+check('pt A en: idioma Portuguese', d.body.includes('since you last studied Portuguese here'), d.body);
+d = run('remDraft(X)', { X: C({ ui_lang: 'en', language: 'portugues', variant: 'B' }) });
+check('pt B en: assunto', d.subject === 'Ana, I miss seeing you study Portuguese' && d.body.includes('waiting for you in Review'), d);
+d = run('remDraft(X)', { X: C({ ui_lang: 'en', language: 'portugues', variant: 'C', days: null }) });
+check('pt C en: sem lição', d.subject === 'Ana, your Portuguese is waiting for you' && !/lesson/i.test(d.body) && d.body.includes('review what we cover in class'), d);
+d = run('remDraft(X)', { X: C({ ui_lang: 'en', language: 'frances', variant: 'C', days: null }) });
+check('fr C en: segue com a lição', d.body.includes('quick lesson') && d.body.includes('studying French'), d);
+check('pt no_cards: motivo com o nome', run('remReasonText(X)', { X: C({ can_send: false, reason: 'no_cards', language: 'portugues' }) }).includes('Ana Souza'));
+check('pt no_cards: erro do envio', !run("remSendErrorText('no_cards')").includes('admin.overview'));
+for (const r of ['email_off', 'daily_cap', 'no_email', 'language_unavailable', 'no_cards', 'not_linked', 'xyz']){
   const txt = run('remReasonText(X)', { X: C({ can_send: false, reason: r }) });
   check(`motivo ${r} tem texto`, typeof txt === 'string' && txt.length > 10 && !txt.includes('admin.overview'), txt);
 }
