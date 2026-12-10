@@ -200,3 +200,31 @@ we cover in class, a few minutes a day. How about logging in today to take a loo
   sem mudança (`test_agent_core.js` 49/50 e `p1-memoria-por-idioma` com TypeError do stub: iguais na `main`).
 - Contagem na produção (2026-12-10, só leitura): 1 conta com a marca no bloco do curso (8 cartões), os 8 também com a marca em `_lang`;
   0 contas com a marca no bloco e sem ela em `_lang`. Ninguém perdeu a marca até agora.
+
+## Motor da rotina da madrugada regerado (2026-12-10)
+
+`supabase/functions/review-bank-agent/engine.generated.mjs` estava desatualizado desde as mudanças do /pt de 03 e 04/12 (registro com o `pt` ligado
+e curso en `beta`; T8: tradução do cartão no 1º idioma de site do curso, `en` no português). Regerado com `node scripts/build-review-bank-agent.js`;
+`tests/banco-revisao/test_agent_core.js` 50/50 (era 49/50). No francês e no mandarim o cartão gerado é o mesmo; muda só cartão de português.
+PR #643 mesclado (commit `f475ecc`). Justin, Vincent e Micho (português, com conta) ligaram a atualização automática em 2026-12-10, então a
+`review-bank-agent` **v19** foi publicada na produção no mesmo dia (autorizada): `index.ts` igual ao da v18, motor fixado no commit `f475ecc`,
+core mantido no `c701dba1` (sem mudança). Conferida: sem login 401, com a chave pública e senha errada 401 da própria função (o motor carregou),
+OPTIONS 200. Voltar atrás = republicar com o motor no `c701dba1` (v18).
+
+## P-117, P-118 e P-119: notas da aula na semente (revisão diária de 2026-12-10)
+
+Tudo em `shared/review-bank-student.js` (lado da aluna; vale para todos os sites), mais `shared/lang-card-memory.js`.
+- **P-117 (ack sem conferência)**: o cartão guarda em `bankEvIds` os ids das notas da aula que já entraram nele (aplicadas ou só
+  confirmadas, últimas 40). Se o `ack_my_bank_reviews` falhar, a leitura seguinte só confirma de novo: nada é aplicado nem contado
+  duas vezes. O erro do ack é conferido e vai para o console. `bankEvIds` entrou na memória por idioma (`PROGRESS_FIELDS`); no empate
+  as listas se somam.
+- **P-118**: o horário da cópia (`bankSeed.at`, relógio do aparelho da aluna) só conta na escada antiga; no FSRS não conta mais.
+- **P-119 (Refazer do Modo aula)**: tirar só a folga de 1 minuto faria a própria nota do item voltar a ser aplicada sempre que o relógio do
+  aparelho da professora estivesse atrás do servidor. Em vez disso, entre as notas pendentes do cartão, a que gerou a última revisão do item
+  é a mais próxima dela no tempo (até 1 minuto depois); ela e as de antes ficam dentro, as de depois são aplicadas. O horário escolhido fica
+  em `bankSeed.coveredUpTo`, para a leitura seguinte não escolher outra quando a 1ª já foi confirmada. Função nova `bankSeedCoveredIds(card, eventos)`;
+  `bankSeedCoversEvent` continua para uma nota só.
+- Testes: `tests/banco-revisao/test_semear_aula.js` 41/41 (10 novos; com o código antigo, 8 falham); `test_student_pending` 18/18,
+  `test_agent_core` 50/50, `test_banner_professora` 121/121, `test_trazer_progresso` 13/13, `test_merge_saved_cards` 10/10, `test_model` 74/74,
+  `test_answer_extras` 41/41, `test_import` 11/11, `test_active_teacher` 18/18, `p1-memoria-por-idioma` 67/67. `test_i18n_keys` 4/5 igual
+  na `main` (chaves `openForNoStudent`/`openForNoClass` sem uso, de outra conversa).

@@ -1,0 +1,29 @@
+/* Avisos com ação (avaliação de Nielsen, 2026-12-09). Vale para todos os sites; ligado depois do 3º <style> de cada index.html.
+   1) Botão dentro do aviso rápido (showToast com opts.action, shared/toast.js): ex. "Desfazer" depois de Desvincular no Banco.
+   2) Linha de reserva embaixo de "Fale com a Prof. Brune" (premiumContactButtonHTML, shared/permissions.js): o e-mail escrito
+      e "Copiar e-mail", para quem não tem programa de e-mail no aparelho. */
+/* A camada dos avisos (#toast-layer, centrada com left:50% + translate) encolhia para metade da tela no celular e o aviso
+   quebrava em várias linhas estreitas; com a largura da tela (até 560 px) todo aviso usa o espaço que tem. A camada não pega
+   cliques (pointer-events:none no index.html), então ficar mais larga não atrapalha a tela de baixo. */
+#toast-layer{ width:calc(100vw - 32px); max-width:560px; }
+.toast.toast-com-acao{ display:inline-flex; align-items:center; gap:10px; box-sizing:border-box; border-radius:16px; text-align:left; }
+.toast-acao{
+  appearance:none; border:0; background:transparent; color:inherit; font:inherit; font-weight:900;
+  text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:4px 6px; border-radius:8px; min-height:32px;
+}
+.toast-acao:hover{ text-decoration-thickness:2px; }
+.toast-acao:focus-visible{ outline:2px solid currentColor; outline-offset:2px; }
+.toast-acao:disabled{ cursor:default; opacity:1; }
+
+.premium-contact-alt{ margin:10px 0 0; font-size:13px; line-height:1.5; color:var(--ink-soft); text-align:center; }
+.premium-contact-email{ color:var(--ink); font-weight:800; white-space:nowrap; }
+.premium-contact-copy{
+  appearance:none; border:0; background:transparent; font:inherit; font-weight:800; color:var(--ink);
+  text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:2px 4px; border-radius:6px;
+}
+.premium-contact-copy:focus-visible{ outline:2px solid currentColor; outline-offset:2px; }
+
+@media (max-width: 640px){
+  .toast-acao{ min-height:44px; padding:6px 10px; }
+  .premium-contact-copy{ min-height:44px; padding:6px 8px; }
+}

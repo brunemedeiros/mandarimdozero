@@ -197,6 +197,25 @@ function applyPendingLevelTestOffer(){
   });
 }
 
+// ---------- Plano de estudo escolhido na entrada (2026-12-04) ----------
+// O portão (index.html, askStudyPlanThenProceed) guarda no aparelho a trava e o tempo por dia; aqui, com o progresso já
+// lido, vira a meta do curso (applyOnboardingPlan em shared/wizard.js) e o botão "Começar a primeira lição" abre a
+// próxima lição da trilha, só se a pessoa ainda não começou nada. Com a leitura do progresso falhada, não grava nada.
+function applyPendingOnboardingPlan(){
+  if (!progressLoadedOk || typeof applyOnboardingPlan !== 'function') return;
+  if (PENDING_LEVEL_TEST_OFFER) { applyOnboardingPlan(); return; } // "Já sei o básico": a oferta do Teste de Nível vem primeiro
+  if (!applyOnboardingPlan()) return;
+  try {
+    if (typeof nextTrailItem !== 'function' || typeof trailGroups !== 'function' || typeof openUnitDetail !== 'function') return;
+    const groups = trailGroups();
+    const { done } = trailLessonCounts(groups, STATE.unitProgress);
+    const next = nextTrailItem(groups, STATE.unitProgress);
+    if (!next || done > 0) return;
+    if (typeof switchTab === 'function') switchTab('path');
+    requestAnimationFrame(() => openUnitDetail(next.unitId));
+  } catch (e) { console.error('Erro ao abrir a primeira lição do plano:', e); }
+}
+
 function enterGuestMode(){
   sessionStorageSafeSet(GUEST_MODE_FLAG, '1');
   CURRENT_USER = false;
@@ -302,6 +321,8 @@ async function onUserLoggedIn(user){
       window.ProfBruneConsent.setContext({ staff: !!staff });
     });
   }
+  // Plano escolhido na entrada (conta nova): grava a meta e abre a 1ª lição ("Começar a primeira lição").
+  applyPendingOnboardingPlan();
   // Depois do render padrão (ver comentário equivalente em enterGuestMode)
   // -- só assim a navegação forçada por uma notificação clicada vence a
   // aba default do carregamento normal.

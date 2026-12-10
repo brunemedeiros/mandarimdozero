@@ -284,8 +284,15 @@ const PRIVACY_DRAFT = {
      "Cadernos das aulas (Google Docs)",
      "A professora escreve",
      "Google Drive dela; o texto é lido toda madrugada por uma ferramenta de IA",
-     "Professora; a ferramenta de IA durante a leitura",
+     "Professora; a aluna dona do caderno (link no mural dela); a ferramenta de IA durante a leitura",
      "O documento segue com a professora; o extraído vira itens do Banco"
+    ],
+    [
+     "Link da aula ao vivo (Google Meet)",
+     "A professora cola no Mural",
+     "Banco de dados do site (na turma ou no vínculo com a aluna)",
+     "Professora; alunas da turma ou a aluna daquele vínculo",
+     "Até a professora trocar ou apagar o link"
     ],
     [
      "Agenda das aulas",

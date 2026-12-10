@@ -102,11 +102,12 @@ const READ = () => {
     await page.evaluate(() => document.getElementById('unit-manual-close').click());
 
     // b) meio da 1ª lição: abre a unidade (1º cartão na tela) e avança para o 2º cartão
-    const b = await page.evaluate((READ) => {
-      openUnitDetail(1);
-      STEP_STATE.acq.introIdx = 1; renderStep();
-      return (0, eval)('(' + READ + ')')();
-    }, READ.toString());
+    // 2026-12-10: sem nada visto, o botão fica desativado; repinta a cada tela nova (espera a tela trocar).
+    const semNada = await page.evaluate(() => { openUnitDetail(1); const acq = STEP_STATE.acq; STEP_STATE.acq = {}; syncUnitManualButton(); const d = document.getElementById('unit-manual-btn').disabled; STEP_STATE.acq = acq; syncUnitManualButton(); return d; });
+    check('nada visto na unidade: botão do manual desativado', semNada === true, semNada);
+    await page.evaluate(() => { STEP_STATE.acq.introIdx = 1; renderStep(); });
+    await page.waitForTimeout(50);
+    const b = await page.evaluate((READ) => (0, eval)('(' + READ + ')')(), READ.toString());
     check('meio da lição: só as 2 palavras já apresentadas', b.vocab.join() === U.vocab.slice(0, 2).join(), b.vocab);
     check('meio da lição: frases só com palavra vista', b.phrases.every(p => U.vocab.slice(0, 2).some(w => p.includes(w))), b.phrases);
     check('meio da lição: sem diálogo e sem título vazio', b.dialogue === 0 && !b.labels.some(l => /Diálogo/.test(l)) && b.labels.length === (b.phrases.length ? 2 : 1), b.labels);
@@ -171,7 +172,9 @@ const READ = () => {
     const a = await page.evaluate((READ) => { STATE.currentUnitId = 1; return (0, eval)('(' + READ + ')')(); }, READ.toString());
     check('en: frase de manual vazio em inglês', a.empty === 'Nothing here yet: the manual fills in as you work through the unit.', a.empty);
     await page.evaluate(() => document.getElementById('unit-manual-close').click());
-    const b = await page.evaluate((READ) => { openUnitDetail(1); STEP_STATE.acq.introIdx = 1; renderStep(); return (0, eval)('(' + READ + ')')(); }, READ.toString());
+    await page.evaluate(() => { openUnitDetail(1); STEP_STATE.acq.introIdx = 1; renderStep(); });
+    await page.waitForTimeout(50);
+    const b = await page.evaluate((READ) => (0, eval)('(' + READ + ')')(), READ.toString());
     const PT = /[ãõçáéíóúâêô]|Vocabulário|Frases|Diálogo|Ainda|você|unidade/i;
     const latin = b.text.replace(/[　-鿿＀-￯]/g, ' ').replace(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/gi, ' ');
     check('en: manual no meio da lição em inglês, sem português', b.vocab.length === 2 && !PT.test(latin) && /Vocabulary/.test(b.text), latin.slice(0, 300));

@@ -111,6 +111,10 @@ paths:
 - **Erro e Continuar** (decisão da autora, 2026-11-15, todos os sites): "errado" usa `--error-red`/`--error-red-text`, nunca a cor da
   marca; Continuar do acerto/erro com `--success-fill`/`--error-fill` (texto `--on-*-fill`) e degrau num tom mais escuro do próprio
   botão; rótulo do painel de erro em cinza. Celular: topo só com o logo. Guarda: `tests/paridade-sites/test_visual_licao_topo.js`.
+- **Progresso, Meu Perfil, Amigos e Ranking (base)** (números e conquistas do Progresso, selo "+N", ranking de amigos, janela do perfil público):
+  CSS em `shared/progresso-ranking.css`, ligado no meio do 3º `<style>` de cada site (etapa 3 do plano `docs/css-comum/plano.md`).
+- **Perfil, Configurações e painéis** (acabamento do Perfil, Configurações no Design System, painéis da Professora e do Aluno, Mural, convite):
+  CSS em `shared/paineis-config.css`, ligado logo antes do 4º `<style>` de cada site (etapa 2b do plano `docs/css-comum/plano.md`).
 - **Revisão e Decks** (total de hoje, faixa da professora, navegador de Decks, janelas da Revisão): CSS em `shared/revisao-decks.css`, ligado no meio do
   3º `<style>` de cada site (etapa 2a do plano `docs/css-comum/plano.md`); nunca copiar regra dessas telas para um `index.html`.
 - **Telas com "cara de jogo"** (Perfil, Progresso, Conquistas com níveis, Ranking, Amigos, lista do sino): CSS em `shared/telas-jogo.css`, ligado logo

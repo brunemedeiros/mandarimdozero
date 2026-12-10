@@ -50,6 +50,12 @@ insert into r select (teacher_class_links('frances')->>'error') = 'not_authorize
 -- aluna B (sem caderno, fora da turma)
 select pg_temp.as_user('16500000-0000-0000-0000-0000000000b2');
 insert into r select my_class_links('frances')->>'notebook_url' is null and jsonb_array_length(my_class_links('frances')->'classrooms') = 0, 'outra aluna não vê caderno nem turma de A';
+-- 176: vínculo encerrado = o caderno some do mural da aluna (a ficha continua ligada à conta)
+reset role;
+update teacher_students set status = 'removed' where student_id = '16500000-0000-0000-0000-0000000000b1';
+select pg_temp.as_user('16500000-0000-0000-0000-0000000000b1');
+insert into r select my_class_links('frances')->>'notebook_url' is null and my_class_links('frances')->>'meet_url' is null, '176: sem vínculo ativo, a aluna não vê caderno nem Meet individual';
+insert into r select jsonb_array_length(my_class_links('frances')->'classrooms') = 0, '176: desvincular também tira a aluna das turmas (gatilho da 087), então o Meet da turma some junto';
 -- sem login
 select pg_temp.as_user(null);
 insert into r select (my_class_links('frances')->>'error') = 'not_authorized', 'sem login: nada';

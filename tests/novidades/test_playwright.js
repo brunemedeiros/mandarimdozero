@@ -58,7 +58,7 @@ const aberta = page => page.evaluate(() => { const o = document.getElementById('
   {
     const { ctx, page, erros } = await abrirSite(browser, base, { lang: 'fr' });
     L('API: window.Novidades.mostrar existe', await page.evaluate(() => typeof window.Novidades.mostrar === 'function'));
-    L('lista tem as cinco novidades (mural x2, ficha do aluno 2026-12-05, engajamento em 4 semanas 2026-12-07, cadastro de alunos 2026-12-09)', await page.evaluate(() => window.Novidades.lista.map(n => n.id).join()) === ID_P + ',' + ID_A + ',ficha-aulas-2026-12,engajamento-4-semanas-2026-12,alunos-cadastro-2026-12');
+    L('lista tem as seis novidades (mural x2, ficha do aluno 2026-12-05, engajamento em 4 semanas 2026-12-07, cadastro de alunos e meta lição + revisão 2026-12-09)', await page.evaluate(() => window.Novidades.lista.map(n => n.id).join()) === ID_P + ',' + ID_A + ',ficha-aulas-2026-12,engajamento-4-semanas-2026-12,alunos-cadastro-2026-12,meta-licao-revisao-2026-12');
     L('cadastro de alunos: só para a professora, com artigo', await page.evaluate(() => { const n = window.Novidades.lista.find(x => x.id === 'alunos-cadastro-2026-12'); return !!n && n.para === 'professora' && n.artigo === 'cadastrar-alunos'; }));
     L('engajamento em 4 semanas: só para a professora (a admin), com artigo', await page.evaluate(() => { const n = window.Novidades.lista.find(x => x.id === 'engajamento-4-semanas-2026-12'); return !!n && n.para === 'professora' && n.artigo === 'engajamento-4-semanas'; }));
     L('ficha do aluno: só para a professora, com artigo', await page.evaluate(() => { const n = window.Novidades.lista.find(x => x.id === 'ficha-aulas-2026-12'); return !!n && n.para === 'professora' && n.artigo === 'ficha-do-aluno'; }));
@@ -177,6 +177,29 @@ const aberta = page => page.evaluate(() => { const o = document.getElementById('
     await ctx.close();
   }
 
+
+  // ===== 4b. Meta de hoje com lição + revisão (2026-12-09): quem já tinha meta vê uma vez; quem montou pelo plano da entrada não =====
+  for (const [lang, ui, scheme] of [['fr', 'pt-BR', 'light'], ['zh', 'en', 'dark']]){
+    const { ctx, page, erros } = await abrirSite(browser, base, { lang, ui, scheme });
+    await entrar(page, 'u-meta-' + lang, false);
+    const tentar = async (goal, blocker) => { await page.evaluate(([g, b]) => { goalNovidadeAgendada = false; progressLoadedOk = true; STATE.studyGoal.dailyLessonsGoal = g; STATE.studyGoal.blocker = b; switchTab('path'); renderDailyGoalChip(); }, [goal, blocker]); await sleep(1700); };
+    await tentar(0, null);
+    L(`meta ${lang}: sem meta, a janela não abre`, !(await aberta(page)));
+    await tentar(2, 'forget');
+    L(`meta ${lang}: meta vinda do plano da entrada, a janela não abre`, !(await aberta(page)));
+    await tentar(1, null);
+    L(`meta ${lang}: meta antiga, a janela abre`, await aberta(page));
+    const txt = await page.evaluate(() => document.getElementById('novidades-overlay').textContent);
+    L(`meta ${lang}: título e desenho no idioma do site`, ui === 'en' ? /Your goal now includes review/.test(txt) && /Today's goal/.test(txt) && !/Revisão|Lição|meta/.test(txt) : /Sua meta agora inclui a revisão/.test(txt) && /Meta de hoje/.test(txt), txt);
+    L(`meta ${lang}: Saiba mais leva ao artigo na língua do site`, (await page.getAttribute('.nvd-mais', 'href')) === '../ajuda/?lang=' + (ui === 'en' ? 'en' : 'pt') + '#/a/meta-licao-revisao');
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `janela-meta-${lang}-${ui}-${scheme}.png`) });
+    await page.click('.nvd-ok'); await sleep(400);
+    await tentar(1, null);
+    L(`meta ${lang}: depois do Entendi, não abre de novo`, !(await aberta(page)));
+    L(`meta ${lang}: sem erros de página`, erros.length === 0, erros.join(' | '));
+    await ctx.close();
+  }
+
   // ===== 5. Central de Ajuda em pt e en =====
   {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 } });
@@ -188,7 +211,7 @@ const aberta = page => page.evaluate(() => { const o = document.getElementById('
     await ir('/ajuda/#/a/novo-mural');
     L('pt: artigo novo em português', (await page.textContent('h1')) === 'O novo Mural' && (await page.evaluate(() => document.documentElement.lang)) === 'pt-BR');
     L('pt: faixa amarela NÃO aparece no artigo de novidade', !(await visivel('#faixa')));
-    L('pt: tem Em palavras simples, artigos relacionados e artigo na lateral', await page.evaluate(() => /Em palavras simples/.test(document.body.textContent) && /Artigos relacionados/.test(document.body.textContent) && /Artigos nessa seção/.test(document.body.textContent) && document.querySelectorAll('.lateral a').length === 5));  // 5 artigos de Novidades desde 2026-12-09 (+ cadastrar alunos)
+    L('pt: tem Em palavras simples, artigos relacionados e artigo na lateral', await page.evaluate(() => /Em palavras simples/.test(document.body.textContent) && /Artigos relacionados/.test(document.body.textContent) && /Artigos nessa seção/.test(document.body.textContent) && document.querySelectorAll('.lateral a').length === 6));  // 6 artigos de Novidades desde 2026-12-09 (cadastrar alunos e meta lição + revisão)
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'ajuda-artigo-pt-1200.png'), fullPage: true });
 
     await ir('/ajuda/?lang=en#/a/novo-mural');

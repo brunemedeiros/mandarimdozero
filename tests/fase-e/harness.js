@@ -36,7 +36,7 @@ function extractFunction(src, name){
 const APP_FUNCTIONS = [
   'buildCardsFromUnits', 'flashcardIdForRow', 'lessonIndexForVocabIdx', 'isCardLessonCompleted', 'findMatchingPhrase',
   'isClassReviewCard', 'isActiveClassReviewCard', 'effectiveReviewOriginFilter', // 2026-10-14: cartões da professora fora da Revisão geral
-  'matchesReviewOriginFilter', 'activeReviewTagFilter', 'matchesReviewTagFilter', 'eligibleReviewPool', 'eligibleDeckReviewPool', 'applySerializedState',
+  'matchesReviewOriginFilter', 'classReviewCategory', 'classCardCategory' /* categorias da sessão dos cartões da professora (2026-12-01) */, 'activeReviewTagFilter', 'matchesReviewTagFilter', 'eligibleReviewPool', 'eligibleDeckReviewPool', 'applySerializedState',
   'ensureCourseDecksLoaded', 'ensureDecksLoadedForReview',
   'deckReviewSummary', 'deckCountsForReview', 'reviewFilterQueue',
   'sessionIntensityToLimit',
