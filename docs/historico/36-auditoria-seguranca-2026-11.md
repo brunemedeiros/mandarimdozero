@@ -577,4 +577,5 @@ APIs do Workspace (Standard grátis; quem não fizer nada fica nele em 2027-04-0
 `gcal_save_calendars` (117) só acrescentava e renomeava. `174_gcal_list_drop_removed` (Staging, 2026-12-09) passa a tirar da lista a
 agenda DESMARCADA que não veio do Google (marcada fica e a leitura avisa do erro; lista vazia não tira nada; eventos e aulas não mudam;
 vale também na reconexão, pela `gcal_save_connection`). Teste `tests/google-agenda-lista/teste_staging.sql`: todos os casos certos.
-Produção: aguardando o ok da autora (só banco; nenhuma Edge Function nem tela muda).
+Produção (2026-12-10, ok da autora): `20261210031510`; função conferida igual à da 117 antes (a `176_gcal_same_event_two_calendars`, de outra conversa,
+não mexeu nela); o mesmo teste deu igual ao Staging e as 3 agendas reais seguiram intactas. Só banco; nenhuma Edge Function nem tela muda.
