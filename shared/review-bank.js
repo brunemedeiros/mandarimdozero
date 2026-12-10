@@ -146,7 +146,7 @@ function rbRender(){
 
 // ---------- aba Alunos ----------
 function rbStudentsHTML(){
-  if (!RB.students.length) return `<div class="rb-empty">${rbH(rbt('noStudents'))}<br><br><button class="rb-btn rb-btn-blue" data-rb="student-new">${rbH(rbt('addStudent'))}</button></div>${RB.studentForm ? rbStudentFormHTML() : ''}${rbImportHTML()}`;
+  if (!RB.students.length) return `<div class="rb-empty">${rbH(rbt('noStudents'))}<br><br><button class="rb-btn rb-btn-blue" data-rb="go-roster">${rbH(rbt('addStudentInStudents'))}</button></div>${RB.studentForm ? rbStudentFormHTML() : ''}${rbImportHTML()}`;
   const byName = (x, y) => x.name.localeCompare(y.name);
   const groups = ['frances', 'portugues', 'mandarim'].map(lg => ({ lg, list: RB.students.filter(s => s.language_app_key === lg).sort((a, b) => (a.status === 'arquivado') - (b.status === 'arquivado') || byName(a, b)) })).filter(g => g.list.length);
   const pendOf = s => (RB.summary[s.id] || {}).pendente || 0;
@@ -157,7 +157,7 @@ function rbStudentsHTML(){
   const todo = RB.students.filter(s => pendOf(s) > 0).sort(byName);
   const roster = `<div class="rb-todo"><span class="rb-todo-lbl">${rbH(rbt('toCheck'))}</span>${todo.length ? `<div class="rb-todo-list">${todo.map(s => `<button class="rb-stu${s.status === 'arquivado' ? ' is-archived' : ''}" data-rb="select" data-id="${rbH(s.id)}" aria-pressed="${RB.cur === s.id}">${rbH(s.name)}<span class="rb-pend" title="${rbH(rbt('toCheck'))}">${pendOf(s)}</span></button>`).join('')}</div>` : `<span class="rb-meta">${rbH(rbt('nothingToCheck'))}</span>`}</div>`;
   const s = rbStudentById(RB.cur);
-  return `<nav class="rb-roster" aria-label="${rbH(rbt('studentsAria'))}"><div class="rb-pickrow">${picker}</div>${roster}<div><button class="rb-link" data-rb="student-new">${rbH(rbt('addStudent'))}</button></div></nav>
+  return `<nav class="rb-roster" aria-label="${rbH(rbt('studentsAria'))}"><div class="rb-pickrow">${picker}</div>${roster}<div><button class="rb-link" data-rb="go-roster">${rbH(rbt('addStudentInStudents'))}</button></div></nav>
     ${rbDupHTML()}
     ${RB.studentForm ? rbStudentFormHTML() : ''}${RB.deleting ? rbDeletePanelHTML() : ''}
     <div id="rb-student">${s ? rbStudentPanelHTML(s) : ''}</div>${rbImportHTML()}`;
@@ -240,7 +240,7 @@ function rbStudentPanelHTML(s){
   const counts = [[sum.total, 'cItems'], [sum.aprovado, 'cApproved'], [sum.pendente, 'cToCheck'], [sum.cortado, 'cCut']];
   return `<div style="display:flex;flex-direction:column;gap:14px;">
     <div class="rb-head"><h3>${rbH(s.name)} <span class="rb-pill">${rbH(rbLangLabel(s.language_app_key))}${s.status === 'arquivado' ? ' · ' + rbH(rbt('archived')) : ''}</span></h3>
-      <div class="rb-head-actions"><button class="rb-link" data-rb="student-edit" data-id="${rbH(s.id)}">${rbH(rbt('editStudent'))}</button><button class="rb-btn rb-btn-blue" data-rb="class" data-id="${rbH(s.id)}">${rbH(rbt('openClass'))}</button></div></div>
+      <div class="rb-head-actions"><button class="rb-link" data-rb="go-roster" data-id="${rbH(s.id)}">${rbH(rbt('editStudentInStudents'))}</button><button class="rb-btn rb-btn-blue" data-rb="class" data-id="${rbH(s.id)}">${rbH(rbt('openClass'))}</button></div></div>
     <div class="rb-linkline">${rbLinkLineHTML(s)}</div>
     ${ready.length && rbHasTarget(s) ? `<div class="rb-ready"><span>${rbH(rbt('readyBanner', { n: ready.length }))}</span><button class="rb-btn rb-btn-blue" data-rb="generate-ready" data-id="${rbH(s.id)}">${rbH(rbt('generateReady'))}</button></div>` : ''}
     <div class="rb-counts" aria-live="polite">${counts.map(([v, k]) => `<div class="rb-count"><b>${v}</b><span>${rbH(rbt(k))}</span></div>`).join('')}</div>
@@ -481,6 +481,8 @@ function rbAfterStudentsRender(){
 }
 
 // ---------- formulários do aluno do Banco ----------
+// 173 (2026-12-06): este formulário ficou sem botão (cadastrar e editar a ficha passou para a aba Alunos,
+// shared/teacher-roster.js). O código fica até a próxima limpeza do Banco; não ligar de novo.
 function rbStudentFormHTML(){
   const f = RB.studentForm, edit = !!f.id;
   return `<div class="rb-newbox rb-edit" data-form="student">
@@ -895,6 +897,8 @@ function rbWire(wrap){
       else if (a === 'link'){ const pick = document.getElementById('rb-link-pick'); if (!pick) return; const { error } = await supabaseClient.rpc('link_review_bank_student', { p_bank_student_id: id, p_student_id: pick.value }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.linked_student_id = pick.value; await rbReloadCur(); rbRender(); showToast(rbt('linkedDone')); }
       else if (a === 'link-class'){ const pick = document.getElementById('rb-class-pick'); if (!pick) return; const { data, error } = await supabaseClient.rpc('link_review_bank_classroom', { p_bank_student_id: id, p_classroom_id: Number(pick.value) }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.classroom_id = Number(pick.value); s.linked_student_id = null; await rbReloadCur(); rbRender(); showToast(rbt('linkedClassDone', { n: data || 0 })); }
       else if (a === 'unlink'){ const { error } = await supabaseClient.rpc('unlink_review_bank_student', { p_bank_student_id: id }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.linked_student_id = null; s.classroom_id = null; rbRender(); showToast(rbt('unlinkedDone')); }
+      // 173 (2026-12-06): cadastrar e editar a ficha do aluno passou para a aba Alunos; o Banco fica só com os cartões.
+      else if (a === 'go-roster'){ if (typeof rosterOpenFromElsewhere === 'function') await rosterOpenFromElsewhere(id || null); }
       else if (a === 'student-new'){ RB.studentForm = { id: null, name: '', language_app_key: 'portugues', reference_language: 'en', agent_managed: false, lesson_dates: [] }; rbRender(); }
       else if (a === 'student-edit'){ const s = rbStudentById(id); RB.studentForm = { id: s.id, name: s.name, language_app_key: s.language_app_key, reference_language: s.reference_language, status: s.status, agent_managed: !!s.agent_managed, lesson_dates: (s.lesson_dates || []).slice(), notebook_id: s.notebook_id || null, notebook_orig: s.notebook_id || null, agenda_names: (s.agenda_names || []).slice(), last_entry_read: s.last_entry_read || '', last_orig: s.last_entry_read || null, agenda_orig: JSON.stringify(s.agenda_names || []), dates_orig: JSON.stringify((s.lesson_dates || []).slice().sort()), nbEditing: false }; RB.deleting = null; rbRender(); }
       else if (a === 'student-cancel'){ RB.studentForm = null; rbRender(); }

@@ -51,6 +51,15 @@
       + '<div class="nvd-eng-barras"><i style="--v:35%"></i><i style="--v:80%"></i><i style="--v:100%"></i><i style="--v:55%"></i></div></div>';
   }
 
+  // Cadastro de alunos na aba Alunos (173, 2026-12-09): "+ Novo aluno", abas Com conta | Ainda sem conta | Ex-alunos e o Convidar da ficha.
+  function cenaAlunosCadastro(){
+    return '<div class="nvd-tela nvd-cad"><div class="nvd-cad-topo"><i class="nvd-cad-tit"></i><b>' + esc(tr('students.roster.new')) + '</b></div>'
+      + '<div class="nvd-cad-abas"><span>' + esc(tr('students.roster.tab.account')) + '</span><span class="on">' + esc(tr('students.roster.tab.noAccount')) + '</span>'
+      + '<span>' + esc(tr('students.roster.tab.former')) + '</span></div>'
+      + '<div class="nvd-cad-linha"><i class="nvd-av"></i><i class="nvd-cad-nome"></i><u>' + esc(tr('students.roster.invite')) + '</u></div>'
+      + '<div class="nvd-cad-linha"><i class="nvd-av nvd-av-2"></i><i class="nvd-cad-nome curto"></i><u>' + esc(tr('students.roster.invite')) + '</u></div></div>';
+  }
+
   // para: 'professora' | 'aluna' | 'todos'. cena: função que devolve o HTML do desenho. artigo: slug na Central de Ajuda.
   var NOVIDADES_LISTA = [
     { id: 'mural-professora-2026-11', para: 'professora', cena: cenaMuralProfessora, artigo: 'novo-mural',
@@ -62,6 +71,8 @@
     // Só a admin vê a Visão Geral; a tela só chama mostrar() lá dentro.
     { id: 'engajamento-4-semanas-2026-12', para: 'professora', cena: cenaEngajamento4w, artigo: 'engajamento-4-semanas',
       titulo: 'novidades.engajamento4w.title', texto: 'novidades.engajamento4w.text' },
+    { id: 'alunos-cadastro-2026-12', para: 'professora', cena: cenaAlunosCadastro, artigo: 'cadastrar-alunos',
+      titulo: 'novidades.alunosCadastro.title', texto: 'novidades.alunosCadastro.text' },
   ];
 
   // ---------- Quem já viu ----------
