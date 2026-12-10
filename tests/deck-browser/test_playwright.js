@@ -352,12 +352,14 @@ const listRows = page => page.evaluate(() => Array.from(document.querySelectorAl
     await page.click('#review-deck-wrap [data-topbar-panel]');
     await page.waitForSelector('#deck-panel-modal [data-panel-open-note]');
     await page.waitForFunction(() => DECK_BROWSER.panel && DECK_BROWSER.panel.ctx);
+    await page.click('#deck-panel-modal [data-tagmenu-trigger]');
     const panel = await page.evaluate(() => ({
       overlay: !!document.querySelector('#deck-panel-modal.app-modal-overlay'), under: document.getElementById('review-deck-wrap').style.display === 'block',
       hash: location.hash, side: Array.from(document.querySelectorAll('#deck-panel-modal [data-panel-scope]')).map(b => b.textContent),
       active: document.querySelector('#deck-panel-modal [data-panel-scope].is-active').dataset.panelScope,
-      tags: Array.from(document.querySelectorAll('#deck-panel-modal [data-panel-tag]')).map(b => b.dataset.panelTag).sort(),
+      tags: Array.from(document.querySelectorAll('#deck-panel-modal [data-tagmenu-tag]')).map(b => b.dataset.tagmenuTag).sort(),
       cols: getComputedStyle(document.querySelector('#deck-panel-modal [data-panel-grid]')).gridTemplateColumns.split(' ').length }));
+    await page.keyboard.press('Escape');
     check(lang + ' Painel abre em janela por cima da tela do Deck', panel.overlay && panel.under && panel.hash === '#/review/decks/9001/panel', panel);
     check(lang + ' Painel: 3 colunas (filtros, lista, editor)', panel.cols === 3, panel.cols);
     check(lang + ' Painel: lateral com os Decks, começando no Deck aberto', panel.side.includes('Todos os Decks') && panel.side.includes('Meus Decks') && panel.side.includes('Trilha de Estudo') && panel.active === '9001', panel);
@@ -367,11 +369,26 @@ const listRows = page => page.evaluate(() => Array.from(document.querySelectorAl
     await page.fill('[data-panel-search]', 'pão');
     check(lang + ' busca pelo verso (pão -> 1)', (await listRows(page)).length === 1);
     await page.fill('[data-panel-search]', '');
-    await page.click('#deck-panel-modal [data-panel-tag="verbo"]');
-    check(lang + ' filtro #verbo -> 2', (await listRows(page)).length === 2);
-    await page.click('#deck-panel-modal [data-panel-tag="comida"]');
+    await page.click('#deck-panel-modal [data-tagmenu-trigger]');
+    const tm0 = await page.evaluate(() => ({ open: !!document.querySelector('[data-tagmenu-pop]'), exp: document.querySelector('[data-tagmenu-trigger]').getAttribute('aria-expanded'), search: !!document.querySelector('[data-tagmenu-search]'),
+      counts: Object.fromEntries(Array.from(document.querySelectorAll('[data-tagmenu-tag]')).map(b => [b.dataset.tagmenuTag, b.querySelector('.deck-tagmenu-n').textContent])),
+      fixed: getComputedStyle(document.querySelector('[data-tagmenu-pop]')).position }));
+    check(lang + ' menu de tags abre (aria-expanded, fixo por cima, sem busca com menos de 10 tags)', tm0.open && tm0.exp === 'true' && tm0.fixed === 'fixed' && !tm0.search, tm0);
+    check(lang + ' menu de tags mostra quantos cartões cada tag tem', tm0.counts.verbo === '2', tm0.counts);
+    await page.click('#deck-panel-modal [data-tagmenu-tag="verbo"]');
+    check(lang + ' filtro #verbo -> 2 (menu continua aberto)', (await listRows(page)).length === 2 && await page.evaluate(() => !!document.querySelector('[data-tagmenu-pop]') && document.querySelector('[data-tagmenu-tag="verbo"]').getAttribute('aria-selected') === 'true'));
+    await page.click('#deck-panel-modal [data-tagmenu-tag="comida"]');
     check(lang + ' 2 tags = OU -> 3', (await listRows(page)).length === 3);
-    await page.click('#deck-panel-modal [data-panel-tag="verbo"]'); await page.click('#deck-panel-modal [data-panel-tag="comida"]');
+    await page.keyboard.press('ArrowDown');
+    check(lang + ' setas andam entre as tags do menu', await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('deck-tagmenu-row')));
+    await page.keyboard.press('Escape');
+    const tm1 = await page.evaluate(() => ({ closed: !document.querySelector('[data-tagmenu-pop]'), panel: !!document.getElementById('deck-panel-modal'), focus: document.activeElement && document.activeElement.hasAttribute('data-tagmenu-trigger'),
+      count: document.querySelector('.deck-tagmenu-count')?.textContent, pills: Array.from(document.querySelectorAll('[data-tagmenu-rm]')).map(b => b.dataset.tagmenuRm).sort().join() }));
+    check(lang + ' Esc fecha só o menu e devolve o foco; botão com 2 e pílulas das tags escolhidas', tm1.closed && tm1.panel && tm1.focus && tm1.count === '2' && tm1.pills === 'comida,verbo', tm1);
+    await page.click('#deck-panel-modal [data-tagmenu-rm="comida"]');
+    check(lang + ' × da pílula tira a tag (verbo -> 2)', (await listRows(page)).length === 2);
+    await page.click('#deck-panel-modal [data-tagmenu-clear]');
+    check(lang + ' Limpar tira todas as tags (4)', (await listRows(page)).length === 4 && await page.evaluate(() => !document.querySelector('[data-tagmenu-rm]') && !document.querySelector('.deck-tagmenu-count')));
     await page.click('#deck-panel-modal [data-panel-state="Aprendendo"]');
     check(lang + ' filtro de estado Aprendendo -> 0', (await listRows(page)).length === 0);
     await page.click('#deck-panel-modal [data-panel-state="all"]');
@@ -435,7 +452,9 @@ const listRows = page => page.evaluate(() => Array.from(document.querySelectorAl
     await page.evaluate(() => backToDeckTable());
     await page.click('#review-deck-topbar-home [data-topbar-panel]');
     await page.waitForSelector('#deck-panel-modal [data-panel-open-note]');
-    const root = await page.evaluate(() => ({ scope: DECK_BROWSER.panel.scopeId, hash: location.hash, chips: Array.from(document.querySelectorAll('#deck-panel-modal [data-panel-tag]')).map(b => b.dataset.panelTag) }));
+    await page.click('#deck-panel-modal [data-tagmenu-trigger]');
+    const root = await page.evaluate(() => ({ scope: DECK_BROWSER.panel.scopeId, hash: location.hash, chips: Array.from(document.querySelectorAll('#deck-panel-modal [data-tagmenu-tag]')).map(b => b.dataset.tagmenuTag) }));
+    await page.keyboard.press('Escape');
     check(lang + ' Painel da tela inicial: todos os Decks', root.scope === 'lang' && root.hash === '#/review/decks/lang/panel', root);
     check(lang + ' sem botões unidade-*/licao-*', !root.chips.some(t => /^(unidade|licao)-/.test(t)), root.chips.slice(0, 30));
     await page.fill('[data-panel-search]', 'licao-1');

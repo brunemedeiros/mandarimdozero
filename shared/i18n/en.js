@@ -1075,6 +1075,12 @@ window.I18N_CATALOG['en'] = {
   'review.panel.tags': 'Tags', // ALTA -- Revisão nova
   'review.panel.noTags': 'No tags.', // ALTA -- Revisão nova
   'review.panel.manageTags': 'Manage tags', // ALTA -- Revisão nova
+  'review.panel.tagFilter': 'Filter by tag', // ALTA -- menu de tags (2026-12-10)
+  'review.panel.tagSearch': 'Search tags', // ALTA -- menu de tags (2026-12-10)
+  'review.panel.tagNone': 'No tags found.', // ALTA -- menu de tags (2026-12-10)
+  'review.panel.tagDone': 'Done', // ALTA -- menu de tags (2026-12-10)
+  'review.panel.tagClear': 'Clear', // ALTA -- menu de tags (2026-12-10)
+  'review.panel.tagRemove': 'Remove tag {tag}', // ALTA -- menu de tags (2026-12-10)
   'review.panel.noMatch': 'No cards match this filter.', // ALTA -- Revisão nova
   'review.panel.emptyScope': 'No cards here yet. Study Path cards show up as you finish lessons.', // ALTA -- Revisão nova
   'review.panel.selectNamed': 'Select {name}', // ALTA -- Revisão nova
@@ -3596,6 +3602,8 @@ window.I18N_CATALOG['en'] = {
   // ---- Banco de Revisão (Professora > Cartões) ----
   'rb.sub.cards': 'Cards', // ALTA
   'rb.sub.bank': 'Review Bank', // ALTA
+  'rb.openForNoStudent': 'This student has no Review Bank record in this language yet. Pick a student from the list.', // ALTA
+  'rb.openForNoClass': 'This class is not linked to a Review Bank record in this language yet. Pick one from the list.', // ALTA
   'rb.intro': 'Everything that comes out of your class notebooks. Pick a student, then approve or cut items. Items for students with an account become cards in Teacher cards. Items with a doubt stay in Pending for you to check.', // ALTA
   'rb.autoLabel': 'Create cards automatically', // ALTA
   'rb.autoOn': 'Automatic creation is on.', // ALTA
@@ -4362,7 +4370,7 @@ window.I18N_CATALOG['en'] = {
   'mural.manage.filter': 'Search by name or @', // ALTA
   'mural.manage.saveMembers': 'Save students', // ALTA
   'mural.manage.saved': 'Class updated!', // ALTA
-  'mural.manage.link': 'Class link', // ALTA
+  'mural.manage.link': 'Invite link', // ALTA
   'mural.manage.linkHint': 'Whoever opens the link joins the class and, if not your student yet, becomes one.', // ALTA
   'mural.manage.linkCreate': 'Create class link', // ALTA
   'mural.manage.linkWhatsText': 'Hi! This is the link for the {name} class. Just open it and join: {url}', // ALTA
@@ -4646,7 +4654,7 @@ window.I18N_CATALOG['en'] = {
   'novidades.fichaAulas.title': 'The student profile is now complete', // ALTA
   'novidades.fichaAulas.text': 'The profile now shows the classes taken, attendance, the homework from the last class, the next class and buttons for Meet and the notebook.', // ALTA
   'novidades.muralAluna.title': 'Your board has new shortcuts', // ALTA
-  'novidades.muralAluna.text': 'Today\'s review, your notebook and the class link now live on your board, all in one place.', // ALTA
+  'novidades.muralAluna.text': 'Today\'s review now lives on your board. Once your teacher adds them, your notebook and the class link show up here too.', // ALTA
   'gate.signup.withEmail': 'Continue with email', // ALTA
   'gate.signup.dataTitle': 'Your details', // ALTA
   'gate.signup.dataSub': 'Your name and your @ appear on your profile.', // ALTA
