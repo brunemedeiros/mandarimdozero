@@ -1072,6 +1072,12 @@ window.I18N_CATALOG['en'] = {
   'review.panel.tags': 'Tags', // ALTA -- Revisão nova
   'review.panel.noTags': 'No tags.', // ALTA -- Revisão nova
   'review.panel.manageTags': 'Manage tags', // ALTA -- Revisão nova
+  'review.panel.tagFilter': 'Filter by tag', // ALTA -- menu de tags (2026-12-10)
+  'review.panel.tagSearch': 'Search tags', // ALTA -- menu de tags (2026-12-10)
+  'review.panel.tagNone': 'No tags found.', // ALTA -- menu de tags (2026-12-10)
+  'review.panel.tagDone': 'Done', // ALTA -- menu de tags (2026-12-10)
+  'review.panel.tagClear': 'Clear', // ALTA -- menu de tags (2026-12-10)
+  'review.panel.tagRemove': 'Remove tag {tag}', // ALTA -- menu de tags (2026-12-10)
   'review.panel.noMatch': 'No cards match this filter.', // ALTA -- Revisão nova
   'review.panel.emptyScope': 'No cards here yet. Study Path cards show up as you finish lessons.', // ALTA -- Revisão nova
   'review.panel.selectNamed': 'Select {name}', // ALTA -- Revisão nova

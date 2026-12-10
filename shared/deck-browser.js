@@ -1153,7 +1153,7 @@ function renderDeckPanelSide(){
       ${archivedCount ? `<button type="button" class="deck-panel-side-item ${p.archived ? 'is-active' : ''}" data-panel-archived>${escapeHTML(t('review.panel.archived', { n: archivedCount }))}</button>` : ''}
     </div>
     <div class="deck-panel-side-group"><div class="deck-panel-side-label">${escapeHTML(t('review.panel.tags'))}</div>
-      ${tags.length ? tags.map(t => `<button type="button" class="deck-panel-side-item ${p.tags.includes(t) ? 'is-active' : ''}" data-panel-tag="${escapeHTML(t)}" aria-pressed="${p.tags.includes(t) ? 'true' : 'false'}" title="#${escapeHTML(t)}">${escapeHTML(friendlyTagLabel(t))}</button>`).join('') : `<p class="profile-edit-hint deck-panel-side-empty">${escapeHTML(t('review.panel.noTags'))}</p>`}
+      ${tags.length ? `<div class="deck-tagmenu" data-panel-tagmenu></div>` : `<p class="profile-edit-hint deck-panel-side-empty">${escapeHTML(t('review.panel.noTags'))}</p>`}
       ${logged ? `<button type="button" class="deck-panel-side-item deck-panel-side-link ${p.mode === 'tags' ? 'is-active' : ''}" data-panel-manage-tags>${escapeHTML(t('review.panel.manageTags'))}</button>` : ''}
     </div>`;
   body.querySelectorAll('[data-panel-scope]').forEach(b => b.addEventListener('click', () => {
@@ -1170,16 +1170,127 @@ function renderDeckPanelSide(){
     p.archived = !p.archived; p.state = 'all';
     renderDeckPanelSide(); renderDeckPanelList();
   });
-  body.querySelectorAll('[data-panel-tag]').forEach(b => b.addEventListener('click', () => {
-    const t = b.dataset.panelTag;
-    const i = p.tags.indexOf(t);
-    if (i >= 0) p.tags.splice(i, 1); else p.tags.push(t);
-    renderDeckPanelSide(); renderDeckPanelList();
-  }));
+  const tagHost = body.querySelector('[data-panel-tagmenu]');
+  if (tagHost){
+    const notes = deckBrowserPanelNotes();
+    renderDeckTagMenu(tagHost, tags.map(tag => ({ tag, n: notes.filter(n => n.tags.includes(tag)).length })));
+  }
   body.querySelector('[data-panel-manage-tags]')?.addEventListener('click', () => {
     p.mode = 'tags'; p.activeKey = null;
     renderDeckPanelSide(); renderDeckPanelList(); renderDeckPanelEditor();
   });
+}
+
+// Filtro por tag em menu suspenso (aprovado pela autora em 2026-12-10; regras em .claude/rules/menus-suspensos.md):
+// botão "Filtrar por tag" com o número escolhido, as tags escolhidas em pílulas com × e "Limpar", e o menu com
+// caixinhas, quantos cartões cada tag tem, busca só com 10 tags ou mais e "Pronto". Abre para cima quando não cabe.
+// Só redesenha o próprio menu e a lista de cartões (a busca não perde o que foi digitado).
+const DECK_TAG_MENU_SEARCH_MIN = 10;
+function renderDeckTagMenu(host, items){
+  const p = DECK_BROWSER.panel;
+  const ui = host.__tagMenu || (host.__tagMenu = { open: false, q: '' });
+  const label = (tag) => friendlyTagLabel(tag);
+  const searchOn = items.length >= DECK_TAG_MENU_SEARCH_MIN;
+  const q = searchOn ? ui.q.trim().toLowerCase() : '';
+  const shown = q ? items.filter(it => (it.tag + ' ' + label(it.tag)).toLowerCase().includes(q)) : items;
+  const rowHTML = (it) => {
+    const on = p.tags.includes(it.tag);
+    return `<button type="button" class="deck-tagmenu-row ${on ? 'is-on' : ''}" role="option" aria-selected="${on}" data-tagmenu-tag="${escapeHTML(it.tag)}" title="#${escapeHTML(it.tag)}"><span class="deck-tagmenu-box" aria-hidden="true">${on ? '✓' : ''}</span><span class="deck-tagmenu-name">${escapeHTML(label(it.tag))}</span><span class="deck-tagmenu-n">${it.n}</span></button>`;
+  };
+  host.classList.toggle('is-open', ui.open);
+  host.innerHTML = `
+    <button type="button" class="deck-tagmenu-trigger" aria-haspopup="listbox" aria-expanded="${ui.open}" data-tagmenu-trigger>
+      <span class="deck-tagmenu-label">${escapeHTML(t('review.panel.tagFilter'))}${p.tags.length ? ` <span class="deck-tagmenu-count">${p.tags.length}</span>` : ''}</span><span class="deck-tagmenu-arrow" aria-hidden="true">▾</span>
+    </button>
+    ${p.tags.length ? `<div class="deck-tagmenu-pills">${p.tags.map(tag => `<button type="button" class="deck-tagmenu-pill" data-tagmenu-rm="${escapeHTML(tag)}" aria-label="${escapeHTML(t('review.panel.tagRemove', { tag: label(tag) }))}">${escapeHTML(label(tag))} <span class="deck-tagmenu-x" aria-hidden="true">×</span></button>`).join('')}<button type="button" class="deck-tagmenu-clear" data-tagmenu-clear>${escapeHTML(t('review.panel.tagClear'))}</button></div>` : ''}
+    ${ui.open ? `<div class="deck-tagmenu-pop" data-tagmenu-pop>
+      ${searchOn ? `<input type="search" class="deck-tagmenu-search" data-tagmenu-search placeholder="${escapeHTML(t('review.panel.tagSearch'))}" aria-label="${escapeHTML(t('review.panel.tagSearch'))}" value="${escapeHTML(ui.q)}" autocomplete="off">` : ''}
+      <div class="deck-tagmenu-list" role="listbox" aria-multiselectable="true" aria-label="${escapeHTML(t('review.panel.tags'))}">${shown.length ? shown.map(rowHTML).join('') : `<p class="deck-tagmenu-empty">${escapeHTML(t('review.panel.tagNone'))}</p>`}</div>
+      <div class="deck-tagmenu-foot"><button type="button" class="deck-tagmenu-done" data-tagmenu-done>${escapeHTML(t('review.panel.tagDone'))}</button></div>
+    </div>` : ''}`;
+  const redraw = (focusSel) => {
+    const list = host.querySelector('.deck-tagmenu-list');
+    const top = list ? list.scrollTop : 0;
+    renderDeckTagMenu(host, items);
+    const nl = host.querySelector('.deck-tagmenu-list'); if (nl) nl.scrollTop = top;
+    if (focusSel){ const el = host.querySelector(focusSel); if (el) el.focus({ preventScroll: true }); }
+  };
+  const close = (back) => {
+    ui.open = false; ui.q = '';
+    document.removeEventListener('pointerdown', host.__tagMenuOutside, true);
+    redraw(back ? '[data-tagmenu-trigger]' : null);
+  };
+  const toggleTag = (tag) => {
+    const i = p.tags.indexOf(tag);
+    if (i >= 0) p.tags.splice(i, 1); else p.tags.push(tag);
+    renderDeckPanelList();
+  };
+  host.querySelector('[data-tagmenu-trigger]').addEventListener('click', () => {
+    if (ui.open){ close(true); return; }
+    ui.open = true;
+    redraw(searchOn ? '[data-tagmenu-search]' : '.deck-tagmenu-row');
+  });
+  host.querySelectorAll('[data-tagmenu-rm]').forEach(b => b.addEventListener('click', () => { toggleTag(b.dataset.tagmenuRm); redraw('[data-tagmenu-trigger]'); }));
+  host.querySelector('[data-tagmenu-clear]')?.addEventListener('click', () => { p.tags.splice(0); renderDeckPanelList(); redraw('[data-tagmenu-trigger]'); });
+  const pop = host.querySelector('[data-tagmenu-pop]');
+  if (!pop) return;
+  host.querySelectorAll('[data-tagmenu-tag]').forEach(b => b.addEventListener('click', () => {
+    const tag = b.dataset.tagmenuTag;
+    toggleTag(tag);
+    redraw(`[data-tagmenu-tag="${CSS.escape(tag)}"]`);
+  }));
+  host.querySelector('[data-tagmenu-done]').addEventListener('click', () => close(true));
+  const search = host.querySelector('[data-tagmenu-search]');
+  if (search) search.addEventListener('input', () => {
+    const pos = search.selectionStart;
+    ui.q = search.value;
+    redraw('[data-tagmenu-search]');
+    const ns = host.querySelector('[data-tagmenu-search]'); if (ns) ns.setSelectionRange(pos, pos);
+  });
+  pop.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(true); return; }
+    if (e.target === search && (e.key === 'Home' || e.key === 'End')) return;
+    if (window.MenusSuspensos) window.MenusSuspensos.setas(e, pop.querySelectorAll('.deck-tagmenu-row'));
+  });
+  deckTagMenuPlace(host, pop);
+  document.removeEventListener('pointerdown', host.__tagMenuOutside, true);
+  host.__tagMenuOutside = (e) => { if (!host.contains(e.target)) close(false); };
+  document.addEventListener('pointerdown', host.__tagMenuOutside, true);
+  // A coluna rola com o menu aberto: o menu acompanha o botão (ou fecha, se o botão saiu de vista).
+  if (!host.__tagMenuFollow){
+    host.__tagMenuFollow = (e) => {
+      const pp = host.querySelector('[data-tagmenu-pop]');
+      if (!host.isConnected){ window.removeEventListener('scroll', host.__tagMenuFollow, true); window.removeEventListener('resize', host.__tagMenuFollow); return; }
+      if (!pp || (e && e.target && pp.contains(e.target))) return;
+      deckTagMenuPlace(host, pp);
+    };
+    window.addEventListener('scroll', host.__tagMenuFollow, true);
+    window.addEventListener('resize', host.__tagMenuFollow);
+  }
+}
+
+// O menu fica por cima de tudo (position:fixed), porque a coluna das tags rola e cortaria o menu. Se algum
+// ancestral tiver transform, "fixed" passa a contar a partir dele: a sonda mede essa diferença e desconta.
+// Abre para cima quando não cabe embaixo e cabe mais em cima (regra 2); a lista encolhe até caber.
+function deckTagMenuPlace(host, pop){
+  const trig = host.querySelector('[data-tagmenu-trigger]');
+  const list = pop.querySelector('.deck-tagmenu-list');
+  if (!trig || !list) return;
+  pop.style.left = '0px'; pop.style.top = '0px'; pop.style.bottom = 'auto';
+  const origin = pop.getBoundingClientRect();
+  const g = trig.getBoundingClientRect();
+  const vh = window.innerHeight, gap = 6, edge = 8;
+  const extra = pop.offsetHeight - list.offsetHeight;
+  const listWant = Math.min(list.scrollHeight, 300);
+  const below = vh - g.bottom - gap - edge, above = g.top - gap - edge;
+  const up = below < extra + listWant && above > below;
+  const room = (up ? above : below) - extra;
+  list.style.maxHeight = Math.max(120, Math.min(listWant, room)) + 'px';
+  pop.style.width = g.width + 'px';
+  pop.style.left = (g.left - origin.left) + 'px';
+  const h = pop.offsetHeight;
+  pop.style.top = ((up ? g.top - gap - h : g.bottom + gap) - origin.top) + 'px';
+  host.toggleAttribute('data-abre-acima', up);
 }
 
 function renderDeckPanelList(){
