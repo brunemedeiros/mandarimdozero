@@ -234,6 +234,8 @@ Tudo em `shared/review-bank-student.js` (lado da aluna; vale para todos os sites
   (`adminOverviewRemindFor`, `shared/admin-overview.js`, pela pasta do site no registro). Teste novo `tests/central-de-controle/test_remind_for_unit.js` 8/8
   (7/8 com o código antigo).
 - P-126: a seção do P-086 acima dizia "precisa de novo deploy"; corrigido para a v3 publicada.
-- P-127: `REM_DRAFTS['pt-BR'].bySite.pt.C` (o C do /pt em português, sem "lição", espelho do inglês aprovado); texto aguarda a autora. Hoje só quem fala
+- P-127: `REM_DRAFTS['pt-BR'].bySite.pt.C` (o C do /pt em português, sem "lição", espelho do inglês aprovado); texto aprovado pela autora em 2026-12-10. Hoje só quem fala
   inglês faz o curso de português, então quase nunca aparece.
+- Banco do Vincent (português, produção, autorizado em 2026-12-10): `last_entry_read` de 23/09 para 04/12 (o arquivo do artifact importado
+  pela autora já trazia as aulas até 04/12), para a rotina da madrugada não reler o caderno desde setembro.
 - Testes: lembrete ui 60/60, núcleo 54/54, função 43/43, página sair 20/20, navegador 131/131; Visão Geral peças 94/94 e navegador 285/285; registro 90/90.
