@@ -11,7 +11,7 @@ arquivos um a um).
 | 1 | Importar/exportar do Anki (jszip, sql.js) só quando usado | ~0,2 s | baixo | feita (2026-11-28, junto com a 2) |
 | 2 | Cópia publicada sem comentários e espaços (.js e .css) | ~3 s | baixo a médio | aprovada (2026-11-28) |
 | 3 | Painéis Admin/Professora só ao abrir a aba | ~0,5 a 0,8 s (estimado) | médio | ADIADA pela dona (2026-11-30); mapa abaixo |
-| 4 | Conjugação (fr) e Hanzi Writer (zh) só na hora do uso; Ditados e Desafios ficaram fora (a lição e a trilha usam) | fr ~54 KB (~0,3 s, estimado); zh ~0 s no 4G lento, mas o zh deixa de esperar o jsdelivr | médio | zh feito na branch (2026-12-09); fr aguarda a dona |
+| 4 | Conjugação (fr) e Hanzi Writer (zh) só na hora do uso; Ditados e Desafios ficaram fora (a lição e a trilha usam) | fr ~54 KB (~0,3 s, estimado); zh ~0 s no 4G lento, mas o zh deixa de esperar o jsdelivr | médio | zh feito e NÃO publicado (dona, 2026-12-10); fr não feito |
 | 5 | Catálogo de textos por área (aluna x painel); no site em inglês, o pt-BR sem travar a abertura | 0,15 a 0,45 s | médio | aguarda a dona |
 
 ## Etapa 2: cópia publicada limpa
@@ -108,7 +108,7 @@ usa o corretor dos Ditados (`shared/core/familias/latina.js`), a trilha usa a li
 `courses/fr-pt-BR/layer.js` aplica as traduções dos verbos ao abrir e teria de ser reaplicada depois) e o Hanzi Writer do zh (10,5 KB).
 `desafios-admin.js` (9 KB, só a admin) seria Etapa 3. A dona pediu o mandarim primeiro.
 
-**zh, Hanzi Writer**: saiu do `<head>`; `carregarHanziWriter()` em `zh/app.js` busca do jsdelivr com o mesmo lacre (SRI) na 1ª vez que
+**zh, Hanzi Writer (feito, testado e NÃO publicado: a dona preferiu deixar como está, 2026-12-10; o código ficou no commit `798eeb50` da branch `claude/fervent-ptolemy-zm7fox` e foi desfeito no commit seguinte; para retomar, `git cherry-pick 798eeb50` e conferir os testes de novo)**: saiu do `<head>`; `carregarHanziWriter()` em `zh/app.js` busca do jsdelivr com o mesmo lacre (SRI) na 1ª vez que
 a aluna toca em ✍️ ou chega ao passo "Escrever" da lição de hanzi (o passo "Ver" já pede antes, para o "Escrever" abrir pronto). Enquanto
 chega: "Carregando a ordem dos traços..." (`loading.strokes`, pt-BR e en). Sem internet: os avisos de sempre (`zh.stroke.loadFailed`;
 no "Escrever", `zh.hanzi.writerNotLoaded` com Continuar) e a próxima vez tenta de novo. CSP sem mudança (o endereço já estava liberado em
@@ -118,3 +118,5 @@ de outro servidor no `<head>` segurava a página toda). Ganho real: o zh não de
 Testes: `tests/abertura-hanzi/test_playwright.js` 24/24 (novo); csp 12/12, publicacao 39/39, quase iguais 2770/2770, selos 152/152,
 xp zh 9/9, checkpoint-zh 26/26, pwa-cache 21/21, anki 14/14, core 61/61, sem português no en 6/6; i18n 2340/2359 com as mesmas 19
 falhas da `main` (chaves de outras conversas).
+
+Decisão da dona (2026-12-10): não publicar o zh; o francês (Conjugação) também não foi feito. Etapa 4 encerrada sem ir ao ar.
