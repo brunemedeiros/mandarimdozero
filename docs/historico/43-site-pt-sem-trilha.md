@@ -177,7 +177,8 @@ we cover in class, a few minutes a day. How about logging in today to take a loo
 - Migration `175_teacher_reminders_portugues` (o 174 já era da outra conversa, `174_gcal_list_drop_removed`): só troca `_reminder_check`;
   português deixa de ser `language_unavailable` e o A do português volta `no_cards`. **Staging: aplicada** (`20261210022654`); conferida com dados
   temporários desfeitos (C liberado até a regra seguinte, A = `no_cards`, B liberado, francês igual) e contagem/hash iguais antes e depois.
-  Produção: pendente (autorização da autora).
+  **Produção: aplicada** (`20261210024056`, autorizada pela autora em 2026-12-10); função igual à do Staging (mesmo hash), sem permissão para
+  `anon`/`authenticated`, nenhum lembrete gravado antes nem depois.
 - Tela: `shared/admin-reminder-ui.js` (nome do idioma pela pasta do site, via registro; `bySite.pt.C`; motivo `no_cards` em pt-BR e en),
   `shared/admin-overview.js` (botão também no português). Edge Function `admin-send-reminder`: `SITE_OF` com `portugues: 'pt'` (botão do e-mail
   leva ao /pt); **precisa de novo deploy** junto com a produção.
