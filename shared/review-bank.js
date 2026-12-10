@@ -240,7 +240,7 @@ function rbStudentPanelHTML(s){
   const counts = [[sum.total, 'cItems'], [sum.aprovado, 'cApproved'], [sum.pendente, 'cToCheck'], [sum.cortado, 'cCut']];
   return `<div style="display:flex;flex-direction:column;gap:14px;">
     <div class="rb-head"><h3>${rbH(s.name)} <span class="rb-pill">${rbH(rbLangLabel(s.language_app_key))}${s.status === 'arquivado' ? ' · ' + rbH(rbt('archived')) : ''}</span></h3>
-      <div class="rb-head-actions"><button class="rb-link" data-rb="go-roster" data-id="${rbH(s.id)}">${rbH(rbt('editStudentInStudents'))}</button><button class="rb-btn rb-btn-blue" data-rb="class" data-id="${rbH(s.id)}">${rbH(rbt('openClass'))}</button></div></div>
+      <div class="rb-head-actions"><button class="rb-link" data-rb="go-roster" data-id="${rbH(s.id)}">${rbH(rbt('editStudentInStudents'))}</button><button class="rb-btn rb-btn-blue" data-rb="class" data-id="${rbH(s.id)}"${typeof rbcFirstModeWithItems === 'function' && RB.itemsBy[s.id] && !rbcFirstModeWithItems(s, 'recap') ? ' disabled' : ''}>${rbH(rbt('openClass'))}</button></div></div>
     <div class="rb-linkline">${rbLinkLineHTML(s)}</div>
     ${ready.length && rbHasTarget(s) ? `<div class="rb-ready"><span>${rbH(rbt('readyBanner', { n: ready.length }))}</span><button class="rb-btn rb-btn-blue" data-rb="generate-ready" data-id="${rbH(s.id)}">${rbH(rbt('generateReady'))}</button></div>` : ''}
     <div class="rb-counts" aria-live="polite">${counts.map(([v, k]) => `<div class="rb-count"><b>${v}</b><span>${rbH(rbt(k))}</span></div>`).join('')}</div>

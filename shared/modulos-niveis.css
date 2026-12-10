@@ -30,6 +30,10 @@
   padding:14px 16px; cursor:pointer; font-family: var(--font-body); transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, opacity .15s ease;
 }
 .level-list-item:hover{ border-color: var(--imperial-gold); }
+/* Nível sem módulos ("Em breve"): desativado, no visual da opção C dos cartões da Revisão (autora, 2026-12-04). */
+.level-list-item:disabled{ cursor:not-allowed; border-color:transparent; background:rgba(127,110,80,.08); }
+.level-list-item:disabled:hover{ border-color:transparent; }
+.level-list-item:disabled .level-list-badge, .level-list-item:disabled .level-list-title{ opacity:.5; }
 .level-list-item.active{ background: color-mix(in srgb, var(--seal-red) 8%, var(--paper)); border-color: var(--seal-red); }
 .level-list-badge{
   flex-shrink:0; width:44px; height:44px; border-radius:12px; background: var(--paper-warm);
