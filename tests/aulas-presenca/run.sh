@@ -92,3 +92,9 @@ $P aulas94 -f "$MIG/180_gcal_copy_takes_over.sql" >/dev/null
 $P aulas94 -f "$MIG/180_gcal_copy_takes_over.sql" >/dev/null
 psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_176.sql" 2>&1 | grep -v '^\s*$' | grep -E 'FALHOU|verificações|ERROR'
 for t in 117 133 134 138 173; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
+# 181: trava por evento (P-120), link da ficha aceito por conta de outra ficha (P-128), permissão do Banco (P-131).
+$P aulas94 -f "$MIG/181_alunos_cadastro_revisao.sql" >/dev/null
+$P aulas94 -f "$MIG/181_alunos_cadastro_revisao.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_181.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+for t in 117 133 134 138 173 176; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
+bash "$HERE/concorrencia_181/run.sh"

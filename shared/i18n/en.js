@@ -3232,6 +3232,8 @@ window.I18N_CATALOG['en'] = {
   'students.roster.match.text': '{conta} already has a record without an account: "{name}", with the saved classes from Google Calendar and Notion. Link the account to that record instead of creating another one?', // ALTA
   'students.roster.match.yes': 'Link to record', // ALTA
   'students.roster.match.no': 'Create a new record', // ALTA
+  'students.roster.conflict': 'The invite was accepted by {name}, who already has another record. To join the two, use "Merge into one…" under "Possible duplicates" in the Review Bank.', // ALTA
+  'students.roster.err.link': 'The record was saved, but the account could not be linked (the link must be active in this language). Try again.', // ALTA
   'students.roster.f.newTitle': 'New student', // ALTA
   'students.roster.f.editTitle': "{name}'s record", // ALTA
   'students.roster.f.name': 'Name', // ALTA
@@ -3329,6 +3331,7 @@ window.I18N_CATALOG['en'] = {
   'students.remove.title': 'Remove the link with {name}?', // ALTA
   'students.remove.text': 'Progress and history are kept. You can link again later. The person just stops appearing in your list.', // ALTA
   'students.remove.confirm': 'Remove link', // ALTA
+  'students.removeFailed': 'Could not remove the link right now. Nothing changed; please try again.', // ALTA
   'students.removed': 'Link removed.', // ALTA
   'students.ind.last': 'Last study', // ALTA
   'students.ind.lastAccess': 'last access: {when}', // ALTA
