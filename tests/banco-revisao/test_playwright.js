@@ -466,6 +466,7 @@ const BANK_STUB = (who, appKey) => {
       else { await page.keyboard.press('Space'); await page.keyboard.press('3'); await page.waitForSelector('#rb-class .rb-end'); L('fim da rodada com placar', await ev(() => document.querySelector('#rb-class .rb-score').textContent.includes('/'))); }
       await shot('modo-aula-fim');
       L('Modo aula: chips de categoria com contagem aparecem (Tudo + as que têm item)', await ev(() => { const b = [...document.querySelectorAll('#rb-class .rb-cats button')]; return b.length >= 2 && /\(\d+\)/.test(b[0].textContent) && b[0].getAttribute('aria-pressed') === 'true'; }));
+      L('Modo aula: os chips de categoria ficam na mesma coluna da barra e dos tracinhos (nada colado na borda)', await ev(() => { const c = document.querySelector('#rb-class .rb-cats'), b = document.querySelector('#rb-class .rb-class-bar'), d = document.querySelector('#rb-class .rb-dots'); if (!c || !b) return false; const cr = c.getBoundingClientRect(), br = b.getBoundingClientRect(); return Math.abs(cr.left - br.left) <= 1 && (!d || Math.abs(cr.left - d.getBoundingClientRect().left) <= 1); }));
       await shot('modo-aula-categorias');
       await page.click('#rb-class [data-c="close"]');
       await page.click('.rb-tabs [data-t=aulas]');

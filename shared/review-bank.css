@@ -350,7 +350,8 @@
 @media (max-width: 899px){ .rb .p-busca-select .p-grupo-entrada input{ font-size:16px; } }
 
 /* Categorias do Modo aula (2026-11-30): chips abaixo da barra; selecionado = caixa da marca do Banco. */
-.rb-cats{ display:flex; flex-wrap:wrap; gap:6px; padding:8px 16px 0; }
+/* mesma coluna da barra e dos tracinhos (1000px centralizada), senão os chips ficam colados na borda da tela */
+.rb-cats{ display:flex; flex-wrap:wrap; gap:6px; max-width:1000px; width:100%; margin:0 auto; padding:8px 0 0; }
 .rb-cats button{ font:inherit; font-weight:700; font-size:13px; border:1px solid var(--paper-line); background:var(--paper-warm); color:var(--ink); padding:6px 12px; border-radius:99px; cursor:pointer; }
 .rb-cats button[aria-pressed="true"]{ background:var(--rb-box); color:var(--rb-on-box); border-color:var(--rb-box); font-weight:800; }
 /* Modo aula (2026-12-01): letras da correção esperada marcadas na resposta e idioma estudado colorido na explicação */
