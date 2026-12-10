@@ -86,6 +86,8 @@ Se uma regra deste arquivo ficar específica de uma pasta, mova-a para `.claude/
   SQL etc. saem no passo "Tira do pacote" de `.github/workflows/deploy-pages.yml`. Pasta nova interna entra nessa lista. Guarda: `tests/publicacao/`.
 - **Nada que identifique aluno nos arquivos do repositório** (autora, 2026-12-04; o repositório é público): nunca escrever nome completo,
   sobrenome, @ do site, e-mail nem código de caderno (Google Doc) de aluno. Em documento e comentário: primeiro nome ou iniciais ("Luana B."); em teste: nome inventado.
+- **Tarefa agendada e cópia no repositório andam juntas** (autora, 2026-12-09): quem muda o texto de uma tarefa agendada atualiza a cópia no repositório
+  (e vice-versa) no mesmo PR; lista e passos em `.claude/rules/rotinas-agendadas.md`.
 - **Cadernos dos alunos** (pedido da dona, 2026-11-09): nunca criar caderno (Google Doc) novo nem trocar o `notebook_id` de um aluno sem aprovação explícita dela; sugerir é permitido.
 - Branch antiga que ainda acrescenta seções no fim do `CLAUDE.md`: no conflito, ficar com o `CLAUDE.md` da `main` e
   mover o texto novo para `docs/historico/` (e as regras curtas para `.claude/rules/` ou para cá). Nada se descarta.
@@ -109,7 +111,7 @@ Se uma regra deste arquivo ficar específica de uma pasta, mova-a para `.claude/
 ## Índice
 
 - Regras por área (carregam sozinhas): `.claude/rules/` -- frontend-fr-zh, flashcards-motor, decks-review,
-  supabase, i18n, conteudo-trilha, audio-tts, testes, admin-professora, painel-design-system, email, xp, onde-fica-cada-coisa, menus-suspensos, novidades.
+  supabase, i18n, conteudo-trilha, audio-tts, testes, admin-professora, painel-design-system, email, xp, onde-fica-cada-coisa, menus-suspensos, novidades, rotinas-agendadas.
 - Skills do projeto: `migration-supabase`, `notas-de-realidade`, `criar-desafios`, `audio-tts`,
   `teste-navegador`, `registrar-entrega`.
 - Agentes (`.claude/agents/`, `model:` pela dificuldade): `regressao` (haiku, roda testes),
