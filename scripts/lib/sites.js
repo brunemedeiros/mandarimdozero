@@ -19,4 +19,18 @@ function discoverSites(root){
     .sort((a, b) => (a.site < b.site ? -1 : a.site > b.site ? 1 : 0));
 }
 
-module.exports = { discoverSites, ROOT };
+// Site SEM trilha (lista de aulas vazia em <site>/content.js): hoje o /pt, que nasce só com a Revisão e os cartões da professora
+// (decisão da dona, 2026-11-29; docs/i18n/pt-sem-trilha-plano.md). As ferramentas do currículo (chaves congeladas, ids publicados,
+// mapa do robô de avisos) só valem para site COM aulas; quando o /pt ganhar aulas, ele entra sozinho (2026-12-09).
+function siteHasTrail(site, root){
+  const r = root || ROOT;
+  const f = path.join(r, site, 'content.js');
+  if (!fs.existsSync(f)) return false;
+  const ctx = require('vm').createContext({});
+  try { require('vm').runInContext(fs.readFileSync(f, 'utf8') + '\n;this.__n = (typeof UNITS !== "undefined" && UNITS) ? UNITS.length : 0;', ctx); }
+  catch (e) { return true; } // conteúdo que só roda com a camada do curso: trata como site com aulas (como antes)
+  return ctx.__n > 0;
+}
+function discoverTrailSites(root){ return discoverSites(root).filter(s => siteHasTrail(s.site, root)); }
+
+module.exports = { discoverSites, discoverTrailSites, siteHasTrail, ROOT };

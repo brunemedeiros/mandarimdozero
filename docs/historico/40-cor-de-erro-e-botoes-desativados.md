@@ -190,3 +190,26 @@ vazio, Manual da unidade do zh). Decisões:
 - Testes: novo `tests/missoes-do-dia/test_troca_missao_impossivel.js` 27/27 (fr/zh/pt); Mural 688/688 (sem Revisar quando não há
   cartão para hoje, com Revisar quando há); módulos e níveis 91/91 (A2 desativado); missões animadas 61/61; lote 5e 10/10; quase
   iguais 2770/2770; painel-professora 913/913; banco-revisao playwright 930/930. Google Agenda não tem teste automático.
+
+## Testes desatualizados da bateria semanal de 06/12 (2026-12-09, pedido da autora)
+A bateria de 06/12 (`trig_01DwzMF8pwB5srrdCMQ6UQC5`) apontou 14 falhas; rerodadas em 09/12 na `main`:
+- **Já resolvida por outra conversa:** `css-comum/test_cascata` (12/12, commit 3b856d92).
+- **Consertadas aqui (só testes e scripts de apoio, nada do site nem do servidor):**
+  - Site SEM trilha (`/pt`, lista de aulas vazia): `scripts/lib/sites.js` ganhou `siteHasTrail`/`discoverTrailSites`; `congelar_chaves`,
+    `ids_publicados` e `gerar_mapa_cron` (que também quebravam) e os testes de `curriculo-ids` só olham sites com aulas; o `/pt` entra
+    sozinho quando tiver aulas. `curriculo-ids` 38/38, 24/24, 26/26; os três `--conferir` voltam a funcionar.
+  - Imitação de elemento sem `setAttribute` (menu "Mais", 2026-11-29): `curso-progresso` (47/47, 124/124), `i18n/test_ui_language_persistence`
+    (39/39), `p1-memoria-por-idioma` (67/67).
+  - Funções novas fora da lista carregada pelos testes: `classReviewCategory`/`classCardCategory` (categorias, 01/12) em
+    `tests/fase-e/harness.js` e `fase-i` (67/67); `speedReviewPool` (contagem da Revisão rápida, 04/12) em `k2f/test_unit` (58/58).
+  - `revisao-seguranca` A3: opção achada pelo texto sem o número do atalho (`speedOptionText`) e "Failed to fetch" (rede bloqueada de
+    propósito no teste) fora dos erros de página: 26/26; pasta inteira verde.
+  - `i18n`: textos aprovados anotados (`progImp.*` do Trazer meu progresso, `answerPanel.almost`; iguais em pt e en de propósito:
+    `answerPanel.teacher`, `courseMenu.speak.en`, `courses.betaEn`, `courses.group.en`): 2337/2337.
+  - Regressão: os 33 testes que usam o `harness` comum e os 5 que usam a lista de sites, todos verdes.
+- **Deixadas falhando de propósito (não são teste desatualizado):**
+  - `banco-revisao/test_agent_core` (49/50): a rotina automática do Banco roda uma cópia do código anterior ao português ligado (04/12).
+    Consertar = regerar `engine.generated.mjs` e publicar de novo a função `review-bank-agent` (produção): fica com a conversa do
+    `/pt` ou com autorização da autora.
+  - `registro/test_registry` (89/90): "Escrever lembrete" da Visão Geral pula o português (decisão da autora em 2026-11-29: "até o site
+    pt abrir") e os rascunhos só têm "francês/mandarim"; o site pt abriu em 04/12. Decisão pendente da autora (textos para o português).
