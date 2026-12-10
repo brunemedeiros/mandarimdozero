@@ -46,7 +46,9 @@ check('o material do controle é diferente do material do erro', controles.every
 check('o material e o contexto não trazem a resposta (o texto do problema esperado)', erros.every(c => !JSON.stringify([c.material, c.contexto]).includes(c.esperado.problema)));
 check('uns 25 a 40 casos de erro', erros.length >= 25 && erros.length <= 40, erros.length);
 check('fichas de várias áreas (T, E, N, P, R, V, M)', ['T', 'E', 'N', 'P', 'R', 'V', 'M'].every(a => erros.some(c => c.ficha.startsWith(a))));
-check('as 8 unidades do módulo 1 aparecem', UNIDADES.size === 8 && [...UNIDADES].every(u => casos.some(c => c.unidade === u)));
+// Os casos vêm dos erros achados no módulo 1 (decisão 382); rascunhos novos (ex.: a unidade 9, A1-4) entram quando tiverem erro achado.
+const MODULO1 = ['A1-1', 'A1-2', 'A1-9', 'A1-g12', 'A1-3', 'A1-g1', 'A1-22', 'A1-g11'];
+check('as 8 unidades do módulo 1 aparecem', MODULO1.every(u => UNIDADES.has(u) && casos.some(c => c.unidade === u)));
 
 console.log('== montar_lote.js');
 const { lote, gabarito } = L.montarLote(casos, { semente: 1 });

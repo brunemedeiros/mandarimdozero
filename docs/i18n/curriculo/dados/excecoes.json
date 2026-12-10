@@ -348,6 +348,22 @@
         382
       ],
       "observacao": "pergunta da profissão em \"Dizer a profissão\" (vale também para Tu fais quoi (dans la vie) ?); aprovada pela dona (382), que não aceita ensinar faire antes da unidade 7"
+    },
+    {
+      "expressao": "combien de",
+      "tipo": "expressao_fixa",
+      "unidades": [
+        "A1-4"
+      ],
+      "chaves": [],
+      "cartao_em": [
+        {
+          "palavra": "combien",
+          "unidade": "A1-28"
+        }
+      ],
+      "decisoes": [],
+      "observacao": "pergunta Tu as combien de frères ? (resposta J'ai deux frères.) no diálogo informal de \"Apresentar a família\": versão grátis de combien de da \"Gramática: palavras interrogativas (pessoas)\" (decisões 126 e 136); o cartão combien só vem em \"Perguntar o preço e pagar\"; aguarda o OK da dona"
     }
   ],
   "unidades_acima_do_limite": [

@@ -1,0 +1,2411 @@
+{
+ "_doc": "Rascunho da unidade 9, a primeira do módulo \"Família e pessoas próximas\", \"Apresentar a família\" (A1-4, M2.1), no formato da lição curta, com as unidades 5 e 7 como modelo (decisões 338 a 387 e as fichas de docs/i18n/curriculo/aprendizados.md). 3 lições de cartões (ids publicados nuclear, irmaos e completa reaproveitados, decisão 284) + 2 lições de diálogo (ids novos). O Ponto de verificação (checkpoint publicado) fica para depois, como no módulo 1. Versões grátis: mon / ma (N12) e son / sa de \"Gramática: possessivos\"; plural no artigo e pas de de \"Gramática: artigos e plural\"; combien de de \"Gramática: palavras interrogativas (pessoas)\" (decisões 126 e 136). Validar com node docs/i18n/curriculo/piloto-m1/A1-4/validar.js.",
+ "status": "rascunho (aguarda a dona)",
+ "formato": "licao-curta",
+ "unidade": {
+  "id": "A1-4",
+  "modulo": "A1-m7",
+  "posicao": "M2.1",
+  "titulo": {
+   "pt-BR": "Apresentar a família",
+   "en": null
+  },
+  "funcao": "apresentar os pais, os irmãos, os filhos e o casal (mon / ma / mes, c'est x il / elle est), perguntar e responder se tem irmãos e filhos (Tu as / Vous avez des frères et sœurs ?, Je n'ai pas de frère.), no informal e no formal"
+ },
+ "cartoes": [
+  {
+   "chave": "A1-4-v0",
+   "fr": "la famille",
+   "traducao": {
+    "pt-BR": "a família",
+    "en": null
+   },
+   "licao": "nuclear",
+   "origem": "publicado"
+  },
+  {
+   "chave": "A1-4-v1",
+   "fr": "le père",
+   "traducao": {
+    "pt-BR": "o pai",
+    "en": null
+   },
+   "licao": "nuclear",
+   "origem": "publicado"
+  },
+  {
+   "chave": "A1-4-v2",
+   "fr": "la mère",
+   "traducao": {
+    "pt-BR": "a mãe",
+    "en": null
+   },
+   "licao": "nuclear",
+   "origem": "publicado"
+  },
+  {
+   "chave": "A1-4-v5",
+   "fr": "les parents",
+   "traducao": {
+    "pt-BR": "os pais",
+    "en": null
+   },
+   "licao": "nuclear",
+   "origem": "publicado"
+  },
+  {
+   "chave": "nova",
+   "fr": "les grands-parents",
+   "traducao": {
+    "pt-BR": "os avós",
+    "en": null
+   },
+   "licao": "nuclear",
+   "origem": "novo",
+   "veio_de": "revisão dos cortes (decisão 323): volta a cartão"
+  },
+  {
+   "chave": "A1-4-v3",
+   "fr": "le frère",
+   "traducao": {
+    "pt-BR": "o irmão",
+    "en": null
+   },
+   "licao": "irmaos",
+   "origem": "publicado"
+  },
+  {
+   "chave": "A1-4-v4",
+   "fr": "la sœur",
+   "traducao": {
+    "pt-BR": "a irmã",
+    "en": null
+   },
+   "licao": "irmaos",
+   "origem": "publicado"
+  },
+  {
+   "chave": "nova",
+   "fr": "l'enfant",
+   "traducao": {
+    "pt-BR": "a criança / o filho, a filha",
+    "en": null
+   },
+   "licao": "irmaos",
+   "origem": "novo",
+   "veio_de": "A2 M1.1 (decisões 197 e 219)"
+  },
+  {
+   "chave": "A1-4-v6",
+   "fr": "le fils",
+   "traducao": {
+    "pt-BR": "o filho",
+    "en": null
+   },
+   "licao": "irmaos",
+   "origem": "publicado"
+  },
+  {
+   "chave": "A1-4-v7",
+   "fr": "la fille",
+   "traducao": {
+    "pt-BR": "a filha",
+    "en": null
+   },
+   "licao": "irmaos",
+   "origem": "publicado"
+  },
+  {
+   "chave": "A1-4-v8",
+   "fr": "le mari",
+   "traducao": {
+    "pt-BR": "o marido",
+    "en": null
+   },
+   "licao": "completa",
+   "origem": "publicado"
+  },
+  {
+   "chave": "A1-4-v9",
+   "fr": "la femme",
+   "traducao": {
+    "pt-BR": "a esposa / a mulher",
+    "en": null
+   },
+   "licao": "completa",
+   "origem": "publicado"
+  },
+  {
+   "chave": "nova",
+   "fr": "marié / mariée",
+   "traducao": {
+    "pt-BR": "casado / casada",
+    "en": null
+   },
+   "licao": "completa",
+   "origem": "novo",
+   "veio_de": "revisão dos cortes (decisão 323): volta a cartão"
+  }
+ ],
+ "frases_na_frase": [
+  {
+   "chave": "A1-4-p0",
+   "fr": "Voici ma famille.",
+   "pt-BR": "Aqui está a minha família.",
+   "en": null,
+   "ilustra": "la famille",
+   "papel": "so_exemplo",
+   "motivo": "voici não é cartão (só exemplo, com a tradução à vista; decisão 211)"
+  },
+  {
+   "chave": "A1-4-p4",
+   "fr": "La famille est très importante.",
+   "pt-BR": "A família é muito importante.",
+   "en": null,
+   "ilustra": "la famille",
+   "papel": "so_exemplo",
+   "motivo": "importante ainda não é cartão (decisão 211)"
+  },
+  {
+   "chave": "A1-4-p2",
+   "fr": "Mon père s'appelle Marc.",
+   "pt-BR": "Meu pai se chama Marc.",
+   "en": null,
+   "ilustra": "le père",
+   "papel": "essencial",
+   "motivo": "só palavras vistas; é o V ou F logo depois do cartão le père e o gatilho da nota mon / ma"
+  },
+  {
+   "chave": "A1-4-p5",
+   "fr": "Le père travaille en ville.",
+   "pt-BR": "O pai trabalha na cidade.",
+   "en": null,
+   "ilustra": "le père",
+   "papel": "so_exemplo",
+   "motivo": "travailler só vira cartão em \"Dizer as horas e a rotina\" (decisão 211)"
+  },
+  {
+   "chave": "A1-4-p6",
+   "fr": "La mère prépare le dîner.",
+   "pt-BR": "A mãe prepara o jantar.",
+   "en": null,
+   "ilustra": "la mère",
+   "papel": "so_exemplo",
+   "motivo": "préparer e le dîner ainda não são cartões (decisão 211)"
+  },
+  {
+   "chave": "A1-4-p8",
+   "fr": "Les parents adorent leurs enfants.",
+   "pt-BR": "Os pais adoram os filhos.",
+   "en": null,
+   "ilustra": "les parents",
+   "papel": "so_exemplo",
+   "motivo": "adorer só vira cartão em \"Gostos e pedidos no café\" (papel já marcado no frases_na_frase.json)"
+  },
+  {
+   "chave": "A1-4-p1",
+   "fr": "J'ai deux frères.",
+   "pt-BR": "Eu tenho dois irmãos.",
+   "en": null,
+   "ilustra": "le frère",
+   "papel": "essencial",
+   "motivo": "só palavras vistas; é o \"Complete\" logo depois do cartão le frère"
+  },
+  {
+   "chave": "A1-4-p7",
+   "fr": "Le frère et la sœur jouent ensemble.",
+   "pt-BR": "O irmão e a irmã brincam juntos.",
+   "en": null,
+   "ilustra": "la sœur",
+   "papel": "so_exemplo",
+   "motivo": "jouer e ensemble ainda não são cartões (decisão 211)"
+  },
+  {
+   "chave": "A1-4-p3",
+   "fr": "C'est qui ? C'est ma sœur.",
+   "pt-BR": "Quem é? É a minha irmã.",
+   "en": null,
+   "ilustra": "la sœur",
+   "papel": "essencial",
+   "motivo": "frase da decisão 67 com a chave da publicada",
+   "muda": "PROPOSTA (aguarda a dona): o texto publicado era \"Elle est ma sœur.\" (\"Ela é minha irmã.\"), que contradiz a nota \"c'est x il / elle est\" (decisão 54: c'est + quem a pessoa é); passa a ser a frase nova da decisão 67, com a mesma chave. Alternativa: manter \"Elle est ma sœur.\" como só exemplo e criar \"C'est qui ? C'est ma sœur.\" com chave nova"
+  },
+  {
+   "chave": "A1-3-p6",
+   "fr": "J'ai deux frères et trois sœurs.",
+   "pt-BR": "Eu tenho dois irmãos e três irmãs.",
+   "en": null,
+   "ilustra": "la sœur",
+   "papel": "essencial",
+   "motivo": "vem de \"Dizer a idade: de 1 a 29\" com a chave (decisões 53 e 258); tela própria na lição 2"
+  },
+  {
+   "chave": "nova",
+   "id_rascunho": "u9-irmaos",
+   "fr": "Tu as des frères et sœurs ? / Vous avez des frères et sœurs ?",
+   "pt-BR": "Você tem irmãos? (informal / formal)",
+   "en": null,
+   "ilustra": "la sœur",
+   "papel": "essencial",
+   "motivo": "a pergunta da função como cartão, em par informal / formal (decisões 337 e 360); a informal é a fala publicada A1-4-d0"
+  },
+  {
+   "chave": "nova",
+   "id_rascunho": "u9-pas-de-frere",
+   "fr": "Non, je n'ai pas de frère.",
+   "pt-BR": "Não, eu não tenho irmão.",
+   "en": null,
+   "ilustra": "le frère",
+   "papel": "essencial",
+   "motivo": "a resposta negativa como cartão (decisão 126) e o gatilho da nota \"un, une, des viram de depois de pas\""
+  },
+  {
+   "chave": "nova",
+   "id_rascunho": "u9-enfants",
+   "fr": "J'ai deux enfants.",
+   "pt-BR": "Eu tenho dois filhos.",
+   "en": null,
+   "ilustra": "l'enfant",
+   "papel": "essencial",
+   "motivo": "frase do cartão l'enfant (decisão 199)"
+  },
+  {
+   "chave": "A1-4-p9",
+   "fr": "Le fils et la fille aiment l'école.",
+   "pt-BR": "O filho e a filha gostam da escola.",
+   "en": null,
+   "ilustra": "la fille",
+   "papel": "so_exemplo",
+   "motivo": "aimer e l'école ainda não são cartões (decisão 211)"
+  },
+  {
+   "chave": "A1-4-p10",
+   "fr": "Le mari et la femme habitent à Paris.",
+   "pt-BR": "O marido e a esposa moram em Paris.",
+   "en": null,
+   "ilustra": "la femme",
+   "papel": "essencial",
+   "motivo": "só palavras vistas (habiter é da unidade 3)"
+  }
+ ],
+ "frases_que_saem": [],
+ "notas": [
+  {
+   "id": "mon-ma",
+   "id_mapa": "N12",
+   "titulo": {
+    "pt-BR": "Mon père, ma famille: mon e ma",
+    "en": null
+   },
+   "tipo": "Exp",
+   "tipo_visivel": "explicação",
+   "confianca": "alta",
+   "breve": true,
+   "versao_gratis_de": [
+    "A1-g2"
+   ],
+   "momento": {
+    "licao": "nuclear",
+    "depois_do_cartao": "le père"
+   },
+   "destino": "nota",
+   "texto": {
+    "pt-BR": "Para dizer \"meu\" e \"minha\", olhe a palavra que vem depois:<ul><li><strong>mon</strong> com palavra masculina: <strong>mon père</strong>;</li><li><strong>ma</strong> com palavra feminina: <strong>ma famille</strong>;</li><li>como no português, não importa se quem fala é homem ou mulher: só a palavra decide.</li></ul>",
+    "en": null
+   },
+   "exemplos": [
+    {
+     "fr": "mon père",
+     "pt-BR": "meu pai",
+     "en": null
+    },
+    {
+     "fr": "ma famille",
+     "pt-BR": "minha família",
+     "en": null
+    }
+   ],
+   "vf": [
+    {
+     "afirmacao": {
+      "pt-BR": "Um homem que fala da família diz <i>mon famille</i>.",
+      "en": null
+     },
+     "resposta": false,
+     "porque": {
+      "pt-BR": "<b>Famille</b> é feminina: <b>ma famille</b>, para qualquer pessoa.",
+      "en": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "papa-maman",
+   "id_mapa": "N11",
+   "titulo": {
+    "pt-BR": "Papa, maman",
+    "en": null
+   },
+   "tipo": "Real",
+   "tipo_visivel": "realidade",
+   "confianca": "alta",
+   "momento": {
+    "licao": "nuclear",
+    "depois_do_cartao": "la mère"
+   },
+   "destino": "nota",
+   "texto": {
+    "pt-BR": "Para chamar o pai e a mãe, os franceses dizem <strong>papa</strong> e <strong>maman</strong>, em qualquer idade:<ul><li>é o nosso \"pai\" e \"mãe\" de casa, não o \"papai\" e a \"mamãe\" de criança;</li><li>para falar deles com outras pessoas, os adultos costumam usar o possessivo: <strong>ma mère</strong>.</li></ul>",
+    "en": null
+   },
+   "exemplos": [
+    {
+     "fr": "Bonjour, papa !",
+     "pt-BR": "Bom dia, pai!",
+     "en": null
+    },
+    {
+     "fr": "Merci, maman !",
+     "pt-BR": "Obrigada, mãe!",
+     "en": null
+    },
+    {
+     "fr": "Ma mère s'appelle Sophie.",
+     "pt-BR": "Minha mãe se chama Sophie.",
+     "en": null
+    }
+   ],
+   "vf": [
+    {
+     "afirmacao": {
+      "pt-BR": "Um adulto pode chamar a mãe de <i>maman</i>.",
+      "en": null
+     },
+     "resposta": true,
+     "porque": {
+      "pt-BR": "<b>Maman</b> é o \"mãe\" de casa, em qualquer idade.",
+      "en": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "plural-no-artigo",
+   "id_mapa": null,
+   "titulo": {
+    "pt-BR": "le, la, l', les: o plural se ouve no artigo",
+    "en": null
+   },
+   "tipo": "Exp",
+   "tipo_visivel": "explicação",
+   "confianca": "alta",
+   "versao_gratis_de": [
+    "A1-g17"
+   ],
+   "momento": {
+    "licao": "nuclear",
+    "depois_do_cartao": "les parents"
+   },
+   "destino": "nota",
+   "texto": {
+    "pt-BR": "Em francês, o <strong>s</strong> do plural não soa: <strong>langue</strong> e <strong>langues</strong> soam igual. Quem mostra o plural é a palavrinha da frente:<ul><li><strong>le</strong>, <strong>la</strong> e <strong>l'</strong> viram <strong>les</strong> (antes de vogal, o <strong>s</strong> de <strong>les</strong> soa <b>z</b>);</li><li><strong>mon</strong> e <strong>ma</strong> viram <strong>mes</strong>.</li></ul>",
+    "en": null
+   },
+   "exemplos": [
+    {
+     "fr": "le prénom, les prénoms",
+     "pt-BR": "o nome, os nomes",
+     "en": null
+    },
+    {
+     "fr": "la langue, les langues",
+     "pt-BR": "a língua, as línguas",
+     "en": null
+    },
+    {
+     "fr": "l'étudiant, les étudiants",
+     "pt-BR": "o estudante, os estudantes",
+     "en": null
+    },
+    {
+     "fr": "mes parents",
+     "pt-BR": "meus pais",
+     "en": null
+    }
+   ],
+   "vf": [
+    {
+     "afirmacao": {
+      "pt-BR": "Em <i>les parents</i>, o <i>s</i> de <i>parents</i> se pronuncia.",
+      "en": null
+     },
+     "resposta": false,
+     "porque": {
+      "pt-BR": "O <b>s</b> do plural é mudo: o plural se ouve no <b>les</b>.",
+      "en": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "almoco-de-domingo",
+   "id_mapa": "N13",
+   "titulo": {
+    "pt-BR": "O almoço de domingo",
+    "en": null
+   },
+   "tipo": "Cult",
+   "tipo_visivel": "cultura",
+   "confianca": "alta",
+   "momento": {
+    "licao": "nuclear",
+    "depois_do_cartao": "les grands-parents"
+   },
+   "destino": "nota",
+   "texto": {
+    "pt-BR": "Na França, muitas famílias mantêm o almoço de domingo:<ul><li>pais, filhos e avós se encontram à mesa;</li><li>é uma refeição longa, com entrada, prato principal, queijo e sobremesa;</li><li>em francês, <strong>le déjeuner du dimanche</strong>.</li></ul>",
+    "en": null
+   },
+   "exemplos": [
+    {
+     "fr": "le déjeuner du dimanche",
+     "pt-BR": "o almoço de domingo",
+     "en": null
+    }
+   ],
+   "vf": [
+    {
+     "afirmacao": {
+      "pt-BR": "Na França, o almoço de domingo costuma ser rápido.",
+      "en": null
+     },
+     "resposta": false,
+     "porque": {
+      "pt-BR": "É uma refeição longa, que muitas vezes reúne várias gerações da família.",
+      "en": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "pas-de",
+   "id_mapa": null,
+   "titulo": {
+    "pt-BR": "un, une, des viram de depois de pas",
+    "en": null
+   },
+   "tipo": "Exp",
+   "tipo_visivel": "explicação",
+   "confianca": "alta",
+   "breve": true,
+   "versao_gratis_de": [
+    "A1-g17"
+   ],
+   "momento": {
+    "licao": "irmaos",
+    "depois_do_cartao": "la sœur"
+   },
+   "destino": "nota",
+   "texto": {
+    "pt-BR": "Antes da palavra, a pergunta traz <strong>un</strong> (um), <strong>une</strong> (uma) ou <strong>des</strong> (o plural). Na resposta:<ul><li>depois de <strong>pas</strong>, os três viram <strong>de</strong>;</li><li>como no português, que também tira o \"um\": \"não tenho irmão\".</li></ul>",
+    "en": null
+   },
+   "exemplos": [
+    {
+     "fr": "Tu as un frère ? Non, je n'ai pas de frère.",
+     "pt-BR": "Você tem um irmão? Não, não tenho irmão.",
+     "en": null
+    },
+    {
+     "fr": "Tu as une sœur ? Non, je n'ai pas de sœur.",
+     "pt-BR": "Você tem uma irmã? Não, não tenho irmã.",
+     "en": null
+    },
+    {
+     "fr": "Tu as des frères ? Non, je n'ai pas de frère.",
+     "pt-BR": "Você tem irmãos? Não, não tenho irmão.",
+     "en": null
+    }
+   ],
+   "vf": [
+    {
+     "afirmacao": {
+      "pt-BR": "Depois de <i>pas</i>, o certo é <i>je n'ai pas une sœur</i>.",
+      "en": null
+     },
+     "resposta": false,
+     "porque": {
+      "pt-BR": "Depois de <b>pas</b>, <b>une</b> vira <b>de</b>: <b>je n'ai pas de sœur</b>.",
+      "en": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "son-sa",
+   "id_mapa": null,
+   "titulo": {
+    "pt-BR": "son / sa: concorda com a coisa, não com o dono",
+    "en": null
+   },
+   "tipo": "Exp",
+   "tipo_visivel": "explicação",
+   "confianca": "alta",
+   "versao_gratis_de": [
+    "A1-g2"
+   ],
+   "momento": {
+    "licao": "completa",
+    "depois_do_cartao": "la femme"
+   },
+   "destino": "nota",
+   "texto": {
+    "pt-BR": "Para dizer \"dele\" ou \"dela\", use <strong>son</strong> e <strong>sa</strong>. Como <strong>mon</strong> e <strong>ma</strong>, eles combinam com a palavra que vem depois:<ul><li><strong>son</strong> com palavra masculina, seja o dono homem ou mulher;</li><li><strong>sa</strong> com palavra feminina, também para os dois.</li></ul>",
+    "en": null
+   },
+   "exemplos": [
+    {
+     "fr": "Julie et son mari",
+     "pt-BR": "a Julie e o marido dela",
+     "en": null
+    },
+    {
+     "fr": "Paul et sa femme",
+     "pt-BR": "o Paul e a esposa dele",
+     "en": null
+    }
+   ],
+   "vf": [
+    {
+     "afirmacao": {
+      "pt-BR": "Em <i>Paul et sa femme</i>, o <i>sa</i> mostra que o dono é mulher.",
+      "en": null
+     },
+     "resposta": false,
+     "porque": {
+      "pt-BR": "<b>Sa</b> combina com <b>femme</b>, não com o dono: o Paul é homem.",
+      "en": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "cest-il-est",
+   "id_mapa": null,
+   "titulo": {
+    "pt-BR": "C'est mon père, il est ingénieur: c'est x il / elle est",
+    "en": null
+   },
+   "tipo": "Exp",
+   "tipo_visivel": "explicação",
+   "confianca": "alta",
+   "momento": {
+    "licao": "completa",
+    "depois_do_cartao": "marié / mariée"
+   },
+   "destino": "nota",
+   "texto": {
+    "pt-BR": "Para apresentar alguém, o francês usa duas estruturas:<ul><li><strong>c'est</strong> + quem a pessoa é: <strong>c'est mon père</strong>;</li><li><strong>il est</strong> ou <strong>elle est</strong> + como a pessoa é (a profissão, a nacionalidade), sem artigo: <strong>il est ingénieur</strong>.</li></ul>",
+    "en": null
+   },
+   "exemplos": [
+    {
+     "fr": "C'est mon père. Il est ingénieur.",
+     "pt-BR": "Esse é o meu pai. Ele é engenheiro.",
+     "en": null
+    },
+    {
+     "fr": "C'est ma femme. Elle est brésilienne.",
+     "pt-BR": "Essa é a minha esposa. Ela é brasileira.",
+     "en": null
+    }
+   ],
+   "vf": [
+    {
+     "afirmacao": {
+      "pt-BR": "Para dizer a profissão do seu pai, o certo é <i>C'est ingénieur</i>.",
+      "en": null
+     },
+     "resposta": false,
+     "porque": {
+      "pt-BR": "Para a profissão: <b>il est ingénieur</b>, sem artigo.",
+      "en": null
+     }
+    }
+   ]
+  }
+ ],
+ "dialogos": [
+  {
+   "titulo": {
+    "pt-BR": "No intervalo da aula, a Julie conversa com o Antoine.",
+    "en": null
+   },
+   "registro": "informal",
+   "licao": "conversar-sobre-familia",
+   "falantes": {
+    "A": {
+     "nome": "Julie",
+     "emoji": "👩"
+    },
+    "B": {
+     "nome": "Antoine",
+     "emoji": "👨"
+    }
+   },
+   "falas": [
+    {
+     "chave": "A1-4-d0",
+     "falante": "A",
+     "fr": "Tu as des frères et sœurs ?",
+     "pt-BR": "Você tem irmãos?",
+     "en": null
+    },
+    {
+     "chave": "A1-4-d1",
+     "falante": "B",
+     "fr": "Oui, j'ai une sœur. Et toi ?",
+     "pt-BR": "Sim, eu tenho uma irmã. E você?",
+     "en": null
+    },
+    {
+     "chave": "nova",
+     "falante": "A",
+     "fr": "Moi, j'ai des frères.",
+     "pt-BR": "Eu tenho irmãos.",
+     "en": null
+    },
+    {
+     "chave": "nova",
+     "falante": "B",
+     "fr": "Tu as combien de frères ?",
+     "pt-BR": "Quantos irmãos você tem?",
+     "en": null
+    },
+    {
+     "chave": "nova",
+     "falante": "A",
+     "fr": "J'ai deux frères. Et toi, tu as un frère ?",
+     "pt-BR": "Tenho dois irmãos. E você, tem um irmão?",
+     "en": null
+    },
+    {
+     "chave": "nova",
+     "falante": "B",
+     "fr": "Non, je n'ai pas de frère.",
+     "pt-BR": "Não, não tenho irmão.",
+     "en": null
+    }
+   ],
+   "falas_publicadas_que_saem": [
+    "A1-4-d2",
+    "A1-4-d3",
+    "A1-4-d4"
+   ],
+   "muda": "publicado: os mesmos personagens; d0 e d1 ficam com a chave; d2 (Moi, j'ai un frère. Il s'appelle Paul.) sai, porque a Julie passa a ter dois irmãos (arquivo de aposentados, progresso guardado); d3 e d4 (Il a quel âge ? Il a quinze ans.) vão para \"Perguntar a idade dos outros\" (decisão 336); entram combien de (decisão 136) e a resposta negativa com pas de (decisão 126); lição própria e título = frase da cena (decisão 355)"
+  },
+  {
+   "titulo": {
+    "pt-BR": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+    "en": null
+   },
+   "registro": "formal",
+   "licao": "familia-formal",
+   "falantes": {
+    "A": {
+     "nome": "Sr. Leroy",
+     "emoji": "👨"
+    },
+    "B": {
+     "nome": "Sra. Santos",
+     "emoji": "👩"
+    }
+   },
+   "falas": [
+    {
+     "chave": "nova",
+     "falante": "A",
+     "fr": "Bonjour, madame. Vous êtes mariée ?",
+     "pt-BR": "Bom dia, senhora. A senhora é casada?",
+     "en": null
+    },
+    {
+     "chave": "nova",
+     "falante": "B",
+     "fr": "Oui, je suis mariée. Mon mari s'appelle Paulo.",
+     "pt-BR": "Sim, sou casada. Meu marido se chama Paulo.",
+     "en": null
+    },
+    {
+     "chave": "nova",
+     "falante": "A",
+     "fr": "Votre mari est brésilien ?",
+     "pt-BR": "O seu marido é brasileiro?",
+     "en": null
+    },
+    {
+     "chave": "nova",
+     "falante": "B",
+     "fr": "Oui, il est brésilien. Il est ingénieur.",
+     "pt-BR": "Sim, ele é brasileiro. É engenheiro.",
+     "en": null
+    },
+    {
+     "chave": "nova",
+     "falante": "A",
+     "fr": "Vous avez des enfants ?",
+     "pt-BR": "A senhora tem filhos?",
+     "en": null
+    },
+    {
+     "chave": "nova",
+     "falante": "B",
+     "fr": "Oui, j'ai deux enfants : un fils et une fille.",
+     "pt-BR": "Sim, tenho dois filhos: um menino e uma menina.",
+     "en": null
+    },
+    {
+     "chave": "nova",
+     "falante": "A",
+     "fr": "Très bien. Merci, madame.",
+     "pt-BR": "Muito bem. Obrigado, senhora.",
+     "en": null
+    }
+   ],
+   "muda": "novo: o diálogo formal da unidade, numa situação em que perguntar a família é natural (a ficha para alugar um apartamento pede o estado civil e os filhos)"
+  }
+ ],
+ "licoes": [
+  {
+   "id": "nuclear",
+   "ordem": 1,
+   "id_novo": false,
+   "titulo": {
+    "publicado": "Família nuclear",
+    "pt-BR": "Apresentar os pais",
+    "en": null,
+    "a_confirmar": false
+   },
+   "cartoes": [
+    "A1-4-v0",
+    "A1-4-v1",
+    "A1-4-v2",
+    "A1-4-v5",
+    "nova"
+   ],
+   "inclui_dialogo": false,
+   "telas": [
+    {
+     "id": "u9-l1-intro",
+     "tipo": "abertura",
+     "objetivo": {
+      "pt-BR": "Vamos aprender a apresentar a sua família, começando pelos pais e pelos avós.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-famille",
+     "tipo": "cartao",
+     "cartao": "la famille"
+    },
+    {
+     "id": "u9-ex-famille",
+     "tipo": "complete",
+     "antes": "la ",
+     "depois": "",
+     "traducao": {
+      "pt-BR": "a família",
+      "en": null
+     },
+     "opcoes": [
+      "famile",
+      "famille"
+     ],
+     "resposta": "famille",
+     "frase_completa": "la famille",
+     "distrator": "grafia",
+     "explicacao": {
+      "pt-BR": "Em <b>famille</b>, o <b>-ille</b> do fim soa \"iy\": o <b>l</b> não aparece no som.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "famile": {
+       "pt-BR": "Por pouco! São dois <b>l</b>, e eles não soam. ",
+       "en": null
+      }
+     }
+    },
+    {
+     "id": "u9-pere",
+     "tipo": "cartao",
+     "cartao": "le père"
+    },
+    {
+     "id": "u9-ex-pere",
+     "tipo": "vf",
+     "fr": "Mon père s'appelle Marc.",
+     "afirmacao": {
+      "pt-BR": "Quem diz isso fala do próprio pai.",
+      "en": null
+     },
+     "resposta": true,
+     "frase_do_painel": "Mon père s'appelle Marc.",
+     "traducao_do_painel": {
+      "pt-BR": "Meu pai se chama Marc.",
+      "en": null
+     },
+     "explicacao": {
+      "pt-BR": "<b>Mon père</b> é \"meu pai\": a frase diz o nome do pai de quem fala.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-nota-mon-ma",
+     "tipo": "nota",
+     "nota": "mon-ma",
+     "rotulos": {
+      "mon père": "masculino",
+      "ma famille": "feminino"
+     }
+    },
+    {
+     "id": "u9-ex-ma",
+     "tipo": "complete",
+     "antes": "",
+     "depois": " ville, c'est Rio.",
+     "traducao": {
+      "pt-BR": "A minha cidade é o Rio.",
+      "en": null
+     },
+     "opcoes": [
+      "Ma",
+      "Mon"
+     ],
+     "resposta": "Ma",
+     "frase_completa": "Ma ville, c'est Rio.",
+     "distrator": "palavra",
+     "explicacao": {
+      "pt-BR": "<b>Ville</b> é feminina (<b>la ville</b>): <b>ma ville</b>.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "Mon": {
+       "pt-BR": "<b>Mon</b> vai com palavra masculina, como <b>mon père</b>. ",
+       "en": null
+      }
+     }
+    },
+    {
+     "id": "u9-mere",
+     "tipo": "cartao",
+     "cartao": "la mère"
+    },
+    {
+     "id": "u9-ex-mere",
+     "tipo": "funcao",
+     "pergunta": {
+      "pt-BR": "Você mostra a sua mãe numa foto. O que diz?",
+      "en": null
+     },
+     "opcoes": [
+      "C'est mon mère.",
+      "C'est ma père.",
+      "C'est ma mère."
+     ],
+     "resposta": "C'est ma mère.",
+     "traducao_do_painel": {
+      "pt-BR": "É a minha mãe.",
+      "en": null
+     },
+     "explicacao": {
+      "pt-BR": "<b>Mère</b> é feminina: <b>ma mère</b>, seja quem for que fale.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "C'est mon mère.": {
+       "pt-BR": "<b>Mon</b> vai com palavra masculina. ",
+       "en": null
+      },
+      "C'est ma père.": {
+       "pt-BR": "<b>Père</b> é o pai, e pede <b>mon</b>. ",
+       "en": null
+      }
+     }
+    },
+    {
+     "id": "u9-nota-papa",
+     "tipo": "nota",
+     "nota": "papa-maman",
+     "rotulos": {
+      "Bonjour, papa !": "para chamar",
+      "Merci, maman !": "para chamar",
+      "Ma mère s'appelle Sophie.": "para falar dela"
+     }
+    },
+    {
+     "id": "u9-ex-papa",
+     "tipo": "vf",
+     "fr": "Salut, papa ! Ça va ?",
+     "afirmacao": {
+      "pt-BR": "Só uma criança fala assim com o pai.",
+      "en": null
+     },
+     "resposta": false,
+     "frase_do_painel": "Salut, papa ! Ça va ?",
+     "traducao_do_painel": {
+      "pt-BR": "Oi, pai! Tudo bem?",
+      "en": null
+     },
+     "explicacao": {
+      "pt-BR": "<b>Papa</b> é o jeito de chamar o pai em qualquer idade, como o nosso \"pai\".",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-parents",
+     "tipo": "cartao",
+     "cartao": "les parents"
+    },
+    {
+     "id": "u9-ex-parents",
+     "tipo": "funcao",
+     "pergunta": {
+      "pt-BR": "Como se diz \"os pais\", o pai e a mãe juntos?",
+      "en": null
+     },
+     "opcoes": [
+      "les parents",
+      "les pères",
+      "la famille"
+     ],
+     "resposta": "les parents",
+     "traducao_do_painel": {
+      "pt-BR": "os pais",
+      "en": null
+     },
+     "explicacao": {
+      "pt-BR": "<b>Les parents</b> são o pai e a mãe juntos.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "les pères": {
+       "pt-BR": "<b>Les pères</b> são vários pais, só homens. ",
+       "en": null
+      },
+      "la famille": {
+       "pt-BR": "<b>La famille</b> é a família inteira. ",
+       "en": null
+      }
+     }
+    },
+    {
+     "id": "u9-nota-plural",
+     "tipo": "nota",
+     "nota": "plural-no-artigo",
+     "rotulos": {
+      "le prénom, les prénoms": "le",
+      "la langue, les langues": "la",
+      "l'étudiant, les étudiants": "l'",
+      "mes parents": "mon, ma"
+     }
+    },
+    {
+     "id": "u9-ex-plural",
+     "tipo": "ouvir_escolher",
+     "pergunta": {
+      "pt-BR": "Ouça e escolha o que você ouviu.",
+      "en": null
+     },
+     "audio": "les villes",
+     "opcoes": [
+      "la ville",
+      "les villes"
+     ],
+     "resposta": "les villes",
+     "explicacao": {
+      "pt-BR": "O <b>s</b> de <b>villes</b> não soa: quem diz que são várias é o <b>les</b>.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-grands-parents",
+     "tipo": "cartao",
+     "cartao": "les grands-parents"
+    },
+    {
+     "id": "u9-ex-grands-parents",
+     "tipo": "complete",
+     "antes": "les ",
+     "depois": "",
+     "traducao": {
+      "pt-BR": "os avós",
+      "en": null
+     },
+     "opcoes": [
+      "grands-parents",
+      "grand-parents"
+     ],
+     "resposta": "grands-parents",
+     "frase_completa": "les grands-parents",
+     "distrator": "grafia",
+     "explicacao": {
+      "pt-BR": "No plural, as duas partes ganham <b>s</b>: <b>grands-parents</b>. Os dois <b>s</b> são mudos.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "grand-parents": {
+       "pt-BR": "Faltou o <b>s</b> de <b>grands</b>. ",
+       "en": null
+      }
+     }
+    },
+    {
+     "id": "u9-nota-almoco",
+     "tipo": "nota",
+     "nota": "almoco-de-domingo"
+    },
+    {
+     "id": "u9-ex-almoco",
+     "tipo": "vf",
+     "fr": "le déjeuner du dimanche",
+     "afirmacao": {
+      "pt-BR": "Muitas vezes, reúne pais, filhos e avós.",
+      "en": null
+     },
+     "resposta": true,
+     "frase_do_painel": "le déjeuner du dimanche",
+     "traducao_do_painel": {
+      "pt-BR": "o almoço de domingo",
+      "en": null
+     },
+     "explicacao": {
+      "pt-BR": "É uma refeição longa, com várias partes, que junta a família.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-l1-rel",
+     "tipo": "relacionar",
+     "pares": [
+      [
+       "la famille",
+       "a família"
+      ],
+      [
+       "le père",
+       "o pai"
+      ],
+      [
+       "la mère",
+       "a mãe"
+      ],
+      [
+       "les parents",
+       "os pais"
+      ],
+      [
+       "les grands-parents",
+       "os avós"
+      ]
+     ],
+     "explicacao": {
+      "pt-BR": "Nos pares, a família: o pai, a mãe, os pais e os avós, com <b>les</b> no plural.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-l1-montar",
+     "tipo": "montar",
+     "traducao": {
+      "pt-BR": "Os meus pais e os meus avós moram em Paris.",
+      "en": null
+     },
+     "pecas": [
+      "Mes",
+      "parents",
+      "et",
+      "mes",
+      "grands-parents",
+      "habitent",
+      "à",
+      "Paris.",
+      "Ma",
+      "les"
+     ],
+     "resposta": [
+      "Mes",
+      "parents",
+      "et",
+      "mes",
+      "grands-parents",
+      "habitent",
+      "à",
+      "Paris."
+     ],
+     "frase_completa": "Mes parents et mes grands-parents habitent à Paris.",
+     "explicacao": {
+      "pt-BR": "No plural, <b>mes</b>: <b>mes parents</b>, <b>mes grands-parents</b>.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-l1-fim",
+     "tipo": "fim",
+     "fala": {
+      "pt-BR": "Muito bem! Agora você apresenta os seus pais.",
+      "en": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "irmaos",
+   "ordem": 2,
+   "id_novo": false,
+   "titulo": {
+    "publicado": "Falar de irmãos",
+    "pt-BR": "Falar dos irmãos e dos filhos",
+    "en": null,
+    "a_confirmar": false
+   },
+   "cartoes": [
+    "A1-4-v3",
+    "A1-4-v4",
+    "nova",
+    "A1-4-v6",
+    "A1-4-v7"
+   ],
+   "inclui_dialogo": false,
+   "telas": [
+    {
+     "id": "u9-l2-intro",
+     "tipo": "abertura",
+     "objetivo": {
+      "pt-BR": "Agora, os irmãos e os filhos: você vai perguntar e dizer quantos irmãos tem.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-frere",
+     "tipo": "cartao",
+     "cartao": "le frère"
+    },
+    {
+     "id": "u9-ex-frere",
+     "tipo": "complete",
+     "antes": "J'ai deux ",
+     "depois": ".",
+     "traducao": {
+      "pt-BR": "Eu tenho dois irmãos.",
+      "en": null
+     },
+     "opcoes": [
+      "frères",
+      "pères"
+     ],
+     "resposta": "frères",
+     "frase_completa": "J'ai deux frères.",
+     "distrator": "palavra",
+     "explicacao": {
+      "pt-BR": "<b>Frères</b> leva o <b>s</b> do plural, que não soa: o <b>deux</b> já diz que são dois.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "pères": {
+       "pt-BR": "<b>Pères</b> são pais. ",
+       "en": null
+      }
+     }
+    },
+    {
+     "id": "u9-soeur",
+     "tipo": "cartao",
+     "cartao": "la sœur"
+    },
+    {
+     "id": "u9-ex-soeur",
+     "tipo": "complete",
+     "antes": "la ",
+     "depois": "",
+     "traducao": {
+      "pt-BR": "a irmã",
+      "en": null
+     },
+     "opcoes": [
+      "seur",
+      "sœur"
+     ],
+     "resposta": "sœur",
+     "frase_completa": "la sœur",
+     "distrator": "grafia",
+     "explicacao": {
+      "pt-BR": "Em <b>sœur</b>, o <b>œu</b> soa como um \"é\" com biquinho.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "seur": {
+       "pt-BR": "Você escreveu como se ouve! ",
+       "en": null
+      }
+     }
+    },
+    {
+     "id": "u9-frase-irmaos",
+     "tipo": "frase",
+     "frase": "Tu as des frères et sœurs ? / Vous avez des frères et sœurs ?",
+     "forma": 0,
+     "traducao": {
+      "pt-BR": "Você tem irmãos?",
+      "en": null
+     },
+     "registro": "informal"
+    },
+    {
+     "id": "u9-ex-irmaos-inf",
+     "tipo": "vf",
+     "fr": "Tu as des frères et sœurs ?",
+     "afirmacao": {
+      "pt-BR": "Você pergunta isso a um senhor que acabou de conhecer.",
+      "en": null
+     },
+     "resposta": false,
+     "frase_do_painel": "Tu as des frères et sœurs ?",
+     "traducao_do_painel": {
+      "pt-BR": "Você tem irmãos?",
+      "en": null
+     },
+     "explicacao": {
+      "pt-BR": "<b>Tu as</b> é do informal: com colegas, amigos, família e jovens da sua idade.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-frase-irmaos-formal",
+     "tipo": "frase",
+     "frase": "Tu as des frères et sœurs ? / Vous avez des frères et sœurs ?",
+     "forma": 1,
+     "traducao": {
+      "pt-BR": "O senhor (a senhora) tem irmãos?",
+      "en": null
+     },
+     "traducao_plural": {
+      "pt-BR": "Vocês têm irmãos?",
+      "en": null
+     },
+     "registro": "formal"
+    },
+    {
+     "id": "u9-ex-irmaos-formal",
+     "tipo": "funcao",
+     "pergunta": {
+      "pt-BR": "Você conhece a avó de uma amiga e quer saber se ela tem irmãos. O que você diz?",
+      "en": null
+     },
+     "opcoes": [
+      "Tu as des frères et sœurs ?",
+      "Vous êtes de Paris ?",
+      "Vous avez des frères et sœurs ?"
+     ],
+     "resposta": "Vous avez des frères et sœurs ?",
+     "traducao_do_painel": {
+      "pt-BR": "A senhora tem irmãos?",
+      "en": null
+     },
+     "explicacao": {
+      "pt-BR": "Com quem você trata por senhor ou senhora: <b>vous avez</b>.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "Tu as des frères et sœurs ?": {
+       "pt-BR": "<b>Tu as</b> é do informal. ",
+       "en": null
+      },
+      "Vous êtes de Paris ?": {
+       "pt-BR": "Isso pergunta de onde ela é. ",
+       "en": null
+      }
+     }
+    },
+    {
+     "id": "u9-frase-p6",
+     "tipo": "frase",
+     "frase": "J'ai deux frères et trois sœurs."
+    },
+    {
+     "id": "u9-ex-p6",
+     "tipo": "funcao",
+     "pergunta": {
+      "pt-BR": "Alguém pergunta se você tem irmãos. Você tem um irmão e duas irmãs. O que responde?",
+      "en": null
+     },
+     "opcoes": [
+      "J'ai un frère et deux sœurs.",
+      "Je suis un frère et deux sœurs.",
+      "J'ai deux frères et une sœur."
+     ],
+     "resposta": "J'ai un frère et deux sœurs.",
+     "traducao_do_painel": {
+      "pt-BR": "Eu tenho um irmão e duas irmãs.",
+      "en": null
+     },
+     "explicacao": {
+      "pt-BR": "Para dizer quantos irmãos você tem, use <b>avoir</b>, como na idade: <b>j'ai</b>.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "Je suis un frère et deux sœurs.": {
+       "pt-BR": "<b>Je suis</b> é \"eu sou\". Ter irmãos é com <b>avoir</b>. ",
+       "en": null
+      },
+      "J'ai deux frères et une sœur.": {
+       "pt-BR": "Isso diz dois irmãos e uma irmã. ",
+       "en": null
+      }
+     }
+    },
+    {
+     "id": "u9-frase-neg",
+     "tipo": "frase",
+     "frase": "Non, je n'ai pas de frère."
+    },
+    {
+     "id": "u9-ex-neg",
+     "tipo": "vf",
+     "fr": "Non, je n'ai pas de frère.",
+     "afirmacao": {
+      "pt-BR": "Quem diz isso tem um irmão.",
+      "en": null
+     },
+     "resposta": false,
+     "frase_do_painel": "Non, je n'ai pas de frère.",
+     "traducao_do_painel": {
+      "pt-BR": "Não, eu não tenho irmão.",
+      "en": null
+     },
+     "explicacao": {
+      "pt-BR": "<b>Ne… pas</b> é o \"não\", com <b>n'</b> antes de vogal: \"não tenho irmão\".",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-nota-pas-de",
+     "tipo": "nota",
+     "nota": "pas-de",
+     "rotulos": {
+      "Tu as un frère ? Non, je n'ai pas de frère.": "un",
+      "Tu as une sœur ? Non, je n'ai pas de sœur.": "une",
+      "Tu as des frères ? Non, je n'ai pas de frère.": "des"
+     }
+    },
+    {
+     "id": "u9-ex-pas-de",
+     "tipo": "complete",
+     "antes": "Je n'ai pas ",
+     "depois": " travail.",
+     "traducao": {
+      "pt-BR": "Eu não tenho trabalho.",
+      "en": null
+     },
+     "opcoes": [
+      "un",
+      "de"
+     ],
+     "resposta": "de",
+     "frase_completa": "Je n'ai pas de travail.",
+     "distrator": "palavra",
+     "explicacao": {
+      "pt-BR": "Depois de <b>pas</b>, <b>un</b> vira <b>de</b>: <b>je n'ai pas de travail</b>.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "un": {
+       "pt-BR": "Esse erro é comum no começo! ",
+       "en": null
+      }
+     }
+    },
+    {
+     "id": "u9-enfant",
+     "tipo": "cartao",
+     "cartao": "l'enfant"
+    },
+    {
+     "id": "u9-ex-enfant",
+     "tipo": "complete",
+     "antes": "J'ai deux ",
+     "depois": ".",
+     "traducao": {
+      "pt-BR": "Eu tenho dois filhos.",
+      "en": null
+     },
+     "opcoes": [
+      "enfant",
+      "enfants"
+     ],
+     "resposta": "enfants",
+     "frase_completa": "J'ai deux enfants.",
+     "distrator": "grafia",
+     "explicacao": {
+      "pt-BR": "Aqui, <b>enfants</b> é \"filhos\". O <b>s</b> é mudo; o <b>x</b> de <b>deux</b> liga e soa z.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "enfant": {
+       "pt-BR": "Faltou o <b>s</b> do plural, que não soa. ",
+       "en": null
+      }
+     }
+    },
+    {
+     "id": "u9-fils",
+     "tipo": "cartao",
+     "cartao": "le fils"
+    },
+    {
+     "id": "u9-ex-fils",
+     "tipo": "vf",
+     "fr": "le fils",
+     "afirmacao": {
+      "pt-BR": "Em <i>fils</i>, o <i>l</i> soa e o <i>s</i> é mudo.",
+      "en": null
+     },
+     "resposta": false,
+     "frase_do_painel": "le fils",
+     "traducao_do_painel": {
+      "pt-BR": "o filho",
+      "en": null
+     },
+     "explicacao": {
+      "pt-BR": "É o contrário: o <b>l</b> é mudo e o <b>s</b> soa. <b>Fils</b> soa \"fis\".",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-fille",
+     "tipo": "cartao",
+     "cartao": "la fille"
+    },
+    {
+     "id": "u9-ex-fille",
+     "tipo": "complete",
+     "antes": "J'ai un fils et une ",
+     "depois": ".",
+     "traducao": {
+      "pt-BR": "Eu tenho um filho e uma filha.",
+      "en": null
+     },
+     "opcoes": [
+      "fille",
+      "fils"
+     ],
+     "resposta": "fille",
+     "frase_completa": "J'ai un fils et une fille.",
+     "distrator": "palavra",
+     "explicacao": {
+      "pt-BR": "<b>Fille</b> é a filha (e também \"menina\"). O <b>-ille</b> soa \"iy\", como em <b>famille</b>.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "fils": {
+       "pt-BR": "<b>Fils</b> é o filho. ",
+       "en": null
+      }
+     }
+    },
+    {
+     "id": "u9-l2-rel",
+     "tipo": "relacionar",
+     "pares": [
+      [
+       "le frère",
+       "o irmão"
+      ],
+      [
+       "la sœur",
+       "a irmã"
+      ],
+      [
+       "le fils",
+       "o filho"
+      ],
+      [
+       "la fille",
+       "a filha"
+      ],
+      [
+       "Tu as des frères et sœurs ?",
+       "Você tem irmãos? (informal)"
+      ],
+      [
+       "Vous avez des frères et sœurs ?",
+       "O senhor tem irmãos? (formal)"
+      ]
+     ],
+     "explicacao": {
+      "pt-BR": "Nos pares, irmãos e filhos, e a pergunta com <b>tu as</b> no informal e <b>vous avez</b> no formal.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-l2-montar",
+     "tipo": "montar",
+     "traducao": {
+      "pt-BR": "Eu tenho uma filha. Não tenho filho.",
+      "en": null
+     },
+     "pecas": [
+      "J'ai",
+      "une",
+      "fille.",
+      "Je",
+      "n'ai",
+      "pas",
+      "de",
+      "fils.",
+      "un",
+      "des"
+     ],
+     "resposta": [
+      "J'ai",
+      "une",
+      "fille.",
+      "Je",
+      "n'ai",
+      "pas",
+      "de",
+      "fils."
+     ],
+     "frase_completa": "J'ai une fille. Je n'ai pas de fils.",
+     "explicacao": {
+      "pt-BR": "Com <b>pas</b>, o <b>un</b> vira <b>de</b>: <b>je n'ai pas de fils</b>.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-l2-fim",
+     "tipo": "fim",
+     "fala": {
+      "pt-BR": "Muito bem! Agora você fala dos irmãos e dos filhos.",
+      "en": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "completa",
+   "ordem": 3,
+   "id_novo": false,
+   "titulo": {
+    "publicado": "Família completa",
+    "pt-BR": "Falar do casal",
+    "en": null,
+    "a_confirmar": false
+   },
+   "cartoes": [
+    "A1-4-v8",
+    "A1-4-v9",
+    "nova"
+   ],
+   "inclui_dialogo": false,
+   "telas": [
+    {
+     "id": "u9-l3-intro",
+     "tipo": "abertura",
+     "objetivo": {
+      "pt-BR": "Para terminar, o casal: vamos falar do marido, da esposa e de quem é casado.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-mari",
+     "tipo": "cartao",
+     "cartao": "le mari"
+    },
+    {
+     "id": "u9-ex-mari",
+     "tipo": "complete",
+     "antes": "le ",
+     "depois": "",
+     "traducao": {
+      "pt-BR": "o marido",
+      "en": null
+     },
+     "opcoes": [
+      "mari",
+      "marri"
+     ],
+     "resposta": "mari",
+     "frase_completa": "le mari",
+     "distrator": "grafia",
+     "explicacao": {
+      "pt-BR": "<b>Le mari</b> é o marido, com um <b>r</b> só.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "marri": {
+       "pt-BR": "Por pouco! É um <b>r</b> só. ",
+       "en": null
+      }
+     }
+    },
+    {
+     "id": "u9-femme",
+     "tipo": "cartao",
+     "cartao": "la femme"
+    },
+    {
+     "id": "u9-ex-femme",
+     "tipo": "vf",
+     "fr": "Ma femme s'appelle Ana.",
+     "afirmacao": {
+      "pt-BR": "Aqui, <i>femme</i> quer dizer \"esposa\".",
+      "en": null
+     },
+     "resposta": true,
+     "frase_do_painel": "Ma femme s'appelle Ana.",
+     "traducao_do_painel": {
+      "pt-BR": "Minha esposa se chama Ana.",
+      "en": null
+     },
+     "explicacao": {
+      "pt-BR": "<b>Femme</b> é mulher e também esposa: <b>ma femme</b>, minha esposa. O <b>e</b> soa \"a\": \"fam\".",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-nota-son-sa",
+     "tipo": "nota",
+     "nota": "son-sa",
+     "rotulos": {
+      "Julie et son mari": "masculino",
+      "Paul et sa femme": "feminino"
+     }
+    },
+    {
+     "id": "u9-ex-son-sa",
+     "tipo": "complete",
+     "antes": "Léo et ",
+     "depois": " mère",
+     "traducao": {
+      "pt-BR": "o Léo e a mãe dele",
+      "en": null
+     },
+     "opcoes": [
+      "son",
+      "sa"
+     ],
+     "resposta": "sa",
+     "frase_completa": "Léo et sa mère",
+     "distrator": "palavra",
+     "explicacao": {
+      "pt-BR": "<b>Mère</b> é feminina: <b>sa mère</b>, mesmo sendo a mãe do Léo.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "son": {
+       "pt-BR": "No português é \"dele\", mas em francês quem manda é a palavra. ",
+       "en": null
+      }
+     }
+    },
+    {
+     "id": "u9-marie",
+     "tipo": "cartao",
+     "cartao": "marié / mariée"
+    },
+    {
+     "id": "u9-ex-marie",
+     "tipo": "complete",
+     "antes": "C'est ma sœur. Elle est ",
+     "depois": ".",
+     "traducao": {
+      "pt-BR": "É a minha irmã. Ela é casada.",
+      "en": null
+     },
+     "opcoes": [
+      "mariée",
+      "marié"
+     ],
+     "resposta": "mariée",
+     "frase_completa": "C'est ma sœur. Elle est mariée.",
+     "distrator": "par",
+     "explicacao": {
+      "pt-BR": "Para uma mulher, <b>mariée</b>, com <b>e</b>: soa igual a <b>marié</b>, só a escrita muda.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "marié": {
+       "pt-BR": "<b>Marié</b> é para um homem. ",
+       "en": null
+      }
+     }
+    },
+    {
+     "id": "u9-nota-cest",
+     "tipo": "nota",
+     "nota": "cest-il-est"
+    },
+    {
+     "id": "u9-ex-cest",
+     "tipo": "funcao",
+     "pergunta": {
+      "pt-BR": "Você mostra a foto da sua mãe, que é professora. O que você diz?",
+      "en": null
+     },
+     "opcoes": [
+      "C'est ma mère. C'est professeure.",
+      "C'est ma mère. Elle est professeure.",
+      "Elle est ma mère. C'est professeure."
+     ],
+     "resposta": "C'est ma mère. Elle est professeure.",
+     "traducao_do_painel": {
+      "pt-BR": "Essa é a minha mãe. Ela é professora.",
+      "en": null
+     },
+     "explicacao": {
+      "pt-BR": "<b>C'est</b> diz quem ela é (<b>ma mère</b>); <b>elle est</b>, a profissão, sem artigo.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "C'est ma mère. C'est professeure.": {
+       "pt-BR": "Para a profissão: <b>elle est professeure</b>. ",
+       "en": null
+      },
+      "Elle est ma mère. C'est professeure.": {
+       "pt-BR": "Ficou trocado: <b>c'est ma mère</b>, <b>elle est professeure</b>. ",
+       "en": null
+      }
+     }
+    },
+    {
+     "id": "u9-l3-rel",
+     "tipo": "relacionar",
+     "pares": [
+      [
+       "le mari",
+       "o marido"
+      ],
+      [
+       "la femme",
+       "a esposa"
+      ],
+      [
+       "marié",
+       "casado"
+      ],
+      [
+       "mariée",
+       "casada"
+      ],
+      [
+       "Ana et son mari",
+       "a Ana e o marido dela"
+      ],
+      [
+       "Léo et sa femme",
+       "o Léo e a esposa dele"
+      ]
+     ],
+     "explicacao": {
+      "pt-BR": "Nos pares, o casal: <b>marié</b> e <b>mariée</b> soam igual, e <b>son</b> e <b>sa</b> vão com a palavra.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-l3-montar",
+     "tipo": "montar",
+     "traducao": {
+      "pt-BR": "Esse é o meu marido. Ele é médico.",
+      "en": null
+     },
+     "pecas": [
+      "C'est",
+      "mon",
+      "mari.",
+      "Il",
+      "est",
+      "médecin.",
+      "ma",
+      "Elle"
+     ],
+     "resposta": [
+      "C'est",
+      "mon",
+      "mari.",
+      "Il",
+      "est",
+      "médecin."
+     ],
+     "frase_completa": "C'est mon mari. Il est médecin.",
+     "explicacao": {
+      "pt-BR": "<b>C'est</b> + quem ele é; <b>il est</b> + a profissão, sem artigo.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-l3-fim",
+     "tipo": "fim",
+     "fala": {
+      "pt-BR": "Parabéns! Agora você apresenta a sua família.",
+      "en": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "conversar-sobre-familia",
+   "ordem": 4,
+   "id_novo": true,
+   "tipo": "dialogos",
+   "titulo": {
+    "publicado": null,
+    "pt-BR": "Conversar sobre a família",
+    "en": null,
+    "a_confirmar": false
+   },
+   "cartoes": [],
+   "inclui_dialogo": true,
+   "telas": [
+    {
+     "id": "u9-d1-cena",
+     "tipo": "dialogo_cena",
+     "dialogo": "No intervalo da aula, a Julie conversa com o Antoine.",
+     "foco": {
+      "pt-BR": "Ouça com atenção: repare em como eles perguntam quantos irmãos cada um tem.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-d1-ouvir",
+     "tipo": "dialogo_ouvir",
+     "dialogo": "No intervalo da aula, a Julie conversa com o Antoine.",
+     "pergunta": {
+      "pt-BR": "Eles se falam de um jeito formal ou informal?",
+      "en": null
+     },
+     "opcoes": [
+      {
+       "pt-BR": "Informal",
+       "en": null
+      },
+      {
+       "pt-BR": "Formal",
+       "en": null
+      }
+     ],
+     "resposta": 0,
+     "explicacao": {
+      "pt-BR": "Eles usam <b>tu</b> e <b>toi</b>: é uma conversa informal.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-d1-ler",
+     "tipo": "dialogo_ler",
+     "dialogo": "No intervalo da aula, a Julie conversa com o Antoine."
+    },
+    {
+     "id": "u9-d1-vf",
+     "tipo": "dialogo_vf",
+     "dialogo": "No intervalo da aula, a Julie conversa com o Antoine.",
+     "fala": 3,
+     "afirmacao": {
+      "pt-BR": "Aqui, o Antoine pergunta quantos irmãos a Julie tem.",
+      "en": null
+     },
+     "resposta": true,
+     "explicacao": {
+      "pt-BR": "<b>Combien de</b> é \"quantos\": <b>combien de frères</b>, quantos irmãos.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-d1-montar",
+     "tipo": "dialogo_montar",
+     "dialogo": "No intervalo da aula, a Julie conversa com o Antoine.",
+     "distratores": {
+      "0": {
+       "texto": "Vous avez des frères et sœurs ?",
+       "tipo": "registro"
+      },
+      "1": {
+       "texto": "Oui, j'ai une sœur. Et vous ?",
+       "tipo": "registro"
+      },
+      "2": {
+       "texto": "Moi, j'ai des frère.",
+       "tipo": "grafia"
+      },
+      "3": {
+       "texto": "Tu as combien des frères ?",
+       "tipo": "grafia"
+      },
+      "4": {
+       "texto": "J'ai deux frères. Et vous, vous avez un frère ?",
+       "tipo": "registro"
+      },
+      "5": {
+       "texto": "Non, je n'ai pas de frére.",
+       "tipo": "grafia"
+      }
+     },
+     "explicacao": {
+      "pt-BR": "Você montou a conversa informal pelo ouvido: <b>tu</b> do começo ao fim.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-d1-lacuna",
+     "tipo": "dialogo_lacuna",
+     "dialogo": "No intervalo da aula, a Julie conversa com o Antoine.",
+     "fala": 5,
+     "antes": "Non, je n'ai pas ",
+     "depois": " frère.",
+     "opcoes": [
+      "un",
+      "de"
+     ],
+     "resposta": "de",
+     "explicacao": {
+      "pt-BR": "Depois de <b>pas</b>, <b>un</b> vira <b>de</b>: no áudio, você ouve <b>de</b>, e não <b>un</b>.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-d1-ordenar",
+     "tipo": "dialogo_ordenar",
+     "dialogo": "No intervalo da aula, a Julie conversa com o Antoine.",
+     "explicacao": {
+      "pt-BR": "Irmãos e irmãs, quantos, e quem não tem irmão.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-d1-entendeu",
+     "tipo": "dialogo_entendeu",
+     "dialogo": "No intervalo da aula, a Julie conversa com o Antoine.",
+     "pergunta": {
+      "pt-BR": "Quantos irmãos a Julie tem?",
+      "en": null
+     },
+     "opcoes": [
+      {
+       "pt-BR": "Um",
+       "en": null
+      },
+      {
+       "pt-BR": "Dois",
+       "en": null
+      },
+      {
+       "pt-BR": "Três",
+       "en": null
+      }
+     ],
+     "resposta": 1,
+     "explicacao": {
+      "pt-BR": "Ela diz <b>j'ai deux frères</b>: dois irmãos.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-d1-papel",
+     "tipo": "dialogo_papel",
+     "dialogo": "No intervalo da aula, a Julie conversa com o Antoine.",
+     "situacao": {
+      "pt-BR": "Agora é você: numa festa, você mostra uma foto da sua família à Julie.",
+      "en": null
+     },
+     "outro_falante": "A",
+     "turnos": [
+      {
+       "outro": {
+        "fr": "Salut ! Tu as des frères et sœurs ?",
+        "pt-BR": "Oi! Você tem irmãos?",
+        "en": null
+       }
+      },
+      {
+       "pedido": {
+        "pt-BR": "Diga que tem um irmão e uma irmã.",
+        "en": null
+       },
+       "opcoes": [
+        "J'ai un frère et une sœur.",
+        "J'ai une frère et un sœur.",
+        "Tu as un frère et une sœur."
+       ],
+       "certa": 0,
+       "dicas": {
+        "J'ai une frère et un sœur.": {
+         "pt-BR": "<b>Frère</b> é masculino e <b>sœur</b>, feminina: <b>un frère</b>, <b>une sœur</b>.",
+         "en": null
+        },
+        "Tu as un frère et une sœur.": {
+         "pt-BR": "<b>Tu as</b> é \"você tem\". Para você: <b>j'ai</b>.",
+         "en": null
+        }
+       }
+      },
+      {
+       "outro": {
+        "fr": "C'est qui ?",
+        "pt-BR": "Quem é?",
+        "en": null
+       }
+      },
+      {
+       "pedido": {
+        "pt-BR": "Diga que é a sua irmã e que ela é estudante.",
+        "en": null
+       },
+       "opcoes": [
+        "Elle est ma sœur. C'est étudiante.",
+        "C'est ma sœur. Elle est étudiante.",
+        "C'est mon sœur. Elle est étudiante."
+       ],
+       "certa": 1,
+       "dicas": {
+        "Elle est ma sœur. C'est étudiante.": {
+         "pt-BR": "<b>C'est</b> vai com quem ela é; <b>elle est</b>, com a profissão.",
+         "en": null
+        },
+        "C'est mon sœur. Elle est étudiante.": {
+         "pt-BR": "<b>Sœur</b> é feminina: <b>ma sœur</b>.",
+         "en": null
+        }
+       }
+      },
+      {
+       "outro": {
+        "fr": "Elle est mariée ?",
+        "pt-BR": "Ela é casada?",
+        "en": null
+       }
+      },
+      {
+       "pedido": {
+        "pt-BR": "Diga que ela não é casada.",
+        "en": null
+       },
+       "opcoes": [
+        "Non, elle n'est pas marié.",
+        "Non, je ne suis pas mariée.",
+        "Non, elle n'est pas mariée."
+       ],
+       "certa": 2,
+       "dicas": {
+        "Non, elle n'est pas marié.": {
+         "pt-BR": "Ela é mulher: <b>mariée</b>, com <b>e</b>.",
+         "en": null
+        },
+        "Non, je ne suis pas mariée.": {
+         "pt-BR": "<b>Je ne suis pas</b> fala de você. Da sua irmã: <b>elle n'est pas</b>.",
+         "en": null
+        }
+       }
+      }
+     ],
+     "explicacao": {
+      "pt-BR": "Você falou dos seus irmãos e apresentou a sua irmã, no informal.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-d1-fim",
+     "tipo": "dialogo_fim",
+     "dialogo": "No intervalo da aula, a Julie conversa com o Antoine.",
+     "fala": {
+      "pt-BR": "Parabéns! Agora você conversa sobre irmãos.",
+      "en": null
+     },
+     "frases": [
+      0,
+      3,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "familia-formal",
+   "ordem": 5,
+   "id_novo": true,
+   "tipo": "dialogos",
+   "titulo": {
+    "publicado": null,
+    "pt-BR": "Falar da família de um jeito formal",
+    "en": null,
+    "a_confirmar": false
+   },
+   "cartoes": [],
+   "inclui_dialogo": true,
+   "telas": [
+    {
+     "id": "u9-d2-cena",
+     "tipo": "dialogo_cena",
+     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+     "foco": {
+      "pt-BR": "Ouça com atenção: repare em como o Sr. Leroy pergunta da família no formal.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-d2-ouvir",
+     "tipo": "dialogo_ouvir",
+     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+     "pergunta": {
+      "pt-BR": "Eles se falam de um jeito formal ou informal?",
+      "en": null
+     },
+     "opcoes": [
+      {
+       "pt-BR": "Informal",
+       "en": null
+      },
+      {
+       "pt-BR": "Formal",
+       "en": null
+      }
+     ],
+     "resposta": 1,
+     "explicacao": {
+      "pt-BR": "Ele usa <b>vous</b>, <b>votre</b> e <b>madame</b>: é uma conversa formal.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-d2-ler",
+     "tipo": "dialogo_ler",
+     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos."
+    },
+    {
+     "id": "u9-d2-vf",
+     "tipo": "dialogo_vf",
+     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+     "fala": 3,
+     "afirmacao": {
+      "pt-BR": "Aqui, a Sra. Santos diz que o marido é médico.",
+      "en": null
+     },
+     "resposta": false,
+     "explicacao": {
+      "pt-BR": "Ela diz <b>il est ingénieur</b>: o marido dela é engenheiro.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-d2-montar",
+     "tipo": "dialogo_montar",
+     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+     "distratores": {
+      "0": {
+       "texto": "Bonjour, madame. Tu es mariée ?",
+       "tipo": "registro"
+      },
+      "1": {
+       "texto": "Oui, je suis mariée. Mon mari s'apelle Paulo.",
+       "tipo": "grafia"
+      },
+      "2": {
+       "texto": "Votre mari et brésilien ?",
+       "tipo": "grafia"
+      },
+      "3": {
+       "texto": "Oui, il est brésilienne. Il est ingénieur.",
+       "tipo": "grafia"
+      },
+      "4": {
+       "texto": "Tu as des enfants ?",
+       "tipo": "registro"
+      },
+      "5": {
+       "texto": "Oui, j'ai deux enfant : un fils et une fille.",
+       "tipo": "grafia"
+      },
+      "6": {
+       "texto": "Très bien. Merci, salut !",
+       "tipo": "registro"
+      }
+     },
+     "explicacao": {
+      "pt-BR": "Você montou a conversa formal pelo ouvido: <b>vous</b> do começo ao fim.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-d2-lacuna",
+     "tipo": "dialogo_lacuna",
+     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+     "fala": 1,
+     "antes": "Oui, je suis ",
+     "depois": ". Mon mari s'appelle Paulo.",
+     "opcoes": [
+      "marié",
+      "mariée"
+     ],
+     "resposta": "mariée",
+     "explicacao": {
+      "pt-BR": "A Sra. Santos é mulher: <b>mariée</b>, com <b>e</b>. No áudio, soa igual a <b>marié</b>.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-d2-ordenar",
+     "tipo": "dialogo_ordenar",
+     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+     "explicacao": {
+      "pt-BR": "O casamento, o marido, os filhos e o agradecimento.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-d2-entendeu",
+     "tipo": "dialogo_entendeu",
+     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+     "pergunta": {
+      "pt-BR": "Quantos filhos a Sra. Santos tem?",
+      "en": null
+     },
+     "opcoes": [
+      {
+       "pt-BR": "Uma filha",
+       "en": null
+      },
+      {
+       "pt-BR": "Um filho",
+       "en": null
+      },
+      {
+       "pt-BR": "Dois: um menino e uma menina",
+       "en": null
+      }
+     ],
+     "resposta": 2,
+     "explicacao": {
+      "pt-BR": "Ela diz <b>deux enfants : un fils et une fille</b>.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-d2-papel",
+     "tipo": "dialogo_papel",
+     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+     "situacao": {
+      "pt-BR": "Agora é você: na imobiliária, o Sr. Leroy preenche a sua ficha.",
+      "en": null
+     },
+     "outro_falante": "A",
+     "turnos": [
+      {
+       "outro": {
+        "fr": "Bonjour. Vous avez des enfants ?",
+        "pt-BR": "Bom dia. O senhor (a senhora) tem filhos?",
+        "en": null
+       }
+      },
+      {
+       "pedido": {
+        "pt-BR": "Diga que tem uma filha.",
+        "en": null
+       },
+       "opcoes": [
+        "J'ai un fils.",
+        "J'ai une fille.",
+        "Vous avez une fille."
+       ],
+       "certa": 1,
+       "dicas": {
+        "J'ai un fils.": {
+         "pt-BR": "<b>Un fils</b> é um filho. Uma filha: <b>une fille</b>.",
+         "en": null
+        },
+        "Vous avez une fille.": {
+         "pt-BR": "<b>Vous avez</b> é \"o senhor tem\". Para você: <b>j'ai</b>.",
+         "en": null
+        }
+       }
+      },
+      {
+       "outro": {
+        "fr": "Votre famille habite en France ?",
+        "pt-BR": "A sua família mora na França?",
+        "en": null
+       }
+      },
+      {
+       "pedido": {
+        "pt-BR": "Diga que a sua família mora no Brasil.",
+        "en": null
+       },
+       "opcoes": [
+        "Ma famille habite au Brésil.",
+        "Mon famille habite au Brésil.",
+        "Ma famille habite en Brésil."
+       ],
+       "certa": 0,
+       "dicas": {
+        "Mon famille habite au Brésil.": {
+         "pt-BR": "<b>Famille</b> é feminina: <b>ma famille</b>.",
+         "en": null
+        },
+        "Ma famille habite en Brésil.": {
+         "pt-BR": "Para o Brasil: <b>au Brésil</b>.",
+         "en": null
+        }
+       }
+      },
+      {
+       "outro": {
+        "fr": "Très bien. Merci. Bonne journée !",
+        "pt-BR": "Muito bem. Obrigado. Tenha um bom dia!",
+        "en": null
+       }
+      },
+      {
+       "pedido": {
+        "pt-BR": "Agradeça e se despeça.",
+        "en": null
+       },
+       "opcoes": [
+        "Salut, à plus !",
+        "Bonne soirée !",
+        "Merci, monsieur. Au revoir !"
+       ],
+       "certa": 2,
+       "dicas": {
+        "Salut, à plus !": {
+         "pt-BR": "Na imobiliária, no formal: <b>au revoir</b>.",
+         "en": null
+        },
+        "Bonne soirée !": {
+         "pt-BR": "Vocês se cumprimentaram com <b>bonjour</b>: é de dia.",
+         "en": null
+        }
+       }
+      }
+     ],
+     "explicacao": {
+      "pt-BR": "Você falou da sua família no formal, com <b>vous</b>.",
+      "en": null
+     }
+    },
+    {
+     "id": "u9-d2-fim",
+     "tipo": "dialogo_fim",
+     "dialogo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+     "fala": {
+      "pt-BR": "Parabéns! Você falou da família no formal.",
+      "en": null
+     },
+     "frases": [
+      0,
+      2,
+      4
+     ]
+    }
+   ]
+  }
+ ],
+ "gratis_premium": "unidade de vocabulário: tudo grátis (as notas breves são a versão grátis das gramáticas Premium do módulo)."
+}

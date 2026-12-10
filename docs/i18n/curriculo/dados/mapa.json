@@ -1718,129 +1718,311 @@
                 {
                   "palavra": "la famille",
                   "chave": "A1-4-v0",
-                  "origem": "publicado"
+                  "origem": "publicado",
+                  "licao": 1
                 },
                 {
                   "palavra": "le père",
                   "chave": "A1-4-v1",
-                  "origem": "publicado"
+                  "origem": "publicado",
+                  "licao": 1
                 },
                 {
                   "palavra": "la mère",
                   "chave": "A1-4-v2",
-                  "origem": "publicado"
-                },
-                {
-                  "palavra": "le frère",
-                  "chave": "A1-4-v3",
-                  "origem": "publicado"
-                },
-                {
-                  "palavra": "la sœur",
-                  "chave": "A1-4-v4",
-                  "origem": "publicado"
+                  "origem": "publicado",
+                  "licao": 1
                 },
                 {
                   "palavra": "les parents",
                   "chave": "A1-4-v5",
-                  "origem": "publicado"
+                  "origem": "publicado",
+                  "licao": 1
                 },
                 {
                   "palavra": "les grands-parents",
                   "chave": "nova",
                   "origem": "novo",
-                  "decisao": 323
+                  "decisao": 323,
+                  "licao": 1
+                },
+                {
+                  "palavra": "le frère",
+                  "chave": "A1-4-v3",
+                  "origem": "publicado",
+                  "licao": 2
+                },
+                {
+                  "palavra": "la sœur",
+                  "chave": "A1-4-v4",
+                  "origem": "publicado",
+                  "licao": 2
+                },
+                {
+                  "palavra": "l'enfant",
+                  "chave": "nova",
+                  "origem": "novo",
+                  "licao": 2
                 },
                 {
                   "palavra": "le fils",
                   "chave": "A1-4-v6",
-                  "origem": "publicado"
+                  "origem": "publicado",
+                  "licao": 2
                 },
                 {
                   "palavra": "la fille",
                   "chave": "A1-4-v7",
-                  "origem": "publicado"
+                  "origem": "publicado",
+                  "licao": 2
                 },
                 {
                   "palavra": "le mari",
                   "chave": "A1-4-v8",
-                  "origem": "publicado"
+                  "origem": "publicado",
+                  "licao": 3
                 },
                 {
                   "palavra": "la femme",
                   "chave": "A1-4-v9",
-                  "origem": "publicado"
+                  "origem": "publicado",
+                  "licao": 3
                 },
                 {
                   "palavra": "marié / mariée",
                   "chave": "nova",
                   "origem": "novo",
-                  "decisao": 323
-                },
-                {
-                  "palavra": "l'enfant",
-                  "chave": "nova",
-                  "origem": "novo"
+                  "decisao": 323,
+                  "licao": 3
                 }
               ],
               "notas": [
                 {
-                  "titulo": "papa, maman",
-                  "tipo": "Real",
-                  "confianca": "alta",
-                  "id": "N11"
-                },
-                {
-                  "titulo": "mon / ma",
+                  "titulo": "Mon père, ma famille: mon e ma",
                   "tipo": "Exp",
-                  "confianca": "n/r",
+                  "confianca": "alta",
                   "id": "N12",
                   "breve": true,
                   "versao_gratis_de": [
                     "A1-g2"
+                  ],
+                  "observacao": "título antigo \"mon / ma\"; logo depois de le père, porque apresentar a família pede \"meu pai\" desde o começo",
+                  "momento": {
+                    "licao": 1,
+                    "depois_de": "le père"
+                  },
+                  "exemplos": [
+                    {
+                      "fr": "mon père",
+                      "pt-BR": "meu pai"
+                    },
+                    {
+                      "fr": "ma famille",
+                      "pt-BR": "minha família"
+                    }
                   ]
                 },
                 {
-                  "titulo": "almoço de domingo",
-                  "tipo": "Cult",
+                  "titulo": "Papa, maman",
+                  "tipo": "Real",
                   "confianca": "alta",
-                  "id": "N13"
-                },
-                {
-                  "titulo": "C'est mon père, il est ingénieur: c'est x il / elle est",
-                  "tipo": "Exp",
-                  "confianca": "alta",
-                  "nova": true
+                  "id": "N11",
+                  "observacao": "continua nota, e não painel: traz formas que não são cartões (papa, maman), com áudio (decisão 347, que refina a 339)",
+                  "momento": {
+                    "licao": 1,
+                    "depois_de": "la mère"
+                  },
+                  "exemplos": [
+                    {
+                      "fr": "Bonjour, papa !",
+                      "pt-BR": "Bom dia, pai!"
+                    },
+                    {
+                      "fr": "Merci, maman !",
+                      "pt-BR": "Obrigada, mãe!"
+                    },
+                    {
+                      "fr": "Ma mère s'appelle Sophie.",
+                      "pt-BR": "Minha mãe se chama Sophie."
+                    }
+                  ]
                 },
                 {
                   "titulo": "le, la, l', les: o plural se ouve no artigo",
                   "tipo": "Exp",
-                  "confianca": "n/r",
+                  "confianca": "alta",
                   "nova": true,
                   "gancho": "les parents",
                   "versao_gratis_de": [
                     "A1-g17"
+                  ],
+                  "observacao": "gancho les parents; inclui mes parents (o plural do possessivo) com a mesma ideia: quem mostra o plural é a palavrinha da frente",
+                  "momento": {
+                    "licao": 1,
+                    "depois_de": "les parents"
+                  },
+                  "exemplos": [
+                    {
+                      "fr": "le prénom, les prénoms",
+                      "pt-BR": "o nome, os nomes"
+                    },
+                    {
+                      "fr": "la langue, les langues",
+                      "pt-BR": "a língua, as línguas"
+                    },
+                    {
+                      "fr": "l'étudiant, les étudiants",
+                      "pt-BR": "o estudante, os estudantes"
+                    },
+                    {
+                      "fr": "mes parents",
+                      "pt-BR": "meus pais"
+                    }
                   ]
                 },
                 {
-                  "titulo": "son / sa: concorda com a coisa, não com o dono",
-                  "tipo": "Exp",
-                  "confianca": "n/r",
-                  "nova": true,
-                  "gancho": "sa sœur",
-                  "versao_gratis_de": [
-                    "A1-g2"
+                  "titulo": "O almoço de domingo",
+                  "tipo": "Cult",
+                  "confianca": "alta",
+                  "id": "N13",
+                  "observacao": "na publicada vinha depois do diálogo; na lição curta, a lição de diálogo não tem tela de nota (10 telas, decisão 355), por isso fica no fim da lição 1, depois de les grands-parents; exemplo le déjeuner du dimanche no lugar de le repas dominical (mais formal)",
+                  "momento": {
+                    "licao": 1,
+                    "depois_de": "les grands-parents"
+                  },
+                  "exemplos": [
+                    {
+                      "fr": "le déjeuner du dimanche",
+                      "pt-BR": "o almoço de domingo"
+                    }
                   ]
                 },
                 {
                   "titulo": "un, une, des viram de depois de pas",
                   "tipo": "Exp",
-                  "confianca": "n/r",
+                  "confianca": "alta",
                   "nova": true,
                   "breve": true,
                   "versao_gratis_de": [
                     "A1-g17"
+                  ],
+                  "observacao": "gatilho: a frase Non, je n'ai pas de frère. (tela logo antes); o diálogo da lição 4 usa a mesma resposta (decisões 64 e 126)",
+                  "momento": {
+                    "licao": 2,
+                    "depois_de": "la sœur"
+                  },
+                  "exemplos": [
+                    {
+                      "fr": "Tu as un frère ? Non, je n'ai pas de frère.",
+                      "pt-BR": "Você tem um irmão? Não, não tenho irmão."
+                    },
+                    {
+                      "fr": "Tu as une sœur ? Non, je n'ai pas de sœur.",
+                      "pt-BR": "Você tem uma irmã? Não, não tenho irmã."
+                    },
+                    {
+                      "fr": "Tu as des frères ? Non, je n'ai pas de frère.",
+                      "pt-BR": "Você tem irmãos? Não, não tenho irmão."
+                    }
                   ]
+                },
+                {
+                  "titulo": "son / sa: concorda com a coisa, não com o dono",
+                  "tipo": "Exp",
+                  "confianca": "alta",
+                  "nova": true,
+                  "gancho": "son mari / sa femme",
+                  "versao_gratis_de": [
+                    "A1-g2"
+                  ],
+                  "observacao": "gancho son mari / sa femme (o 08 dizia sa sœur): o casal mostra melhor que o possessivo não segue o dono",
+                  "momento": {
+                    "licao": 3,
+                    "depois_de": "la femme"
+                  },
+                  "exemplos": [
+                    {
+                      "fr": "Julie et son mari",
+                      "pt-BR": "a Julie e o marido dela"
+                    },
+                    {
+                      "fr": "Paul et sa femme",
+                      "pt-BR": "o Paul e a esposa dele"
+                    }
+                  ]
+                },
+                {
+                  "titulo": "C'est mon père, il est ingénieur: c'est x il / elle est",
+                  "tipo": "Exp",
+                  "confianca": "alta",
+                  "nova": true,
+                  "observacao": "decisão 54; gatilho: o exercício C'est ma sœur. Elle est mariée., logo antes",
+                  "momento": {
+                    "licao": 3,
+                    "depois_de": "marié / mariée"
+                  },
+                  "exemplos": [
+                    {
+                      "fr": "C'est mon père. Il est ingénieur.",
+                      "pt-BR": "Esse é o meu pai. Ele é engenheiro."
+                    },
+                    {
+                      "fr": "C'est ma femme. Elle est brésilienne.",
+                      "pt-BR": "Essa é a minha esposa. Ela é brasileira."
+                    }
+                  ]
+                }
+              ],
+              "licoes": [
+                {
+                  "licao": 1,
+                  "id": "nuclear",
+                  "titulo": "Apresentar os pais",
+                  "observacao": "reaproveita o id da lição publicada \"Família nuclear\" (decisão 284): a função continua"
+                },
+                {
+                  "licao": 2,
+                  "id": "irmaos",
+                  "titulo": "Falar dos irmãos e dos filhos",
+                  "observacao": "reaproveita o id da lição publicada \"Falar de irmãos\" (decisão 284): a função continua"
+                },
+                {
+                  "licao": 3,
+                  "id": "completa",
+                  "titulo": "Falar do casal",
+                  "observacao": "reaproveita o id da lição publicada \"Família completa\" (decisão 284): a função continua"
+                },
+                {
+                  "licao": 4,
+                  "id": "conversar-sobre-familia",
+                  "id_novo": true,
+                  "tipo": "dialogos",
+                  "titulo": "Conversar sobre a família"
+                },
+                {
+                  "licao": 5,
+                  "id": "familia-formal",
+                  "id_novo": true,
+                  "tipo": "dialogos",
+                  "titulo": "Falar da família de um jeito formal"
+                }
+              ],
+              "licoes_08": 6,
+              "licoes_motivo": "3 lições de cartões (os pais; irmãos e filhos; o casal) + 2 lições de diálogo + Revisão da unidade (formato da lição curta, decisões 355 e 368); o Ponto de verificação publicado (checkpoint) fica para depois, como no módulo 1",
+              "dialogos": [
+                {
+                  "titulo": "No intervalo da aula, a Julie conversa com o Antoine.",
+                  "registro": "informal",
+                  "origem": "publicado (Julie e Antoine; falas A1-4-d0 e d1 ficam; d2 sai; d3 e d4, a idade do irmão, vão para \"Perguntar a idade dos outros\", decisão 336; entram combien de, decisão 136, e pas de, decisão 126)",
+                  "licao": 4,
+                  "falas": []
+                },
+                {
+                  "titulo": "Numa imobiliária, o Sr. Leroy preenche a ficha da Sra. Santos.",
+                  "registro": "formal",
+                  "origem": "novo",
+                  "licao": 5,
+                  "falas": []
                 }
               ]
             },
