@@ -525,10 +525,8 @@
 .janela-painel.painel .report-option-grid{ display:grid; gap:8px; }
 .janela-painel.painel button.jp-chip{ display:inline-flex; align-items:center; gap:6px; }
 .janela-painel.painel button.jp-chip .emo{ font-size:1.05em; }
-/* Campo com ícone dentro (Editar perfil) */
+/* Editar perfil: campos sem ícone dentro (pedido da dona, 2026-12-10: excesso de ícones parece site feito por IA; igual ao cadastro) */
 .janela-painel.painel .jp-campo{ position:relative; }
-.janela-painel.painel .jp-campo > .jp-campo-ico{ position:absolute; left:14px; top:.85rem; font-size:1.05rem; line-height:1; pointer-events:none; opacity:.85; }
-.janela-painel.painel .jp-campo > :is(input, textarea){ padding-left:2.6rem; }
 .janela-painel.painel .jp-contador{ text-align:right; font-size:.82rem; color:var(--p-tinta-suave); margin-top:.25rem; }
 /* Editar perfil: identidade ao lado da foto e bloco de privacidade */
 .janela-painel.painel .profile-edit-avatar-row{ display:flex; align-items:center; gap:18px; }
