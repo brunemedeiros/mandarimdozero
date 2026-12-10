@@ -3222,6 +3222,10 @@ window.I18N_CATALOG['en'] = {
   'students.roster.empty.noAccountHint': 'Use "+ New student" for anyone who does not have an account yet: Google Calendar and Notion will recognize their name right away.', // ALTA
   'students.roster.empty.former': 'No former students.', // ALTA
   'students.roster.loadFailed': 'The student records could not be loaded right now. Try "Refresh data".', // ALTA
+  'students.roster.match.title': 'Link to {name}\'s record?', // ALTA
+  'students.roster.match.text': '{conta} already has a record without an account: "{name}", with the saved classes from Google Calendar and Notion. Link the account to that record instead of creating another one?', // ALTA
+  'students.roster.match.yes': 'Link to record', // ALTA
+  'students.roster.match.no': 'Create a new record', // ALTA
   'students.roster.f.newTitle': 'New student', // ALTA
   'students.roster.f.editTitle': "{name}'s record", // ALTA
   'students.roster.f.name': 'Name', // ALTA
