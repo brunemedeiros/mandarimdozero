@@ -257,7 +257,7 @@
    "en": null,
    "ilustra": "le frère",
    "papel": "essencial",
-   "motivo": "a resposta negativa como cartão (decisão 126) e o gatilho da nota \"un, une, des viram de depois de pas\""
+   "motivo": "a resposta negativa como cartão (decisão 126) e o gatilho da nota \"Je n'ai pas de frère: o \"de\" da negação\""
   },
   {
    "chave": "nova",
@@ -398,7 +398,7 @@
    "id": "plural-no-artigo",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "le, la, les, mes: o plural se ouve na palavrinha da frente",
+    "pt-BR": "Les parents, mes parents: o plural se ouve na palavra da frente",
     "en": null
    },
    "tipo": "Exp",
@@ -496,7 +496,7 @@
    "id": "pas-de",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "un, une, des viram de depois de pas",
+    "pt-BR": "Je n'ai pas de frère: o \"de\" da negação",
     "en": null
    },
    "tipo": "Exp",
@@ -550,7 +550,7 @@
    "id": "son-sa",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "son / sa: combina com a palavra, não com a pessoa",
+    "pt-BR": "Julie et son mari: o \"seu\" combina com a palavra, não com a pessoa",
     "en": null
    },
    "tipo": "Exp",

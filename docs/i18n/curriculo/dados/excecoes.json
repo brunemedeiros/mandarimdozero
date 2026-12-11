@@ -362,8 +362,8 @@
           "unidade": "A1-28"
         }
       ],
-      "decisoes": [],
-      "observacao": "pergunta Tu as combien de frères ? (resposta J'ai deux frères.) no diálogo informal de \"Apresentar a família\": versão grátis de combien de da \"Gramática: palavras interrogativas (pessoas)\" (decisões 126 e 136); o cartão combien só vem em \"Perguntar o preço e pagar\"; aguarda o OK da dona"
+      "decisoes": [388, 389],
+      "observacao": "pergunta Tu as combien de frères ? (resposta J'ai deux frères.) no diálogo informal de \"Apresentar a família\": versão grátis de combien de da \"Gramática: palavras interrogativas (pessoas)\" (decisões 126 e 136); o cartão combien só vem em \"Perguntar o preço e pagar\"; aprovada pela dona (389)"
     }
   ],
   "unidades_acima_do_limite": [

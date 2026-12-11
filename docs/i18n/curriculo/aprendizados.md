@@ -472,6 +472,19 @@ idioma que ela não fala, **quem pega é o revisor**, e o que ele não consegue 
 - Princípio (par pt-BR → idioma): a tradução é o que um brasileiro diria, em português do Brasil coloquial.
 - Revisor pergunta: "Um brasileiro diria esta tradução?" Checklist 11.
 
+**V7. Título de nota: o exemplo em francês primeiro, a explicação em português depois**
+- Decisões: 389.
+- Antes: "un, une, des viram de depois de pas" (unidade 9): uma frase em português com as palavras francesas no meio, como se fossem
+  palavras do português.
+- Depois: "Je n'ai pas de frère: o 'de' da negação"; "Les parents, mes parents: o plural se ouve na palavra da frente"; "Julie et son mari:
+  o 'seu' combina com a palavra, não com a pessoa". É o molde que já funcionava no módulo 1 (*Je suis professeure: sem artigo*;
+  *Français, française: o feminino que se ouve*).
+- Por que mudou: a dona: "A mistura do português e francês no título torna a frase um pouco difícil de ser compreendida."
+- Princípio (qualquer idioma estudado): no título, o idioma estudado aparece como frase ou palavra de exemplo, separado por dois-pontos da
+  explicação em português; a explicação em português não carrega palavras gramaticais do outro idioma como se fossem dela.
+- Revisor pergunta: "O título se lê de uma vez? Tem palavra do idioma estudado no meio da frase em português?" Títulos aprovados antes
+  com esse jeito (*où vai para o fim*, *-ien vira -ienne*, *-eur vira -euse*) ficam até a dona decidir.
+
 ### 3.7 Mapa e ordem do currículo (M)
 
 **M1. O conteúdo vai para onde estão a função e o gatilho**

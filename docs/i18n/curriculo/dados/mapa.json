@@ -1852,7 +1852,7 @@
                   ]
                 },
                 {
-                  "titulo": "le, la, les, mes: o plural se ouve na palavrinha da frente",
+                  "titulo": "Les parents, mes parents: o plural se ouve na palavra da frente",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -1902,7 +1902,7 @@
                   ]
                 },
                 {
-                  "titulo": "un, une, des viram de depois de pas",
+                  "titulo": "Je n'ai pas de frère: o \"de\" da negação",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -1931,7 +1931,7 @@
                   ]
                 },
                 {
-                  "titulo": "son / sa: combina com a palavra, não com a pessoa",
+                  "titulo": "Julie et son mari: o \"seu\" combina com a palavra, não com a pessoa",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -2121,7 +2121,7 @@
               "versao_gratis_em": [
                 "A1-4"
               ],
-              "versao_gratis_texto": "N12 mon / ma (M2.1) + M2.1, gancho son mari / sa femme: \"son / sa: combina com a palavra, não com a pessoa\" (decisão 388)",
+              "versao_gratis_texto": "N12 mon / ma (M2.1) + M2.1, gancho son mari / sa femme: \"Julie et son mari: o \"seu\" combina com a palavra, não com a pessoa\" (decisão 388)",
               "telas": 4,
               "exercicios": 6
             },
