@@ -480,10 +480,16 @@ idioma que ela não fala, **quem pega é o revisor**, e o que ele não consegue 
   o 'seu' combina com a palavra, não com a pessoa". É o molde que já funcionava no módulo 1 (*Je suis professeure: sem artigo*;
   *Français, française: o feminino que se ouve*).
 - Por que mudou: a dona: "A mistura do português e francês no título torna a frase um pouco difícil de ser compreendida."
-- Princípio (qualquer idioma estudado): no título, o idioma estudado aparece como frase ou palavra de exemplo, separado por dois-pontos da
-  explicação em português; a explicação em português não carrega palavras gramaticais do outro idioma como se fossem dela.
-- Revisor pergunta: "O título se lê de uma vez? Tem palavra do idioma estudado no meio da frase em português?" Títulos aprovados antes
-  com esse jeito (*où vai para o fim*, *-ien vira -ienne*, *-eur vira -euse*) ficam até a dona decidir.
+- Princípio (qualquer idioma estudado): o idioma estudado no título fica separado do português de um destes dois jeitos: (a) exemplo em
+  francês, dois-pontos e explicação em português (*Allemand, allemande: o feminino com -e*); ou (b) a forma francesa **entre aspas** dentro
+  da frase em português (*Perguntas com "est-ce que"*; *J'ai vingt ans: por que "ai"?*). O que não pode é palavra do idioma estudado solta
+  no meio da frase em português, como se fosse do português. Não precisa ser sempre o molde (a) (a dona, 2026-12-11). Título que é uma
+  pergunta termina com **?** (*por que "ai"?*).
+- Cuidado com a explicação do título: ela tem de ser verdadeira. "o som nasal some no feminino" estava errado (*-ienne*, *-aine* ainda
+  têm o *n*): ficou "o som fica menos nasal no feminino". E a explicação não pode repetir o problema que está corrigindo ("o e no fim
+  acorda a letra muda" tinha o mesmo "e" solto do "O feminino com -e").
+- Revisor pergunta: "O título se lê de uma vez? Tem palavra do idioma estudado solta no meio da frase em português (sem aspas e sem
+  dois-pontos)? Se é pergunta, tem '?'? A explicação do título é verdadeira?"
 
 ### 3.7 Mapa e ordem do currículo (M)
 
