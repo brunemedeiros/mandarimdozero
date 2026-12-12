@@ -38,10 +38,13 @@ function notionParseReturn(href){
   if (st === 'confirmar') u.searchParams.delete('c');
   return { status: st, code, clean: u.toString() };
 }
+// Este arquivo é baixado depois da abertura (shared/painel-carregador.js): o carregador já tirou o código do endereço e
+// guardou o endereço original em window.__OAUTH_HREF; sem ele (arquivo carregado direto), lê e limpa o endereço aqui.
 const NOTION_RETURN = (function(){
   try {
-    const r = notionParseReturn(location.href);
-    if (r) history.replaceState(history.state, '', r.clean);
+    const guardado = (typeof window !== 'undefined' && window.__OAUTH_HREF) || '';
+    const r = notionParseReturn(guardado || location.href);
+    if (r && !guardado) history.replaceState(history.state, '', r.clean);
     return r;
   } catch (e) { return null; }
 })();

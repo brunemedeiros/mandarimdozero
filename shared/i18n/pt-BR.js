@@ -3542,6 +3542,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'publicProfile.footer.cta': 'Criar minha conta →',
   'publicDeck.modal.title': 'Deck público',
   'painel.busca.vazio': 'Nada encontrado com essas letras.',
+  'painel.loadFailed': 'Não foi possível abrir o painel. Confira a internet e tente de novo.',
   'mural.links.title': 'Links da aula',
   'mural.links.notebook': 'Meu caderno',
   'mural.links.studentNotebook': 'Caderno do aluno',

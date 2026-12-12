@@ -3523,6 +3523,7 @@ window.I18N_CATALOG['en'] = {
   'publicProfile.footer.cta': 'Create my account →', // ALTA
   'publicDeck.modal.title': 'Public Deck', // ALTA
   'painel.busca.vazio': 'Nothing matches those letters.', // ALTA
+  'painel.loadFailed': "Couldn't open the panel. Check your connection and try again.", // ALTA
   'mural.links.title': 'Class links', // ALTA
   'mural.links.notebook': 'My notebook', // ALTA
   'mural.links.studentNotebook': "Student's notebook", // ALTA

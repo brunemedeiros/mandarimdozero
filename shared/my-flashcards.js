@@ -79,8 +79,8 @@ const MY_FLASHCARDS_STATE = { _decks: [], editingCardId: null, editingNativeStat
 // por seleção). Cai pro texto genérico de sempre só se APP_KEY não tiver
 // entrada no mapa (nunca deveria acontecer pro fr/zh reais, mas evita
 // mostrar "undefined" se um idioma novo for adicionado sem atualizar
-// FLASHCARD_DIRECTION_LANGUAGE_LABELS em admin-students.js).
-// Nomes de idioma vêm de FLASHCARD_DIRECTION_LANGUAGE_LABELS (admin-students.js,
+// FLASHCARD_DIRECTION_LANGUAGE_LABELS em cartao-tipos.js).
+// Nomes de idioma vêm de FLASHCARD_DIRECTION_LANGUAGE_LABELS (cartao-tipos.js,
 // em português) -- mapeados pra chaves pra aparecerem no idioma do site.
 function myFlashcardLangName(ptName){
   if (ptName === 'francês') return t('myFlashcards.lang.fr');
