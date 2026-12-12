@@ -42,7 +42,7 @@ try { saida = execSync(runScript, { cwd: podado, shell: '/bin/bash' }).toString(
 check('a trava do passo passa (as peças essenciais do site continuam no pacote)', travaOk, saida);
 for (const p of ['CLAUDE.md', 'docs', 'tests', '.claude', 'scripts', 'supabase', 'shared/supabase_migrations', 'fr/scripts'])
   check(`"${p}" não vai para o site`, !fs.existsSync(path.join(podado, p)));
-for (const p of ['index.html', 'fr/index.html', 'zh/index.html', 'shared/pwa.js', 'courses', 'languages/registry.js', 'ajuda/index.html', 'CNAME', 'icons', 'sobre.html'])
+for (const p of ['index.html', 'robots.txt', 'sitemap.xml', 'fr/index.html', 'zh/index.html', 'shared/pwa.js', 'courses', 'languages/registry.js', 'ajuda/index.html', 'CNAME', 'icons', 'sobre.html'])
   check(`"${p}" continua no site`, fs.existsSync(path.join(podado, p)));
 
 // ---------- referências locais quebradas: só conta as que a poda criou ----------

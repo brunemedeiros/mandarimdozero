@@ -1,6 +1,7 @@
 # Plano de SEO do app (app.profbrune.com.br)
 
-Criado em 2026-12-12. Status: **aguardando as decisões da dona (seção 3)**. Nada foi mudado no site ainda.
+Criado em 2026-12-12. Status: **etapa A feita no ramo (robots.txt, sitemap.xml e teste), ainda não publicada**; respostas da dona
+na seção 3. As outras etapas aguardam a aprovação dela.
 
 ## 1. De onde veio
 
@@ -20,7 +21,7 @@ O que a auditoria achou (só páginas públicas; o Google não entra na área co
 | - | Ajuda com `noindex` | De propósito (rascunho para o advogado) |
 | - | Cabeçalhos HSTS/CSP etc. | O GitHub Pages não deixa configurar; CSP já vai por `<meta>` |
 
-Fora deste plano, mas anotado: a página Sobre ainda diz "francês e mandarim" (o português já existe).
+A página Sobre ainda diz "francês e mandarim, com o português para estrangeiros a caminho": entrou no plano (etapa E).
 
 ## 2. O que muda em cada etapa (cada uma só com a aprovação da dona)
 
@@ -33,9 +34,10 @@ Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Pre
 - Incluir `robots.txt` e `sitemap.xml` na lista de "peças essenciais" do passo "Tira do pacote" de
   `.github/workflows/deploy-pages.yml` e em `tests/publicacao/test_pacote_site.js`.
 
-### Etapa B: links para /aulas/ e para os testes de nivelamento
-- Link discreto no rodapé da página inicial e da Sobre (texto e lugar: decisão D4). É mudança visível; perguntar se precisa da
-  janela de novidades (`.claude/rules/novidades.md`). Proposta: não precisa, porque quem está logado não vê a página inicial.
+### Etapa B: chamadas para /aulas/ e para os testes de nivelamento
+- Chamadas (não só links) no rodapé da página inicial e da Sobre, no idioma da página: em português, "Descubra seu nível de
+  francês" e "Buscando aulas particulares de francês?" (a /aulas/ é só de francês); em inglês, "Find your Portuguese level".
+  Sem janela de novidades: quem está logado não vê a página inicial (a confirmar com a dona).
 
 ### Etapa C: endereço oficial (canonical)
 - Cada página do sitemap ganha `<link rel="canonical" href="https://app.profbrune.com.br/...">` apontando para ela mesma,
@@ -49,30 +51,41 @@ Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Pre
 - Efeito colateral: o GA4 mostra as páginas pelo título; depois da troca, os relatórios passam a usar o nome novo.
 - Textos propostos: decisão D3.
 
+### Etapa E: página Sobre atualizada
+- Tirar "francês e mandarim, com o português a caminho": hoje são francês, chinês (mandarim) e português para quem fala inglês (beta).
+  Texto novo em pt-BR e en com prévia para a dona.
+
+### Etapa F (ideia da dona, 2026-12-12): página inicial no estilo dos apps de idiomas
+- Página de apresentação antes do login (chamada principal, como funciona, cursos, depoimentos, botão "Começar"), no gênero de
+  Duolingo, Busuu e Memrise, mas com a cara da Prof. Brune (sem copiar nenhum deles). Dá ao Google texto de verdade para ler.
+- Projeto grande e visual: plano próprio, prévia antes, teste em celular e computador. Antes, decidir a divisão com o
+  www.profbrune.com.br (que vai vender aulas e pacotes, também com depoimentos): proposta = app apresenta o APP; www vende AULAS.
+- Depoimentos só reais e com autorização; no repositório (público), só primeiro nome ou iniciais.
+
 ### Guarda (teste)
-- `tests/seo/`: confere que `robots.txt` aponta o sitemap; que cada endereço do sitemap existe no repositório, não tem `noindex`
+- `tests/seo/test_robots_sitemap.js` (feito na etapa A, 63/63): robots.txt, sitemap.xml, páginas com noindex fora do sitemap e
+  legíveis. Nas etapas C e D, acrescentar: confere que `robots.txt` aponta o sitemap; que cada endereço do sitemap existe no repositório, não tem `noindex`
   e tem canonical apontando para ele mesmo; e que os títulos têm entre 30 e 65 caracteres.
 
 ### Depois de publicar
 - Conferir no ar (`curl` em app.profbrune.com.br/robots.txt e /sitemap.xml) e rodar de novo a Claude SEO para comparar.
 - Search Console (decisão D5): enviar o sitemap e acompanhar o que o Google indexou.
 
-## 3. Decisões da dona (aguardando)
+## 3. Decisões da dona (respostas de 2026-12-12)
 
-- **D1. Quais páginas vão no sitemap.** Proposta: `/`, `/fr/`, `/zh/`, `/pt/`, `/sobre.html`, `/aulas/`,
-  `/teste-de-nivelamento-fr/`, `/teste-de-nivelamento-pt/`. Fora: as 4 de privacidade (podem aparecer no Google, mas não precisam
-  ser indicadas), Ajuda, Contrato, "Parar de receber".
-- **D2. Robôs de IA** (ChatGPT, Gemini, Perplexity): hoje entram, porque não há robots.txt. Proposta: continuar liberados, para o
-  app poder ser citado nas respostas dessas IAs.
-- **D3. Títulos e descrições.** Proposta (entre 30 e 65 caracteres):
-  - `/`: "Prof. Brune: aprenda francês e chinês (mandarim) online"
-  - `/fr/`: "Aprenda francês online com lições e revisão · Prof. Brune"
+- **D1. Páginas do sitemap**: `/`, `/fr/`, `/zh/`, `/pt/`, `/sobre.html`, `/aulas/`, `/teste-de-nivelamento-fr/`,
+  `/teste-de-nivelamento-pt/` (feito na etapa A). A dona perguntou por que a Sobre e os testes: os testes são o único conteúdo
+  público útil (gente procura "teste de nível de francês"); a Sobre explica ao Google o que é o site. Aguarda a confirmação dela.
+- **D2. Robôs de IA**: continuam liberados (igual a hoje; robots.txt sem bloqueio).
+- **D3. Títulos**: padrão único (a dona notou que o do francês era o único diferente; não havia motivo):
+  - `/fr/`: "Aprenda francês online · Prof. Brune"
   - `/zh/`: "Aprenda chinês (mandarim) online · Prof. Brune"
   - `/pt/` (site em inglês): "Learn Brazilian Portuguese online · Prof. Brune"
-  - Descrição da página inicial: trocar "Entre para continuar aprendendo" por uma frase que diga o que o site oferece.
-- **D4. Texto e lugar dos links** para `/aulas/` (só francês) e para os testes de nivelamento.
-- **D5. Search Console** (grátis, conta Google da dona): ela cria a propriedade; a verificação mais simples no GitHub Pages é
-  pelo arquivo `google....html` que o próprio Search Console dá, colocado na raiz do site.
+  - `/`: não pode listar só francês e chinês. Como a página inicial abre em português e o curso de português é para quem fala inglês,
+    proposta neutra: "Aprenda idiomas online com a Prof. Brune". Aguarda a dona; a etapa F pode mudar isso.
+- **D4. Chamadas**: ver etapa B.
+- **D5. Search Console**: sim. Verificação pela propriedade "Prefixo do URL" com o arquivo HTML (a verificação pelo Google Analytics
+  não serve: o GA4 só carrega depois do "Aceitar" dos cookies). O arquivo vai na raiz e precisa ser publicado junto com a etapa A.
 
 ## 4. Pergunta de fundo (para depois das etapas A a D)
 
