@@ -315,6 +315,11 @@ const BANK_STUB = (who, appKey) => {
       L('escolher pelo menu troca o aluno (painel e pílulas)', await ev(() => document.querySelector('#rb-student .rb-head h3').textContent.includes('Evan') && !document.querySelector('.rb-stu[aria-pressed="true"]')), await ev(() => document.querySelector('#rb-student').textContent.slice(0, 80)));
       await pick('Antigo');
       L('escolher arquivado pelo menu abre o aluno', await ev(() => document.querySelector('#rb-student .rb-head h3').textContent.includes('Antigo')));
+      // arquivado com pendentes: some da faixa "Para conferir", mas continua no menu com os pendentes no texto
+      await ev(() => { RB.summary['rb-old'] = { pendente: 3 }; rbRender(); });
+      L('"Para conferir": arquivado com pendentes não aparece na faixa', await ev(() => [...document.querySelectorAll('.rb-stu')].map(b => b.firstChild.textContent).join('|') === 'Carol|Sem Conta' && !document.querySelector('.rb-stu.is-archived')));
+      L('arquivado com pendentes continua no menu, com o número', await ev(() => [...document.querySelectorAll('select[data-rb-pick] option')].some(o => o.textContent.startsWith('Antigo') && o.textContent.includes('(3 para conferir)') && o.textContent.includes('(arquivado)'))));
+      await ev(() => { delete RB.summary['rb-old']; rbRender(); });
       // sem pendentes: "Nada para conferir"; com mais de 10 alunos o menu vira busca (grupos por idioma, filtro, escolher)
       const bak = await ev(() => { const o = { stu: RB.students.slice(), sum: JSON.parse(JSON.stringify(RB.summary)) }; Object.keys(RB.summary).forEach(k => { RB.summary[k].pendente = 0; }); rbRender(); return o; });
       L('sem pendentes: "Nada para conferir" e nenhuma pílula', await ev(() => document.querySelectorAll('.rb-stu').length === 0 && document.querySelector('.rb-todo').textContent.includes('Nada para conferir')));

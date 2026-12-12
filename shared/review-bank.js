@@ -156,9 +156,9 @@ function rbStudentsHTML(){
   // Menu com busca (peça do Painel: select[data-p-busca], com mais de 10 opções vira busca; as opções agrupadas por idioma).
   const optLabel = s => s.name + (pendOf(s) ? ' (' + rbt('pickPend', { n: pendOf(s) }) + ')' : '') + (s.status === 'arquivado' ? ' (' + rbt('archivedTag') + ')' : '');
   const picker = `<select class="rb-pick" data-rb-pick data-p-busca aria-label="${rbH(rbt('pickAria'))}">${groups.map(g => `<optgroup label="${rbH(rbLangLabel(g.lg))}">${g.list.map(s => `<option value="${rbH(s.id)}"${RB.cur === s.id ? ' selected' : ''}>${rbH(optLabel(s))}</option>`).join('')}</optgroup>`).join('')}</select>`;
-  // Atalho: só quem tem itens para conferir.
-  const todo = RB.students.filter(s => pendOf(s) > 0).sort(byName);
-  const roster = `<div class="rb-todo"><span class="rb-todo-lbl">${rbH(rbt('toCheck'))}</span>${todo.length ? `<div class="rb-todo-list">${todo.map(s => `<button class="rb-stu${s.status === 'arquivado' ? ' is-archived' : ''}" data-rb="select" data-id="${rbH(s.id)}" aria-pressed="${RB.cur === s.id}">${rbH(s.name)}<span class="rb-pend" title="${rbH(rbt('toCheck'))}">${pendOf(s)}</span></button>`).join('')}</div>` : `<span class="rb-meta">${rbH(rbt('nothingToCheck'))}</span>`}</div>`;
+  // Atalho: só quem tem itens para conferir e está ativo (arquivado continua no menu acima, com "(arquivado)").
+  const todo = RB.students.filter(s => pendOf(s) > 0 && s.status !== 'arquivado').sort(byName);
+  const roster = `<div class="rb-todo"><span class="rb-todo-lbl">${rbH(rbt('toCheck'))}</span>${todo.length ? `<div class="rb-todo-list">${todo.map(s => `<button class="rb-stu" data-rb="select" data-id="${rbH(s.id)}" aria-pressed="${RB.cur === s.id}">${rbH(s.name)}<span class="rb-pend" title="${rbH(rbt('toCheck'))}">${pendOf(s)}</span></button>`).join('')}</div>` : `<span class="rb-meta">${rbH(rbt('nothingToCheck'))}</span>`}</div>`;
   const s = rbStudentById(RB.cur);
   return `<nav class="rb-roster" aria-label="${rbH(rbt('studentsAria'))}"><div class="rb-pickrow">${picker}</div>${roster}<div><button class="rb-link" data-rb="go-roster">${rbH(rbt('addStudentInStudents'))}</button></div></nav>
     ${rbDupHTML()}

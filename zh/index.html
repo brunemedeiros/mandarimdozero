@@ -777,6 +777,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
   margin-bottom:18px; box-sizing:border-box;
 }
 .search-input:focus{ outline:none; border-color: var(--imperial-gold); }
+@media (max-width:640px){ .search-input{ font-size:16px; } }   /* 16 px: sem zoom do iPhone */
 .search-result-row{
   display:grid; grid-template-columns: 1.3fr 1fr 1.4fr auto; gap:10px; align-items:center;
   background: var(--paper); padding:12px 14px; border-bottom:1px solid var(--paper-line);
