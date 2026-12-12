@@ -51,12 +51,14 @@ const LANGUAGE_REGISTRY_DATA = {
       ],
       "courses": {
         "pt-BR": {
-          "status": "publicado"
+          "status": "publicado",
+          "firstLesson": "Cumprimentar e se despedir"
         },
         "en": {
           "status": "beta",
           "legacyFallback": "pt-BR",
-          "notice": false
+          "notice": false,
+          "firstLesson": "Greeting and saying goodbye"
         }
       },
       "flagEmoji": "🇫🇷",
@@ -108,12 +110,14 @@ const LANGUAGE_REGISTRY_DATA = {
       ],
       "courses": {
         "pt-BR": {
-          "status": "publicado"
+          "status": "publicado",
+          "firstLesson": "Cumprimentar e se despedir"
         },
         "en": {
           "status": "beta",
           "legacyFallback": "pt-BR",
-          "notice": false
+          "notice": false,
+          "firstLesson": "Greeting and saying goodbye"
         }
       },
       "flagEmoji": "🇨🇳",
