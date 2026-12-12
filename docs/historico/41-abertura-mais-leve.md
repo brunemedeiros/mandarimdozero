@@ -12,7 +12,7 @@ arquivos um a um).
 | 2 | Cópia publicada sem comentários e espaços (.js e .css) | ~3 s | baixo a médio | aprovada (2026-11-28) |
 | 3 | Painéis Admin/Professora só ao abrir a aba | ~0,5 a 0,8 s (estimado) | médio | ADIADA pela dona (2026-11-30); mapa abaixo |
 | 4 | Conjugação (fr) e Hanzi Writer (zh) só na hora do uso; Ditados e Desafios ficaram fora (a lição e a trilha usam) | fr ~54 KB (~0,3 s, estimado); zh ~0 s no 4G lento, mas o zh deixa de esperar o jsdelivr | médio | zh feito e NÃO publicado (dona, 2026-12-10); fr não feito |
-| 5 | Catálogo de textos por área (aluna x painel); no site em inglês, o pt-BR sem travar a abertura | 0,15 a 0,45 s | médio | aguarda a dona |
+| 5 | Catálogo de textos por área (aluna x painel); no site em inglês, o pt-BR sem travar a abertura | parte B: -27 KB por aluna, tempo de abertura igual no 4G lento | médio | parte B feita na branch (2026-12-12), aguarda a dona decidir publicar; parte A pendente até o /pt abrir |
 
 ## Etapa 2: cópia publicada limpa
 
@@ -120,3 +120,38 @@ xp zh 9/9, checkpoint-zh 26/26, pwa-cache 21/21, anki 14/14, core 61/61, sem por
 falhas da `main` (chaves de outras conversas).
 
 Decisão da dona (2026-12-10): não publicar o zh; o francês (Conjugação) também não foi feito. Etapa 4 encerrada sem ir ao ar.
+
+## Etapa 5, parte B: textos dos painéis em arquivo separado (2026-12-12)
+
+Pedido da dona ("Sim, faça isso", 2026-12-12), com a regra e o teste para a separação continuar sozinha nas próximas mudanças, e
+mostrar antes x depois antes de publicar. A parte A (site em inglês sem esperar o pt-BR) ficou PENDENTE para quando o /pt abrir para
+os alunos (hoje só 5 contas usam o site em inglês).
+
+- **O que mudou**: as 1.564 chaves usadas SÓ pelos arquivos do Painel da professora e do Painel de Admin saíram de `shared/i18n/pt-BR.js`
+  e `en.js` para `shared/i18n/pt-BR-painel.js` e `en-painel.js` (`window.I18N_CATALOG_PAINEL`). Nenhum texto mudou: catálogo de antes =
+  aluna + painel, chave por chave (5.047 chaves nos dois idiomas, conferido por comparação dos valores). A aluna nunca baixa o arquivo do painel.
+- **Quem decide onde mora cada chave**: `scripts/i18n-painel.js` (lista `ARQUIVOS_PAINEL`). Chave vai para o painel só quando TODOS os
+  arquivos que a usam estão na lista; na dúvida fica com a aluna. Ficaram FORA da lista, porque a aluna também vê textos deles:
+  `admin-flashcards.js` (editor de Meus cartões), `admin-students.js` (rótulos de Meus cartões), `teacher-class-logs.js` (Minhas aulas e
+  calendário da aluna), `desafios-admin.js` (janela montada ao abrir os Desafios), `teacher-panel.js`, `mural.js` e `teacher-invites.js`.
+  Chave nova: rode `node scripts/i18n-painel.js --gravar` (o teste avisa se esquecer). Regra em `.claude/rules/i18n.md`.
+- **Quando o arquivo do painel chega**: `ensurePanelI18n()` (`shared/i18n/i18n.js`), chamado quando a conta é de professora/admin
+  (`applyRoleNavUI`, `shared/permissions.js`). As seções dos dois painéis (`switchTeacherPanelSection`, `switchAdminPanelSection`) e a
+  janela "📊" do perfil público esperam os textos antes de montar (vale a última seção pedida). O aparelho que já abriu um painel fica
+  marcado (`localStorage['i18n-painel']`) e baixa o arquivo logo na abertura, em paralelo. Trocar o idioma do site com o painel aberto
+  baixa o arquivo do painel do idioma novo. Sem internet, a seção pedida abre assim mesmo uma vez (com as chaves no lugar dos textos, sem
+  ficar tentando em volta) e a próxima troca de seção tenta baixar de novo.
+- **Testes novos**: `tests/i18n-painel/test_playwright.js` (aluna em fr, zh e pt passa por todas as abas sem baixar o painel e sem pedir
+  nenhum texto dele; professora e admin veem todas as seções sem chave crua; aparelho marcado) e `tests/i18n-painel/test_unit.js` (carregador,
+  inglês, sem internet). Prova de que o teste pega erro: mover textos da trilha e de Amigos para o arquivo do painel fez 49 verificações falharem.
+- **Testes ajustados** (leem os dois arquivos ou carregam o painel antes, como no aparelho da professora): `tests/i18n/test_i18n_unit.js`,
+  `tests/i18n/vm-t.js`, `tests/i18n/scan_pt_literais.js`, `tests/k10/test_playwright.js`, `tests/oauth-confirmar/test_oauth_confirm.mjs`,
+  `tests/banco-revisao/test_i18n_keys.js`, `tests/banco-revisao-resposta-digitada/test_etapa3_playwright.js` (monta o Banco direto, sem o Painel).
+- **Revisão independente** (agente revisor, 2026-12-12): nada grave; nenhum caminho deixa a aluna ver chave crua. Consertados: depois de uma
+  falha de internet o painel tentava nunca mais (agora tenta na próxima seção), `scripts/i18n-lint.js` passou a ler os arquivos do painel
+  (28 problemas, igual à `main`), a aba clicada fica marcada enquanto os textos chegam e erro de tela do painel volta a aparecer no console.
+- **Medido (antes x depois)**: `pt-BR.js` comprimido 91,1 KB -> 63,7 KB (-27,3 KB, -30%); `en.js` 86,3 -> 60,1 KB; arquivos do painel 28,5 KB (pt-BR)
+  e 27,2 KB (en), só para professora/admin. Abertura como aluna no "4G lento" (servidor local com gzip, Pixel 7, mediana de 7): fr 10,46 x 10,47 s,
+  zh 9,68 x 9,69 s; sem diferença mensurável (o catálogo chega em paralelo com ~200 arquivos). O ganho é de dados baixados na 1ª visita e,
+  sobretudo, para o futuro: texto novo de painel não pesa mais para a aluna.
+
