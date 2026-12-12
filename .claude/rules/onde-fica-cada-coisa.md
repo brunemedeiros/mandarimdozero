@@ -16,6 +16,7 @@ do `CLAUDE.md` (onde vai cada documento). Aqui fica só o roteiro de decisão e 
 ## Antes de criar função, CSS ou HTML novo
 
 1. Procurar se já existe algo parecido em `shared/` e no outro site (`grep -rn` pelo nome e por um trecho do código). Se existir, reaproveitar.
+   Para achar por assunto, `docs/mapa-do-codigo.md` lista cada arquivo com uma linha sobre o que faz (foto de 2026-12-11: confirmar no código).
 2. Escolher o lugar pela pergunta "isso muda conforme o idioma estudado?":
    - Não muda: `shared/core/` (lição, trilha, Revisão, estado) ou `shared/<recurso>.js` com `shared/<recurso>.css`.
    - Muda só um detalhe (texto, regra de escrita, voz): motor em `shared/` e gancho em `LANG_HOOKS` (`<site>/lang-hooks.js`;

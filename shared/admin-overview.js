@@ -35,7 +35,12 @@ function adminOverviewOpenable(p){ return ADMIN_OVERVIEW.scope === 'mine' && !!p
 function adminOverviewRemindFor(p, lang){
   const st = ADMIN_OVERVIEW;
   if (st.scope !== 'mine' || !p || !p.user_id) return null;
-  const link = (st.links || []).find(l => l.student_id === p.user_id && (!lang || l.language_app_key === lang));
+  const mine = (st.links || []).filter(l => l.student_id === p.user_id && (!lang || l.language_app_key === lang));
+  // Sem idioma no filtro ("Todos os idiomas"): prefere o vínculo que não é de português (P-125). No português o texto A fica desativado sem
+  // cartões da professora e o site não tem lição; quem estuda outro idioma também recebe o lembrete dele primeiro.
+  let siteOf = {};
+  try { siteOf = (typeof LanguageRegistry !== 'undefined' && LanguageRegistry.langIdMap(true)) || {}; } catch (e) { siteOf = {}; }
+  const link = lang ? mine[0] : (mine.find(l => siteOf[l.language_app_key] !== 'pt') || mine[0]);
   return link ? { lang: link.language_app_key, recent: st.reminders[p.user_id] || null } : null;
 }
 async function adminOverviewFetchReminders(){

@@ -161,7 +161,7 @@ const ANTES = () => {
     await h.close();
     h = await abrirAdmin({ lang, aba: 'reports', seed: { reports: [], profiles: [] } });
     await h.page.waitForSelector('[data-trp="pagina"]');
-    check(`[${lang}] sem reports: estado vazio`, (await h.page.textContent('[data-reports-lista]')).includes('Nenhum report encontrado'));
+    check(`[${lang}] sem reports: estado vazio`, (await h.page.textContent('[data-reports-lista]')).includes('Nenhum report ainda.') /* sem filtro e sem report (2026-12-10) */);
     await h.close();
   }
   // ---- captura da pasta privada (migration 139): link temporário criado NA HORA DO CLIQUE ----

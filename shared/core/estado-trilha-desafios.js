@@ -246,12 +246,14 @@ async function loadStateAndRender(){
   // descartado -- exatamente o bloqueio identificado na Fase 0).
   // A2: progresso guardado de um carregamento anterior (outra conta ou outro curso) nunca passa para este.
   PRESERVED_SAVED_CARDS = [];
+  CARDS_READY_FOR_MISSIONS = false;
   await mergeTeacherFlashcardsIntoState();
   await mergeSelfFlashcardsIntoState();
   await loadState();
   // 168: cartão nunca estudado nasce com o progresso da aula ANTES das notas pendentes (P-084; a nota já contida no item só é confirmada).
   if (typeof seedBankCardsFromClass === 'function') await seedBankCardsFromClass();
   if (typeof applyPendingBankReviews === 'function') await applyPendingBankReviews();
+  CARDS_READY_FOR_MISSIONS = true;   // P-132: a partir daqui a missão de Revisão sem cartão pode virar a segura
   // Fase 10: aplica a preferência de frequência de revisão (padrão ou
   // salva) no motor FSRS -- precisa rodar antes de qualquer grading real.
   setDesiredRetention(reviewFrequencyToRetention(STATE.studySettings.reviewFrequency));
@@ -362,8 +364,12 @@ function dailyMissionHasTarget(id){
 // a aluna revisou tudo por outro caminho e a missão de Revisão, ainda não cumprida, ficou sem nada para fazer.
 // Ela vira a missão segura (fr: Conjugação; zh: Caracteres; pt: ouvir áudios), uma vez por dia, e a troca fica gravada
 // em STATE.daily.missions (o notification-cron lê dali). Chamada só ao desenhar as missões, não a cada XP.
+// P-132 (revisão diária, 2026-12-10): só troca depois que os cartões (trilha, professora e próprios) já entraram em STATE.cards
+// e nenhuma busca falhou; antes disso "sem cartão para hoje" pode ser só "ainda não chegou", e a troca vale pelo dia todo.
+let CARDS_READY_FOR_MISSIONS = false;
 function swapImpossibleRevisaoMission(){
   try {
+    if (!CARDS_READY_FOR_MISSIONS || (typeof cardOriginsWithFailedFetch === 'function' && cardOriginsWithFailedFetch().length)) return false;
     ensureDailyBucket();
     const list = STATE.daily.missions;
     if (!Array.isArray(list) || STATE.daily.missionSwapped) return false;

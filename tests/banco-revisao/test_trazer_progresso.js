@@ -57,5 +57,9 @@ check('semente sem data: vence em 1 dia a partir de agora', c2.due === NOW + 864
 plan.enter.forEach(x => R('bankProgressSeed(__c, __e, __n)', { c: x.card, e: x.entry, n: NOW }));
 const again = R('bankProgressPlan(__e, __b, __c)', { e: entries, b: bank, c: cards });
 check('colar de novo não duplica: os que entraram agora contam como "já têm histórico"', again.enter.length === 0 && again.has === 3, { enter: again.enter.length, has: again.has });
+check('P-080: a semente grava fsrsMigrated', c1.fsrsMigrated === true && c2.fsrsMigrated === true);
+const srcTrazer = require('fs').readFileSync(require('path').join(__dirname, '../../shared/progresso-trazer.js'), 'utf8');
+check('P-075: relê o progresso antes de montar o plano e de gravar', (srcTrazer.match(/await bankProgressReload\(\)/g) || []).length === 2 && srcTrazer.indexOf('bankProgressReload()') < srcTrazer.indexOf('bankProgressPlan(dec.entries'));
+check('P-074: só marca "trazido" depois de conferir a gravação no servidor', srcTrazer.indexOf('bankProgressVerifySaved(finalPlan)') < srcTrazer.indexOf('bankProgressMarkImported();\n    if (typeof renderReviewModeSelect'));
 console.log(`trazer progresso: ${passed}/${passed + failed} verificações${failed ? ' — ' + failed + ' FALHAS' : ' — OK'}`);
 process.exit(failed ? 1 : 0);

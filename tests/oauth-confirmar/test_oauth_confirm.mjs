@@ -106,7 +106,8 @@ for (const [file, pre, param, R] of [['shared/google-calendar.js', 'gcal', 'gcal
 }
 
 // 8. Textos novos nos dois idiomas, en sem português.
-const pt = read('shared/i18n/pt-BR.js'), en = read('shared/i18n/en.js');
+// (os textos do painel moram em <lang>-painel.js desde 2026-12-12: lê os dois arquivos de cada idioma)
+const pt = read('shared/i18n/pt-BR.js') + read('shared/i18n/pt-BR-painel.js'), en = read('shared/i18n/en.js') + read('shared/i18n/en-painel.js');
 for (const k of ['panel.gcal.confirmFailed', 'panel.notion.confirmFailed']) {
   check(pt.includes(`'${k}':`), `${k} em pt-BR`);
   const line = en.split('\n').find(l => l.includes(`'${k}':`)) || '';

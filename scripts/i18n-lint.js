@@ -20,7 +20,10 @@ function loadCatalog(lang){
   const sandbox = { window: {} };
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(I18N_DIR, lang + '.js'), 'utf8'), sandbox);
-  return (sandbox.window.I18N_CATALOG || {})[lang] || {};
+  // + textos dos painéis (<lang>-painel.js, desde 2026-12-12; scripts/i18n-painel.js decide onde mora cada chave)
+  const painel = path.join(I18N_DIR, lang + '-painel.js');
+  if (fs.existsSync(painel)) vm.runInContext(fs.readFileSync(painel, 'utf8'), sandbox);
+  return Object.assign({}, (sandbox.window.I18N_CATALOG || {})[lang] || {}, (sandbox.window.I18N_CATALOG_PAINEL || {})[lang] || {});
 }
 
 function walk(dir, out){

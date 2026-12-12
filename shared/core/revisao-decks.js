@@ -368,7 +368,7 @@ function renderClassReviewCats(){
       // Trocar de categoria NÃO desfaz nada: cada resposta já foi gravada no cartão (FSRS e Banco); a fila só é refeita com o que ainda vence.
       // O XP e o horário de início da sessão continuam os mesmos (o resumo do fim soma tudo).
       const keep = { at: STATE.reviewSessionStartedAt, xp: STATE.reviewSessionXpStart, done: (STATE.reviewSessionCarry || 0) + (STATE.reviewIndex || 0) };
-      STATE.classReviewCategory = b.dataset.k; startReviewSession();
+      STATE.classReviewCategory = b.dataset.k; startReviewSession({ keepState: true });
       if (keep.at) { STATE.reviewSessionStartedAt = keep.at; STATE.reviewSessionXpStart = keep.xp; }
       STATE.reviewSessionCarry = keep.done; // respostas das filas anteriores entram no resumo do fim (P-069)
       renderClassReviewCats();
@@ -742,7 +742,8 @@ function isCardLessonCompleted(card){
 
 function startReviewSession(opts){
   holdBadgeCelebrations();
-  trackEvent('lesson_start', 'flashcard_review', null);
+  // opts.keepState: troca de categoria dentro da MESMA sessão da professora (P-070): não conta lição nova e não perde o histórico.
+  if (!(opts && opts.keepState)) trackEvent('lesson_start', 'flashcard_review', null);
   // eligibleReviewPool() (não STATE.cards.filter(isCardLessonCompleted)
   // solto): mesma função que a tela de modo/hero widget já usa pra contar
   // -- Fase 4 do sistema de alunas particulares (ver CLAUDE.md) adicionou
@@ -793,9 +794,11 @@ function startReviewSession(opts){
   // solto de tipo pra zerar aqui.
   STATE.reviewSessionStartedAt = Date.now(); STATE.reviewSessionXpStart = STATE.xp;
   STATE.reviewCardState = null;
-  STATE.reviewHistory = [];
-  STATE.reviewPeek = null;
-  STATE.reviewRequeued = {};
+  if (!(opts && opts.keepState)){
+    STATE.reviewHistory = [];
+    STATE.reviewPeek = null;
+    STATE.reviewRequeued = {};
+  } else { STATE.reviewPeek = null; } // histórico (cartões já respondidos) e refilas continuam; só sai do "espiar" aberto
   STATE.reviewSessionCarry = 0;
   renderReviewView();
   renderClassReviewCats();

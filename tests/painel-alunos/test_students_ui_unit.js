@@ -88,7 +88,7 @@ const link = (id, user, name, key) => ({ id, student_id: 's' + id, username: use
   check('ficha: trilha, nome, @usuário e nível', html.includes('data-voltar-alunos') && html.includes('<h2>Ana Paula</h2>') && html.includes('@ana') && html.includes('Nível A1 · 12%'));
   check('ficha: último estudo hoje e sequência 5 dias', html.includes('>hoje<') && html.includes('5 dias'));
   check('ficha: vencidos 3 de 6; acerto 75% em 4 cartões', html.includes('de 6 na fila') && html.includes('75%') && html.includes('em 4 cartões revisados'));
-  check('ficha: 3 dias ativos e 30 quadradinhos', html.includes('3 dias ativos nos últimos 30') && (() => { const a = html.match(/class="p-atividade"[^>]*>(.*?)<\/div>/)[1]; return (a.match(/<i[ >]/g) || []).length === 30 && (a.match(/class="on"/g) || []).length === 3; })());
+  check('ficha: 3 dias ativos e 30 quadradinhos', html.includes('3 dias ativos nos últimos 30') && (() => { const a = html.match(/class="p-atividade"[^>]*>(.*?)<\/div>/)[1]; return (a.match(/<i[ >]/g) || []).length === 30 && (a.match(/class="on a1"/g) || []).length === 3; })());
   check('ficha: unidades, pontos de verificação, desafios e média das lições', html.includes('2') && html.includes('Primeiros contatos: melhor nota 85%') && html.includes('Desafios concluídos') && html.includes('70%'));
   check('ficha: fila empilhada com os 3 estados e fracos', html.includes('p-pilha') && html.includes('2</b> novos') && html.includes('4 fracos') === false && html.includes('1</b> fracos (errados 2+ vezes)'));
   check('ficha: linha do tempo com unidade e nota', html.includes('Concluiu lição da trilha (A1-1 · Cumprimentar) · acerto 80%') && html.includes('Abriu a aba Revisão'));
@@ -117,7 +117,7 @@ const link = (id, user, name, key) => ({ id, student_id: 's' + id, username: use
   check('criados: carregando / falhou / vazio', C(undefined).includes('p-spinner') && C(null).includes('Não foi possível carregar os cartões') && C({ contentsTotal: 0, archivedNotes: 0 }).includes('Nenhum cartão criado para Ana ainda'));
   const m = { contentsTotal: 3, contentsStudied: 2, contentsNotStarted: 1, contentsStrengthNotStarted: 1, contentsStrengthWeak: 0, contentsStrengthMedium: 1, contentsStrengthStrong: 1, cardsTotal: 6, cardsNew: 4, cardsLearning: 1, cardsReview: 1, cardsDue: 2, archivedNotes: 1, archivedCards: 2 };
   const ch = C(m);
-  check('criados: conteúdos x cartões, força sem misturar não iniciados com fracos', ch.includes('2 de 3 (1 não iniciados)') && ch.includes('1 não iniciados · 0 fracos · 1 médios · 1 fortes') && ch.includes('6 (4 novos · 1 aprendendo · 1 em revisão · 2 para hoje)') && ch.includes('1 conteúdo · 2 cartões'));
+  check('criados: conteúdos x cartões, força sem misturar não iniciados com fracos', ch.includes('2 de 3 (1 não iniciados)') && ch.includes('1 não iniciados · 0 fracos · 1 médios · 1 fortes') && !ch.includes('Cartões gerados') && ch.includes('1 conteúdo · 2 cartões'));
   // aulas
   // aulas (171): bloco completo da ficha
   const S = (o) => Object.assign({ done_count: 0, present_count: 0, absent_count: 0, attendance: [], last: null, next: null, recent: [], meet_url: null, notebook_url: null }, o || {});
@@ -176,5 +176,14 @@ check('iniciais', fr.tsuInitials('Marina Alves') === 'MA' && fr.tsuInitials('Mad
   check('bom = correct true, origem padrão study', calls[1][2].correct === true && calls[1][2].cardOrigin === 'study' && calls[1][1] === 'speed_review');
 }
 
+
+{
+  // 173: fila só da professora (4 grupos que somam o total) e atividade por respostas
+  const q = { total: 10, new: 2, learning: 3, review: 5, toReview: 2, upToDate: 3, due: 4, weak: 1 };
+  const html = fr.tsuFichaHTML({ link: link(1, 'ana', 'Ana Paula'), overview: ovOf(lang({ queue: q, activityDays: { [d(3)]: 1 }, answerDays: { [today]: 35, [d(1)]: 12, [d(2)]: 4 } })), metrics: undefined, logs: undefined, langKey: null }, true);
+  check('ficha 173: legenda com os 4 grupos', html.includes('2</b> para revisar (já no horário)') && html.includes('3</b> em dia (ainda não vencem)') && html.includes('<b>1</b> fracos (errados 2+ vezes), contados também nos grupos acima'));
+  const a = html.match(/class="p-atividade"[^>]*>(.*?)<\/div>/)[1];
+  check('ficha 173: 4 dias com estudo (união), intensidades a1/a2/a3 e total de respostas', (a.match(/class="on/g) || []).length === 4 && a.includes('on a3') && a.includes('on a2') && (a.match(/on a1/g) || []).length === 2 && html.includes('51 respostas') && html.includes('35 respostas'));
+}
 console.log(`${pass} ok, ${fail} falha(s)`);
 process.exit(fail ? 1 : 0);

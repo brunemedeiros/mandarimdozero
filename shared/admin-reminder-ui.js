@@ -17,6 +17,12 @@ const REM_DRAFTS = {
       body: 'Oi, {nome}!\n\nFaz {dias} que você não aparece por aqui, e eu queria saber como você está. Separei uns cartões com o que vimos nas nossas aulas, eles estão te esperando na Revisão.\n\nSe a rotina apertou, tudo bem: até uma revisão de 5 minutos já faz diferença. Me conta se precisar de ajuda com alguma coisa.' },
     C: { subject: '{nome}, seu {idioma} está te esperando',
       body: 'Oi, {nome}!\n\nVi que você ainda não começou a estudar {idioma} pelo site. Está tudo pronto, é só entrar.\n\nQue tal 5 minutinhos hoje? Dá para começar com uma lição rapidinha. Me conta se precisar de ajuda para começar.' },
+    // Site sem trilha (hoje o /pt): o C não fala em lição (P-127; espelho do inglês, aprovado pela autora em 2026-12-10). Hoje só quem
+    // fala inglês faz o curso de português, então este quase nunca aparece; existe para o C nunca citar lição que o site não tem.
+    bySite: { pt: {
+      C: { subject: '{nome}, seu {idioma} está te esperando',
+        body: 'Oi, {nome}!\n\nVi que você ainda não começou a estudar {idioma} pelo site. É lá que você revisa o que a gente vê na aula, uns minutinhos por dia.\n\nQue tal entrar hoje para dar uma olhada? Me conta se precisar de ajuda para começar.' },
+    } },
   },
   en: {
     lang: { fr: 'French', zh: 'Mandarin Chinese', pt: 'Portuguese' },

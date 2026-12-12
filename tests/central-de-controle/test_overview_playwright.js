@@ -188,7 +188,10 @@ const ANTES = () => {
     // ---- Fase 2: atalhos da caixa ----
     const voltar = async () => { await p.evaluate(() => { switchTab('admin-badges'); switchAdminPanelSection('overview'); }); await p.waitForSelector('[data-aov="atencao"] [data-aov-ir]'); };
     await voltar();
-    await p.click('[data-aov-ir="bank"] >> nth=0');
+    // 2026-12-10: pendência com 0 fica visível mas apagada (sem levar a uma tela vazia); itens da semana (11) continua clicável.
+    L('"Pedidos de alunos no Banco" com 0: visível e apagado', await p.evaluate(() => { const b = document.querySelectorAll('[data-aov-ir="bank"]')[0]; return !!b && b.disabled && b.offsetParent !== null; }));
+    L('"Itens do Banco para conferir" com 11: clicável', await p.evaluate(() => { const b = document.querySelectorAll('[data-aov-ir="bank"]')[1]; return !!b && !b.disabled; }));
+    await p.click('[data-aov-ir="bank"]:not([disabled]) >> nth=0');
     await p.waitForFunction(() => document.getElementById('view-teacher-panel').classList.contains('active'), null, { timeout: 5000 }).catch(() => {});
     await p.waitForTimeout(300);
     L('atalho do Banco abre Professora > Cartões > Banco de Revisão', await p.evaluate(() => document.getElementById('view-teacher-panel').classList.contains('active') && TEACHER_PANEL_STATE.section === 'flashcards' && TEACHER_PANEL_STATE.cardsSub === 'bank' && document.getElementById('admin-reviewbank-content').style.display !== 'none'));

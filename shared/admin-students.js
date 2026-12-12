@@ -203,7 +203,9 @@ async function removeStudentFromFicha(linkId){
   const opts = { titulo: t('students.remove.title', { name: tsuName(link) }), descricao: t('students.remove.text'), confirmar: t('students.remove.confirm'), cancelar: t('students.dialog.cancel'), perigo: true };
   const ok = (window.PainelUI && PainelUI.confirmar) ? await PainelUI.confirmar(opts) : confirm(opts.descricao);
   if (!ok) return;
-  await removeStudentLink(link.id);
+  const res = await removeStudentLink(link.id);
+  // P-130: só arquiva a ficha se o vínculo saiu de verdade.
+  if (!res || !res.ok){ showToast(t('students.removeFailed')); return; }
   if (typeof rosterArchiveForLink === 'function') await rosterArchiveForLink(link);   // decisão A (2026-12-06): a ficha vai para Ex-alunos
   delete STUDENT_METRICS_CACHE[link.id];
   showToast(t('students.removed'));
@@ -270,7 +272,7 @@ function studentViewBind(wrap){
 const ANSWER_HISTORY_START_LABEL = '05/10/2026';
 
 // Rótulos da linha do tempo: nomes das abas do app e das atividades (chaves students.ev.*).
-const STUDENT_PANEL_TAB_NAMES = ['path', 'review', 'profile', 'challenges', 'conjugaison', 'leaderboard', 'progress', 'dictation', 'my-flashcards', 'settings', 'goals', 'support-materials', 'admin-badges', 'hanzi'];
+const STUDENT_PANEL_TAB_NAMES = ['path', 'review', 'profile', 'challenges', 'conjugaison', 'leaderboard', 'progress', 'dictation', 'my-flashcards', 'settings', 'goals', 'support-materials', 'admin-badges', 'hanzi', 'student-panel'];
 const STUDENT_PANEL_ACTIVITY_NAMES = ['vocab_lesson', 'unit_checkpoint', 'flashcard_review', 'match_game', 'speed_review', 'dictation', 'conjugation_session', 'challenge', 'hanzi_lesson', 'hanzi_review'];
 function studentPanelTabLabel(name){ return STUDENT_PANEL_TAB_NAMES.includes(name) ? t('students.ev.tab.' + name) : name; }
 function studentPanelActivityLabel(name){ return STUDENT_PANEL_ACTIVITY_NAMES.includes(name) ? t('students.ev.act.' + name) : name; }
