@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-vk4Vvgi6q01mWpN/MdfeyDcb8V7Iv6iYOOkncQYZD68=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-XU3phBQqPWTlxfl38Dhs9hG3YNeJfADngVRlS6xw248=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
 <!-- preload:scripts/csp-atualizar.js -->
 <link rel="preload" as="script" href="shared/anti-moldura.js">
 <link rel="preload" as="script" href="shared/consent.js">
@@ -884,7 +884,8 @@ async function finishCoursePick(user, langId, speak){
 // ---------- Plano de estudo na entrada (2026-12-04, docs/onboarding-plano-entrada.md) ----------
 // Conta nova, depois de "Você já sabe algo...": o que trava, tempo por dia e o plano pronto. Só para curso com trilha
 // (o registro traz firstLesson no curso; o pt sem trilha pula). As respostas vão para o app por 'onboarding-plan' no
-// aparelho (o app grava na meta do curso, shared/auth.js applyPendingOnboardingPlan); "Pular" segue sem meta, como antes.
+// aparelho (o app grava na meta do curso, shared/auth.js applyPendingOnboardingPlan); "Pular" segue sem meta, como antes,
+// mas deixa a marca skipped para o app gravar blocker:'skip' (2026-12-12, pedido da dona: o resumo separa quem pulou de quem não chegou).
 const ONBOARDING_PLAN_KEY = 'onboarding-plan';
 const GATE_PLAN_BLOCKER_ICON = { start: '🧭', forget: '🧠', speak: '🗣️', time: '⏰' };
 let gatePlan = null;
@@ -914,11 +915,12 @@ function paintGatePlan(){
 function finishGatePlan(withPlan){
   if (!gatePlan) return;
   const plan = gatePlan; gatePlan = null;
-  if (withPlan){
-    try {
-      localStorage.setItem(ONBOARDING_PLAN_KEY, JSON.stringify({ appKey: plan.appKey, goal: plan.goal, blocker: plan.blocker, startLesson: true, at: Date.now() }));
-    } catch (e) {}
-  }
+  try {
+    const saved = withPlan
+      ? { appKey: plan.appKey, goal: plan.goal, blocker: plan.blocker, startLesson: true, at: Date.now() }
+      : { appKey: plan.appKey, skipped: true, startLesson: false, at: Date.now() };
+    localStorage.setItem(ONBOARDING_PLAN_KEY, JSON.stringify(saved));
+  } catch (e) {}
   plan.proceed();
 }
 document.querySelectorAll('#gate-plan-blocker [data-blocker]').forEach(b => b.addEventListener('click', () => {

@@ -125,7 +125,9 @@ async function openApp(browser, base, app, site, init, theme){
     await page.waitForSelector('#gate-plan-blocker', { state: 'visible' });
     await page.click('#gate-plan-skip');
     await page.waitForFunction(() => window.__went);
-    check('Pular: vai ao curso sem guardar plano', await page.evaluate(() => window.__went[0] === 'zh' && localStorage.getItem('onboarding-plan') === null));
+    const sk = await page.evaluate(() => ({ went: window.__went[0], p: JSON.parse(localStorage.getItem('onboarding-plan') || 'null') }));
+    check('Pular: vai ao curso só com a marca de que pulou (sem meta nem trava)', sk.went === 'zh' && sk.p && sk.p.appKey === 'mandarim'
+      && sk.p.skipped === true && sk.p.startLesson === false && sk.p.goal === undefined && sk.p.blocker === undefined, sk);
     check('Pular: sem erros', errors.length === 0, errors);
     await ctx.close();
   }
@@ -201,6 +203,20 @@ async function openApp(browser, base, app, site, init, theme){
     ({ ctx, page } = await openApp(browser, base, 'fr', 'pt-BR', { 'onboarding-plan': plan({}) }));
     await page.evaluate(() => { STATE.studyGoal.dailyLessonsGoal = 1; localStorage.setItem('onboarding-plan', JSON.stringify({ appKey: 'frances', goal: 3, blocker: 'time', at: Date.now() })); applyOnboardingPlan(); });
     check('meta já escolhida não é trocada pelo plano', await page.evaluate(() => STATE.studyGoal.dailyLessonsGoal === 1 && localStorage.getItem('onboarding-plan') === null));
+    await ctx.close();
+  }
+  // 5b) Pular (2026-12-12): o app grava só blocker:'skip', sem meta, sem abrir lição; não mexe em quem já tem meta ou resposta
+  for (const [app, appKey] of [['fr', 'frances'], ['zh', 'mandarim']]){
+    const skip = JSON.stringify({ appKey, skipped: true, startLesson: false, at: Date.now() });
+    let { ctx, page, errors } = await openApp(browser, base, app, 'pt-BR', { 'onboarding-plan': skip });
+    const r = await page.evaluate(() => ({ goal: STATE.studyGoal.dailyLessonsGoal, blocker: STATE.studyGoal.blocker, left: localStorage.getItem('onboarding-plan'),
+      lesson: !!document.querySelector('#step-content') && getComputedStyle(document.getElementById('step-content')).display !== 'none' && document.getElementById('step-content').innerText.trim().length > 0 }));
+    check(`${app}: Pular grava blocker 'skip', sem meta, sem abrir lição e sai do aparelho`, r.goal === 0 && r.blocker === 'skip' && r.left === null && !r.lesson, r);
+    check(`${app}: Pular sem erros`, errors.length === 0, errors);
+    await page.evaluate(k => { STATE.studyGoal.blocker = 'speak'; localStorage.setItem('onboarding-plan', JSON.stringify({ appKey: k, skipped: true, at: Date.now() })); applyOnboardingPlan(); }, appKey);
+    check(`${app}: Pular não apaga uma resposta já gravada`, await page.evaluate(() => STATE.studyGoal.blocker === 'speak'));
+    await page.evaluate(k => { STATE.studyGoal.blocker = ''; STATE.studyGoal.dailyLessonsGoal = 2; localStorage.setItem('onboarding-plan', JSON.stringify({ appKey: k, skipped: true, at: Date.now() })); applyOnboardingPlan(); }, appKey);
+    check(`${app}: Pular não marca quem já tem meta`, await page.evaluate(() => STATE.studyGoal.blocker === '' && STATE.studyGoal.dailyLessonsGoal === 2));
     await ctx.close();
   }
   // 6) Minhas metas: as faixas falam em lição + revisão
