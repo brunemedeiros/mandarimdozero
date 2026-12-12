@@ -2971,6 +2971,8 @@ window.I18N_CATALOG['en'] = {
 
   // ---- tela de entrada (index.html da raiz), 2026-10-18 ----
   'gate.brand': 'Languages with Prof.\u00a0Brune', // ALTA
+  'gate.pageTitle': 'Learn languages online with Prof.\u00a0Brune', // ALTA
+  'gate.ctas.label': 'More from Prof.\u00a0Brune', // ALTA
   'gate.loading': 'Loading...', // ALTA
   'gate.theme': 'Switch between light and dark theme', // ALTA
   'gate.siteLang.label': 'Site language', // ALTA

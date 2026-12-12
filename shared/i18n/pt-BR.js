@@ -2991,6 +2991,8 @@ window.I18N_CATALOG['pt-BR'] = {
 
   // ---- tela de entrada (index.html da raiz), 2026-10-18 ----
   'gate.brand': 'Idiomas com Prof.\u00a0Brune',
+  'gate.pageTitle': 'Aprenda idiomas online com a Prof.\u00a0Brune',
+  'gate.ctas.label': 'Mais da Prof.\u00a0Brune',
   'gate.loading': 'Carregando...',
   'gate.theme': 'Alternar tema claro/escuro',
   'gate.siteLang.label': 'Idioma do site',
