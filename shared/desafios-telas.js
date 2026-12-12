@@ -771,12 +771,15 @@ function chStepAnswered(){
 }
 
 // A barra do topo mora dentro do conteúdo: pega antes de reescrever e recoloca logo abaixo do cabeçalho.
+// Troca de passo: o passo que sai desliza para fora da pilha e o novo cresce no lugar (shared/movimento.js; autora, 2026-12-12).
 function exprRender(c, html, step){
   const content = document.getElementById('challenge-player-content');
   const bar = typeof activityBarGrab === 'function' ? activityBarGrab('challenge-player-wrap') : null;
   stopExerciseAudio();
   clearKeyboardOptions();
+  if (typeof movPilhaGuardar === 'function') movPilhaGuardar(content.querySelector(':scope > .exercise-wrap'));
   content.innerHTML = exprHeadHTML(c) + html;
+  if (typeof movPilhaChegar === 'function') movPilhaChegar(content.querySelector(':scope > .exercise-wrap'));
   if (typeof activityBarMount === 'function') activityBarMount('challenge-player-wrap', bar, '.lesson-unit-context');
   if (typeof activityBarProgress === 'function') activityBarProgress('challenge-player-wrap', Math.round(100 * step / EXPR_LAST_STEP));
   window.scrollTo(0, 0);

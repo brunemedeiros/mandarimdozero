@@ -483,6 +483,7 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
     $('cg-dontknow').addEventListener('click', () => answer(null));
     // Número 1/2 em cada resposta; as teclas valem pelo teclado global do app (respeita janela aberta).
     if (typeof wireKeyboardOptions === 'function') wireKeyboardOptions(choices, { mode: 'sequential' });
+    pilhaChega();
     mountBar(bar, '.cg-head');
     setProgress(Math.round(100 * S.idx / S.order.length));
   }
@@ -540,6 +541,7 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
         btn.disabled = !inp.value.trim();
       });
     });
+    pilhaChega();
     mountBar(bar, '.cg-head');
     setProgress(Math.round(100 * S.idx / S.order.length));
     setTimeout(() => { if (!S.answered) inp.focus(); }, 0);
@@ -612,9 +614,18 @@ function createConjGames({ games, soon = [], speak, ids, isLocked, onLocked, lan
     setTimeout(() => { const n = $('cg-next'); if (n) n.focus(); }, 0);
   }
 
+  // Frase nova depois de "Próxima frase": chega com a troca da pilha (a anterior foi guardada em next()).
+  function pilhaChega(){
+    if (typeof movPilhaChegar !== 'function') return;
+    const pn = $(ids.content).querySelector('.cg-panel');
+    movPilhaChegar(pn, pn && pn.closest('.cg-stage'));
+  }
+
   function next(){
     // O mesmo toque/Enter que respondeu não pode também apertar "Próxima frase".
     if (performance.now() - S.shownAt < 350) return;
+    // A frase respondida sai da pilha deslizando quando a próxima chegar (shared/movimento.js; autora, 2026-12-12).
+    if (S.idx + 1 < S.order.length && typeof movPilhaGuardar === 'function') movPilhaGuardar($(ids.content).querySelector('.cg-panel'));
     S.idx++;
     const prev = S.stages[S.idx - 1];
     if (S.ownPending && (prev === 'choice' || prev === 'type') && S.stages[S.idx] !== prev) appendOwnErrors(prev);

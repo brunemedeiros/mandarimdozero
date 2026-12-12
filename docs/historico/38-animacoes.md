@@ -118,8 +118,7 @@ Prévia aprovada: https://claude.ai/artifact/TZhAoXcoPkCAoBHGZtwfuR. **Sem janel
   de CSS com `@property`); o texto da página já é o valor final, para o leitor de tela e os testes. Milhar e decimal ficam parados.
 - Menos movimento no aparelho: nada disso anima (e a luz não gasta o dia).
 - **Design System**: seção "Movimento" no `shared/painel/guia-de-estilo.html` (tempos e curvas, e as 4 com "Ver de novo").
-- **Pendente**: o cartão da Revisão da aluna (opções 1 "vira ao mostrar", 2 "gira ao dar a nota" e 3 "as duas", na seção 4 da
-  prévia) espera a escolha da autora.
+- O cartão da Revisão da aluna, que estava pendente, foi decidido e feito na 4ª leva (abaixo).
 - **Testes** (2026-12-12): novo `tests/animacoes/test_luz_cascata_numeros.js` 57/57 (fr, zh, pt); `tests/banco-revisao/test_playwright.js`
   984/984 (3 checagens novas do Modo aula: surgir ao mostrar, giro ao dar a nota, próximo entra girando); animações 48/48 e 2/2;
   faixa da professora 121/121; desafios-conclusao 29/29; boas-vindas 190/190; cores-marca 136/136; CSP 12/12; pt-sem-trilha 62/62;
@@ -127,3 +126,35 @@ Prévia aprovada: https://claude.ai/artifact/TZhAoXcoPkCAoBHGZtwfuR. **Sem janel
   menus suspensos 113/113; paridade: quase iguais 2770/2770, atalhos 92/92, voz 34/34, lição 43/43 e 16/16, gramática 46/46 e 54/54,
   CSS 7/7 e 25/25, idioma 10/10, motores 45/45, 49/49 e 41/41. Falhas que já existiam ANTES desta mudança (mesmo número no commit
   `20b1ce0`, sem as animações): Conjugação 12, Desafios 647, Ditados 23, módulos e níveis 5 (comparações "antes x depois" antigas).
+
+## Quarta leva: cartão que vira, troca da pilha e mais lugares (2026-12-12, "Aprovo tudo")
+
+Decisões da autora na prévia (artifact "Prévia das animações novas", seções 4 e 6): **opção 1** no cartão de virar da Revisão da aluna
+(o foco passa para a tradução no verso); a troca de cartão depois da nota é uma **mistura da B com a C** ("ela sai da pilha deslizando
+para o lado"), igual em todos os tipos de cartão; e tudo da seção 6. Sem janela de novidades (mudança só visual, `.claude/rules/novidades.md`).
+Grátis x Premium: tudo grátis (é só o desenho; nada muda no que cada plano tem).
+
+- **Cartão de virar** (`renderNormalCard`, `shared/core/revisao-cartoes.js`): tocar, Espaço ou Enter giram o cartão. O verso entra na
+  página **na hora** (teclado, leitor de tela e testes não esperam nada); só o desenho gira: `movVirarGuardar` tira uma cópia da frente
+  antes de desenhar o verso e `movVirarChegar` põe a cópia por cima girando para fora (190 ms), enquanto o verso espera de lado e chega
+  com a outra meia volta (260 ms). No verso (classe `virado`), a tradução cresce (30 px; 25 px no celular) e o francês/português da
+  frente fica com 20 px; o hanzi não muda. (Primeira tentativa: girar e só então desenhar o verso; quebrou 5 testes que esperam o verso
+  no mesmo instante do toque, por isso a cópia por cima.)
+- **Troca da pilha** (`movPilhaGuardar`/`movPilhaChegar`): a cópia do cartão que acabou desliza para a esquerda girando 6° e some
+  (300 ms; fica inteira até 70% para os textos não se misturarem) e o novo cresce no lugar (360 ms). Na Revisão da aluna depois de
+  toda nota (`gradeCurrentCard`, `shared/core/revisao-decks.js`: virar, digitar, lacuna e múltipla escolha), nos passos das
+  Expressões (`exprRender`, `shared/desafios-telas.js`) e nas frases dos Jogos da Conjugação (`next`/`pilhaChega`, `shared/conj-games.js`;
+  a entrada própria do `.cg-stage` é desligada nessa troca). A cópia é `inert`, `aria-hidden`, sem `id`, e fica junto do cartão novo.
+  Teste que conta peças logo depois da troca deve excluir `[inert] *` (ajustado em `tests/k2d/test_playwright.js`).
+  Ficou de fora a borda de "pilha" desenhada embaixo do cartão (só existia na prévia), para não mudar o visual parado dos 3 sites.
+- **Números que contam, mais lugares**: janelas ⭐ XP e 🔥 do topo (`.tpop-num`, `.tpop-line-value`), Visão Geral do Admin
+  (`[data-aov="numeros"] .p-indicador-valor`) e os números do Progresso ao abrir a página (`movContarAba`). Número com milhar
+  ("1.776") agora conta também: o desenho anda por `requestAnimationFrame` com o mesmo separador (`movContarMilhar`); decimal continua parado.
+- **Cascata, mais lugares**: Ranking e Amigos (página inteira), a grade de Conquistas (Progresso) e a tabela de Decks (Revisão), só na 1ª abertura.
+- **Luz na borda**: no "Ativar avisos" do convite ao terminar a lição (`shared/push-convite.js`, chave `mov-luz-avisos`). A 2ª candidata
+  da prévia ("Sua sequência termina hoje / Continuar") não existe como faixa no site; o lugar mais parecido, "Continue de onde parou",
+  divide a tela do Estudo com a faixa da professora, que já tem luz (regra: uma luz por tela). Aguarda a autora.
+- **Design System**: seção Movimento com 2 peças novas (cartão que vira, cartão que sai da pilha) e um **GIF animado** de cada
+  animação (`shared/painel/movimento-gifs/*.gif`, com o quadro final em `.png` para quem pediu menos movimento), para outros artifacts
+  e sites. Gravador: `node scripts/movimento-gifs.js` (quadro a quadro com tempo virtual; precisa do ffmpeg); rodar de novo quando
+  uma animação ou demonstração mudar.

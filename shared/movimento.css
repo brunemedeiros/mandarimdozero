@@ -264,7 +264,34 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
 .rb-slide.mov-revela > .rb-sa, .rb-slide.mov-revela > .rb-sn, .rb-ctrl.mov-revela{ animation: mov-surgir var(--mov-surgir) ease-out both; }
 .rb-class .mov-escondido{ visibility:hidden; }
 
+/* Número com milhar ("1.776"): o desenho vem do JavaScript (movContarMilhar), não do contador do CSS. */
+.mov-num.mov-num-js::before{ content: attr(data-mov-ver); content: attr(data-mov-ver) / ""; animation:none; }
+
+/* Cartão de virar da Revisão da aluna (opção 1 da prévia; movVirarGuardar/movVirarChegar em movimento.js): a cópia da frente dá
+   a meia volta para fora por cima; o verso, já desenhado, espera de lado e chega com a outra meia volta.
+   No verso o foco passa para a resposta: a tradução cresce e o francês/português da frente fica menor (o hanzi não muda). */
+.mov-vira-fantasma{ position:absolute !important; margin:0 !important; box-sizing:border-box; z-index:3; pointer-events:none;
+  animation: mov-giro-sai 190ms var(--mov-curva-sair) forwards !important; }
+.mov-vira-fantasma *{ animation:none !important; transition:none !important; }
+.flashcard.mov-vira-chega{ animation: mov-giro-chega 260ms var(--mov-curva-entrar) 190ms both !important; }
+.flashcard.mov-vira-chega ~ *{ animation: mov-surgir var(--mov-surgir) ease-out 300ms both; }
+.flashcard.virado > .divider-line ~ .flashcard-trans{ font-size:30px; font-weight:800; color: var(--ink); line-height:1.2; }
+.flashcard.virado > .flashcard-french:not(.divider-line ~ *){ font-size:20px; }
+@media (max-width: 600px){ .flashcard.virado > .divider-line ~ .flashcard-trans{ font-size:25px; } }
+
+/* O cartão sai da pilha deslizando (movPilhaGuardar/movPilhaChegar em movimento.js): a cópia do cartão velho desliza para a
+   esquerda girando e some (fica inteira até 70%, para os textos dos dois não se misturarem); o novo cresce no lugar. */
+.mov-pilha-fantasma{ position:absolute !important; margin:0 !important; box-sizing:border-box; z-index:3; pointer-events:none;
+  animation: mov-pilha-sai 300ms var(--mov-curva-sair) forwards !important; }
+.mov-pilha-fantasma *{ animation:none !important; transition:none !important; }
+.mov-pilha-chega{ animation: mov-pilha-chega 360ms var(--mov-curva-entrar) !important; }
+@keyframes mov-pilha-sai{ 70%{ opacity:1; } to{ opacity:0; transform: translateX(-58%) rotate(-6deg); } }
+@keyframes mov-pilha-chega{ from{ opacity:.5; transform: translateY(10px) scale(.94); } }
+.mov-pilha-palco{ animation:none !important; }
+
 @media (prefers-reduced-motion: reduce){
   .btn.mov-luz::after{ animation:none !important; content:none; }
   .mov-cascata, .mov-num::before{ animation:none !important; }
+  .flashcard.mov-vira-chega, .flashcard.mov-vira-chega ~ *, .mov-pilha-chega{ animation:none !important; }
+  .mov-pilha-fantasma, .mov-vira-fantasma{ display:none !important; }
 }

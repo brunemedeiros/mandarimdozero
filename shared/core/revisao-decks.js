@@ -1007,6 +1007,8 @@ document.addEventListener('click', ev => {
 
 function gradeCurrentCard(grade){
   const card = STATE.reviewQueue[STATE.reviewIndex];
+  // O cartão avaliado sai da pilha deslizando quando o próximo for desenhado (shared/movimento.js, autora, 2026-12-12).
+  if (typeof movPilhaGuardar === 'function') movPilhaGuardar(document.querySelector('#review-content #flashcard'));
   // Atrasada de verdade = venceu ANTES de hoje, não só "due agora" (toda
   // carta na fila já é due por definição -- ver eligibleReviewPool). Precisa
   // ser lido antes de applyMemoryGrade/scheduleReview mutar card.due pra reavaliação.

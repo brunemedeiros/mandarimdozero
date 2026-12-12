@@ -143,6 +143,8 @@ async function loadPushLessonInvite(){
   slot.className = 'push-invite-slot';
   slot.innerHTML = pushLessonInviteHTML(mode);
   host.insertBefore(slot, host.querySelector('.lesson-recap'));
+  // Luz que dá uma volta na borda do "Ativar avisos", uma vez por dia (shared/movimento.js; autora, 2026-12-12).
+  if (typeof movLuzDoDia === 'function') movLuzDoDia(slot.querySelector('[data-push-invite-lesson="enable"]'), 'avisos', 'licao');
 }
 
 function pushLessonInviteClose(){

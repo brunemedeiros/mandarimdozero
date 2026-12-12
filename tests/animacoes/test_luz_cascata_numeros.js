@@ -1,5 +1,6 @@
 // Animações de 2026-12-12 (pedido da autora; docs/historico/38-animacoes.md), nos 3 sites, com os arquivos de produção e a rede stubada:
 // luz que dá uma volta na borda do botão da faixa da professora, uma vez por dia (nada com "menos movimento");
+// (o giro do cartão de virar e a troca da pilha: test_virar_pilha.js)
 // cascata só na 1ª abertura da página na visita; números das telas de fim contam subindo sem mudar o texto da página.
 // O giro do cartão no Modo aula é conferido em tests/banco-revisao/test_playwright.js.
 // Rodar: node tests/animacoes/test_luz_cascata_numeros.js
@@ -112,13 +113,16 @@ async function site(browser, port, s){
     const r = await page.evaluate(() => [...document.querySelectorAll('#teste-numeros .lc-stat-value')].map(e => ({ t: e.textContent, it: e.innerText, num: !!e.querySelector('.mov-num'), alvo: (e.querySelector('.mov-num') || { style: { getPropertyValue: () => '' } }).style.getPropertyValue('--mov-alvo') })));
     check(`${s}: o texto da página continua o valor final (leitor de tela e testes)`, r.map(x => x.t).join('|') === '24|+35 XP|92%|1.234|3,5|Sem número' && r[1].it.replace(/\s/g, '') === '+35XP', r);
     check(`${s}: inteiros simples contam (24, +35 XP, 92%)`, r[0].num && r[1].num && r[2].num && r[0].alvo === '24' && r[1].alvo === '35' && r[2].alvo === '92', r);
-    check(`${s}: milhar, decimal e texto ficam parados`, !r[3].num && !r[4].num && !r[5].num, r);
+    // Desde a 4ª leva (2026-12-12, "Aprovo tudo" da autora) o número com milhar também conta (o desenho anda pelo JavaScript, com o ponto).
+    check(`${s}: milhar conta (1.234), decimal e texto ficam parados`, r[3].num && r[3].alvo === '1234' && !r[4].num && !r[5].num, r);
     await sleep(350);
     const meio = await page.evaluate(() => Number(getComputedStyle(document.querySelector('#teste-numeros .mov-num'), '::before').getPropertyValue('--mov-n')));
     check(`${s}: no meio da animação o número desenhado está entre 0 e o valor`, meio > 0 && meio < 24, meio);
     await sleep(1200);
     const fim = await page.evaluate(() => [...document.querySelectorAll('#teste-numeros .mov-num')].map(e => Number(getComputedStyle(e, '::before').getPropertyValue('--mov-n'))));
-    check(`${s}: no fim o número desenhado é o valor`, fim.join() === '24,35,92', fim);
+    check(`${s}: no fim o número desenhado é o valor`, fim.slice(0, 3).join() === '24,35,92', fim);
+    const milhar = await page.evaluate(() => { const e = document.querySelectorAll('#teste-numeros .mov-num')[3]; return { ver: e.dataset.movVer, js: e.classList.contains('mov-num-js'), texto: e.closest('.lc-stat-value').textContent }; });
+    check(`${s}: milhar termina desenhado com o ponto (1.234) e o texto não muda`, milhar.ver === '1.234' && milhar.js && milhar.texto === '1.234', milhar);
     check(`${s}: sem erro na página (números)`, errors.length === 0, errors);
     await ctx.close();
   }

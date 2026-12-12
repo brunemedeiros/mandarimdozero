@@ -122,12 +122,13 @@ async function bootPage(browser, lang, port){
       if (which){
         const t1 = await frontEl();
         const hasHintBefore = await page.$('#flashcard .flashcard-hint') !== null;
-        const audioBefore = await page.$$eval('#review-content .audio-btn', els => els.length);
+        // :not([inert] *): a cópia de desenho do cartão anterior (troca da pilha, shared/movimento.js, 2026-12-12) fica 0,34 s por cima e não conta.
+        const audioBefore = await page.$$eval('#review-content .audio-btn:not([inert] *)', els => els.length);
         await page.click('#flashcard');
         const t2 = await frontEl();
-        const audioAfter = await page.$$eval('#review-content .audio-btn', els => els.length);
-        const audioNextTo = await page.$$eval('#review-content .audio-btn', els => els.map(e => e.parentElement.innerText.replace('🔊', '').trim()));
-        const pinyinShown = await page.$$eval('#review-content .flashcard-pinyin', els => els.map(e => e.innerText.trim()));
+        const audioAfter = await page.$$eval('#review-content .audio-btn:not([inert] *)', els => els.length);
+        const audioNextTo = await page.$$eval('#review-content .audio-btn:not([inert] *)', els => els.map(e => e.parentElement.innerText.replace('🔊', '').trim()));
+        const pinyinShown = await page.$$eval('#review-content .flashcard-pinyin:not([inert] *)', els => els.map(e => e.innerText.trim()));
         seen[which] = { t1, t2, hasHintBefore, audioBefore, audioAfter, audioNextTo, pinyinShown };
       } else { await page.click('#flashcard'); }
       const before = await ev(() => STATE.cards.map(c => c.id + '|' + c.reps));

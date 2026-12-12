@@ -64,9 +64,18 @@ function movCascata(raiz){
   return true;
 }
 // Páginas que entram em cascata (as de "chegar e olhar"; telas de exercício e Configurações ficam como estão).
-const MOV_CASCATA_ABAS = ['path', 'review', 'progress', 'teacher-panel', 'student-panel'];
+const MOV_CASCATA_ABAS = ['path', 'review', 'progress', 'teacher-panel', 'student-panel', 'leaderboard', 'friends'];
 function movCascataAba(aba, raiz){
   if (MOV_CASCATA_ABAS.includes(aba)) movCascataPrimeiraVez('aba:' + aba, raiz);
+  // Listas de dentro da página, também só na 1ª abertura: Conquistas (Progresso) e a tabela de Decks (Revisão).
+  if (aba === 'progress') movCascataPrimeiraVez('conquistas', document.getElementById('badge-grid'));
+  if (aba === 'review') movCascataPrimeiraVez('decks', document.querySelector('#view-review .deck-table tbody'));
+  if (aba === 'progress') movContarAba(raiz);
+}
+// Números do Progresso: contam toda vez que a página abre (a página é desenhada de novo ao abrir).
+function movContarAba(raiz){
+  if (!raiz || movCalmo() || !(window.CSS && typeof CSS.registerProperty === 'function')) return;
+  raiz.querySelectorAll('.stat-card .num').forEach((el, i) => movEmbrulharNumero(el, i));
 }
 function movCascataPrimeiraVez(chave, raiz){
   if (!raiz || MOV_CASCATA_VISTAS.has(chave)) return;
@@ -88,14 +97,18 @@ function movCascataPrimeiraVez(chave, raiz){
    O número continua no texto da página (leitor de tela, cópia e testes leem o valor final na hora); o que conta subindo
    é só o desenho, por um contador de CSS (.mov-num em movimento.css). Só número inteiro simples ("24", "+35 XP", "92%",
    "8/10"); número com milhar ou decimal fica parado. Navegador sem @property mostra o valor final direto. */
-const MOV_CONTAR_SEL = '.lesson-complete-stats .lc-stat-value, .rb-class .rb-score';
+// Telas de fim, placar do Modo aula, janelas ⭐ XP e 🔥 do topo e números da Visão Geral do Admin (autora, 2026-12-12).
+// Os números do Progresso contam só ao abrir a página (movContarAba), não a cada vez que ela é desenhada por trás.
+const MOV_CONTAR_SEL = '.lesson-complete-stats .lc-stat-value, .rb-class .rb-score, .tpop-big .tpop-num, .tpop-line-value, [data-aov="numeros"] .p-indicador-valor';
 function movEmbrulharNumero(el, ordem){
   if (!el || el.dataset.movContado) return;
   el.dataset.movContado = '1';
   if (el.children.length) return; // só texto puro
-  const m = /^(\D*?)(\d{1,6})(?![.,]\d)(\D.*)?$/s.exec(el.textContent);
+  // "1.776" e "1,776" (milhar) também contam: o desenho anda pelo JavaScript, com o mesmo separador (movContarMilhar).
+  const m = /^(\D*?)(\d{1,3}(?:[.,\u00a0\u202f]\d{3})+(?![.,]?\d)|\d{1,6}(?![.,]\d))(\D.*)?$/s.exec(el.textContent);
   if (!m) return;
-  const n = Number(m[2]);
+  const sep = (/\d([.,\u00a0\u202f])\d{3}/.exec(m[2]) || [])[1] || '';
+  const n = Number(sep ? m[2].split(sep).join('') : m[2]);
   if (!n) return;
   el.textContent = '';
   if (m[1]) el.append(m[1]);
@@ -109,6 +122,23 @@ function movEmbrulharNumero(el, ordem){
   num.append(real);
   el.append(num);
   if (m[3]) el.append(m[3]);
+  if (sep) movContarMilhar(num, n, sep, ordem || 0);
+}
+// Número com milhar: o contador do CSS não sabe pôr o ponto, então o desenho (data-mov-ver) anda por requestAnimationFrame,
+// com os mesmos tempos do CSS (900 ms, começa 150 ms + 120 ms por número). O texto de verdade continua o valor final.
+function movContarMilhar(num, n, sep, ordem){
+  num.classList.add('mov-num-js');
+  const fmt = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+  const ini = performance.now() + 150 + ordem * 120;
+  num.dataset.movVer = '0';
+  const passo = (agora) => {
+    if (!num.isConnected) return;
+    const p = Math.min(1, Math.max(0, (agora - ini) / 900));
+    const e = 1 - Math.pow(1 - p, 3);
+    num.dataset.movVer = fmt(Math.round(n * e));
+    if (p < 1) requestAnimationFrame(passo); // no fim fica o valor com o ponto (o contador do CSS mostraria 1776)
+  };
+  requestAnimationFrame(passo);
 }
 function movContarEm(raiz){
   if (!raiz || !raiz.querySelectorAll || movCalmo()) return;
@@ -123,3 +153,64 @@ function movContarEm(raiz){
   });
   obs.observe(document.body, { childList: true, subtree: true });
 })();
+
+/* ---------- 4. O cartão sai da pilha deslizando (Revisão, Expressões e Jogos da Conjugação) ----------
+   Na hora da nota (ou do Continuar), movPilhaGuardar(cartão) tira uma cópia de desenho do cartão. Quando o próximo cartão é
+   desenhado, movPilhaChegar(novo) põe a cópia por cima, no mesmo lugar: ela desliza para a esquerda girando um pouco e
+   some, enquanto o novo cresce no lugar (mistura das opções B e C da prévia, escolha da autora em 2026-12-12).
+   A cópia não tem id nem recebe toque. Cópia com mais de 1,5 s (a tela seguinte não era outro cartão) é descartada. */
+let MOV_PILHA = null;
+function movCopiaDe(cartao){
+  if (!cartao || !cartao.isConnected || movCalmo() || !cartao.getClientRects().length) return null;
+  const copia = cartao.cloneNode(true);
+  copia.removeAttribute('id');
+  copia.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  copia.classList.remove('mov-entrar', 'mov-revelar', 'mov-vira-chega', 'mov-pilha-chega');
+  copia.setAttribute('aria-hidden', 'true');
+  copia.setAttribute('inert', '');
+  return { copia, altura: cartao.offsetHeight, quando: Date.now() };
+}
+// Põe a cópia (de movCopiaDe) por cima do cartão novo, no mesmo lugar, com a animação de saída; some sozinha.
+function movCopiaPorCima(p, novo, classeCopia, classeNovo, ms){
+  if (!p || !novo || movCalmo() || Date.now() - p.quando > 1500) return false;
+  const pai = novo.parentElement;
+  if (!pai || !novo.getClientRects().length) return false;
+  // A cópia fica junto do cartão novo (mesmas regras de CSS do lugar) e é posta em cima dele pela diferença das posições
+  // na tela (funciona com qualquer pai, posicionado ou não, e com o pai no meio da própria animação de entrada).
+  const c = p.copia;
+  c.classList.add(classeCopia);
+  c.style.top = '0px';
+  c.style.left = '0px';
+  c.style.width = novo.offsetWidth + 'px';
+  c.style.height = p.altura + 'px';
+  pai.appendChild(c);
+  const rc = c.getBoundingClientRect(), rn = novo.getBoundingClientRect();
+  c.style.top = (rn.top - rc.top) + 'px';
+  c.style.left = (rn.left - rc.left) + 'px';
+  setTimeout(() => c.remove(), ms);
+  novo.classList.add(classeNovo);
+  setTimeout(() => novo.classList.remove(classeNovo), ms + 300);
+  return true;
+}
+function movPilhaGuardar(cartao){ MOV_PILHA = movCopiaDe(cartao); }
+// palco (opcional): bloco em volta que tem animação de entrada própria (ex.: .cg-stage da Conjugação); ela é desligada nesta troca,
+// senão a cópia nasceria apagada junto com ele.
+function movPilhaChegar(novo, palco){
+  const p = MOV_PILHA;
+  MOV_PILHA = null;
+  const ok = movCopiaPorCima(p, novo, 'mov-pilha-fantasma', 'mov-pilha-chega', 340);
+  if (ok && palco) palco.classList.add('mov-pilha-palco');
+  return ok;
+}
+
+/* ---------- 5. O cartão de virar gira ao mostrar a resposta (Revisão da aluna; opção 1 da prévia) ----------
+   O verso é desenhado na hora (teclado, testes e leitor de tela não esperam nada). Só o desenho gira: uma cópia da frente
+   dá a meia volta para fora (190 ms) por cima do verso, que espera de lado e chega com a outra meia volta (260 ms).
+   Uso: movVirarGuardar(frente) antes de desenhar o verso; movVirarChegar(verso) logo depois. */
+let MOV_VIRA = null;
+function movVirarGuardar(cartao){ MOV_VIRA = movCopiaDe(cartao); }
+function movVirarChegar(novo){
+  const p = MOV_VIRA;
+  MOV_VIRA = null;
+  return movCopiaPorCima(p, novo, 'mov-vira-fantasma', 'mov-vira-chega', 210);
+}
