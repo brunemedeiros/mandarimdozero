@@ -78,6 +78,10 @@ async function abrir({ lang = 'fr', scheme = 'light', width = 1280, height = 100
   }, [alunos, falhar]);
   await page.goto(`http://127.0.0.1:${server.address().port}/${lang}/index.html`);
   await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false, null, { timeout: 20000 });
+  // Código do painel só chega ao abrir (shared/painel-carregador.js, Etapa 3 da abertura mais leve, 2026-12-12): baixa ANTES de
+  // trocar as funções de rede abaixo (o arquivo do painel chegando depois desfaria a troca).
+  await page.evaluate(() => garantirPainel());
+  await page.waitForFunction(() => painelPronto(), null, { timeout: 20000 });
   await page.evaluate(([alunos, admin, appKey]) => {
     // Janela de novidades: só registra o pedido (tests/novidades/ testa a janela em si).
     window.__novidades = []; if (window.Novidades) window.Novidades.mostrar = async (id) => { window.__novidades.push(id); return false; };

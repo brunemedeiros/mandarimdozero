@@ -57,10 +57,11 @@ const SEED = () => {
     await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase|\/shared\/vendor\/supabase-js/, r => r.fulfill({ contentType: 'text/javascript', body: STUB }));
     await page.addInitScript((ui) => { try { sessionStorage.setItem('guest_mode', '1'); localStorage.setItem('ui-language', ui); } catch (e) {} }, ui);
     await page.goto(`http://127.0.0.1:${port}/${lang}/index.html`);
-    await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && typeof rbRender === 'function', null, { timeout: 15000 });
-    // O teste monta o Banco direto (rbRender), sem passar pelo Painel: carrega antes os textos do painel, como no aparelho
-    // da professora (shared/i18n/pt-BR-painel.js, desde 2026-12-12).
-    await page.evaluate(() => ensurePanelI18n());
+    await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && typeof garantirPainel === 'function', null, { timeout: 15000 });
+    // O teste monta o Banco direto (rbRender), sem passar pelo Painel: carrega antes o código e os textos do painel, como no
+    // aparelho da professora (shared/painel-carregador.js, Etapas 3 e 5 da abertura mais leve, 2026-12-12).
+    await page.evaluate(() => garantirPainel());
+    await page.waitForFunction(() => painelPronto() && typeof rbRender === 'function', null, { timeout: 15000 });
     const L = (n, c, x) => check(`${tag} ${n}`, c, x);
     const ev = (fn, a) => page.evaluate(fn, a);
     await ev((theme) => document.documentElement.setAttribute('data-theme', theme), theme);
