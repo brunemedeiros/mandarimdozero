@@ -182,3 +182,7 @@ Prévia aprovada: artifact "Prévia: animações do Perfil". Tudo grátis. Mudan
 - O selo que cai começa 1,7x maior: `#profile-content{ overflow-x:clip }` evita rolagem lateral de um instante no celular (achado no teste: 19 a 28 px).
 - Guia do Design System: peça "Perfil que se monta ao abrir", com `perfil.gif`/`perfil.png` gravados por `scripts/movimento-gifs.js`.
 - Teste novo `tests/animacoes/test_perfil.js` (fr, zh, pt): 44/44. Conferido em fr/zh/pt × claro/escuro × iPhone SE, iPhone 16 Pro Max e computador: sem rolagem lateral e sem erro.
+- Regressão da 5ª leva: animacoes (2/2, 60/60, 44/44, 48/48, 39/39), selos 152/152, conquistas 76 + 66, perfil-editar 48/48, perfil-faltando 7,
+  perfil-privado 24/24, perfil-progresso 88 + 144 + 24, push-convite 90/90, painel-ds (escopo 9, tokens 88, contraste 131, playwright 194,
+  alinhamento 4, painel-ui 288), `test_quase_iguais` 2770/2770. i18n: `test_i18n_unit` 2337/2343 e `test_playwright` 203/209, as mesmas
+  falhas da `main` (tags do painel de Revisão, bloco CSS de Amigos, modais em inglês); `profile.badgeNew` entrou na lista de textos novos.
