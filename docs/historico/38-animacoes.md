@@ -158,3 +158,10 @@ Grátis x Premium: tudo grátis (é só o desenho; nada muda no que cada plano t
   animação (`shared/painel/movimento-gifs/*.gif`, com o quadro final em `.png` para quem pediu menos movimento), para outros artifacts
   e sites. Gravador: `node scripts/movimento-gifs.js` (quadro a quadro com tempo virtual; precisa do ffmpeg); rodar de novo quando
   uma animação ou demonstração mudar.
+
+Regressão da 4ª leva (2026-12-12, subagente `regressao` + rodada própria): Desafios (13 pastas), Jogos (3), Conjugação 84/84,
+push-convite 62/62, janelas-topo 35/35 + 276/276, xp-semana 15/15 + 242/242, central-de-controle (todas verdes), perfil-progresso
+88/88, 144/144, 24/24, janelas-revisao 40/40, csp 12/12, publicação 39/39. Paridade: `test_quase_iguais.js` 2770/2770 depois de
+ensinar o teste a ignorar as classes `virado`/`mov-vira-chega`/`mov-pilha-chega`/`mov-pilha-palco` e a cópia (fantasma) no harness.
+Pré-existentes (iguais no commit b4bc7065): test_conjugacao 12, test_desafios 647, test_ditados 23, test_modulos_niveis 5 e
+`tests/desafios-etapa-d` travado (a janela da sequência 🔥 cobre o "Sair"; pendência à parte).
