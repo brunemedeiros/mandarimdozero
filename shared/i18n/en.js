@@ -321,6 +321,11 @@ window.I18N_CATALOG['en'] = {
   'push.invite.enable': 'Turn on reminders', // ALTA
   'push.invite.later': 'Not now', // ALTA
   'push.invite.ok': 'Got it', // ALTA
+  'push.invite.classTitle': 'Want to know when your cards are waiting?', // ALTA
+  'push.invite.classText': 'We\'ll let you know on your phone when your teacher\'s cards have been waiting for a few days and when your streak is at risk. You choose which alerts you want and can turn them off anytime.', // ALTA
+  'push.invite.desktop.title': 'Want the alerts on your phone?', // ALTA
+  'push.invite.desktop.text': 'Alerts arrive on the device where you turn them on. To get them on your phone, open app.profbrune.com.br on your phone and tap Turn on reminders when this invite shows up there.', // ALTA
+  'push.invite.desktop.enable': 'Turn on for this computer', // ALTA
   'notif.pref.titleMatrixInApp': 'In the app', // ALTA
   'notif.pref.titleMatrixPush': 'Push', // ALTA
   'notif.pref.titleMatrixEmail': 'Email', // ALTA

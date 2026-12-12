@@ -203,6 +203,9 @@ function renderReviewViewInner(){
       recordReviewSessionTime(STATE.reviewQueue.length + (STATE.reviewSessionCarry || 0), Date.now() - STATE.reviewSessionStartedAt);
       STATE.reviewSessionStartedAt = null;
       saveState();
+      // Conta a revisão terminada no mesmo contador das lições (convite dos lembretes, shared/push-convite.js, 2026-12-12).
+      // Fica aqui dentro para contar uma vez só por sessão (reabrir a tela final não soma de novo).
+      if (typeof pushInviteNoteLessonDone === 'function') pushInviteNoteLessonDone();
     }
     maybeShowStreakCelebration();
     // Fase 5: o marco de Revisão conta como realizado só quando a SESSÃO termina
@@ -225,6 +228,8 @@ function renderReviewViewInner(){
         ? [{ id: 'review-class-back', label: t('review.backToStudent') }]
         : [{ id: 'review-again', label: t('review.back'), secondary: true }, { id: 'review-go-practice', label: t('review.practiceMore') }] });
     checkUnitCompletion();
+    // Convite dos lembretes embaixo do botão principal (decisão da autora, 2026-12-12); a regra fica em shared/push-convite.js.
+    if (typeof loadPushReviewInvite === 'function') loadPushReviewInvite(!!STATE.reviewSessionClassReview);
     document.getElementById('review-class-back')?.addEventListener('click', backToClassReviewTab);
     document.getElementById('review-again')?.addEventListener('click', () => {
       STATE.reviewSessionUnitFilter = null;

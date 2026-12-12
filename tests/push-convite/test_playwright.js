@@ -111,6 +111,34 @@ const inviteState = (page) => page.evaluate(() => {
   let st = {}; try { st = JSON.parse(localStorage.getItem('pushLessonInvite:me') || '{}'); } catch (e) {}
   return { exists: !!s, visible: !!s && !s.hidden && s.getClientRects().length > 0, text: s ? s.innerText.replace(/\s+/g, ' ').trim() : '', st };
 });
+// Tela de "Revisão concluída" de verdade (renderReviewViewInner com a fila no fim). classReview = cartões da professora.
+async function renderReviewDone(page, { classReview = false, fresh = true } = {}){
+  await page.evaluate(({ classReview, fresh }) => {
+    maybeShowStreakCelebration = () => {}; // a janela da sequência (🔥) abriria por cima; não é o que este teste olha
+    switchTab('review');
+    document.getElementById('review-mode-select-wrap').style.display = 'none';
+    document.getElementById('review-session-wrap').style.display = 'block';
+    document.getElementById('review-content').style.display = 'block';
+    document.getElementById('review-session-wrap').dataset.reviewMode = 'flashcard';
+    STATE.reviewQueue = STATE.cards.slice(0, 3);
+    STATE.reviewIndex = STATE.reviewQueue.length;
+    STATE.reviewSessionClassReview = classReview;
+    STATE.reviewPeek = null;
+    if (fresh){ STATE.reviewSessionStartedAt = Date.now() - 60000; STATE.reviewSessionXpStart = STATE.xp; STATE.reviewSessionCarry = 0; }
+    renderReviewViewInner();
+  }, { classReview, fresh });
+  await page.waitForTimeout(300);
+}
+const reviewInviteState = (page) => page.evaluate(() => {
+  const s = document.getElementById('push-review-invite');
+  let st = {}; try { st = JSON.parse(localStorage.getItem('pushLessonInvite:me') || '{}'); } catch (e) {}
+  const host = document.querySelector('#review-content .review-complete-actions');
+  const acts = host && host.querySelector('.conclusao-actions');
+  const btns = s ? [...s.querySelectorAll('[data-push-invite-lesson]')].map(b => ({ a: b.dataset.pushInviteLesson, primary: b.classList.contains('btn-primary'), txt: b.innerText.trim() })) : [];
+  return { exists: !!s, visible: !!s && s.getClientRects().length > 0, text: s ? s.innerText.replace(/\s+/g, ' ').trim() : '', st, btns,
+    belowActions: !!(s && acts && (acts.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING) && host.lastElementChild === s),
+    classBack: !!document.getElementById('review-class-back') };
+});
 const setInvite = (page, st) => page.evaluate((st) => localStorage.setItem('pushLessonInvite:me', JSON.stringify(st)), st);
 
 async function run(browser, port, lang){
@@ -276,11 +304,81 @@ async function run(browser, port, lang){
   check(`${L}: sem erros (A iPhone)`, errors.length === 0, errors);
   await ctx.close();
 
+  // ---------- A2: convite no fim da Revisão (2026-12-12) ----------
+  // R1. Uma lição + uma revisão terminada = 2 atividades: o convite aparece embaixo do botão principal
+  ({ page, errors, ctx } = await boot(browser, lang, port, { ua: ANDROID_UA }));
+  await setup(page, 'off', 'default');
+  await page.evaluate(() => pushInviteNoteLessonDone());
+  await renderReviewDone(page);
+  let rv = await reviewInviteState(page);
+  check(`${L}: revisão: lição + revisão somam no mesmo contador e o convite aparece`, rv.visible && rv.st.lessons === 2 && rv.st.shown === 1 && /Quer um lembrete/.test(rv.text), rv);
+  check(`${L}: revisão: convite embaixo do botão principal`, rv.belowActions, rv);
+  check(`${L}: revisão: Ativar lembretes é o botão principal`, rv.btns.length === 2 && rv.btns[0].a === 'enable' && rv.btns[0].primary && rv.btns[1].a === 'later' && !rv.btns[1].primary, rv.btns);
+  await page.evaluate(() => document.getElementById('push-review-invite').scrollIntoView({ block: 'center' }));
+  await shot(page, `${L}-a2-revisao`);
+  // reabrir a tela final (mesma sessão) não conta de novo nem mostra outra vez no mesmo dia
+  await renderReviewDone(page, { fresh: false });
+  rv = await reviewInviteState(page);
+  check(`${L}: revisão: reabrir a tela final não soma de novo`, rv.st.lessons === 2 && rv.st.shown === 1 && !rv.exists, rv);
+  // Agora não fecha o convite da revisão
+  await setInvite(page, { lessons: 5, shown: 0, last: 0 });
+  await renderReviewDone(page);
+  await page.click('#push-review-invite [data-push-invite-lesson="later"]');
+  await page.waitForTimeout(150);
+  check(`${L}: revisão: Agora não fecha`, !(await reviewInviteState(page)).exists);
+  // regra única: convite visto na revisão conta para a lição (não volta antes de 7 dias)
+  await renderDone(page);
+  check(`${L}: convite visto na revisão não volta na lição antes de 7 dias`, !(await inviteState(page)).visible);
+  // Ativar pela revisão
+  await setInvite(page, { lessons: 5, shown: 0, last: 0 });
+  await renderReviewDone(page);
+  await page.click('#push-review-invite [data-push-invite-lesson="enable"]');
+  await page.waitForTimeout(300);
+  rv = await reviewInviteState(page);
+  check(`${L}: revisão: Ativar liga e não convida mais`, !rv.exists && rv.st.done === true && (await page.evaluate(() => window.__subscribed)) === 1, rv);
+  check(`${L}: sem erros (A2)`, errors.length === 0, errors);
+  await ctx.close();
+
+  // R2. Revisão dos cartões da professora: texto dos cartões dela, embaixo de "Voltar ao Aluno"
+  ({ page, errors, ctx } = await boot(browser, lang, port, { ua: ANDROID_UA }));
+  await setup(page, 'off', 'default');
+  await setInvite(page, { lessons: 1, shown: 0, last: 0 });
+  await renderReviewDone(page, { classReview: true });
+  rv = await reviewInviteState(page);
+  check(`${L}: cartões da professora: texto próprio, embaixo de Voltar ao Aluno`, rv.visible && rv.classBack && rv.belowActions
+    && /Quer saber quando seus cartões estiverem esperando/.test(rv.text) && /cartões da sua professora ficarem parados/.test(rv.text), rv);
+  await page.evaluate(() => document.getElementById('push-review-invite').scrollIntoView({ block: 'center' }));
+  await shot(page, `${L}-a2-professora`);
+  check(`${L}: sem erros (A2 professora)`, errors.length === 0, errors);
+  await ctx.close();
+
+  // R3. Computador (opção B): ensina a receber no celular; Entendi é o principal; Ativar neste computador é a 2ª opção
+  ({ page, errors, ctx } = await boot(browser, lang, port, { viewport: { width: 1280, height: 900 } }));
+  await setup(page, 'off', 'default');
+  await setInvite(page, { lessons: 1, shown: 0, last: 0 });
+  await renderReviewDone(page, { classReview: true });
+  rv = await reviewInviteState(page);
+  check(`${L}: computador: convite da opção B`, rv.visible && /Quer os avisos no celular/.test(rv.text) && /abra app\.profbrune\.com\.br no celular/.test(rv.text)
+    && rv.btns.length === 2 && rv.btns[0].a === 'later' && rv.btns[0].primary && rv.btns[0].txt === 'Entendi'
+    && rv.btns[1].a === 'enable' && !rv.btns[1].primary && rv.btns[1].txt === 'Ativar neste computador', rv);
+  await page.evaluate(() => document.getElementById('push-review-invite').scrollIntoView({ block: 'center' }));
+  await shot(page, `${L}-a2-computador`);
+  await page.click('#push-review-invite [data-push-invite-lesson="enable"]');
+  await page.waitForTimeout(300);
+  check(`${L}: computador: Ativar neste computador liga aqui`, (await page.evaluate(() => window.__subscribed)) === 1 && !(await reviewInviteState(page)).exists);
+  // a lição no computador usa o mesmo convite da opção B
+  await setInvite(page, { lessons: 5, shown: 0, last: 0 });
+  await renderDone(page);
+  iv = await inviteState(page);
+  check(`${L}: computador: lição também com a opção B`, iv.visible && /Quer os avisos no celular/.test(iv.text) && /Entendi/.test(iv.text) && !/Agora não/.test(iv.text), iv.text);
+  check(`${L}: sem erros (A2 computador)`, errors.length === 0, errors);
+  await ctx.close();
+
   // Site em inglês: textos em inglês (nada em português)
   ({ page, errors, ctx } = await boot(browser, lang, port, { ua: ANDROID_UA }));
   await setup(page, 'off', 'denied');
   await page.evaluate(async () => { await setUiLang('en'); });
-  const enText = await page.evaluate(() => pushHelpHTML('blocked') + pushLessonInviteHTML('push') + pushHelpHTML('ios'));
+  const enText = await page.evaluate(() => pushHelpHTML('blocked') + pushLessonInviteHTML('push') + pushLessonInviteHTML('push', 'classReview') + pushHelpHTML('ios'));
   const isEn = /Site settings/.test(enText) && /Turn on reminders/.test(enText) && /Add to Home Screen/.test(enText);
   if (isEn) check(`${L}: inglês sem português`, !/Configurações|Ativar|Agora não|Tela de Início/.test(enText), enText.slice(0, 200));
   else console.log(`  (aviso) ${L}: não consegui trocar o idioma do site neste teste; textos em inglês conferidos só pelo test_i18n_unit`);

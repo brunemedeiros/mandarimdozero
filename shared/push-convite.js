@@ -5,6 +5,11 @@
 //      navegador (Android: Chrome + ícone do app; computador: cadeado do endereço), com "Já liberei, tentar de novo".
 //   A) Convite ao terminar uma lição: a partir da 2ª lição concluída (nunca no 1º acesso), de novo depois de 7 dias,
 //      no máximo 3 vezes; sem "Não perguntar mais". No iPhone fora da Tela de Início o convite já mostra o passo a passo.
+//   A2) (decisão da autora, 2026-12-12) O convite também aparece no fim da Revisão (trilha e cartões da professora), embaixo
+//      do botão principal. Lição e revisão concluídas somam no MESMO contador (a 2ª atividade, de qualquer tipo, já convida),
+//      e a regra de 7 dias e 3 vezes é uma só. Na revisão dos cartões da professora o texto fala dos cartões dela.
+//      No computador (opção B), o convite explica como receber no celular: "Entendi" é o botão principal e
+//      "Ativar neste computador" fica como segunda opção (ativar no computador liga os alertas do computador, não do celular).
 // O pedido de permissão do navegador só sai de um clique (regra da seção 11 da arquitetura de notificações).
 // Tudo grátis. Vale para todos os sites (código comum; textos em shared/i18n, pt-BR e en).
 //
@@ -43,7 +48,8 @@ function pushInviteState(){
 }
 function pushInviteSave(s){ pushInviteLsSet(pushInviteStorageKey(), JSON.stringify(s)); }
 
-// Chamado por shared/core/licao-base.js ao concluir uma lição de verdade (não ao reabrir a tela pelo Voltar/Avançar).
+// Chamado por shared/core/licao-base.js ao concluir uma lição de verdade (não ao reabrir a tela pelo Voltar/Avançar)
+// e ao terminar uma sessão de Revisão. O campo continua se chamando `lessons` para não zerar quem já tem o contador.
 function pushInviteNoteLessonDone(){
   if (typeof CURRENT_USER === 'undefined' || !CURRENT_USER) return;
   const s = pushInviteState();
@@ -105,48 +111,73 @@ function pushHelpHTML(kind, { retry = true } = {}){
     </div>`;
 }
 
-// Convite ao terminar a lição (A).
-function pushLessonInviteHTML(mode){
+// Textos do convite por lugar e aparelho. context: 'lesson' | 'review' | 'classReview'.
+// Computador (opção B): o convite ensina a receber no celular; ativar aqui fica como segunda opção.
+function pushInviteContent(context){
+  if (pushPlatform() === 'desktop'){
+    return { title: 'push.invite.desktop.title', text: 'push.invite.desktop.text',
+      buttons: [{ action: 'later', label: 'push.invite.ok', primary: true }, { action: 'enable', label: 'push.invite.desktop.enable' }] };
+  }
+  const cls = context === 'classReview';
+  return { title: cls ? 'push.invite.classTitle' : 'push.invite.title', text: cls ? 'push.invite.classText' : 'push.invite.text',
+    buttons: [{ action: 'enable', label: 'push.invite.enable', primary: true }, { action: 'later', label: 'push.invite.later' }] };
+}
+
+// Convite ao terminar a lição ou a revisão (A e A2).
+function pushLessonInviteHTML(mode, context){
   if (mode === 'ios'){
     return `<div class="push-invite-card" data-push-invite-card>
       ${pushHelpHTML('ios', { retry: false })}
       <div class="push-invite-actions"><button type="button" class="btn btn-secondary" data-push-invite-lesson="later">${t('push.invite.ok')}</button></div>
     </div>`;
   }
+  const c = pushInviteContent(context || 'lesson');
   return `<div class="push-invite-card" data-push-invite-card>
       <span class="push-invite-icon" aria-hidden="true">🔔</span>
-      <h3>${t('push.invite.title')}</h3>
-      <p>${t('push.invite.text')}</p>
+      <h3>${t(c.title)}</h3>
+      <p>${t(c.text)}</p>
       <div class="push-invite-actions">
-        <button type="button" class="btn btn-primary" data-push-invite-lesson="enable">${t('push.invite.enable')}</button>
-        <button type="button" class="btn btn-secondary" data-push-invite-lesson="later">${t('push.invite.later')}</button>
+        ${c.buttons.map(b => `<button type="button" class="btn ${b.primary ? 'btn-primary' : 'btn-secondary'}" data-push-invite-lesson="${b.action}">${t(b.label)}</button>`).join('\n        ')}
       </div>
     </div>`;
 }
 
-async function loadPushLessonInvite(){
-  const host = document.querySelector('#step-content .lesson-complete');
-  if (!host || document.getElementById('push-lesson-invite')) return;
+// Lugares do convite: tela de Lição concluída (antes do vocabulário) e tela de Revisão concluída (embaixo dos botões).
+const PUSH_INVITE_PLACES = {
+  lesson: { id: 'push-lesson-invite', host: '#step-content .lesson-complete' },
+  review: { id: 'push-review-invite', host: '#review-content .review-complete-actions' },
+};
+
+async function loadPushLessonInvite(){ return loadPushInvite('lesson'); }
+// Chamado por shared/core/licao-base.js na tela de Revisão concluída; classReview = sessão dos cartões da professora.
+async function loadPushReviewInvite(classReview){ return loadPushInvite('review', classReview ? 'classReview' : 'review'); }
+
+async function loadPushInvite(where, context){
+  const place = PUSH_INVITE_PLACES[where];
+  const host = place && document.querySelector(place.host);
+  if (!host || document.getElementById(place.id)) return;
   const now = Date.now();
   const state = pushInviteState();
   if (!pushLessonInviteDue(state, now)) return;
   const mode = await pushEnvMode();
   // 'blocked' não entra no convite: o clique não resolve; a ajuda fica em Configurações > Notificações.
   if (mode !== 'push' && mode !== 'ios') return;
-  if (!document.body.contains(host) || document.getElementById('push-lesson-invite')) return; // saiu da tela
+  if (!document.body.contains(host) || document.getElementById(place.id)) return; // saiu da tela
   state.shown = (state.shown || 0) + 1;
   state.last = now;
   pushInviteSave(state);
-  // Criado só agora (sem convite, a tela de Lição concluída fica idêntica): antes do vocabulário da lição.
+  // Criado só agora (sem convite, a tela de conclusão fica idêntica). Lição: antes do vocabulário da lição;
+  // revisão: no fim, embaixo do botão principal (não disputa com "Voltar ao Aluno"/"Continuar revisando").
   const slot = document.createElement('div');
-  slot.id = 'push-lesson-invite';
+  slot.id = place.id;
   slot.className = 'push-invite-slot';
-  slot.innerHTML = pushLessonInviteHTML(mode);
-  host.insertBefore(slot, host.querySelector('.lesson-recap'));
+  slot.innerHTML = pushLessonInviteHTML(mode, context || where);
+  if (where === 'lesson') host.insertBefore(slot, host.querySelector('.lesson-recap'));
+  else host.appendChild(slot);
 }
 
-function pushLessonInviteClose(){
-  const slot = document.getElementById('push-lesson-invite');
+function pushLessonInviteClose(btn){
+  const slot = (btn && btn.closest && btn.closest('.push-invite-slot')) || document.getElementById('push-lesson-invite');
   if (slot) slot.remove();
 }
 
@@ -163,16 +194,17 @@ async function pushEnableHere(){
 }
 
 async function pushInviteLessonAction(action, btn){
-  if (action === 'later'){ pushLessonInviteClose(); return; }
+  if (action === 'later'){ pushLessonInviteClose(btn); return; }
   if (action !== 'enable') return;
   if (btn) btn.disabled = true;
   const res = await pushEnableHere();
+  const slot = btn && btn.closest ? btn.closest('.push-invite-slot') : document.getElementById('push-lesson-invite');
   if (res.ok){
     showToast(t('notif.pref.toast.pushOn'));
-    pushLessonInviteClose();
+    pushLessonInviteClose(btn);
     return;
   }
-  const card = document.querySelector('#push-lesson-invite [data-push-invite-card]');
+  const card = slot && slot.querySelector('[data-push-invite-card]');
   if ((res.reason === 'blocked' || res.reason === 'denied') && card){
     card.innerHTML = `${pushHelpHTML('blocked', { retry: false })}
       <div class="push-invite-actions"><button type="button" class="btn btn-secondary" data-push-invite-lesson="later">${t('push.invite.ok')}</button></div>`;
