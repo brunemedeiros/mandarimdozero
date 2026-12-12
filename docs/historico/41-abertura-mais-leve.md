@@ -10,7 +10,7 @@ arquivos um a um).
 |---|---|---|---|---|
 | 1 | Importar/exportar do Anki (jszip, sql.js) só quando usado | ~0,2 s | baixo | feita (2026-11-28, junto com a 2) |
 | 2 | Cópia publicada sem comentários e espaços (.js e .css) | ~3 s | baixo a médio | aprovada (2026-11-28) |
-| 3 | Painéis Admin/Professora só ao abrir a aba | ~0,5 a 0,8 s (estimado) | médio | ADIADA pela dona (2026-11-30); mapa abaixo |
+| 3 | Painéis Admin/Professora só ao abrir a aba | medido: -1,1 s no 4G lento (fr, zh e pt; -13 a -15%) | médio | retomada pela dona (2026-12-12); feita na branch, NÃO publicada (aguarda a dona) |
 | 4 | Conjugação (fr) e Hanzi Writer (zh) só na hora do uso; Ditados e Desafios ficaram fora (a lição e a trilha usam) | fr ~54 KB (~0,3 s, estimado); zh ~0 s no 4G lento, mas o zh deixa de esperar o jsdelivr | médio | zh feito e NÃO publicado (dona, 2026-12-10); fr não feito |
 | 5 | Catálogo de textos por área (aluna x painel); no site em inglês, o pt-BR sem travar a abertura | parte B: -27 KB por aluna, tempo de abertura igual no 4G lento | médio | parte B NO AR (PR #675, 2026-12-12, conferido no site publicado); parte A pendente até o /pt abrir |
 
@@ -159,4 +159,38 @@ os alunos (hoje só 5 contas usam o site em inglês).
 respondem; o `pt-BR.js` publicado não tem mais os textos do painel; visitante em fr, zh e pt não baixa o arquivo do painel. O teste
 `tests/i18n-painel/test_playwright.js` aceita `BASE=https://app.profbrune.com.br` e faz as mesmas visitas no site publicado (cópia limpa),
 com a rede do Supabase falsa: 109/109 em 2026-12-12, já com o Banco de Revisão, o Mural e a aba Privacidade (antes o teste não passava por eles).
+
+## Etapa 3: código dos painéis só ao abrir (2026-12-12, feita na branch, não publicada)
+
+Pedido da dona: "Faça a Etapa 3 e me mostre o antes e depois, sem publicar". Antes de codar, ensaio no site publicado sem os arquivos
+do painel (fr 8,5 -> 7,2 s, zh 7,7 -> 6,4 s; a 1ª medida dava um erro ao abrir e foi refeita), mais que os 0,5 a 0,8 s estimados em
+novembro: aqui não é só texto, é código que o celular da aluna baixava e executava sem nunca abrir um painel.
+
+- **Saíram do `index.html` (32)**: a lista de novembro + `teacher-roster`, `admin-reminder-ui`, `admin-reminder` (nasceram depois);
+  ficam `review-bank-model` (a aluna usa `rbItemFsrsCard` no estudo dos cartões da professora) e `desafios-admin` (só fr; chamado pela tela
+  dos Desafios, pode sair numa próxima vez). Lista única em `shared/painel-arquivos.js` (lida pela página e pelos service workers).
+- **Carregador** `shared/painel-carregador.js`: `garantirPainel()`, `painelPronto()`, `quandoPainelPronto()`, `comPainel()`; injeta na ordem
+  (`async = false`), nunca o mesmo arquivo duas vezes, busca de novo só o que falhou, limite de 20 s, aviso `painel.loadFailed` (pt-BR e en)
+  sem internet. Pontos de entrada: aba do Admin (`tabHandlers` dos 3 `app.js`), `switchTeacherPanelSection`, janela "📊" do perfil público,
+  `applyRoleNavUI` (professora/admin já baixa ao entrar). Aparelho onde a última conta foi professora/admin baixa logo depois de a página
+  montar; a marca sai quando entra conta sem papel e ao sair da conta.
+- **Movido para `shared/cartao-tipos.js`** (a aluna usa no "Adicionar cartão"): `CARD_TYPE_UI_META`, `cardTypeUIMetaForEntitlement`,
+  `openFlashcardResetConfirm` e `FLASHCARD_DIRECTION_LANGUAGE_LABELS`, sem mudar nada.
+- **Volta do Google Agenda/Notion**: o carregador tira `?gcal=`/`?notion=` (e o `c` do `confirmar`) do endereço ao abrir, como antes (A5),
+  guarda só esses parâmetros em `window.__OAUTH_HREF`, e `google-calendar.js`/`notion-sync.js` leem e apagam ao chegar.
+- **Service workers** (fr, zh, pt): a publicação nova não busca de novo os arquivos do painel guardados no cache antigo (antes desta
+  etapa toda aluna os tinha; sem isso, continuariam passando de versão em versão).
+- **Revisão independente** (agente revisor): nada grave; consertados o service worker, a marca do aparelho, o limite de tempo, um pedido
+  só na aba do Admin (e só se a aba continuar aberta), a volta do Google sem guardar o endereço inteiro e sem tirar outro `c`.
+  Ficaram anotados: no 1º minuto depois de publicar, sem service worker e com o cache do navegador (10 min), pode haver mistura de versão
+  antiga e nova; e o recarregamento do `pwa.js` logo na volta do Google perde a confirmação (já era assim antes).
+- **Medido (antes x depois)**, cópia publicada (limpa e comprimida), 4G lento, Pixel 7, mediana de 7: fr 8,43 -> 7,33 s; zh 7,72 -> 6,57 s;
+  pt 7,84 -> 6,72 s (-1,1 s nos três). Scripts na abertura: fr 180 -> 151 (842 -> 691 KB comprimidos), zh 167 -> 138 (727 -> 576 KB).
+  Custo: professora/admin num aparelho novo espera ~1,4 s a mais na 1ª abertura do painel (4G lento); depois o aparelho já baixa na abertura.
+- **Testes**: `tests/i18n-painel/test_playwright.js` 166/166 (aluna em fr/zh/pt não baixa nenhum arquivo do painel; professora e admin em
+  todas as seções; aparelho marcado; marca sai para a aluna; cada arquivo uma vez só), `tests/oauth-confirmar` 73/73, `tests/pwa-cache` 23/23
+  (com prova de que o teste novo falha sem o conserto). Ajustados para esperar o painel: painel-alunos (harness, vale para painel-admin e
+  central-de-controle), banco-revisao-resposta-digitada etapa3, recomecar-curso, painel-ds, registro. Bateria completa (~350 arquivos de
+  teste) comparada com a `main`: nenhuma falha nova (fase-k6 14/28 e recomecar-curso/test_unit falham igual na `main`; desafios-etapa-d e
+  ditados falharam uma vez rodando em paralelo e passaram sozinhos).
 
