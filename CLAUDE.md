@@ -118,6 +118,7 @@ Se uma regra deste arquivo ficar específica de uma pasta, mova-a para `.claude/
   `revisor-conteudo` (opus, revisa notas/traduções), `code-architecture-reviewer`/`principal-engineer`/
   `plan-reviewer`/`refactor-planner` (opus), `code-refactor-master`/`documentation-architect`/
   `web-research-specialist`/`auto-error-resolver` (sonnet).
+- Mapa do código (cada arquivo com uma linha sobre o que faz, foto de 2026-12-11; confirmar no código): `docs/mapa-do-codigo.md`.
 - Histórico completo (texto original, só leitura sob demanda): `docs/historico/01..15-*.md`.
   Comentários no código que citam "seção X do CLAUDE.md" apontam para esse texto: buscar com `grep -rn` em `docs/historico/`.
 
