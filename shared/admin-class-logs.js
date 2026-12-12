@@ -697,7 +697,10 @@ async function renderAdminClassLogsView(){
 
   const students = await fetchMyStudents();
   if (!students.length){
-    wrap.innerHTML = `<p class="profile-empty-note">${t('admin.classLogs.linkFirst')}</p>`;
+    // Mesmo vazio de Cartões e Material de apoio: com botão que leva à aba Alunos (2026-12-10).
+    wrap.innerHTML = `<div class="painel"><div class="p-pagina" data-acl="vazio"><div class="p-vazio"><span>${t('admin.classLogs.linkFirst')}</span><button type="button" data-ir-secao="students">${t('students.title')}</button></div></div></div>`;
+    const go = wrap.querySelector('[data-ir-secao]');
+    if (go) go.addEventListener('click', () => switchTeacherPanelSection('students'));
     return;
   }
   ADMIN_CLASS_LOGS_STATE._studentsCache = students;

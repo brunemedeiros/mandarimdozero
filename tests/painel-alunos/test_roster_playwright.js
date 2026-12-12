@@ -22,6 +22,7 @@ const MONTAR = (appKey) => {
   rosterLoad = async () => { ROSTER.list = JSON.parse(JSON.stringify(window.__fichas)); ROSTER.loaded = true; };
   const rpc0 = supabaseClient.rpc.bind(supabaseClient);
   supabaseClient.rpc = async (n, a) => {
+    if (n === 'link_review_bank_student'){ const f = window.__fichas.find(x => x.id === a.p_bank_student_id); if (f) f.linked_student_id = a.p_student_id; window.__chamadas.push('ligar:' + a.p_bank_student_id); return { data: { ok: true }, error: null }; }
     if (n === 'teacher_refresh_waiting'){ window.__chamadas.push('refresh'); return { data: { ok: true }, error: null }; }
     if (n === 'teacher_card_invite_link'){ window.__chamadas.push('link:' + a.p_bank + (a.p_reset ? ':novo' : '')); return { data: { ok: true, code: a.p_reset ? 'novo222222' : 'abcdefghij' }, error: null }; }
     return rpc0(n, a);
@@ -118,6 +119,39 @@ const MONTAR = (appKey) => {
     await p.click('[data-editar-ficha-link="1"]'); await p.waitForSelector('#dlg-ficha-aluno[open]');
     L('Editar ficha de novo não cria outra', await ev(() => window.__fichas.filter(f => f.linked_student_id === 's1').length === 1));
     await p.click('#dlg-ficha-aluno [data-fechar-dialogo]');
+    await p.click('[data-voltar-alunos]'); await p.waitForSelector('[data-tsu="geral"]');
+
+    // P-115: aluno que já tinha ficha sem conta (mesmo nome) e entrou pelo link geral: "Editar ficha" oferece essa ficha
+    await ev((k) => { window.__fichas.push({ id: 'f-tiago', name: 'Tiago', language_app_key: k, reference_language: 'pt', status: 'ativo', agent_managed: false,
+      notebook_id: null, agenda_names: ['Tiago N.'], linked_student_id: null, classroom_id: null, last_entry_read: null }); ROSTER.loaded = false; }, lang === 'fr' ? 'frances' : 'mandarim');
+    const contaTiago = lang === 'fr' ? '4' : null;
+    if (contaTiago){
+      await p.click('[data-abrir-aluno="4"]'); await p.waitForSelector('[data-tsu="ficha"] [data-editar-ficha-link="4"]');
+      await p.click('[data-editar-ficha-link="4"]'); await p.waitForSelector('dialog.p-dialogo--alerta[open]');
+      L('P-115: oferece a ficha sem conta com o mesmo nome', await ev(() => document.querySelector('dialog.p-dialogo--alerta[open]').textContent.includes('Tiago')));
+      await p.locator('dialog.p-dialogo--alerta[open] footer button').last().click();
+      await p.waitForSelector('#dlg-ficha-aluno[open]');
+      L('P-115: "Ligar à ficha" liga a conta à ficha antiga e não cria outra', await ev(() => window.__fichas.find(f => f.id === 'f-tiago').linked_student_id === 's4'
+        && window.__fichas.filter(f => f.linked_student_id === 's4').length === 1 && window.__chamadas.includes('ligar:f-tiago') && window.__chamadas.includes('refresh')));
+      await p.click('#dlg-ficha-aluno [data-fechar-dialogo]'); await p.waitForFunction(() => !document.getElementById('dlg-ficha-aluno'));
+      await p.click('[data-voltar-alunos]'); await p.waitForSelector('[data-tsu="geral"]');
+    }
+
+    // P-128: ficha cujo convite foi aceito por uma conta que já tinha outra ficha mostra o aviso para juntar
+    await ev(() => { window.__fichas.find(f => f.id === 'f-teo').invite_conflict = { name: 'Carla Prado', at: '2026-12-10T10:00:00Z' }; ROSTER.loaded = false; });
+    await p.click('[data-atualizar-alunos]'); await p.waitForSelector('[data-alunos-aba="semconta"]');
+    await p.click('[data-alunos-aba="semconta"]');
+    L('P-128: aviso "convite aceito por quem já tem outra ficha" na lista Ainda sem conta', await ev(() => { const el = document.querySelector('[data-roster-linha="f-teo"] [data-roster-conflito]'); return !!el && el.textContent.includes('Carla Prado'); }));
+    await p.click('[data-alunos-aba="conta"]');
+
+    // P-130: se remover o vínculo falhar, a ficha NÃO é arquivada
+    await ev(() => { window.__removeReal = removeStudentLink; removeStudentLink = async () => ({ ok: false }); });
+    await p.click('[data-abrir-aluno="3"]'); await p.waitForSelector('[data-tsu="ficha"] .p-resumo');
+    await p.click('[data-tsu="ficha"] details.p-menu > summary'); await p.click('[data-remover-vinculo="3"]');
+    await p.locator('dialog.p-dialogo--alerta[open] .p-perigo').click();
+    await p.waitForTimeout(400);
+    L('P-130: remoção falhou: ficha continua ativa', await ev(() => window.__fichas.find(f => f.id === 'f-helena').status === 'ativo'));
+    await ev(() => { removeStudentLink = window.__removeReal; });
     await p.click('[data-voltar-alunos]'); await p.waitForSelector('[data-tsu="geral"]');
 
     // Remover o vínculo arquiva a ficha (decisão A)

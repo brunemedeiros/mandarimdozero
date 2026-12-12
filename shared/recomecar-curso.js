@@ -274,6 +274,12 @@
       return el.id !== 'comeback-modal' && (el.tagName === 'DIALOG' || (el.style.display !== 'none' && getComputedStyle(el).display !== 'none'));
     });
   }
+  function reviewDueNow(){
+    try {
+      if (typeof getStudyQueue !== 'function' || typeof eligibleReviewPool !== 'function') return true;
+      return getStudyQueue(eligibleReviewPool(), { scope: 'due', newCardsLimit: STATE.studySettings.newCardsPerDay }).length > 0;
+    } catch (e) { return true; }
+  }
   function showComeback(){
     var modal = document.getElementById('comeback-modal');
     if (!modal) return false;
@@ -281,9 +287,10 @@
     var course = courseName();
     document.getElementById('comeback-sub').textContent = t('comeback.sub', { course: course });
     var opts = [
-      { id: 'continue', icon: '▶️', title: 'comeback.continue', sub: 'comeback.continueSub' },
-      { id: 'review', icon: '⏱', title: 'comeback.review', sub: 'comeback.reviewSub' }
+      { id: 'continue', icon: '▶️', title: 'comeback.continue', sub: 'comeback.continueSub' }
     ];
+    // "Revisão de 5 minutos" só quando há cartão para hoje (2026-12-10): sem isso a opção abria a tela "em dia".
+    if (reviewDueNow()) opts.push({ id: 'review', icon: '⏱', title: 'comeback.review', sub: 'comeback.reviewSub' });
     if (mod) opts.push({ id: 'checkpoint', icon: '🏆', title: 'comeback.checkpoint', sub: 'comeback.checkpointSub' });
     opts.push({ id: 'restart', icon: '🔄', title: 'comeback.restart', sub: 'comeback.restartSub' });
     var list = document.getElementById('comeback-options');

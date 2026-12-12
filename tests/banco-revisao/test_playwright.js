@@ -345,7 +345,7 @@ const BANK_STUB = (who, appKey) => {
       L('Carol vinculada à conta @carol', await ev(() => document.querySelector('.rb-linkline').textContent.includes('@carol')));
       L('abas do aluno: Desempenho, Aulas e Todos os itens (abre em Aulas)', await ev(() => [...document.querySelectorAll('.rb-tabs [data-rb=tab]')].map(b => b.textContent.trim() + ':' + b.getAttribute('aria-selected')).join() === 'Desempenho:false,Aulas:true,Todos os itens:false'));
       await page.click('.rb-tabs [data-t=itens]');
-      L('"+ Novo item" na mesma linha dos filtros, depois de "Todos"', await ev(() => { const tb = document.querySelector('.rb-toolbar'); const kids = [...tb.children].map(e => e.textContent.trim()); return kids.length === 5 && kids[3] === 'Todos' && kids[4] === '+ Novo item' && !!tb.querySelector('.rb-new'); }));
+      L('"+ Novo item" na mesma linha dos filtros, depois de "Todos"', await ev(() => { const tb = document.querySelector('.rb-toolbar'); const kids = [...tb.children].map(e => e.textContent.trim()); return kids.length === 5 && /^Todos \d+$/.test(kids[3]) && kids[4] === '+ Novo item' && !!tb.querySelector('.rb-new'); }));
       L('filtro padrão: Pendentes (2 itens, um com "Para conferir")', await ev(() => document.querySelectorAll('.rb-item').length === 2 && document.querySelectorAll('.rb-doubt').length === 1));
       L('aluna vinculada com 2 itens prontos (1 pendente sem dúvida + 1 aprovado sem cartão): aviso para gerar', await ev(() => !!document.querySelector('.rb-ready') && document.querySelector('.rb-ready').textContent.includes('2')));
       await page.click('.rb-tabs [data-t=desempenho]');
@@ -424,6 +424,15 @@ const BANK_STUB = (who, appKey) => {
       await page.locator('.rb-item', { hasText: 'rodar (código)' }).locator('[data-rb="cut"]').click();
       await page.waitForFunction(() => window.__DB.teacher_flashcards.find(c => c.front === 'rodar (código)').status === 'archived');
       L('cortar item entregue arquiva o cartão', true);
+      // Desfazer no aviso do Cortar (2026-12-10): volta ao estado de antes e reativa a mesma cópia (sem cartão novo)
+      const antesCorte = await ev(() => ({ n: window.__DB.teacher_flashcards.filter(c => c.front === 'rodar (código)').length }));
+      L('cortar: o aviso traz o botão Desfazer', await ev(() => [...document.querySelectorAll('#toast-layer .toast-acao')].some(b => /Desfazer|Undo/.test(b.textContent))));
+      await ev(() => [...document.querySelectorAll('#toast-layer .toast-acao')].pop().click());
+      await page.waitForFunction(() => window.__DB.teacher_flashcards.find(c => c.front === 'rodar (código)').status === 'active');
+      L('Desfazer o corte: item volta a aprovado e o mesmo cartão volta a valer', await ev((n) => window.__DB.review_bank_items.find(i => i.question === 'rodar (código)').status === 'aprovado' && window.__DB.teacher_flashcards.filter(c => c.front === 'rodar (código)').length === n, antesCorte.n));
+      await ev(() => { document.getElementById('toast-layer').innerHTML = ''; });
+      await page.locator('.rb-item', { hasText: 'rodar (código)' }).locator('[data-rb="cut"]').click();
+      await page.waitForFunction(() => window.__DB.teacher_flashcards.find(c => c.front === 'rodar (código)').status === 'archived');
       await page.click('[data-rb="filter"][data-f="cortado"]');
       await page.locator('.rb-item', { hasText: 'rodar (código)' }).locator('[data-rb="unapprove"]').click();
       await page.waitForTimeout(300);
@@ -466,6 +475,7 @@ const BANK_STUB = (who, appKey) => {
       else { await page.keyboard.press('Space'); await page.keyboard.press('3'); await page.waitForSelector('#rb-class .rb-end'); L('fim da rodada com placar', await ev(() => document.querySelector('#rb-class .rb-score').textContent.includes('/'))); }
       await shot('modo-aula-fim');
       L('Modo aula: chips de categoria com contagem aparecem (Tudo + as que têm item)', await ev(() => { const b = [...document.querySelectorAll('#rb-class .rb-cats button')]; return b.length >= 2 && /\(\d+\)/.test(b[0].textContent) && b[0].getAttribute('aria-pressed') === 'true'; }));
+      L('Modo aula: os chips de categoria ficam na mesma coluna da barra e dos tracinhos (nada colado na borda)', await ev(() => { const c = document.querySelector('#rb-class .rb-cats'), b = document.querySelector('#rb-class .rb-class-bar'), d = document.querySelector('#rb-class .rb-dots'); if (!c || !b) return false; const cr = c.getBoundingClientRect(), br = b.getBoundingClientRect(); return Math.abs(cr.left - br.left) <= 1 && (!d || Math.abs(cr.left - d.getBoundingClientRect().left) <= 1); }));
       await shot('modo-aula-categorias');
       await page.click('#rb-class [data-c="close"]');
       await page.click('.rb-tabs [data-t=aulas]');
@@ -523,6 +533,26 @@ const BANK_STUB = (who, appKey) => {
       await page.click('[data-c="edit-cut"]');
       await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status === 'cortado', firstQ);
       L('Cortar dentro da janela corta o item e tira da rodada', await ev((id) => !RBC.slides.some(i => i.id === id), firstQ));
+      // Desfazer no Modo aula (2026-12-10): o item volta para a rodada, no mesmo lugar, com o estado de antes
+      const prevQ = await ev((id) => ({ idx: RBC.idx }), firstQ);
+      await ev(() => [...document.querySelectorAll('#toast-layer .toast-acao')].pop().click());
+      await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status !== 'cortado', firstQ);
+      L('Modo aula: Desfazer devolve o item à rodada', await ev((a) => RBC.slides.some(i => i.id === a.id) && RBC.slides[RBC.idx].id === a.id, { id: firstQ }), prevQ);
+      await ev(() => { document.getElementById('toast-layer').innerHTML = ''; });
+      // P-133 (2026-12-10): trocou de aluno antes de tocar em Desfazer: o banco volta, mas o item NÃO entra nos cartões do outro aluno
+      await page.click('#rb-class [data-c="edit"]');
+      await page.click('[data-c="edit-cut"]');
+      await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status === 'cortado', firstQ);
+      const guarda = await ev(() => { const g = { sid: RBC.sid, idx: RBC.idx, slides: RBC.slides.slice() }; window.__p133 = g; RBC.sid = '__outro_aluno__'; RBC.slides = []; return g.slides.length; });
+      await ev(() => [...document.querySelectorAll('#toast-layer .toast-acao')].pop().click());
+      await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status !== 'cortado', firstQ);
+      L('P-133: Desfazer depois de trocar de aluno volta o item no banco sem pôr nos cartões do outro aluno', await ev(() => RBC.slides.length === 0), guarda);
+      await ev((id) => { const g = window.__p133, it = RB.itemsBy[g && Object.keys(RB.itemsBy).find(k => (RB.itemsBy[k] || []).some(i => i.id === id))].find(i => i.id === id);
+        RBC.sid = g.sid; RBC.slides = g.slides; RBC.slides.splice(g.idx, 0, it); RBC.idx = g.idx; RBC.done = false; RBC.shown = false; rbcRender(); }, firstQ);
+      await ev(() => { document.getElementById('toast-layer').innerHTML = ''; });
+      await page.click('#rb-class [data-c="edit"]');
+      await page.click('[data-c="edit-cut"]');
+      await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status === 'cortado', firstQ);
       await page.click('#rb-class [data-c="close"]');
       await ev(() => { RB.filter = 'pendente'; });
       await page.click('.rb-tabs [data-t=itens]');
@@ -551,6 +581,8 @@ const BANK_STUB = (who, appKey) => {
       // 096: trocar a conta pela Turma; "Gerar cartões" entrega uma cópia a cada membro
       await page.click('[data-rb="unlink"]');
       await page.waitForSelector('#rb-class-pick');
+      // avaliação de Nielsen (2026-12-09): o aviso de Desvincular traz "Desfazer" (fica >= 8 s)
+      L('desvincular: o aviso traz o botão Desfazer', await ev(() => [...document.querySelectorAll('#toast-layer .toast-acao')].some(b => /Desfazer|Undo/.test(b.textContent))));
       L('sem vínculo: dá para escolher conta OU turma do mesmo idioma', await ev(() => !!document.querySelector('#rb-link-pick') && document.querySelector('#rb-class-pick').textContent.includes('Dupla (2)')));
       await shot('turma-escolher');
       await page.selectOption('#rb-class-pick', '51');
@@ -569,6 +601,13 @@ const BANK_STUB = (who, appKey) => {
       await page.click('[data-rb="unlink"]');
       await page.waitForSelector('#rb-class-pick');
       L('desvincular a turma volta para "sem conta"', await ev(() => { const s = window.__DB.review_bank_students.find(x => x.id === 'rb-sem'); return !s.classroom_id && !s.linked_student_id; }));
+      await shot('desvincular-desfazer');
+      await ev(() => { const b = [...document.querySelectorAll('#toast-layer .toast-acao')].pop(); b.click(); });
+      await page.waitForFunction(() => !!document.querySelector('.rb-linkline .rb-pill.is-ok'));
+      L('Desfazer refaz o vínculo com a mesma turma (sem cartão repetido)', await ev(() => { const s = window.__DB.review_bank_students.find(x => x.id === 'rb-sem'); return s.classroom_id === 51 && !s.linked_student_id && window.__DB.teacher_flashcards.filter(c => c.bank_item_id === 'i8').length === 2; }));
+      await page.click('[data-rb="unlink"]');
+      await page.waitForSelector('#rb-class-pick');
+      await ev(() => { document.getElementById('toast-layer').innerHTML = ''; });
 
       // Visão geral
       await page.click('[data-rb="view"][data-v="overview"]');
@@ -917,6 +956,13 @@ const BANK_STUB = (who, appKey) => {
       L('sessão do Aluno: só cartões da professora, mesmo motor da Revisão', sess.allTeacher, sess);
       L('sessão do Aluno: link "Sair" e rota #/review/class', /Sair|Exit/.test(sess.back) /* 2026-11-04: o link do topo virou "← Sair" */ && sess.hash === '#/review/class', sess);
       await shot('aluno-revisao-sessao');
+      // avaliação de Nielsen (2026-12-09): o "⋯" continua depois de mostrar a resposta (o cartão se redesenha sozinho)
+      L('cartão da professora: "⋯" antes de mostrar a resposta', await ev(() => !!document.getElementById('rq-open')));
+      await page.click('#flashcard');
+      await page.waitForSelector('.grade-btn, [data-grade]');
+      await page.waitForTimeout(50);
+      L('cartão da professora: "⋯" continua depois de mostrar a resposta', await ev(() => !!document.getElementById('rq-open') && document.querySelectorAll('#rq-open').length === 1));
+      await shot('aluno-revisao-resposta');
       // 114: menu ⋯ do cartão da professora (três opções, cada uma um botão com borda e espaço entre eles)
       await ev(() => {
         window.__DB.teacher_flashcards.push({ id: 991, teacher_id: 'A', student_id: 'S1', language_app_key: APP_KEY, front: 'x', back_trans: 'y', status: 'active', fields: [], card_generation_mode: 'normal', tags: [], bank_item_id: 'i7', revision: 0 });

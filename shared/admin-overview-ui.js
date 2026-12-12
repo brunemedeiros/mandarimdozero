@@ -283,10 +283,12 @@ const AOV_ROUTINE_STATE = {
   off: { cls: '', icon: '–' }, unknown: { cls: '', icon: '?' },
 };
 function aovCount(v){ return v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v); }
-function aovAttItemHTML(go, n, label, detail){
+// Zero fica visível, mas apagado e sem levar a uma aba vazia (2026-12-10). `stillGo`: há o que ver mesmo com 0 (ex.: itens antigos do Banco).
+function aovAttItemHTML(go, n, label, detail, stillGo){
   const val = n === null ? '?' : aovNum(n);
   const zero = n === 0 ? ' aov-pend--zero' : '';
-  return `<button type="button" class="aov-pend${zero}" data-aov-ir="${aovEsc(go)}">
+  const off = n === 0 && !stillGo ? ' disabled' : '';
+  return `<button type="button" class="aov-pend${zero}" data-aov-ir="${aovEsc(go)}"${off}>
     <span class="aov-pend-num">${aovEsc(val)}</span><span class="aov-pend-txt"><b>${aovEsc(label)}</b>${detail ? `<small>${aovEsc(detail)}</small>` : ''}</span></button>`;
 }
 function aovRoutineLastHTML(iso){
@@ -322,7 +324,7 @@ function aovAttentionHTML(att){
   const items = [
     aovAttItemHTML('reports', reports, t('admin.overview.att.reports'), ''),
     aovAttItemHTML('bank', req, t('admin.overview.att.requests'), ''),
-    aovAttItemHTML('bank', week, t('admin.overview.att.bankItems'), total === null ? '' : t('admin.overview.att.bankTotal', { n: aovNum(total) })),
+    aovAttItemHTML('bank', week, t('admin.overview.att.bankItems'), total === null ? '' : t('admin.overview.att.bankTotal', { n: aovNum(total) }), !!total),
     aovAttItemHTML('check', classes, t('admin.overview.att.classes'), notion === null || gcal === null ? '' : t('admin.overview.att.classesDetail', { notion: aovNum(notion), gcal: aovNum(gcal) })),
   ];
   if (invites === null || invites > 0) items.push(aovAttItemHTML('students', invites, t('admin.overview.att.invites'), ''));

@@ -55,7 +55,7 @@ const day = (n) => { const d = new Date(Date.UTC(2026, 9, 12)); d.setUTCDate(d.g
 }
 
 // ---------- (B) integração com shared/auth.js ----------
-function fakeEl(){ return { addEventListener(){}, style: { removeProperty(){} }, classList: { add(){}, remove(){}, toggle(){} }, textContent: '' }; }
+function fakeEl(){ return { addEventListener(){}, setAttribute(){}, removeAttribute(){}, getAttribute(){ return null; }, /* aria-expanded do menu Mais (2026-11-29) */ style: { removeProperty(){} }, classList: { add(){}, remove(){}, toggle(){} }, textContent: '' }; }
 const freshState = (extra) => Object.assign({ xp: 0, totalReviews: 0, totalAudioPlays: 0, streak: 0, lastStudyDay: null, activityLog: {}, hadStreakComeback: false, dailyLessonsLog: {}, lastReviewReminderDay: null,
   periodXp: { weekStart: '2026-10-05', amount: 0 } }, extra || {});
 function makeSession({ db, appKey, uiLang = 'pt-BR' }){

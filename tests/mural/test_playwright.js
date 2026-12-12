@@ -51,7 +51,7 @@ const MURAL_FAKE = (who) => {
         roster: M.linked.map(s => ({ ...M.people[s], in_classroom: M.members.some(m => m.s === s), unread: unread('P', null, s) })),
       } : null;
       const asStudent = M.linked.includes(who) ? {
-        teacher: M.people.P, individual_unread: unread(who, null, who), individual_posts: 0,
+        teacher: M.people.P, individual_unread: unread(who, null, who), individual_posts: M.posts.filter(p => !p.classroom && p.student === who).length,
         classrooms: M.classrooms.filter(c => isMember(c.id, who)).map(c => ({ id: c.id, name: c.name, unread: unread(who, c.id) })),
       } : null;
       return ok({ as_teacher: asTeacher, as_student: asStudent });
@@ -343,8 +343,11 @@ const MURAL_FAKE = (who) => {
     if (width <= 700) L('Início no celular: uma coluna', await ev(() => { const g = [...document.querySelectorAll('.mc-hcard')]; return g.length > 1 && g[0].getBoundingClientRect().left === g[1].getBoundingClientRect().left; }));
     await shot('professora-inicio');
     L('ícone Aulas do aluno abre Aulas só com as aulas dele', await ev(() => { const o = window.switchTeacherPanelSection; let got = null; window.switchTeacherPanelSection = (s) => { got = s; }; document.querySelector('[data-mural-card="s:S2"] [data-mural-card-lessons]').click(); window.switchTeacherPanelSection = o; const ok = got === 'classlogs' && ADMIN_CLASS_LOGS_STATE.fromFicha === true && ADMIN_CLASS_LOGS_STATE.studentIds.has('S2'); ADMIN_CLASS_LOGS_STATE.fromFicha = false; return ok; }));
-    await ev(() => { window.__hp = window.hasPermission; window.hasPermission = (k) => k === 'review_bank' || window.__hp(k); renderTeacherMuralSection(); });
+    // 2026-12-10: o ícone 🗂️ só aparece para quem tem ficha no Banco (a turma tem; a Anabela, S2, não).
+    await ev(([cid, appKey]) => { window.__DB.review_bank_students = [{ id: 'RB1', classroom_id: cid, linked_student_id: null, language_app_key: appKey, status: 'ativo' }];
+      window.__hp = window.hasPermission; window.hasPermission = (k) => k === 'review_bank' || window.__hp(k); renderTeacherMuralSection(); }, [cid, appKey]);
     await page.waitForSelector('[data-mural-card-review]');
+    L('ícone Revisão só na turma com ficha no Banco (aluna sem ficha fica sem)', await ev((cid) => !!document.querySelector(`[data-mural-card="c:${cid}"] [data-mural-card-review]`) && !document.querySelector('[data-mural-card="s:S2"] [data-mural-card-review]'), cid));
     L('ícone Revisão (com o Banco) abre o Banco de Revisão da turma', await ev((cid) => { const o = window.switchTeacherPanelSection; let got = null; window.switchTeacherPanelSection = (s) => { got = s; }; document.querySelector(`[data-mural-card="c:${cid}"] [data-mural-card-review]`).click(); window.switchTeacherPanelSection = o; const ok = got === 'flashcards' && TEACHER_PANEL_STATE.cardsSub === 'bank' && RB.openFor && RB.openFor.classroomId === cid; TEACHER_PANEL_STATE.cardsSub = 'cards'; RB.openFor = null; return ok; }, cid));
     await ev(() => { window.hasPermission = window.__hp; });
     await page.click(`[data-mural-card="c:${cid}"] [data-mural-card-people]`);
@@ -414,6 +417,13 @@ const MURAL_FAKE = (who) => {
     L('aluna: posta na turma (sem "Para")', await ev(() => !document.querySelector('#my-mural-content .mural-target') && window.__rpcCalls.some(c => c[0] === 'mural_create_post' && c[1].p_student_id === null && c[1].p_classroom_id)));
     L('aluna: apaga o próprio post', await ev(() => document.querySelectorAll('#my-mural-content [data-mural-del-post]').length === 1));
     L('aluna: chip do mural individual com a professora', await ev(() => [...document.querySelectorAll('#my-mural-content .mural-chip')].some(c => c.textContent.includes('Carla Prof'))));
+    // Aluna de turma com o mural individual vazio (sem post, não lido nem Meet individual): a pílula some (autora, 2026-12-10).
+    await ev(async () => { const M = window.__M; window.__guard = { posts: M.posts, meetS: M.meetS }; M.posts = M.posts.filter(p => !(!p.classroom && p.student === 'S')); M.meetS = { ...(M.meetS || {}), S: null }; await renderMyMuralView(); });
+    L('aluna de turma com individual vazio: sem pílula do individual nem seletor', await ev(() => ![...document.querySelectorAll('#my-mural-content .mural-chip')].some(c => c.textContent.includes('Carla Prof')) && !document.querySelector('#my-mural-content .mural-picker')));
+    await ev(async () => { const M = window.__M; M.meetS = { ...(M.meetS || {}), S: 'https://meet.google.com/ind-ivi-dua' }; await renderMyMuralView(); });
+    L('aluna de turma com Meet individual: a pílula volta', await ev(() => [...document.querySelectorAll('#my-mural-content .mural-chip')].some(c => c.textContent.includes('Carla Prof'))));
+    await ev(async () => { const M = window.__M; M.posts = window.__guard.posts; M.meetS = window.__guard.meetS; await renderMyMuralView(); });
+    L('aluna de turma com recado no individual: a pílula aparece', await ev(() => window.__M.posts.some(p => !p.classroom && p.student === 'S') ? [...document.querySelectorAll('#my-mural-content .mural-chip')].some(c => c.textContent.includes('Carla Prof')) : true));
     await shot('aluna-mural');
     await ev(() => document.querySelector('[data-student-section="classlogs"]').click());
     L('Aluno > Aulas mostra o registro', await ev(() => document.getElementById('my-class-logs-content').style.display === '' && document.getElementById('my-mural-content').style.display === 'none'));

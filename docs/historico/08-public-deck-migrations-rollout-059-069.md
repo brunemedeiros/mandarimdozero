@@ -700,6 +700,17 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
   4 funções novas, `teacher_roster` fechada para anon e `_teacher_reread_waiting` fechada para authenticated; 3 links gerais vivos seguem valendo.
 - Teste local `tests/aulas-presenca/run.sh` (test_173) 10/10. Telas ainda na branch `claude/fervent-noether-9f1ya7` (não publicadas).
 
+## 176_gcal_same_event_two_calendars (mesmo evento do Google em duas agendas, 2026-12-10)
+
+- Achado com a autora: o convite para o e-mail do aluno põe o mesmo evento (mesmo `event_id`) também na agenda pessoal dela; as duas
+  agendas eram lidas e cada cópia virava uma aula (14 eventos em 2 agendas; 2 aulas repetidas: Micho e Vincent, 04/12).
+- Conserto: `_gcal_materialize` devolve a aula da outra cópia do mesmo evento (não cria outra, não mexe nela). Base conferida igual à 138 na produção.
+- Staging (`20261210024408`) e produção (`20261210024411`) em 2026-12-10 (autorizada: "pode consertar e apagar as duas aulas repetidas"; versões anotadas pela P-121). No Staging há mais duas 176 de outras conversas (`176_merge_review_bank_decision_note`, `176_my_class_links_active_link`). Teste local `test_176` 6/6 (sem o conserto o teste quebra
+  com duas aulas); 117 45/45, 133 12/12, 134 6/6, 138 9/9, 173 10/10.
+- Limpeza autorizada na produção: apagadas as cópias vazias (sem presença, assunto, anotação, dever, linha do Notion nem post do Mural) das aulas de 04/12 do
+  Micho e do Vincent; ficaram as originais (a do Vincent tem assunto, presença e post). Depois, as duas cópias do Google relidas: continuam ligadas à aula que ficou;
+  0 eventos com aula dupla.
+
 ## 177_reminder_last_class_past ("Última aula registrada" do lembrete, 2026-12-10)
 
 - Substitui só `_reminder_check` (cópia fiel da 175, que já libera o Português): a última aula passa a ser a que já aconteceu
@@ -713,5 +724,26 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
 - Substitui `teacher_student_classes_summary` (cópia fiel da 171, md5 do corpo igual ao da produção antes) e `_reminder_check` (cópia da 177).
 - P-109: aula de ficha do Banco (138: sem aluno e sem turma) entra na ficha e na última aula do lembrete quando a ficha é da mesma
   professora, do mesmo idioma e ligada à aluna. P-110: "Aulas feitas" conta só Presente ou sem presença marcada.
-- Staging `20261210113524` (md5 dos corpos `0d72cccd...` e `162a1f57...` iguais ao arquivo). Produção: aguarda a autora aprovar a prévia.
+- Staging `20261210113524` (md5 dos corpos `0d72cccd...` e `162a1f57...` iguais ao arquivo). Produção `20261212052449` (2026-12-12, prévia aprovada pela autora); antes de aplicar, corpos da 171 e da 177 conferidos iguais na produção; depois, md5 dos corpos iguais ao arquivo, anon sem acesso, "Aulas feitas" e última aula iguais à prévia (só +1 de quem teve aula em 10 e 11/12), `teacher_reminders` com 0 linhas.
 - Teste `tests/ficha-aluno/test_178.sql` 10/10 (e a 171 continua 14/14).
+
+## 180_gcal_copy_takes_over (P-116 da revisão diária, 2026-12-10)
+
+- Problema (sobre a 176): a aula ficava presa à cópia do evento lida primeiro; se a professora deixasse de ler a agenda dessa cópia, a remarcação
+  deixava a aula com dia e hora antigos e o cancelamento virava "ignorado" sem aviso.
+- Conserto: `_gcal_source_active`; `_gcal_materialize` deixa a cópia de uma agenda ainda lida assumir a aula (troca `google_event_ref`, acerta dia e
+  hora); `_gcal_apply` (= a da 138, conferida igual no Staging e na produção sem comentários, + o trecho 180) faz o cancelamento olhar as outras cópias.
+- Conferido na produção (só leitura): as 14 cópias repetidas estão nas duas agendas da autora, as duas lidas; 1 aula ligada em cada.
+- Teste local `test_176` 11/11 (sem a 180 as 3 verificações novas falham); 117 45/45, 133 12/12, 134 6/6, 138 9/9, 173 10/10.
+- Staging (`20261210133825`) e produção (`20261210180046`) em 2026-12-10 (produção autorizada pela autora: "pode aplicar a 180 na produção"); depois, 0 eventos com aula dupla.
+
+## 181_alunos_cadastro_revisao (P-120, P-128, P-131 da revisão diária, 2026-12-10)
+
+- Base conferida igual no arquivo, no Staging e na produção (funções da 173 e da 180, comparação sem comentários).
+- P-120: trava por evento (`pg_advisory_xact_lock`) no `_gcal_materialize`: duas leituras ao mesmo tempo (rotina + "Sincronizar agora") criam uma aula
+  só. Teste de concorrência real com duas conexões (`tests/aulas-presenca/concorrencia_181/run.sh`): sem a trava 2 aulas, com a trava 1.
+- P-128: `teacher_invite_codes.used_by`/`used_at`; `accept_invite_code` devolve `card_conflict`; `teacher_roster` devolve `invite_conflict` (nome e data) e a
+  aba Alunos mostra o aviso na ficha ("use Juntar em um só… em Possíveis duplicados").
+- P-131: `teacher_card_invite_link`, `teacher_roster` e `teacher_refresh_waiting` exigem também `has_permission('review_bank')` (a autora tem: papel teacher).
+- Teste local `test_181` 4/4; 117 45/45, 133 12/12, 134 6/6, 138 9/9, 173 10/10, 176 11/11.
+- Staging e produção em 2026-12-10 (produção autorizada pela autora: "pode aplicar a 181 e publicar"; base conferida igual antes de aplicar).

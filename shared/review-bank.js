@@ -121,8 +121,11 @@ async function renderReviewBankView(){
   // Atalho "Revisão" do Início do Mural (shared/mural.js): abre no aluno do Banco ligado à conta ou à turma, se houver.
   if (RB.openFor){
     const f = RB.openFor; RB.openFor = null;
-    const hit = RB.students.find(x => x.status !== 'arquivado' && (f.classroomId ? x.classroom_id === f.classroomId : x.linked_student_id === f.studentId));
+    // Só a ficha do idioma deste site: a mesma conta pode ter ficha em francês e em português (P-094).
+    const hit = RB.students.find(x => x.status !== 'arquivado' && (!f.lang || x.language_app_key === f.lang)
+      && (f.classroomId ? x.classroom_id === f.classroomId : x.linked_student_id === f.studentId));
     if (hit){ RB.cur = hit.id; RB.view = 'students'; rbLs.set('cur', hit.id); rbLs.set('view', 'students'); }
+    else { RB.view = 'overview'; showToast(f.classroomId ? rbt('openForNoClass') : rbt('openForNoStudent')); }   // nunca abre na ficha de outra pessoa
   }
   if (RB.cur && !RB.itemsBy[RB.cur]) { try { await rbLoadStudentData(RB.cur); } catch (e) { console.error(e); } }
   rbRender();
@@ -237,6 +240,16 @@ function rbReadyItems(s){
 function rbStudentPanelHTML(s){
   const sum = RB.summary[s.id] || { total: 0, pendente: 0, aprovado: 0, cortado: 0 };
   const ready = rbReadyItems(s);
+  // Botões que levavam a tela vazia (2026-12-10): filtros com número e apagados em 0; Desempenho só com respostas.
+  const its = RB.itemsBy[s.id];
+  const fCount = f => its ? (f === 'todos' ? its.length : its.filter(i => i.status === f).length) : (f === 'todos' ? sum.total : (sum[f] || 0));
+  // Ao abrir outro aluno, volta para Pendentes (ou o 1º filtro com itens); filtro que ficou com 0 pula para o próximo com itens.
+  if (its && RB.filterFor !== s.id){ RB.filterFor = s.id; RB.filter = 'pendente'; }
+  if (its && its.length && !fCount(RB.filter)) RB.filter = ['pendente', 'aprovado', 'cortado'].find(f => fCount(f)) || 'todos';
+  const hasReviews = !!(RB.reviewsBy[s.id] || []).length;
+  if (RB.tab === 'desempenho' && RB.reviewsBy[s.id] && !hasReviews) RB.tab = 'aulas';
+  const tabs = ['desempenho', 'aulas', 'itens'].filter(k => k !== 'desempenho' || hasReviews || !RB.reviewsBy[s.id]);
+  const listEmpty = !rbFilteredItems(s).length;
   const counts = [[sum.total, 'cItems'], [sum.aprovado, 'cApproved'], [sum.pendente, 'cToCheck'], [sum.cortado, 'cCut']];
   return `<div style="display:flex;flex-direction:column;gap:14px;">
     <div class="rb-head"><h3>${rbH(s.name)} <span class="rb-pill">${rbH(rbLangLabel(s.language_app_key))}${s.status === 'arquivado' ? ' · ' + rbH(rbt('archived')) : ''}</span></h3>
@@ -244,12 +257,12 @@ function rbStudentPanelHTML(s){
     <div class="rb-linkline">${rbLinkLineHTML(s)}</div>
     ${ready.length && rbHasTarget(s) ? `<div class="rb-ready"><span>${rbH(rbt('readyBanner', { n: ready.length }))}</span><button class="rb-btn rb-btn-blue" data-rb="generate-ready" data-id="${rbH(s.id)}">${rbH(rbt('generateReady'))}</button></div>` : ''}
     <div class="rb-counts" aria-live="polite">${counts.map(([v, k]) => `<div class="rb-count"><b>${v}</b><span>${rbH(rbt(k))}</span></div>`).join('')}</div>
-    <div class="rb-tabs" role="tablist" aria-label="${rbH(rbt('tabsAria'))}">${['desempenho', 'aulas', 'itens'].map(k => `<button class="rb-fchip" role="tab" data-rb="tab" data-t="${k}" aria-selected="${RB.tab === k}" aria-pressed="${RB.tab === k}">${rbH(rbt('tab.' + k))}</button>`).join('')}</div>
+    <div class="rb-tabs" role="tablist" aria-label="${rbH(rbt('tabsAria'))}">${tabs.map(k => `<button class="rb-fchip" role="tab" data-rb="tab" data-t="${k}" aria-selected="${RB.tab === k}" aria-pressed="${RB.tab === k}">${rbH(rbt('tab.' + k))}</button>`).join('')}</div>
     ${RB.tab === 'desempenho' ? rbStruggleHTML(s) + rbStatsHTML(s) : ''}
     ${RB.tab === 'aulas' ? rbRecapHTML(s) + rbLessonsHTML(s) : ''}
     ${RB.tab !== 'itens' ? '' : `<section style="display:flex;flex-direction:column;gap:12px;">
       <div class="rb-toolbar" role="group" aria-label="${rbH(rbt('filterAria'))}">
-        ${['pendente', 'aprovado', 'cortado', 'todos'].map(f => `<button class="rb-fchip" data-rb="filter" data-f="${f}" aria-pressed="${RB.filter === f}">${rbH(rbt('f.' + f))}</button>`).join('')}
+        ${['pendente', 'aprovado', 'cortado', 'todos'].map(f => { const n = fCount(f); return `<button class="rb-fchip" data-rb="filter" data-f="${f}" aria-pressed="${RB.filter === f}"${n ? '' : ' disabled'}>${rbH(rbt('f.' + f))} <span class="rb-fchip-n">${n}</span></button>`; }).join('')}
         <button class="rb-btn rb-btn-blue rb-new" data-rb="item-new">${rbH(rbt('newItem'))}</button>
       </div>
       <div class="rb-toolbar">
@@ -257,7 +270,7 @@ function rbStudentPanelHTML(s){
         <select id="rb-type" aria-label="${rbH(rbt('typeAria'))}"><option value="">${rbH(rbt('allTypes'))}</option>${RB_ITEM_TYPES.map(k => `<option value="${k}"${RB.type === k ? ' selected' : ''}>${rbH(rbt('type.' + k))}</option>`).join('')}</select>
       </div>
       <div id="rb-newbox">${RB.adding ? rbItemFormHTML(null, s) : ''}</div>
-      ${RB.filter === 'pendente' ? `<div class="rb-toolbar"><button class="rb-btn" data-rb="sel-safe">${rbH(rbt('selSafe'))}</button><button class="rb-btn" data-rb="sel-none">${rbH(rbt('selNone'))}</button></div>` : ''}
+      ${RB.filter === 'pendente' && !listEmpty ? `<div class="rb-toolbar"><button class="rb-btn" data-rb="sel-safe">${rbH(rbt('selSafe'))}</button><button class="rb-btn" data-rb="sel-none">${rbH(rbt('selNone'))}</button></div>` : ''}
       <div class="rb-list" id="rb-list">${rbListHTML(s)}</div>
       ${RB.filter === 'pendente' ? rbBatchBarHTML() : ''}
     </section>`}</div>`;
@@ -468,9 +481,11 @@ function rbRecapHTML(s){
   const lessonDate = rbNextLesson(s);
   const list = rc ? (rc.item_ids || []).map(id => items.find(x => x.id === id)).filter(Boolean) : [];
   const head = rc ? rbt('recapTitle', { d: rbDateFmt(rc.class_date) }) : rbt('recapNext');
+  // Sem item aprovado pronto, gerar de novo apagaria o Récap atual com uma lista vazia: botão apagado.
+  const canMake = rbSelectRecap(items, lessonDate).length > 0;
   return `<section class="rb-recap" aria-label="${rbH(head)}"><h4>${rbH(head)}</h4>
     ${list.length ? `<ol>${list.map(i => { const p = rbPromptText(i, rbPromptLabels()); return `<li><span class="rb-q">${p.prefix ? rbH(p.prefix) + ' ' : ''}${p.wrong ? '✕ ' : ''}${rbH(p.text)}</span><br><span class="rb-a">${rbH(i.answer)}</span></li>`; }).join('')}</ol><p class="rb-hint">${rbH(rbt('recapHint'))}</p>` : `<p class="rb-hint" style="margin:0;">${rbH(rbt('recapEmpty'))}</p>`}
-    <div class="rb-recap-actions"><button class="rb-btn rb-btn-blue" data-rb="recap-make" data-id="${rbH(s.id)}">${rbH(rc ? rbt('recapRemake', { d: rbDateFmt(lessonDate) }) : rbt('recapMake', { d: rbDateFmt(lessonDate) }))}</button>
+    <div class="rb-recap-actions"><button class="rb-btn rb-btn-blue" data-rb="recap-make" data-id="${rbH(s.id)}"${canMake ? '' : ` disabled title="${rbH(rbt('recapNone'))}"`}>${rbH(rc ? rbt('recapRemake', { d: rbDateFmt(lessonDate) }) : rbt('recapMake', { d: rbDateFmt(lessonDate) }))}</button>
       ${list.length ? `<button class="rb-btn" data-rb="recap-print" data-id="${rbH(s.id)}" data-answers="1">${rbH(rbt('printAnswers'))}</button><button class="rb-btn" data-rb="recap-print" data-id="${rbH(s.id)}">${rbH(rbt('printStudent'))}</button>` : ''}</div></section>`;
 }
 function rbPromptLabels(){ return { say: rbt('say'), fix: rbt('fix') }; }
@@ -728,6 +743,7 @@ async function rbRecapMake(sId){
   const s = rbStudentById(sId); if (!s) return;
   const items = RB.itemsBy[s.id] || [], date = rbNextLesson(s);
   const pick = rbSelectRecap(items, date);
+  if (!pick.length){ showToast(rbt('recapNone')); return; }
   const { data, error } = await supabaseClient.from('review_bank_recaps').upsert({ teacher_id: CURRENT_USER.id, bank_student_id: s.id, language_app_key: s.language_app_key, class_date: date, item_ids: pick.map(i => i.id), student_id: s.linked_student_id || null }, { onConflict: 'bank_student_id,class_date' }).select().maybeSingle();
   if (error){ rbToastErr(error); return; }
   RB.recapBy[s.id] = data; rbRender();
@@ -836,7 +852,7 @@ function rbRenderOverview(){
       <td class="n${x.daysSinceEntry !== null && x.daysSinceEntry >= 21 && !x.archived ? ' rb-alert' : ''}">${x.lastEntry ? `${rbDateFmt(x.lastEntry)} · ${rbH(rbt('daysAgo', { n: x.daysSinceEntry }))}` : rbH(rbt('none'))}</td>
       <td>${x.recapUsed ? rbDateFmt(x.recapUsed) : rbH(rbt('none'))}${x.recapGenerated && x.recapGenerated < today && x.recapGenerated > (x.recapUsed || '') ? ` <span class="rb-meta">· ${rbH(rbt('recapUnused', { d: rbDateFmt(x.recapGenerated) }))}</span>` : ''}</td>
       <td class="n">${x.accuracy === null ? rbH(rbt('none')) : `<span class="rb-acc">${x.accuracy}% <i><b style="width:${x.accuracy}%"></b></i></span>`}</td>
-      <td class="n">${x.n30 ? x.errors30 : rbH(rbt('none'))}</td><td>${x.topReason ? rbH(label(x.topReason)) : rbH(rbt('none'))}</td></tr>`).join('') : `<tr><td colspan="9" class="rb-meta" style="text-align:center;padding:22px;">${rbH(rbt('oEmpty'))}</td></tr>`}</tbody>`;
+      <td class="n">${x.n30 ? x.errors30 : rbH(rbt('none'))}</td><td>${x.topReason ? rbH(label(x.topReason)) : rbH(rbt('none'))}</td></tr>`).join('') : `<tr><td colspan="9" class="rb-meta" style="text-align:center;padding:22px;">${rbH(RB.students.length ? rbt('oEmpty') : rbt('oNoStudents'))}</td></tr>`}</tbody>`;
 }
 
 // ---------- Manual ----------
@@ -889,14 +905,14 @@ function rbWire(wrap){
       else if (a === 'req-apply'){ b.disabled = true; await rbRequestApply(id, b.dataset.item); }
       else if (a === 'req-edit'){ RB.editingId = b.dataset.item; RB.adding = false; rbRender(); }
       else if (a === 'cut' && rbRequestsOf(rbFindItem(id) || {}).length){ b.disabled = true; if (await rbDecideRequest(rbRequestsOf(rbFindItem(id))[0].id, 'cortar')){ await rbReloadCur(); rbRender(); showToast(rbt('cutDone')); } else b.disabled = false; }
-      else if (a === 'cut' || a === 'unapprove'){ b.disabled = true; const { error } = await supabaseClient.rpc('set_review_bank_item_status', { p_item_id: id, p_status: a === 'cut' ? 'cortado' : 'pendente' }); if (error) { rbToastErr(error); b.disabled = false; return; } await rbReloadCur(); rbRender(); showToast(a === 'cut' ? rbt('cutDone') : rbt('restored')); }
+      else if (a === 'cut' || a === 'unapprove'){ b.disabled = true; const it0 = rbFindItem(id); const prevStatus = it0 && it0.status; const { error } = await supabaseClient.rpc('set_review_bank_item_status', { p_item_id: id, p_status: a === 'cut' ? 'cortado' : 'pendente' }); if (error) { rbToastErr(error); b.disabled = false; return; } await rbReloadCur(); rbRender(); if (a === 'cut') showToast(rbt('cutDone'), { action: { label: rbt('undo'), onClick: () => rbUndoCut(it0, prevStatus, async () => { await rbReloadCur(); rbRender(); }) } }); else showToast(rbt('restored')); }
       else if (a === 'preview'){ rbPreview(id); }
       else if (a === 'proposal-apply'){ b.disabled = true; await rbProposalApply(id); }
       else if (a === 'proposal-dismiss'){ await supabaseClient.from('review_bank_items').update({ proposal: null }).eq('id', id); await rbReloadCur(); rbRender(); }
       else if (a === 'generate-ready'){ b.disabled = true; await rbGenerateReady(id); }
       else if (a === 'link'){ const pick = document.getElementById('rb-link-pick'); if (!pick) return; const { error } = await supabaseClient.rpc('link_review_bank_student', { p_bank_student_id: id, p_student_id: pick.value }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.linked_student_id = pick.value; await rbReloadCur(); rbRender(); showToast(rbt('linkedDone')); }
       else if (a === 'link-class'){ const pick = document.getElementById('rb-class-pick'); if (!pick) return; const { data, error } = await supabaseClient.rpc('link_review_bank_classroom', { p_bank_student_id: id, p_classroom_id: Number(pick.value) }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.classroom_id = Number(pick.value); s.linked_student_id = null; await rbReloadCur(); rbRender(); showToast(rbt('linkedClassDone', { n: data || 0 })); }
-      else if (a === 'unlink'){ const { error } = await supabaseClient.rpc('unlink_review_bank_student', { p_bank_student_id: id }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.linked_student_id = null; s.classroom_id = null; rbRender(); showToast(rbt('unlinkedDone')); }
+      else if (a === 'unlink'){ const s0 = rbStudentById(id); const prev = { student: s0 && s0.linked_student_id, classroom: s0 && s0.classroom_id }; const { error } = await supabaseClient.rpc('unlink_review_bank_student', { p_bank_student_id: id }); if (error) { rbToastErr(error); return; } const s = rbStudentById(id); s.linked_student_id = null; s.classroom_id = null; rbRender(); showToast(rbt('unlinkedDone'), { action: { label: rbt('undo'), onClick: () => rbUndoUnlink(id, prev) } }); }
       // 173 (2026-12-06): cadastrar e editar a ficha do aluno passou para a aba Alunos; o Banco fica só com os cartões.
       else if (a === 'go-roster'){ if (typeof rosterOpenFromElsewhere === 'function') await rosterOpenFromElsewhere(id || null); }
       else if (a === 'student-new'){ RB.studentForm = { id: null, name: '', language_app_key: 'portugues', reference_language: 'en', agent_managed: false, lesson_dates: [] }; rbRender(); }
@@ -1009,4 +1025,36 @@ function rbWire(wrap){
     O.ord = O.ord.k === c ? { k: c, dir: -O.ord.dir } : { k: c, dir: ['name', 'nextLesson', 'recapGenerated', 'topReason'].includes(c) ? 1 : -1 };
     rbRenderOverview();
   });
+}
+
+// "Desfazer" do aviso de Desvincular (avaliação de Nielsen, 2026-12-09): refaz o vínculo que existia (conta da aluna ou turma)
+// pelas mesmas RPCs do botão Vincular. Desvincular não apaga cartão; a turma só recebe de volta o que faltar (_rb_backfill_student).
+async function rbUndoUnlink(id, prev){
+  const s = rbStudentById(id); if (!s || (!prev.student && !prev.classroom)) return;
+  if (prev.classroom){
+    const { data, error } = await supabaseClient.rpc('link_review_bank_classroom', { p_bank_student_id: id, p_classroom_id: Number(prev.classroom) });
+    if (error) { rbToastErr(error); return; }
+    s.classroom_id = Number(prev.classroom); s.linked_student_id = null;
+    await rbReloadCur(); rbRender(); showToast(rbt('linkedClassDone', { n: data || 0 })); return;
+  }
+  const { error } = await supabaseClient.rpc('link_review_bank_student', { p_bank_student_id: id, p_student_id: prev.student });
+  if (error) { rbToastErr(error); return; }
+  s.linked_student_id = prev.student;
+  await rbReloadCur(); rbRender(); showToast(rbt('linkedDone'));
+}
+
+// "Desfazer" do aviso de Cortar (pedido da dona, 2026-12-10): devolve o item ao estado de antes. Cortar só arquiva os cartões
+// entregues (set_review_bank_item_status não mexe no progresso), então voltar para "aprovado" reativa as mesmas cópias com o
+// progresso de antes. Exceção: item aprovado que ainda não virou cartão, com conta ou turma ligada, não pode voltar a "aprovado"
+// por esta função (use_approve_review_bank_item); ele volta para "pendente" e o aviso diz isso. depois(): redesenha a tela de quem chamou.
+async function rbUndoCut(it, prevStatus, depois){
+  if (!it || !prevStatus || prevStatus === 'cortado') return;
+  const s = rbStudentById(it.bank_student_id);
+  const semCartao = prevStatus === 'aprovado' && !it.teacher_flashcard_id && s && (s.linked_student_id || s.classroom_id);
+  const alvo = semCartao ? 'pendente' : prevStatus;
+  const { error } = await supabaseClient.rpc('set_review_bank_item_status', { p_item_id: it.id, p_status: alvo });
+  if (error) { rbToastErr(error); return; }
+  it.status = alvo;
+  if (typeof depois === 'function') await depois();
+  showToast(alvo === 'pendente' ? rbt('restored') : rbt('cutUndone'));
 }

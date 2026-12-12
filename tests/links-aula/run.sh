@@ -8,5 +8,6 @@ $P links165 -c "create or replace function storage.foldername(name text) returns
 for f in $(ls "$MIG" | sort | grep -E '^(0(59|6[1-9]|7[0-9]|8[0-9]|9[0-9])|1[0-5][0-9]|16[0-5])'); do $P links165 -f "$MIG/$f" >/dev/null 2>&1 || true; done
 $P links165 -f "$MIG/166_class_links_meet_notebook.sql" >/dev/null 2>&1; $P links165 -f "$MIG/166_class_links_meet_notebook.sql" >/dev/null 2>&1
 $P links165 -f "$MIG/167_teacher_class_links_cover.sql" >/dev/null 2>&1
+$P links165 -f "$MIG/176_my_class_links_active_link.sql" >/dev/null 2>&1; $P links165 -f "$MIG/176_my_class_links_active_link.sql" >/dev/null 2>&1
 echo "166 aplicada duas vezes"
 psql -h /tmp/pg -p 54329 -U pguser links165 -q -At -f "$HERE/test_166.sql" 2>&1 | grep -v '^\s*$'

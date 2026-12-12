@@ -64,6 +64,6 @@
   preenche nome, idioma e dias sozinho.
 - P-107 (revisão antiga de turma conta para a conta ligada depois): a autora aceitou como está.
 - P-108: `ptNote` virou `noSiteNote`. P-112: o seletor "7 dias | 4 semanas" ganhou 44 px de altura no celular.
-- P-109 e P-110 (ficha do aluno): migration 178, histórico 44.
+- P-109 e P-110 (ficha do aluno): migration 178 (Staging `20261210113524`, produção `20261212052449`), histórico 44.
 - P-111 (chip roxo com branco no desenho da novidade): a autora aceitou; é desenho da janela, com as cores da marca Prof Brune.
 - P-113: versão da 172 no Staging corrigida (`20261207154240`).

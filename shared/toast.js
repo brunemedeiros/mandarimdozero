@@ -94,6 +94,8 @@ function watchCompletionForXpToasts(){
 }
 
 // opts.kind 'xp' = aviso "+N XP" (addXP): não aparece por cima de tela de conclusão (ver acima).
+// opts.action = { label, onClick }: botão dentro do aviso (ex.: "Desfazer"; avaliação de Nielsen, 2026-12-09). O aviso fica
+// no mínimo 8 s para dar tempo de tocar; o clique fecha o aviso e chama onClick uma vez. CSS: shared/avisos-acao.css.
 function showToast(msg, opts){
   const isXp = !!(opts && opts.kind === 'xp');
   if (isXp && completionScreenVisible()) return;
@@ -104,13 +106,23 @@ function showToast(msg, opts){
   el.className = 'toast';
   if (isXp) el.dataset.kind = 'xp';
   el.textContent = msg;
+  const action = opts && opts.action && typeof opts.action.onClick === 'function' ? opts.action : null;
+  if (action){
+    el.classList.add('toast-com-acao');
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'toast-acao'; btn.textContent = action.label;
+    btn.addEventListener('click', () => { if (btn.disabled) return; btn.disabled = true; clearTimeout(timer); leave(); action.onClick(); });
+    el.appendChild(document.createTextNode(' '));
+    el.appendChild(btn);
+  }
   layer.appendChild(el);
   let timer = null, removal = null;
   const leave = () => { el.classList.add('saindo'); removal = setTimeout(() => el.remove(), 300); };
   const start = (ms) => { clearTimeout(timer); timer = setTimeout(leave, ms); };
   el.addEventListener('mouseenter', () => { clearTimeout(timer); clearTimeout(removal); el.classList.remove('saindo'); });
   el.addEventListener('mouseleave', () => start(1500));
-  start(toastDurationMs(msg));
+  if (action){ el.addEventListener('focusin', () => { clearTimeout(timer); }); el.addEventListener('focusout', () => start(1500)); }
+  start(action ? Math.max(8000, toastDurationMs(msg)) : toastDurationMs(msg));
   if (isXp) watchCompletionForXpToasts();
 }
 
