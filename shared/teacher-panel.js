@@ -20,8 +20,20 @@ const TEACHER_PANEL_CONTAINERS = ['students', 'flashcards', 'reviewbank', 'class
 const TEACHER_PANEL_STATE = { section: 'students', cardsSub: 'cards' };
 
 function switchTeacherPanelSection(section){
+  // Textos do painel (shared/i18n/pt-BR-painel.js) só são baixados por quem é professora/admin: se ainda não chegaram,
+  // espera e volta aqui (Etapa 5 da abertura mais leve, 2026-12-12).
+  // Vale a ÚLTIMA seção pedida enquanto espera (uma espera só, não monta duas vezes).
   if (!TEACHER_PANEL_SECTIONS.includes(section)) section = 'students';
   TEACHER_PANEL_STATE.section = section;
+  if (typeof panelI18nReady === 'function' && !panelI18nReady()){
+    // a aba clicada já fica marcada enquanto os textos chegam (o clique não parece perdido)
+    document.querySelectorAll('[data-teacher-section]').forEach(btn => { const on = btn.dataset.teacherSection === section; btn.classList.toggle('is-active', on); btn.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    if (!TEACHER_PANEL_STATE.waitingI18n){
+      TEACHER_PANEL_STATE.waitingI18n = true;
+      whenPanelI18nReady(() => { TEACHER_PANEL_STATE.waitingI18n = false; switchTeacherPanelSection(TEACHER_PANEL_STATE.section); });
+    }
+    return;
+  }
   document.querySelectorAll('[data-teacher-section]').forEach(btn => {
     const on = btn.dataset.teacherSection === section;
     btn.classList.toggle('is-active', on);

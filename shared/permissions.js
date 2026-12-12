@@ -137,6 +137,8 @@ async function applyRoleNavUI(){
   await loadMyPermissions();
   const teacher = isTeacherUser();
   document.querySelectorAll('.teacher-only-nav').forEach(el => { el.style.display = teacher ? '' : 'none'; });
+  // Professora/admin: já baixa os textos do painel (shared/i18n/pt-BR-painel.js), sem esperar; a aluna nunca baixa.
+  if (teacher && typeof ensurePanelI18n === 'function') ensurePanelI18n();
   if (typeof refreshStudentTeacherNav === 'function') refreshStudentTeacherNav();
   if (typeof refreshTeacherBell === 'function') refreshTeacherBell(); // sino da professora (105)
 }

@@ -24,6 +24,9 @@
 //     (o HTML continua com o português escrito, sem flash, funcionando mesmo
 //     se este script falhar).
 //   - en.js/es.js só são carregados sob demanda (injeção de <script>).
+//   - Textos dos PAINÉIS (Professora e Admin) moram em pt-BR-painel.js/en-painel.js (window.I18N_CATALOG_PAINEL),
+//     baixados só por quem é professora/admin: loadPanel() (window.ensurePanelI18n). Quem decide onde mora cada
+//     chave é scripts/i18n-painel.js (Etapa 5 da abertura mais leve, 2026-12-12).
 
 (function(){
   var UI_LANGS = ['pt-BR', 'en', 'es'];
@@ -31,6 +34,9 @@
   var STORAGE_KEY = 'ui-language';
 
   window.I18N_CATALOG = window.I18N_CATALOG || {};
+  window.I18N_CATALOG_PAINEL = window.I18N_CATALOG_PAINEL || {};
+  var PANEL_LANGS = ['pt-BR', 'en']; // idiomas com arquivo <lang>-painel.js (es cai no pt-BR, como no resto)
+  var PANEL_FLAG = 'i18n-painel';    // este aparelho já abriu um painel: baixa os textos do painel logo ao abrir
 
   function normalizeLang(v){
     if (!v) return null;
@@ -101,6 +107,8 @@
   function lookup(lang, key){
     var cat = window.I18N_CATALOG[lang];
     if (cat && Object.prototype.hasOwnProperty.call(cat, key)) return cat[key];
+    var pcat = window.I18N_CATALOG_PAINEL[lang];
+    if (pcat && Object.prototype.hasOwnProperty.call(pcat, key)) return pcat[key];
     return undefined;
   }
 
@@ -250,20 +258,68 @@
   }
 
   var loading = {};
+  function injectScript(name, done){
+    try {
+      var s = document.createElement('script');
+      s.src = BASE_URL + name + '.js';
+      s.async = true;
+      s.onload = function(){ done(true); };
+      s.onerror = function(){ debugWarn('falha ao carregar catálogo ' + name); done(false); };
+      (document.head || document.documentElement).appendChild(s);
+    } catch (e) { done(false); }
+  }
   function loadCatalog(lang){
     if (lang === DEFAULT_UI_LANG || window.I18N_CATALOG[lang]) return Promise.resolve(true);
     if (loading[lang]) return loading[lang];
     loading[lang] = new Promise(function(resolveP){
-      try {
-        var s = document.createElement('script');
-        s.src = BASE_URL + lang + '.js';
-        s.async = true;
-        s.onload = function(){ resolveP(true); };
-        s.onerror = function(){ debugWarn('falha ao carregar catálogo ' + lang); delete loading[lang]; resolveP(false); };
-        (document.head || document.documentElement).appendChild(s);
-      } catch (e) { resolveP(false); }
+      injectScript(lang, function(ok){ if (!ok) delete loading[lang]; resolveP(ok); });
     });
     return loading[lang];
+  }
+
+  // ---- Textos dos painéis (Professora e Admin) ----
+  // Pedido = alguém chamou loadPanel() nesta página (professora/admin). Daí em diante, trocar o idioma do site também
+  // baixa o arquivo do painel do idioma novo. pt-BR-painel.js sempre vem junto (é o reserva de toda chave, como pt-BR.js).
+  var panelWanted = false;
+  var panelBypass = false; // o arquivo não veio (sem internet): a tela pedida abre assim mesmo, UMA vez; o próximo pedido tenta de novo
+  var panelLoading = {};
+  function loadPanelLang(lang){
+    if (PANEL_LANGS.indexOf(lang) < 0 || window.I18N_CATALOG_PAINEL[lang]) return Promise.resolve(true);
+    if (panelLoading[lang]) return panelLoading[lang];
+    panelLoading[lang] = new Promise(function(resolveP){
+      injectScript(lang + '-painel', function(ok){ if (!ok) delete panelLoading[lang]; resolveP(ok); });
+    });
+    return panelLoading[lang];
+  }
+  function panelReady(){
+    if (panelBypass) return true;
+    return !!window.I18N_CATALOG_PAINEL[DEFAULT_UI_LANG]
+      && (PANEL_LANGS.indexOf(currentLang) < 0 || !!window.I18N_CATALOG_PAINEL[currentLang]);
+  }
+  function loadPanel(){
+    panelWanted = true;
+    try { window.localStorage.setItem(PANEL_FLAG, '1'); } catch (e) {}
+    if (panelReady()) return Promise.resolve(true);
+    var langs = [DEFAULT_UI_LANG];
+    if (currentLang !== DEFAULT_UI_LANG) langs.push(currentLang);
+    return Promise.all(langs.map(loadPanelLang)).then(function(r){
+      var ok = r.every(Boolean);
+      try { window.dispatchEvent(new CustomEvent('i18n:painel', { detail: { ok: ok } })); } catch (e) {}
+      return ok;
+    });
+  }
+  // Chamada pelos painéis antes de montar a tela: se os textos ainda não chegaram, espera e chama fn de novo. Se o
+  // arquivo falhar (sem internet), fn roda assim mesmo uma vez (a professora nunca fica presa numa tela vazia) e o
+  // próximo pedido (outra seção, outra aba) tenta baixar de novo.
+  function whenPanelReady(fn){
+    if (panelReady()) return false;
+    loadPanel().then(function(ok){
+      if (!ok) panelBypass = true;
+      try { fn(); }
+      catch (e) { setTimeout(function(){ throw e; }, 0); } // erro de tela continua aparecendo no console, como antes
+      finally { panelBypass = false; }
+    });
+    return true;
   }
 
   function announce(){
@@ -277,7 +333,7 @@
     currentLang = norm;
     if (norm === asked) storageSet(norm);
     setHtmlLang(norm);
-    return loadCatalog(norm).then(function(){
+    return Promise.all([loadCatalog(norm), panelWanted ? loadPanelLang(norm) : true]).then(function(){
       if (currentLang === norm) announce();
       return norm;
     });
@@ -385,4 +441,9 @@
   window.fmtNumber = fmtNumber;
   window.applyDomI18n = applyDomI18n;
   window.i18nReady = ready;
+  window.ensurePanelI18n = loadPanel;
+  window.panelI18nReady = panelReady;
+  window.whenPanelI18nReady = whenPanelReady;
+  // Aparelho de professora/admin: baixa os textos do painel já na abertura, em paralelo (não segura o site).
+  try { if (window.localStorage.getItem(PANEL_FLAG) === '1') loadPanel(); } catch (e) {}
 })();

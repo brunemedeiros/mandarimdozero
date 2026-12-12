@@ -41,6 +41,9 @@ function makeEnv({ search = '', stored = null, debug = false } = {}){
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(I18N, 'i18n.js'), 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync(path.join(I18N, 'pt-BR.js'), 'utf8'), sandbox);
+  // Textos dos painéis (Etapa 5 da abertura mais leve, 2026-12-12): ficam em <lang>-painel.js; aqui entram já carregados,
+  // como para a professora, para os testes de texto enxergarem o catálogo inteiro.
+  vm.runInContext(fs.readFileSync(path.join(I18N, 'pt-BR-painel.js'), 'utf8'), sandbox);
   return { w: sandbox, store, warns, htmlAttrs, events };
 }
 
@@ -117,7 +120,20 @@ function makeEnv({ search = '', stored = null, debug = false } = {}){
   check('fmtDate nunca lança', typeof W.fmtDate('lixo') === 'string');
 
   // ---- paridade de chaves ----
-  const cat = (lang) => { const s = { window: {} }; vm.createContext(s); vm.runInContext(fs.readFileSync(path.join(I18N, lang + '.js'), 'utf8'), s); return s.window.I18N_CATALOG[lang]; };
+  // Catálogo inteiro = <lang>.js (aluna) + <lang>-painel.js (painéis; Etapa 5, 2026-12-12). Uma chave nunca mora nos dois.
+  const painelFile = (lang) => path.join(I18N, lang + '-painel.js');
+  const cat = (lang) => {
+    const s = { window: {} }; vm.createContext(s);
+    vm.runInContext(fs.readFileSync(path.join(I18N, lang + '.js'), 'utf8'), s);
+    const main = s.window.I18N_CATALOG[lang];
+    if (fs.existsSync(painelFile(lang))){
+      vm.runInContext(fs.readFileSync(painelFile(lang), 'utf8'), s);
+      const pn = s.window.I18N_CATALOG_PAINEL[lang];
+      check(`${lang}: nenhuma chave nos dois arquivos (aluna e painel)`, Object.keys(pn).every(k => !(k in main)), Object.keys(pn).filter(k => k in main));
+      return Object.assign({}, main, pn);
+    }
+    return main;
+  };
   const pt = cat('pt-BR'), en = cat('en'), es = cat('es');
   const ptKeys = Object.keys(pt).sort();
   check('en tem as mesmas chaves de pt-BR', JSON.stringify(Object.keys(en).sort()) === JSON.stringify(ptKeys), ptKeys.filter(k => !(k in en)));
@@ -130,7 +146,7 @@ function makeEnv({ search = '', stored = null, debug = false } = {}){
   check('en difere de pt-BR (traduzido)', sameKeys.length === 0, sameKeys);
   // comentário de confiança em cada linha de chave de en/es
   for (const lang of ['en', 'es']){
-    const lines = fs.readFileSync(path.join(I18N, lang + '.js'), 'utf8').split('\n').filter(l => /^\s*'[\w.-]+':/.test(l));
+    const lines = [path.join(I18N, lang + '.js'), painelFile(lang)].filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n').split('\n').filter(l => /^\s*'[\w.-]+':/.test(l));
     const expected = lang === 'en' ? ptKeys.length : Object.keys(es).length;
     check(`${lang}: toda chave tem comentário de confiança`, lines.length === expected && lines.every(l => /\/\/ (ALTA|MÉDIA|BAIXA)/.test(l)), [lines.length, expected]);
   }

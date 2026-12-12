@@ -16,8 +16,20 @@ const ADMIN_PANEL_SECTIONS = ['overview', 'analytics', 'notifications', 'reports
 // Contêineres escondidos ao trocar de seção (inclui o antigo de Badges, que ficou sem botão).
 const ADMIN_PANEL_CONTAINERS = ADMIN_PANEL_SECTIONS.concat(['badges']);
 function switchAdminPanelSection(section){
+  // Textos do painel (shared/i18n/pt-BR-painel.js) só são baixados por quem é professora/admin: se ainda não chegaram,
+  // espera e volta aqui (Etapa 5 da abertura mais leve, 2026-12-12).
+  // Vale a ÚLTIMA seção pedida enquanto espera (uma espera só, não monta duas vezes).
   if (!ADMIN_PANEL_SECTIONS.includes(section)) section = 'overview';
   ADMIN_PANEL_STATE.section = section;
+  if (typeof panelI18nReady === 'function' && !panelI18nReady()){
+    // a aba clicada já fica marcada enquanto os textos chegam (o clique não parece perdido)
+    document.querySelectorAll('[data-admin-section]').forEach(btn => { const on = btn.dataset.adminSection === section; btn.classList.toggle('is-active', on); btn.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    if (!ADMIN_PANEL_STATE.waitingI18n){
+      ADMIN_PANEL_STATE.waitingI18n = true;
+      whenPanelI18nReady(() => { ADMIN_PANEL_STATE.waitingI18n = false; switchAdminPanelSection(ADMIN_PANEL_STATE.section); });
+    }
+    return;
+  }
   document.querySelectorAll('[data-admin-section]').forEach(btn => {
     const on = btn.dataset.adminSection === section;
     btn.classList.toggle('is-active', on);

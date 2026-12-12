@@ -20,7 +20,9 @@ const ROOT = path.resolve(__dirname, '..', '..');
 function loadCat(lang){
   const s = { window: {} }; vm.createContext(s);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'shared', 'i18n', lang + '.js'), 'utf8'), s);
-  return s.window.I18N_CATALOG[lang];
+  // + textos dos painéis (<lang>-painel.js, desde 2026-12-12)
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'shared', 'i18n', lang + '-painel.js'), 'utf8'), s);
+  return Object.assign({}, s.window.I18N_CATALOG[lang], s.window.I18N_CATALOG_PAINEL[lang]);
 }
 const PT = loadCat('pt-BR'), EN = loadCat('en');
 
