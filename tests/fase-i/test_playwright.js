@@ -240,7 +240,7 @@ async function bootPage(browser, lang, port){
       CURRENT_USER = { id: 'T' }; window.__uid = 'T'; isAdminUser = () => true;
       window.__DB.teacher_students = [{ teacher_id: 'T', student_id: 'S1', language_app_key: a, status: 'active' }];
       fetchMyStudents = async () => [{ student_id: 'S1', username: 'ana', display_name: 'Ana', language_app_key: a, status: 'active' }];
-      switchTab('teacher-panel'); switchTeacherPanelSection('flashcards');
+      switchTab('teacher-panel'); TEACHER_PANEL_STATE.cardsSub = 'cards'; switchTeacherPanelSection('flashcards');
     }, appKey);
     await page.waitForSelector('[data-tcc="pagina"]');
     await CARTOES.pickStudent(page, 'S1');
