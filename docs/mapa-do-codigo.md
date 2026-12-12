@@ -136,10 +136,12 @@ Funções que rodam no servidor: avisos diários, e-mails, push, agenda do Googl
 Textos do site em português do Brasil e inglês, e a lógica que escolhe o idioma certo.
 
 - `shared/content-i18n.js`: Traduz o conteúdo do curso (unidades, módulos e níveis) para o idioma do site, aplicando um conjunto de traduções sobre o texto original em português e voltando ao português quando falta tradução.
-- `shared/i18n/en.js`: Dicionário com todos os textos da interface em inglês, para quem usa o site em inglês.
+- `shared/i18n/en.js`: Dicionário com os textos da interface em inglês, para quem usa o site em inglês (menos os só dos painéis).
+- `shared/i18n/en-painel.js`: Textos em inglês que só os painéis da professora e da admin usam (baixados só por elas; mantido por `scripts/i18n-painel.js`).
 - `shared/i18n/es.js`: Pequeno dicionário de textos da interface em espanhol (idioma ainda parcial).
 - `shared/i18n/i18n.js`: Motor de tradução da interface: escolhe o idioma do site, busca o texto pela chave, troca valores e aplica a tradução nas telas.
-- `shared/i18n/pt-BR.js`: Dicionário com todos os textos da interface em português do Brasil, o idioma principal do site.
+- `shared/i18n/pt-BR.js`: Dicionário com os textos da interface em português do Brasil, o idioma principal do site (menos os só dos painéis).
+- `shared/i18n/pt-BR-painel.js`: Textos em português que só os painéis da professora e da admin usam (baixados só por elas; mantido por `scripts/i18n-painel.js`).
 
 <a id="idiomas"></a>
 ## Sites de cada idioma

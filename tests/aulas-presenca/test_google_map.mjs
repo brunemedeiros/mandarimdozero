@@ -5,7 +5,8 @@ const src = fs.readFileSync(new URL('../../supabase/functions/google-calendar/in
   .replace(/Deno\.env\.get\(([^)]*)\)!?/g, "''")
   .replace(/^Deno\.serve\(/m, '((..._a: any[]) => null)(')
   // 156: a função importa as peças da confirmação da própria pasta; no arquivo temporário, pelo caminho completo.
-  .replace("from './oauth-confirm.mjs'", `from '${new URL('../../supabase/functions/google-calendar/oauth-confirm.mjs', import.meta.url).href}'`);
+  .replace("from './oauth-confirm.mjs'", `from '${new URL('../../supabase/functions/google-calendar/oauth-confirm.mjs', import.meta.url).href}'`)
+  .replace("from './calendar-list.mjs'", `from '${new URL('../../supabase/functions/google-calendar/calendar-list.mjs', import.meta.url).href}'`);
 const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'gcal-')), 'f.mts');
 fs.writeFileSync(tmp, src);
 const { mapEvent, readPlan } = await import(pathToFileURL(tmp).href);

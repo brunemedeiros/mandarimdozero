@@ -15,6 +15,7 @@ const { chromium } = require(require.resolve('playwright', { paths: [process.env
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const { etapa7 } = require('./etapa7-neutro.js'); // Etapa 7 (2026-10-31): vocabulário aprovado pela dona
+const { semBlocker } = require('./plano-entrada-neutro.js'); // Plano de estudo na entrada (2026-12-12): campo novo studyGoal.blocker, aprovado pela autora
 const REF = process.env.PARIDADE_B2_REF || 'adf10b82';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 function serve(root){
@@ -224,7 +225,7 @@ async function fingerprint(browser, root){
       if (k === 'erros') continue;
       // a porta do servidor de teste aparece nas URLs dos ícones, e o "tc-sticky" do cartão "Continue de onde parou" vem
       // de um IntersectionObserver (depende de quando ele dispara, não do código testado): não contam
-      const norm = (v) => JSON.stringify(v).replace(/127\.0\.0\.1:\d+/g, 'HOST').replace(/ tc-sticky/g, '');
+      const norm = (v) => semBlocker(JSON.stringify(v)).replace(/127\.0\.0\.1:\d+/g, 'HOST').replace(/ tc-sticky/g, '');
       // Etapa 6 (decisões da dona, 2026-10-26; docs/i18n/etapa6-boas-vindas-proposta.md, seção 7): mudanças de propósito
       // aplicadas ao fr de ANTES, para a comparação provar que o resto não mudou: a tela de módulo/nível concluído não tem
       // mais "Estrelas"; unidade pulada mostra só o selo "Pulada" (sem "N de N lições" ao lado, na trilha e no painel do Mapa).

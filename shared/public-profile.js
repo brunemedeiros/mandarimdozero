@@ -388,7 +388,8 @@ async function openStudentAnalyticsModal(profile, lang){
   overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
   overlay.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   overlay.querySelector('.app-modal-close').focus();
-  const data = await fetchStudentPanelData(profile.user_id, lang);
+  // A ficha usa textos do painel (shared/i18n/pt-BR-painel.js): só a professora chega aqui; espera os textos chegarem.
+  const [data] = await Promise.all([fetchStudentPanelData(profile.user_id, lang), typeof ensurePanelI18n === 'function' ? ensurePanelI18n() : null]);
   const body = document.getElementById('student-analytics-body');
   if (body) body.innerHTML = `<div class="admin-badge-desc">${renderStudentPanelHTML(data.overview, data.metrics, data.decks)}</div>`;
 }
