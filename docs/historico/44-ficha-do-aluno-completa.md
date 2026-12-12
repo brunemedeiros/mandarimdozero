@@ -75,4 +75,4 @@ Os outros dois pedidos do vídeo ficam para depois: a aba "Progresso" com conqui
   cancelada e remarcada de "Aulas feitas" (P-110; continuam na presença e nas últimas aulas).
 - Prévia (produção, só leitura): "Aulas feitas" cai de 1 a 12 por aluna (ex.: Marconi 32 → 20, Carol 85 → 78); nenhuma aluna
   ligada tem hoje aula só na ficha do Banco, então o P-109 é preventivo.
-- Texto da Ajuda (`ajuda/textos/ficha-do-aluno.html` e `.en.html`) atualizado. Staging `20261210113524`; produção `20261212052449` (2026-12-12, prévia aprovada; números conferidos iguais à prévia, só +1 de quem teve aula em 10 e 11/12).
+- Texto da Ajuda (`ajuda/textos/ficha-do-aluno.html` e `.en.html`) atualizado. Staging `20261210113524`; produção `20261212052449` (2026-12-12, prévia aprovada; números conferidos iguais à prévia, só +1 de quem teve aula em 10 e 11/12); publicado pelo PR #670.
