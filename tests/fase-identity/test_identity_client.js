@@ -54,7 +54,8 @@ ctx.PROFILE_CACHE = { user_id: 'u-1', username: 'u0123456789' };
   for (const f of ['fr/index.html', 'zh/index.html']){
     const h = read(f);
     check(f + ' campo de username readonly', /id="profile-edit-username"[^>]*readonly/.test(h));
-    check(f + ' rótulo não promete edição', !/for="profile-edit-username">Nome de usuário</.test(h));
+    // 2026-12-12 (dona): o rótulo virou "Nome de usuário", igual ao cadastro; quem diz que não muda é o texto de apoio
+    check(f + ' rótulo "Nome de usuário" e o campo continua só de leitura', /for="profile-edit-username">Nome de usuário</.test(h));
   }
 
   // 13/14/15 tags de sistema (espelho de UX)

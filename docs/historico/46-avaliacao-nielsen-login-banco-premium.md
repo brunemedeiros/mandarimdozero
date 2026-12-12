@@ -70,6 +70,20 @@ Testes: `tests/banco-revisao/test_playwright.js` 1020/1020 (também 1193/1193 co
 `tests/i18n/test_playwright.js` 215/215. `tests/i18n/test_i18n_unit.js` 2335/2341: as 6 falhas já existem na `main` (chaves `review.panel.tag*` e bloco CSS de Amigos).
 O motor da rotina do Banco não mudou (só `review-bank-model.js`/`review-bank-import.js` entram nele): sem novo deploy.
 
+## 4º pedido (2026-12-10 a 12; sem janela de novidades, confirmado pela dona em 2026-12-12)
+
+- **Senha nova em forma de carta**: prévia feita e **recusada pela dona** ("não gostei"); o commit foi desfeito e a tela
+  "Crie uma senha nova" continua como antes (com o 🔒).
+- **Editar perfil, "Compartilhe sua jornada"** sem 👥 e ✅, em 2 colunas: aprovado.
+- **"Nome de usuário" em mais dois lugares** (pedido da dona): título da janela do 1º acesso ("Escolha seu nome e seu nome de
+  usuário" / "Choose your name and your username") e rótulo do Editar perfil ("Nome de usuário" / "Username"; era "Seu
+  identificador público"). Isso desfaz uma regra de 2026-10-18 (o rótulo evitava "Nome de usuário" para não parecer editável);
+  agora quem avisa que não muda é o texto de apoio, que passou a dizer "Seu nome de usuário é permanente e não pode ser
+  alterado." Testes de `tests/fase-identity/` ajustados para a regra nova (22/22 e 30/30).
+- **Design System**: o uso do "Menu com grupos e atalhos" no guia (`shared/painel/guia-de-estilo.html`) agora diz que a lista
+  flutua por cima e nunca estica o quadro, e que é o menu do "⋯" de mais ações (na área da aluna, `.deck-more-menu`).
+- **Motor da rotina do Banco regerado** (só os nomes da 1ª lição de cada curso, que a rotina não usa): sem deploy.
+
 ## Pendentes (não pedidos ainda)
 
 | Tela | Regra | Grav. | Correção sugerida |

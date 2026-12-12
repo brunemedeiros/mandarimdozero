@@ -2301,7 +2301,7 @@ window.I18N_CATALOG['en'] = {
   'ui.dictation.step3': 'Click "Verificar" to compare your answer with the original text.', // MÉDIA
   'ui.dictation.step4': 'See what you got right and what needs review, word by word.', // ALTA
   'ui.challenges.backToCategories': '← Back to categories', // ALTA
-  'ui.profileEdit.username': 'Your public username', // ALTA
+  'ui.profileEdit.username': 'Username', // ALTA
   // Editar perfil (2026-10-18): textos novos aprovados pela autora; perfil é o mesmo em todos os cursos.
   'ui.profileEdit.title': 'Your profile, your way', // ALTA
   'ui.profileEdit.identityTitle': 'Your identity', // ALTA
@@ -4447,7 +4447,7 @@ window.I18N_CATALOG['en'] = {
   'tinvite.banner.title': '{name} invited you to {lang} classes', // ALTA
   'tinvite.banner.see': 'See invite', // ALTA
   'tinvite.card.kicker': 'Class invite', // ALTA
-  'uchoice.title': 'Choose your name and your @', // ALTA
+  'uchoice.title': 'Choose your name and your username', // ALTA
   'uchoice.sub': 'This is how your friends and your teacher will find you on the site.', // ALTA
   'uchoice.nameLabel': 'Your name', // ALTA
   'uchoice.namePlaceholder': 'E.g. Jane Smith', // ALTA
