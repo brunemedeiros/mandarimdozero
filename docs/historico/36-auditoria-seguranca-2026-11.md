@@ -579,3 +579,25 @@ agenda DESMARCADA que não veio do Google (marcada fica e a leitura avisa do err
 vale também na reconexão, pela `gcal_save_connection`). Teste `tests/google-agenda-lista/teste_staging.sql`: todos os casos certos.
 Produção (2026-12-10, ok da autora): `20261210031510`; função conferida igual à da 117 antes (a `176_gcal_same_event_two_calendars`, de outra conversa,
 não mexeu nela); o mesmo teste deu igual ao Staging e as 3 agendas reais seguiram intactas. Só banco; nenhuma Edge Function nem tela muda.
+
+## Revisão diária de 2026-12-10 (P-122, P-123, P-124)
+
+- P-122: a lista de agendas do Google passa a ler todas as páginas (`supabase/functions/google-calendar/calendar-list.mjs`, `listAllCalendars`;
+  teto de 20 páginas; erro em qualquer página = nada gravado). Teste `tests/google-agenda-lista/test_paginas.mjs` 10/10; `test_google_map.mjs` 9/9
+  (passa a apontar também o arquivo novo); `tests/oauth-confirmar/run.sh` 30/30. `google-calendar` **v10 no Staging** (sobe, sem login = 401).
+  Produção (2026-12-12, ok da autora): `google-calendar` **v7 da produção** (mesmo pacote da v10 do Staging, hash `d1e540f1`); sem login = 401,
+  callback falso = 400. Voltar atrás = republicar o código do commit anterior ao P-122 (era a v6).
+- P-123 (opção B da autora, 2026-12-12): evento de uma agenda que saiu da lista mostra "agenda que saiu da lista" (en: "calendar no longer in the
+  list") no lugar do nome, em "Para conferir" e "Fora do site" (`gcalReviewItemHTML`, `shared/google-calendar.js`; chave `panel.gcal.calendarGone`).
+  Só tela, sem migration. Na produção não havia nenhum evento nessa situação (0, em 2026-12-10). `tests/painel-professora/test_playwright.js` 919/919
+  (checagem nova nas 6 combinações fr/zh, claro/escuro, celular/computador); `tests/i18n/test_i18n_unit.js` igual a antes (2335/2341, falhas de outras conversas).
+- P-124: 174 registrada no histórico 08.
+
+## Adesão às notificações no celular, 2 semanas depois do PR #530 (2026-12-10, tarefa agendada)
+
+- `push_subscriptions` na produção: **2 aparelhos, os 2 da autora** (Chrome/Opera no Android); 0 de alunas; iPhone 0. Criados desde 26/11: 1 (da autora,
+  o reteste de 26/11). Ou seja, nenhuma aluna ativou.
+- Uso desde 26/11 (`usage_events`, sem a admin): 7 contas abriram o site; só **2 concluíram lição** (5 lições), que é quando o convite aparece (a
+  partir da 2ª lição); **4 revisaram cartões** (731 respostas), e na Revisão não há convite. O convite quase não teve chance de aparecer.
+- O site não registra no servidor se o convite apareceu, se a pessoa clicou ou se o navegador recusou (fica só no aparelho). Sugestões para a autora:
+  medir esses 3 passos em `usage_events`; mostrar o convite também ao terminar uma sessão de Revisão (onde as alunas estão).

@@ -1513,6 +1513,12 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'panel.gcal.disconnect': 'Disconnect', // ALTA
   'panel.gcal.disconnectConfirm': 'Disconnect Google Calendar? Your lessons stay on the site; it just stops reading your calendar.', // ALTA
   'panel.gcal.disconnected': 'Google Calendar disconnected.', // ALTA
+  'panel.classLog.classroomsSelected': { one: '{n} class', other: '{n} classes' }, // ALTA
+  'panel.classLog.membersCount': { one: '{n} student', other: '{n} students' }, // ALTA
+  'loading.notion': 'Loading Notion...', // ALTA
+  'loading.googleCalendar': 'Loading Google Calendar...', // ALTA
+  'loading.reviewBank': 'Loading the Review Bank...', // ALTA
+  'panel.classLog.whoPlaceholder': 'Choose students or a class', // ALTA
   'panel.gcal.waitingTitle': 'Students without a site account', // ALTA
   'panel.gcal.waitingHint': 'These events were already recognized and are kept. They become lessons on their own once the student creates an account and is linked to you.', // ALTA
   'panel.gcal.reviewTitle': 'Events to review ({n})', // ALTA
@@ -1522,6 +1528,7 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'panel.gcal.assign': 'Save', // ALTA
   'panel.gcal.ignore': 'Not a lesson', // ALTA
   'panel.gcal.remember': 'Remember for future events from this person (or with this title)', // ALTA
+  'panel.gcal.calendarGone': 'calendar no longer in the list', // ALTA
   'panel.gcal.noTitle': '(no title)', // ALTA
   'panel.gcal.noAccountGroup': 'Students without a site account', // ALTA
   'panel.gcal.cancelledHint': 'This event was deleted or canceled in Google. The lesson stays on the site with everything you recorded.', // ALTA
@@ -1561,10 +1568,4 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'panel.gcal.cancelledToast': 'Google connection canceled.', // ALTA
   'panel.gcal.confirmFailed': "We couldn't confirm the Google Calendar connection. Start again in the same browser where you're signed in to the site.", // ALTA
   'panel.gcal.timeFromGoogle': 'Time comes from Google Calendar: to change it, change it there.', // ALTA
-  'panel.classLog.classroomsSelected': { one: '{n} class', other: '{n} classes' }, // ALTA
-  'panel.classLog.membersCount': { one: '{n} student', other: '{n} students' }, // ALTA
-  'loading.notion': 'Loading Notion...', // ALTA
-  'loading.googleCalendar': 'Loading Google Calendar...', // ALTA
-  'loading.reviewBank': 'Loading the Review Bank...', // ALTA
-  'panel.classLog.whoPlaceholder': 'Choose students or a class', // ALTA
 };

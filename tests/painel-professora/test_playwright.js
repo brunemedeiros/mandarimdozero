@@ -47,7 +47,7 @@ const PANEL_STUB = (who) => {
     // 119: caixa inteira com "pulados": 12 para revisar (o 77 é o mais recente) e 1 pulado.
     if (name === 'google_calendar_review_items'){
       const mk = (id, day, extra) => Object.assign({ id, title: 'Evento ' + id, start_at: `2026-10-${String(day).padStart(2, '0')}T17:00:00Z`, end_at: null, time_zone: 'America/Sao_Paulo', match_state: 'review', match_reason: 'não reconhecido', attendees: [], calendar_summary: 'Trabalho', class_log_id: null, skipped_at: null }, extra || {});
-      const all = [mk(77, 27, { title: 'Aulas de francês' })].concat(Array.from({ length: 11 }, (_, i) => mk(i + 1, i + 1)), [mk(90, 20, { title: 'Bia', skipped_at: '2026-10-23T10:00:00Z' })],
+      const all = [mk(77, 27, { title: 'Aulas de francês' })].concat(Array.from({ length: 11 }, (_, i) => mk(i + 1, i + 1, i === 10 ? { calendar_summary: null } : {})), [mk(90, 20, { title: 'Bia', skipped_at: '2026-10-23T10:00:00Z' })],
         [5, 12].map(d => mk(200 + d, d, { title: 'Agendamento - Prof. Brune (Liz J)', match_state: 'ignored', match_reason: 'regra: fora do site', attendees: [{ email: 'liz@x.invalid', name: 'Liz J' }] })));
       return { data: all.filter(e => !(window.__gcalResolved && window.__gcalResolved.p_event_id === e.id && window.__gcalResolved.p_action === 'student')), error: null };
     }
@@ -438,6 +438,7 @@ const PANEL_STUB = (who) => {
       L('google: aula vinda do Google trava horário e duração, com aviso', await ev(() => { const h = classLogWhenFieldsHTML('t1', 'd1', { google_event_ref: 5, start_time: '10:00:00', duration_minutes: 60 }); return (h.match(/ disabled/g) || []).length === 2 && h.includes(t('panel.gcal.timeFromGoogle')); }));
       await ev(() => document.querySelector('#admin-gcal-box [data-gcal-more]').click());
       L('google (119): mostrar mais traz o resto', await ev(() => document.querySelectorAll('#admin-gcal-box .gcal-review-item').length === 11 && !document.querySelector('#admin-gcal-box [data-gcal-more]')));
+      L('google (P-123): evento de agenda que saiu da lista mostra o aviso; os outros, o nome da agenda', await ev(() => { const gone = document.querySelector('#admin-gcal-box [data-gcal-event="11"] .gcal-cal-gone'); const ok = document.querySelector('#admin-gcal-box [data-gcal-event="10"]'); return !!gone && /agenda que saiu da lista|calendar no longer/.test(gone.textContent) && !!ok && !ok.querySelector('.gcal-cal-gone') && /Trabalho/.test(ok.textContent); }));
       await ev(() => { const sel = document.querySelector('#admin-gcal-box [data-gcal-sort]'); sel.value = 'oldest'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
       L('google (119): mais antigos primeiro', await ev(() => document.querySelector('#admin-gcal-box .gcal-review-item').dataset.gcalEvent === '1'));
       // 133 (2026-11-10): ex-alunos (só para o histórico) também no Google Agenda.
