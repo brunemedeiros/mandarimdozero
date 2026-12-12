@@ -1,0 +1,97 @@
+# Plano de SEO do app (app.profbrune.com.br)
+
+Criado em 2026-12-12. Status: **etapa A feita no ramo (robots.txt, sitemap.xml e teste), ainda não publicada**; respostas da dona
+na seção 3. As outras etapas aguardam a aprovação dela.
+
+## 1. De onde veio
+
+Auditoria básica com a ferramenta gratuita Claude SEO (v2.7.1, sem extensões e sem chaves), em 2026-12-12.
+Objetivo dado pela dona: **o próprio app aparecer nas buscas do Google**. O www.profbrune.com.br fica de fora:
+é de outra plataforma, está em desuso e depois vira a página de captação e vendas.
+
+O que a auditoria achou (só páginas públicas; o Google não entra na área com login):
+
+| # | Achado | Gravidade real |
+|---|---|---|
+| 1 | Sem `robots.txt` e sem `sitemap.xml` (os dois dão 404) | Alta: é por eles que o Google sabe o que olhar |
+| 2 | `/aulas/` e os testes de nivelamento não têm link de nenhuma página | Alta: o Google quase não acha página sem link |
+| 3 | Nenhuma página indica o próprio endereço oficial (`<link rel="canonical">`) | Média: links com `?utm_source=` podem virar "páginas repetidas" |
+| 4 | Títulos curtos que não dizem o que o site faz ("Francês com Prof. Brune") | Média |
+| - | Página inicial com 12 H1 e 18 palavras | Não é problema: são as telas de entrar/cadastro escondidas na mesma página |
+| - | Ajuda com `noindex` | De propósito (rascunho para o advogado) |
+| - | Cabeçalhos HSTS/CSP etc. | O GitHub Pages não deixa configurar; CSP já vai por `<meta>` |
+
+A página Sobre ainda diz "francês e mandarim, com o português para estrangeiros a caminho": entrou no plano (etapa E).
+
+## 2. O que muda em cada etapa (cada uma só com a aprovação da dona)
+
+Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Premium. Vale para **todos os sites** (fr, zh, pt).
+
+### Etapa A: robots.txt e sitemap.xml
+- `robots.txt` na raiz: libera tudo e aponta o sitemap. **Não** bloquear `/sair-cartoes/`, `/sair-lembretes/`, `/contrato/`
+  nem `/ajuda/`: eles já têm `noindex`, e um bloqueio no robots.txt impediria o Google de ler esse `noindex`.
+- `sitemap.xml` na raiz, escrito à mão (são ~10 endereços), só com as páginas que a dona quer no Google (decisão D1).
+- Incluir `robots.txt` e `sitemap.xml` na lista de "peças essenciais" do passo "Tira do pacote" de
+  `.github/workflows/deploy-pages.yml` e em `tests/publicacao/test_pacote_site.js`.
+
+### Etapa B: chamadas para /aulas/ e para os testes de nivelamento
+- Chamadas (não só links) no rodapé da página inicial e da Sobre, no idioma da página: em português, "Descubra seu nível de
+  francês" e "Buscando aulas particulares de francês?" (a /aulas/ é só de francês); em inglês, "Find your Portuguese level".
+  Sem janela de novidades: quem está logado não vê a página inicial (a confirmar com a dona).
+
+### Etapa C: endereço oficial (canonical)
+- Cada página do sitemap ganha `<link rel="canonical" href="https://app.profbrune.com.br/...">` apontando para ela mesma,
+  sem `?utm_...`. No `/pt/`, a mudança entra por `scripts/gerar-pt-index.py` (o `pt/index.html` é gerado do fr).
+- Não mexe no CSP (é um `<link>`, não um script).
+
+### Etapa D: títulos e descrições
+- Muda só o `<title>`, a `description` e o `og:title`/`og:description` (prévia do WhatsApp).
+  **Não** muda o nome do app na tela inicial do celular: ele vem de `apple-mobile-web-app-title` e do `manifest.json`.
+- `/pt/`: mudar também as trocas de texto em `scripts/gerar-pt-index.py` (senão o próximo `pt/index.html` gerado volta ao antigo).
+- Efeito colateral: o GA4 mostra as páginas pelo título; depois da troca, os relatórios passam a usar o nome novo.
+- Textos propostos: decisão D3.
+
+### Etapa E: página Sobre atualizada
+- Tirar "francês e mandarim, com o português a caminho": hoje são francês, chinês (mandarim) e português para quem fala inglês (beta).
+  Texto novo em pt-BR e en com prévia para a dona.
+
+### Etapa F (ideia da dona, 2026-12-12): página inicial no estilo dos apps de idiomas
+- Página de apresentação antes do login (chamada principal, como funciona, cursos, depoimentos, botão "Começar"), no gênero de
+  Duolingo, Busuu e Memrise, mas com a cara da Prof. Brune (sem copiar nenhum deles). Dá ao Google texto de verdade para ler.
+- Projeto grande e visual: plano próprio, prévia antes, teste em celular e computador. Antes, decidir a divisão com o
+  www.profbrune.com.br: decidido (dona, 2026-12-12) = o app apresenta o APP; o www vende as AULAS (planos, pacotes, depoimentos das aulas).
+- Depoimentos só reais e com autorização; no repositório (público), só primeiro nome ou iniciais.
+
+### Guarda (teste)
+- `tests/seo/test_robots_sitemap.js` (feito na etapa A, 63/63): robots.txt, sitemap.xml, páginas com noindex fora do sitemap e
+  legíveis. Nas etapas C e D, acrescentar: confere que `robots.txt` aponta o sitemap; que cada endereço do sitemap existe no repositório, não tem `noindex`
+  e tem canonical apontando para ele mesmo; e que os títulos têm entre 30 e 65 caracteres.
+
+### Depois de publicar
+- Conferir no ar (`curl` em app.profbrune.com.br/robots.txt e /sitemap.xml) e rodar de novo a Claude SEO para comparar.
+- Search Console (decisão D5): enviar o sitemap e acompanhar o que o Google indexou.
+
+## 3. Decisões da dona (respostas de 2026-12-12)
+
+- **D1. Páginas do sitemap**: `/`, `/fr/`, `/zh/`, `/pt/`, `/sobre.html`, `/aulas/`, `/teste-de-nivelamento-fr/`,
+  `/teste-de-nivelamento-pt/` (feito na etapa A). A dona perguntou por que a Sobre e os testes: os testes são o único conteúdo
+  público útil (gente procura "teste de nível de francês"); a Sobre explica ao Google o que é o site. Confirmado (2026-12-12): ela
+  manteria só a inicial e os idiomas, mas aceitou a lista porque as outras não atrapalham.
+- **D2. Robôs de IA**: continuam liberados (igual a hoje; robots.txt sem bloqueio).
+- **D3. Títulos**: padrão único (a dona notou que o do francês era o único diferente; não havia motivo):
+  - `/fr/`: "Aprenda francês online · Prof. Brune"
+  - `/zh/`: "Aprenda chinês (mandarim) online · Prof. Brune"
+  - `/pt/` (site em inglês): "Learn Brazilian Portuguese online · Prof. Brune"
+  - `/`: não pode listar só francês e chinês. Como a página inicial abre em português e o curso de português é para quem fala inglês,
+    título neutro "Aprenda idiomas online com a Prof. Brune" (aprovado em 2026-12-12; a etapa F pode mudar isso).
+- **D4. Chamadas**: ver etapa B.
+- **D5. Search Console**: feito pela dona em 2026-12-12. Propriedade "Prefixo do URL" `https://app.profbrune.com.br/`, verificada
+  AUTOMATICAMENTE pelo provedor do nome de domínio (registro no DNS de profbrune.com.br): não remover esse registro. Sem arquivo
+  HTML no site. Falta enviar o `sitemap.xml` em Sitemaps, depois que a etapa A for publicada.
+
+## 4. Pergunta de fundo (para depois das etapas A a D)
+
+Com login obrigatório, o Google só vê as telas de entrada. As etapas A a D fazem o app aparecer bem para quem procura
+"Prof. Brune" e ajudam os testes de nivelamento a aparecer. Para aparecer em buscas como "aprender francês online", que têm muita
+concorrência, o app precisaria de **conteúdo público** (por exemplo, uma página aberta por curso com o que ele ensina e uma lição
+de amostra). Isso é uma decisão de produto, não de SEO técnico.
