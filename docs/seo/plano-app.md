@@ -38,11 +38,15 @@ Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Pre
 - Chamadas (não só links) no rodapé da página inicial e da Sobre, no idioma da página: em português, "Descubra seu nível de
   francês" e "Buscando aulas particulares de francês?" (a /aulas/ é só de francês); em inglês, "Find your Portuguese level".
   Sem janela de novidades: quem está logado não vê a página inicial (a confirmar com a dona).
+- **Feito na branch local `seo-etapas-b-e` (2026-12-12, não publicado)**: `<nav class="gate-ctas">` no fim da entrada do `index.html`,
+  cada chamada com `data-cta-lang` (pt-BR ou en), mostrada por `paintGateCtas()` conforme o idioma do site; no celular ficam uma
+  embaixo da outra, com a mesma largura. Na Sobre, as mesmas chamadas no fim de cada metade (pt e en).
 
 ### Etapa C: endereço oficial (canonical)
 - Cada página do sitemap ganha `<link rel="canonical" href="https://app.profbrune.com.br/...">` apontando para ela mesma,
   sem `?utm_...`. No `/pt/`, a mudança entra por `scripts/gerar-pt-index.py` (o `pt/index.html` é gerado do fr).
 - Não mexe no CSP (é um `<link>`, não um script).
+- **Feito na branch local** nas 8 páginas do sitemap (início, /fr/, /zh/, /pt/, Sobre, /aulas/ e os 2 testes).
 
 ### Etapa D: títulos e descrições
 - Muda só o `<title>`, a `description` e o `og:title`/`og:description` (prévia do WhatsApp).
@@ -50,10 +54,15 @@ Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Pre
 - `/pt/`: mudar também as trocas de texto em `scripts/gerar-pt-index.py` (senão o próximo `pt/index.html` gerado volta ao antigo).
 - Efeito colateral: o GA4 mostra as páginas pelo título; depois da troca, os relatórios passam a usar o nome novo.
 - Textos propostos: decisão D3.
+- **Feito na branch local**: títulos e `og:title`/`twitter:title` das 4 páginas principais; descrição nova da página inicial; o título
+  que o JavaScript põe na página inicial vem da chave `gate.pageTitle` (pt-BR e en); a marca (`gate.brand`) não mudou.
+  Teste mudado de propósito: `tests/login-obrigatorio/test_entrada_idioma.js` espera o título novo.
 
 ### Etapa E: página Sobre atualizada
 - Tirar "francês e mandarim, com o português a caminho": hoje são francês, chinês (mandarim) e português para quem fala inglês (beta).
   Texto novo em pt-BR e en com prévia para a dona.
+- **Feito na branch local**: texto de abertura e descrição novos, "(no português, em breve)" na trilha, canonical, `og:*`
+  (a página não tinha) e as chamadas da etapa B. Continua sendo a página pública do app do Google Agenda (verificação do Google).
 
 ### Etapa F (ideia da dona, 2026-12-12): página inicial no estilo dos apps de idiomas
 - Página de apresentação antes do login (chamada principal, como funciona, cursos, depoimentos, botão "Começar"), no gênero de
@@ -63,7 +72,7 @@ Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Pre
 - Depoimentos só reais e com autorização; no repositório (público), só primeiro nome ou iniciais.
 
 ### Guarda (teste)
-- `tests/seo/test_robots_sitemap.js` (feito na etapa A, 63/63): robots.txt, sitemap.xml, páginas com noindex fora do sitemap e
+- `tests/seo/test_robots_sitemap.js` (feito na etapa A, 63/63; com C e D, 92/92): robots.txt, sitemap.xml, páginas com noindex fora do sitemap e
   legíveis. Nas etapas C e D, acrescentar: confere que `robots.txt` aponta o sitemap; que cada endereço do sitemap existe no repositório, não tem `noindex`
   e tem canonical apontando para ele mesmo; e que os títulos têm entre 30 e 65 caracteres.
 
@@ -89,7 +98,16 @@ Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Pre
   AUTOMATICAMENTE pelo provedor do nome de domínio (registro no DNS de profbrune.com.br): não remover esse registro. Sem arquivo
   HTML no site. Falta enviar o `sitemap.xml` em Sitemaps, depois que a etapa A for publicada.
 
-## 4. Pergunta de fundo (para depois das etapas A a D)
+## 4. Descobertas durante as etapas B a E (2026-12-12)
+
+- **O Google provavelmente vê a página inicial em inglês.** Na primeira visita, o idioma do site vem do navegador
+  (`navigator.language`: português vira pt-BR, qualquer outro vira en), e o robô do Google usa inglês. O título e os textos
+  em português ficam só no HTML de partida; depois que o JavaScript roda, a tela vira inglês. Consertar isso (por exemplo, um
+  endereço próprio para cada idioma, como `/en/`) é decisão da dona; fica para a etapa F ou depois.
+- **Os testes de nivelamento quase não têm texto para o Google ler**: a página é só uma moldura (iframe) do Google Apps Script.
+  Para ajudarem na busca, precisariam de um texto de apresentação na própria página (o que o teste avalia, quanto tempo leva).
+
+## 5. Pergunta de fundo (para depois das etapas A a D)
 
 Com login obrigatório, o Google só vê as telas de entrada. As etapas A a D fazem o app aparecer bem para quem procura
 "Prof. Brune" e ajudam os testes de nivelamento a aparecer. Para aparecer em buscas como "aprender francês online", que têm muita

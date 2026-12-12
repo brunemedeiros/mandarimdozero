@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-XU3phBQqPWTlxfl38Dhs9hG3YNeJfADngVRlS6xw248=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-vIYRGgLR76qX2JI0NTVRcOLYuaHgsgmPh1A+MZwNLIc=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
 <!-- preload:scripts/csp-atualizar.js -->
 <link rel="preload" as="script" href="shared/anti-moldura.js">
 <link rel="preload" as="script" href="shared/consent.js">
@@ -20,7 +20,8 @@
 <!-- /preload -->
 <script src="shared/anti-moldura.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Idiomas com Prof. Brune</title>
+<title>Aprenda idiomas online com a Prof. Brune</title>
+<link rel="canonical" href="https://app.profbrune.com.br/">
 <!-- Nunito de verdade: antes o @font-face só usava local('Nunito'), então quase
      ninguém via a fonte (caía em Arial/Segoe). display=swap mostra o texto na
      fonte do sistema até a Nunito chegar; offline, fica a do sistema. -->
@@ -28,20 +29,20 @@
 <link rel="stylesheet" href="shared/fonts/nunito.css">
 <link rel="stylesheet" href="shared/consent.css">
 <script src="shared/consent.js" data-page="public" defer></script>
-<meta name="description" content="Plataforma de idiomas com Prof. Brune. Entre para continuar aprendendo.">
+<meta name="description" content="Aprenda francês e chinês (mandarim) com lições curtas, áudio e revisão na hora certa. E português do Brasil para quem fala inglês. Crie sua conta grátis.">
 <!-- Open Graph / Twitter Card -- precisam ser HTML estático (crawlers de
      redes sociais não executam JS), por isso os valores são digitados aqui
      em vez de vir de shared/app-identity.js como o <title> (ver Fase B4 da
      tarefa de rebranding). Mesmos textos do <title>/description acima. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Idiomas com Prof. Brune">
-<meta property="og:title" content="Idiomas com Prof. Brune">
-<meta property="og:description" content="Plataforma de idiomas com Prof. Brune. Entre para continuar aprendendo.">
+<meta property="og:title" content="Aprenda idiomas online com a Prof. Brune">
+<meta property="og:description" content="Aprenda francês e chinês (mandarim) com lições curtas, áudio e revisão na hora certa. E português do Brasil para quem fala inglês. Crie sua conta grátis.">
 <meta property="og:url" content="https://app.profbrune.com.br/">
 <meta property="og:image" content="https://app.profbrune.com.br/shared/brand/icon-512.png">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Idiomas com Prof. Brune">
+<meta name="twitter:title" content="Aprenda idiomas online com a Prof. Brune">
 <meta name="twitter:description" content="Plataforma de idiomas com Prof. Brune. Entre para continuar aprendendo.">
 <meta name="twitter:image" content="https://app.profbrune.com.br/shared/brand/icon-512.png">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
@@ -140,6 +141,15 @@ h1{
 /* Links da política e das preferências de cookies (Fase 3 do GA4) no pé da entrada. */
 .gate-cookie-links{ margin:18px auto 24px; text-align:center; font-size:13px; color:var(--ink-soft); }
 .gate-cookie-links a{ color:var(--ink-soft); font-weight:700; }
+/* Chamadas do rodapé para o teste de nivelamento e as aulas (plano de SEO, etapa B): pílulas discretas, abaixo do cartão. */
+.gate-ctas{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; max-width:520px; margin:28px auto 0; padding:0 16px; }
+.gate-ctas a{ display:inline-flex; align-items:center; min-height:44px; padding:0 18px; border-radius:999px; background:var(--elevado);
+  border:1px solid var(--borda-campo); color:var(--ink); font-weight:800; font-size:15px; text-decoration:none; text-align:center; }
+.gate-ctas a:hover{ border-color:var(--brand-fill); }
+.gate-ctas a[hidden]{ display:none; }
+/* celular: um embaixo do outro, com a mesma largura (o texto das aulas quebra em 2 linhas) */
+@media (max-width:480px){ .gate-ctas{ flex-direction:column; align-items:stretch; max-width:380px; }
+  .gate-ctas a{ justify-content:center; text-align:center; padding:8px 18px; } }
 .gate-note:empty{ display:none; }
 .gate-note.err{ color:var(--danger); font-weight:700; }
 .gate-note.ok{ color:var(--success); font-weight:800; font-size:14px; }
@@ -1633,7 +1643,7 @@ function paintSiteLang(){
   const cur = gateSiteLang();
   document.getElementById('site-lang-current').textContent = cur === 'en' ? 'English' : 'Português';
   document.querySelectorAll('#site-lang-menu button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.ui === cur)));
-  document.title = t('gate.brand');
+  document.title = t('gate.pageTitle'); // título para o Google e a aba (plano de SEO, docs/seo/plano-app.md); o nome da marca continua gate.brand
 }
 function paintGateTexts(){
   // aviso de erro/sucesso já mostrado ficaria no idioma anterior: some ao trocar o idioma
@@ -1651,6 +1661,13 @@ function paintGateTexts(){
   paintGateLink();
   paintGateExperienceTitle();
   rerenderVisibleCourseLists();
+  paintGateCtas();
+}
+// Chamadas do rodapé (plano de SEO, etapa B): cada link só aparece no idioma do site dele (a /aulas/ e o teste de francês
+// são em português; o teste de português, em inglês). Site em inglês não mostra nada em português.
+function paintGateCtas(){
+  const lang = gateSiteLang();
+  document.querySelectorAll('[data-cta-lang]').forEach(a => { a.hidden = a.dataset.ctaLang !== lang; });
 }
 (function setupSiteLangMenu(){
   const btn = document.getElementById('site-lang-btn');
@@ -1735,6 +1752,11 @@ paintGateTexts();
   });
 })();
 </script>
+<nav class="gate-ctas" aria-label="Mais da Prof. Brune" data-i18n-attr="aria-label:gate.ctas.label">
+  <a href="teste-de-nivelamento-fr/" data-cta-lang="pt-BR">Descubra seu nível de francês</a>
+  <a href="aulas/" data-cta-lang="pt-BR">Buscando aulas particulares de francês?</a>
+  <a href="teste-de-nivelamento-pt/" data-cta-lang="en" lang="en" hidden>Find your Portuguese level</a>
+</nav>
 <p class="gate-cookie-links"><a href="privacidade-cookies.html" data-i18n="consent.footer.policy">Política de cookies</a> · <a href="#" data-consent-open data-i18n="consent.footer.prefs">Preferências de cookies</a></p>
 </body>
 </html>
