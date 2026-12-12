@@ -89,7 +89,7 @@ function bankProgressSeed(card, entry, nowMs){
   const days = BANK_PROGRESS_BOX_DAYS[entry.box] || 1;
   const noon = ds => { const [y, m, d] = ds.split('-').map(Number); return new Date(y, m - 1, d, 12, 0, 0).getTime(); };
   const due = entry.due ? noon(entry.due) : (nowMs || Date.now()) + days * BANK_PROGRESS_DAY_MS;
-  Object.assign(card, { state: 'review', stability: days, difficulty: 5, lastReview: due - days * BANK_PROGRESS_DAY_MS, due, reps: entry.box, lapses: 0, fsrsReps: entry.box, fsrsLapses: 0, interval: days });
+  Object.assign(card, { state: 'review', stability: days, difficulty: 5, lastReview: due - days * BANK_PROGRESS_DAY_MS, due, reps: entry.box, lapses: 0, fsrsReps: entry.box, fsrsLapses: 0, fsrsMigrated: true, interval: days });
   if (card.bankSeed) card.bankSeed = null; // o progresso de casa (mais recente) substituiu o que tinha vindo da aula
   return card;
 }
@@ -145,13 +145,35 @@ function bankProgressStep1(msg){
     if (!dec.ok){ bankProgressStep1(t(dec.error === 'expired' ? 'progImp.errExpired' : 'progImp.errInvalid')); return; }
     if (!dec.entries.length){ bankProgressStep1(t('progImp.errEmpty')); return; }
     const btn = box.querySelector('[data-a="check"]'); btn.disabled = true;
+    // P-075: a aba pode estar velha (estudo no celular depois que ela abriu): relê o progresso salvo ANTES de montar o plano.
+    const fresh = await bankProgressReload();
     const { data, error } = await supabaseClient.rpc('get_my_bank_item_keys', { p_language_app_key: APP_KEY });
-    if (error || !Array.isArray(data)){ bankProgressStep1(t('progImp.errNetwork')); return; }
-    bankProgressStep2(bankProgressPlan(dec.entries, data, STATE.cards));
+    if (!fresh || error || !Array.isArray(data)){ bankProgressStep1(t('progImp.errNetwork')); return; }
+    bankProgressStep2(bankProgressPlan(dec.entries, data, STATE.cards), dec.entries, data);
   });
 }
 
-function bankProgressStep2(plan){
+// Relê o progresso do servidor para o STATE (mesma leitura do boot). Falso se não conseguiu confirmar a leitura.
+async function bankProgressReload(){
+  try {
+    if (typeof loadState !== 'function') return false;
+    await loadState();
+    return typeof progressLoadedOk === 'undefined' ? true : !!progressLoadedOk;
+  } catch (e) { return false; }
+}
+
+// Confere NO SERVIDOR que os cartões semeados foram gravados (o saveState não devolve resultado).
+async function bankProgressVerifySaved(plan){
+  try {
+    const { data, error } = await supabaseClient.from('progress').select('data').eq('user_id', CURRENT_USER.id).maybeSingle();
+    if (error || !data || !data.data) return false;
+    const block = data.data[progressBlockKey(data.data)];
+    const saved = new Map(((block && block.cards) || []).map(c => [c.id, c]));
+    return plan.enter.every(x => { const c = saved.get(x.card.id); return !!c && c.state === 'review' && (c.reps || 0) > 0; });
+  } catch (e) { return false; }
+}
+
+function bankProgressStep2(plan, entries, bankItems){
   const box = bankProgressBox(); if (!box) return;
   const found = plan.total - plan.missing;
   const row = (label, n, cls) => `<div><span>${escapeHTML(label)}</span><b class="${cls || ''}">${n}</b></div>`;
@@ -163,11 +185,17 @@ function bankProgressStep2(plan){
   const go = box.querySelector('[data-a="go"]');
   if (go) go.addEventListener('click', async () => {
     go.disabled = true;
-    plan.enter.forEach(x => bankProgressSeed(x.card, x.entry));
-    try { await saveState(); } catch (e) { /* o próximo salvamento leva junto */ }
+    // P-075: relê de novo e refaz o plano na hora de gravar; quem já tem histórico (aba velha) fica de fora.
+    if (!(await bankProgressReload())){ bankProgressStep1(t('progImp.errNetwork')); return; }
+    const finalPlan = bankProgressPlan(entries, bankItems, STATE.cards);
+    if (!finalPlan.enter.length){ bankProgressStep2(finalPlan, entries, bankItems); return; }
+    finalPlan.enter.forEach(x => bankProgressSeed(x.card, x.entry));
+    try { await saveState(); } catch (e) { /* confere abaixo */ }
+    // P-074: só diz "Pronto" e marca a data com a gravação confirmada no servidor.
+    if (!(await bankProgressVerifySaved(finalPlan))){ bankProgressStep1(t('progImp.errSave')); return; }
     bankProgressMarkImported();
     if (typeof renderReviewModeSelect === 'function') { try { renderReviewModeSelect(); } catch (e) {} }
-    bankProgressStep3(plan);
+    bankProgressStep3(finalPlan);
   });
 }
 

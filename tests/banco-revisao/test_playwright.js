@@ -350,7 +350,7 @@ const BANK_STUB = (who, appKey) => {
       L('Carol vinculada à conta @carol', await ev(() => document.querySelector('.rb-linkline').textContent.includes('@carol')));
       L('abas do aluno: Desempenho, Aulas e Todos os itens (abre em Aulas)', await ev(() => [...document.querySelectorAll('.rb-tabs [data-rb=tab]')].map(b => b.textContent.trim() + ':' + b.getAttribute('aria-selected')).join() === 'Desempenho:false,Aulas:true,Todos os itens:false'));
       await page.click('.rb-tabs [data-t=itens]');
-      L('"+ Novo item" na mesma linha dos filtros, depois de "Todos"', await ev(() => { const tb = document.querySelector('.rb-toolbar'); const kids = [...tb.children].map(e => e.textContent.trim()); return kids.length === 5 && kids[3] === 'Todos' && kids[4] === '+ Novo item' && !!tb.querySelector('.rb-new'); }));
+      L('"+ Novo item" na mesma linha dos filtros, depois de "Todos"', await ev(() => { const tb = document.querySelector('.rb-toolbar'); const kids = [...tb.children].map(e => e.textContent.trim()); return kids.length === 5 && /^Todos \d+$/.test(kids[3]) && kids[4] === '+ Novo item' && !!tb.querySelector('.rb-new'); }));
       L('filtro padrão: Pendentes (2 itens, um com "Para conferir")', await ev(() => document.querySelectorAll('.rb-item').length === 2 && document.querySelectorAll('.rb-doubt').length === 1));
       L('aluna vinculada com 2 itens prontos (1 pendente sem dúvida + 1 aprovado sem cartão): aviso para gerar', await ev(() => !!document.querySelector('.rb-ready') && document.querySelector('.rb-ready').textContent.includes('2')));
       await page.click('.rb-tabs [data-t=desempenho]');
@@ -480,6 +480,7 @@ const BANK_STUB = (who, appKey) => {
       else { await page.keyboard.press('Space'); await page.keyboard.press('3'); await page.waitForSelector('#rb-class .rb-end'); L('fim da rodada com placar', await ev(() => document.querySelector('#rb-class .rb-score').textContent.includes('/'))); }
       await shot('modo-aula-fim');
       L('Modo aula: chips de categoria com contagem aparecem (Tudo + as que têm item)', await ev(() => { const b = [...document.querySelectorAll('#rb-class .rb-cats button')]; return b.length >= 2 && /\(\d+\)/.test(b[0].textContent) && b[0].getAttribute('aria-pressed') === 'true'; }));
+      L('Modo aula: os chips de categoria ficam na mesma coluna da barra e dos tracinhos (nada colado na borda)', await ev(() => { const c = document.querySelector('#rb-class .rb-cats'), b = document.querySelector('#rb-class .rb-class-bar'), d = document.querySelector('#rb-class .rb-dots'); if (!c || !b) return false; const cr = c.getBoundingClientRect(), br = b.getBoundingClientRect(); return Math.abs(cr.left - br.left) <= 1 && (!d || Math.abs(cr.left - d.getBoundingClientRect().left) <= 1); }));
       await shot('modo-aula-categorias');
       await page.click('#rb-class [data-c="close"]');
       await page.click('.rb-tabs [data-t=aulas]');
@@ -542,6 +543,17 @@ const BANK_STUB = (who, appKey) => {
       await ev(() => [...document.querySelectorAll('#toast-layer .toast-acao')].pop().click());
       await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status !== 'cortado', firstQ);
       L('Modo aula: Desfazer devolve o item à rodada', await ev((a) => RBC.slides.some(i => i.id === a.id) && RBC.slides[RBC.idx].id === a.id, { id: firstQ }), prevQ);
+      await ev(() => { document.getElementById('toast-layer').innerHTML = ''; });
+      // P-133 (2026-12-10): trocou de aluno antes de tocar em Desfazer: o banco volta, mas o item NÃO entra nos cartões do outro aluno
+      await page.click('#rb-class [data-c="edit"]');
+      await page.click('[data-c="edit-cut"]');
+      await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status === 'cortado', firstQ);
+      const guarda = await ev(() => { const g = { sid: RBC.sid, idx: RBC.idx, slides: RBC.slides.slice() }; window.__p133 = g; RBC.sid = '__outro_aluno__'; RBC.slides = []; return g.slides.length; });
+      await ev(() => [...document.querySelectorAll('#toast-layer .toast-acao')].pop().click());
+      await page.waitForFunction((id) => window.__DB.review_bank_items.find(i => i.id === id).status !== 'cortado', firstQ);
+      L('P-133: Desfazer depois de trocar de aluno volta o item no banco sem pôr nos cartões do outro aluno', await ev(() => RBC.slides.length === 0), guarda);
+      await ev((id) => { const g = window.__p133, it = RB.itemsBy[g && Object.keys(RB.itemsBy).find(k => (RB.itemsBy[k] || []).some(i => i.id === id))].find(i => i.id === id);
+        RBC.sid = g.sid; RBC.slides = g.slides; RBC.slides.splice(g.idx, 0, it); RBC.idx = g.idx; RBC.done = false; RBC.shown = false; rbcRender(); }, firstQ);
       await ev(() => { document.getElementById('toast-layer').innerHTML = ''; });
       await page.click('#rb-class [data-c="edit"]');
       await page.click('[data-c="edit-cut"]');

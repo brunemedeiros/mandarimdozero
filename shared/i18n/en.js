@@ -1232,9 +1232,9 @@ window.I18N_CATALOG['en'] = {
   'wizard.tier.1.label': 'Light', // MÉDIA
   'wizard.tier.2.label': 'Steady', // MÉDIA
   'wizard.tier.3.label': 'Intense', // ALTA
-  'wizard.tier.1.desc': '1 lesson per day', // ALTA
-  'wizard.tier.2.desc': '2 lessons per day', // ALTA
-  'wizard.tier.3.desc': '3+ lessons per day', // ALTA
+  'wizard.tier.1.desc': '1 lesson + review per day', // ALTA
+  'wizard.tier.2.desc': '2 lessons + review per day', // ALTA
+  'wizard.tier.3.desc': '3+ lessons + review per day', // ALTA
   'wizard.q.objective': 'What is your main goal in learning {language}?', // ALTA
   'wizard.q.level': 'What level do you want to reach?', // ALTA
   'wizard.q.days': 'Which days of the week do you want to study?', // ALTA
@@ -1259,7 +1259,13 @@ window.I18N_CATALOG['en'] = {
   'wizard.card.todayLessons': { one: '{done} / {goal} lesson', other: '{done} / {goal} lessons' }, // ALTA
   'wizard.card.estimate': 'At this pace, you will reach your goal by <strong>{date}</strong>.', // ALTA
   'wizard.card.estimateNone': 'Select at least one day of the week so we can calculate your goal.', // ALTA
-  'wizard.chip.label': { one: 'Daily goal · {done}/{goal} lesson', other: 'Daily goal · {done}/{goal} lessons' }, // ALTA
+  'wizard.chip.title': "Today's goal", // ALTA
+  'wizard.chip.lesson': 'Lesson', // ALTA
+  'wizard.chip.lessons': 'Lessons', // ALTA
+  'wizard.chip.review': 'Review', // ALTA
+  'wizard.chip.reviewTodo': 'to do', // ALTA
+  'wizard.chip.aria': { one: "Today's goal: {done} of {goal} lesson, review {review}", other: "Today's goal: {done} of {goal} lessons, review {review}" }, // ALTA
+  'wizard.chip.reviewDoneWord': 'done', // ALTA
   'auth.levelTestHint': '🎓 You said you already know the basics — check out "{title}" below to skip ahead to the next level.', // ALTA
   'auth.guestLabel': 'Guest', // ALTA
   'auth.myAccount': 'My account', // ALTA
@@ -1819,6 +1825,7 @@ window.I18N_CATALOG['en'] = {
   'admin.reports.filter.allLanguages': 'All languages', // ALTA
   'admin.reports.row.details': 'View details', // ALTA
   'admin.reports.empty': 'No reports found with this filter.', // ALTA
+  'admin.reports.none': 'No reports yet.', // ALTA
   'admin.reports.title': '⚑ Bug reports and suggestions', // ALTA
   'admin.reports.hint': 'Sent through the ⚑ flag (top bar, user menu or inside exercises). Guests can report too. Reports with no account and no email appear as "guest".', // ALTA
   'admin.reports.detail.suggestion': '💡 Suggestion', // ALTA
@@ -3226,6 +3233,8 @@ window.I18N_CATALOG['en'] = {
   'students.roster.match.text': '{conta} already has a record without an account: "{name}", with the saved classes from Google Calendar and Notion. Link the account to that record instead of creating another one?', // ALTA
   'students.roster.match.yes': 'Link to record', // ALTA
   'students.roster.match.no': 'Create a new record', // ALTA
+  'students.roster.conflict': 'The invite was accepted by {name}, who already has another record. To join the two, use "Merge into one…" under "Possible duplicates" in the Review Bank.', // ALTA
+  'students.roster.err.link': 'The record was saved, but the account could not be linked (the link must be active in this language). Try again.', // ALTA
   'students.roster.f.newTitle': 'New student', // ALTA
   'students.roster.f.editTitle': "{name}'s record", // ALTA
   'students.roster.f.name': 'Name', // ALTA
@@ -3323,6 +3332,7 @@ window.I18N_CATALOG['en'] = {
   'students.remove.title': 'Remove the link with {name}?', // ALTA
   'students.remove.text': 'Progress and history are kept. You can link again later. The person just stops appearing in your list.', // ALTA
   'students.remove.confirm': 'Remove link', // ALTA
+  'students.removeFailed': 'Could not remove the link right now. Nothing changed; please try again.', // ALTA
   'students.removed': 'Link removed.', // ALTA
   'students.ind.last': 'Last study', // ALTA
   'students.ind.lastAccess': 'last access: {when}', // ALTA
@@ -3349,6 +3359,10 @@ window.I18N_CATALOG['en'] = {
   'students.queue.new': 'new', // ALTA
   'students.queue.learning': 'learning', // ALTA
   'students.queue.review': 'to review', // ALTA
+  'students.queue.toReview': 'to review (already due)', // ALTA
+  'students.queue.upToDate': 'up to date (not due yet)', // ALTA
+  'students.queue.weakNote': '{n} weak (wrong 2+ times), also counted in the groups above', // ALTA
+  'students.n.answers': { one: '{n} answer', other: '{n} answers' }, // ALTA
   'students.queue.weak': 'weak (wrong 2+ times)', // ALTA
   'students.queue.empty': 'No cards in the queue yet.', // ALTA
   'students.block.created': 'Cards you created', // ALTA
@@ -3365,6 +3379,7 @@ window.I18N_CATALOG['en'] = {
   'students.created.cardsValue': '{total} ({n} new · {learning} learning · {review} in review · {due} due today)', // ALTA -- Etapa 7 (needs_review)
   'students.created.archived': 'Archived (not counted)', // ALTA
   'students.created.failed': 'Could not load this student\'s cards right now.', // ALTA
+  'students.recent.more': 'Show {n} more events', // ALTA
   'students.block.recent': 'Recent activity', // ALTA
   'students.recent.empty': 'No activity recorded yet.', // ALTA
   'students.block.classes': 'Classes', // ALTA
@@ -3408,6 +3423,7 @@ window.I18N_CATALOG['en'] = {
   'students.ev.tab.support-materials': 'Support materials', // ALTA
   'students.ev.tab.admin-badges': 'Admin panel', // ALTA
   'students.ev.tab.hanzi': 'Hanzi', // ALTA
+  'students.ev.tab.student-panel': 'Student', // ALTA
   'students.ev.act.vocab_lesson': 'path lesson', // ALTA
   'students.ev.act.unit_checkpoint': 'unit completed', // ALTA -- Etapa 7 (needs_review)
   'students.ev.act.flashcard_review': 'card review', // ALTA -- Etapa 7 (needs_review)
@@ -3732,7 +3748,7 @@ window.I18N_CATALOG['en'] = {
   'rb.endHelped': 'Got it with help', // ALTA
   'rb.endMissed': 'To go over again', // ALTA
   'rb.endRedo': 'Review the missed ones', // ALTA
-  'rb.endMore': '{n} more', // ALTA
+  'rb.endMore': '{n} more that are due', // ALTA
   'rb.catAria': 'Categories', // ALTA
   'rb.cat.tudo': 'All', // ALTA
   'rb.cat.palavras': 'New words and expressions', // ALTA
@@ -3790,6 +3806,7 @@ window.I18N_CATALOG['en'] = {
   'rb.none': '–', // ALTA
   'rb.oAtt': 'Attention', // ALTA
   'rb.oEmpty': 'No students in this filter.', // ALTA
+  'rb.oNoStudents': 'No students in the Bank yet. Add them in Students.', // ALTA
   'rb.oLesson': 'Class', // ALTA
   'rb.openClass': 'Open class mode', // ALTA
   'rb.popupBlocked': 'The browser blocked the print window. Allow pop-ups for this site.', // ALTA
@@ -4610,6 +4627,33 @@ window.I18N_CATALOG['en'] = {
   'gate.login.passwordLabel': 'Password', // ALTA
   'gate.login.noAccount': 'Don\'t have an account?', // ALTA
   'gate.signup.back': 'Back', // ALTA
+  'gate.plan.step': 'Your plan · {n} of {total}', // ALTA
+  'gate.plan.blockerTitle': "What's holding you back with {lang}?", // ALTA
+  'gate.plan.blockerSub': 'This helps us set up your start.', // ALTA
+  'gate.plan.blocker.start': "I don't know where to start", // ALTA
+  'gate.plan.blocker.forget': 'I forget what I learn', // ALTA
+  'gate.plan.blocker.speak': 'I freeze when I have to speak', // ALTA
+  'gate.plan.blocker.time': "I don't have time", // ALTA
+  'gate.plan.skip': 'Skip', // ALTA
+  'gate.plan.timeTitle': 'How much time a day do you want to study?', // ALTA
+  'gate.plan.timeSub': 'Every day has a new lesson and a review: the review is what makes words stick.', // ALTA
+  'gate.plan.time.1': 'About 5 minutes', // ALTA
+  'gate.plan.time.2': 'About 10 minutes', // ALTA
+  'gate.plan.time.3': '15 minutes or more', // ALTA
+  'gate.plan.later': 'You can change this later in Profile > My goals.', // ALTA
+  'gate.plan.readyTitle': 'Your plan is ready!', // ALTA
+  'gate.plan.readySub': "Here's what your study day looks like:", // ALTA
+  'gate.plan.goalLabel': 'Daily goal', // ALTA
+  'gate.plan.goal.1': '1 lesson + review (about 5 minutes)', // ALTA
+  'gate.plan.goal.2': '2 lessons + review (about 10 minutes)', // ALTA
+  'gate.plan.goal.3': '3 or more lessons + review (15 minutes or more)', // ALTA
+  'gate.plan.whyLabel': 'For what holds you back', // MÉDIA
+  'gate.plan.why.start': 'No need to plan anything: the lessons go in the right order, one at a time.', // ALTA
+  'gate.plan.why.forget': 'Review brings each word back on the right day, before you forget it.', // ALTA
+  'gate.plan.why.speak': 'Every word has audio, so you can listen and repeat from lesson one.', // ALTA
+  'gate.plan.why.time': 'A lesson fits in a coffee break.', // ALTA
+  'gate.plan.firstLabel': 'First lesson', // ALTA
+  'gate.plan.start': 'Start the first lesson', // ALTA
   'gate.signup.step': 'Step {n} of 3', // ALTA
   'gate.signup.haveAccount': 'Already have an account?', // ALTA
   'gate.signup.loginLink': 'Log in', // ALTA
@@ -4655,6 +4699,8 @@ window.I18N_CATALOG['en'] = {
   'novidades.alunosCadastro.text': 'Use "+ New student" to create a record for someone who has no account yet and send them a link of their own. When they accept, their account is linked to the record automatically. The Review Bank is now just for cards.', // ALTA
   'novidades.engajamento4w.title': 'Engagement over 7 days or 4 weeks', // ALTA
   'novidades.engajamento4w.text': 'In the Engagement block of the Overview, choose "4 weeks" to see who studied little or a lot over the last month, in 4 bands: none, low, medium and high.', // ALTA
+  'novidades.metaRevisao.title': 'Your goal now includes review', // ALTA
+  'novidades.metaRevisao.text': 'Today\'s goal has two parts: the new lesson and the review. It is complete when both are done, because review is what makes words stick.', // ALTA
   'novidades.fichaAulas.title': 'The student profile is now complete', // ALTA
   'novidades.fichaAulas.text': 'The profile now shows the classes taken, attendance, the homework from the last class, the next class and buttons for Meet and the notebook.', // ALTA
   'novidades.muralAluna.title': 'Your board has new shortcuts', // ALTA
@@ -4708,12 +4754,13 @@ window.I18N_CATALOG['en'] = {
   'progImp.errExpired': 'That code is more than 60 days old. Create a new one on the old study page.', // ALTA
   'progImp.errEmpty': 'That code has no studied items.', // ALTA
   'progImp.errNetwork': 'I could not check it right now. Try again in a moment.', // ALTA
+  'progImp.errSave': 'I could not confirm the progress was saved. Nothing was marked as brought; try again in a moment.', // ALTA
   'progImp.found': 'I found {n} of {total} items', // ALTA
   'progImp.rowEnter': 'Will be marked as "already studied"', // ALTA
   'progImp.rowLearning': 'Still learning (unchanged)', // ALTA
   'progImp.rowHas': 'Already have history here (unchanged)', // ALTA
   'progImp.rowMissing': 'Not found here', // ALTA
-  'progImp.safe': 'Nothing is deleted or replaced. It gives no XP. You can bring it again without duplicating anything.', // ALTA
+  'progImp.safe': 'Nothing is deleted or replaced. It gives no XP. You can bring it again without duplicating anything. The progress applies to the main card; the reverse (and other blanks) start from zero.', // ALTA
   'progImp.confirm': { one: 'Bring {n} item', other: 'Bring {n} items' }, // ALTA
   'progImp.doneTitle': { one: 'Done! {n} item brought', other: 'Done! {n} items brought' }, // ALTA
   'progImp.doneBody': 'They show up again in Review when each one is due, as if you had studied them here.', // ALTA

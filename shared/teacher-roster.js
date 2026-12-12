@@ -46,7 +46,8 @@ function rosterGroups(){
 // Abas internas (Com conta | Ainda sem conta | Ex-alunos).
 function rosterTabsHTML(aba, nConta){
   const g = rosterGroups();
-  const b = (k, label, n) => `<button type="button" data-alunos-aba="${k}" aria-pressed="${aba === k ? 'true' : 'false'}">${tsuEsc(label)} (${n})</button>`;
+  // Ex-alunos com 0 fica apagado (2026-12-10); "Ainda sem conta" fica sempre clicável: é onde a professora cadastra.
+  const b = (k, label, n) => `<button type="button" data-alunos-aba="${k}" aria-pressed="${aba === k ? 'true' : 'false'}"${k === 'ex' && !n && aba !== k ? ' disabled' : ''}>${tsuEsc(label)} (${n})</button>`;
   return `<div class="p-seg" role="toolbar" aria-label="${tsuEsc(t('students.roster.tabs.aria'))}">${b('conta', t('students.roster.tab.account'), nConta)}${b('semconta', t('students.roster.tab.noAccount'), g.semConta.length)}${b('ex', t('students.roster.tab.former'), g.ex.length)}</div>`;
 }
 
@@ -84,7 +85,10 @@ function rosterTableHTML(aba, busca){
     const actions = aba === 'ex'
       ? `<button type="button" class="outline secondary p-pequeno" data-roster-editar="${tsuEsc(f.id)}">${tsuEsc(t('students.roster.edit'))}</button>`
       : `<button type="button" class="p-pequeno" data-roster-convidar="${tsuEsc(f.id)}">${tsuEsc(t('students.roster.invite'))}</button><button type="button" class="outline secondary p-pequeno" data-roster-editar="${tsuEsc(f.id)}">${tsuEsc(t('students.roster.edit'))}</button>`;
-    return `<tr data-roster-linha="${tsuEsc(f.id)}"><td><strong>${tsuEsc(f.name)}</strong><br><span class="p-subtitulo">${tsuEsc(sub)}</span></td>
+    // P-128 (181): o link desta ficha foi aceito por uma conta que já estava em outra ficha; a ficha continua sem conta.
+    const conflito = aba !== 'ex' && f.invite_conflict && f.invite_conflict.name
+      ? `<br><span class="roster-aviso" data-roster-conflito>${tsuEsc(t('students.roster.conflict', { name: f.invite_conflict.name }))}</span>` : '';
+    return `<tr data-roster-linha="${tsuEsc(f.id)}"><td><strong>${tsuEsc(f.name)}</strong><br><span class="p-subtitulo">${tsuEsc(sub)}</span>${conflito}</td>
       <td>${tsuLangLabel(f.language_app_key)}</td><td>${rosterChipsHTML(f.agenda_names)}</td>
       ${aba === 'ex' ? '' : `<td class="roster-esperando">${waiting ? tsuEsc(waiting) : '—'}</td>`}
       <td><div class="roster-acoes">${actions}</div></td></tr>`;
@@ -244,7 +248,15 @@ async function rosterSave(d, thenInvite){
   const linkTo = val('link_to');
   if (linkTo){
     const { error } = await supabaseClient.rpc('link_review_bank_student', { p_bank_student_id: r.data.id, p_student_id: linkTo });
-    if (error) console.error('Erro ao ligar a conta à ficha:', error);
+    if (error){
+      // P-129: a ficha foi salva, mas a conta não se ligou; diz na janela em vez de mostrar "Ficha salva".
+      console.error('Erro ao ligar a conta à ficha:', error);
+      f.id = r.data.id;
+      err.textContent = t('students.roster.err.link');
+      d.querySelectorAll('button').forEach(b => { b.disabled = false; });
+      await rosterLoad(); rosterRerender();
+      return;
+    }
   }
   await supabaseClient.rpc('teacher_refresh_waiting');
   d.close();
