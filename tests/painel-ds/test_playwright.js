@@ -155,7 +155,7 @@ const COR = { fr: { light: { marca: 'rgb(52, 152, 214)', botao: 'rgb(40, 121, 17
     const txt = fs.readFileSync(path.join(ROOT, f), 'utf8');
     check(`${f} carrega pico.painel, tokens e componentes, nessa ordem`, /pico\.painel\.css[\s\S]*painel-tokens\.css[\s\S]*painel-componentes\.css/.test(txt));
     // Desde a Etapa 3 da abertura mais leve (2026-12-12) o painel-ui.js vem pelo carregador do painel, não pelo index.html.
-    check(`${f} carrega painel-ui.js (pelo carregador do painel)`, /shared\/painel-carregador\.js/.test(txt) && /'painel\/painel-ui'/.test(fs.readFileSync(path.join(ROOT, 'shared/painel-carregador.js'), 'utf8')));
+    check(`${f} carrega painel-ui.js (pelo carregador do painel)`, /shared\/painel-carregador\.js/.test(txt) && /'painel\/painel-ui'/.test(fs.readFileSync(path.join(ROOT, 'shared/painel-arquivos.js'), 'utf8')));
   }
   check('index.html (home) não carrega o CSS do painel', !/shared\/painel\//.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')));
   await browser.close(); server.close();
