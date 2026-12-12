@@ -1,6 +1,6 @@
 # Plano: CSS repetido dos `index.html` para `shared/`
 
-Situação: **etapas 0, 1, 2a, 2b e 3 feitas (2026-11-24 a 2026-12-10).** Cada etapa só começa com a autorização da autora.
+Situação: **etapas 0, 1, 2a, 2b, 3 e 4 feitas (2026-11-24 a 2026-12-10).** Cada etapa só começa com a autorização da autora.
 Lista das diferenças fr x zh que vieram antes deste plano, e o que já foi decidido sobre elas: `docs/css-comum/diferencas-fr-zh.md`.
 
 ## Por que
@@ -69,7 +69,7 @@ mapa com as linhas do dia.
 | 2a (FEITA, 2026-11-30) | Revisão e Decks (total de hoje, faixa da professora, navegador de Decks, janelas da Revisão), 510 linhas, agora em `shared/revisao-decks.css` | baixo |
 | 2b (FEITA, 2026-12-09) | Perfil (acabamento), Configurações no Design System, painéis da Professora e do Aluno (Minhas aulas, registro de aula, Mural, sino da professora, convite), 468 linhas, agora em `shared/paineis-config.css` (fr, zh e pt) | baixo |
 | 3 (FEITA, 2026-12-10) | Progresso, Meu Perfil, Amigos, Ranking e a janela do perfil público (base dessas telas), 279 linhas do meio do 3º `<style>`, agora em `shared/progresso-ranking.css` (fr, zh e pt). Feita inteira por decisão da autora (2026-12-10): a divisão em 3a e 3b, sugerida antes, partia de uma leitura errada do mapa (o trecho de 670 linhas inclui a etapa 4 e um pedaço da Revisão) | baixo |
-| 4 | Perfil, Admin, Perfil público, Configurações | médio |
+| 4 (FEITA, 2026-12-10) | Blocos antigos do Admin (Badges, Reports, Analytics), perfil público, janelas Editar perfil e Reportar, Preferências, Configurações, Revisões e preferências de notificação, 345 linhas do 3º `<style>` (logo depois da etapa 3), agora em `shared/perfil-conta-admin.css` (fr, zh e pt) | médio |
 | 5 | Meta de estudo, avisos, toasts, sino, menu no celular | médio |
 | 6 | Lição e Revisão (parte misturada com as regras de pinyin do zh) | médio |
 | 6b (nova, pedida pela autora em 2026-12-10) | Começo da página: topo, abas, barra de baixo do celular, menu lateral, trilha em lista e mapa (cerca de 430 linhas em 7 trechos do 1º `<style>`; o mapa de 2026-12-10 mostra quais) | médio (é a 1ª coisa que toda tela mostra) |
