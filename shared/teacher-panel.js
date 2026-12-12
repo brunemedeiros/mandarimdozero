@@ -25,9 +25,10 @@ function switchTeacherPanelSection(section){
   // Vale a ÚLTIMA seção pedida enquanto espera (uma espera só, não monta duas vezes).
   if (!TEACHER_PANEL_SECTIONS.includes(section)) section = 'students';
   TEACHER_PANEL_STATE.section = section;
-  if (typeof painelPronto === 'function' && !painelPronto()){
+  if (typeof painelPronto !== 'function' || !painelPronto()){
     // a aba clicada já fica marcada enquanto os textos chegam (o clique não parece perdido)
     document.querySelectorAll('[data-teacher-section]').forEach(btn => { const on = btn.dataset.teacherSection === section; btn.classList.toggle('is-active', on); btn.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    if (typeof quandoPainelPronto !== 'function'){ showToast(t('painel.loadFailed')); return; } // nem o carregador chegou
     if (!TEACHER_PANEL_STATE.waitingI18n){
       TEACHER_PANEL_STATE.waitingI18n = true;
       quandoPainelPronto(() => { TEACHER_PANEL_STATE.waitingI18n = false; switchTeacherPanelSection(TEACHER_PANEL_STATE.section); },

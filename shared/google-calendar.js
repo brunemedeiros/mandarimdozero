@@ -42,6 +42,7 @@ const GCAL_RETURN = (function(){
     const guardado = (typeof window !== 'undefined' && window.__OAUTH_HREF) || '';
     const r = gcalParseReturn(guardado || location.href);
     if (r && !guardado) history.replaceState(history.state, '', r.clean);
+    if (r && guardado) delete window.__OAUTH_HREF; // lido: não fica guardado na página
     return r;
   } catch (e) { return null; }
 })();

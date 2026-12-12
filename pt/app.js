@@ -463,7 +463,7 @@ const switchTab = createTabSwitcher({
     progress: renderProgressView,
     profile: renderProfileView,
     settings: renderSettingsView,
-    'admin-badges': () => comPainel(() => renderAdminPanelView()), // código do painel só ao abrir (shared/painel-carregador.js)
+    'admin-badges': () => comPainel(() => renderAdminPanelView(), 'admin-badges'), // código do painel só ao abrir (shared/painel-carregador.js)
     'my-flashcards': renderMyFlashcardsView,
     'teacher-panel': renderTeacherPanelView,
     'student-panel': renderStudentPanelView,
