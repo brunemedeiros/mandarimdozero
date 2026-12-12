@@ -43,6 +43,7 @@ for (const site of ['fr', 'zh', 'pt']){
 const ABAS = { fr: ['path', 'review', 'conjugaison', 'profile', 'leaderboard', 'friends', 'progress', 'goals', 'settings', 'student-panel', 'my-flashcards', 'dictation', 'challenges', 'my-class-logs'],
   zh: ['path', 'review', 'profile', 'leaderboard', 'friends', 'progress', 'goals', 'settings', 'student-panel', 'my-flashcards', 'hanzi', 'my-class-logs'],
   pt: ['path', 'review', 'profile', 'leaderboard', 'friends', 'progress', 'settings', 'student-panel', 'my-flashcards', 'my-class-logs'] };
+const BASE = (process.env.BASE || '').replace(/\/$/, '');
 const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
 
 (async () => {
@@ -56,7 +57,8 @@ const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
     page.on('pageerror', e => errors.push(e.message));
     page.on('dialog', d => d.accept());
     page.on('request', r => { if (/i18n\/[\w-]+-painel\.js/.test(r.url())) painelReqs.push(r.url().replace(/^.*\//, '')); });
-    await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
+    // BASE=https://app.profbrune.com.br roda as mesmas visitas no site publicado (cópia limpa), só com a rede do Supabase falsa.
+    await page.route(r => !/^https?:\/\/(localhost|127\.0\.0\.1)/.test(r.href) && !(BASE && r.href.startsWith(BASE)), r => r.abort());
     await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase|\/shared\/vendor\/supabase-js/, r => r.fulfill({ contentType: 'text/javascript', body: STUB }));
     await page.addInitScript((flag) => { try { sessionStorage.setItem('guest_mode', '1'); if (flag) localStorage.setItem('i18n-painel', '1'); } catch (e) {} }, !!initFlag);
     // Toda chamada de t()/tp() com chave do painel fica registrada (é a chave que apareceria crua para quem não tem o arquivo).
@@ -70,7 +72,7 @@ const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
       };
       document.addEventListener('readystatechange', wrap); const iv = setInterval(() => { wrap(); if (window.t && window.t.__wrapped) clearInterval(iv); }, 1);
     }, PANEL_KEYS);
-    await page.goto(`http://127.0.0.1:${port}/${site}/index.html`);
+    await page.goto(`${BASE || `http://127.0.0.1:${port}`}/${site}/index.html`);
     await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && CURRENT_USER === false && typeof applyRoleNavUI === 'function', null, { timeout: 20000 });
     const ev = (fn, arg) => page.evaluate(fn, arg);
     const login = async (who) => {
@@ -124,11 +126,15 @@ const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
     await P.page.waitForFunction(() => panelI18nReady() && document.querySelector('#admin-students-content') && document.querySelector('#admin-students-content').innerText.trim().length > 20, null, { timeout: 15000 });
     await P.page.waitForTimeout(600);
     check(`${site} professora: arquivo do painel baixado (${lang})`, P.painelReqs.includes('pt-BR-painel.js') && (lang === 'pt-BR' || P.painelReqs.includes('en-painel.js')), P.painelReqs);
-    for (const sec of ['students', 'flashcards', 'classlogs', 'materials']){
-      await P.ev((s) => switchTeacherPanelSection(s), sec);
+    for (const sec of ['students', 'flashcards', 'bank', 'classlogs', 'materials', 'mural']){
+      await P.ev((s) => { if (s === 'bank'){ const h0 = hasPermission; hasPermission = (k) => k === 'review_bank' || h0(k); TEACHER_PANEL_STATE.cardsSub = 'bank'; s = 'flashcards'; } else TEACHER_PANEL_STATE.cardsSub = 'cards'; switchTeacherPanelSection(s); }, sec);
       await P.page.waitForTimeout(700);
       const raw = await P.rawKeys();
       check(`${site} professora: seção ${sec} sem chave crua`, raw.length === 0, raw);
+      if (sec === 'bank'){
+        const shown = await P.ev(() => { const el = document.getElementById('admin-reviewbank-content'); return !!el && el.style.display !== 'none' && el.innerText.trim().length > 20; });
+        check(`${site} professora: Banco de Revisão aberto de verdade`, shown);
+      }
     }
     const flag = await P.ev(() => localStorage.getItem('i18n-painel'));
     check(`${site} professora: aparelho marcado para baixar o painel já na abertura`, flag === '1', flag);
@@ -139,7 +145,7 @@ const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
     await Ad.login('A');
     await Ad.ev(() => switchTab('admin-badges'));
     await Ad.page.waitForFunction(() => panelI18nReady(), null, { timeout: 15000 });
-    for (const sec of ['overview', 'analytics', 'notifications', 'reports', 'premium']){
+    for (const sec of ['overview', 'analytics', 'notifications', 'reports', 'premium', 'privacy']){
       await Ad.ev((s) => switchAdminPanelSection(s), sec);
       await Ad.page.waitForTimeout(700);
       const raw = await Ad.rawKeys();

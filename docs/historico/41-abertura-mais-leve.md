@@ -12,7 +12,7 @@ arquivos um a um).
 | 2 | Cópia publicada sem comentários e espaços (.js e .css) | ~3 s | baixo a médio | aprovada (2026-11-28) |
 | 3 | Painéis Admin/Professora só ao abrir a aba | ~0,5 a 0,8 s (estimado) | médio | ADIADA pela dona (2026-11-30); mapa abaixo |
 | 4 | Conjugação (fr) e Hanzi Writer (zh) só na hora do uso; Ditados e Desafios ficaram fora (a lição e a trilha usam) | fr ~54 KB (~0,3 s, estimado); zh ~0 s no 4G lento, mas o zh deixa de esperar o jsdelivr | médio | zh feito e NÃO publicado (dona, 2026-12-10); fr não feito |
-| 5 | Catálogo de textos por área (aluna x painel); no site em inglês, o pt-BR sem travar a abertura | parte B: -27 KB por aluna, tempo de abertura igual no 4G lento | médio | parte B feita na branch (2026-12-12), aguarda a dona decidir publicar; parte A pendente até o /pt abrir |
+| 5 | Catálogo de textos por área (aluna x painel); no site em inglês, o pt-BR sem travar a abertura | parte B: -27 KB por aluna, tempo de abertura igual no 4G lento | médio | parte B NO AR (PR #675, 2026-12-12, conferido no site publicado); parte A pendente até o /pt abrir |
 
 ## Etapa 2: cópia publicada limpa
 
@@ -154,4 +154,9 @@ os alunos (hoje só 5 contas usam o site em inglês).
   e 27,2 KB (en), só para professora/admin. Abertura como aluna no "4G lento" (servidor local com gzip, Pixel 7, mediana de 7): fr 10,46 x 10,47 s,
   zh 9,68 x 9,69 s; sem diferença mensurável (o catálogo chega em paralelo com ~200 arquivos). O ganho é de dados baixados na 1ª visita e,
   sobretudo, para o futuro: texto novo de painel não pesa mais para a aluna.
+
+**No ar (PR #675, mesclado em 2026-12-12)**: publicação do GitHub verde e site conferido. Os arquivos `pt-BR-painel.js` e `en-painel.js`
+respondem; o `pt-BR.js` publicado não tem mais os textos do painel; visitante em fr, zh e pt não baixa o arquivo do painel. O teste
+`tests/i18n-painel/test_playwright.js` aceita `BASE=https://app.profbrune.com.br` e faz as mesmas visitas no site publicado (cópia limpa),
+com a rede do Supabase falsa: 109/109 em 2026-12-12, já com o Banco de Revisão, o Mural e a aba Privacidade (antes o teste não passava por eles).
 
