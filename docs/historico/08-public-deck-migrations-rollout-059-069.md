@@ -747,3 +747,14 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
 - P-131: `teacher_card_invite_link`, `teacher_roster` e `teacher_refresh_waiting` exigem também `has_permission('review_bank')` (a autora tem: papel teacher).
 - Teste local `test_181` 4/4; 117 45/45, 133 12/12, 134 6/6, 138 9/9, 173 10/10, 176 11/11.
 - Staging e produção em 2026-12-10 (produção autorizada pela autora: "pode aplicar a 181 e publicar"; base conferida igual antes de aplicar).
+
+## 174_gcal_list_drop_removed (agenda apagada no Google continuava na lista, 2026-12-09/10; opção B da autora)
+
+- Problema: `gcal_save_calendars` (117) só acrescentava e renomeava; a agenda "Aulas · Prof. Brune", apagada pela autora no Google, seguia na lista.
+- Conserto: depois de gravar a lista nova, sai da lista a agenda DESMARCADA (`enabled = false`) que não veio do Google. Marcada fica (a leitura
+  avisa do erro); lista vazia não tira nada; eventos e aulas não mudam; vale também na reconexão (`gcal_save_connection`). Não mexe na regra da 180
+  (que olha só agendas lidas, ou seja, marcadas).
+- Staging `20261209230102` (2026-12-09); produção `20261210031510` (2026-12-10, ok da autora; função conferida igual à da 117 antes de aplicar).
+- Teste `tests/google-agenda-lista/teste_staging.sql` (transação desfeita), igual nos dois: lista vazia não tira nada, desmarcada sumida sai, marcada
+  fica, nova entra, outra conta intacta, conta comum sem permissão. Conferido com a autora: depois de "Atualizar lista de agendas", só ficaram as 2 agendas reais.
+- PR #642. Registro também em `docs/historico/36-auditoria-seguranca-2026-11.md`.

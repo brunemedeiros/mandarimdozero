@@ -4203,6 +4203,7 @@ window.I18N_CATALOG['en'] = {
   'panel.gcal.assign': 'Save', // ALTA
   'panel.gcal.ignore': 'Not a lesson', // ALTA
   'panel.gcal.remember': 'Remember for future events from this person (or with this title)', // ALTA
+  'panel.gcal.calendarGone': 'calendar no longer in the list', // ALTA
   'panel.gcal.noTitle': '(no title)', // ALTA
   'panel.gcal.noAccountGroup': 'Students without a site account', // ALTA
   'panel.gcal.cancelledHint': 'This event was deleted or canceled in Google. The lesson stays on the site with everything you recorded.', // ALTA
