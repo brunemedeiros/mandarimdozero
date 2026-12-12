@@ -6,7 +6,7 @@ quais foram resolvidas, move essas para "Resolvidas" e acrescenta as novas.
 
 Formato de cada linha: `- [P-NNN] [desde DD/MM] [Severo já no ar | Severo corrigir antes de ligar | Médio | Leve] #PR · o problema · onde (arquivo:linha) · como conferir que foi resolvido`
 
-Atualizado em: 11/12
+Atualizado em: 12/12
 
 ## Conversa "Banco de Revisão" · https://claude.ai/code/session_01MbTyCoU1yEuwCeRkWS9maB
 - [P-077] [desde 03/12] [Leve] #599 · o link "Trazer meu progresso" só aparece junto da faixa dos cartões da professora, que some com 0 cartões para hoje: quem já fez os do dia (ou tem tudo agendado) não acha onde colar o código, nem o "Trazer de novo" · `shared/core/revisao-decks.js:638-643` (faixa nula em `:214`) · resolvido quando o link aparecer também sem a faixa (ou a autora aceitar)
@@ -60,7 +60,6 @@ Atualizado em: 11/12
 - [P-138] [desde 11/12] [Médio] #646 · só a caixa "Meta de hoje" exige lição + revisão; as bolinhas da semana, o cartão "hoje" e a meta semanal da aba Metas continuam contando só lições (aluna que faz a lição e não revisa vê "revisão a fazer" na Estudo e "meta cumprida" nas Metas); `zh.reminder.body` ainda fala só de lições · `shared/wizard.js:115`, `:371`, `:393`, `shared/core/quase-iguais-chaves.js:80` · perguntar à Brune se a decisão de 04/12 vale só para a caixa; resolvido quando as telas ficarem coerentes
 - [P-143] [desde 11/12] [Leve] #646 · a janela "Sua meta agora inclui a revisão" usa `blocker` vazio como sinal de "meta antiga": conta nova que pulou o plano ou convidado também a recebe · `shared/wizard.js:456-460` · resolvido quando usar outro sinal (ex.: data da meta) ou a autora aceitar
 - [P-144] [desde 11/12] [Leve] #646 · o plano guardado em `localStorage` (`onboarding-plan`) vale 3 dias e só no aparelho: quem confirma o e-mail em outro aparelho perde o plano em silêncio · `shared/wizard.js:~506` · resolvido quando a autora aceitar ou o plano for guardado na conta
-- [P-145] [desde 11/12] [Leve] #646 · referência velha dos testes: o estado de configurações ganhou `blocker: null` e `tests/paridade-sites/test_conjugacao.js` (344 -> 332), `test_desafios.js` (2331 -> 1686/2333), `test_ditados.js` (807 -> 784) e `test_modulos_niveis.js` (91 -> 86) falham só por esse campo; o "depois" está certo · `tests/paridade-sites/` (referências "estado") · resolvido quando as referências incluírem `blocker: null` e voltarem a passar
 
 ## Conversa "CSS comum" · https://claude.ai/code/session_01W7mkF8MHL2Ssp2Vm5zqi4N
 - [P-158] [desde 11/12] [Leve] #656 · referência velha do teste: `tests/i18n/test_i18n_unit.js` procura o bloco CSS de Amigos dentro de `fr/index.html` e `zh/index.html`, mas ele foi para `shared/progresso-ranking.css`; 2 falhas (fr e zh) · `tests/i18n/test_i18n_unit.js:607-608` · resolvido quando o teste ler o CSS compartilhado
@@ -78,6 +77,7 @@ Atualizado em: 11/12
 - (11/12) #644: conferir na produção se `get_teacher_student_overview` é igual à 173 e se `review_bank_requests.decision_note` existe.
 
 ## Resolvidas (ficam 7 dias e saem)
+- [P-145] resolvida em 12/12 · #668 · `plano-entrada-neutro.js` tira `blocker` dos dois lados; conjugação 344/344, desafios 2333/2333, ditados 807/807, módulos e níveis 91/91
 - [P-075] [P-074] resolvidas em 11/12 · #644 · a releitura do progresso antes de montar o plano e o "Pronto" só com save conferido (mas ver P-137)
 - [P-079] [P-080] [P-003] [P-027] [P-070] [P-089] resolvidas em 11/12 · #644 (conforme o texto do PR e o ajudante; P-070 deixou uma ponta, ver P-148)
 - [P-117] [P-118] [P-119] resolvidas em 11/12 · #649 · marca `bankEvIds` no cartão e nota mais próxima; `test_semear_aula` 41/41
