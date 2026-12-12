@@ -14,7 +14,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
 });
 let passed = 0, failed = 0;
-const PT = fs.readFileSync(path.join(ROOT, 'shared/i18n/pt-BR.js'), 'utf8');
+const PT = fs.readFileSync(path.join(ROOT, 'shared/i18n/pt-BR.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'shared/i18n/pt-BR-painel.js'), 'utf8'); // + textos do painel (2026-12-12)
 const t_ = (k) => (new RegExp(`'${k.replace('.', '\\.')}': '([^']*)'`).exec(PT) || [])[1];
 const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FALHOU:', n, x !== undefined ? JSON.stringify(x) : ''); } };
 

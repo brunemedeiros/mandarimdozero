@@ -3,7 +3,8 @@
 const fs = require('fs'), path = require('path');
 const { check, summary } = require('../fase-g/harness');
 const root = path.join(__dirname, '../..');
-const cat = (f) => { global.window = {}; eval(fs.readFileSync(path.join(root, 'shared/i18n', f + '.js'), 'utf8')); return window.I18N_CATALOG[f]; };
+// catálogo inteiro = <lang>.js + <lang>-painel.js (os textos do Banco moram no do painel desde 2026-12-12)
+const cat = (f) => { global.window = {}; eval(fs.readFileSync(path.join(root, 'shared/i18n', f + '.js'), 'utf8')); eval(fs.readFileSync(path.join(root, 'shared/i18n', f + '-painel.js'), 'utf8')); return Object.assign({}, window.I18N_CATALOG[f], window.I18N_CATALOG_PAINEL[f]); };
 const pt = cat('pt-BR'), en = cat('en');
 const src = ['shared/review-bank.js', 'shared/review-bank-class.js', 'shared/review-bank-import.js'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
 const used = new Set([...src.matchAll(/rbt\('([A-Za-z0-9_.]+)'(?!\s*\+)/g)].map(m => m[1]).filter(k => !k.endsWith('.')));
