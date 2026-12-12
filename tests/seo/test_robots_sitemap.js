@@ -45,6 +45,27 @@ for (const loc of locs) {
   check(`${loc}: não está bloqueado no robots.txt`, !bloqueado('/' + rel), bloqueios);
 }
 
+// ---------- etapas C e D: canonical apontando para a própria página e títulos ----------
+// Cada página do sitemap diz ao Google qual é o seu endereço oficial (sem ?utm, sem index.html).
+for (const loc of locs) {
+  const rel = loc.slice(BASE.length);
+  const arq = rel === '' || rel.endsWith('/') ? rel + 'index.html' : rel;
+  if (!fs.existsSync(path.join(ROOT, arq))) continue;
+  const html = ler(arq);
+  const can = [...html.matchAll(/<link\s+rel="canonical"\s+href="([^"]+)"/gi)].map(m => m[1]);
+  check(`${loc}: tem 1 canonical`, can.length === 1, can);
+  check(`${loc}: o canonical aponta para ela mesma`, can[0] === loc, can[0]);
+  const titulo = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
+  check(`${loc}: tem título`, titulo.trim().length > 0);
+}
+// As 4 páginas principais: título entre 30 e 65 letras (o Google corta os longos e os curtos dizem pouco).
+for (const arq of ['index.html', 'fr/index.html', 'zh/index.html', 'pt/index.html']) {
+  const titulo = ((ler(arq).match(/<title>([^<]*)<\/title>/) || [])[1] || '').replace(/&[a-z]+;/g, ' ');
+  check(`${arq}: título com 30 a 65 letras ("${titulo}")`, titulo.length >= 30 && titulo.length <= 65, titulo.length);
+}
+// A página inicial não fala só de francês e chinês no título (decisão da dona, D3).
+check('index.html: título neutro, sem citar só francês e chinês', !/franc|chin|mandarim/i.test((ler('index.html').match(/<title>([^<]*)<\/title>/) || [])[1] || ''));
+
 // ---------- páginas com noindex continuam legíveis pelo Google ----------
 for (const arq of ['ajuda/index.html', 'contrato/index.html', 'sair-cartoes/index.html', 'sair-lembretes/index.html']) {
   if (!fs.existsSync(path.join(ROOT, arq))) continue;

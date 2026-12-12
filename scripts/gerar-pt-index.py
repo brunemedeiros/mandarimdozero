@@ -71,16 +71,17 @@ def gerar(fr):
     s = s[:i] + '          <!-- Idioma da interface: o /pt só tem site em inglês (sem seletor). -->\n' + s[j:]
     # Cabeçalho, nome e textos em inglês
     for a, b in [
-        ('<title>Francês com Prof. Brune</title>', '<title>Portuguese with Prof. Brune</title>'),
+        ('<title>Aprenda francês online · Prof. Brune</title>', '<title>Learn Brazilian Portuguese online · Prof. Brune</title>'),
+        ('<link rel="canonical" href="https://app.profbrune.com.br/fr/">', '<link rel="canonical" href="https://app.profbrune.com.br/pt/">'),
         ('<meta name="theme-color" content="#3498D6">', '<meta name="theme-color" content="#009C3B">'),
         ('<meta name="apple-mobile-web-app-title" content="Francês">', '<meta name="apple-mobile-web-app-title" content="Portuguese">'),
         ('<meta name="description" content="Aprenda francês com Prof. Brune">', '<meta name="description" content="Learn Brazilian Portuguese with Prof. Brune">'),
-        ('<meta property="og:title" content="Francês com Prof. Brune">', '<meta property="og:title" content="Portuguese with Prof. Brune">'),
+        ('<meta property="og:title" content="Aprenda francês online · Prof. Brune">', '<meta property="og:title" content="Learn Brazilian Portuguese online · Prof. Brune">'),
         ('<meta property="og:description" content="Aprenda francês com Prof. Brune">', '<meta property="og:description" content="Learn Brazilian Portuguese with Prof. Brune">'),
         ('<meta property="og:url" content="https://app.profbrune.com.br/fr/">', '<meta property="og:url" content="https://app.profbrune.com.br/pt/">'),
         ('<meta property="og:image" content="https://app.profbrune.com.br/fr/icons/icon-512.png">', '<meta property="og:image" content="https://app.profbrune.com.br/pt/icons/icon-512.png">'),
         ('<meta property="og:locale" content="pt_BR">', '<meta property="og:locale" content="en_US">'),
-        ('<meta name="twitter:title" content="Francês com Prof. Brune">', '<meta name="twitter:title" content="Portuguese with Prof. Brune">'),
+        ('<meta name="twitter:title" content="Aprenda francês online · Prof. Brune">', '<meta name="twitter:title" content="Learn Brazilian Portuguese online · Prof. Brune">'),
         ('<meta name="twitter:description" content="Aprenda francês com Prof. Brune">', '<meta name="twitter:description" content="Learn Brazilian Portuguese with Prof. Brune">'),
         ('<meta name="twitter:image" content="https://app.profbrune.com.br/fr/icons/icon-512.png">', '<meta name="twitter:image" content="https://app.profbrune.com.br/pt/icons/icon-512.png">'),
         ('     apps.fr.description. -->', '     apps.pt.description. -->'),
