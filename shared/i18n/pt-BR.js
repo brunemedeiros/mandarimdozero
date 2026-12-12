@@ -4222,6 +4222,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'panel.gcal.assign': 'Salvar',
   'panel.gcal.ignore': 'Não é aula',
   'panel.gcal.remember': 'Lembrar para os próximos eventos desta pessoa (ou com este título)',
+  'panel.gcal.calendarGone': 'agenda que saiu da lista',
   'panel.gcal.noTitle': '(sem título)',
   'panel.gcal.noAccountGroup': 'Alunos sem conta no site',
   'panel.gcal.cancelledHint': 'Este evento foi apagado ou cancelado no Google. A aula continua no site com tudo o que você registrou.',
