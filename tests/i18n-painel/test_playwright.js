@@ -1,0 +1,161 @@
+// Guarda da separação dos textos dos PAINÉIS (Etapa 5, parte B, da "abertura mais leve"; pedido da dona em 2026-12-12;
+// docs/historico/41-abertura-mais-leve.md). Os textos que só a professora e a admin veem moram em
+// shared/i18n/pt-BR-painel.js / en-painel.js e só são baixados por elas. Este teste confere:
+//   1. cada chave está no arquivo certo (scripts/i18n-painel.js; se falhar: node scripts/i18n-painel.js --gravar);
+//   2. a ALUNA (fr, zh e pt) passa por todas as abas sem baixar o arquivo do painel e sem nenhum texto do painel pedido
+//      à t() (senão ela veria a chave crua, ex.: "rb.struggle.title");
+//   3. a PROFESSORA e a ADMIN recebem o arquivo e veem o painel sem chave crua (pt-BR e, no /pt, en).
+// Rodar: node tests/i18n-painel/test_playwright.js
+const { chromium } = require(require.resolve('playwright', { paths: [process.env.NODE_PATH || '/opt/node22/lib/node_modules'] }));
+const http = require('http'), fs = require('fs'), path = require('path'), vm = require('vm');
+const ROOT = path.resolve(__dirname, '..', '..');
+const { planejar } = require(path.join(ROOT, 'scripts', 'i18n-painel.js'));
+const STUB = /const STUB = `([\s\S]*?)`;/.exec(fs.readFileSync(path.join(ROOT, 'tests/fase-i/test_playwright.js'), 'utf8'))[1];
+// Rede do painel (papéis, permissões, RPCs) do teste do Painel da professora: mesmo stub, sem cópia.
+const PANEL_STUB = /const PANEL_STUB = (\(who\) => \{[\s\S]*?\n\});\n/.exec(fs.readFileSync(path.join(ROOT, 'tests/painel-professora/test_playwright.js'), 'utf8'))[1];
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(ROOT, p);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+});
+let passed = 0, failed = 0;
+const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FALHOU:', n, x !== undefined ? JSON.stringify(x).slice(0, 600) : ''); } };
+
+// ---- 1. cada chave no arquivo certo ----
+const plano = planejar();
+check('scripts/i18n-painel.js: nenhuma chave no arquivo errado (se falhar: node scripts/i18n-painel.js --gravar)', plano.erros.length === 0,
+  plano.erros.slice(0, 10).map(e => `${e.lang} ${e.k} -> ${e.para}`));
+const cat = (f, glob) => { const s = { window: {} }; s.window = s; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'shared/i18n', f), 'utf8'), s); return s[glob]; };
+const PAINEL_PT = cat('pt-BR-painel.js', 'I18N_CATALOG_PAINEL')['pt-BR'];
+const PAINEL_EN = cat('en-painel.js', 'I18N_CATALOG_PAINEL').en;
+const ALUNA_PT = cat('pt-BR.js', 'I18N_CATALOG')['pt-BR'];
+const PANEL_KEYS = Object.keys(PAINEL_PT);
+check('painel tem chaves (separação feita)', PANEL_KEYS.length > 1000, PANEL_KEYS.length);
+check('en-painel tem as mesmas chaves do pt-BR-painel', JSON.stringify(Object.keys(PAINEL_EN).sort()) === JSON.stringify([...PANEL_KEYS].sort()));
+check('nenhuma chave do painel repetida no catálogo da aluna', PANEL_KEYS.every(k => !(k in ALUNA_PT)));
+for (const site of ['fr', 'zh', 'pt']){
+  const html = fs.readFileSync(path.join(ROOT, site, 'index.html'), 'utf8');
+  check(`${site}/index.html não carrega o arquivo do painel na abertura`, !/i18n\/(pt-BR|en)-painel\.js/.test(html));
+}
+
+const ABAS = { fr: ['path', 'review', 'conjugaison', 'profile', 'leaderboard', 'friends', 'progress', 'goals', 'settings', 'student-panel', 'my-flashcards', 'dictation', 'challenges', 'my-class-logs'],
+  zh: ['path', 'review', 'profile', 'leaderboard', 'friends', 'progress', 'goals', 'settings', 'student-panel', 'my-flashcards', 'hanzi', 'my-class-logs'],
+  pt: ['path', 'review', 'profile', 'leaderboard', 'friends', 'progress', 'settings', 'student-panel', 'my-flashcards', 'my-class-logs'] };
+const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
+
+(async () => {
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  const abrir = async (site, initFlag) => {
+    const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1200, height: 900 } });
+    const page = await ctx.newPage();
+    const errors = [], painelReqs = [];
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('dialog', d => d.accept());
+    page.on('request', r => { if (/i18n\/[\w-]+-painel\.js/.test(r.url())) painelReqs.push(r.url().replace(/^.*\//, '')); });
+    await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
+    await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase|\/shared\/vendor\/supabase-js/, r => r.fulfill({ contentType: 'text/javascript', body: STUB }));
+    await page.addInitScript((flag) => { try { sessionStorage.setItem('guest_mode', '1'); if (flag) localStorage.setItem('i18n-painel', '1'); } catch (e) {} }, !!initFlag);
+    // Toda chamada de t()/tp() com chave do painel fica registrada (é a chave que apareceria crua para quem não tem o arquivo).
+    await page.addInitScript((keys) => {
+      const set = new Set(keys); window.__panelAsked = [];
+      const wrap = () => {
+        if (typeof window.t !== 'function' || window.t.__wrapped) return;
+        const t0 = window.t, tp0 = window.tp;
+        window.t = function(k){ if (set.has(k)) window.__panelAsked.push(k); return t0.apply(this, arguments); }; window.t.__wrapped = true;
+        window.tp = function(k){ if (set.has(k)) window.__panelAsked.push(k); return tp0.apply(this, arguments); };
+      };
+      document.addEventListener('readystatechange', wrap); const iv = setInterval(() => { wrap(); if (window.t && window.t.__wrapped) clearInterval(iv); }, 1);
+    }, PANEL_KEYS);
+    await page.goto(`http://127.0.0.1:${port}/${site}/index.html`);
+    await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && CURRENT_USER === false && typeof applyRoleNavUI === 'function', null, { timeout: 20000 });
+    const ev = (fn, arg) => page.evaluate(fn, arg);
+    const login = async (who) => {
+      await ev(([who, appKey, stub]) => {
+        window.__appKey = appKey;
+        CURRENT_USER = { id: who, email: who + '@x.invalid' }; window.__uid = who;
+        if (window.Novidades) window.Novidades.mostrar = async () => false;
+        isAdminUser = () => who === 'A';
+        PROFILE_CACHE = { user_id: who, plan_tier: who === 'A' ? 'premium' : 'free', admin_mode: who === 'A' };
+        clearMyPermissions();
+        eval(`(${stub})`)(who);
+      }, [who, APP_KEY[site], PANEL_STUB]);
+      await ev(async () => { await applyAdminModeUI(); await applyRoleNavUI(); });
+    };
+    // Texto que a pessoa vê (texto e atributos) com cara de chave do painel.
+    const rawKeys = () => ev((keys) => {
+      const set = new Set(keys), out = new Set();
+      const look = (s) => { for (const m of String(s || '').matchAll(/[a-zA-Z][\w-]*(?:\.[\w-]+)+/g)) if (set.has(m[0])) out.add(m[0]); };
+      look(document.body.innerText);
+      document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el => { look(el.getAttribute('placeholder')); look(el.getAttribute('aria-label')); look(el.getAttribute('title')); });
+      return [...out];
+    }, PANEL_KEYS);
+    return { ctx, page, ev, login, rawKeys, errors, painelReqs };
+  };
+
+  // ---- 2. aluna: nunca baixa o painel nem pede texto dele ----
+  for (const site of ['fr', 'zh', 'pt']){
+    const A = await abrir(site, false);
+    await A.login('S');
+    await A.page.waitForTimeout(400);
+    for (const aba of ABAS[site]){
+      await A.ev((a) => { try { switchTab(a); } catch (e) { window.__tabErr = (window.__tabErr || []).concat(a + ': ' + e.message); } }, aba);
+      await A.page.waitForTimeout(350);
+      const raw = await A.rawKeys();
+      check(`${site} aluna: aba ${aba} sem chave crua do painel`, raw.length === 0, raw);
+    }
+    const asked = await A.ev(() => [...new Set(window.__panelAsked)]);
+    check(`${site} aluna: nenhum texto do painel pedido à t() em ${ABAS[site].length} abas`, asked.length === 0, asked);
+    check(`${site} aluna: arquivo do painel NÃO baixado`, A.painelReqs.length === 0, A.painelReqs);
+    check(`${site} aluna: troca de abas sem erro`, !(await A.ev(() => window.__tabErr)), await A.ev(() => window.__tabErr));
+    check(`${site} aluna: 0 erros de página`, A.errors.length === 0, A.errors);
+    await A.ctx.close();
+  }
+
+  // ---- 3. professora e admin: recebem o arquivo e veem o painel sem chave crua ----
+  for (const site of ['fr', 'zh', 'pt']){
+    const lang = site === 'pt' ? 'en' : 'pt-BR'; // o /pt só tem site em inglês
+    const P = await abrir(site, false);
+    await P.login('P');
+    await P.ev(() => switchTab('teacher-panel'));
+    await P.page.waitForFunction(() => panelI18nReady() && document.querySelector('#admin-students-content') && document.querySelector('#admin-students-content').innerText.trim().length > 20, null, { timeout: 15000 });
+    await P.page.waitForTimeout(600);
+    check(`${site} professora: arquivo do painel baixado (${lang})`, P.painelReqs.includes('pt-BR-painel.js') && (lang === 'pt-BR' || P.painelReqs.includes('en-painel.js')), P.painelReqs);
+    for (const sec of ['students', 'flashcards', 'classlogs', 'materials']){
+      await P.ev((s) => switchTeacherPanelSection(s), sec);
+      await P.page.waitForTimeout(700);
+      const raw = await P.rawKeys();
+      check(`${site} professora: seção ${sec} sem chave crua`, raw.length === 0, raw);
+    }
+    const flag = await P.ev(() => localStorage.getItem('i18n-painel'));
+    check(`${site} professora: aparelho marcado para baixar o painel já na abertura`, flag === '1', flag);
+    check(`${site} professora: 0 erros de página`, P.errors.length === 0, P.errors);
+    await P.ctx.close();
+
+    const Ad = await abrir(site, false);
+    await Ad.login('A');
+    await Ad.ev(() => switchTab('admin-badges'));
+    await Ad.page.waitForFunction(() => panelI18nReady(), null, { timeout: 15000 });
+    for (const sec of ['overview', 'analytics', 'notifications', 'reports', 'premium']){
+      await Ad.ev((s) => switchAdminPanelSection(s), sec);
+      await Ad.page.waitForTimeout(700);
+      const raw = await Ad.rawKeys();
+      check(`${site} admin: seção ${sec} sem chave crua`, raw.length === 0, raw);
+    }
+    check(`${site} admin: 0 erros de página`, Ad.errors.length === 0, Ad.errors);
+    await Ad.ctx.close();
+
+    // Aparelho que já abriu o painel: o arquivo vem na abertura, antes do login.
+    const B = await abrir(site, true);
+    await B.page.waitForFunction(() => panelI18nReady(), null, { timeout: 10000 });
+    check(`${site} aparelho marcado: painel baixado já na abertura`, B.painelReqs.includes('pt-BR-painel.js'), B.painelReqs);
+    await B.ctx.close();
+  }
+
+  await browser.close(); server.close();
+  console.log(`\nSeparação dos textos do painel: ${passed}/${passed + failed} verificações` + (failed ? ` (${failed} FALHARAM)` : ' — OK'));
+  process.exit(failed ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
