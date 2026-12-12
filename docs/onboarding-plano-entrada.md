@@ -56,3 +56,13 @@ plano no cadastro do chinês e na volta do Google.
 - Tela do tempo: "Pode mudar depois" virou uma linha solta (`.jp-dica`), sem caixa, para não parecer mais uma opção (pedido da autora).
   A mesma troca foi feita na tela "Qual idioma você quer aprender?" (Etapa 6), a pedido da autora (2026-12-10): a chave
   `gate.choose.footTitle` ficou sem uso no HTML.
+
+## "Pular" fica gravado (2026-12-12, pedido da autora)
+
+- Para o resumo das respostas separar quem pulou de quem ainda não chegou ao curso: "Pular" guarda no aparelho
+  `{ appKey, skipped: true, startLesson: false }` e o app grava `studyGoal.blocker = 'skip'` ao abrir o curso (`applyOnboardingPlan`).
+  Continua sem meta e sem abrir a 1ª lição. Não mexe em quem já tem meta ou resposta.
+- Efeito colateral bom: quem pulou também não vê a janela "Sua meta agora inclui a revisão" (é conta nova).
+- Contar no banco (só leitura): `progress.data -> <curso> -> 'studyGoal' ->> 'blocker'`: `start`, `forget`, `speak`, `time`, `skip`;
+  vazio = conta antiga, cadastro de antes de 2026-12-12 que pulou, ou quem ainda não abriu o curso.
+- Teste: `tests/onboarding-plano/test_playwright.js` (seção 2 e 5b).
