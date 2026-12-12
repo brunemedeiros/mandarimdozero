@@ -7,7 +7,7 @@
 
 /* ---------- Conjugação ---------- */
 .conj-select-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-bottom:22px; }
-@media (max-width: 620px){ .conj-select-grid{ grid-template-columns: 1fr; } }
+@media (max-width: 620px){ .conj-select-grid{ grid-template-columns: 1fr; } #view-conjugaison .conj-filter-pair select{ font-size:16px; } }   /* 16 px: sem zoom do iPhone */
 .conj-select-col h3{ font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--seal-red-dark); font-weight:800; margin:0 0 10px; }
 .conj-check-list{ display:flex; flex-direction:column; gap:6px; }
 .conj-check-item{
