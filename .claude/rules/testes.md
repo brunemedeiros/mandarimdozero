@@ -17,5 +17,10 @@ Procedimento de teste no navegador: skill `teste-navegador`. Para rodar regress�
 - Teste com mais de uma parte (um `run.sh` que imprime vários resultados, ex.: `RESULTADO 137` e `RESULTADO 145`): relatar o número de CADA parte,
   nunca só a última linha, e procurar `FALHA`/`falhou` na saída inteira (pedido da autora, 2026-12-10, depois do P-106).
 - Ao mudar comportamento de propósito, atualizar o teste antigo e dizer qual e por quê.
+- **Campo novo no progresso salvo da aluna** (pedido da autora, 2026-12-12; o `studyGoal.blocker` deixou 4 testes vermelhos de 10/12 a 12/12
+  sem ninguém ver): quem acrescenta, renomeia ou tira um campo do estado salvo (`STATE`/`progress.data`, ex.: `studyGoal`, `reminders`,
+  `studySettings`) roda NO MESMO PR os testes "antes x depois" de `tests/paridade-sites/` (`test_desafios`, `test_ditados`, `test_conjugacao`,
+  `test_modulos_niveis`; precisam de `git fetch --unshallow origin`) e, se a mudança é aprovada, põe o campo na neutralização dos dois lados
+  com data e motivo (molde: `tests/paridade-sites/plano-entrada-neutro.js`), nunca apagando a comparação. Registro: `docs/historico/40-*`.
 - Biblioteca de terceiros no teste (sql.js, JSZip...) vem de `shared/vendor/`, nunca de pasta temporária (`/tmp`). Medir tamanho de janela com
   `offsetWidth` (o `getBoundingClientRect` pega a animação de entrada) e lembrar do fantasma `.mov-fantasma` (0,15 s) ao reabrir janela (2026-11-27).
