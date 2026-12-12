@@ -120,3 +120,10 @@ Prévia aprovada: https://claude.ai/artifact/TZhAoXcoPkCAoBHGZtwfuR. **Sem janel
 - **Design System**: seção "Movimento" no `shared/painel/guia-de-estilo.html` (tempos e curvas, e as 4 com "Ver de novo").
 - **Pendente**: o cartão da Revisão da aluna (opções 1 "vira ao mostrar", 2 "gira ao dar a nota" e 3 "as duas", na seção 4 da
   prévia) espera a escolha da autora.
+- **Testes** (2026-12-12): novo `tests/animacoes/test_luz_cascata_numeros.js` 57/57 (fr, zh, pt); `tests/banco-revisao/test_playwright.js`
+  984/984 (3 checagens novas do Modo aula: surgir ao mostrar, giro ao dar a nota, próximo entra girando); animações 48/48 e 2/2;
+  faixa da professora 121/121; desafios-conclusao 29/29; boas-vindas 190/190; cores-marca 136/136; CSP 12/12; pt-sem-trilha 62/62;
+  publicação 39/39; teclado da Revisão 106/106; janelas do topo 311/311; lembrete 26/26; painel-ds 288/288, 194/194 e 4/4;
+  menus suspensos 113/113; paridade: quase iguais 2770/2770, atalhos 92/92, voz 34/34, lição 43/43 e 16/16, gramática 46/46 e 54/54,
+  CSS 7/7 e 25/25, idioma 10/10, motores 45/45, 49/49 e 41/41. Falhas que já existiam ANTES desta mudança (mesmo número no commit
+  `20b1ce0`, sem as animações): Conjugação 12, Desafios 647, Ditados 23, módulos e níveis 5 (comparações "antes x depois" antigas).
