@@ -295,3 +295,32 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
   .flashcard.mov-vira-chega, .flashcard.mov-vira-chega ~ *, .mov-pilha-chega{ animation:none !important; }
   .mov-pilha-fantasma, .mov-vira-fantasma{ display:none !important; }
 }
+
+/* Perfil (movPerfilAbrir em movimento.js; prévia aprovada pela autora em 2026-12-12): barra que enche, carimbos dos idiomas
+   que caem no passaporte (com uma onda de tinta), conquistas que sobem com o anel enchendo e conquista nova que cai como
+   carimbo com a etiqueta "Nova!". O carimbo usa scale/rotate soltos porque o .pp-carimbo já tem transform (inclinado). */
+.profile-lang-bar > .mov-encher{ animation: mov-encher 900ms var(--mov-curva-entrar) 350ms both; }
+@keyframes mov-encher{ from{ width:0; } }
+.pp-carimbo.mov-carimbo-cai{ position:relative; animation: mov-carimbo-cai 560ms var(--mov-curva-entrar) both;
+  animation-delay: calc(450ms + var(--mov-a, 0) * 260ms); }
+.pp-carimbo.mov-carimbo-cai::after{ content:""; position:absolute; inset:-6px; border-radius:50%; pointer-events:none;
+  animation: mov-tinta 700ms ease-out both; animation-delay: calc(700ms + var(--mov-a, 0) * 260ms); }
+@keyframes mov-carimbo-cai{ 0%{ opacity:0; scale:1.9; rotate:-14deg; } 55%{ opacity:1; scale:.9; rotate:3deg; } 75%{ scale:1.04; } 100%{ scale:1; rotate:0deg; } }
+@keyframes mov-tinta{ from{ box-shadow:0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); } to{ box-shadow:0 0 0 16px transparent; } }
+.selo.mov-selo-sobe{ animation: mov-selo-sobe 220ms var(--mov-curva-entrar) both; animation-delay: calc(200ms + var(--mov-a, 0) * 40ms); }
+@keyframes mov-selo-sobe{ from{ opacity:0; translate:0 8px; } }
+.selo.mov-selo-sobe .selo-borda path[pathLength]{ animation: mov-anel 900ms var(--mov-curva-entrar) both; animation-delay: calc(450ms + var(--mov-a, 0) * 40ms); }
+.selo.mov-selo-novo .selo-borda path[pathLength]{ animation: mov-anel 900ms var(--mov-curva-entrar) both; animation-delay: calc(var(--mov-d, 900ms) + 300ms + var(--mov-n, 0) * 300ms); }
+@keyframes mov-anel{ from{ stroke-dasharray:0 100; } }
+.selo.mov-selo-novo{ animation: mov-selo-carimbo 600ms var(--mov-curva-entrar) both; animation-delay: calc(var(--mov-d, 900ms) + var(--mov-n, 0) * 300ms); }
+@keyframes mov-selo-carimbo{ 0%{ opacity:0; scale:1.7; rotate:-12deg; } 55%{ opacity:1; scale:.92; rotate:2deg; } 78%{ scale:1.03; } 100%{ scale:1; rotate:0deg; } }
+.mov-selo-tag{ position:absolute; top:-6px; right:-4px; z-index:3; background:var(--success-fill); color:var(--on-success-fill);
+  font-weight:900; font-size:11px; line-height:1.3; border-radius:999px; padding:3px 8px; pointer-events:none;
+  animation: mov-selo-tag 200ms ease-out both; animation-delay: calc(var(--mov-d, 900ms) + 200ms + var(--mov-n, 0) * 300ms); }
+@keyframes mov-selo-tag{ from{ opacity:0; scale:.6; } }
+/* O selo que cai começa maior (1,7x): perto da borda da tela, sem isto a página ganharia rolagem lateral por um instante no celular. */
+#profile-content{ overflow-x:clip; }
+@media (prefers-reduced-motion: reduce){
+  .profile-lang-bar > .mov-encher, .pp-carimbo.mov-carimbo-cai, .pp-carimbo.mov-carimbo-cai::after, .selo.mov-selo-sobe, .selo.mov-selo-novo,
+  .selo .selo-borda path[pathLength], .mov-selo-tag{ animation:none !important; }
+}

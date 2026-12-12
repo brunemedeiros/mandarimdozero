@@ -214,3 +214,72 @@ function movVirarChegar(novo){
   MOV_VIRA = null;
   return movCopiaPorCima(p, novo, 'mov-vira-fantasma', 'mov-vira-chega', 210);
 }
+
+/* ---------- 6. Perfil: o passaporte se monta ao abrir (autora, 2026-12-12; prévia "animações do Perfil") ----------
+   Na 1ª abertura do Perfil na visita: "Dias seguidos" e "XP acumulado" contam subindo, a barra "Rumo ao próximo nível"
+   enche, os carimbos dos idiomas caem no passaporte, as conquistas sobem em cascata com o anel de progresso enchendo.
+   Conquista nova (ou nível novo) desde a última vez que a aluna viu o Perfil neste aparelho: cai como carimbo, com
+   a etiqueta "Nova!" (escolha da autora: Carimbo, sem a luz). Isso vale a cada abertura, não só na 1ª da visita.
+   Na 1ª vez de todas neste aparelho nada conta como novo (quem já tinha conquistas não vê todas carimbando).
+   Uso: movPerfilAbrir(wrap) no fim de renderProfileBody (shared/profile.js). */
+const MOV_PERFIL_MS = 2600;
+function movSelosChave(){
+  const site = (location.pathname.split('/').filter(Boolean)[0]) || 'raiz';
+  const conta = (typeof CURRENT_USER !== 'undefined' && CURRENT_USER && (CURRENT_USER.id || CURRENT_USER.email)) || 'convidado';
+  return 'mov-selos-vistos:' + site + ':' + conta;
+}
+// Conquistas novas: devolve os selos ganhos que ainda não estavam na lista vista e grava a lista atual.
+function movSelosNovos(selos){
+  const k = movSelosChave();
+  // Nível pelo número do rótulo ("Nível 2 de 5" / "Level 2 of 5"), para trocar o idioma do site não fazer tudo parecer novo.
+  const nivel = (s) => s.classList.contains('is-max') ? 'max' : ((((s.querySelector('.selo-nivel') || {}).textContent || '').match(/\d+/) || ['c'])[0]);
+  const atual = selos.map(s => s.dataset.trackChip + ':' + nivel(s));
+  let vistos = null;
+  try { vistos = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+  try { localStorage.setItem(k, JSON.stringify(atual)); } catch (e) {}
+  if (!Array.isArray(vistos)) return [];
+  const ja = new Set(vistos);
+  return selos.filter((s, i) => !ja.has(atual[i]));
+}
+function movPerfilAbrir(wrap){
+  if (!wrap) return;
+  const selos = [...wrap.querySelectorAll('.selos-pagina:not(.is-locked-preview) > .selo')];
+  const novos = movSelosNovos(selos);
+  if (movCalmo()) return;
+  const primeira = !MOV_CASCATA_VISTAS.has('perfil');
+  MOV_CASCATA_VISTAS.add('perfil');
+  const marcados = [];
+  const marca = (el, cls, vars) => {
+    el.classList.add(cls);
+    Object.entries(vars || {}).forEach(([k, v]) => el.style.setProperty(k, v));
+    marcados.push([el, cls, Object.keys(vars || {})]);
+  };
+  if (primeira){
+    // Números: o número fica num texto solto depois do emoji; ganha um embrulho para contar (movEmbrulharNumero).
+    if (window.CSS && typeof CSS.registerProperty === 'function'){
+      wrap.querySelectorAll('.pp-campo-v').forEach((v, i) => {
+        const txt = [...v.childNodes].reverse().find(n => n.nodeType === 3 && n.textContent.trim());
+        if (!txt) return;
+        const s = document.createElement('span');
+        s.className = 'pp-campo-n';
+        s.textContent = txt.textContent.trim();
+        txt.replaceWith(s);
+        movEmbrulharNumero(s, i);
+      });
+    }
+    wrap.querySelectorAll('.pp-rumo .profile-lang-bar > div').forEach(b => marca(b, 'mov-encher'));
+    wrap.querySelectorAll('.pp-carimbo').forEach((c, i) => marca(c, 'mov-carimbo-cai', { '--mov-a': i }));
+    selos.forEach((s, i) => { if (!novos.includes(s)) marca(s, 'mov-selo-sobe', { '--mov-a': Math.min(i, MOV_CASCATA_MAX) }); });
+  }
+  novos.forEach((s, n) => {
+    marca(s, 'mov-selo-novo', { '--mov-n': n, '--mov-a': 0, '--mov-d': primeira ? '900ms' : '250ms' });
+    const tag = document.createElement('span');
+    tag.className = 'mov-selo-tag';
+    tag.setAttribute('aria-hidden', 'true');
+    tag.textContent = typeof t === 'function' ? t('profile.badgeNew') : 'Nova!'; // o guia do Design System não tem catálogo de textos
+    s.appendChild(tag);
+  });
+  // As marcas saem no fim (a etiqueta "Nova!" fica até a próxima vez que o Perfil for desenhado).
+  setTimeout(() => marcados.forEach(([el, cls, vars]) => { el.classList.remove(cls); vars.forEach(k => el.style.removeProperty(k)); }),
+    MOV_PERFIL_MS + novos.length * 300);
+}

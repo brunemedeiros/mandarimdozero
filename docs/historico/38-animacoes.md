@@ -165,3 +165,20 @@ push-convite 62/62, janelas-topo 35/35 + 276/276, xp-semana 15/15 + 242/242, cen
 ensinar o teste a ignorar as classes `virado`/`mov-vira-chega`/`mov-pilha-chega`/`mov-pilha-palco` e a cópia (fantasma) no harness.
 Pré-existentes (iguais no commit b4bc7065): test_conjugacao 12, test_desafios 647, test_ditados 23, test_modulos_niveis 5 e
 `tests/desafios-etapa-d` travado (a janela da sequência 🔥 cobre o "Sair"; pendência à parte).
+
+## Quinta leva: Perfil que se monta ao abrir (2026-12-12, "Carimbo nas conquistas novas, sem segunda luz")
+
+Prévia aprovada: artifact "Prévia: animações do Perfil". Tudo grátis. Mudança só visual: sem janela de novidades.
+
+- `movPerfilAbrir(wrap)` (`shared/movimento.js`), chamado no fim de `renderProfileBody` (`shared/profile.js`); CSS no fim de `shared/movimento.css`.
+- Na 1ª abertura do Perfil na visita: "Dias seguidos" e "XP acumulado" contam (o número é embrulhado em `.pp-campo-n` e passa por
+  `movEmbrulharNumero`), a barra "Rumo ao próximo nível" enche (`mov-encher`), os carimbos dos idiomas caem (`mov-carimbo-cai`, com
+  `scale`/`rotate` soltos porque o `.pp-carimbo` já é inclinado por `transform`, e uma onda de tinta) e as conquistas sobem uma depois da
+  outra com o anel enchendo (`mov-selo-sobe`, `mov-anel`).
+- Conquista nova ou nível novo desde a última vez que o Perfil foi visto neste aparelho: cai como carimbo (`mov-selo-novo`) com a etiqueta
+  "Nova!"/"New!" (`profile.badgeNew`, pt-BR e en), a cada abertura. Lista de vistas no `localStorage` (`mov-selos-vistos:<site>:<conta>`,
+  nível pelo número do rótulo, então trocar o idioma do site não faz parecer novo). Na 1ª vez de todas no aparelho nada conta como novo.
+  Decisão da autora: só o carimbo; a luz na borda das conquistas e a segunda luz ("Sua sequência termina hoje") ficaram de fora.
+- O selo que cai começa 1,7x maior: `#profile-content{ overflow-x:clip }` evita rolagem lateral de um instante no celular (achado no teste: 19 a 28 px).
+- Guia do Design System: peça "Perfil que se monta ao abrir", com `perfil.gif`/`perfil.png` gravados por `scripts/movimento-gifs.js`.
+- Teste novo `tests/animacoes/test_perfil.js` (fr, zh, pt): 44/44. Conferido em fr/zh/pt × claro/escuro × iPhone SE, iPhone 16 Pro Max e computador: sem rolagem lateral e sem erro.

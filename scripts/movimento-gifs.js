@@ -19,6 +19,7 @@ const DEMOS = [
   { nome: 'numero', alvo: '#mov-num-demo', dur: 1550, antes: 300, depois: 1100, acao: () => { const n = document.getElementById('mov-num-demo'); n.querySelectorAll('.lc-stat-value').forEach(v => { const t = v.textContent; delete v.dataset.movContado; v.textContent = t; }); movContarEm(n); } },
   { nome: 'giro-modo-aula', alvo: '#mov-giro-demo', dur: 460, antes: 500, depois: 900, dois: true, acao: () => document.getElementById('mov-giro-de-novo').click() },
   { nome: 'virar', alvo: '#mov-virar-demo', dur: 480, antes: 600, depois: 1200, acao: () => document.getElementById('mov-virar-de-novo').click() },
+  { nome: 'perfil', alvo: '#mov-perfil-demo', dur: 2300, antes: 300, depois: 1500, acao: () => document.getElementById('mov-perfil-de-novo').click() },
   { nome: 'pilha', alvo: '#mov-pilha-palco', dur: 380, antes: 600, depois: 1100, acao: () => document.getElementById('mov-pilha-de-novo').click() },
 ];
 (async () => {
