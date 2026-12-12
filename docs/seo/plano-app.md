@@ -59,7 +59,7 @@ Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Pre
 - Página de apresentação antes do login (chamada principal, como funciona, cursos, depoimentos, botão "Começar"), no gênero de
   Duolingo, Busuu e Memrise, mas com a cara da Prof. Brune (sem copiar nenhum deles). Dá ao Google texto de verdade para ler.
 - Projeto grande e visual: plano próprio, prévia antes, teste em celular e computador. Antes, decidir a divisão com o
-  www.profbrune.com.br (que vai vender aulas e pacotes, também com depoimentos): proposta = app apresenta o APP; www vende AULAS.
+  www.profbrune.com.br: decidido (dona, 2026-12-12) = o app apresenta o APP; o www vende as AULAS (planos, pacotes, depoimentos das aulas).
 - Depoimentos só reais e com autorização; no repositório (público), só primeiro nome ou iniciais.
 
 ### Guarda (teste)
@@ -75,17 +75,19 @@ Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Pre
 
 - **D1. Páginas do sitemap**: `/`, `/fr/`, `/zh/`, `/pt/`, `/sobre.html`, `/aulas/`, `/teste-de-nivelamento-fr/`,
   `/teste-de-nivelamento-pt/` (feito na etapa A). A dona perguntou por que a Sobre e os testes: os testes são o único conteúdo
-  público útil (gente procura "teste de nível de francês"); a Sobre explica ao Google o que é o site. Aguarda a confirmação dela.
+  público útil (gente procura "teste de nível de francês"); a Sobre explica ao Google o que é o site. Confirmado (2026-12-12): ela
+  manteria só a inicial e os idiomas, mas aceitou a lista porque as outras não atrapalham.
 - **D2. Robôs de IA**: continuam liberados (igual a hoje; robots.txt sem bloqueio).
 - **D3. Títulos**: padrão único (a dona notou que o do francês era o único diferente; não havia motivo):
   - `/fr/`: "Aprenda francês online · Prof. Brune"
   - `/zh/`: "Aprenda chinês (mandarim) online · Prof. Brune"
   - `/pt/` (site em inglês): "Learn Brazilian Portuguese online · Prof. Brune"
   - `/`: não pode listar só francês e chinês. Como a página inicial abre em português e o curso de português é para quem fala inglês,
-    proposta neutra: "Aprenda idiomas online com a Prof. Brune". Aguarda a dona; a etapa F pode mudar isso.
+    título neutro "Aprenda idiomas online com a Prof. Brune" (aprovado em 2026-12-12; a etapa F pode mudar isso).
 - **D4. Chamadas**: ver etapa B.
-- **D5. Search Console**: sim. Verificação pela propriedade "Prefixo do URL" com o arquivo HTML (a verificação pelo Google Analytics
-  não serve: o GA4 só carrega depois do "Aceitar" dos cookies). O arquivo vai na raiz e precisa ser publicado junto com a etapa A.
+- **D5. Search Console**: feito pela dona em 2026-12-12. Propriedade "Prefixo do URL" `https://app.profbrune.com.br/`, verificada
+  AUTOMATICAMENTE pelo provedor do nome de domínio (registro no DNS de profbrune.com.br): não remover esse registro. Sem arquivo
+  HTML no site. Falta enviar o `sitemap.xml` em Sitemaps, depois que a etapa A for publicada.
 
 ## 4. Pergunta de fundo (para depois das etapas A a D)
 
