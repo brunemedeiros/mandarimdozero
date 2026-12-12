@@ -4,7 +4,7 @@
 // item virou cartão, o app dele aplica a nota no FSRS (shared/review-bank-student.js). Sem conta: só fica o registro.
 // Depende de shared/review-bank.js (RB, rbt, rbH, helpers) e shared/review-bank-model.js.
 
-const RBC = { open: false, sid: null, mode: 'recap', slides: [], idx: 0, shown: false, results: {}, reasonFor: null, drawer: false, done: false, busy: false, editing: false, cat: 'tudo', more: false };
+const RBC = { open: false, sid: null, mode: 'recap', slides: [], idx: 0, shown: false, results: {}, reasonFor: null, drawer: false, done: false, busy: false, editing: false, cat: 'tudo', more: false, anim: null };
 
 function rbcItemsFor(s, mode){
   const items = (RB.itemsBy[s.id] || []).filter(i => i.status === 'aprovado');
@@ -91,6 +91,7 @@ function rbcRender(){
   const chips = all.length ? `<div class="rb-cats" role="group" aria-label="${rbH(rbt('catAria'))}">${['tudo'].concat(RB_CATEGORIES).map(k => { const n = k === 'tudo' ? all.length : all.filter(i => rbItemCategory(i) === k).length; return (k === 'tudo' || n) ? `<button data-c="cat" data-k="${k}" aria-pressed="${RBC.cat === k}">${rbH(rbt('cat.' + k))} (${n})</button>` : ''; }).join('')}</div>` : '';
   const dots = RBC.slides.length ? `<div class="rb-dots">${RBC.slides.map((it, k) => `<span class="rb-dot ${k === RBC.idx && !RBC.done ? 'is-cur' : (RBC.results[it.id] ? 'is-' + ({ acertou: 'ok', ajuda: 'help', errou: 'bad' }[RBC.results[it.id].outcome]) : '')}"></span>`).join('')}</div>` : '';
   el.innerHTML = bar + chips + dots + `<main class="rb-stage" aria-live="polite">${rbcStageHTML(s)}</main>` + (RBC.drawer ? rbcDrawerHTML() : '') + (RBC.editing ? rbcEditHTML() : '');
+  RBC.anim = null; // a animação vale só para o desenho logo depois do gesto (abrir a gaveta ou Editar não repete)
 }
 
 function rbcStageHTML(s){
@@ -107,8 +108,11 @@ function rbcStageHTML(s){
   } else {
     ctrl = `<div class="rb-ctrl"><button class="rb-big is-blue" data-c="show">${rbH(rbt('showAnswer'))}</button><button class="rb-big" data-c="skip">${rbH(rbt('skip'))}</button></div>`;
   }
+  // Movimento (autora, 2026-12-12): "Mostrar resposta" só faz a resposta surgir; a nota faz o cartão girar (rbcGiroSai).
+  const giro = RBC.anim === 'chega' ? ' mov-giro-chega' : (RBC.anim === 'revela' ? ' mov-revela' : '');
+  if (RBC.anim === 'revela') ctrl = ctrl.replace('class="rb-ctrl"', 'class="rb-ctrl mov-revela"');
   return `<div class="rb-kind"><span class="rb-tag">${rbH(rbt('type.' + it.item_type))}</span>${it.class_date ? `<span>${rbH(rbt('classOf', { d: rbDateFmt(it.class_date) }))}</span>` : ''}<span>${RBC.idx + 1} / ${RBC.slides.length}</span><button class="rb-btn rb-edit-open" data-c="edit">${rbH(rbt('edit'))}</button></div>
-    <div class="rb-slide">${q}${RBC.shown ? `<div class="rb-sa">${rbcAnswerHTML(it)}</div>${it.explanation ? `<div class="rb-sn">${rbcNoteHTML(it)}</div>` : ''}` : `<div class="rb-hidden">${rbH(rbt('answerHidden'))}</div>`}</div>
+    <div class="rb-slide${giro}">${q}${RBC.shown ? `<div class="rb-sa">${rbcAnswerHTML(it)}</div>${it.explanation ? `<div class="rb-sn">${rbcNoteHTML(it)}</div>` : ''}` : `<div class="rb-hidden">${rbH(rbt('answerHidden'))}</div>`}</div>
     ${ctrl}<div class="rb-keys">${rbH(rbt('keys'))}</div>
     ${rbHasTarget(s) ? '' : `<div class="rb-keys">${rbH(rbt('classNoAccount'))}</div>`}`;
 }
@@ -231,12 +235,26 @@ async function rbcRecord(grade, reason){
   RBC.busy = true;
   RBC.results[it.id] = { outcome: rbGradeOutcome(grade), grade, reason: reason || null };
   RBC.reasonFor = null; RBC.shown = false;
+  const giro = rbcGiroSai(); // o cartão vira enquanto a nota é gravada
   await rbcSave(it, grade, reason);
+  await giro;
   RBC.busy = false;
-  rbcAdvance();
+  rbcAdvance(true);
 }
-function rbcAdvance(){
+// O cartão gira para fora (190 ms) e o próximo entra girando do outro lado (pedido da autora, 2026-12-12: "virar ao dar a
+// nota apenas"). Pular não gira (não é nota). Menos movimento no aparelho: troca direto.
+function rbcGiroSai(){
+  const slide = document.querySelector('#rb-class .rb-slide');
+  if (!slide || typeof movCalmo !== 'function' || movCalmo()) return Promise.resolve();
+  const ctrl = document.querySelector('#rb-class .rb-ctrl, #rb-class .rb-reasons');
+  if (ctrl) ctrl.classList.add('mov-escondido');
+  slide.classList.remove('mov-giro-chega', 'mov-revela');
+  slide.classList.add('mov-giro-sai');
+  return new Promise(r => setTimeout(r, 190));
+}
+function rbcAdvance(girar){
   if (RBC.idx + 1 >= RBC.slides.length) RBC.done = true; else RBC.idx++;
+  RBC.anim = girar && !RBC.done && typeof movCalmo === 'function' && !movCalmo() ? 'chega' : null;
   rbcRender();
 }
 
@@ -255,7 +273,7 @@ async function rbcClick(e){
   else if (c === 'cat'){ RBC.cat = b.dataset.k; const s = rbStudentById(RBC.sid); Object.assign(RBC, { slides: rbcFilterCat(rbcItemsFor(s, RBC.mode)), idx: 0, shown: false, results: {}, reasonFor: null, done: false, more: false }); rbcRender(); }
   else if (c === 'more'){ rbcMore(); }
   else if (c === 'student'){ RBC.drawer = false; await rbcLoadStudent(b.dataset.id, RBC.mode); rbcRender(); }
-  else if (c === 'show'){ RBC.shown = true; rbcRender(); }
+  else if (c === 'show'){ RBC.shown = true; RBC.anim = 'revela'; rbcRender(); }
   else if (c === 'skip'){ rbcAdvance(); }
   else if (c === 'ans'){ const g = Number(b.dataset.g); if (g === 0){ RBC.reasonFor = RBC.slides[RBC.idx].id; rbcRender(); } else rbcRecord(g); }
   else if (c === 'reason'){ rbcRecord(0, b.dataset.r || null); }
@@ -278,7 +296,7 @@ function rbcKey(e){
     else if (e.key === '0'){ e.preventDefault(); rbcRecord(0, null); }
     return;
   }
-  if (!RBC.shown){ if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); RBC.shown = true; rbcRender(); } return; }
+  if (!RBC.shown){ if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); RBC.shown = true; RBC.anim = 'revela'; rbcRender(); } return; }
   // Só os números (decisão da autora, 2026-11-13): setas e "h" deixaram de valer, igual à Revisão da aluna.
   if (e.key === '3'){ e.preventDefault(); rbcRecord(2); }
   else if (e.key === '1'){ e.preventDefault(); RBC.reasonFor = RBC.slides[RBC.idx].id; rbcRender(); }

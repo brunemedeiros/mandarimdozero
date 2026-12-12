@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="vendor/pico.painel.css">
 <link rel="stylesheet" href="painel-tokens.css">
 <link rel="stylesheet" href="painel-componentes.css">
+<link rel="stylesheet" href="../movimento.css">
 <style>
   html, body{ margin: 0; background: var(--paper); }
   .g-topo{ position: sticky; top: 0; z-index: 10; display: flex; gap: .75rem 1.5rem; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: .75rem 1.5rem; background: var(--p-bg); border-bottom: 1px solid var(--p-linha); }
@@ -38,6 +39,15 @@
   .g-token b{ display: block; font-size: .85rem; }
   .g-token small{ display: block; color: var(--p-tinta-suave); font-size: .72rem; line-height: 1.3; }
   .g-par{ display: flex; gap: .5rem; flex-wrap: wrap; }
+  .g-mov-btn{ position: relative; border-radius: 14px; background: var(--brand-fill); color: var(--on-brand-fill); border: 0; font-weight: 800; }
+  .g-mov-blocos{ display: grid; gap: .5rem; max-width: 24rem; }
+  .g-mov-blocos > div{ padding: .7rem .9rem; border: 1px solid var(--p-linha); border-radius: var(--p-raio-controle); background: var(--p-elevado); }
+  .g-mov-num{ display: flex; gap: .75rem; flex-wrap: wrap; }
+  .g-mov-num .lc-stat{ min-width: 6.5rem; padding: .6rem .8rem; border: 1px solid var(--p-linha); border-radius: var(--p-raio-controle); background: var(--p-elevado); text-align: center; }
+  .g-mov-num .lc-stat small{ display: block; color: var(--p-tinta-suave); font-weight: 700; }
+  .g-mov-num .lc-stat-value{ font-size: 1.6rem; font-weight: 900; }
+  .g-mov-carta{ max-width: 22rem; padding: 1.2rem; border: 1px solid var(--p-linha); border-left: 6px solid var(--brand-fill); border-radius: 14px; background: var(--p-elevado); }
+  .g-mov-carta b{ display: block; font-size: 1.4rem; }
   @media (max-width: 900px){ .g-corpo{ grid-template-columns: 1fr; } .g-menu{ position: static; flex-direction: row; flex-wrap: wrap; max-height: none; } }
 </style>
 </head>
@@ -63,6 +73,7 @@
 </div>
 
 <script src="painel-ui.js"></script>
+<script src="../movimento.js"></script>
 <script>
 /* ---------- Conteúdo do guia ---------- */
 var TOKENS = [
@@ -310,6 +321,14 @@ var SECOES = [
  {t:"Presença e Competências", pico:false, uso:"Rótulos coloridos de presença (as 9 cores do Notion), escolhidos com um clique; o ⋯ abre nome, cor e arquivar. As classes .att-pill, .skill-toggle e .skill-chip vêm do index de fr e zh (iguais às da tela da aluna), por isso este exemplo só mostra o código.", html:
 "<fieldset class=\"class-log-extras\" data-class-log-extras=\"new\">\n  <legend>Presença</legend>\n  <div class=\"att-choices\">\n    <label class=\"att-pill att-choice\" data-color=\"gray\"><input type=\"radio\" name=\"new-att\" value=\"\" checked> Sem registro</label>\n    <span class=\"att-chip-wrap\"><label class=\"att-pill att-choice\" data-color=\"green\"><input type=\"radio\" name=\"new-att\" value=\"61\"> Presente</label><button type=\"button\" class=\"att-more\" aria-label=\"Editar o rótulo Presente\">⋯</button></span>\n  </div>\n  <input type=\"text\" class=\"att-new\" placeholder=\"Digite um nome e aperte Enter para criar um rótulo\">\n  <legend>Competências trabalhadas</legend>\n  <div class=\"skill-toggles\"><label class=\"skill-toggle\"><input type=\"checkbox\" data-skill value=\"conversacao\"> Conversação</label></div>\n</fieldset>", so_codigo:true}
  ]},
+
+ {id:'movimento', titulo:'Movimento', texto:'Animações comuns do site e do painel (shared/movimento.css e shared/movimento.js). Regra da casa: o que se faz muitas vezes é curto e discreto; festa só nos momentos raros. Quem pediu menos movimento no aparelho não vê nenhuma destas. Ideias vistas no React Bits, código nosso.', ex:[
+  {t:'Tempos e curvas', pico:false, so_codigo:true, uso:'Peça nova usa estes nomes, nunca número solto.', html:'--mov-toque: 120ms     aperto de botão, troca de cor\n--mov-menu: 150ms      menu pequeno colado ao botão\n--mov-surgir: 160ms    algo que aparece no mesmo lugar (resposta, aba)\n--mov-entrar: 200ms    questão ou cartão novo\n--mov-janela: 240ms    janela que cobre a tela\n--mov-curva-entrar     começa rápido e assenta\n--mov-curva-sair       sai acelerando'},
+  {t:'Luz na borda (uma vez por dia)', pico:false, uso:'Para chamar a atenção para um botão importante sem piscar sem parar. Uma volta só, uma vez por dia por aparelho, quando o botão aparece na tela. Pelo código: movLuzDoDia(botao, "chave", "lugar"). Hoje: botão da faixa "N cartões da sua professora para hoje" (Estudo e Revisão).', html:'<button type="button" class="btn g-mov-btn" id="mov-luz-demo">Revisar agora (3)</button>\n<p></p>\n<button type="button" class="outline" id="mov-luz-de-novo">Ver de novo</button>'},
+  {t:'Página em cascata (só na 1ª abertura)', pico:false, uso:'Os blocos sobem um depois do outro, 45 ms entre eles, na primeira vez que a página abre na visita. Nas trocas de aba seguintes fica só o esmaecer curto de sempre. Pelo código: movCascata(elemento). Hoje: Estudo, Revisão, Progresso e os painéis da Professora e do Aluno.', html:'<div class="g-mov-blocos" id="mov-cascata-demo"><div>Continue de onde parou</div><div>Missões do dia</div><div>Unidade 1</div><div>Unidade 2</div></div>\n<p></p>\n<button type="button" class="outline" id="mov-cascata-de-novo">Ver de novo</button>'},
+  {t:'Número que conta subindo', pico:false, uso:'Nos números das telas de fim (Revisão concluída, lição, Desafios) e no placar do Modo aula. O texto da página já é o valor final; só o desenho conta, de 0 até ele, em 0,9 s. Milhar e decimal ficam parados. Basta a classe lc-stat-value dentro de lesson-complete-stats (ou rb-score no Modo aula).', html:'<div class="g-mov-num lesson-complete-stats" id="mov-num-demo"><div class="lc-stat"><small>Cartões</small><div class="lc-stat-value">24</div></div><div class="lc-stat"><small>Acertos</small><div class="lc-stat-value">92%</div></div><div class="lc-stat"><small>XP</small><div class="lc-stat-value">+35</div></div></div>\n<p></p>\n<button type="button" class="outline" id="mov-num-de-novo">Ver de novo</button>'},
+  {t:'Cartão que gira ao dar a nota (Modo aula)', pico:false, uso:'"Mostrar resposta" só faz a resposta surgir. Ao dar a nota (Errei, Difícil, Bom, Fácil), o cartão gira para fora em 190 ms e o próximo entra girando do outro lado em 260 ms. Classes mov-giro-sai e mov-giro-chega em .rb-slide.', html:'<div class="rb-slide g-mov-carta" id="mov-giro-demo"><small>Vocabulário · 1 / 3</small><b>marchander</b></div>\n<p></p>\n<button type="button" class="outline" id="mov-giro-de-novo">Dar a nota</button>'}
+ ]},
  {id:'padroes', titulo:'Padrões de página', texto:'A mesma estrutura em toda tela: cabeçalho, alerta se houver, faixa de resumo, ferramentas e blocos. Isso é o que dá o ar de uma família só.', ex:[
   {t:'Tela de lista: Alunos', pico:false, uso:'Quadro geral da turma.', html:
 '<div class="p-pagina" style="padding:0">\n  <header class="p-cabecalho">\n    <div><span class="p-sobretitulo">Painel da professora</span><h1>Alunos de Francês</h1><span class="p-subtitulo">18 alunos ativos</span></div>\n    <div class="p-acoes"><button class="outline">Exportar lista</button><button>Convidar aluno</button></div>\n  </header>\n  <div class="p-alerta"><span><strong>3 alunos</strong> estão há mais de 7 dias sem estudar.</span><button style="padding:.3rem .8rem">Enviar lembrete</button></div>\n  <div class="p-resumo">\n    <article class="p-indicador"><span class="p-indicador-rotulo">Alunos ativos</span><span class="p-indicador-valor">18</span><span class="p-indicador-detalhe">2 novos este mês</span></article>\n    <article class="p-indicador"><span class="p-indicador-rotulo">Estudaram hoje</span><span class="p-indicador-valor">11</span><span class="p-indicador-detalhe">61% da turma</span></article>\n    <article class="p-indicador"><span class="p-indicador-rotulo">Parados há 7+ dias</span><span class="p-indicador-valor">3</span><span class="p-indicador-detalhe">precisam de atenção</span></article>\n  </div>\n  <div class="p-ferramentas"><input class="p-cresce" type="search" placeholder="Buscar por nome ou @usuário" aria-label="Buscar aluno"><label><input type="checkbox" role="switch"> Só quem precisa de atenção</label></div>\n  <article class="p-tabela"><table class="striped"><thead><tr><th>Aluno</th><th>Nível</th><th>Atividade</th><th>Situação</th></tr></thead><tbody>\n    <tr><td><div class="p-pessoa"><span class="p-avatar">MA</span><div><strong>Marina Alves</strong><small>@marina.alves</small></div></div></td><td>A2</td><td>hoje</td><td><span class="p-selo p-selo--ok">Em dia</span></td></tr>\n    <tr><td><div class="p-pessoa"><span class="p-avatar">TN</span><div><strong>Tiago Nunes</strong><small>@tiagonunes</small></div></div></td><td>A1</td><td>há 3 dias</td><td><span class="p-selo p-selo--aviso">Atenção</span></td></tr>\n  </tbody></table></article>\n</div>'},
@@ -389,6 +408,22 @@ montar();
   if(d) d.addEventListener('click', function(){
     var lista = document.getElementById('anx-lista'), a = PainelUI.anexo(lista, { nome:'licao-5.pdf', progresso:0 }), v = 0;
     var t = setInterval(function(){ v += 12; a.progresso(v); if(v >= 100){ clearInterval(t); a.concluir('1,1 MB'); } }, 250);
+  });
+})();
+(function ligarMovimento(){
+  var $ = function(id){ return document.getElementById(id); };
+  var luz = $('mov-luz-demo');
+  if(luz) $('mov-luz-de-novo').addEventListener('click', function(){ if(movCalmo()) return; luz.classList.remove('mov-luz'); void luz.offsetWidth; luz.classList.add('mov-luz'); setTimeout(function(){ luz.classList.remove('mov-luz'); }, MOV_LUZ_MS); });
+  var cas = $('mov-cascata-demo');
+  if(cas) $('mov-cascata-de-novo').addEventListener('click', function(){ cas.querySelectorAll('.mov-cascata').forEach(function(c){ c.classList.remove('mov-cascata'); }); void cas.offsetWidth; movCascata(cas); });
+  var num = $('mov-num-demo');
+  if(num) $('mov-num-de-novo').addEventListener('click', function(){ num.querySelectorAll('.lc-stat-value').forEach(function(v){ var t = v.textContent; delete v.dataset.movContado; v.textContent = t; }); movContarEm(num); });
+  var palavras = ['marchander', 'se débrouiller', 'la fatigue'], k = 0, carta = $('mov-giro-demo');
+  if(carta) $('mov-giro-de-novo').addEventListener('click', function(){
+    var troca = function(){ k = (k + 1) % palavras.length; carta.querySelector('b').textContent = palavras[k]; carta.querySelector('small').textContent = 'Vocabulário · ' + (k + 1) + ' / 3'; };
+    if(movCalmo()){ troca(); return; }
+    carta.classList.remove('mov-giro-chega'); carta.classList.add('mov-giro-sai');
+    setTimeout(function(){ troca(); carta.classList.remove('mov-giro-sai'); void carta.offsetWidth; carta.classList.add('mov-giro-chega'); }, 190);
   });
 })();
 aplicar(estado.curso, estado.tema);

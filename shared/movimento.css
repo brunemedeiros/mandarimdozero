@@ -221,3 +221,50 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
   .dcs-fill.dc-anim{ transition:none; }
   .dcs-card.dc-done-now .dc-done-pill, .dcs-card.dc-done-now .dcs-icon-sq{ animation:none; }
 }
+
+/* ==========================================================================
+   Animações de 2026-12-12 (pedido da autora; prévia aprovada). Código nosso: a ideia de cada uma veio de efeitos vistos
+   no React Bits (Star Border, Animated List, Count Up), mas nada do código de lá. JS em shared/movimento.js.
+   ========================================================================== */
+
+/* ---------- 1. Luz na borda: uma volta pela borda do botão, uma vez por dia (JS: movLuzDoDia) ----------
+   Usada no botão da faixa "N cartões da sua professora para hoje" (Estudo e Revisão). Serve para qualquer .btn. */
+@property --mov-ang{ syntax:'<angle>'; inherits:false; initial-value:0deg; }
+.btn.mov-luz::after{
+  content:""; position:absolute; inset:-4px; border-radius:17px; padding:3px; pointer-events:none;
+  background: conic-gradient(from var(--mov-ang), transparent 0 70%, color-mix(in srgb, var(--brand-fill) 40%, #fff) 82%, #fff 88%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: mov-luz-volta 1500ms cubic-bezier(.45, 0, .25, 1) 350ms both;
+}
+@keyframes mov-luz-volta{ 0%{ --mov-ang:0deg; opacity:0; } 10%{ opacity:1; } 85%{ opacity:1; } 100%{ --mov-ang:360deg; opacity:0; } }
+
+/* ---------- 2. Página em cascata: na 1ª abertura da página na visita, os blocos sobem um depois do outro (JS: movCascata) ---------- */
+.mov-cascata{ animation: mov-entrar var(--mov-entrar) var(--mov-curva-entrar) both; animation-delay: calc(var(--mov-i, 0) * 45ms); }
+
+/* ---------- 3. Número que conta subindo (JS: movContarEm) ----------
+   O número de verdade fica no texto, transparente (dá a largura e é o que o leitor de tela lê); o que se vê é o contador
+   desenhado por cima, de 0 até o valor, em 0,9 s. Sem animação, o contador já começa no valor final. */
+@property --mov-n{ syntax:'<integer>'; inherits:false; initial-value:0; }
+.mov-num{ position:relative; display:inline-block; font-variant-numeric: tabular-nums; }
+.mov-num-real{ color:transparent; }
+.mov-num::before{
+  --mov-n: var(--mov-alvo, 0);
+  counter-reset: movn var(--mov-n); content: counter(movn); content: counter(movn) / "";
+  position:absolute; inset:0; text-align:center; color: currentColor;
+  animation: mov-contar 900ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(150ms + var(--mov-i, 0) * 120ms);
+}
+@keyframes mov-contar{ from{ --mov-n: 0; } }
+
+/* ---------- 4. Modo aula (Banco de Revisão): o cartão gira ao dar a nota; "Mostrar resposta" só faz a resposta surgir ----------
+   JS em shared/review-bank-class.js (rbcGiroSai e RBC.anim). Menos movimento: review-bank.css já desliga tudo dentro de .rb-class. */
+.rb-slide.mov-giro-sai{ animation: mov-giro-sai 190ms var(--mov-curva-sair) forwards; }
+.rb-slide.mov-giro-chega{ animation: mov-giro-chega 260ms var(--mov-curva-entrar); }
+@keyframes mov-giro-sai{ to{ transform: perspective(1100px) rotateY(90deg); opacity:.5; } }
+@keyframes mov-giro-chega{ from{ transform: perspective(1100px) rotateY(-90deg); opacity:.5; } }
+.rb-slide.mov-revela > .rb-sa, .rb-slide.mov-revela > .rb-sn, .rb-ctrl.mov-revela{ animation: mov-surgir var(--mov-surgir) ease-out both; }
+.rb-class .mov-escondido{ visibility:hidden; }
+
+@media (prefers-reduced-motion: reduce){
+  .btn.mov-luz::after{ animation:none !important; content:none; }
+  .mov-cascata, .mov-num::before{ animation:none !important; }
+}

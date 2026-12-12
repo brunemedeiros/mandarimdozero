@@ -91,3 +91,32 @@ Agora toda pergunta dessas ignora a cópia (`:not(.mov-fantasma)`: `anyAppModalO
 menu de notificações; o `deck-browser.js` já fazia desde 27/11). Guardas: `tests/animacoes/test_fantasma_nao_conta.js` (varre o código e
 barra pergunta nova que esqueça a cópia) e a checagem no navegador em `tests/animacoes/test_playwright.js` (44/44; sem o conserto, falha).
 P-022 (rolagem automática até a unidade recém-liberada): decisão da dona em 2026-12-04, a tela só rola se a unidade nova estiver fora da vista; se já aparece inteira, não se mexe (`marcarUnidadeLiberada`, `shared/core/trilha-licao.js`). Teste no navegador em `tests/animacoes/test_playwright.js` (48/48; sem o conserto, a checagem "já na tela" falha).
+
+## Terceira leva: luz na borda, cascata, giro do Modo aula e números que contam (2026-12-12)
+
+Pedido da autora (2026-12-10): escolher 3 animações do Eye Candy ou do React Bits (ficha "sites de animação" do Jardim) que combinem
+com o Design System. O Eye Candy (eyecannndy.com) é uma biblioteca de técnicas de filmagem em GIF, sem código: serve para Reels, não
+para o site. O React Bits (reactbits.dev) tem licença "MIT + Commons Clause", que proíbe redistribuir os componentes (o repositório é
+público) e é só React. Decisão da autora: **recriar com código nosso** (nada do React Bits entrou no repositório, só a ideia).
+Prévia aprovada: https://claude.ai/artifact/TZhAoXcoPkCAoBHGZtwfuR. **Sem janela de novidades** desta vez, por decisão da autora
+("é só visual, sem mudar funcionalidade"). Tudo grátis. Vale para fr, zh e pt (tudo em `shared/`).
+
+- **Luz na borda** (ideia: Star Border): uma luz dá uma volta pela borda do botão da faixa "N cartões da sua professora para hoje",
+  no Estudo e na Revisão. Uma volta só, **uma vez por dia por aparelho** (chave `mov-luz-professora` no `localStorage`, data local,
+  a mesma para as duas faixas), começando quando o botão aparece na tela. `movLuzDoDia` em `shared/movimento.js`, chamada em
+  `buildClassReviewBanner` (`shared/core/revisao-decks.js`).
+- **Cascata** (ideia: Animated List): na 1ª abertura de Estudo, Revisão, Progresso e dos painéis da Professora e do Aluno na visita,
+  os blocos sobem um depois do outro (45 ms entre eles, até 10). Nas trocas seguintes fica o esmaecer curto de 2026-11-25. Painel que
+  ainda carrega: anima no instante em que o conteúdo chega (até 1,5 s). Bloco com animação própria fica de fora.
+  `movCascataAba`, chamada no fim de `switchTab` (`shared/tabs.js`).
+- **Modo aula, giro ao dar a nota** (ideia: Flip Card; a autora corrigiu de "virar ao mostrar a resposta" para "virar ao dar a nota
+  apenas"): "Mostrar resposta" só faz a resposta e os botões surgirem; Errei/Difícil/Bom/Fácil (e o motivo do Errei) fazem o cartão
+  girar para fora (190 ms, durante a gravação) e o próximo entrar girando do outro lado (260 ms). Pular não gira (não é nota).
+  `rbcGiroSai` e `RBC.anim` em `shared/review-bank-class.js`.
+- **Números que contam** (ideia: Count Up): números das telas de fim (`.lesson-complete-stats .lc-stat-value`: Revisão, lição,
+  Desafios, Conjugação, Ditado) e o placar do Modo aula (`.rb-score`) contam de 0 até o valor em 0,9 s. Só o desenho conta (contador
+  de CSS com `@property`); o texto da página já é o valor final, para o leitor de tela e os testes. Milhar e decimal ficam parados.
+- Menos movimento no aparelho: nada disso anima (e a luz não gasta o dia).
+- **Design System**: seção "Movimento" no `shared/painel/guia-de-estilo.html` (tempos e curvas, e as 4 com "Ver de novo").
+- **Pendente**: o cartão da Revisão da aluna (opções 1 "vira ao mostrar", 2 "gira ao dar a nota" e 3 "as duas", na seção 4 da
+  prévia) espera a escolha da autora.
