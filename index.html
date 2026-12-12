@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-T+A0TnyFCQ7uBS1QVp/w8GPTkG2ATHiKijtFfDBqrqY=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-MRlxdOKZaDasa+SDe4o8o81+GtnTzCo2Dv7lpre/5i4=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
 <!-- preload:scripts/csp-atualizar.js -->
 <link rel="preload" as="script" href="shared/anti-moldura.js">
 <link rel="preload" as="script" href="shared/consent.js">
@@ -228,7 +228,6 @@ h1{
   color:var(--accent); display:grid; place-items:center; text-align:center; transform:rotate(-14deg); font-weight:900; font-size:11px;
   letter-spacing:.06em; line-height:1.15; text-transform:uppercase; padding:0 8px; background:color-mix(in srgb, var(--paper) 50%, transparent); }
 .fp-carimbo::after{ content:''; position:absolute; inset:5px; border:1px solid currentColor; border-radius:50%; opacity:.6; }
-.fp-carimbo[hidden]{ display:none; }
 .fp-carimbo.cai{ animation:fpCai .5s cubic-bezier(.2,.9,.3,1.3) .15s both; }
 @keyframes fpCai{ 0%{ opacity:0; transform:rotate(-30deg) scale(1.8); } 70%{ opacity:1; } 100%{ opacity:1; transform:rotate(-14deg) scale(1); } }
 @media (prefers-reduced-motion: reduce){ .fp-carimbo.cai{ animation:none; } }
@@ -238,9 +237,6 @@ h1{
 .fp-para{ font-size:13px; color:var(--ink-soft); font-weight:800; margin-top:38px !important; }
 .fp-endereco{ font-size:18px; font-weight:900; overflow-wrap:anywhere; line-height:1.3; margin-top:2px !important; color:var(--ink); }
 .fp-linhas{ margin-top:12px; height:22px; background:repeating-linear-gradient(to bottom, transparent 0 10px, var(--paper-line) 10px 11px); }
-.fp-envelope--senha .fp-campos{ display:grid; gap:10px; margin-top:16px; }
-.fp-envelope--senha .fp-campos .senha-dica{ margin-top:-4px; }
-.fp-envelope--senha #gate-new-password-para[hidden] + .fp-campos{ margin-top:46px; }
 .fp-texto{ text-align:center; text-wrap:pretty; margin:0 !important; }
 .fp-texto b{ color:var(--ink); white-space:nowrap; }
 #gate-forgot-sent-note{ text-align:center; margin:0; }
@@ -602,31 +598,18 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
 </div>
 
 <div class="wrap" id="gate-new-password" style="display:none;">
-  <div class="gate-card fp-card">
-    <div class="fp-topo fp-topo--direita">
-      <span class="fp-marca"><img src="shared/brand/logo-mark.svg" alt="" width="18" height="21"><span data-i18n="gate.brand">Idiomas com Prof.&nbsp;Brune</span></span>
-    </div>
-    <div class="er-head fp-cabeca fp-cabeca--carta">
+  <div class="gate-card">
+    <div class="er-head">
+      <span class="jp-icone jp-icone--grande" aria-hidden="true">🔒</span>
       <h1 data-i18n="gate.newPass.title">Crie uma senha nova</h1>
       <p class="sub" data-i18n="gate.newPass.sub">Escolha a senha que você vai usar daqui para frente.</p>
     </div>
     <form id="gate-new-password-form">
-      <div class="fp-envelope fp-envelope--senha">
-        <span class="fp-selo" aria-hidden="true"><img src="shared/brand/logo-mark.svg" alt="" width="28" height="32"></span>
-        <span class="fp-carimbo" id="gate-new-password-carimbo" aria-hidden="true" hidden data-i18n="gate.newPass.stamp">Senha salva</span>
-        <p class="fp-de"><span data-i18n="gate.forgotSent.from">De</span><b data-i18n="gate.forgotSent.sender">Prof. Brune</b></p>
-        <div id="gate-new-password-para" hidden>
-          <p class="fp-para" data-i18n="gate.forgotSent.to">Para</p>
-          <p class="fp-endereco" id="gate-new-password-email"></p>
-        </div>
-        <div class="fp-campos">
-          <label class="sr-only" for="gate-new-password-input" style="position:absolute;left:-9999px;" data-i18n="gate.newPass.label">Senha nova</label>
-          <div class="jp-campo senha-campo"><input type="password" id="gate-new-password-input" class="gate-input" placeholder="Senha nova" data-i18n-attr="placeholder:gate.newPass.ph" autocomplete="new-password" required minlength="8" aria-describedby="gate-new-password-dica"><button type="button" class="senha-olho" data-senha-olho="gate-new-password-input" aria-pressed="false" aria-label="Mostrar senha"></button></div>
-          <p class="senha-dica" id="gate-new-password-dica" data-i18n="gate.pass.minHint">Mínimo de 8 caracteres.</p>
-          <label class="sr-only" for="gate-new-password-confirm" style="position:absolute;left:-9999px;" data-i18n="gate.newPass.repeat">Repita a senha nova</label>
-          <div class="jp-campo senha-campo"><input type="password" id="gate-new-password-confirm" class="gate-input" placeholder="Repita a senha nova" data-i18n-attr="placeholder:gate.newPass.repeat" autocomplete="new-password" required minlength="8"><button type="button" class="senha-olho" data-senha-olho="gate-new-password-confirm" aria-pressed="false" aria-label="Mostrar senha"></button></div>
-        </div>
-      </div>
+      <label class="sr-only" for="gate-new-password-input" style="position:absolute;left:-9999px;" data-i18n="gate.newPass.label">Senha nova</label>
+      <div class="jp-campo senha-campo"><input type="password" id="gate-new-password-input" class="gate-input" placeholder="Senha nova" data-i18n-attr="placeholder:gate.newPass.ph" autocomplete="new-password" required minlength="8" aria-describedby="gate-new-password-dica"><button type="button" class="senha-olho" data-senha-olho="gate-new-password-input" aria-pressed="false" aria-label="Mostrar senha"></button></div>
+      <p class="senha-dica" id="gate-new-password-dica" data-i18n="gate.pass.minHint">Mínimo de 8 caracteres.</p>
+      <label class="sr-only" for="gate-new-password-confirm" style="position:absolute;left:-9999px;" data-i18n="gate.newPass.repeat">Repita a senha nova</label>
+      <div class="jp-campo senha-campo"><input type="password" id="gate-new-password-confirm" class="gate-input" placeholder="Repita a senha nova" data-i18n-attr="placeholder:gate.newPass.repeat" autocomplete="new-password" required minlength="8"><button type="button" class="senha-olho" data-senha-olho="gate-new-password-confirm" aria-pressed="false" aria-label="Mostrar senha"></button></div>
       <button type="submit" class="btn btn-primary btn-block" id="gate-new-password-btn" data-i18n="gate.newPass.submit">Salvar senha nova</button>
     </form>
     <p class="gate-note" id="gate-new-password-note" role="status"></p>
@@ -996,11 +979,6 @@ let gateHoldSignedIn = false;
 let gateRecoveryUser = null;
 function showNewPassword(user){
   gateRecoveryUser = user;
-  // Carta (2026-12-10): "Para" com o e-mail da conta; o carimbo "Senha salva" só cai depois de salvar
-  const email = (user && user.email) || '';
-  document.getElementById('gate-new-password-email').textContent = email;
-  document.getElementById('gate-new-password-para').hidden = !email;
-  document.getElementById('gate-new-password-carimbo').hidden = true;
   showOnly('gate-new-password');
   document.getElementById('gate-new-password-input').focus();
 }
@@ -1311,10 +1289,6 @@ document.getElementById('gate-new-password-form').addEventListener('submit', asy
     return;
   }
   note.textContent = t('gate.newPass.saved'); note.className = 'gate-note ok';
-  const carimbo = document.getElementById('gate-new-password-carimbo');
-  carimbo.hidden = false; carimbo.classList.remove('cai'); void carimbo.offsetWidth; carimbo.classList.add('cai');
-  // um instante para o carimbo aparecer antes de entrar no site (sem animação, entra logo)
-  await new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1100));
   await afterAuthResolved((data && data.user) || gateRecoveryUser);
 });
 document.getElementById('gate-confirm-link-btn').addEventListener('click', async () => {

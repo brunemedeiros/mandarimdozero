@@ -4610,7 +4610,6 @@ window.I18N_CATALOG['pt-BR'] = {
   'gate.newPass.mismatch': 'As duas senhas não são iguais.',
   'gate.newPass.same': 'A senha nova precisa ser diferente da antiga.',
   'gate.newPass.failed': 'Não deu para salvar agora. Peça um link novo em "Esqueceu sua senha?".',
-  'gate.newPass.stamp': 'Senha salva',
   'gate.newPass.saved': 'Senha nova salva!',
   'gate.link.confirmar.title': 'Ativar sua conta',
   'gate.link.confirmar.sub': 'Toque no botão para confirmar seu e-mail e entrar.',

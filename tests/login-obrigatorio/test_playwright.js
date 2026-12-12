@@ -193,10 +193,6 @@ const GATE_STUB = `window.supabase = { createClient: () => {
     await page.goto(`http://127.0.0.1:${port}/index.html#access_token=x&refresh_token=y&type=recovery`);
     await page.waitForSelector('#gate-new-password', { state: 'visible' });
     L('link de recuperação abre "Crie uma senha nova"', !(await page.isVisible('#gate-choose-language')));
-    // Visual de carta (2026-12-10): "Para" com o e-mail da conta; carimbo "Senha salva" só depois de salvar
-    L('carta: carimbo escondido ao abrir', await page.evaluate(() => { const c = document.getElementById('gate-new-password-carimbo'); return c.hidden && getComputedStyle(c).display === 'none'; }));
-    L('carta: "Para" mostra o e-mail da conta (some sem e-mail)', await page.evaluate(() => { const e = (gateRecoveryUser && gateRecoveryUser.email) || '';
-      return document.getElementById('gate-new-password-email').textContent === e && document.getElementById('gate-new-password-para').hidden === !e; }));
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/gate-senha-nova-${theme}-${width}.png` });
     await page.fill('#gate-new-password-input', 'nova1234'); await page.fill('#gate-new-password-confirm', 'nova1235');
     await page.click('#gate-new-password-btn');
@@ -209,8 +205,6 @@ const GATE_STUB = `window.supabase = { createClient: () => {
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/gate-senha-nova-curta-${theme}-${width}.png` });
     await page.fill('#gate-new-password-input', 'nova1234'); await page.fill('#gate-new-password-confirm', 'nova1234');
     await page.click('#gate-new-password-btn');
-    L('carta: carimbo "Senha salva" cai ao salvar', await page.waitForFunction(() => { const c = document.getElementById('gate-new-password-carimbo');
-      return !c.hidden && getComputedStyle(c).display !== 'none' && c.textContent.trim() === t('gate.newPass.stamp'); }, null, { timeout: 3000 }).then(() => true, () => false));
     await page.waitForSelector('#gate-choose-language', { state: 'visible' });
     L('senha nova salva e segue o fluxo', await page.evaluate(() => window.__calls.some(c => c[0] === 'updateUser' && c[1].password === 'nova1234')));
     L('sem rolagem horizontal', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
