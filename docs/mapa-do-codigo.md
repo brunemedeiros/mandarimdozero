@@ -228,6 +228,7 @@ Telas da professora e da administradora: alunos, aulas, avisos, planos, relatór
 - `shared/admin-badges.js`: Tela da administradora para criar selos, concedê-los a contas, editar e retirar; grava nas tabelas de selos do banco. (4 funções no mapa)
 - `shared/admin-notifications-ui.js`: Monta o HTML da aba Notificações do Painel de Admin: lista de textos de avisos agrupada por evento, filtros, formulário de nova variante, regra do XP e janela de edição. (7 funções no mapa)
 - `shared/admin-notifications.js`: Controla a aba Notificações do Painel de Admin: busca, cria, edita e apaga as variantes de texto dos avisos no banco e liga os botões da tela. (9 funções no mapa)
+- `shared/cartao-tipos.js`: Tipos de cartão, rótulos de idioma de cada lado e a janela "editar reinicia o progresso", usados no "Adicionar cartão" da aluna e no Painel > Cartões.
 - `shared/admin-panel.js`: Faz a troca entre as abas do Painel de Admin (Visão Geral, Analytics, Notificações, Reports, Planos, Privacidade), mostrando só uma por vez. (1 funções no mapa)
 - `shared/admin-plans-ui.js`: Monta o HTML da aba Planos: busca de conta, interruptores de plano (Premium, Professora) e a tabela do que cada plano libera. (3 funções no mapa)
 - `shared/admin-premium.js`: Controla a aba Planos do Painel de Admin: busca contas, dá ou tira planos e edita a tabela de permissões pelas funções do banco. (7 funções no mapa)
@@ -270,6 +271,7 @@ Telas da professora e da administradora: alunos, aulas, avisos, planos, relatór
 ### Permissões e navegação
 
 - `shared/painel/guia-de-estilo.html`: Página de consulta que mostra, com exemplos prontos, todas as peças visuais do painel da professora e do admin (botões, selos, abas, tabelas, avisos). Serve de catálogo: peça nova entra aqui antes de aparecer nas telas.
+- `shared/painel-carregador.js`: Baixa os arquivos do Painel da professora e do Admin só para quem é professora/admin, ao abrir o painel (a aluna nunca baixa; Etapa 3 da abertura mais leve).
 - `shared/painel/painel-ui.js`: Comportamento das peças interativas do painel (menus, janelas, seleções, avisos, questionário), tudo dentro de window.PainelUI para não conflitar com o resto do site.
 - `shared/permissions.js`: Descobre os papéis e permissões da conta logada (aluna, professora, admin, planos) para o site decidir o que mostrar; quem barra de verdade é o banco.
 - `shared/privacy-draft.js`: Texto do rascunho da política de privacidade, em português, exibido só para a admin na aba Privacidade do Painel de Admin, para revisão do advogado.
