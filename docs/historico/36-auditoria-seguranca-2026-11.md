@@ -585,9 +585,12 @@ não mexeu nela); o mesmo teste deu igual ao Staging e as 3 agendas reais seguir
 - P-122: a lista de agendas do Google passa a ler todas as páginas (`supabase/functions/google-calendar/calendar-list.mjs`, `listAllCalendars`;
   teto de 20 páginas; erro em qualquer página = nada gravado). Teste `tests/google-agenda-lista/test_paginas.mjs` 10/10; `test_google_map.mjs` 9/9
   (passa a apontar também o arquivo novo); `tests/oauth-confirmar/run.sh` 30/30. `google-calendar` **v10 no Staging** (sobe, sem login = 401).
-  Produção: aguardando o ok da autora (hoje v6; voltar atrás = republicar a v6).
-- P-123: evento de uma agenda que saiu da lista aparece sem o nome da agenda. Na produção (2026-12-10) não há nenhum evento nessa situação (0);
-  decisão com a autora.
+  Produção (2026-12-12, ok da autora): `google-calendar` **v7 da produção** (mesmo pacote da v10 do Staging, hash `d1e540f1`); sem login = 401,
+  callback falso = 400. Voltar atrás = republicar o código do commit anterior ao P-122 (era a v6).
+- P-123 (opção B da autora, 2026-12-12): evento de uma agenda que saiu da lista mostra "agenda que saiu da lista" (en: "calendar no longer in the
+  list") no lugar do nome, em "Para conferir" e "Fora do site" (`gcalReviewItemHTML`, `shared/google-calendar.js`; chave `panel.gcal.calendarGone`).
+  Só tela, sem migration. Na produção não havia nenhum evento nessa situação (0, em 2026-12-10). `tests/painel-professora/test_playwright.js` 919/919
+  (checagem nova nas 6 combinações fr/zh, claro/escuro, celular/computador); `tests/i18n/test_i18n_unit.js` igual a antes (2335/2341, falhas de outras conversas).
 - P-124: 174 registrada no histórico 08.
 
 ## Adesão às notificações no celular, 2 semanas depois do PR #530 (2026-12-10, tarefa agendada)
