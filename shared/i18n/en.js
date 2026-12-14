@@ -2623,7 +2623,6 @@ window.I18N_CATALOG['en'] = {
   'cards.deck.delete.confirm': 'Delete Deck', // ALTA
 
   // ---- Banco de Revisão (Professora > Cartões) ----
-  'rb.sub.cards': 'Cards', // ALTA
   'rb.sub.bank': 'Review Bank', // ALTA
   'rb.lang.frances': 'French', // ALTA
   'rb.lang.portugues': 'Portuguese', // ALTA
@@ -3542,4 +3541,8 @@ window.I18N_CATALOG['en'] = {
   'mural.meet.save': 'Save', // ALTA
   'mural.meet.saved': 'Class link saved!', // ALTA
   'mural.meet.invalid': 'Paste a link that starts with https://', // ALTA
+  'rb.sub.loose': 'Single cards', // ALTA
+  'rb.tabStudents': 'Students', // ALTA
+  'rb.tabOverview': 'Overview', // ALTA
+  'rb.tabManual': 'Notes manual', // ALTA
 };
