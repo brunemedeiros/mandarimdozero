@@ -304,10 +304,12 @@ async function renderChallengeCategories(){
     subEl.textContent = chT('ch.sub');
   }
 
+  // Barra do admin: aparece quando o arquivo dela chegou (shared/desafios-admin.js, baixado só para a admin).
   const adminBar = document.getElementById('challenges-admin-bar');
-  adminBar.style.display = isChallengesAdmin() ? 'flex' : 'none';
+  adminBar.style.display = 'none';
   if (isChallengesAdmin()){
     document.getElementById('challenges-pending-count').textContent = pendingChallenges().length;
+    garantirDesafiosAdmin().then((ok) => { if (ok && isChallengesAdmin()) adminBar.style.display = 'flex'; });
   }
 
   // Ditados não é um tipo de CHALLENGE_CATEGORIES (é uma tela/motor próprio,

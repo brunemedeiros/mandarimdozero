@@ -43,11 +43,13 @@ for (const site of ['fr', 'zh', 'pt']){
 const ABAS = { fr: ['path', 'review', 'conjugaison', 'profile', 'leaderboard', 'friends', 'progress', 'goals', 'settings', 'student-panel', 'my-flashcards', 'dictation', 'challenges', 'my-class-logs'],
   zh: ['path', 'review', 'profile', 'leaderboard', 'friends', 'progress', 'goals', 'settings', 'student-panel', 'my-flashcards', 'hanzi', 'my-class-logs'],
   pt: ['path', 'review', 'profile', 'leaderboard', 'friends', 'progress', 'settings', 'student-panel', 'my-flashcards', 'my-class-logs'] };
-const ARQ_PAINEL = (() => { const ctx = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'shared/painel-arquivos.js'), 'utf8'), ctx); return ctx.ARQUIVOS_PAINEL; })();
+const LISTAS = (() => { const ctx = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'shared/painel-arquivos.js'), 'utf8'), ctx); return ctx; })();
+const ARQ_PAINEL = LISTAS.ARQUIVOS_PAINEL, ARQ_AVULSO = LISTAS.ARQUIVOS_SOB_DEMANDA || [];
+check('lista sob demanda tem o arquivo dos Desafios da admin', ARQ_AVULSO.includes('desafios-admin'), ARQ_AVULSO);
 check('carregador tem a lista de arquivos do painel', Array.isArray(ARQ_PAINEL) && ARQ_PAINEL.length >= 30, ARQ_PAINEL && ARQ_PAINEL.length);
 for (const site of ['fr', 'zh', 'pt']){
   const html = fs.readFileSync(path.join(ROOT, site, 'index.html'), 'utf8');
-  const noHtml = ARQ_PAINEL.filter(n => html.includes(`../shared/${n}.js`));
+  const noHtml = ARQ_PAINEL.concat(ARQ_AVULSO).filter(n => html.includes(`../shared/${n}.js`));
   check(`${site}/index.html não carrega nenhum arquivo de código do painel na abertura`, noHtml.length === 0, noHtml);
   check(`${site}/index.html carrega o carregador e as peças de cartão da aluna`, html.includes('../shared/painel-arquivos.js') && html.includes('../shared/painel-carregador.js') && html.includes('../shared/cartao-tipos.js')
     && html.indexOf('../shared/painel-arquivos.js') < html.indexOf('../shared/painel-carregador.js'));
@@ -65,11 +67,11 @@ const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
   const abrir = async (site, initFlag) => {
     const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1200, height: 900 } });
     const page = await ctx.newPage();
-    const errors = [], painelReqs = [], codigoReqs = [];
+    const errors = [], painelReqs = [], codigoReqs = [], avulsoReqs = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('dialog', d => d.accept());
     page.on('request', r => { if (/i18n\/[\w-]+-painel\.js/.test(r.url())) painelReqs.push(r.url().replace(/^.*\//, ''));
-      const m = /\/shared\/(.+)\.js(?:\?|$)/.exec(r.url()); if (m && ARQ_PAINEL.includes(m[1])) codigoReqs.push(m[1]); });
+      const m = /\/shared\/(.+)\.js(?:\?|$)/.exec(r.url()); if (m && ARQ_PAINEL.includes(m[1])) codigoReqs.push(m[1]); if (m && ARQ_AVULSO.includes(m[1])) avulsoReqs.push(m[1]); });
     // BASE=https://app.profbrune.com.br roda as mesmas visitas no site publicado (cópia limpa), só com a rede do Supabase falsa.
     await page.route(r => !/^https?:\/\/(localhost|127\.0\.0\.1)/.test(r.href) && !(BASE && r.href.startsWith(BASE)), r => r.abort());
     await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase|\/shared\/vendor\/supabase-js/, r => r.fulfill({ contentType: 'text/javascript', body: STUB }));
@@ -108,7 +110,7 @@ const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
       document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el => { look(el.getAttribute('placeholder')); look(el.getAttribute('aria-label')); look(el.getAttribute('title')); });
       return [...out];
     }, PANEL_KEYS);
-    return { ctx, page, ev, login, rawKeys, errors, painelReqs, codigoReqs };
+    return { ctx, page, ev, login, rawKeys, errors, painelReqs, codigoReqs, avulsoReqs };
   };
 
   // ---- 2. aluna: nunca baixa o painel nem pede texto dele ----
@@ -126,6 +128,7 @@ const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
     check(`${site} aluna: nenhum texto do painel pedido à t() em ${ABAS[site].length} abas`, asked.length === 0, asked);
     check(`${site} aluna: arquivo do painel NÃO baixado`, A.painelReqs.length === 0, A.painelReqs);
     check(`${site} aluna: nenhum arquivo de código do painel baixado (Etapa 3)`, A.codigoReqs.length === 0, A.codigoReqs);
+    check(`${site} aluna: arquivo dos Desafios da admin não baixado (nem abrindo os Desafios)`, A.avulsoReqs.length === 0, A.avulsoReqs);
     check(`${site} aluna: troca de abas sem erro`, !(await A.ev(() => window.__tabErr)), await A.ev(() => window.__tabErr));
     check(`${site} aluna: 0 erros de página`, A.errors.length === 0, A.errors);
     await A.ctx.close();
@@ -179,6 +182,19 @@ const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
       await Ad.page.waitForTimeout(700);
       const raw = await Ad.rawKeys();
       check(`${site} admin: seção ${sec} sem chave crua`, raw.length === 0, raw);
+    }
+    if (site === 'fr'){ // só o fr tem Desafios
+      await Ad.ev(() => { isChallengesAdmin = () => true; switchTab('challenges'); });
+      await Ad.page.waitForFunction(() => document.getElementById('challenges-admin-bar').style.display === 'flex', null, { timeout: 15000 }).catch(() => {});
+      check('fr admin: barra dos Desafios aparece depois que o arquivo chega', await Ad.ev(() => document.getElementById('challenges-admin-bar').style.display === 'flex'));
+      await Ad.ev(() => { renderChallengeCategories(); renderChallengeCategories(); });
+      await Ad.page.waitForTimeout(400);
+      check('fr admin: arquivo dos Desafios da admin baixado uma vez só', Ad.avulsoReqs.length === 1, Ad.avulsoReqs);
+      await Ad.ev(() => document.getElementById('challenges-admin-import-btn').click());
+      check('fr admin: "Importar JSON" abre a janela de importação', await Ad.ev(() => document.getElementById('challenges-import-modal').style.display === 'flex'));
+      await Ad.ev(() => document.getElementById('challenges-import-modal-close').click());
+      const raw = await Ad.rawKeys();
+      check('fr admin: Desafios sem chave crua', raw.length === 0, raw);
     }
     check(`${site} admin: 0 erros de página`, Ad.errors.length === 0, Ad.errors);
     await Ad.ctx.close();

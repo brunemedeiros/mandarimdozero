@@ -148,9 +148,18 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ir); else ir();
   }
 
+  // Um arquivo avulso (lista ARQUIVOS_SOB_DEMANDA de shared/painel-arquivos.js), com o mesmo limite de 20 s e sem nunca
+  // rodar o mesmo arquivo duas vezes. Devolve uma promessa: true quando o arquivo rodou.
+  function carregarAvulso(n){
+    if ((window.ARQUIVOS_SOB_DEMANDA || []).indexOf(n) < 0) return Promise.resolve(false);
+    var limite = new Promise(function(resolve){ setTimeout(function(){ resolve(false); }, LIMITE_MS); });
+    return Promise.race([carregarArquivo(n), limite]);
+  }
+
   window.garantirPainel = garantirPainel;
   window.painelPronto = painelPronto;
   window.quandoPainelPronto = quandoPainelPronto;
   window.comPainel = comPainel;
   window.marcarAparelhoPainel = marcarAparelho;
+  window.carregarArquivoAvulso = carregarAvulso;
 })();
