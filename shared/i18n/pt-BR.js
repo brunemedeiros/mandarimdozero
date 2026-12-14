@@ -3009,6 +3009,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'gate.login.notConfirmed': 'Sua conta ainda não foi confirmada. Mandamos um código novo para o seu e-mail.',
   'gate.login.wrong': 'E-mail ou senha incorretos.',
   // avaliação de Nielsen (2026-12-10): "Entrando...", olho da senha e saída para o erro de senha
+  'gate.login.network': 'Não deu para conectar. Confira sua internet e tente de novo.',
   'gate.login.submitting': 'Entrando...',
   'gate.login.wrongHelp': 'Esqueceu a senha ou criou a conta com o Google?',
   'gate.login.wrongReset': 'Criar uma senha nova',
