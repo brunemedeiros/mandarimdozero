@@ -27,7 +27,7 @@ paths:
 - URL de mídia de cartão (imagem/áudio) no HTML: sempre `safeMediaUrl()`/`flashcardImageHTML()` (`shared/core/midia-segura.js`), nunca crua. Guarda: `tests/revisao-seguranca/`.
 - Texto visível novo passa por `t()`/`shared/i18n` (ver `.claude/rules/i18n.md`); português não muda sem aprovação.
 - `let`/`const` top-level de `<script>` são bindings léxicos: não redeclarar o mesmo nome em dois scripts da página
-  (ex.: `CARD_TYPE_UI_META` só em `admin-flashcards.js`); `window.X` não enxerga `let X`.
+  (ex.: `CARD_TYPE_UI_META` só em `cartao-tipos.js`); `window.X` não enxerga `let X`.
 - Nunca re-renderizar um formulário inteiro por mudança de seleção/digitação (apaga o que a pessoa digitou):
   atualizar só o pedaço dependente via DOM. Re-render completo só no carregamento e depois de salvar.
 - `STATE.streak` só muda ao estudar: para exibir use `effectiveStreak()` (`shared/srs.js`).

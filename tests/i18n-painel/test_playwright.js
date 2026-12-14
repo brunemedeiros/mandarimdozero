@@ -43,6 +43,19 @@ for (const site of ['fr', 'zh', 'pt']){
 const ABAS = { fr: ['path', 'review', 'conjugaison', 'profile', 'leaderboard', 'friends', 'progress', 'goals', 'settings', 'student-panel', 'my-flashcards', 'dictation', 'challenges', 'my-class-logs'],
   zh: ['path', 'review', 'profile', 'leaderboard', 'friends', 'progress', 'goals', 'settings', 'student-panel', 'my-flashcards', 'hanzi', 'my-class-logs'],
   pt: ['path', 'review', 'profile', 'leaderboard', 'friends', 'progress', 'settings', 'student-panel', 'my-flashcards', 'my-class-logs'] };
+const ARQ_PAINEL = (() => { const ctx = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'shared/painel-arquivos.js'), 'utf8'), ctx); return ctx.ARQUIVOS_PAINEL; })();
+check('carregador tem a lista de arquivos do painel', Array.isArray(ARQ_PAINEL) && ARQ_PAINEL.length >= 30, ARQ_PAINEL && ARQ_PAINEL.length);
+for (const site of ['fr', 'zh', 'pt']){
+  const html = fs.readFileSync(path.join(ROOT, site, 'index.html'), 'utf8');
+  const noHtml = ARQ_PAINEL.filter(n => html.includes(`../shared/${n}.js`));
+  check(`${site}/index.html não carrega nenhum arquivo de código do painel na abertura`, noHtml.length === 0, noHtml);
+  check(`${site}/index.html carrega o carregador e as peças de cartão da aluna`, html.includes('../shared/painel-arquivos.js') && html.includes('../shared/painel-carregador.js') && html.includes('../shared/cartao-tipos.js')
+    && html.indexOf('../shared/painel-arquivos.js') < html.indexOf('../shared/painel-carregador.js'));
+  const sw = fs.readFileSync(path.join(ROOT, site, 'service-worker.js'), 'utf8');
+  check(`${site}/service-worker.js não busca de novo os arquivos do painel numa publicação`, /importScripts\('\.\.\/shared\/painel-arquivos\.js'\)/.test(sw) && /!ePainel\(u\)/.test(sw));
+}
+for (const n of ARQ_PAINEL) check(`arquivo do painel existe: shared/${n}.js`, fs.existsSync(path.join(ROOT, 'shared', n + '.js')));
+const BASE = (process.env.BASE || '').replace(/\/$/, '');
 const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
 
 (async () => {
@@ -52,11 +65,13 @@ const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
   const abrir = async (site, initFlag) => {
     const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1200, height: 900 } });
     const page = await ctx.newPage();
-    const errors = [], painelReqs = [];
+    const errors = [], painelReqs = [], codigoReqs = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('dialog', d => d.accept());
-    page.on('request', r => { if (/i18n\/[\w-]+-painel\.js/.test(r.url())) painelReqs.push(r.url().replace(/^.*\//, '')); });
-    await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
+    page.on('request', r => { if (/i18n\/[\w-]+-painel\.js/.test(r.url())) painelReqs.push(r.url().replace(/^.*\//, ''));
+      const m = /\/shared\/(.+)\.js(?:\?|$)/.exec(r.url()); if (m && ARQ_PAINEL.includes(m[1])) codigoReqs.push(m[1]); });
+    // BASE=https://app.profbrune.com.br roda as mesmas visitas no site publicado (cópia limpa), só com a rede do Supabase falsa.
+    await page.route(r => !/^https?:\/\/(localhost|127\.0\.0\.1)/.test(r.href) && !(BASE && r.href.startsWith(BASE)), r => r.abort());
     await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase|\/shared\/vendor\/supabase-js/, r => r.fulfill({ contentType: 'text/javascript', body: STUB }));
     await page.addInitScript((flag) => { try { sessionStorage.setItem('guest_mode', '1'); if (flag) localStorage.setItem('i18n-painel', '1'); } catch (e) {} }, !!initFlag);
     // Toda chamada de t()/tp() com chave do painel fica registrada (é a chave que apareceria crua para quem não tem o arquivo).
@@ -70,7 +85,7 @@ const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
       };
       document.addEventListener('readystatechange', wrap); const iv = setInterval(() => { wrap(); if (window.t && window.t.__wrapped) clearInterval(iv); }, 1);
     }, PANEL_KEYS);
-    await page.goto(`http://127.0.0.1:${port}/${site}/index.html`);
+    await page.goto(`${BASE || `http://127.0.0.1:${port}`}/${site}/index.html`);
     await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && CURRENT_USER === false && typeof applyRoleNavUI === 'function', null, { timeout: 20000 });
     const ev = (fn, arg) => page.evaluate(fn, arg);
     const login = async (who) => {
@@ -93,7 +108,7 @@ const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
       document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el => { look(el.getAttribute('placeholder')); look(el.getAttribute('aria-label')); look(el.getAttribute('title')); });
       return [...out];
     }, PANEL_KEYS);
-    return { ctx, page, ev, login, rawKeys, errors, painelReqs };
+    return { ctx, page, ev, login, rawKeys, errors, painelReqs, codigoReqs };
   };
 
   // ---- 2. aluna: nunca baixa o painel nem pede texto dele ----
@@ -110,8 +125,23 @@ const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
     const asked = await A.ev(() => [...new Set(window.__panelAsked)]);
     check(`${site} aluna: nenhum texto do painel pedido à t() em ${ABAS[site].length} abas`, asked.length === 0, asked);
     check(`${site} aluna: arquivo do painel NÃO baixado`, A.painelReqs.length === 0, A.painelReqs);
+    check(`${site} aluna: nenhum arquivo de código do painel baixado (Etapa 3)`, A.codigoReqs.length === 0, A.codigoReqs);
     check(`${site} aluna: troca de abas sem erro`, !(await A.ev(() => window.__tabErr)), await A.ev(() => window.__tabErr));
     check(`${site} aluna: 0 erros de página`, A.errors.length === 0, A.errors);
+    await A.ctx.close();
+  }
+
+  // ---- 2b. aluna num aparelho onde uma professora entrou antes: a marca sai e nada do painel é baixado depois do login ----
+  for (const site of ['fr']){
+    const A = await abrir(site, true);
+    await A.login('S');
+    const flag = await A.ev(() => localStorage.getItem('i18n-painel'));
+    check(`${site} aluna em aparelho marcado: a marca sai ao entrar`, flag === null, flag);
+    const antes = A.codigoReqs.length;
+    await A.ev(() => { try { switchTab('admin-badges'); } catch (e) {} });
+    await A.page.waitForTimeout(800);
+    check(`${site} aluna: abrir a aba do Admin pela rota não baixa o painel`, A.codigoReqs.length === antes, A.codigoReqs.slice(antes));
+    check(`${site} aluna em aparelho marcado: 0 erros de página`, A.errors.length === 0, A.errors);
     await A.ctx.close();
   }
 
@@ -124,22 +154,27 @@ const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
     await P.page.waitForFunction(() => panelI18nReady() && document.querySelector('#admin-students-content') && document.querySelector('#admin-students-content').innerText.trim().length > 20, null, { timeout: 15000 });
     await P.page.waitForTimeout(600);
     check(`${site} professora: arquivo do painel baixado (${lang})`, P.painelReqs.includes('pt-BR-painel.js') && (lang === 'pt-BR' || P.painelReqs.includes('en-painel.js')), P.painelReqs);
-    for (const sec of ['students', 'flashcards', 'classlogs', 'materials']){
-      await P.ev((s) => switchTeacherPanelSection(s), sec);
+    for (const sec of ['students', 'flashcards', 'bank', 'classlogs', 'materials', 'mural']){
+      await P.ev((s) => { if (s === 'bank'){ const h0 = hasPermission; hasPermission = (k) => k === 'review_bank' || h0(k); TEACHER_PANEL_STATE.cardsSub = 'bank'; s = 'flashcards'; } else TEACHER_PANEL_STATE.cardsSub = 'cards'; switchTeacherPanelSection(s); }, sec);
       await P.page.waitForTimeout(700);
       const raw = await P.rawKeys();
       check(`${site} professora: seção ${sec} sem chave crua`, raw.length === 0, raw);
+      if (sec === 'bank'){
+        const shown = await P.ev(() => { const el = document.getElementById('admin-reviewbank-content'); return !!el && el.style.display !== 'none' && el.innerText.trim().length > 20; });
+        check(`${site} professora: Banco de Revisão aberto de verdade`, shown);
+      }
     }
     const flag = await P.ev(() => localStorage.getItem('i18n-painel'));
     check(`${site} professora: aparelho marcado para baixar o painel já na abertura`, flag === '1', flag);
     check(`${site} professora: 0 erros de página`, P.errors.length === 0, P.errors);
+    check(`${site} professora: cada arquivo do painel baixado uma vez só (${P.codigoReqs.length})`, P.codigoReqs.length === ARQ_PAINEL.length && new Set(P.codigoReqs).size === ARQ_PAINEL.length, P.codigoReqs);
     await P.ctx.close();
 
     const Ad = await abrir(site, false);
     await Ad.login('A');
     await Ad.ev(() => switchTab('admin-badges'));
-    await Ad.page.waitForFunction(() => panelI18nReady(), null, { timeout: 15000 });
-    for (const sec of ['overview', 'analytics', 'notifications', 'reports', 'premium']){
+    await Ad.page.waitForFunction(() => painelPronto(), null, { timeout: 15000 });
+    for (const sec of ['overview', 'analytics', 'notifications', 'reports', 'premium', 'privacy']){
       await Ad.ev((s) => switchAdminPanelSection(s), sec);
       await Ad.page.waitForTimeout(700);
       const raw = await Ad.rawKeys();
@@ -152,6 +187,9 @@ const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
     const B = await abrir(site, true);
     await B.page.waitForFunction(() => panelI18nReady(), null, { timeout: 10000 });
     check(`${site} aparelho marcado: painel baixado já na abertura`, B.painelReqs.includes('pt-BR-painel.js'), B.painelReqs);
+    await B.page.waitForFunction((n) => document.querySelectorAll('script[src*="/shared/"]').length > 0 && typeof renderAdminPanelView === 'function', ARQ_PAINEL.length, { timeout: 15000 }).catch(() => {});
+    check(`${site} aparelho marcado: código do painel baixado já na abertura (${B.codigoReqs.length}/${ARQ_PAINEL.length})`, B.codigoReqs.length === ARQ_PAINEL.length, B.codigoReqs);
+    check(`${site} aparelho marcado: 0 erros de página`, B.errors.length === 0, B.errors);
     await B.ctx.close();
   }
 

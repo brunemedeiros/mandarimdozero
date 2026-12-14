@@ -2623,7 +2623,6 @@ window.I18N_CATALOG['en'] = {
   'cards.deck.delete.confirm': 'Delete Deck', // ALTA
 
   // ---- Banco de Revisão (Professora > Cartões) ----
-  'rb.sub.cards': 'Cards', // ALTA
   'rb.sub.bank': 'Review Bank', // ALTA
   'rb.lang.frances': 'French', // ALTA
   'rb.lang.portugues': 'Portuguese', // ALTA
@@ -3531,6 +3530,7 @@ window.I18N_CATALOG['en'] = {
   'publicProfile.footer.cta': 'Create my account →', // ALTA
   'publicDeck.modal.title': 'Public Deck', // ALTA
   'painel.busca.vazio': 'Nothing matches those letters.', // ALTA
+  'painel.loadFailed': "Couldn't open the panel. Check your connection and try again.", // ALTA
   'mural.links.title': 'Class links', // ALTA
   'mural.links.notebook': 'My notebook', // ALTA
   'mural.links.studentNotebook': "Student's notebook", // ALTA
@@ -3541,4 +3541,8 @@ window.I18N_CATALOG['en'] = {
   'mural.meet.save': 'Save', // ALTA
   'mural.meet.saved': 'Class link saved!', // ALTA
   'mural.meet.invalid': 'Paste a link that starts with https://', // ALTA
+  'rb.sub.loose': 'Single cards', // ALTA
+  'rb.tabStudents': 'Students', // ALTA
+  'rb.tabOverview': 'Overview', // ALTA
+  'rb.tabManual': 'Notes manual', // ALTA
 };

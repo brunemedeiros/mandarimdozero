@@ -2642,7 +2642,6 @@ window.I18N_CATALOG['pt-BR'] = {
   'cards.deck.delete.confirm': 'Apagar Deck',
 
   // ---- Banco de Revisão (Professora > Cartões) ----
-  'rb.sub.cards': 'Cartões',
   'rb.sub.bank': 'Banco de Revisão',
   'rb.lang.frances': 'Francês',
   'rb.lang.portugues': 'Português',
@@ -3550,6 +3549,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'publicProfile.footer.cta': 'Criar minha conta →',
   'publicDeck.modal.title': 'Deck público',
   'painel.busca.vazio': 'Nada encontrado com essas letras.',
+  'painel.loadFailed': 'Não foi possível abrir o painel. Confira a internet e tente de novo.',
   'mural.links.title': 'Links da aula',
   'mural.links.notebook': 'Meu caderno',
   'mural.links.studentNotebook': 'Caderno do aluno',
@@ -3560,4 +3560,8 @@ window.I18N_CATALOG['pt-BR'] = {
   'mural.meet.save': 'Salvar',
   'mural.meet.saved': 'Link da aula salvo!',
   'mural.meet.invalid': 'Cole um link que comece com https://',
+  'rb.sub.loose': 'Cartões avulsos',
+  'rb.tabStudents': 'Alunos',
+  'rb.tabOverview': 'Visão geral',
+  'rb.tabManual': 'Manual de anotações',
 };

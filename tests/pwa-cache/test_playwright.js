@@ -83,6 +83,9 @@ async function rodar(browser, site){
   r.marca = MARCA;
   // service-worker.js novo (deploy muda o __BUILD_ID__): instala e assume
   await page.evaluate(() => { window.__trocou = 0; navigator.serviceWorker.addEventListener('controllerchange', () => { window.__trocou++; }); });
+  // Cache antigo com um arquivo do painel (como o de toda aluna antes da Etapa 3 da abertura mais leve, 2026-12-12):
+  // a versão nova NÃO busca de novo (só professora/admin baixa, ao abrir o painel).
+  await page.evaluate(async () => { for (const k of await caches.keys()) await (await caches.open(k)).add('../shared/admin-panel.js'); });
   patches[`/${site}/service-worker.js`] = (t) => t.split('__BUILD_ID__').join('deploy2');
   await page.evaluate(() => navigator.serviceWorker.getRegistration().then(reg => reg && reg.update()));
   await page.waitForFunction(() => window.__trocou > 0, null, { timeout: 20000 }).catch(() => {});
@@ -91,6 +94,7 @@ async function rodar(browser, site){
   // sem internet LOGO depois da publicação (o SW novo acabou de assumir, sem nenhuma abertura com internet no meio):
   // a tela "Sem internet" precisa já estar no cache novo
   r.arquivosNoCacheNovo = await page.evaluate(async () => { for (const k of await caches.keys()) if (k.includes('deploy2')) return (await (await caches.open(k)).keys()).length; return 0; });
+  r.painelNoCacheNovo = await page.evaluate(async () => { for (const k of await caches.keys()) if (k.includes('deploy2')) return !!(await (await caches.open(k)).match('../shared/admin-panel.js')); return null; });
   await ctx.setOffline(true);
   const errosOffline = [];
   await page.close(); page = await ctx.newPage();
@@ -180,6 +184,7 @@ async function convivencia(browser){
       check(`${site}: arquivo alterado no servidor chega na próxima abertura (200) e a página usa a versão nova`, r.contentStatus === 200 && r.marcaNaPagina === r.marca, r);
       check(`${site}: a versão nova entra no cache do service worker`, r.marcaNoCacheSW === true, r);
       check(`${site}: service-worker.js novo (deploy) instala e assume, com cache novo`, r.swNovoAssumiu && r.cacheNovo === 1, r);
+      check(`${site}: publicação nova não busca de novo os arquivos do painel guardados no cache antigo`, r.painelNoCacheNovo === false, r.painelNoCacheNovo);
       const rr = await recarregarDepoisDePublicar(browser, site);
       check(`${site}: recarregar a aba logo depois de publicar traz index.html, content.js e shared/ novos (sem misturar versões)`, rr.html && rr.content && rr.shared, rr);
       check(`${site}: sem internet (logo depois da publicação), abre a tela "Sem internet" em pt-BR, sem o app e sem erro`, r.telaPt.titulo === 'Você está sem internet' && r.telaPt.botao === 'Tentar de novo' && !r.telaPt.app && r.errosOffline.length === 0, r);

@@ -1009,17 +1009,12 @@ window.I18N_CATALOG_PAINEL['pt-BR'] = {
   'rb.openForNoClass': 'Esta turma ainda não está ligada a uma ficha do Banco de Revisão deste idioma. Escolha na lista.',
   'rb.intro': 'Tudo o que sai dos cadernos de aula. Escolha um aluno, aprove ou corte os itens. Itens de alunos com conta viram cartões em Cartões da professora. Os itens com dúvida ficam em Pendentes para você conferir.',
   'rb.autoLabel': 'Gerar cartões automaticamente',
-  // Avaliação de Nielsen (2026-12-10): pílulas do Banco, explicação da geração automática, corte da turma, contagem do Récap
-  'rb.sub.loose': 'Cartões avulsos',
   'rb.autoHint': 'Ligado: o item sem "Para conferir", de aluno com conta ou turma, vira cartão sem você aprovar (menos no mandarim, que precisa de pinyin). Desligado: você aprova um por um. Vale para todos os alunos.',
   'rb.cutHint': 'Tira o item da revisão de todos que têm este cartão. Dá para desfazer.',
   'rb.cutDoneClass': 'Item cortado para toda a turma.',
   'rb.recapCount': { one: '{n} item', other: '{n} itens' },
   'rb.autoOn': 'Geração automática ligada.',
   'rb.autoOff': 'Geração automática desligada.',
-  'rb.tabStudents': 'Alunos',
-  'rb.tabOverview': 'Visão geral',
-  'rb.tabManual': 'Manual de anotações',
   'rb.type.vocabulario': 'Vocabulário',
   'rb.type.estrutura': 'Estrutura',
   'rb.type.verbo': 'Verbo',
@@ -1574,4 +1569,5 @@ window.I18N_CATALOG_PAINEL['pt-BR'] = {
   'panel.gcal.cancelledToast': 'Conexão com o Google cancelada.',
   'panel.gcal.confirmFailed': 'Não deu para confirmar a ligação com o Google Agenda. Comece de novo pelo mesmo navegador em que você está logada no site.',
   'panel.gcal.timeFromGoogle': 'Horário vem do Google Agenda: para mudar, mude lá.',
+  'rb.sub.cards': 'Cartões',
 };
