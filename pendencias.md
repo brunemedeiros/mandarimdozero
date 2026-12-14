@@ -72,11 +72,11 @@ Atualizado em: 12/12
 - (01/12) #591: "soeur" agora é certo na Trilha e no "Digite o que ouviu", mas continua Quase na Revisão, nos Jogos e na Acentuação; pergunta já aberta no PR.
 - (05/12) #616: perguntar se alguém pode contar na produção quantos cartões têm `bankSeed` no bloco do curso e não em `_lang` (P-091); o Claude da madrugada não tem SQL.
 - (05/12) #603: DECIDIDO pela autora em 14/12: a janela de novidades da aluna deve ESPERAR haver link do Meet ou do caderno (P-095). Falta conferir/corrigir no código (shared/novidades.js:75, id `mural-aluna-2026-11`; ver P-155). Ainda aberto: a Política precisa de linha nova sobre Meet e caderno (P-093)? Se sim, avisar o advogado.
-- (11/12) #654: o sobrenome antigo de um aluno (P-114) continua no histórico de commits do repositório público; só reescrevendo o histórico some. Decidir se vale (P-159).
 - (11/12) #658/#654: conferir na produção se há outra conta de professora sem a permissão `review_bank` (a 181 tranca a aba Alunos para ela) e se `my_class_links` e `_gcal_materialize` ao vivo batem com os arquivos 176/181.
 - (11/12) #644: conferir na produção se `get_teacher_student_overview` é igual à 173 e se `review_bank_requests.decision_note` existe.
 
 ## Resolvidas (ficam 7 dias e saem)
+- [P-159] resolvida em 14/12 · #654 · decisão da autora: deixar o sobrenome antigo no histórico de commits como está (sem reescrever)
 - [P-145] resolvida em 12/12 · #668 · `plano-entrada-neutro.js` tira `blocker` dos dois lados; conjugação 344/344, desafios 2333/2333, ditados 807/807, módulos e níveis 91/91
 - [P-075] [P-074] resolvidas em 11/12 · #644 · a releitura do progresso antes de montar o plano e o "Pronto" só com save conferido (mas ver P-137)
 - [P-079] [P-080] [P-003] [P-027] [P-070] [P-089] resolvidas em 11/12 · #644 (conforme o texto do PR e o ajudante; P-070 deixou uma ponta, ver P-148)
