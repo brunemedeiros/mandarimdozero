@@ -1,0 +1,50 @@
+# Cartões da professora na Revisão da aluna: auditoria (2026-12-14)
+
+Origem: avaliação de Nielsen (`docs/historico/47-avaliacao-nielsen-login-banco-premium.md`), item "Banco, aluna, regra 6
+(reconhecer em vez de lembrar), gravidade 2". Os cartões da professora ficam em Aluno > Revisão, e não na Revisão do menu de baixo.
+Esta auditoria só levanta fatos e opções; nada foi mudado no código.
+
+## Como é hoje
+
+- **Regra de 2026-10-14** (pedido da autora; `.claude/rules/decks-review.md`): os cartões da professora (origem `teacher`) ficam
+  FORA da Revisão geral. Não entram no "Estudar tudo", nas contagens, na tabela de Decks, na opção de origem nem nos modos de prática.
+  Têm sessão própria (`startClassReviewSession`, rota `#/review/class`). A memória (FSRS) é a mesma.
+- **Revisão do menu de baixo** (`renderReviewModeSelect`, `shared/core/revisao-decks.js`): a única ligação é a faixa
+  "N cartões da sua professora para hoje" no topo (`buildClassReviewBanner`), que **só aparece com cartões para hoje**. Com zero
+  para hoje, nada na Revisão mostra que esses cartões existem. Com a faixa visível, o botão geral vira "Estudar a trilha (N)".
+- **Aluno > Revisão** (`renderClassReviewView`, `shared/teacher-panel.js`): Novo, Aprendendo e Revisar, o botão "Revisar (N)"
+  e o total de cartões das aulas. Caminho no computador: barra lateral "Aluno", depois "Revisão". No celular: "Mais", depois
+  "Aluno", depois "Revisão" (3 toques). A sub-aba não tem endereço próprio (`#/student-panel` só).
+- **Estudo (Início)**: a mesma faixa, ao lado do "Continue de onde parou" (no /pt, que não tem trilha, fica no topo).
+- **E-mail "cartões novos"**: o botão abre a página inicial do site, não os cartões.
+
+## Problemas encontrados
+
+| # | Problema | Regra de Nielsen | Gravidade |
+|---|---|---|---|
+| 1 | Sem cartão para hoje, a Revisão não mostra que os cartões da professora existem; para achá-los a aluna precisa lembrar de "Aluno > Revisão" (3 toques no celular). | 6 Reconhecer | 2 |
+| 2 | **Volta para o lugar errado**: a sessão aberta pela faixa da Revisão ou do Estudo termina em Aluno > Revisão (`backToClassReviewTab`), e não onde a aluna estava. | 3 Controle e liberdade | 2 |
+| 3 | Dois nomes para o mesmo lugar: "Revisão" no menu de baixo e "Revisão" dentro de Aluno, com conteúdos diferentes. | 4 Consistência | 1 |
+| 4 | O link "Trazer meu progresso" só existe embaixo da faixa da Revisão, mas o comentário do código diz "Aluno > Revisão"; sem cartão para hoje, ele some junto com a faixa. | 1 Visibilidade | 1 |
+
+Números de uso anotados no projeto: em 2026-10-21, das 9 alunas vinculadas, 4 tinham revisado algum cartão da professora. Em
+2026-12-10, das alunas, 4 só revisavam os cartões da professora.
+
+## Opções
+
+- **A. Bloco fixo na Revisão**: quem tem cartões da professora vê sempre, no topo da Revisão, um bloco "Cartões da sua
+  professora" com Novo, Aprendendo e Revisar e o botão "Revisar (N)". Com zero para hoje, ele diz "Tudo em dia" e quando vem a
+  próxima. Os cartões continuam fora do "Estudar tudo" e da tabela de Decks (a regra de 2026-10-14 fica). Aluno > Revisão
+  continua existindo, com o mesmo conteúdo.
+- **B. Só um atalho**: a faixa continua aparecendo só com cartões para hoje; nos outros dias, a Revisão ganha uma linha pequena
+  "Cartões da sua professora", que leva a Aluno > Revisão.
+- **C. Misturar de vez** (não recomendado): os cartões da professora entram no "Estudar tudo" e na tabela de Decks. Desfaz a
+  regra de 2026-10-14 e mistura revisão das aulas com a da trilha.
+
+Nos três casos: consertar o problema 2 (voltar para onde a aluna estava) e manter o link "Trazer meu progresso" visível.
+
+**Grátis x Premium**: tudo grátis (os cartões da professora já são).
+**Paridade**: o código está todo em `shared/`, então vale para fr, zh e pt de uma vez; o /pt é onde mais pesa (só tem os cartões da professora).
+**Janela de novidades**: muda o lugar de uma coisa; pela regra, ganharia janela. Decidir com a dona.
+**Testes que mudam**: `tests/banco-revisao/test_banner_professora.js`, `tests/banco-revisao/test_playwright.js` (Revisão geral
+sem cartões da professora), `tests/pt-sem-trilha/test_playwright.js`, `tests/mural/test_playwright.js`, `tests/banco-revisao-voltar/`.
