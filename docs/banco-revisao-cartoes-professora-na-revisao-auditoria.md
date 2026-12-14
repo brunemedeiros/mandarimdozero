@@ -48,3 +48,13 @@ Nos três casos: consertar o problema 2 (voltar para onde a aluna estava) e mant
 **Janela de novidades**: muda o lugar de uma coisa; pela regra, ganharia janela. Decidir com a dona.
 **Testes que mudam**: `tests/banco-revisao/test_banner_professora.js`, `tests/banco-revisao/test_playwright.js` (Revisão geral
 sem cartões da professora), `tests/pt-sem-trilha/test_playwright.js`, `tests/mural/test_playwright.js`, `tests/banco-revisao-voltar/`.
+
+## Prévia das opções (2026-12-14)
+
+A dona pediu as prévias das três opções e disse que o e-mail "cartões novos" abrindo a página inicial **precisa ser corrigido**.
+Prévia: `docs/banco-revisao-previa-cartoes-professora-opcoes.html` (capturas da tela real com cada opção desenhada por cima; fr claro
+em iPhone SE, iPhone 16 Pro Max e computador; zh escuro e /pt claro e escuro). Script das capturas fora do repositório (só prévia).
+
+Conserto do e-mail (para qualquer opção): o botão leva ao curso dos cartões (`language_app_key` do cartão) já na sessão dos cartões
+da professora (`#/review/class`). Hoje quem não está logada é mandada para a página de entrada (`shared/auth.js`, `location.replace('../')`)
+e o destino se perde: o conserto precisa guardar o destino durante a entrada. Muda `teacher-cards-digest` (deploy só com autorização).
