@@ -1921,7 +1921,7 @@ window.I18N_CATALOG['en'] = {
   'ui.dictation.step3': 'Click "Verificar" to compare your answer with the original text.', // MÉDIA
   'ui.dictation.step4': 'See what you got right and what needs review, word by word.', // ALTA
   'ui.challenges.backToCategories': '← Back to categories', // ALTA
-  'ui.profileEdit.username': 'Your public username', // ALTA
+  'ui.profileEdit.username': 'Username', // ALTA
   // Editar perfil (2026-10-18): textos novos aprovados pela autora; perfil é o mesmo em todos os cursos.
   'ui.profileEdit.title': 'Your profile, your way', // ALTA
   'ui.profileEdit.identityTitle': 'Your identity', // ALTA
@@ -2897,11 +2897,11 @@ window.I18N_CATALOG['en'] = {
   'tinvite.banner.title': '{name} invited you to {lang} classes', // ALTA
   'tinvite.banner.see': 'See invite', // ALTA
   'tinvite.card.kicker': 'Class invite', // ALTA
-  'uchoice.title': 'Choose your name and your @', // ALTA
+  'uchoice.title': 'Choose your name and your username', // ALTA
   'uchoice.sub': 'This is how your friends and your teacher will find you on the site.', // ALTA
   'uchoice.nameLabel': 'Your name', // ALTA
   'uchoice.namePlaceholder': 'E.g. Jane Smith', // ALTA
-  'uchoice.userLabel': 'Your @', // ALTA
+  'uchoice.userLabel': 'Username', // ALTA
   'uchoice.rules': 'Lowercase letters, numbers and dots (e.g. jane.smith), 3 to 24 characters.', // ALTA
   'uchoice.warn': 'Heads up: you can only choose your @ now. It can\'t be changed later. You can change your name anytime in your profile.', // ALTA
   'uchoice.save': 'Save', // ALTA
@@ -2971,6 +2971,8 @@ window.I18N_CATALOG['en'] = {
 
   // ---- tela de entrada (index.html da raiz), 2026-10-18 ----
   'gate.brand': 'Languages with Prof.\u00a0Brune', // ALTA
+  'gate.pageTitle': 'Learn languages online with Prof.\u00a0Brune', // ALTA
+  'gate.ctas.label': 'More from Prof.\u00a0Brune', // ALTA
   'gate.loading': 'Loading...', // ALTA
   'gate.theme': 'Switch between light and dark theme', // ALTA
   'gate.siteLang.label': 'Site language', // ALTA
@@ -2994,6 +2996,7 @@ window.I18N_CATALOG['en'] = {
   'gate.login.wrongGoogle': 'Log in with Google', // ALTA
   'gate.pass.show': 'Show password', // ALTA
   'gate.pass.hide': 'Hide password', // ALTA
+  'gate.pass.minHint': 'At least 8 characters.', // ALTA
   'gate.forgot.needEmail': 'Type your email in the field above first.', // ALTA
   'gate.forgot.failed': 'Couldn\'t send the email right now.', // ALTA
   'gate.forgot.sent': 'We sent you a link to reset your password.', // ALTA
@@ -3033,7 +3036,7 @@ window.I18N_CATALOG['en'] = {
   'gate.newPass.title': 'Create a new password', // ALTA
   'gate.newPass.sub': 'Choose the password you\'ll use from now on.', // ALTA
   'gate.newPass.label': 'New password', // ALTA
-  'gate.newPass.ph': 'New password (at least 8 characters)', // ALTA
+  'gate.newPass.ph': 'New password', // ALTA
   'gate.newPass.repeat': 'Repeat the new password', // ALTA
   'gate.newPass.submit': 'Save new password', // ALTA
   'gate.newPass.mismatch': 'The two passwords don\'t match.', // ALTA
@@ -3152,10 +3155,10 @@ window.I18N_CATALOG['en'] = {
   'novidades.muralAluna.text': 'Today\'s review now lives on your board. Once your teacher adds them, your notebook and the class link show up here too.', // ALTA
   'gate.signup.withEmail': 'Continue with email', // ALTA
   'gate.signup.dataTitle': 'Your details', // ALTA
-  'gate.signup.dataSub': 'Your name and your @ appear on your profile.', // ALTA
+  'gate.signup.dataSub': 'Your name and your username appear on your profile.', // ALTA
   'gate.signup.name': 'Name', // ALTA
   'gate.signup.namePh': 'Your name', // ALTA
-  'gate.signup.username': 'Your @', // ALTA
+  'gate.signup.username': 'Username', // ALTA
   'gate.signup.userFree': '@{u} is available.', // ALTA
   'gate.signup.userTaken': '@{u} is already taken. How about one of these?', // ALTA
   'gate.signup.userTakenNoSugg': '@{u} is already taken.', // ALTA
@@ -3172,7 +3175,7 @@ window.I18N_CATALOG['en'] = {
   'gate.signup.retryTitle': 'Choose another @', // ALTA
   'gate.signup.retrySub': 'Someone took @{u} while you were creating your account. Pick another one to continue.', // ALTA
   'gate.signup.retrySave': 'Save and continue', // ALTA
-  'gate.signup.passwordPh': 'Create a password (at least 8 characters)', // ALTA
+  'gate.signup.passwordPh': 'Create a password', // ALTA
   // Etapa 3, lote A (2026-10-19): trilha, cartão Continuar, Revisão do módulo e mapa da trilha. needs_review:
   // tradução nova, ainda não revisada pela dona; confiança no comentário de cada linha. Antes estes textos
   // apareciam em português também no site em inglês.

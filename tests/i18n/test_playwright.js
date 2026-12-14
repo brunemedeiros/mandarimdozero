@@ -186,14 +186,25 @@ async function modalSnapshot(page, lang){
     if (!m) return [id, null];
     const prev = m.style.display; m.style.display = 'flex';
     const r = { title: m.querySelector('h3').textContent, closeAria: m.querySelector('.app-modal-close').getAttribute('aria-label'),
-      ps: [...m.querySelectorAll('.app-modal-body p')].map(p => p.classList.contains('jp-bloco') ? (p.querySelector('[data-i18n]') || p).innerHTML : p.innerHTML) /* bloco com ícone (2026-10-18): só o texto */, btns: [...m.querySelectorAll('.app-modal-body button')].map(b => b.textContent) };
+      ps: [...m.querySelectorAll('.app-modal-body p:not(.premium-contact-alt)')].map(p => p.classList.contains('jp-bloco') ? (p.querySelector('[data-i18n]') || p).innerHTML : p.innerHTML) /* bloco com ícone (2026-10-18): só o texto */, btns: [...m.querySelectorAll('.app-modal-body button:not(.premium-contact-copy)')].map(b => b.textContent) };
+    // Linha de reserva "O e-mail não abriu? Escreva para ..." (Nielsen, 2026-12-09; P-134): entra à parte, só quando o botão de contato já foi montado
+    const alt = m.querySelector('.premium-contact-alt');
+    if (alt) r.alt = { text: alt.textContent, email: !!alt.querySelector('strong.premium-contact-email') };
     m.style.display = prev;
     return [id, r];
   }), MODALS.filter(x => !(x.frOnly && lang !== 'fr')).map(x => x.id));
 }
 // Confirmar edição ganhou textos novos aprovados pela autora (2026-10-18): fora da comparação com o commit anterior;
 // o conteúdo dele continua conferido contra o catálogo (expectedModals).
-const semReset = (snap) => snap.filter(([id]) => id !== 'flashcard-reset-confirm-modal');
+const semReset = (snap) => semAlt(snap).filter(([id]) => id !== 'flashcard-reset-confirm-modal');
+// A linha de reserva do e-mail (P-134) não existia no commit de referência nem aparece antes de o botão de contato ser montado:
+// fica fora da comparação com a referência e com o catálogo, e é conferida à parte por altOk().
+function semAlt(snap){ return snap.map(([id, r]) => { if (!r || !r.alt) return [id, r]; const c = Object.assign({}, r); delete c.alt; return [id, c]; }); }
+function altOk(snap, C){
+  const want = C['premiumContact.notOpened'].replace('{email}', 'contato@profbrune.com.br') + ' ' + C['premiumContact.copy'];
+  const com = snap.filter(([, r]) => r && r.alt);
+  return com.length > 0 && com.every(([, r]) => r.alt.text === want && r.alt.email);
+}
 function expectedModals(C, lang){
   const out = [];
   if (lang === 'fr') out.push(['premium-challenges-modal', { title: C['premium.challenges.title'], closeAria: C['common.close'], ps: [C['premium.challenges.bodyHtml'], C['premium.challenges.howToActivate']], btns: [] }]);
@@ -390,7 +401,7 @@ async function triggerWouldGenerate(page){
     const a = await boot2(ctxA, portCur, lang, '');
     const ptSnap = await modalSnapshot(a.page, lang);
     L('pt-BR: 3 modais idênticos ao commit anterior', JSON.stringify(semReset(ptSnap)) === JSON.stringify(semReset(prevSnap)), { ptSnap, prevSnap });
-    L('pt-BR: modais == catálogo pt-BR', JSON.stringify(ptSnap) === JSON.stringify(expectedModals(CAT['pt-BR'], lang)), ptSnap);
+    L('pt-BR: modais == catálogo pt-BR', JSON.stringify(semAlt(ptSnap)) === JSON.stringify(expectedModals(CAT['pt-BR'], lang)), ptSnap);
     const ptWould = await triggerWouldGenerate(a.page);
     L('pt-BR: texto do preflight (JS) idêntico ao commit anterior', ptWould.err === prevWould.err && ptWould.err === 'Este cartão geraria 2 cartões de estudo, mas restam só 1 na sua conta.', [ptWould.err, prevWould.err]);
     L('pt-BR: preflight não gravou nada', ptWould.n === ptWould.n0);
@@ -413,7 +424,8 @@ async function triggerWouldGenerate(page){
     L('seletor -> en: rótulos do seletor em inglês', await ev(([t1, t2]) => { const r = document.getElementById('ui-language-select').closest('.pref-row'); return r.querySelector('.pref-row-title').textContent === t1 && r.querySelector('.pref-row-sub').textContent === t2 && document.getElementById('ui-language-select').getAttribute('aria-label') === t1; }, [C['settings.uiLanguage.title'], C['settings.uiLanguage.sub']]));
     L('seletor -> en: nomes de idioma não traduzidos', await ev(() => [...document.getElementById('ui-language-select').options].map(o => o.textContent).join('|') === 'Português (Brasil)|English'));
     const enSnap = await modalSnapshot(a.page, lang);
-    L('seletor -> en: modais em inglês', JSON.stringify(enSnap) === JSON.stringify(expectedModals(C, lang)), enSnap);
+    L('seletor -> en: modais em inglês', JSON.stringify(semAlt(enSnap)) === JSON.stringify(expectedModals(C, lang)), enSnap);
+    L('seletor -> en: linha "Email didn\'t open?" com o endereço e "Copy email"', altOk(enSnap, C), enSnap);
     L('en: <strong> preservado e sem HTML extra', await ev(() => { const p = document.querySelector('#flashcard-limit-modal .app-modal-body p'); return p.querySelectorAll('*').length === 1 && p.querySelector('strong') && p.querySelector('strong').textContent === '20 active cards of your own'; }));
     const enWould = await triggerWouldGenerate(a.page);
     L('en: texto do preflight (JS) em inglês, plural', enWould.err === 'This card would create 2 study cards, but you only have 1 left on your account.' && enWould.title === C['flashcardLimit.modal.title'], enWould);
@@ -439,6 +451,7 @@ async function triggerWouldGenerate(page){
     await b2.page.waitForFunction(() => getUiLang() === 'pt-BR' && document.documentElement.lang === 'pt-BR');
     const backSnap = await modalSnapshot(b2.page, lang);
     L('voltar para Português: modais idênticos ao commit anterior', JSON.stringify(semReset(backSnap)) === JSON.stringify(semReset(prevSnap)), backSnap);
+    L('voltar para Português: linha "O e-mail não abriu?" com o endereço e "Copiar e-mail"', altOk(backSnap, CAT['pt-BR']), backSnap);
     L('voltar para Português: rótulo do seletor original', await b2.page.evaluate(t => document.getElementById('ui-language-select').closest('.pref-row').querySelector('.pref-row-title').textContent === t && localStorage.getItem('ui-language') === 'pt-BR', CAT['pt-BR']['settings.uiLanguage.title']));
     const backWould = await triggerWouldGenerate(b2.page);
     L('voltar para Português: preflight (JS) volta ao texto original', backWould.err === prevWould.err, backWould.err);
@@ -450,7 +463,9 @@ async function triggerWouldGenerate(page){
     const ctxQ = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1200, height: 1000 } });
     const q = await boot2(ctxQ, portCur, lang, '?ui=en');
     await q.page.waitForFunction(() => document.querySelectorAll('[data-i18n-applied]').length > 0);
-    L('?ui=en: modais em inglês', JSON.stringify(await modalSnapshot(q.page, lang)) === JSON.stringify(expectedModals(C, lang)));
+    const qSnap = await modalSnapshot(q.page, lang);
+    L('?ui=en: modais em inglês', JSON.stringify(semAlt(qSnap)) === JSON.stringify(expectedModals(C, lang)), qSnap);
+    L('?ui=en: linha "Email didn\'t open?" com o endereço e "Copy email"', altOk(qSnap, C), qSnap);
     // tradução maliciosa: data-i18n-html só permite <strong>/<b>/<em>
     // Etapa 5: o texto da janela de limite tem {limit} e é montado pelo JS; o teste cria um elemento com data-i18n-html só para conferir o escape.
     const xss = await q.page.evaluate(() => { const p = document.createElement('p'); p.setAttribute('data-i18n-html', 'test.xss'); document.body.appendChild(p); I18N_CATALOG.en['test.xss'] = 'a <strong>b</strong> <img src=x onerror="window.__x=1"> <em>c</em>'; applyDomI18n(document); return { tags: [...p.querySelectorAll('*')].map(e => e.tagName).join(','), x: window.__x }; });

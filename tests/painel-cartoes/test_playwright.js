@@ -12,7 +12,8 @@ const check = (n, c, x) => { if (c) ok++; else { ruim++; console.log('  FALHOU:'
 async function abrirCartoes(opts){
   const h = await abrir(opts); const p = h.page;
   await p.waitForSelector('[data-tsu="geral"], [data-tcc]', { timeout: 15000 });
-  await p.evaluate(() => switchTeacherPanelSection('flashcards'));
+  // Desde 2026-12-10 a aba vira "Banco de Revisão" para quem tem o Banco e abre nele; os cartões ficam na pílula "Cartões avulsos".
+  await p.evaluate(() => { TEACHER_PANEL_STATE.cardsSub = 'cards'; switchTeacherPanelSection('flashcards'); });
   await p.waitForSelector('[data-tcc]', { timeout: 15000 });
   return h;
 }
@@ -32,10 +33,11 @@ async function abrirCartoes(opts){
     L('tela cheia: sem Ranking ao lado', await p.evaluate(() => getComputedStyle(document.querySelector('.right-cards')).display === 'none'));
     L('título e 2 abas, com a contagem de ativos', (await p.$$eval('[data-cards-tabs] a', l => l.map(a => a.textContent.trim()))).join('|') === 'Criar cartão|Cartões criados (16)');
     L('abre em Criar cartão; a lista fica escondida', await p.isVisible('[data-cards-pane="criar"]') && !(await p.isVisible('[data-cards-pane="lista"]')));
-    // Banco de Revisão: continua com a aparência dele, na sub-navegação "Cartões | Banco de Revisão" do painel (só com a permissão)
-    L('Banco de Revisão: sub-navegação Cartões | Banco de Revisão aparece para quem tem a permissão', await p.isVisible('#admin-cards-subnav') && (await p.$$eval('#admin-cards-subnav [data-cards-sub]', l => l.map(b => b.textContent.trim()).join('|'))) === 'Cartões|Banco de Revisão');
-    await p.click('#admin-cards-subnav [data-cards-sub="bank"]');
-    L('Banco de Revisão: abre o bloco dele e esconde o dos cartões', await p.isVisible('#admin-reviewbank-content') && !(await p.isVisible('#admin-flashcards-content')));
+    // Banco de Revisão (2026-12-10, pedido da autora): a aba se chama "Banco de Revisão" e tem 4 pílulas; os cartões avulsos são a última
+    L('Banco de Revisão: aba com o nome do Banco e pílulas Alunos | Visão geral | Manual de anotações | Cartões avulsos', await p.isVisible('#admin-cards-subnav') && (await p.$$eval('#admin-cards-subnav [data-cards-sub]', l => l.map(b => b.textContent.trim()).join('|'))) === 'Alunos|Visão geral|Manual de anotações|Cartões avulsos' && (await p.evaluate(() => document.querySelector('[data-teacher-section="flashcards"]').textContent.trim() === 'Banco de Revisão')));
+    L('Banco de Revisão: a pílula Cartões avulsos está marcada', await p.evaluate(() => { const b = document.querySelector('#admin-cards-subnav [data-cards-sub="cards"]'); return b.classList.contains('is-active') && b.getAttribute('aria-selected') === 'true'; }));
+    await p.click('#admin-cards-subnav [data-cards-sub="students"]');
+    L('Banco de Revisão: a pílula Alunos abre o bloco dele e esconde o dos cartões', await p.isVisible('#admin-reviewbank-content') && !(await p.isVisible('#admin-flashcards-content')));
     await p.click('#admin-cards-subnav [data-cards-sub="cards"]');
     L('voltar a Cartões: tela nova de volta e o formulário continua montado', await p.isVisible('#admin-flashcards-content') && !(await p.isVisible('#admin-reviewbank-content')) && !!(await p.$('[data-cards-pane="criar"]')));
     await p.click('[data-cards-tab="criar"]');

@@ -1,6 +1,6 @@
 // Login, avaliação de Nielsen (2026-12-10): "Entrando..." com o botão travado enquanto o servidor confere a senha,
 // olho para mostrar/esconder a senha (login, cadastro e senha nova) e, no erro de senha, uma saída
-// (criar senha nova ou entrar pelo Google). Roda em pt-BR e en, claro e escuro, iPhone SE, iPhone 16 Pro Max e computador.
+// (criar senha nova ou entrar pelo Google). "Mínimo de 8 caracteres." numa linha embaixo do campo (cadastro e senha nova). Roda em pt-BR e en, claro e escuro, iPhone SE, iPhone 16 Pro Max e computador.
 // Rodar: node tests/login-obrigatorio/test_login_nielsen.js   (SHOTS=/pasta grava as telas da prévia)
 const pw = require(require.resolve('playwright', { paths: [process.env.NODE_PATH || '/opt/node22/lib/node_modules'] }));
 const { chromium, devices } = pw;
@@ -36,8 +36,8 @@ const STUB = `window.supabase = { createClient: () => {
 } };`;
 
 const TXT = {
-  'pt-BR': { busy: 'Entrando...', submit: 'Entrar', help: 'Esqueceu a senha ou criou a conta com o Google?', reset: 'Criar uma senha nova', google: 'Entrar com o Google', show: 'Mostrar senha', hide: 'Esconder senha' },
-  'en': { busy: 'Logging in...', submit: 'Log in', help: 'Forgot your password or signed up with Google?', reset: 'Create a new password', google: 'Log in with Google', show: 'Show password', hide: 'Hide password' },
+  'pt-BR': { busy: 'Entrando...', submit: 'Entrar', help: 'Esqueceu a senha ou criou a conta com o Google?', reset: 'Criar uma senha nova', google: 'Entrar com o Google', show: 'Mostrar senha', hide: 'Esconder senha', min: 'Mínimo de 8 caracteres.', phSignup: 'Crie uma senha', phNew: 'Senha nova' },
+  'en': { busy: 'Logging in...', submit: 'Log in', help: 'Forgot your password or signed up with Google?', reset: 'Create a new password', google: 'Log in with Google', show: 'Show password', hide: 'Hide password', min: 'At least 8 characters.', phSignup: 'Create a password', phNew: 'New password' },
 };
 const DEVICES = [['iphone-se', devices['iPhone SE']], ['iphone-16-pro-max', devices['iPhone 16 Pro Max']], ['desktop', { viewport: { width: 1280, height: 860 }, deviceScaleFactor: SHOTS ? 2 : 1 }]];
 
@@ -127,6 +127,27 @@ const DEVICES = [['iphone-se', devices['iPhone SE']], ['iphone-16-pro-max', devi
 
         // olho também no cadastro e na senha nova
         L('olho no cadastro e nas 2 senhas novas', await page.evaluate(() => ['signup-password', 'gate-new-password-input', 'gate-new-password-confirm'].every(id => !!document.querySelector(`[data-senha-olho="${id}"] svg`))));
+
+        // "Mínimo de 8 caracteres." numa linha embaixo do campo (2026-12-10): a dica de dentro ficou curta e não corta
+        for (const [tela, id, dica, ph] of [['gate-signup-data', 'signup-password', 'signup-password-dica', T.phSignup], ['gate-new-password', 'gate-new-password-input', 'gate-new-password-dica', T.phNew]]){
+          await page.evaluate((x) => showOnly(x), tela);
+          const r = await page.evaluate(([id, dica]) => { const i = document.getElementById(id), d = document.getElementById(dica);
+            const ib = i.getBoundingClientRect(), db = d.getBoundingClientRect();
+            return { ph: i.placeholder, txt: d.textContent.trim(), desc: i.getAttribute('aria-describedby'), embaixo: db.top >= ib.bottom - 1 && db.height > 0,
+              cabe: (() => { const c = document.createElement('canvas').getContext('2d'); const st = getComputedStyle(i); c.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+                // largura de borda a borda menos bordas e recuos (o clientWidth de um <input> no Chrome já desconta o recuo)
+                return c.measureText(i.placeholder).width <= i.offsetWidth - parseFloat(st.borderLeftWidth) - parseFloat(st.borderRightWidth) - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight) + 1; })() }; }, [id, dica]);
+          L(`${tela}: dica de dentro curta`, r.ph === ph, r.ph);
+          L(`${tela}: linha "mínimo 8" embaixo do campo`, r.txt === T.min && r.embaixo, r);
+          L(`${tela}: leitor de tela lê a linha junto com o campo`, r.desc === dica, r.desc);
+          L(`${tela}: dica de dentro cabe inteira`, r.cabe);
+          if (SHOTS){ const card = await page.$(`#${tela} .gate-card`); await card.screenshot({ path: `${SHOTS}/4-${tela}-${devName}-${lang}-${theme}.png` }); }
+        }
+        // erro no campo soma o aviso à dica, e a dica fica quando a pessoa digita de novo
+        await page.evaluate(() => { showOnly('gate-signup-data'); gateMarkFieldError(document.getElementById('signup-password'), 'signup-note'); });
+        L('erro soma o aviso à dica', await page.getAttribute('#signup-password', 'aria-describedby') === 'signup-note signup-password-dica');
+        await page.type('#signup-password', 'x');
+        L('ao digitar, a dica continua ligada ao campo', await page.getAttribute('#signup-password', 'aria-describedby') === 'signup-password-dica');
         L('sem erro na página', errors.length === 0, errors);
         await ctx.close();
       }
