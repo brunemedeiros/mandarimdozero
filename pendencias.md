@@ -71,7 +71,7 @@ Atualizado em: 12/12
 - (01/12) #590: a rotina da madrugada só gera o Récap sem teto depois do deploy da `review-bank-agent` v11. A produção hoje mostra a função na versão 18, atualizada em 30/11 por volta das 22h50 UTC, quase na hora do merge. Não deu para conferir se o motor novo já está nela. Alunos atrasados vão ter um primeiro Récap bem grande (decisão da autora).
 - (01/12) #591: "soeur" agora é certo na Trilha e no "Digite o que ouviu", mas continua Quase na Revisão, nos Jogos e na Acentuação; pergunta já aberta no PR.
 - (05/12) #616: perguntar se alguém pode contar na produção quantos cartões têm `bankSeed` no bloco do curso e não em `_lang` (P-091); o Claude da madrugada não tem SQL.
-- (05/12) #603: a janela de novidades da aluna deve esperar haver link (P-095)? E a Política precisa de linha nova sobre Meet e caderno (P-093); avisar o advogado.
+- (05/12) #603: DECIDIDO pela autora em 14/12: a janela de novidades da aluna deve ESPERAR haver link do Meet ou do caderno (P-095). Falta conferir/corrigir no código (shared/novidades.js:75, id `mural-aluna-2026-11`; ver P-155). Ainda aberto: a Política precisa de linha nova sobre Meet e caderno (P-093)? Se sim, avisar o advogado.
 - (11/12) #654: o sobrenome antigo de um aluno (P-114) continua no histórico de commits do repositório público; só reescrevendo o histórico some. Decidir se vale (P-159).
 - (11/12) #658/#654: conferir na produção se há outra conta de professora sem a permissão `review_bank` (a 181 tranca a aba Alunos para ela) e se `my_class_links` e `_gcal_materialize` ao vivo batem com os arquivos 176/181.
 - (11/12) #644: conferir na produção se `get_teacher_student_overview` é igual à 173 e se `review_bank_requests.decision_note` existe.
