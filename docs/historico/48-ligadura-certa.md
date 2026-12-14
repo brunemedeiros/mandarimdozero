@@ -10,7 +10,8 @@ Decisão da autora (2026-12-04): o teclado brasileiro não tem `œ`/`æ`, então
 
 ## Conferido no ar
 - **2026-12-10, só o código publicado** em app.profbrune.com.br (publicação do GitHub verde): rodei no motor baixado do site `typedAnswerVerdict` (soeur/sœur e Coeur/cœur = ok; "a la soeur" = quase; "soeurs" = errou), `resultadoAcentuacao` (soeur = ok; com acento faltando = partial; soeurs = fail) e `avaliarDitado` (soeur = nota 100, 0 erro leve; soeurs = 75).
-- **FALTA conferir nas telas logadas** (Revisão com cartão digitado, Acentuação, Ditado): precisa da conta da autora. Roteiro: cartão digitado "sœur" respondido "soeur" → Certo; Acentuação "soeur" → Certo; Ditado com "sœur" digitado "soeur" → nota cheia, sem a nota "sœur usa a letra œ".
+- **2026-12-14, telas reais do site publicado em modo visitante** (login simulado, não a conta da autora): Acentuação "ma soeur" = Certo; "ma soeur est la" = Quase (acento); "ma soeurs" = Errado. Ditado "Elle est ma soeur." = 4 de 4, 100%, sem nota; "soeurs" = 3 de 4, 75%.
+- **FALTA conferir na conta logada da autora** (Revisão com cartão digitado; Acentuação e Ditado já conferidos em modo visitante): Roteiro: cartão digitado "sœur" respondido "soeur" → Certo; Acentuação "soeur" → Certo; Ditado com "sœur" digitado "soeur" → nota cheia, sem a nota "sœur usa a letra œ".
 
 ## Testes
 `tests/familia-latina/` (frances 70/70, navegador 26/26, paridade fr 1483871/1483871 com regra autorizada (g)), `fr/scripts/test_answer_validation.js` 179/179, `tests/banco-revisao/test_answer_extras.js` 41/41, `tests/respostas-digitadas/` , `tests/paridade-sites/` (Ditados 807/807, Desafios 2333/2333; a variação "oe" saiu da comparação antes x depois por ser diferença autorizada).
