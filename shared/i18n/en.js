@@ -3548,4 +3548,7 @@ window.I18N_CATALOG['en'] = {
   'rb.tabStudents': 'Students', // ALTA
   'rb.tabOverview': 'Overview', // ALTA
   'rb.tabManual': 'Notes manual', // ALTA
+  'panel.gcal.keep': 'Keep the lesson', // ALTA
+  'panel.gcal.deleteLesson': 'Delete the lesson', // ALTA
+  'panel.gcal.unlink': 'Unlink from Google', // ALTA
 };

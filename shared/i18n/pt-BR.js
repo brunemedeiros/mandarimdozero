@@ -3567,4 +3567,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'rb.tabStudents': 'Alunos',
   'rb.tabOverview': 'Visão geral',
   'rb.tabManual': 'Manual de anotações',
+  'panel.gcal.keep': 'Manter a aula',
+  'panel.gcal.deleteLesson': 'Apagar a aula',
+  'panel.gcal.unlink': 'Soltar do Google',
 };
