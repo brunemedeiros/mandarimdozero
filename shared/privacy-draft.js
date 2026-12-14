@@ -39,7 +39,7 @@ const PRIVACY_DRAFT = {
  ],
  [
   "li",
-  "Estudo: lições concluídas, cartões e a memória de cada um (quando revisar de novo), pontos (XP), dias estudados, sequência, conquistas, Decks e cartões próprios, e as imagens e áudios que você enviar para os cartões."
+  "Estudo: lições concluídas, cartões e a memória de cada um (quando revisar de novo), pontos (XP), dias estudados, sequência, conquistas, Decks e cartões próprios, e as imagens e áudios que você enviar para os cartões. Também a sua meta de estudo e, se você responder no começo, o que mais te trava no idioma (não saber por onde começar, esquecer o que aprende, travar na hora de falar ou falta de tempo). Usamos essa resposta só para ajustar o seu começo no site; ela fica no seu progresso e não vai para o Google Analytics."
  ],
  [
   "li",
