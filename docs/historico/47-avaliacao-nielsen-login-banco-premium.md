@@ -41,6 +41,58 @@ iPhone 16 Pro Max e computador), login 127/127, entrada bilíngue 170/170, esque
 acessibilidade 60/60, pacote 39/39. Ponto em aberto: no celular, a dica "Senha nova (mínimo 8 caracteres)" fica cortada no fim
 (o olho ocupa o lado direito); sugestão: passar "mínimo 8 caracteres" para uma linha embaixo do campo (muda texto, só com a dona).
 
+## Banco da professora, gravidade 2, e ajustes do cadastro (3º pedido, 2026-12-10; sem janela de novidades)
+
+Escolhas da dona (perguntas desta conversa): "Aprovar e Cortar à vista"; o Banco vira aba do Painel e os cartões avulsos viram pílula
+dentro dele; aba "Aulas de {nome}" com o Récap em acordeão fechado e, em cada aula, o que falta decidir no topo e os aprovados no fim.
+
+- **Aba "Banco de Revisão"** (`shared/teacher-panel.js`, `fr|zh/index.html`; `pt` gerado): para quem tem a permissão `review_bank`, a aba Cartões
+  vira "Banco de Revisão" e abre nele; uma fileira de pílulas Alunos | Visão geral | Manual de anotações | Cartões avulsos (antes: Cartões | Banco
+  e, dentro do Banco, mais uma fileira). Quem não tem o Banco continua vendo "Cartões". No celular as pílulas quebram em 2 linhas
+  (`shared/paineis-config.css`). Atalhos que abrem o Banco (`cardsSub='bank'`, Mural e Visão Geral) continuam valendo.
+- **Item com 2 botões** (`rbItemHTML`): Aprovar e Cortar à vista; Editar, Visualizar, Mover e Apagar (em vermelho, separado) no menu ⋯, que é o
+  "Menu de ações" do Design System (`details.p-menu` dentro de `.painel`, o mesmo da lista de Cartões avulsos; a 1ª prévia esticava o quadro do item e a
+  dona pediu o padrão): abre por cima, setas/Esc/clique fora/abrir para cima pelo `shared/painel/painel-ui.js`; no celular abre para a direita. O Cortar diz no `title` que tira o item da revisão de todos que têm o cartão; o aviso depois do
+  corte diz "para toda a turma" quando o aluno é turma.
+- **"Gerar cartões automaticamente"** ganhou a explicação embaixo (`rb.autoHint`, ligada pelo `aria-describedby`).
+- **Itens por aula** (aba `rb.tab.aulas`; a 1ª prévia dizia "Aulas de Carol" e a dona escolheu "Itens por aula"): Récap em `<details>` fechado (abre ao gerar), com o
+  número de itens no título; dentro de cada aula a ordem é: pendente com "Para conferir"/proposta/pedido, outros pendentes, aprovados, cortados
+  (`rbLessonRank`).
+- **Cadastro**: sem ícones dentro dos campos (fica só o @); "Seu @" virou "Nome de usuário" (cadastro e janela de escolher o @, pt-BR e en);
+  "Mínimo de 8 caracteres." numa linha embaixo dos campos de senha (`gate.pass.minHint`, no `aria-describedby`), com o texto de dentro mais curto.
+  Subtítulo do passo 3: "Seu nome e seu nome de usuário aparecem no seu perfil." **Editar perfil** (fr, zh, pt) também sem os ícones 👤 e 📝
+  dentro dos campos (em prévia; "excesso de ícones é marca de site criado por IA", palavras da dona).
+- **P-133**: o Desfazer do corte no Modo aula só devolve o item aos slides se a sessão for do mesmo aluno, modo e categoria (`shared/review-bank-class.js`).
+- **P-134**: o teste de idioma confere à parte a linha "O e-mail não abriu? Escreva para..." das janelas do Premium (`tests/i18n/test_playwright.js` 215/215).
+
+Testes: `tests/banco-revisao/test_playwright.js` 1020/1020 (também 1193/1193 com as larguras do iPhone SE e do 16 Pro Max), `tests/painel-cartoes/test_playwright.js`
+268/268, `tests/login-obrigatorio/` (Nielsen 264/264, login 127/127, entrada bilíngue 172/172, esqueci a senha 69/69), `tests/csp/` 12/12,
+`tests/i18n/test_playwright.js` 215/215. `tests/i18n/test_i18n_unit.js` 2335/2341: as 6 falhas já existem na `main` (chaves `review.panel.tag*` e bloco CSS de Amigos).
+O motor da rotina do Banco não mudou (só `review-bank-model.js`/`review-bank-import.js` entram nele): sem novo deploy.
+
+## 4º pedido (2026-12-10 a 12; sem janela de novidades, confirmado pela dona em 2026-12-12)
+
+- **Senha nova em forma de carta**: prévia feita e **recusada pela dona** ("não gostei"); o commit foi desfeito e a tela
+  "Crie uma senha nova" continua como antes (com o 🔒).
+- **Editar perfil, "Compartilhe sua jornada"** sem 👥 e ✅, em 2 colunas: aprovado.
+- **"Nome de usuário" em mais dois lugares** (pedido da dona): título da janela do 1º acesso ("Escolha seu nome e seu nome de
+  usuário" / "Choose your name and your username") e rótulo do Editar perfil ("Nome de usuário" / "Username"; era "Seu
+  identificador público"). Isso desfaz uma regra de 2026-10-18 (o rótulo evitava "Nome de usuário" para não parecer editável);
+  agora quem avisa que não muda é o texto de apoio, que passou a dizer "Seu nome de usuário é permanente e não pode ser
+  alterado." Testes de `tests/fase-identity/` ajustados para a regra nova (22/22 e 30/30).
+- **Design System**: o uso do "Menu com grupos e atalhos" no guia (`shared/painel/guia-de-estilo.html`) agora diz que a lista
+  flutua por cima e nunca estica o quadro, e que é o menu do "⋯" de mais ações (na área da aluna, `.deck-more-menu`).
+- **Motor da rotina do Banco regerado** (só os nomes da 1ª lição de cada curso, que a rotina não usa): sem deploy.
+
+## Revisão diária de 2026-12-13 (P-134 e P-154)
+
+- **P-134** (teste de idioma 203/209 depois do #647): já resolvido pelo PR #679, que ensinou o teste a separar a linha do
+  e-mail de reserva; `tests/i18n/test_playwright.js` dá 215/215 na `main`.
+- **P-154** (login): sem internet, o login dizia "senha errada" (o Supabase devolve erro de rede, não lança) ou ficava mudo se a
+  chamada falhasse; agora mostra "Não deu para conectar. Confira sua internet e tente de novo." (chave `gate.login.network`),
+  sem a ajuda de senha. Ao sair da tela de login (ex.: Esqueci a senha), o bloco de saída e o aviso de senha errada somem
+  (`showOnly`). Guarda: `tests/login-obrigatorio/test_login_nielsen.js` 280/280 (conferido que falha sem o conserto).
+
 ## Pendentes (não pedidos ainda)
 
 | Tela | Regra | Grav. | Correção sugerida |
@@ -49,11 +101,6 @@ acessibilidade 60/60, pacote 39/39. Ponto em aberto: no celular, a dica "Senha n
 | Premium | 10 Ajuda | 2 | Janela diz só o recurso bloqueado; falta o que o Premium inclui e como funciona. |
 | Premium | 1 Visibilidade | 2 | Sem "pedido enviado" depois do e-mail. |
 | Premium | 4 Consistência | 1 | Três selos diferentes (🔒 Premium, ⭐ Premium, "Recurso Premium"). |
-| Banco, professora | 8 e 6 | 2 | Cinco fileiras de abas, uma dentro da outra. |
-| Banco, professora | 4 Consistência | 2 | "Cartões" dentro de "Cartões"; "Aulas" do Painel e "Aulas" do aluno. |
-| Banco, professora | 5 Prevenção | 2 | Na lista, "Cortar" não avisa que vale para todos que têm o item (o aviso só existe no Editar do Modo aula). |
-| Banco, professora | 8 Minimalista | 2 | Cinco botões empilhados por item. |
-| Banco, professora | 5 e 6 | 2 | "Gerar cartões automaticamente" sem explicação, longe do que afeta. |
 | Banco, professora | 2 Linguagem | 1 | "Récap", "Sensível", "Vinculado". |
 | Banco, professora | 8 Minimalista | 1 | "Importar dados do Banco antigo" sempre visível. |
 | Banco, professora | 1 e 8 | 1 | Avisos se empilham por cima do cartão no Modo aula (visto no teste, com cliques rápidos). |

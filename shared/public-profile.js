@@ -388,6 +388,12 @@ async function openStudentAnalyticsModal(profile, lang){
   overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
   overlay.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   overlay.querySelector('.app-modal-close').focus();
+  // A ficha usa o código e os textos do painel (shared/painel-carregador.js): só a professora chega aqui; espera chegarem.
+  if (typeof garantirPainel === 'function' && !(await garantirPainel())){
+    const b = document.getElementById('student-analytics-body');
+    if (b) b.textContent = t('painel.loadFailed');
+    return;
+  }
   const data = await fetchStudentPanelData(profile.user_id, lang);
   const body = document.getElementById('student-analytics-body');
   if (body) body.innerHTML = `<div class="admin-badge-desc">${renderStudentPanelHTML(data.overview, data.metrics, data.decks)}</div>`;

@@ -579,3 +579,42 @@ agenda DESMARCADA que não veio do Google (marcada fica e a leitura avisa do err
 vale também na reconexão, pela `gcal_save_connection`). Teste `tests/google-agenda-lista/teste_staging.sql`: todos os casos certos.
 Produção (2026-12-10, ok da autora): `20261210031510`; função conferida igual à da 117 antes (a `176_gcal_same_event_two_calendars`, de outra conversa,
 não mexeu nela); o mesmo teste deu igual ao Staging e as 3 agendas reais seguiram intactas. Só banco; nenhuma Edge Function nem tela muda.
+
+## Revisão diária de 2026-12-10 (P-122, P-123, P-124)
+
+- P-122: a lista de agendas do Google passa a ler todas as páginas (`supabase/functions/google-calendar/calendar-list.mjs`, `listAllCalendars`;
+  teto de 20 páginas; erro em qualquer página = nada gravado). Teste `tests/google-agenda-lista/test_paginas.mjs` 10/10; `test_google_map.mjs` 9/9
+  (passa a apontar também o arquivo novo); `tests/oauth-confirmar/run.sh` 30/30. `google-calendar` **v10 no Staging** (sobe, sem login = 401).
+  Produção (2026-12-12, ok da autora): `google-calendar` **v7 da produção** (mesmo pacote da v10 do Staging, hash `d1e540f1`); sem login = 401,
+  callback falso = 400. Voltar atrás = republicar o código do commit anterior ao P-122 (era a v6).
+- P-123 (opção B da autora, 2026-12-12): evento de uma agenda que saiu da lista mostra "agenda que saiu da lista" (en: "calendar no longer in the
+  list") no lugar do nome, em "Para conferir" e "Fora do site" (`gcalReviewItemHTML`, `shared/google-calendar.js`; chave `panel.gcal.calendarGone`).
+  Só tela, sem migration. Na produção não havia nenhum evento nessa situação (0, em 2026-12-10). `tests/painel-professora/test_playwright.js` 919/919
+  (checagem nova nas 6 combinações fr/zh, claro/escuro, celular/computador); `tests/i18n/test_i18n_unit.js` igual a antes (2335/2341, falhas de outras conversas).
+- P-124: 174 registrada no histórico 08.
+
+## Adesão às notificações no celular, 2 semanas depois do PR #530 (2026-12-10, tarefa agendada)
+
+- `push_subscriptions` na produção: **2 aparelhos, os 2 da autora** (Chrome/Opera no Android); 0 de alunas; iPhone 0. Criados desde 26/11: 1 (da autora,
+  o reteste de 26/11). Ou seja, nenhuma aluna ativou.
+- Uso desde 26/11 (`usage_events`, sem a admin): 7 contas abriram o site; só **2 concluíram lição** (5 lições), que é quando o convite aparece (a
+  partir da 2ª lição); **4 revisaram cartões** (731 respostas), e na Revisão não há convite. O convite quase não teve chance de aparecer.
+- O site não registra no servidor se o convite apareceu, se a pessoa clicou ou se o navegador recusou (fica só no aparelho). Sugestões para a autora:
+  medir esses 3 passos em `usage_events`; mostrar o convite também ao terminar uma sessão de Revisão (onde as alunas estão).
+
+## Convite dos alertas também no fim da Revisão (aprovado pela autora em 2026-12-12)
+
+- Prévia enviada em 2026-12-10 (capturas fr/zh, claro/escuro, celular, iPhone e computador); a autora aprovou: lugar e texto, opção B no
+  computador, sem janela de novidades (o próprio convite já é o aviso).
+- **Lugar**: tela "Revisão concluída" (Revisão da trilha e revisão dos cartões da professora em Aluno > Revisão), embaixo do botão principal,
+  para não disputar com "Voltar ao Aluno"/"Continuar revisando" (`loadPushReviewInvite`, chamado em `shared/core/licao-base.js`).
+- **Regra única**: lição concluída e sessão de revisão terminada somam no MESMO contador (`pushLessonInvite:<conta>`, campo `lessons`, mantido
+  para não zerar quem já tinha); convida a partir da 2ª atividade, de novo depois de 7 dias, no máximo 3 vezes, em qualquer das duas telas.
+  A revisão conta uma vez por sessão (só quando a sessão tinha começado de verdade; reabrir a tela final não soma).
+- **Texto da revisão dos cartões da professora**: "Quer saber quando seus cartões estiverem esperando?" / "A gente avisa no celular quando os
+  cartões da sua professora ficarem parados há alguns dias e quando a sequência estiver em risco..." (promete só o que já existe: o alerta de
+  revisão atrasada do `notification-cron` conta os cartões da professora; o aviso de cartões novos continua só por e-mail).
+- **Computador (opção B)**, na lição e na revisão: "Quer os avisos no celular?" com o passo para abrir o site no celular; "Entendi" é o botão
+  principal e "Ativar neste computador" a segunda opção (ativar no computador liga os alertas do computador, não do celular).
+- Textos em pt-BR e en (`push.invite.classTitle/classText`, `push.invite.desktop.*`). Grátis para todos. Vale para fr, zh e pt (código comum).
+- Testes: `tests/push-convite/` 90/90 no claro e 90/90 no escuro (eram 58; casos novos da revisão, dos cartões da professora e do computador).

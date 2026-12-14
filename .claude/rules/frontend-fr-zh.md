@@ -27,7 +27,7 @@ paths:
 - URL de mídia de cartão (imagem/áudio) no HTML: sempre `safeMediaUrl()`/`flashcardImageHTML()` (`shared/core/midia-segura.js`), nunca crua. Guarda: `tests/revisao-seguranca/`.
 - Texto visível novo passa por `t()`/`shared/i18n` (ver `.claude/rules/i18n.md`); português não muda sem aprovação.
 - `let`/`const` top-level de `<script>` são bindings léxicos: não redeclarar o mesmo nome em dois scripts da página
-  (ex.: `CARD_TYPE_UI_META` só em `admin-flashcards.js`); `window.X` não enxerga `let X`.
+  (ex.: `CARD_TYPE_UI_META` só em `cartao-tipos.js`); `window.X` não enxerga `let X`.
 - Nunca re-renderizar um formulário inteiro por mudança de seleção/digitação (apaga o que a pessoa digitou):
   atualizar só o pedaço dependente via DOM. Re-render completo só no carregamento e depois de salvar.
 - `STATE.streak` só muda ao estudar: para exibir use `effectiveStreak()` (`shared/srs.js`).
@@ -114,6 +114,10 @@ paths:
   botão; rótulo do painel de erro em cinza. Celular: topo só com o logo. Guarda: `tests/paridade-sites/test_visual_licao_topo.js`.
 - **Progresso, Meu Perfil, Amigos e Ranking (base)** (números e conquistas do Progresso, selo "+N", ranking de amigos, janela do perfil público):
   CSS em `shared/progresso-ranking.css`, ligado no meio do 3º `<style>` de cada site (etapa 3 do plano `docs/css-comum/plano.md`).
+- **Meta de estudo e comemorações** (tela da sequência, Plano de estudo, assistente da meta, lembrete de revisão, aviso de nova versão; toast de XP,
+  conquista nova, confete, chama da sequência): CSS em `shared/meta-de-estudo.css` e `shared/comemoracoes.css`, ligados no meio do 4º `<style>` (etapa 5).
+- **Perfil, conta e Admin antigo** (perfil público, janelas Editar perfil e Reportar, Preferências, Configurações, preferências de notificação,
+  Badges/Reports/Analytics do Admin antigo): CSS em `shared/perfil-conta-admin.css`, ligado logo depois de `progresso-ranking.css` (etapa 4).
 - **Perfil, Configurações e painéis** (acabamento do Perfil, Configurações no Design System, painéis da Professora e do Aluno, Mural, convite):
   CSS em `shared/paineis-config.css`, ligado logo antes do 4º `<style>` de cada site (etapa 2b do plano `docs/css-comum/plano.md`).
 - **Revisão e Decks** (total de hoje, faixa da professora, navegador de Decks, janelas da Revisão): CSS em `shared/revisao-decks.css`, ligado no meio do

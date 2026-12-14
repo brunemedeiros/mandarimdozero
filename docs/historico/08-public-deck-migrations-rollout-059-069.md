@@ -711,6 +711,22 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
   Micho e do Vincent; ficaram as originais (a do Vincent tem assunto, presença e post). Depois, as duas cópias do Google relidas: continuam ligadas à aula que ficou;
   0 eventos com aula dupla.
 
+## 177_reminder_last_class_past ("Última aula registrada" do lembrete, 2026-12-10)
+
+- Substitui só `_reminder_check` (cópia fiel da 175, que já libera o Português): a última aula passa a ser a que já aconteceu
+  (a sincronização do Google Agenda grava as futuras, e a janela mostrava 08/03/2027) e, em turma, só do dia da entrada da aluna.
+- Antes de aplicar: corpo da função igual ao da 175 nos dois projetos (md5 `4706467ab79cd3e0536ad153647195d4`). 174 e 176 já tinham dono.
+- Staging `20261210025148`, produção `20261210113315` (prévia aprovada pela autora). Conferido: função fechada para anon e authenticated,
+  regra `no_cards` mantida, datas iguais às da prévia, `teacher_reminders` com 0 linhas antes e depois. Teste `tests/central-de-controle/test_177.sql` 9/9.
+
+## 178_ficha_aulas_banco_e_feitas (P-109 e P-110 da revisão diária, 2026-12-10)
+
+- Substitui `teacher_student_classes_summary` (cópia fiel da 171, md5 do corpo igual ao da produção antes) e `_reminder_check` (cópia da 177).
+- P-109: aula de ficha do Banco (138: sem aluno e sem turma) entra na ficha e na última aula do lembrete quando a ficha é da mesma
+  professora, do mesmo idioma e ligada à aluna. P-110: "Aulas feitas" conta só Presente ou sem presença marcada.
+- Staging `20261210113524` (md5 dos corpos `0d72cccd...` e `162a1f57...` iguais ao arquivo). Produção `20261212052449` (2026-12-12, prévia aprovada pela autora); antes de aplicar, corpos da 171 e da 177 conferidos iguais na produção; depois, md5 dos corpos iguais ao arquivo, anon sem acesso, "Aulas feitas" e última aula iguais à prévia (só +1 de quem teve aula em 10 e 11/12), `teacher_reminders` com 0 linhas.
+- Teste `tests/ficha-aluno/test_178.sql` 10/10 (e a 171 continua 14/14).
+
 ## 180_gcal_copy_takes_over (P-116 da revisão diária, 2026-12-10)
 
 - Problema (sobre a 176): a aula ficava presa à cópia do evento lida primeiro; se a professora deixasse de ler a agenda dessa cópia, a remarcação
@@ -731,3 +747,14 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
 - P-131: `teacher_card_invite_link`, `teacher_roster` e `teacher_refresh_waiting` exigem também `has_permission('review_bank')` (a autora tem: papel teacher).
 - Teste local `test_181` 4/4; 117 45/45, 133 12/12, 134 6/6, 138 9/9, 173 10/10, 176 11/11.
 - Staging e produção em 2026-12-10 (produção autorizada pela autora: "pode aplicar a 181 e publicar"; base conferida igual antes de aplicar).
+
+## 174_gcal_list_drop_removed (agenda apagada no Google continuava na lista, 2026-12-09/10; opção B da autora)
+
+- Problema: `gcal_save_calendars` (117) só acrescentava e renomeava; a agenda "Aulas · Prof. Brune", apagada pela autora no Google, seguia na lista.
+- Conserto: depois de gravar a lista nova, sai da lista a agenda DESMARCADA (`enabled = false`) que não veio do Google. Marcada fica (a leitura
+  avisa do erro); lista vazia não tira nada; eventos e aulas não mudam; vale também na reconexão (`gcal_save_connection`). Não mexe na regra da 180
+  (que olha só agendas lidas, ou seja, marcadas).
+- Staging `20261209230102` (2026-12-09); produção `20261210031510` (2026-12-10, ok da autora; função conferida igual à da 117 antes de aplicar).
+- Teste `tests/google-agenda-lista/teste_staging.sql` (transação desfeita), igual nos dois: lista vazia não tira nada, desmarcada sumida sai, marcada
+  fica, nova entra, outra conta intacta, conta comum sem permissão. Conferido com a autora: depois de "Atualizar lista de agendas", só ficaram as 2 agendas reais.
+- PR #642. Registro também em `docs/historico/36-auditoria-seguranca-2026-11.md`.

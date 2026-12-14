@@ -217,6 +217,12 @@ A bateria de 06/12 (`trig_01DwzMF8pwB5srrdCMQ6UQC5`) apontou 14 falhas; rerodada
   mão; agora vêm do registro (`rosterLangs`, `rosterDefaultLang` pela pasta "pt", `rosterRefLang` pela 1ª língua do site do curso). Resultado igual ao
   de antes (português primeiro e padrão; explicação em inglês no português e em português nos outros); idioma novo entra sozinho na lista.
   `tests/registro` 90/90 (sem falha), `painel-alunos` cadastro 67/67, Banco 954/954, paridade CSS 7/7, CSP 12/12.
+  **Publicado** pelo PR #650 (2026-12-10): publicação do GitHub verde e conferido no ar (o `teacher-roster.js` ao vivo já tem
+  `rosterLangs`). Grátis x Premium: nada muda (tela só da professora).
+- **Motor da rotina da madrugada** (`review-bank-agent`, 2026-12-10): a produção está na **v19**, publicada por outra conversa, com o
+  motor do commit `f475ecc` (igual ao `08b851ed`, já com o registro e o /pt). Depois disso a `main` ganhou o nome da 1ª lição de cada curso
+  (`firstLesson`, da janela do plano de estudo) e o motor ficou 1 passo atrás (`test_agent_core` 49/50). Regerado nesta branch: 50/50.
+  **Sem novo deploy**: a rotina não usa `firstLesson` (mesmo caso de 2026-11-03); a v19 segue valendo.
 - **Publicado** pelo PR #633 (2026-12-10): publicação do GitHub verde; no ar, a missão "Revisão rápida" sem cartão virou a segura
   em fr ("Pratique conjugação 1 vez"), zh ("Estude 1 lição de Hanzi") e pt ("Play audio 10 times"), sem erro na página.
 
