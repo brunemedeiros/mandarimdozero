@@ -53,7 +53,11 @@ sem cartões da professora), `tests/pt-sem-trilha/test_playwright.js`, `tests/mu
 
 A dona pediu as prévias das três opções e disse que o e-mail "cartões novos" abrindo a página inicial **precisa ser corrigido**.
 Prévia: `docs/banco-revisao-previa-cartoes-professora-opcoes.html` (capturas da tela real com cada opção desenhada por cima; fr claro
-em iPhone SE, iPhone 16 Pro Max e computador; zh escuro e /pt claro e escuro). Script das capturas fora do repositório (só prévia).
+em iPhone SE, iPhone 16 Pro Max e computador; zh escuro e /pt claro e escuro). Script das capturas fora do repositório (só prévia). Refeita no mesmo dia a pedido da dona: a 1ª versão tinha a tabela de Decks vazia;
+agora a aluna de exemplo tem 4 unidades da trilha concluídas, Meus Decks com 2 decks e cartões para revisar.
+
+Achado ao refazer (já acontece hoje): no /pt, com a faixa da professora na tela, o botão geral diz "Study the path", mas o /pt não tem
+trilha (os números são dos Meus Decks). Nas opções, vira "Study my decks" ("Estudar meus decks").
 
 Conserto do e-mail (para qualquer opção): o botão leva ao curso dos cartões (`language_app_key` do cartão) já na sessão dos cartões
 da professora (`#/review/class`). Hoje quem não está logada é mandada para a página de entrada (`shared/auth.js`, `location.replace('../')`)
