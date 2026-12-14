@@ -2989,6 +2989,7 @@ window.I18N_CATALOG['en'] = {
   'gate.login.notConfirmed': 'Your account isn\'t confirmed yet. We sent a new code to your email.', // ALTA
   'gate.login.wrong': 'Wrong email or password.', // ALTA
   // Nielsen review (2026-12-10): "Logging in...", show-password eye and a way out of the wrong-password error
+  'gate.login.network': 'Couldn\'t connect. Check your internet and try again.', // ALTA
   'gate.login.submitting': 'Logging in...', // ALTA
   'gate.login.wrongHelp': 'Forgot your password or signed up with Google?', // ALTA
   'gate.login.wrongReset': 'Create a new password', // ALTA
