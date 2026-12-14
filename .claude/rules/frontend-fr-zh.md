@@ -117,6 +117,9 @@ paths:
 - **Lição** (diálogo em balões, selo de acertos seguidos e botões "Continuar" do acerto e do erro, imagem no cartão e editor de lacunas,
   exercícios com opções numeradas): CSS em `shared/licao-dialogo.css`, `shared/licao-acerto-erro.css`, `shared/cartao-imagem-lacunas.css` e
   `shared/licao-exercicios.css`, cada um ligado no ponto exato onde o trecho estava (1º e 2º `<style>`, etapa 6a). Regra nova dessas telas entra nesses arquivos.
+- **Fim da lição, Missões do dia e Revisão** (chip dos Desafios, competências da unidade, vocabulário da lição; caixa "Missões do dia";
+  resumo e modos da Revisão; cartão da Revisão, Observação e botões de nota): CSS em `shared/licao-fim.css`, `shared/missoes-do-dia.css`,
+  `shared/revisao-modos.css` e `shared/revisao-cartao-notas.css`, cada um ligado no ponto exato onde o trecho estava (3º `<style>`, etapa 6c).
 - **Meta de estudo e comemorações** (tela da sequência, Plano de estudo, assistente da meta, lembrete de revisão, aviso de nova versão; toast de XP,
   conquista nova, confete, chama da sequência): CSS em `shared/meta-de-estudo.css` e `shared/comemoracoes.css`, ligados no meio do 4º `<style>` (etapa 5).
 - **Perfil, conta e Admin antigo** (perfil público, janelas Editar perfil e Reportar, Preferências, Configurações, preferências de notificação,
