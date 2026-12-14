@@ -100,9 +100,43 @@ for (const [file, pre, param, R] of [['shared/google-calendar.js', 'gcal', 'gcal
   const okR = ctx.__parse(`https://app.profbrune.com.br/fr/?${param}=ok&c=keep`);
   check(okR.status === 'ok' && okR.clean.includes('c=keep'), `${file}: volta antiga (${param}=ok) continua aceita e não mexe em outro c`);
   check(ctx.__parse(`https://app.profbrune.com.br/fr/?${param}=hack`) === null, `${file}: valor estranho ignorado`);
+  // Etapa 3 da abertura mais leve (2026-12-12): o arquivo chega depois; shared/painel-carregador.js já limpou o endereço e
+  // guardou o original em window.__OAUTH_HREF. O arquivo lê de lá e não mexe no endereço (já limpo).
+  {
+    let rep2 = null;
+    const ctx2 = { window: { __OAUTH_HREF: `https://app.profbrune.com.br/fr/?a=1&${param}=confirmar&c=${c1}#x` },
+      location: { href: 'https://app.profbrune.com.br/fr/?a=1#x' }, history: { state: null, replaceState: (_s, _t, u) => { rep2 = u; } },
+      URL, console, Promise, setTimeout, t: k => k, showToast: () => {}, ADMIN_CLASS_LOGS_STATE: {} };
+    vm.createContext(ctx2);
+    vm.runInContext(src + `\n;globalThis.__R = ${R};`, ctx2);
+    check(ctx2.__R && ctx2.__R.status === 'confirmar' && ctx2.__R.code === c1, `${file}: chegando depois do carregador, lê o código guardado`);
+    check(rep2 === null, `${file}: chegando depois do carregador, não mexe no endereço já limpo`);
+  }
   await ctx.__confirm(c1);
   check(calls[0] && calls[0].action === 'confirm' && calls[0].code === c1, `${file}: chama a ação confirm com o código`);
   check(calls.some(c => c.toast === `panel.${pre}.confirmFailed`), `${file}: recusa mostra o aviso novo`);
+}
+
+// 7b. O carregador (shared/painel-carregador.js) tira gcal/notion e c do endereço logo ao abrir e guarda o original.
+{
+  let rep = null; const listeners = {};
+  const href = `https://app.profbrune.com.br/fr/?a=1&gcal=confirmar&c=${c1}#x`;
+  const w = { localStorage: { getItem: () => null, setItem: () => {} }, ARQUIVOS_PAINEL: [] };
+  const ctx = { window: w, location: { href, search: '?a=1&gcal=confirmar&c=' + c1, origin: 'https://app.profbrune.com.br', pathname: '/fr/' }, URL, console, Promise, setTimeout,
+    history: { state: null, replaceState: (_s, _t, u) => { rep = u; } },
+    document: { readyState: 'loading', currentScript: { src: 'https://app.profbrune.com.br/shared/painel-carregador.js' }, addEventListener: (k, f) => { listeners[k] = f; } } };
+  vm.createContext(ctx);
+  vm.runInContext(read('shared/painel-carregador.js').replace(/\(function\(\)\{/, '(function(){ var window = globalThis.window;'), ctx);
+  check(w.__OAUTH_HREF === `https://app.profbrune.com.br/fr/?gcal=confirmar&c=${c1}`, `carregador: guarda só a volta do Google/Notion (${w.__OAUTH_HREF})`);
+  check(rep === 'https://app.profbrune.com.br/fr/?a=1#x', `carregador: tira gcal e c do endereço ao abrir (${rep})`);
+  check(typeof listeners.DOMContentLoaded === 'function', 'carregador: com a volta do Google/Notion, já pede o código do painel quando a página monta');
+  // volta antiga (gcal=ok): tira o gcal e não mexe em outro c
+  let rep3 = null; const w3 = { localStorage: { getItem: () => null, setItem: () => {} }, ARQUIVOS_PAINEL: [] };
+  const ctx3 = { window: w3, location: { href: 'https://app.profbrune.com.br/fr/?gcal=ok&c=keep', search: '?gcal=ok&c=keep', origin: 'https://app.profbrune.com.br', pathname: '/fr/' }, URL, console, Promise, setTimeout,
+    history: { state: null, replaceState: (_s, _t, u) => { rep3 = u; } }, document: { readyState: 'complete', currentScript: null, addEventListener(){} } };
+  vm.createContext(ctx3);
+  vm.runInContext(read('shared/painel-carregador.js').replace(/\(function\(\)\{/, '(function(){ var window = globalThis.window;'), ctx3);
+  check(rep3 === 'https://app.profbrune.com.br/fr/?c=keep', `carregador: volta antiga (gcal=ok) não mexe em outro c (${rep3})`);
 }
 
 // 8. Textos novos nos dois idiomas, en sem português.
