@@ -1089,92 +1089,10 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 .phrase-item .french{ font-size:16px; font-weight:700; margin-bottom:2px; display:flex; align-items:center; gap:8px; }
 .phrase-item .trans{ font-size:13px; color:var(--ink-soft); }
 
-/* ---------- Diálogo em balões (estilo conversa) ---------- */
-.dlg-title{ font-weight:800; font-size:17px; margin:2px 0 8px; color: var(--ink); }
-.dlg-scene{ font-size:13.5px; line-height:1.45; color: var(--ink-soft); background: var(--paper-warm); border:1px solid var(--paper-line); border-radius:12px; padding:10px 12px; margin-bottom:12px; }
-.dlg-tools{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
-.dlg-play-btn{ padding:10px 16px; }
-.dlg-chip{
-  border:1.5px solid var(--paper-line); background: var(--paper); color: var(--ink-soft);
-  font-family: var(--font-body); font-weight:700; font-size:12.5px; border-radius:999px; padding:8px 12px; cursor:pointer;
-}
-.dlg-chip[aria-pressed="true"]{ border-color: var(--seal-red); color: var(--seal-red-dark); background: color-mix(in srgb, var(--seal-red) 10%, var(--paper)); }
-.dlg-legend{ font-size:12px; line-height:1.4; color: var(--ink-soft); margin:12px 2px 0; }
-.dlg-chat{ display:flex; flex-direction:column; gap:14px; padding:4px 0 6px; }
-.dlg-row{ display:flex; gap:8px; align-items:flex-end; max-width:92%; cursor:pointer; }
-.dlg-row.static{ cursor:default; }
-.dlg-row.a{ align-self:flex-start; }
-.dlg-row.b{ align-self:flex-end; flex-direction:row-reverse; }
-.dlg-avatar{ flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:2px; width:46px; }
-.dlg-emoji{ width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; background: var(--brand-fill); color: var(--on-brand-fill); font-weight:800; }
-.dlg-row.b .dlg-emoji{ background: var(--imperial-gold); color: var(--ink); }
-.dlg-name{ font-size:10.5px; font-weight:800; color: var(--ink-soft); max-width:64px; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.dlg-bubble{
-  border-radius:16px; padding:10px 13px; border:2px solid transparent; min-width:0;
-  transition: transform .2s ease, box-shadow .2s ease;
-}
-.dlg-row.a .dlg-bubble{ background: color-mix(in srgb, var(--seal-red) 13%, var(--paper)); border-color: color-mix(in srgb, var(--seal-red) 45%, transparent); border-bottom-left-radius:4px; }
-.dlg-row.b .dlg-bubble{ background: color-mix(in srgb, var(--imperial-gold) 14%, var(--paper)); border-color: color-mix(in srgb, var(--imperial-gold) 50%, transparent); border-bottom-right-radius:4px; }
-.dlg-fr{ font-size:15.5px; font-weight:700; line-height:1.45; color: var(--ink); }
-.dlg-tr{ display:none; font-size:12.5px; line-height:1.4; color: var(--ink-soft); margin-top:6px; padding-top:6px; border-top:1px dashed var(--paper-line); }
-.dlg-chat.show-trans .dlg-tr, .dlg-row.show-tr .dlg-tr{ display:block; }
-.dlg-trbtn{ display:block; margin:6px 0 0 auto; border:0; background:transparent; font-size:15px; line-height:1; padding:4px 6px; border-radius:8px; cursor:pointer; opacity:.7; }
-.dlg-trbtn:hover, .dlg-trbtn[aria-pressed="true"]{ opacity:1; background: color-mix(in srgb, var(--ink) 8%, transparent); }
-.dlg-row.show-tr .dlg-trbtn, .dlg-chat.show-trans .dlg-trbtn{ display:none; }
-.dlg-float{ position:sticky; bottom:14px; display:flex; justify-content:flex-end; margin-top:8px; z-index:5; pointer-events:none; }
-.dlg-chip-float{ pointer-events:auto; background: var(--paper); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
-.dlg-new{ font-weight:800; color: var(--seal-red-dark); cursor:help; }
-.dlg-new-py{ font-weight:800; color: var(--seal-red-dark); }
-.dlg-blank{ letter-spacing:.15em; color: var(--ink-soft); }
-
-/* Quem está falando: bolha cresce e ganha halo, o resto esmaece, ondinhas no fim da fala */
-.dlg-chat.playing .dlg-row{ opacity:.5; transition: opacity .2s ease; }
-.dlg-chat.playing .dlg-row.speaking{ opacity:1; }
-.dlg-row.speaking .dlg-bubble{ transform: scale(1.03); box-shadow: 0 0 0 4px color-mix(in srgb, var(--seal-red) 28%, transparent); }
-.dlg-row.b.speaking .dlg-bubble{ box-shadow: 0 0 0 4px color-mix(in srgb, var(--imperial-gold) 32%, transparent); }
-.dlg-row.speaking .dlg-emoji{ animation: dlgPulse 1s ease-in-out infinite; }
-.dlg-wave{ display:none; align-items:flex-end; gap:2px; height:14px; vertical-align:middle; margin-left:8px; }
-.dlg-row.speaking .dlg-wave{ display:inline-flex; }
-.dlg-wave i{ width:3px; height:100%; background: var(--seal-red-dark); border-radius:2px; transform-origin:bottom; animation: dlgWave .8s ease-in-out infinite; }
-.dlg-wave i:nth-child(2){ animation-delay:.15s; }
-.dlg-wave i:nth-child(3){ animation-delay:.3s; }
-@keyframes dlgWave{ 0%,100%{ transform: scaleY(.3); } 50%{ transform: scaleY(1); } }
-@keyframes dlgPulse{ 0%,100%{ transform: scale(1); } 50%{ transform: scale(1.12); } }
-.dlg-row.flash .dlg-bubble{ box-shadow: 0 0 0 4px color-mix(in srgb, var(--jade) 45%, transparent); }
-@media (prefers-reduced-motion: reduce){
-  .dlg-row.speaking .dlg-emoji, .dlg-wave i{ animation:none; }
-  .dlg-wave i{ transform:none; }
-  .dlg-bubble, .dlg-chat.playing .dlg-row{ transition:none; }
-  .dlg-row.speaking .dlg-bubble{ transform:none; }
-}
-
-/* Micro-checagem "Você entendeu?" */
-.dlg-check{ margin-top:20px; background: var(--paper); border:1px solid var(--paper-line); border-radius: var(--radius); padding:16px 14px; text-align:center; }
-.dlg-check-head{ display:flex; align-items:center; justify-content:space-between; font-weight:800; font-size:15px; margin-bottom:12px; text-align:left; }
-.dlg-dots{ display:flex; gap:5px; }
-.dlg-dot{ width:8px; height:8px; border-radius:50%; background: var(--paper-line); }
-.dlg-dot.on{ background: var(--seal-red); }
-.dlg-dot.done{ background: var(--jade); }
-.dlg-q-ctx{ display:flex; flex-direction:column; gap:10px; margin-bottom:14px; text-align:left; }
-.dlg-q-text{ font-size:17px; font-weight:800; line-height:1.4; margin-bottom:14px; }
-.dlg-q-listen{ display:flex; flex-direction:column; align-items:center; gap:4px; margin-bottom:14px; }
-.dlg-q-listen .prompt-audio-hint{ font-size:12.5px; color: var(--ink-soft); }
-.dlg-opts{ display:flex; flex-direction:column; gap:8px; }
-.dlg-opt{
-  background: var(--paper); border:2px solid var(--paper-line); border-radius:12px; padding:13px 14px; min-height:48px;
-  font-family: var(--font-body); font-weight:700; font-size:14.5px; color: var(--ink); text-align:left; cursor:pointer; transition: border-color .12s ease, transform .12s ease;
-}
-.dlg-opt:hover:not(.locked){ border-color: var(--imperial-gold); transform: translateY(-1px); }
-.dlg-opt.correct{ border-color: var(--jade); background: rgba(58,115,89,0.12); }
-.dlg-opt.incorrect{ border-color: var(--error-red); background: rgba(214,38,25,0.10); animation: shakeWrong .4s ease; }
-.dlg-opt.locked:not(.correct):not(.incorrect){ opacity:.55; }
-.dlg-fb{ margin-top:14px; border:2px solid var(--paper-line); border-radius:12px; padding:12px; text-align:left; }
-.dlg-fb.ok{ border-color: var(--jade); background: rgba(58,115,89,0.12); }
-.dlg-fb.no{ border-color: var(--error-red); background: rgba(214,38,25,0.10); }
-.dlg-fb-title{ font-weight:800; margin-bottom:4px; }
-.dlg-fb-right{ font-weight:700; margin-bottom:10px; }
-.dlg-fb .btn{ margin-top:10px; }
-.dlg-sum{ font-size:15px; font-weight:700; margin:4px 0 12px; }
+</style>
+<!-- Diálogo em balões da lição: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6a do CSS comum) -->
+<link rel="stylesheet" href="../shared/licao-dialogo.css">
+<style>
 
 /* ---------- Dica de uso (contraste entre estruturas parecidas, estilo Busuu) ---------- */
 .usage-note{
@@ -1235,50 +1153,10 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 .feedback-correct-line{ font-size:14px; margin-bottom:8px; color: var(--ink); }
 .feedback-phrase-zh{ font-size:16px; line-height:1.5; color: var(--ink); }
 .feedback-phrase-trans{ margin-top:8px; padding-top:8px; border-top:1px dashed var(--paper-line); font-size:13.5px; font-style:italic; color: var(--ink-soft); }
-/* Badge de combo (respostas certas seguidas, ver STEP_STATE.comboCount em
-   app.js) -- só o raio amarelo + "Combo xN", sem caixa/pílula de fundo
-   (decisão explícita da autora -- versão anterior tinha um fundo roxo que
-   ela pediu pra tirar). Ainda entra com um popzinho pra chamar atenção sem
-   depender de confete de tela cheia (reservado pra fim de lição/unidade). */
-.correct-feedback-combo-badge{
-  display:inline-flex; align-items:center; gap:3px;
-  font-weight:800; font-size:13.5px; margin-right:7px; animation: comboBadgeIn .35s cubic-bezier(.34,1.56,.64,1);
-}
-@keyframes comboBadgeIn{ 0%{ transform:scale(0) rotate(-8deg); opacity:0; } 60%{ transform:scale(1.18) rotate(3deg); opacity:1; } 100%{ transform:scale(1) rotate(0); } }
-.wrong-feedback-header{ color: var(--error-red-text); }
-
-/* Explicação ("por que não foi essa" / a resposta) -- SEMPRE visível,
-   automática, sem depender de o aluno clicar em nada. Inclui tanto o erro
-   específico da questão quanto a retomada de conteúdo (frase de origem,
-   nota da unidade), num único bloco -- sem um "Rever conteúdo" à parte, e
-   sem uma segunda caixa dentro da primeira: mesma superfície do painel pai. */
-.wrong-feedback-why{ margin-bottom:0; }
-.wrong-feedback-why-label{ font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); font-weight:800; margin-bottom:8px; }
-.wrong-feedback-why .usage-note-body{ font-size:14.5px; margin:0; text-align:left; }
-.wrong-feedback-why .usage-note-title{ text-align:left; font-size:13.5px; font-weight:800; margin:12px 0 6px; }
-.wrong-feedback-why .usage-note-title:first-child{ margin-top:0; }
-/* Tabela de nota de gramática dentro do painel de erro: shared/licao-feedback.css, comum aos sites. */
-
-/* Botão "Continuar" é só mais um filho de .feedback-card-body -- herda o
-   padding do cartão nos 4 lados (mesma margem que a caixa de conteúdo acima
-   dele em relação à borda), em vez de esticar até a borda externa. Correção
-   pedida pela autora, verbatim, comparando com a imagem de referência:
-   "Claramente o botão continuar tem um espaçamento DENTRO do card ao invés
-   de estar nas margens". .btn-primary aqui é AZUL (cor de marca em fr, não
-   de erro) -- os dois precisam de cor própria: vermelho de verdade
-   (--error-red) no erro, verde (--jade) no acerto. */
-.wrong-feedback-continue, .correct-feedback-continue{
-  display:block; width:100%; margin-top:18px;
-}
-/* Continuar dos painéis de acerto e erro (decisão da autora, 2026-11-15, igual em todos os sites): fundo verde ou
-   vermelho fixo com texto branco nos dois temas, e o "degrau" embaixo num tom MAIS ESCURO da cor do próprio botão
-   (mesma receita do .btn-primary), nunca a cor da marca embaixo de um botão verde ou vermelho. */
-button.correct-feedback-continue{ background: var(--success-fill); color: var(--on-success-fill);
-  box-shadow: 0 var(--btn-depth) 0 color-mix(in srgb, var(--success-fill) 62%, #000); }
-button.wrong-feedback-continue{ background: var(--error-fill); color: var(--on-error-fill);
-  box-shadow: 0 var(--btn-depth) 0 color-mix(in srgb, var(--error-fill) 62%, #000); }
-button.correct-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-mix(in srgb, var(--success-fill) 62%, #000); }
-button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-mix(in srgb, var(--error-fill) 62%, #000); }
+</style>
+<!-- Selo de acertos seguidos e botões Continuar do acerto e do erro: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6a do CSS comum) -->
+<link rel="stylesheet" href="../shared/licao-acerto-erro.css">
+<style>
 
 /* ---------- Passos de unidade de gramática (blocos, estilo Busuu) ---------- */
 .gram-block-counter{ text-align:center; font-size:12.5px; font-weight:800; color: var(--ink-soft); margin-bottom:14px; }
@@ -1315,44 +1193,9 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 <!-- Convite e ajuda dos alertas no celular (shared/push-convite.js): peça comum. -->
 <link rel="stylesheet" href="../shared/push-convite.css">
 <link rel="stylesheet" href="../shared/sem-internet.css">
+<!-- Imagem no cartão e editor de lacunas: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6a do CSS comum) -->
+<link rel="stylesheet" href="../shared/cartao-imagem-lacunas.css">
 <style>
-
-/* ---------- Fase 8a: imagem/múltipla escolha no flashcard (ver CLAUDE.md) ---------- */
-.flashcard-image{ max-width:100%; max-height:180px; border-radius:12px; margin:10px auto; display:block; object-fit:contain; }
-.mc-options{ display:flex; flex-direction:column; gap:10px; margin-top:16px; }
-@media (min-width:600px){ .mc-options, .scenario-options{ display:grid; grid-template-columns:1fr 1fr; } }
-.mc-option{
-  border:2px solid var(--paper-line); background: var(--paper-warm); color: var(--ink);
-  border-radius:12px; padding:12px 16px; font-size:15px; text-align:left; cursor:pointer;
-  transition: border-color .12s ease, background .12s ease;
-}
-@media (hover:hover){ .mc-option:hover:not(.disabled){ border-color: var(--hover-gold); background: color-mix(in srgb, var(--hover-gold) 14%, transparent); } }
-.mc-option.disabled{ cursor:default; }
-.mc-option.correct{ border-color: var(--jade); background: rgba(58,115,89,0.12); color: var(--ink); }
-.mc-option.incorrect{ border-color: var(--error-red); background: rgba(214,38,25,0.1); color: var(--ink); }
-.mc-continue-btn{ margin-top:14px; }
-
-/* ---------- Fase 6D.5: editor visual de Cloze nativo (ver CLAUDE.md) ----------
-   Zero cor nova -- reaproveita .mc-option/.cloze-blank (já calibrados) pras
-   marcas inline e .admin-select-link/.profile-edit-field-error pro resto. */
-.cloze-editor-toolbar{ margin:6px 0 8px; }
-.cloze-editor-text{
-  border:2px solid var(--paper-line); background: var(--paper-warm); color: var(--ink);
-  border-radius:12px; padding:12px 14px; font-size:15px; line-height:1.6;
-  min-height:64px; white-space:pre-wrap;
-}
-.cloze-editor-text:focus{ outline:none; border-color: var(--seal-red); }
-.cloze-editor-mark{
-  display:inline-block; border:2px solid var(--jade); background: rgba(58,115,89,0.12);
-  color: var(--ink); border-radius:8px; padding:0 6px; margin:0 1px; cursor:pointer;
-  font-weight:700;
-}
-.cloze-editor-mark:hover{ border-color: var(--seal-red); }
-.cloze-editor-mark-panel{
-  border:2px solid var(--paper-line); border-radius:12px; padding:12px 14px;
-  margin-top:10px; background: var(--paper);
-}
-.cloze-editor-mark-panel-actions{ display:flex; gap:14px; align-items:center; margin-top:8px; flex-wrap:wrap; }
 
 .know-btn{
   background: var(--paper-warm); border:1px solid var(--paper-line); border-radius:999px;
@@ -1380,62 +1223,10 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 .exercise-prompt .prompt-french{ font-size:28px; font-weight:800; }
 .exercise-prompt .prompt-audio-hint{ font-size:12.5px; color: var(--ink-soft); margin-top:4px; }
 .exercise-prompt .prompt-translation{ font-size:20px; font-weight:800; text-align:center; line-height:1.35; }
-.exercise-dontknow{
-  background:none; border:none; color: var(--ink-soft); font-family: var(--font-body); font-weight:700;
-  font-size:13px; cursor:pointer; margin-top:16px; padding:8px 12px; text-decoration: underline;
-  text-decoration-color: var(--paper-line); text-underline-offset:3px;
-}
-.exercise-dontknow:hover{ color: var(--seal-red-dark); text-decoration-color: var(--seal-red-dark); }
-.exercise-dontknow.disabled{ display:none; }
-
-/* Bloco da dica: substitui o próprio botão "Não sei" (não fica ao lado
-   dele) e aparece no MESMO lugar em que o aluno pediu ajuda -- relação
-   espacial direta entre "Não sei" e a dica, sem pular pro topo da tela nem
-   duplicar controle nenhum.
-   Reformulado junto com o painel de resultado (auditoria de UX/UI
-   mobile-first, 2026-09): usava uma caixa com fundo/borda numa cor azul
-   que não existe em nenhum outro lugar da paleta do app (nem
-   seal-red/imperial-gold), com dois botões num terceiro estilo -- exatamente
-   a caixa "flutuante, desconectada da página" mostrada no print de
-   referência do estado de Dica. Agora usa a MESMA gramática visual do
-   painel de resultado (divisor no topo, sem fundo/borda própria) e os
-   botões reais do sistema (.btn-secondary), lado a lado com peso igual. */
-.inline-hint-block{
-  margin-top:22px; padding-top:18px; border-top:1px solid var(--paper-line);
-  text-align:left; animation: wrongFeedbackIn .25s ease;
-}
-.inline-hint-label{ display:flex; align-items:center; gap:8px; font-weight:800; font-size:16px; color: var(--seal-red-dark); margin-bottom:14px; }
-.inline-hint-text{ margin:0 0 16px; color: var(--ink); font-size:14.5px; line-height:1.6; }
-.inline-hint-actions{ display:flex; gap:10px; flex-wrap:wrap; }
-.inline-hint-actions .btn{ flex:1; min-width:140px; }
-.exercise-reveal-btn.disabled{ pointer-events:none; opacity:.4; }
-
-.exercise-options{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
-.exercise-option{
-  position:relative;
-  background: var(--paper); border:2px solid var(--paper-line); border-radius:12px; padding:32px 12px 16px;
-  cursor:pointer; font-family: var(--font-body); text-align:center; transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease;
-  display:flex; flex-direction:column; gap:4px; align-items:center;
-}
-/* Atalho de teclado 1-4 -- discreto, canto superior esquerdo, só aparece
-   quando a correspondência tecla<->opção é inequívoca (ver wireKeyboardOptions
-   em app.js). Nunca no caminho de quem usa toque -- só mais uma pista pra
-   quem já está de mãos no teclado.
-   padding-top:32px acima (em vez de 16px) reserva espaço de verdade pra ele
-   -- antes o texto centralizado começava logo depois do padding antigo
-   (16px), entrando bem na faixa vertical do badge (8-26px) sempre que o
-   texto era largo o bastante pra ficar com a borda esquerda perto da
-   borda esquerda da opção (texto curto como "tudo bem" escapava por
-   coincidência, um texto mais largo como "boa noite (saudação)" ficava
-   embaixo do número -- reproduzido e confirmado via Playwright antes
-   deste fix). */
-.kbd-hint{
-  position:absolute; top:8px; left:8px; width:18px; height:18px; border-radius:5px;
-  background:var(--ink); color:var(--paper);
-  font-size:10px; font-weight:800; font-family: var(--font-body);
-  display:flex; align-items:center; justify-content:center; pointer-events:none;
-}
-@media (hover:hover) and (pointer:fine){ .exercise-option:hover{ border-color: var(--imperial-gold); transform: translateY(-1px); } }
+</style>
+<!-- Exercícios da lição (pergunta, Não sei, opções numeradas): comum aos sites, no mesmo ponto onde as regras estavam (etapa 6a do CSS comum) -->
+<link rel="stylesheet" href="../shared/licao-exercicios.css">
+<style>
 .exercise-option .opt-text{ font-size:14px; font-weight:700; color: var(--ink); }
 .exercise-option.correct{ border-color: var(--jade); background: rgba(58,115,89,0.12); }
 .exercise-option.incorrect{ border-color: var(--error-red); background: rgba(214,38,25,0.10); animation: shakeWrong .4s ease; }

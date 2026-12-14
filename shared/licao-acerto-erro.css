@@ -1,0 +1,48 @@
+/* Selo de acertos seguidos e botões "Continuar" das caixas de acerto e de erro da lição, comuns a todos os sites (plano do CSS comum, etapa 6a, 2026-12-14; docs/css-comum/plano.md).
+   Veio IGUAL de fr/index.html, zh/index.html e pt/index.html e é ligado no mesmo ponto (o <style> foi fechado antes e
+   reaberto depois): a ordem da cascata não mudou. Regra nova destas telas entra aqui, nunca de volta num index.html. */
+
+/* Badge de combo (respostas certas seguidas, ver STEP_STATE.comboCount em
+   app.js) -- só o raio amarelo + "Combo xN", sem caixa/pílula de fundo
+   (decisão explícita da autora -- versão anterior tinha um fundo roxo que
+   ela pediu pra tirar). Ainda entra com um popzinho pra chamar atenção sem
+   depender de confete de tela cheia (reservado pra fim de lição/unidade). */
+.correct-feedback-combo-badge{
+  display:inline-flex; align-items:center; gap:3px;
+  font-weight:800; font-size:13.5px; margin-right:7px; animation: comboBadgeIn .35s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes comboBadgeIn{ 0%{ transform:scale(0) rotate(-8deg); opacity:0; } 60%{ transform:scale(1.18) rotate(3deg); opacity:1; } 100%{ transform:scale(1) rotate(0); } }
+.wrong-feedback-header{ color: var(--error-red-text); }
+
+/* Explicação ("por que não foi essa" / a resposta) -- SEMPRE visível,
+   automática, sem depender de o aluno clicar em nada. Inclui tanto o erro
+   específico da questão quanto a retomada de conteúdo (frase de origem,
+   nota da unidade), num único bloco -- sem um "Rever conteúdo" à parte, e
+   sem uma segunda caixa dentro da primeira: mesma superfície do painel pai. */
+.wrong-feedback-why{ margin-bottom:0; }
+.wrong-feedback-why-label{ font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); font-weight:800; margin-bottom:8px; }
+.wrong-feedback-why .usage-note-body{ font-size:14.5px; margin:0; text-align:left; }
+.wrong-feedback-why .usage-note-title{ text-align:left; font-size:13.5px; font-weight:800; margin:12px 0 6px; }
+.wrong-feedback-why .usage-note-title:first-child{ margin-top:0; }
+/* Tabela de nota de gramática dentro do painel de erro: shared/licao-feedback.css, comum aos sites. */
+
+/* Botão "Continuar" é só mais um filho de .feedback-card-body -- herda o
+   padding do cartão nos 4 lados (mesma margem que a caixa de conteúdo acima
+   dele em relação à borda), em vez de esticar até a borda externa. Correção
+   pedida pela autora, verbatim, comparando com a imagem de referência:
+   "Claramente o botão continuar tem um espaçamento DENTRO do card ao invés
+   de estar nas margens". .btn-primary aqui é AZUL (cor de marca em fr, não
+   de erro) -- os dois precisam de cor própria: vermelho de verdade
+   (--error-red) no erro, verde (--jade) no acerto. */
+.wrong-feedback-continue, .correct-feedback-continue{
+  display:block; width:100%; margin-top:18px;
+}
+/* Continuar dos painéis de acerto e erro (decisão da autora, 2026-11-15, igual em todos os sites): fundo verde ou
+   vermelho fixo com texto branco nos dois temas, e o "degrau" embaixo num tom MAIS ESCURO da cor do próprio botão
+   (mesma receita do .btn-primary), nunca a cor da marca embaixo de um botão verde ou vermelho. */
+button.correct-feedback-continue{ background: var(--success-fill); color: var(--on-success-fill);
+  box-shadow: 0 var(--btn-depth) 0 color-mix(in srgb, var(--success-fill) 62%, #000); }
+button.wrong-feedback-continue{ background: var(--error-fill); color: var(--on-error-fill);
+  box-shadow: 0 var(--btn-depth) 0 color-mix(in srgb, var(--error-fill) 62%, #000); }
+button.correct-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-mix(in srgb, var(--success-fill) 62%, #000); }
+button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-mix(in srgb, var(--error-fill) 62%, #000); }
