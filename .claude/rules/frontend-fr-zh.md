@@ -114,6 +114,9 @@ paths:
   botão; rótulo do painel de erro em cinza. Celular: topo só com o logo. Guarda: `tests/paridade-sites/test_visual_licao_topo.js`.
 - **Progresso, Meu Perfil, Amigos e Ranking (base)** (números e conquistas do Progresso, selo "+N", ranking de amigos, janela do perfil público):
   CSS em `shared/progresso-ranking.css`, ligado no meio do 3º `<style>` de cada site (etapa 3 do plano `docs/css-comum/plano.md`).
+- **Lição** (diálogo em balões, selo de acertos seguidos e botões "Continuar" do acerto e do erro, imagem no cartão e editor de lacunas,
+  exercícios com opções numeradas): CSS em `shared/licao-dialogo.css`, `shared/licao-acerto-erro.css`, `shared/cartao-imagem-lacunas.css` e
+  `shared/licao-exercicios.css`, cada um ligado no ponto exato onde o trecho estava (1º e 2º `<style>`, etapa 6a). Regra nova dessas telas entra nesses arquivos.
 - **Meta de estudo e comemorações** (tela da sequência, Plano de estudo, assistente da meta, lembrete de revisão, aviso de nova versão; toast de XP,
   conquista nova, confete, chama da sequência): CSS em `shared/meta-de-estudo.css` e `shared/comemoracoes.css`, ligados no meio do 4º `<style>` (etapa 5).
 - **Perfil, conta e Admin antigo** (perfil público, janelas Editar perfil e Reportar, Preferências, Configurações, preferências de notificação,

@@ -621,8 +621,12 @@ function makeEnv({ search = '', stored = null, debug = false } = {}){
       return h.replace(/<script src="..\/shared\/friends.js"><\/script>\n/, '');
     };
     const fcS = curClean.indexOf('/* ---------- Amigos (Perfil > Amigos)'), fcE = curClean.indexOf('/* ---------- Ranking (Leaderboard)', fcS);
-    check(`${lang}: bloco CSS de Amigos encontrado`, fcS > 0 && fcE > fcS);
-    curClean = curClean.slice(0, fcS) + curClean.slice(fcE);
+    // Desde a etapa 3 do CSS comum (2026-12-10) o bloco de Amigos mora em shared/progresso-ranking.css (P-158):
+    // vale achar no index.html (versões antigas) ou no arquivo comum.
+    const amigosNoComum = fs.readFileSync(path.join(__dirname, '..', '..', 'shared', 'progresso-ranking.css'), 'utf8')
+      .includes('/* ---------- Amigos (Perfil > Amigos)');
+    check(`${lang}: bloco CSS de Amigos encontrado`, (fcS > 0 && fcE > fcS) || (fcS < 0 && amigosNoComum));
+    if (fcS > 0 && fcE > fcS) curClean = curClean.slice(0, fcS) + curClean.slice(fcE);
     curClean = curClean.replace(/  <!-- ===== AMIGOS \(Perfil > Amigos\) ===== -->\n  <div class="view" id="view-friends">\n    <div id="friends-content"><\/div>\n  <\/div>\n\n/, '');
     curClean = curClean.replace(/      <button[^>]*data-tab="friends">Amigos<\/button>\n/g, '');
     curClean = curClean.replace(/<script src="..\/shared\/friends.js"><\/script>\n/, '');
