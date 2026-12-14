@@ -2,7 +2,7 @@
 //  - reviewObservationHTML(card): a "Observação" da professora, mostrada ao aluno DEPOIS de responder
 //    (nunca antes: pode conter a resposta). Só cartões da professora (origin 'teacher') com texto.
 //  - typedAnswerVerdict(typed, forms): 'ok' | 'quase' | 'errou' para "Digite a resposta"/Cloze do francês.
-//    quase = só faltou acento, "oe" no lugar de "œ", ou uma letra a mais/a menos em palavra de 5+ letras. Vira nota Difícil.
+//    quase = só faltou acento (ou ligadura junto com acento faltando), ou uma letra a mais/a menos em palavra de 5+ letras. Vira nota Difícil.
 // Depende de (globais da página): escapeHTML, t. Os dois são puros fora isso (testados em
 // tests/banco-revisao/test_answer_extras.js).
 
