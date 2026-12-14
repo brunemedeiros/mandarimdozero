@@ -3,6 +3,8 @@ paths:
   - "docs/rotina-revisao-diaria/**"
   - "docs/rotina-banco/**"
   - "docs/rotina-bateria-semanal/**"
+  - "docs/rotina-mapa-do-codigo/**"
+  - "scripts/mapa-do-codigo-defasagem.js"
 ---
 # Tarefas agendadas e a cópia do texto no repositório
 
@@ -15,6 +17,7 @@ conversa mudou a tarefa da revisão diária e o `tarefa.txt` ficou para trás).
 | Revisão diária do trabalho (madrugada) | `trig_013q9WGnUT6pzoXHGQvSqYnW` | `docs/rotina-revisao-diaria/tarefa.txt` |
 | Rotina do Banco de Revisão | `trig_01Ta2vz9PGZktySgX5qMxQj9` | `docs/rotina-banco/tarefa-nova-producao.txt` |
 | Bateria semanal de testes | `trig_01DwzMF8pwB5srrdCMQ6UQC5` | `docs/rotina-bateria-semanal/tarefa.txt` |
+| Vigia do mapa do código | `trig_01N3N8WEfhBAZXvsiGGB4LBd` | `docs/rotina-mapa-do-codigo/tarefa.txt` |
 
 - Mudou a tarefa agendada (`update_trigger`)? Atualize o arquivo no mesmo PR (ou abra um só para isso) e anote a decisão
   no README da pasta, quando houver.

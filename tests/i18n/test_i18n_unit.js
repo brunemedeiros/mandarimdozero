@@ -41,6 +41,9 @@ function makeEnv({ search = '', stored = null, debug = false } = {}){
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(I18N, 'i18n.js'), 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync(path.join(I18N, 'pt-BR.js'), 'utf8'), sandbox);
+  // Textos dos painéis (Etapa 5 da abertura mais leve, 2026-12-12): ficam em <lang>-painel.js; aqui entram já carregados,
+  // como para a professora, para os testes de texto enxergarem o catálogo inteiro.
+  vm.runInContext(fs.readFileSync(path.join(I18N, 'pt-BR-painel.js'), 'utf8'), sandbox);
   return { w: sandbox, store, warns, htmlAttrs, events };
 }
 
@@ -117,7 +120,20 @@ function makeEnv({ search = '', stored = null, debug = false } = {}){
   check('fmtDate nunca lança', typeof W.fmtDate('lixo') === 'string');
 
   // ---- paridade de chaves ----
-  const cat = (lang) => { const s = { window: {} }; vm.createContext(s); vm.runInContext(fs.readFileSync(path.join(I18N, lang + '.js'), 'utf8'), s); return s.window.I18N_CATALOG[lang]; };
+  // Catálogo inteiro = <lang>.js (aluna) + <lang>-painel.js (painéis; Etapa 5, 2026-12-12). Uma chave nunca mora nos dois.
+  const painelFile = (lang) => path.join(I18N, lang + '-painel.js');
+  const cat = (lang) => {
+    const s = { window: {} }; vm.createContext(s);
+    vm.runInContext(fs.readFileSync(path.join(I18N, lang + '.js'), 'utf8'), s);
+    const main = s.window.I18N_CATALOG[lang];
+    if (fs.existsSync(painelFile(lang))){
+      vm.runInContext(fs.readFileSync(painelFile(lang), 'utf8'), s);
+      const pn = s.window.I18N_CATALOG_PAINEL[lang];
+      check(`${lang}: nenhuma chave nos dois arquivos (aluna e painel)`, Object.keys(pn).every(k => !(k in main)), Object.keys(pn).filter(k => k in main));
+      return Object.assign({}, main, pn);
+    }
+    return main;
+  };
   const pt = cat('pt-BR'), en = cat('en'), es = cat('es');
   const ptKeys = Object.keys(pt).sort();
   check('en tem as mesmas chaves de pt-BR', JSON.stringify(Object.keys(en).sort()) === JSON.stringify(ptKeys), ptKeys.filter(k => !(k in en)));
@@ -130,7 +146,7 @@ function makeEnv({ search = '', stored = null, debug = false } = {}){
   check('en difere de pt-BR (traduzido)', sameKeys.length === 0, sameKeys);
   // comentário de confiança em cada linha de chave de en/es
   for (const lang of ['en', 'es']){
-    const lines = fs.readFileSync(path.join(I18N, lang + '.js'), 'utf8').split('\n').filter(l => /^\s*'[\w.-]+':/.test(l));
+    const lines = [path.join(I18N, lang + '.js'), painelFile(lang)].filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n').split('\n').filter(l => /^\s*'[\w.-]+':/.test(l));
     const expected = lang === 'en' ? ptKeys.length : Object.keys(es).length;
     check(`${lang}: toda chave tem comentário de confiança`, lines.length === expected && lines.every(l => /\/\/ (ALTA|MÉDIA|BAIXA)/.test(l)), [lines.length, expected]);
   }
@@ -526,7 +542,7 @@ function makeEnv({ search = '', stored = null, debug = false } = {}){
   const NESTED_TEMPLATE_KEYS = ['flashcardLimit.modal.bodyHtml' /* Etapa 5: o 20 fixo virou {limit} (número da tabela Admin > Planos) */, 'review.deck.createdCount.other' /* original: criado${n === 1 ? '' : 's'} */, 'limitCut.main', 'limitCut.already', 'admin.reports.reply.lastSent', 'admin.reports.reply.lastSentTo', 'trail.moduleReview.doneOn', 'trail.moduleReview.doneOnAgain' /* lote A: original `Revisada em ${d}${why ? ' · de novo agora: ' + why : ''} (opcional)` */, 'ankiImport.err.deckCreateNamed' /* lote C: original `…Deck "${c.name}"${res && res.error ? ` (${res.error})` : ''}. Os cartões…` */, 'publicDeck.plan.importN.other' /* lote C: original `Importar ${st.create} Note${st.create > 1 ? 's' : ''}` */];
   const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   for (const k of ptKeys){
-    if (NEW_KEYS.includes(k) || DESIGN_PASS_KEYS.includes(k) || GAME_PASS_KEYS.includes(k) || PAINEL_DS_KEYS.includes(k) || /^(gate|accountDelete|reqChange|classBanner|panel|plans|perm|myClassLogs|tinvite|studentDecks|studentAnalytics|publicDeckCopies|rb|mural|studentPanel|games|sidebar|notifications|badges|reports|analytics|students|classlogs|materials|cards|dlgCheck|dlg|welcome|xpWeek|streakPop|restart|comeback|ageAck|consent|novidades|progImp)\./ /* progImp.*: Trazer meu progresso (2026-12-02, PR #599), textos novos aprovados */.test(k) /* novidades.*: janela de novidades (2026-11-30), textos novos aprovados pela dona na prévia */ /* ageAck.*: confirmação de idade (Fase P, 2026-11-15); consent.*: aviso de cookies (Fase 3 do GA4, 2026-11-16), textos novos aprovados pela dona */ || k === 'painel.busca.vazio' /* busca em menu comum (menus suspensos, 2026-11-29): texto novo */ || k === 'supportMaterials.fileError' /* pasta do Material de apoio fechada (153, 2026-11-27): aviso novo */ || k.startsWith('push.') /* ajuda e convite para ativar os alertas no celular (plano B e A, 2026-11-25): textos novos aprovados pela autora na prévia */ || k.startsWith('admin.overview.') /* Central de Controle, aba Visão Geral do Admin (2026-11-24): textos novos */ || k.startsWith('leaderboard.classroom.') || k === 'leaderboard.mode.classroom' /* aba Turma no Ranking (124, 2026-10-31), textos novos */ /* restart.*, comeback.*: recomeçar o curso e retomada guiada (2026-10-30), textos novos */ /* streakPop.*: janelas do topo (2026-10-30), textos novos */ /* xpWeek.*: XP da semana no topo e janelinha das semanas (2026-10-29), textos novos */ /* welcome.*: boas-vindas da 1ª lição (Etapa 6, 2026-10-26), textos novos */ /* painéis Admin/Professora, aba Planos, Minhas aulas e convite de aluno (2026-10-12): textos novos */ || k.startsWith('badge.catalog.') || k.startsWith('friends.') || k.startsWith('uchoice.') /* 111: escolher o @ uma vez (2026-10-17), textos novos */ || k.startsWith('courses.') || k.startsWith('courseMenu.') || k === 'profile.tabFriends' || k === 'notif.cat.amigos' || k === 'notif.pref.inAppOnly' || k === 'notif.pref.noEmail' /* 102: push de Amigos */ || k === 'publicProfile.loginToSee' || k === 'publicProfile.loginCta' || k === 'deck.publish' || k === 'review.deck.publish' || k === 'ui.profileEdit.publicProfileSub' || k === 'review.observation' || k === 'review.almost.accent' || k === 'review.almost.letter' /* motivo do "quase" (2026-10-19): textos novos */ || k.startsWith('answer.ptpt.') /* português de Portugal em resposta digitada (2026-10-29): mesmos textos de ch.lt.partialPtPt/ch.lt.ptpt/ch.lt.ptpt.pair, já aprovados nos Desafios */ || k === 'review.today.studyPath' /* faixa da professora (2026-10-21): botão geral vira "Estudar a trilha" */ || k === 'review.backToStudent' || k === 'review.exitSession' || k.startsWith('review.peek.') || k === 'review.prev.aria' /* Voltar na sessão da professora e link "← Sair" (2026-11-04): textos novos */ || k === 'review.session.classEmptyTitle' /* aba Aluno > Revisão (2026-10-14) */ || k === 'teacherLogs.err.needOneField' /* 094: Presença e Competências também contam */ /* Banco de Revisão (2026-10-13): rb.* e a observação da professora são textos novos */) /* perfil privado (Etapa 3b, 2026-10-12) */ continue; // badge.catalog.*: texto vem do banco (badge_catalog), não do código
+    if (NEW_KEYS.includes(k) || DESIGN_PASS_KEYS.includes(k) || GAME_PASS_KEYS.includes(k) || PAINEL_DS_KEYS.includes(k) || /^(gate|accountDelete|reqChange|classBanner|panel|plans|perm|myClassLogs|tinvite|studentDecks|studentAnalytics|publicDeckCopies|rb|mural|studentPanel|games|sidebar|notifications|badges|reports|analytics|students|classlogs|materials|cards|dlgCheck|dlg|welcome|xpWeek|streakPop|restart|comeback|ageAck|consent|novidades|progImp)\./ /* progImp.*: Trazer meu progresso (2026-12-02, PR #599), textos novos aprovados */.test(k) /* novidades.*: janela de novidades (2026-11-30), textos novos aprovados pela dona na prévia */ /* ageAck.*: confirmação de idade (Fase P, 2026-11-15); consent.*: aviso de cookies (Fase 3 do GA4, 2026-11-16), textos novos aprovados pela dona */ || k === 'painel.busca.vazio' /* busca em menu comum (menus suspensos, 2026-11-29): texto novo */ || k === 'painel.loadFailed' /* painel baixado só ao abrir (Etapa 3 da abertura mais leve, 2026-12-12): aviso novo sem internet */ || k === 'supportMaterials.fileError' /* pasta do Material de apoio fechada (153, 2026-11-27): aviso novo */ || k.startsWith('push.') /* ajuda e convite para ativar os alertas no celular (plano B e A, 2026-11-25): textos novos aprovados pela autora na prévia */ || k.startsWith('admin.overview.') /* Central de Controle, aba Visão Geral do Admin (2026-11-24): textos novos */ || k.startsWith('leaderboard.classroom.') || k === 'leaderboard.mode.classroom' /* aba Turma no Ranking (124, 2026-10-31), textos novos */ /* restart.*, comeback.*: recomeçar o curso e retomada guiada (2026-10-30), textos novos */ /* streakPop.*: janelas do topo (2026-10-30), textos novos */ /* xpWeek.*: XP da semana no topo e janelinha das semanas (2026-10-29), textos novos */ /* welcome.*: boas-vindas da 1ª lição (Etapa 6, 2026-10-26), textos novos */ /* painéis Admin/Professora, aba Planos, Minhas aulas e convite de aluno (2026-10-12): textos novos */ || k.startsWith('badge.catalog.') || k.startsWith('friends.') || k.startsWith('uchoice.') /* 111: escolher o @ uma vez (2026-10-17), textos novos */ || k.startsWith('courses.') || k.startsWith('courseMenu.') || k === 'profile.tabFriends' || k === 'notif.cat.amigos' || k === 'notif.pref.inAppOnly' || k === 'notif.pref.noEmail' /* 102: push de Amigos */ || k === 'publicProfile.loginToSee' || k === 'publicProfile.loginCta' || k === 'deck.publish' || k === 'review.deck.publish' || k === 'ui.profileEdit.publicProfileSub' || k === 'review.observation' || k === 'review.almost.accent' || k === 'review.almost.letter' /* motivo do "quase" (2026-10-19): textos novos */ || k.startsWith('answer.ptpt.') /* português de Portugal em resposta digitada (2026-10-29): mesmos textos de ch.lt.partialPtPt/ch.lt.ptpt/ch.lt.ptpt.pair, já aprovados nos Desafios */ || k === 'review.today.studyPath' /* faixa da professora (2026-10-21): botão geral vira "Estudar a trilha" */ || k === 'review.backToStudent' || k === 'review.exitSession' || k.startsWith('review.peek.') || k === 'review.prev.aria' /* Voltar na sessão da professora e link "← Sair" (2026-11-04): textos novos */ || k === 'review.session.classEmptyTitle' /* aba Aluno > Revisão (2026-10-14) */ || k === 'teacherLogs.err.needOneField' /* 094: Presença e Competências também contam */ /* Banco de Revisão (2026-10-13): rb.* e a observação da professora são textos novos */) /* perfil privado (Etapa 3b, 2026-10-12) */ continue; // badge.catalog.*: texto vem do banco (badge_catalog), não do código
     const v = pt[k];
     // Plural por categoria ({one, other}): no original o plural era montado por código (módulo${n===1?'':'s'}).
     if (v && typeof v === 'object'){ check(`regressão: pt-BR '${k}' (plural) tem one e other`, typeof v.one === 'string' && typeof v.other === 'string'); continue; }
@@ -605,8 +621,12 @@ function makeEnv({ search = '', stored = null, debug = false } = {}){
       return h.replace(/<script src="..\/shared\/friends.js"><\/script>\n/, '');
     };
     const fcS = curClean.indexOf('/* ---------- Amigos (Perfil > Amigos)'), fcE = curClean.indexOf('/* ---------- Ranking (Leaderboard)', fcS);
-    check(`${lang}: bloco CSS de Amigos encontrado`, fcS > 0 && fcE > fcS);
-    curClean = curClean.slice(0, fcS) + curClean.slice(fcE);
+    // Desde a etapa 3 do CSS comum (2026-12-10) o bloco de Amigos mora em shared/progresso-ranking.css (P-158):
+    // vale achar no index.html (versões antigas) ou no arquivo comum.
+    const amigosNoComum = fs.readFileSync(path.join(__dirname, '..', '..', 'shared', 'progresso-ranking.css'), 'utf8')
+      .includes('/* ---------- Amigos (Perfil > Amigos)');
+    check(`${lang}: bloco CSS de Amigos encontrado`, (fcS > 0 && fcE > fcS) || (fcS < 0 && amigosNoComum));
+    if (fcS > 0 && fcE > fcS) curClean = curClean.slice(0, fcS) + curClean.slice(fcE);
     curClean = curClean.replace(/  <!-- ===== AMIGOS \(Perfil > Amigos\) ===== -->\n  <div class="view" id="view-friends">\n    <div id="friends-content"><\/div>\n  <\/div>\n\n/, '');
     curClean = curClean.replace(/      <button[^>]*data-tab="friends">Amigos<\/button>\n/g, '');
     curClean = curClean.replace(/<script src="..\/shared\/friends.js"><\/script>\n/, '');

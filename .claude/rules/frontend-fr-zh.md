@@ -2,11 +2,12 @@
 paths:
   - "fr/**"
   - "zh/**"
+  - "pt/**"
   - "index.html"
   - "shared/*.js"
 ---
 
-# Front-end fr/zh (app.js, index.html, CSS)
+# Front-end fr/zh/pt (app.js, index.html, CSS)
 
 - Lição, exercícios, diálogo, Revisão (cartões e Revisão rápida), voz, salvar/carregar, conquistas, trilha, configurações e a
   casca do app são **comuns** em `shared/core/` (`licao-base`, `licao-dialogo`, `licao-exercicios`, `trilha-licao`,
@@ -20,13 +21,13 @@ paths:
   `--on-seal-red` é quase preto; em zh é vermelho e branco. Ler o `:root` do arquivo antes de usar. Texto sobre
   `--error-red`/`--jade` usa `--on-vivid`. Cor nova vira token definido nos 3 blocos de tema (`:root`,
   `@media (prefers-color-scheme: dark)` com `:root:not([data-theme="light"])`, e `:root[data-theme="dark"]`).
-- Toda cor de fundo nova: screenshot Playwright em fr claro, fr escuro, zh claro, zh escuro (skill `teste-navegador`).
-- Alvos de toque >= 44px no celular (só em `@media`), sem rolagem horizontal em 390px.
+- Toda cor de fundo nova: screenshot Playwright em fr claro, fr escuro, zh claro, zh escuro, pt claro, pt escuro (skill `teste-navegador`).
+- Alvos de toque >= 44px no celular (só em `@media`), sem rolagem horizontal em 375px (iPhone SE de 2022, a tela mais estreita testada).
 - Texto vindo de usuário/autor: sempre `escapeHTML()` (escapa aspas; usado em atributos também).
 - URL de mídia de cartão (imagem/áudio) no HTML: sempre `safeMediaUrl()`/`flashcardImageHTML()` (`shared/core/midia-segura.js`), nunca crua. Guarda: `tests/revisao-seguranca/`.
 - Texto visível novo passa por `t()`/`shared/i18n` (ver `.claude/rules/i18n.md`); português não muda sem aprovação.
 - `let`/`const` top-level de `<script>` são bindings léxicos: não redeclarar o mesmo nome em dois scripts da página
-  (ex.: `CARD_TYPE_UI_META` só em `admin-flashcards.js`); `window.X` não enxerga `let X`.
+  (ex.: `CARD_TYPE_UI_META` só em `cartao-tipos.js`); `window.X` não enxerga `let X`.
 - Nunca re-renderizar um formulário inteiro por mudança de seleção/digitação (apaga o que a pessoa digitou):
   atualizar só o pedaço dependente via DOM. Re-render completo só no carregamento e depois de salvar.
 - `STATE.streak` só muda ao estudar: para exibir use `effectiveStreak()` (`shared/srs.js`).
@@ -113,6 +114,13 @@ paths:
   botão; rótulo do painel de erro em cinza. Celular: topo só com o logo. Guarda: `tests/paridade-sites/test_visual_licao_topo.js`.
 - **Progresso, Meu Perfil, Amigos e Ranking (base)** (números e conquistas do Progresso, selo "+N", ranking de amigos, janela do perfil público):
   CSS em `shared/progresso-ranking.css`, ligado no meio do 3º `<style>` de cada site (etapa 3 do plano `docs/css-comum/plano.md`).
+- **Lição** (diálogo em balões, selo de acertos seguidos e botões "Continuar" do acerto e do erro, imagem no cartão e editor de lacunas,
+  exercícios com opções numeradas): CSS em `shared/licao-dialogo.css`, `shared/licao-acerto-erro.css`, `shared/cartao-imagem-lacunas.css` e
+  `shared/licao-exercicios.css`, cada um ligado no ponto exato onde o trecho estava (1º e 2º `<style>`, etapa 6a). Regra nova dessas telas entra nesses arquivos.
+- **Meta de estudo e comemorações** (tela da sequência, Plano de estudo, assistente da meta, lembrete de revisão, aviso de nova versão; toast de XP,
+  conquista nova, confete, chama da sequência): CSS em `shared/meta-de-estudo.css` e `shared/comemoracoes.css`, ligados no meio do 4º `<style>` (etapa 5).
+- **Perfil, conta e Admin antigo** (perfil público, janelas Editar perfil e Reportar, Preferências, Configurações, preferências de notificação,
+  Badges/Reports/Analytics do Admin antigo): CSS em `shared/perfil-conta-admin.css`, ligado logo depois de `progresso-ranking.css` (etapa 4).
 - **Perfil, Configurações e painéis** (acabamento do Perfil, Configurações no Design System, painéis da Professora e do Aluno, Mural, convite):
   CSS em `shared/paineis-config.css`, ligado logo antes do 4º `<style>` de cada site (etapa 2b do plano `docs/css-comum/plano.md`).
 - **Revisão e Decks** (total de hoje, faixa da professora, navegador de Decks, janelas da Revisão): CSS em `shared/revisao-decks.css`, ligado no meio do

@@ -9,7 +9,7 @@ const RB = {
   ready: false, loading: false,
   students: [], settings: { auto_generate: true, manual_markdown: '' }, links: [], classrooms: [],
   summary: null, itemsBy: {}, reviewsBy: {}, recapBy: {}, reqBy: {},
-  view: 'students', tab: 'aulas', cur: null, filter: 'pendente', type: '', q: '', limit: 60,
+  view: 'students', tab: 'aulas', recapOpen: false, cur: null, filter: 'pendente', type: '', q: '', limit: 60,
   editingId: null, adding: false, studentForm: null, manualEditing: false, importPlan: null, importOpen: false,
   sel: {}, moving: null, deleting: null, merge: null, openFor: null,
   overview: { ord: { k: 'pending', dir: -1 }, f: { lg: 'todos', att: '0', aula: '0', q: '' }, data: null, loading: false, at: null },
@@ -134,11 +134,13 @@ async function renderReviewBankView(){
 function rbRender(){
   const wrap = document.getElementById('admin-reviewbank-content');
   if (!wrap) return;
-  const tabs = [['students', 'tabStudents'], ['overview', 'tabOverview'], ['manual', 'tabManual']];
+  // As partes do Banco (Alunos | Visão geral | Manual de anotações) viraram pílulas do painel, junto com Cartões avulsos
+  // (#admin-cards-subnav, shared/teacher-panel.js; avaliação de Nielsen, 2026-12-10). Aqui fica só a geração automática, com explicação.
+  if (typeof paintTeacherCardsSubnav === 'function') paintTeacherCardsSubnav();
   wrap.innerHTML = `<div class="rb">
-    <div class="rb-topline">
-      <div class="leaderboard-tabs rb-tabs" role="tablist" style="margin:0;">${tabs.map(([v, k]) => `<button class="leaderboard-tab${RB.view === v ? ' active' : ''}" role="tab" aria-selected="${RB.view === v}" data-rb="view" data-v="${v}">${rbH(rbt(k))}</button>`).join('')}</div>
-      <div class="rb-head-actions"><label class="rb-meta" style="display:inline-flex;gap:6px;align-items:center;"><input type="checkbox" id="rb-auto" ${RB.settings.auto_generate !== false ? 'checked' : ''}> ${rbH(rbt('autoLabel'))}</label></div>
+    <div class="rb-auto">
+      <label class="rb-auto-lbl"><input type="checkbox" id="rb-auto" aria-describedby="rb-auto-hint" ${RB.settings.auto_generate !== false ? 'checked' : ''}> ${rbH(rbt('autoLabel'))}</label>
+      <p class="rb-meta" id="rb-auto-hint">${rbH(rbt('autoHint'))}</p>
     </div>
     <p class="rb-hint">${rbH(rbt('intro'))}</p>
     <div id="rb-main">${RB.view === 'students' ? rbStudentsHTML() : RB.view === 'overview' ? rbOverviewShell() : rbManualHTML()}</div>
@@ -156,9 +158,9 @@ function rbStudentsHTML(){
   // Menu com busca (peça do Painel: select[data-p-busca], com mais de 10 opções vira busca; as opções agrupadas por idioma).
   const optLabel = s => s.name + (pendOf(s) ? ' (' + rbt('pickPend', { n: pendOf(s) }) + ')' : '') + (s.status === 'arquivado' ? ' (' + rbt('archivedTag') + ')' : '');
   const picker = `<select class="rb-pick" data-rb-pick data-p-busca aria-label="${rbH(rbt('pickAria'))}">${groups.map(g => `<optgroup label="${rbH(rbLangLabel(g.lg))}">${g.list.map(s => `<option value="${rbH(s.id)}"${RB.cur === s.id ? ' selected' : ''}>${rbH(optLabel(s))}</option>`).join('')}</optgroup>`).join('')}</select>`;
-  // Atalho: só quem tem itens para conferir.
-  const todo = RB.students.filter(s => pendOf(s) > 0).sort(byName);
-  const roster = `<div class="rb-todo"><span class="rb-todo-lbl">${rbH(rbt('toCheck'))}</span>${todo.length ? `<div class="rb-todo-list">${todo.map(s => `<button class="rb-stu${s.status === 'arquivado' ? ' is-archived' : ''}" data-rb="select" data-id="${rbH(s.id)}" aria-pressed="${RB.cur === s.id}">${rbH(s.name)}<span class="rb-pend" title="${rbH(rbt('toCheck'))}">${pendOf(s)}</span></button>`).join('')}</div>` : `<span class="rb-meta">${rbH(rbt('nothingToCheck'))}</span>`}</div>`;
+  // Atalho: só quem tem itens para conferir e está ativo (arquivado continua no menu acima, com "(arquivado)").
+  const todo = RB.students.filter(s => pendOf(s) > 0 && s.status !== 'arquivado').sort(byName);
+  const roster = `<div class="rb-todo"><span class="rb-todo-lbl">${rbH(rbt('toCheck'))}</span>${todo.length ? `<div class="rb-todo-list">${todo.map(s => `<button class="rb-stu" data-rb="select" data-id="${rbH(s.id)}" aria-pressed="${RB.cur === s.id}">${rbH(s.name)}<span class="rb-pend" title="${rbH(rbt('toCheck'))}">${pendOf(s)}</span></button>`).join('')}</div>` : `<span class="rb-meta">${rbH(rbt('nothingToCheck'))}</span>`}</div>`;
   const s = rbStudentById(RB.cur);
   return `<nav class="rb-roster" aria-label="${rbH(rbt('studentsAria'))}"><div class="rb-pickrow">${picker}</div>${roster}<div><button class="rb-link" data-rb="go-roster">${rbH(rbt('addStudentInStudents'))}</button></div></nav>
     ${rbDupHTML()}
@@ -276,6 +278,12 @@ function rbStudentPanelHTML(s){
     </section>`}</div>`;
 }
 
+// Ordem dos itens dentro de uma aula (pedido da dona, 2026-12-10): o que falta decidir no topo ("Para conferir" primeiro, depois
+// os outros pendentes); aprovados vão para o fim e, depois deles, só os cortados. Dentro de cada grupo, a ordem de antes.
+const RB_LESSON_ORDER = { pendente: 0, aprovado: 2, cortado: 3 };
+function rbLessonRank(i){ return i.status === 'pendente' ? (rbStr(i.check_note) || rbHasPendingProposal(i) || rbRequestsOf(i).length ? 0 : 1) : (RB_LESSON_ORDER[i.status] != null ? RB_LESSON_ORDER[i.status] : 1); }
+function rbLessonSort(list){ return list.map((i, k) => [i, k]).sort((x, y) => rbLessonRank(x[0]) - rbLessonRank(y[0]) || x[1] - y[1]).map(x => x[0]); }
+
 // Aba Aulas: os itens do aluno agrupados pela data da aula (a mais recente aberta), com os mesmos botões da lista.
 function rbLessonsHTML(s){
   const items = RB.itemsBy[s.id] || [];
@@ -288,7 +296,7 @@ function rbLessonsHTML(s){
     const pill = (v, key, cls) => v ? `<span class="rb-pill${cls ? ' ' + cls : ''}">${rbH(rbt(key))} ${v}</span>` : '';
     return `<details class="rb-lesson"${k === 0 ? ' open' : ''}><summary><strong>${d ? rbH(rbt('lessonOf', { d: rbDateFmt(d) })) : rbH(rbt('lessonNoDate'))}</strong>
       <span class="rb-lesson-pills">${pill(n('aprovado'), 'cApproved', 'is-ok')}${pill(n('pendente'), 'cToCheck', 'is-pend')}${pill(n('cortado'), 'cCut', '')}</span></summary>
-      <div class="rb-list">${g.map(i => rbItemHTML(i, s)).join('')}</div></details>`;
+      <div class="rb-list">${rbLessonSort(g).map(i => rbItemHTML(i, s)).join('')}</div></details>`;
   }).join('')}</div>`;
 }
 
@@ -305,6 +313,7 @@ function rbListHTML(s){
   return shown.map(i => rbItemHTML(i, s)).join('') + (all.length > shown.length ? `<button class="rb-btn" data-rb="more" style="align-self:center;">${rbH(rbt('more'))}</button>` : '');
 }
 
+// À vista só Aprovar e Cortar; Editar, Visualizar, Mover e Apagar moram no ⋯ (avaliação de Nielsen, 2026-12-10, escolha da dona).
 function rbItemHTML(i, s){
   if (RB.editingId === i.id) return `<article class="rb-item" data-item="${rbH(i.id)}">${rbItemFormHTML(i, s)}</article>`;
   const prop = i.proposal && typeof i.proposal === 'object' && Object.keys(i.proposal).length ? i.proposal : null;
@@ -329,14 +338,15 @@ function rbItemHTML(i, s){
     </div>
     <div class="rb-actions">
       ${i.status !== 'aprovado' ? `<button class="rb-btn rb-btn-ok" data-rb="approve" data-id="${rbH(i.id)}">${rbH(rbt('approve'))}</button>` : `<button class="rb-btn" data-rb="unapprove" data-id="${rbH(i.id)}">${rbH(rbt('backToPending'))}</button>`}
-      ${i.status !== 'cortado' ? `<button class="rb-btn rb-btn-cut" data-rb="cut" data-id="${rbH(i.id)}">${rbH(rbt('cut'))}</button>` : `<button class="rb-btn" data-rb="unapprove" data-id="${rbH(i.id)}">${rbH(rbt('restore'))}</button>`}
-      <button class="rb-btn" data-rb="item-edit" data-id="${rbH(i.id)}">${rbH(rbt('edit'))}</button>
-      <button class="rb-btn" data-rb="preview" data-id="${rbH(i.id)}">${rbH(rbt('preview'))}</button>
-      <details class="rb-more"${RB.moving === i.id ? ' open' : ''}><summary class="rb-btn" aria-label="${rbH(rbt('moreActions'))}" title="${rbH(rbt('moreActions'))}">⋯</summary>
-        <div class="rb-more-menu">
-          <button class="rb-btn" data-rb="item-move" data-id="${rbH(i.id)}">${rbH(rbt('itemMove'))}</button>
-          ${i.teacher_flashcard_id ? `<span class="rb-meta">${rbH(rbt('itemHasCardHint'))}</span>` : `<button class="rb-btn rb-btn-cut" data-rb="item-delete" data-id="${rbH(i.id)}">${rbH(rbt('itemDelete'))}</button>`}
-        </div></details>
+      ${i.status !== 'cortado' ? `<button class="rb-btn rb-btn-cut" data-rb="cut" data-id="${rbH(i.id)}" title="${rbH(rbt('cutHint'))}">${rbH(rbt('cut'))}</button>` : `<button class="rb-btn" data-rb="unapprove" data-id="${rbH(i.id)}">${rbH(rbt('restore'))}</button>`}
+      <span class="painel rb-acoes-menu"><details class="p-menu" data-alinhar="fim"><summary class="rb-btn" aria-label="${rbH(rbt('moreActions'))}" title="${rbH(rbt('moreActions'))}">⋯</summary>
+        <div class="p-menu-lista" role="menu">
+          <button type="button" class="p-menu-item" role="menuitem" data-rb="item-edit" data-id="${rbH(i.id)}">${rbH(rbt('edit'))}</button>
+          <button type="button" class="p-menu-item" role="menuitem" data-rb="preview" data-id="${rbH(i.id)}">${rbH(rbt('preview'))}</button>
+          <button type="button" class="p-menu-item" role="menuitem" data-rb="item-move" data-id="${rbH(i.id)}">${rbH(rbt('itemMove'))}</button>
+          <div class="p-menu-sep" role="separator"></div>
+          ${i.teacher_flashcard_id ? `<button type="button" class="p-menu-item p-menu-item--perigo" role="menuitem" aria-disabled="true" aria-describedby="rb-nodel-${rbH(i.id)}">${rbH(rbt('itemDelete'))}</button><span class="p-menu-rotulo rb-menu-nota" id="rb-nodel-${rbH(i.id)}">${rbH(rbt('itemHasCardHint'))}</span>` : `<button type="button" class="p-menu-item p-menu-item--perigo" role="menuitem" data-rb="item-delete" data-id="${rbH(i.id)}">${rbH(rbt('itemDelete'))}</button>`}
+        </div></details></span>
     </div>${rbMovePanelHTML(i)}</article>`;
 }
 
@@ -483,10 +493,11 @@ function rbRecapHTML(s){
   const head = rc ? rbt('recapTitle', { d: rbDateFmt(rc.class_date) }) : rbt('recapNext');
   // Sem item aprovado pronto, gerar de novo apagaria o Récap atual com uma lista vazia: botão apagado.
   const canMake = rbSelectRecap(items, lessonDate).length > 0;
-  return `<section class="rb-recap" aria-label="${rbH(head)}"><h4>${rbH(head)}</h4>
+  // Acordeão fechado por padrão (pedido da dona, 2026-12-10: o Récap ocupava a tela toda); abre no toque.
+  return `<details class="rb-recap" id="rb-recap"${RB.recapOpen ? ' open' : ''}><summary><span class="rb-recap-head">${rbH(head)}</span>${list.length ? ` <span class="rb-pill">${rbH(tp('rb.recapCount', list.length, { n: list.length }))}</span>` : ''}</summary>
     ${list.length ? `<ol>${list.map(i => { const p = rbPromptText(i, rbPromptLabels()); return `<li><span class="rb-q">${p.prefix ? rbH(p.prefix) + ' ' : ''}${p.wrong ? '✕ ' : ''}${rbH(p.text)}</span><br><span class="rb-a">${rbH(i.answer)}</span></li>`; }).join('')}</ol><p class="rb-hint">${rbH(rbt('recapHint'))}</p>` : `<p class="rb-hint" style="margin:0;">${rbH(rbt('recapEmpty'))}</p>`}
     <div class="rb-recap-actions"><button class="rb-btn rb-btn-blue" data-rb="recap-make" data-id="${rbH(s.id)}"${canMake ? '' : ` disabled title="${rbH(rbt('recapNone'))}"`}>${rbH(rc ? rbt('recapRemake', { d: rbDateFmt(lessonDate) }) : rbt('recapMake', { d: rbDateFmt(lessonDate) }))}</button>
-      ${list.length ? `<button class="rb-btn" data-rb="recap-print" data-id="${rbH(s.id)}" data-answers="1">${rbH(rbt('printAnswers'))}</button><button class="rb-btn" data-rb="recap-print" data-id="${rbH(s.id)}">${rbH(rbt('printStudent'))}</button>` : ''}</div></section>`;
+      ${list.length ? `<button class="rb-btn" data-rb="recap-print" data-id="${rbH(s.id)}" data-answers="1">${rbH(rbt('printAnswers'))}</button><button class="rb-btn" data-rb="recap-print" data-id="${rbH(s.id)}">${rbH(rbt('printStudent'))}</button>` : ''}</div></details>`;
 }
 function rbPromptLabels(){ return { say: rbt('say'), fix: rbt('fix') }; }
 
@@ -905,7 +916,7 @@ function rbWire(wrap){
       else if (a === 'req-apply'){ b.disabled = true; await rbRequestApply(id, b.dataset.item); }
       else if (a === 'req-edit'){ RB.editingId = b.dataset.item; RB.adding = false; rbRender(); }
       else if (a === 'cut' && rbRequestsOf(rbFindItem(id) || {}).length){ b.disabled = true; if (await rbDecideRequest(rbRequestsOf(rbFindItem(id))[0].id, 'cortar')){ await rbReloadCur(); rbRender(); showToast(rbt('cutDone')); } else b.disabled = false; }
-      else if (a === 'cut' || a === 'unapprove'){ b.disabled = true; const it0 = rbFindItem(id); const prevStatus = it0 && it0.status; const { error } = await supabaseClient.rpc('set_review_bank_item_status', { p_item_id: id, p_status: a === 'cut' ? 'cortado' : 'pendente' }); if (error) { rbToastErr(error); b.disabled = false; return; } await rbReloadCur(); rbRender(); if (a === 'cut') showToast(rbt('cutDone'), { action: { label: rbt('undo'), onClick: () => rbUndoCut(it0, prevStatus, async () => { await rbReloadCur(); rbRender(); }) } }); else showToast(rbt('restored')); }
+      else if (a === 'cut' || a === 'unapprove'){ b.disabled = true; const it0 = rbFindItem(id); const prevStatus = it0 && it0.status; const { error } = await supabaseClient.rpc('set_review_bank_item_status', { p_item_id: id, p_status: a === 'cut' ? 'cortado' : 'pendente' }); if (error) { rbToastErr(error); b.disabled = false; return; } await rbReloadCur(); rbRender(); if (a === 'cut') showToast((rbStudentById(it0 && it0.bank_student_id) || {}).classroom_id ? rbt('cutDoneClass') : rbt('cutDone'), { action: { label: rbt('undo'), onClick: () => rbUndoCut(it0, prevStatus, async () => { await rbReloadCur(); rbRender(); }) } }); else showToast(rbt('restored')); }
       else if (a === 'preview'){ rbPreview(id); }
       else if (a === 'proposal-apply'){ b.disabled = true; await rbProposalApply(id); }
       else if (a === 'proposal-dismiss'){ await supabaseClient.from('review_bank_items').update({ proposal: null }).eq('id', id); await rbReloadCur(); rbRender(); }
@@ -988,7 +999,7 @@ function rbWire(wrap){
         RB.merge = null; delete RB.itemsBy[m.drop]; delete RB.itemsBy[m.keep];
         await rbLoadBase(); RB.cur = m.keep; rbLs.set('cur', m.keep); await rbLoadStudentData(m.keep); rbRender(); showToast(rbt('dupDone'));
       }
-      else if (a === 'recap-make'){ b.disabled = true; await rbRecapMake(id); }
+      else if (a === 'recap-make'){ b.disabled = true; RB.recapOpen = true; await rbRecapMake(id); }
       else if (a === 'recap-print'){ rbPrintRecap(id, !!b.dataset.answers); }
       else if (a === 'class'){ if (typeof openReviewBankClass === 'function') openReviewBankClass(id, 'recap'); }
       else if (a === 'ov-refresh'){ rbLoadOverview(true); }
@@ -1015,6 +1026,9 @@ function rbWire(wrap){
     else if (el.dataset && el.dataset.rb === 'pick'){ if (el.checked) RB.sel[el.dataset.id] = true; else delete RB.sel[el.dataset.id]; rbUpdateBatchBar(); }
     else if (el.dataset && el.dataset.f === 'item_type'){ const box = el.closest('[data-form=item]'); const w = box.querySelector('[data-only=erro]'); if (w) w.hidden = el.value !== 'erro'; }
   });
+  // Récap: aberto/fechado vale enquanto a tela estiver aberta (gerar o Récap redesenha a tela e ele continua aberto).
+  // O menu ⋯ de cada item é o p-menu do Design System: setas, Esc, clique fora e "abre para cima" vêm do shared/painel/painel-ui.js.
+  wrap.addEventListener('toggle', (e) => { if (e.target.id === 'rb-recap') RB.recapOpen = e.target.open; }, true);
   wrap.addEventListener('keydown', (e) => {
     const th = e.target.closest && e.target.closest('#rb-ov-table th'); if (!th) return;
     if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); th.click(); }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Páginas que queremos no Google (decisão D1 de docs/seo/plano-app.md). Escrito à mão; guarda: tests/seo/. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://app.profbrune.com.br/</loc></url>
+  <url><loc>https://app.profbrune.com.br/fr/</loc></url>
+  <url><loc>https://app.profbrune.com.br/zh/</loc></url>
+  <url><loc>https://app.profbrune.com.br/pt/</loc></url>
+  <url><loc>https://app.profbrune.com.br/sobre.html</loc></url>
+  <url><loc>https://app.profbrune.com.br/aulas/</loc></url>
+  <url><loc>https://app.profbrune.com.br/teste-de-nivelamento-fr/</loc></url>
+  <url><loc>https://app.profbrune.com.br/teste-de-nivelamento-pt/</loc></url>
+</urlset>

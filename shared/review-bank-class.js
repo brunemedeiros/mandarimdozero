@@ -162,7 +162,7 @@ async function rbcEditSave(){
 }
 async function rbcEditCut(){
   const it = RBC.slides[RBC.idx]; if (!it) return;
-  const prevStatus = it.status, pos = RBC.idx;
+  const prevStatus = it.status, pos = RBC.idx, sid = RBC.sid, mode = RBC.mode, cat = RBC.cat;
   const { error } = await supabaseClient.rpc('set_review_bank_item_status', { p_item_id: it.id, p_status: 'cortado' });
   if (error){ showToast(rbt('error') + ' ' + rbErrMsg(error)); return; }
   it.status = 'cortado';
@@ -171,7 +171,9 @@ async function rbcEditCut(){
   rbcRender();
   // Desfazer (2026-12-10): o item volta para o mesmo lugar da sessão, se o Modo aula ainda estiver aberto.
   showToast(rbt('cutDone'), { action: { label: rbt('undo'), onClick: () => rbUndoCut(it, prevStatus, async () => {
-    if (!RBC.open){ await rbReloadCur(); rbRender(); return; }
+    // P-133: só volta aos slides se a sessão ainda for a mesma (mesmo aluno, modo e categoria); senão a professora trocou de
+    // aluno ou de modo, e o item do aluno A não pode entrar nos slides do aluno B: só recarrega a lista.
+    if (!RBC.open || RBC.sid !== sid || RBC.sid !== it.bank_student_id || RBC.mode !== mode || RBC.cat !== cat){ await rbReloadCur(); if (RBC.open) rbcRender(); else rbRender(); return; }
     if (!RBC.slides.includes(it)){ RBC.slides.splice(Math.min(pos, RBC.slides.length), 0, it); RBC.idx = Math.min(pos, RBC.slides.length - 1); RBC.done = false; RBC.shown = false; }
     rbcRender();
   }) } });

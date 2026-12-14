@@ -35,10 +35,14 @@ function gcalParseReturn(href){
   if (st === 'confirmar') u.searchParams.delete('c');
   return { status: st, code, clean: u.toString() };
 }
+// Este arquivo é baixado depois da abertura (shared/painel-carregador.js): o carregador já tirou o código do endereço e
+// guardou o endereço original em window.__OAUTH_HREF; sem ele (arquivo carregado direto), lê e limpa o endereço aqui.
 const GCAL_RETURN = (function(){
   try {
-    const r = gcalParseReturn(location.href);
-    if (r) history.replaceState(history.state, '', r.clean);
+    const guardado = (typeof window !== 'undefined' && window.__OAUTH_HREF) || '';
+    const r = gcalParseReturn(guardado || location.href);
+    if (r && !guardado) history.replaceState(history.state, '', r.clean);
+    if (r && guardado) delete window.__OAUTH_HREF; // lido: não fica guardado na página
     return r;
   } catch (e) { return null; }
 })();
@@ -114,13 +118,14 @@ function gcalTargetOptionsHTML(){
       `<option value="former_bank|${escapeHTML(b.id)}|${escapeHTML(b.language_app_key)}">${escapeHTML(b.name)} · ${escapeHTML(lang(b.language_app_key))}</option>`).join('')}</optgroup>` : ''}`;
 }
 
+// P-123 (2026-12-12, opção B da autora): evento de uma agenda que saiu da lista (174) mostra "agenda que saiu da lista" no lugar do nome.
 function gcalReviewItemHTML(ev){
   const cancelled = ev.match_state === 'cancelled';
   const who = (ev.attendees || []).map(a => a.name || a.email).filter(Boolean).join(', ');
   return `<li class="gcal-review-item" data-gcal-event="${ev.id}"><div class="p-item gcal-item">
     <div class="p-item-conteudo">
       <span class="p-item-titulo">${escapeHTML(ev.title || t('panel.gcal.noTitle'))}</span>
-      <span class="p-item-descricao">${escapeHTML(gcalWhen(ev))}${ev.calendar_summary ? ' · ' + escapeHTML(ev.calendar_summary) : ''}${who ? ' · ' + escapeHTML(who) : ''}</span>
+      <span class="p-item-descricao">${escapeHTML(gcalWhen(ev))} · ${ev.calendar_summary ? escapeHTML(ev.calendar_summary) : `<em class="gcal-cal-gone">${t('panel.gcal.calendarGone')}</em>`}${who ? ' · ' + escapeHTML(who) : ''}</span>
       ${cancelled ? `<span class="p-item-descricao">${t('panel.gcal.cancelledHint')}</span>` : ''}
     </div>
     ${cancelled

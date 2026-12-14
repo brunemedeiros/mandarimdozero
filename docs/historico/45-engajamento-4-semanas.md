@@ -37,7 +37,7 @@
 - `tests/i18n`: 2340/2359, as mesmas 19 falhas antigas.
 
 ## Banco
-- Staging: aplicada em 2026-12-07; o `anon` não executa; testada como admin com ROLLBACK.
+- Staging: aplicada em 2026-12-07 (`20261207154240`); o `anon` não executa; testada como admin com ROLLBACK.
 - Produção: prévia aprovada pela autora em 2026-12-07; aplicada (`20261207155200`); o `anon` não executa.
 - Conferência como a conta dela, com ROLLBACK:
   - os 15 vínculos ficam assim: Alto 0, Médio 1, Baixo 4 e Nenhum 10, com média de 1,1 dia;
@@ -47,3 +47,23 @@
 
 ## Publicação
 - PR #623 (2026-12-07).
+
+## Lembretes para a faixa Nenhum e comparação (2026-12-09)
+- Foto das faixas em 2026-12-09 (janela 12/11 a 09/12): Alto 0, Médio 1, Baixo 4, Nenhum 12; média 1,1 dia.
+- Rascunhos de lembrete propostos no chat para as 7 alunas de francês da faixa Nenhum que podem receber; quem estuda Português
+  fica sem botão até o /pt abrir para os alunos. O envio é feito pela autora na janela "Escrever lembrete".
+- Comparação agendada para 2027-01-06 às 9h (Brasília), aviso `trig_01CUSeMVwWWKNHX6QQJhpjqa` nesta conversa; a foto com os nomes
+  fica só no texto do aviso, fora do repositório.
+- Achado: a janela do lembrete mostra "Última aula registrada" com data FUTURA (ex.: 08/03/2027), porque `admin_reminder_context`
+  (163) pega o `max(class_date)` incluindo as aulas futuras trazidas do Google Agenda. Consertado pela 177 (ver abaixo).
+
+## 177 e pendências P-107 a P-113 (2026-12-10)
+- 177 (última aula do lembrete só com aula que já aconteceu): Staging `20261210025148`, produção `20261210113315`, prévia aprovada
+  pela autora; feita em cima da 175 (Português liberado por outra conversa no mesmo dia). Detalhes no histórico 08.
+- Os rascunhos da Beatriz (nome no site é um apelido) e das outras alunas ficaram no chat; o texto automático da janela já
+  preenche nome, idioma e dias sozinho.
+- P-107 (revisão antiga de turma conta para a conta ligada depois): a autora aceitou como está.
+- P-108: `ptNote` virou `noSiteNote`. P-112: o seletor "7 dias | 4 semanas" ganhou 44 px de altura no celular.
+- P-109 e P-110 (ficha do aluno): migration 178 (Staging `20261210113524`, produção `20261212052449`), histórico 44.
+- P-111 (chip roxo com branco no desenho da novidade): a autora aceitou; é desenho da janela, com as cores da marca Prof Brune.
+- P-113: versão da 172 no Staging corrigida (`20261207154240`).

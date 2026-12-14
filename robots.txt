@@ -1,0 +1,6 @@
+# Robôs de busca: o site inteiro está liberado (decisão da dona, 2026-12-12, plano em docs/seo/plano-app.md).
+# Não bloquear aqui as páginas com noindex (Ajuda, Contrato, "Parar de receber"): bloqueadas, o Google não leria o noindex.
+User-agent: *
+Allow: /
+
+Sitemap: https://app.profbrune.com.br/sitemap.xml

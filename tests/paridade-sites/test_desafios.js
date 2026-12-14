@@ -23,6 +23,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const REF = process.env.PARIDADE_5C_REF || '3035549c';
 const H = require('./desafios-harness.js');
 const { etapa7 } = require('./etapa7-neutro.js'); // Etapa 7 (2026-10-31): vocabulário aprovado pela dona
+const { semBlocker } = require('./plano-entrada-neutro.js'); // Plano de estudo na entrada (2026-12-12): campo novo studyGoal.blocker, aprovado pela autora
 // Botão de verificar traduzido DE PROPÓSITO (2026-10-26, etapa A): antes "Vérifier" nos dois idiomas, agora "Verificar" (pt-BR) e "Check" (en).
 const VERIFICAR_RE = />(Vérifier|Verificar|Check)<\/button>/g;
 
@@ -596,7 +597,7 @@ async function fingerprintEn(browser, root){
     const SELO = (x) => x.replace(/(expr-card-seal(?:\\)*">)(?:no álbum|in your album|Concluído|Completed)/g, '$1SELO');
     // Acentuação: a palavra certa foi para a caixa da resposta (feedback-inner-box + linha com ícones, 2026-11-06); volta ao desenho antigo nos dois lados.
     const CAIXA_ACENTO = (x) => x.replace(/<div class=\\"feedback-inner-box accent-feedback-correct-box\\"><div class=\\"expr-order-line\\"><span class=\\"accent-feedback-correct-word\\">(.*?)<\/span><\/div><\/div>/g, '<div class=\\"accent-feedback-correct-word\\">$1</div>');
-    const norm = (v) => SELO(CAIXA_ACENTO(ICONES_AUDIO(JSON.stringify(v)))).replace(/127\.0\.0\.1:\d+/g, 'HOST').replace(/ch\.verify=(Vérifier|Verificar|Check)/g, 'ch.verify=VERIFICAR').replace(/\\"(Vérifier|Verificar|Check)\\"/g, '\\"VERIFICAR\\"').replace(VERIFICAR_RE, '>VERIFICAR</button>').replace(/mailto:(?:brunemed1310@gmail\.com|contato@profbrune\.com\.br)/g, 'mailto:EMAIL')
+    const norm = (v) => SELO(CAIXA_ACENTO(ICONES_AUDIO(semBlocker(JSON.stringify(v))))).replace(/127\.0\.0\.1:\d+/g, 'HOST').replace(/ch\.verify=(Vérifier|Verificar|Check)/g, 'ch.verify=VERIFICAR').replace(/\\"(Vérifier|Verificar|Check)\\"/g, '\\"VERIFICAR\\"').replace(VERIFICAR_RE, '>VERIFICAR</button>').replace(/mailto:(?:brunemed1310@gmail\.com|contato@profbrune\.com\.br)/g, 'mailto:EMAIL')
       // Expressões, ajustes de 2026-10-30 (decisão da autora; docs/historico/21-auditoria-xp.md): (1) o áudio da expressão toca sozinho ao abrir a pergunta
       // (como na trilha): tira do registro de toques os mp3 das expressões, nos dois lados; (2) XP por passo (escolha 1, montar 2, Sua vez 2/1; antes só a Sua vez):
       // o XP guardado no estado (xp e daily.xp) é neutralizado nos dois lados. O resto da comparação segue valendo.
