@@ -304,3 +304,6 @@ Conjugação 332/344, Módulos e níveis 86/91.
   em ~5 s. Provas: um campo inventado em `studyGoal` deu 4 falhas, uma em cada teste; tirar a neutralização do `blocker` do
   `test_ditados` deu 1 falha. As duas mudanças de prova foram desfeitas. Limite: só vê os campos que existem logo ao abrir o site; os
   que nascem depois de uma ação continuam cobertos pelos quatro testes.
+- **No GitHub (2026-12-15, pedido da autora):** `.github/workflows/guarda-campos-estado.yml` ("Guarda do progresso salvo") roda esse teste
+  em todo PR, com o histórico completo e o Playwright 1.63.0 instalado numa pasta temporária (`NODE_PATH`). Se o teste falhar, o PR fica
+  vermelho. Só lê o repositório (sem segredo, sem Supabase, nada publicado). A pasta `.github/` não vai para o site.

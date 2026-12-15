@@ -1,0 +1,36 @@
+name: Guarda do progresso salvo
+
+# Pedido da autora (2026-12-15): todo PR roda tests/paridade-sites/test_campos_estado.js e fica VERMELHO se o progresso
+# salvo da aluna ganhou (ou perdeu) um campo que os testes de paridade "antes x depois" ainda não conhecem.
+# Como consertar quando ficar vermelho: .claude/rules/testes.md ("Campo novo no progresso salvo da aluna").
+# Só lê o repositório: não publica nada, não usa segredo, não toca no Supabase. Grátis (repositório público).
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guarda-campos-estado-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  campos-estado:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # o teste abre os commits de referência dos testes de paridade (histórico completo)
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Instalar o navegador de teste (Playwright + Chromium)
+        run: |
+          npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Campos do progresso salvo x testes de paridade
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tests/paridade-sites/test_campos_estado.js
