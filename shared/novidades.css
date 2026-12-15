@@ -26,6 +26,12 @@
 .nvd-titulo{ margin:14px 0 8px; font-size:22px; line-height:1.2; font-weight:800; color:var(--ink); }
 .nvd-texto{ margin:0 0 12px; color:var(--ink-soft); font-size:14.5px; line-height:1.5; }
 .nvd-bts{ display:flex; justify-content:flex-end; gap:4px; }
+/* "Ir para [menu]" (opção B, 2026-12-15): botão cheio da cor da marca, largura toda, acima de "Saiba mais" e "Entendi". */
+.nvd-ir{ width:100%; min-height:48px; margin:2px 0 6px; border:0; border-radius:12px; background:var(--brand-fill); color:var(--on-brand-fill);
+  font:inherit; font-weight:800; font-size:15px; cursor:pointer; box-shadow:0 3px 0 color-mix(in srgb, var(--brand-fill) 70%, #000); }
+.nvd-ir:hover{ filter:brightness(1.05); }
+.nvd-ir:active{ transform:translateY(2px); box-shadow:0 1px 0 color-mix(in srgb, var(--brand-fill) 70%, #000); }
+.nvd-ir:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
 .nvd-mais, .nvd-ok{ min-height:44px; min-width:44px; display:inline-flex; align-items:center; justify-content:center; padding:0 14px; border:0; background:none;
   color:var(--seal-red-dark); font:inherit; font-weight:800; font-size:15px; border-radius:12px; text-decoration:none; cursor:pointer; }
 .nvd-mais:hover, .nvd-ok:hover{ background:var(--paper-warm); }
