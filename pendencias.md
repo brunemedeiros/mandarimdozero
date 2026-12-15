@@ -6,7 +6,7 @@ quais foram resolvidas, move essas para "Resolvidas" e acrescenta as novas.
 
 Formato de cada linha: `- [P-NNN] [desde DD/MM] [Severo já no ar | Severo corrigir antes de ligar | Médio | Leve] #PR · o problema · onde (arquivo:linha) · como conferir que foi resolvido`
 
-Atualizado em: 12/12
+Atualizado em: 15/12
 
 ## Conversa "Banco de Revisão" · https://claude.ai/code/session_01MbTyCoU1yEuwCeRkWS9maB
 - [P-077] [desde 03/12] [Leve] #599 · o link "Trazer meu progresso" só aparece junto da faixa dos cartões da professora, que some com 0 cartões para hoje: quem já fez os do dia (ou tem tudo agendado) não acha onde colar o código, nem o "Trazer de novo" · `shared/core/revisao-decks.js:638-643` (faixa nula em `:214`) · resolvido quando o link aparecer também sem a faixa (ou a autora aceitar)
@@ -37,13 +37,9 @@ Atualizado em: 12/12
 - [P-124] [desde 10/12] [Leve] #642 · a 174 não está no histórico 08 e a versão do Staging (`20261209230102`) não foi anotada (produção `20261210031510`) · `docs/historico/08-public-deck-migrations-rollout-059-069.md` · resolvido quando registrada
 
 ## Conversa "Avaliação de Nielsen" · https://claude.ai/code/session_01W7mkF7g3vC2EzQzjY2by94
-- [P-134] [desde 10/12] [Leve] #647 · referência velha do teste: os modais ganharam o parágrafo do e-mail de reserva e `tests/i18n/test_playwright.js` passou de 209/209 para 203/209 (6 checks "modais em inglês/idênticos" no fr e no zh); o "depois" está certo · `tests/i18n/test_playwright.js:197-203` (`expectedModals`) · resolvido quando `expectedModals` incluir o parágrafo e voltar a 209/209
-- [P-154] [desde 11/12] [Leve] #648 · no login, `signInWithPassword` sem `catch` (erro de rede não mostra mensagem; já era assim) e o bloco `gate-login-help` não some ao ir para "Esqueci a senha" e voltar · `index.html` (`gateLoginBusy`, `showOnly`) · resolvido quando houver mensagem de erro de rede e o bloco for escondido em `showOnly`
 
 ## Conversa "Menus suspensos" · https://claude.ai/code/session_01W7mkF8t4kkmidka482uXqM
 - [P-155] [desde 11/12] [Leve] #652 · a janela de novidades da aluna manteve o id `mural-aluna-2026-11`: quem já fechou não vê o texto corrigido (caderno e link só aparecem quando a professora coloca) · `shared/novidades.js:75` · perguntar à Brune se vale novo id; resolvido quando ela decidir
-- [P-156] [desde 11/12] [Leve] #652 · o número ao lado de cada tag no menu de Tags conta as notas do painel sem aplicar os outros filtros ativos (não bate com a lista depois de marcar) · `shared/deck-browser.js` (menu de Tags) · resolvido quando a contagem respeitar os outros filtros ou a autora aceitar
-- [P-157] [desde 11/12] [Leve] #652 · referência velha do teste: `tests/i18n/test_i18n_unit.js` (2337 -> 2335/2341) acusa `review.panel.tagFilter`, `tagSearch`, `tagNone`, `tagRemove` como ausentes do "original" (são chaves novas do menu de Tags); o "depois" está certo · `tests/i18n/test_i18n_unit.js:535` e `:564` · resolvido quando o teste aceitar as chaves novas e voltar a 2337/2337
 
 ## Conversa "Central de Controle plano" · https://claude.ai/code/session_01W7mkF6UAWsrJCnTY3YddXY
 - [P-107] [desde 05/12] [Leve] #614 · o `coalesce(r.student_id, s.linked_student_id)` faz revisões antigas de turma de uma ficha que virou individual contarem para a conta ligada depois (e, no caso inverso, ficha individual que virou turma perde a contagem da dona); hoje 0 de 81 revisões caem nisso · `shared/supabase_migrations/170_admin_overview_class_reviews_fix.sql:33` · resolvido quando a autora aceitar ou o ramo de turma usar `r.student_id` quando preenchido
@@ -53,7 +49,6 @@ Atualizado em: 12/12
 - [P-111] [desde 08/12] [Leve] #623 · no desenho da novidade o chip "4 semanas" usa `var(--nvd-roxo)` com `color:#fff` (regra "Caixas da marca com texto" pede token `--on-*`); contraste ok, só foge do padrão · `shared/novidades.css:74` · resolvido quando usar token do projeto ou a autora aceitar
 - [P-112] [desde 08/12] [Leve] #623 · os botões "7 dias | 4 semanas" (`.aov-janela`) não entram na regra de 44px de toque dos filtros (ficam ~38px no celular) · `shared/admin-overview.css:84` · resolvido quando `.aov-janela` ganhar a mesma altura mínima
 - [P-113] [desde 08/12] [Leve] #623 · texto do PR e do registro dizem 172 no Staging e na produção com a versão `20261207155200`, mas o Staging tem `20261207154240` (a produção confere) · `docs/historico/45-engajamento-4-semanas.md`, `CLAUDE.md` ("Estado atual") · resolvido quando o registro citar a versão do Staging
-- [P-142] [desde 11/12] [Médio] sem PR (branch `ccr-9ca1f941-amilis`) · a migration `177_reminder_last_class_past` está na PRODUÇÃO (`20261210113315`) e a `178_ficha_aulas_banco_e_feitas` no Staging (`20261210113524`), mas os arquivos só existem nessa branch, sem PR mesclado na `main` · `shared/supabase_migrations/177_*.sql`, `178_*.sql` (só na branch) · resolvido quando a branch for mesclada e o "Estado atual" registrar as duas
 
 ## Conversa "Plano de estudo na entrada e Meta de hoje" · https://claude.ai/code/session_01W7mkF79h3Z5xPLzrWp8NhZ
 - [P-136] [desde 11/12] [Severo já no ar] #646 · `studyGoal.blocker` ("o que mais trava": start, forget, speak ou time) passou a ser guardado no progresso da conta (`STATE.studyGoal` inteiro) e não está na Política (`shared/privacy-draft.js`) nem na Ajuda (`ajuda/textos/politica.html`); nenhuma menção a meta/objetivo/trava · `shared/core/estado-salvar.js:25`, `shared/wizard.js:506` · resolvido quando a Política e a Ajuda (e o documento do advogado) citarem o dado (se o advogado entender que "progresso de estudo" já cobre, a autora confirma)
@@ -61,8 +56,24 @@ Atualizado em: 12/12
 - [P-143] [desde 11/12] [Leve] #646 · a janela "Sua meta agora inclui a revisão" usa `blocker` vazio como sinal de "meta antiga": conta nova que pulou o plano ou convidado também a recebe · `shared/wizard.js:456-460` · resolvido quando usar outro sinal (ex.: data da meta) ou a autora aceitar
 - [P-144] [desde 11/12] [Leve] #646 · o plano guardado em `localStorage` (`onboarding-plan`) vale 3 dias e só no aparelho: quem confirma o e-mail em outro aparelho perde o plano em silêncio · `shared/wizard.js:~506` · resolvido quando a autora aceitar ou o plano for guardado na conta
 
-## Conversa "CSS comum" · https://claude.ai/code/session_01W7mkF8MHL2Ssp2Vm5zqi4N
-- [P-158] [desde 11/12] [Leve] #656 · referência velha do teste: `tests/i18n/test_i18n_unit.js` procura o bloco CSS de Amigos dentro de `fr/index.html` e `zh/index.html`, mas ele foi para `shared/progresso-ranking.css`; 2 falhas (fr e zh) · `tests/i18n/test_i18n_unit.js:607-608` · resolvido quando o teste ler o CSS compartilhado
+## Conversa "Cadastro de alunos e Google Agenda" (#689) · https://claude.ai/code/session_01KTCF2mBzG2M8vbE4BSoP42
+- [P-160] [desde 15/12] [Severo já no ar] #689 · o PR diz que a `182_gcal_delete_cancelled_lesson` está na produção (14/12, SQL Editor), mas `list_migrations` da produção termina na 178 (`20261212052449`); só o Staging tem a 182. Se a função não existe, o botão "Apagar a aula" falha na tela da professora · `shared/supabase_migrations/182_gcal_delete_cancelled_lesson.sql`, `CLAUDE.md` (Estado atual) · resolvido quando a 182 aparecer no `list_migrations` da produção (ou a autora confirmar que aplicou e a versão for anotada)
+- [P-161] [desde 15/12] [Médio] #689 · "Apagar a aula" não confere se outra cópia do mesmo evento (outra agenda lida) continua ativa: se o evento saiu só de uma agenda e segue na outra, a aula (assunto, dever, presença, linha do Notion) é apagada mesmo vindo a acontecer · `shared/supabase_migrations/182_gcal_delete_cancelled_lesson.sql:19-22`, `tests/aulas-presenca/test_182.sql` (não cobre) · resolvido quando recusar/avisar com cópia ativa e houver teste
+- [P-162] [desde 15/12] [Médio] #689 · aula vazia com comentário de aluna no aviso do Mural é apagada sem confirmação e o comentário some da tela (`_mural_ref` devolve null); os dados ficam órfãos · `182_gcal_delete_cancelled_lesson.sql:27-31` · resolvido quando comentário no aviso exigir confirmação
+- [P-163] [desde 15/12] [Leve] #689 · a limpeza da Parte 3 apagou a aula 731 (Rachel, 10/12) conferindo só assunto e presença (não `homework`/`notes`/`observations`/`skills`) e descartou a linha do Notion 643 por id fixo; não conferido na produção que a 643 era da "Aula 11 -" e que a aula 1222 manteve o vínculo do Notion · `docs/rollout-sql/2026-12-14-182-e-limpeza-aulas.sql:56-66` · resolvido quando a produção confirmar
+
+## Conversa "Animações" (#680) · https://claude.ai/code/session_01W7mkF89QiFNr38n6yPKbfj
+- [P-164] [desde 15/12] [Severo já no ar] #680 · novos dados guardados no aparelho (`localStorage`) e não descritos na Política nem na Ajuda: `mov-selos-vistos:<site>:<id ou e-mail da conta>` (conquistas e níveis já vistos; o e-mail pode ir no nome da chave) e `mov-luz-*` (data da luz). Nada sai do aparelho · `shared/movimento.js:21-30`, `:226-243` · resolvido quando a chave usar só o id (ou hash) e a Política/Ajuda (`shared/privacy-draft.js:399`, `ajuda/textos/politica.html`) citarem os dois itens
+- [P-165] [desde 15/12] [Médio] #680 · `movSelosNovos` grava a lista mesmo vazia (Perfil aberto antes de o progresso carregar): na visita seguinte todas as conquistas caem como "Nova!" · `shared/movimento.js:232-243`, chamada em `shared/profile.js:~633` · resolvido quando não gravar com `selos.length === 0`
+
+## Conversa "Abertura mais leve" (#681) · https://claude.ai/code/session_01W7mkF5YMW3jR8UcQjjYedq
+- [P-166] [desde 15/12] [Leve] #681 · atalhos do Mural (Revisão e Aulas da turma/aluno) usam `RB` e `ADMIN_CLASS_LOGS_STATE` antes de o painel terminar de baixar: abrem sem o aluno/turma escolhido, e a ficha desiste após 3 s · `shared/mural.js:762-770`, `:1139-1146` · resolvido quando usar `garantirPainel().then(...)`
+- [P-167] [desde 15/12] [Leve] #681 · sem indicador de carregamento ao abrir o Admin e, passados 20 s, o pedido é abandonado (se o arquivo chegar depois, nada abre sozinho) · `shared/painel-carregador.js:60-65`, `:98-114` · resolvido quando houver indicador ou a autora aceitar
+- [P-168] [desde 15/12] [Leve] #681 · falha passageira ao ler as permissões apaga a marca do aparelho e perde o download antecipado do painel · `shared/permissions.js:141-143` · resolvido quando só apagar com permissões lidas com sucesso
+
+## Conversa "Número no ícone" (#693, aberto) · https://claude.ai/code/session_01W7mkF6qLk2BJnJdxUzrfS4
+- [P-169] [desde 15/12] [Médio] #693 · `updateAppIconCount` só olha `CARDS_READY_FOR_MISSIONS`; se a busca dos cartões da professora falhou, a contagem dá 0 e `clearAppBadge()` apaga o número certo (a trava de missões já usa `cardOriginsWithFailedFetch()`) · `shared/core/revisao-decks.js:~396-403`, `shared/core/estado-trilha-desafios.js:256`, `:372` · resolvido quando sair sem mexer no ícone com `cardOriginsWithFailedFetch().length > 0`
+- [P-170] [desde 15/12] [Leve] #693 · `clearAppIconCount()` não cancela o timer de 800 ms: um save pouco antes do logout pode regravar o número de quem saiu · `shared/core/revisao-decks.js` (`clearAppIconCount`), `shared/auth.js` (SIGNED_OUT) · resolvido quando fizer `clearTimeout`
 
 ## Perguntas para a autora (não são de nenhuma conversa)
 - (03/12) #599: conferir no artifact (versão 83) se a chave de cada item do código `PBP1.` é igual a `review_bank_items.import_key` e se o artifact usa a mesma normalização e o mesmo carimbo (FNV-1a) de `bankProgressNorm`/`bankProgressHash`; senão o casamento pelo texto nunca casa. Também: quando o site `pt` nascer, `pt/index.html` precisa carregar `shared/progresso-trazer.js`.
@@ -74,7 +85,15 @@ Atualizado em: 12/12
 - (11/12) #658/#654: conferir na produção se há outra conta de professora sem a permissão `review_bank` (a 181 tranca a aba Alunos para ela) e se `my_class_links` e `_gcal_materialize` ao vivo batem com os arquivos 176/181.
 - (11/12) #644: conferir na produção se `get_teacher_student_overview` é igual à 173 e se `review_bank_requests.decision_note` existe.
 
+- (15/12) #693: conferir se o manifest/escopo do PWA separa /fr, /zh e /pt (senão o número de um site aparece no ícone dos outros).
+
 ## Resolvidas (ficam 7 dias e saem)
+- [P-142] resolvida em 15/12 · #670 · os arquivos 177 e 178 já estão na main
+- [P-154] resolvida em 15/12 · #684 · erro de rede no login avisa e o bloco de ajuda some ao sair
+- [P-134] resolvida em 15/12 · #684 · `tests/i18n/test_playwright.js` 215/215
+- [P-156] resolvida em 15/12 · #686 · contagem da tag segue os outros filtros
+- [P-157] resolvida em 15/12 · #686 · `test_i18n_unit` 2339/2339
+- [P-158] resolvida em 15/12 · #683 · `test_i18n_unit` 2339/2339
 - [passo manual] resolvida em 14/12 · #598 · a autora confirmou que o texto de `docs/rotina-banco/tarefa-nova-producao.txt` já estava colado na tarefa agendada do Banco
 - [P-159] resolvida em 14/12 · #654 · decisão da autora: deixar o sobrenome antigo no histórico de commits como está (sem reescrever)
 - [P-145] resolvida em 12/12 · #668 · `plano-entrada-neutro.js` tira `blocker` dos dois lados; conjugação 344/344, desafios 2333/2333, ditados 807/807, módulos e níveis 91/91
