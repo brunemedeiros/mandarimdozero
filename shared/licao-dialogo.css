@@ -24,7 +24,7 @@
 .dlg-name{ font-size:10.5px; font-weight:800; color: var(--ink-soft); max-width:64px; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .dlg-bubble{
   border-radius:16px; padding:10px 13px; border:2px solid transparent; min-width:0;
-  transition: transform .2s ease, box-shadow .2s ease;
+  transition: transform var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease;
 }
 .dlg-row.a .dlg-bubble{ background: color-mix(in srgb, var(--seal-red) 13%, var(--paper)); border-color: color-mix(in srgb, var(--seal-red) 45%, transparent); border-bottom-left-radius:4px; }
 .dlg-row.b .dlg-bubble{ background: color-mix(in srgb, var(--imperial-gold) 14%, var(--paper)); border-color: color-mix(in srgb, var(--imperial-gold) 50%, transparent); border-bottom-right-radius:4px; }
@@ -41,7 +41,7 @@
 .dlg-blank{ letter-spacing:.15em; color: var(--ink-soft); }
 
 /* Quem está falando: bolha cresce e ganha halo, o resto esmaece, ondinhas no fim da fala */
-.dlg-chat.playing .dlg-row{ opacity:.5; transition: opacity .2s ease; }
+.dlg-chat.playing .dlg-row{ opacity:.5; transition: opacity var(--mov-toque, 160ms) ease; }
 .dlg-chat.playing .dlg-row.speaking{ opacity:1; }
 .dlg-row.speaking .dlg-bubble{ transform: scale(1.03); box-shadow: 0 0 0 4px color-mix(in srgb, var(--seal-red) 28%, transparent); }
 .dlg-row.b.speaking .dlg-bubble{ box-shadow: 0 0 0 4px color-mix(in srgb, var(--imperial-gold) 32%, transparent); }
@@ -75,7 +75,7 @@
 .dlg-opts{ display:flex; flex-direction:column; gap:8px; }
 .dlg-opt{
   background: var(--paper); border:2px solid var(--paper-line); border-radius:12px; padding:13px 14px; min-height:48px;
-  font-family: var(--font-body); font-weight:700; font-size:14.5px; color: var(--ink); text-align:left; cursor:pointer; transition: border-color .12s ease, transform .12s ease;
+  font-family: var(--font-body); font-weight:700; font-size:14.5px; color: var(--ink); text-align:left; cursor:pointer; transition: border-color var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease;
 }
 .dlg-opt:hover:not(.locked){ border-color: var(--imperial-gold); transform: translateY(-1px); }
 .dlg-opt.correct{ border-color: var(--jade); background: rgba(58,115,89,0.12); }

@@ -20,8 +20,8 @@ Decisão da autora (2026-11-29, a partir do vídeo "The perfect dropdown"). Vale
    (`shared/menus.js` + `shared/menus.css`), nunca código próprio de setas/posição em cada menu.
 4. **Busca**: lista que CRESCE (alunos, cartões, decks, países) com mais de ~10 itens ganha busca (combobox `.p-combo` do Painel).
    Lista fixa e curta não precisa. Lista virtualizada só se uma lista medir lenta de verdade.
-5. **Tempo**: menu pequeno abre em `var(--mov-menu)` (150 ms, `shared/movimento.css`) e fecha um pouco mais rápido; gaveta e janela
-   200 a 300 ms; "reduzir movimento" do aparelho zera tudo (já é global em `shared/movimento.css`). Nunca número solto.
+5. **Tempo**: menu pequeno abre em `var(--mov-menu)` (150 ms, `shared/movimento.css`; mantido pela autora em 2026-12-15: na prévia ela não viu diferença para 250 ms) e fecha um pouco mais rápido; gaveta e janela
+   em `var(--mov-janela)` (300 ms, a duração "revelar janela" do Design System, decisão da autora de 2026-12-15); "reduzir movimento" do aparelho zera tudo (já é global em `shared/movimento.css`). Nunca número solto.
 
 6. **Menu flutua, nunca estica o quadro** (2026-12-10, o ⋯ do Banco empurrava o item): a lista do menu é `position:absolute` por cima da tela.
    Não inventar menu novo: Painel e telas da professora usam o "Menu de ações" do Design System (`details.p-menu` + `.p-menu-lista` +

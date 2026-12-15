@@ -25,7 +25,7 @@
 .grade-btn{
   padding: 12px 6px; border-radius:12px; border:none; cursor:pointer; font-family:var(--font-body);
   font-weight:800; font-size:13px; display:flex; flex-direction:column; gap:3px; align-items:center;
-  transition: transform .1s ease, filter .15s;
+  transition: transform .1s ease, filter var(--mov-toque, 160ms);
 }
 .typed-grade{ grid-template-columns: repeat(2,1fr); }
 .grade-btn:active{ transform: scale(.96); }
