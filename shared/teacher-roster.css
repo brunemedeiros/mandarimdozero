@@ -35,3 +35,5 @@
 
 /* P-128: aviso na ficha cujo convite foi aceito por uma conta que já está em outra ficha. */
 .painel .roster-aviso { display: inline-block; margin-top: 4px; font-size: .85em; color: var(--error-red-text, #b3261e); }
+.painel .roster-aviso-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.painel .roster-aviso-acoes button { margin: 0; }
