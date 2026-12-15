@@ -60,6 +60,31 @@ const lum = (rgb) => { const [r, g, b] = rgb.match(/\d+/g).map(Number); return (
     check(`${nome}: sem erro de script`, erros.length === 0, erros);
     await ctx.close();
   }
+  // "Aceitar todos" do aviso de cookies legível no escuro nas páginas que têm modo escuro (--seal-red-dark claro, 2026-12-15),
+  // e as páginas sem modo escuro (testes de nivelamento) continuam com o azul do claro, sem azul-claro sobre fundo branco.
+  const contrasteAceitar = async (pg, tema) => {
+    const ctx = await browser.newContext({ colorScheme: tema, serviceWorkers: 'block', viewport: { width: 390, height: 800 } });
+    await ctx.addInitScript(() => { window.__CONSENT_TEST__ = true; });
+    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+    const page = await ctx.newPage();
+    await page.goto(`http://127.0.0.1:${port}/${pg}`);
+    await page.waitForSelector('#cc-banner .cc-main', { timeout: 8000 });
+    const r = await page.evaluate(() => { const a = document.querySelector('#cc-banner .cc-main'); let e = a, bg = 'rgb(255, 255, 255)';
+      while (e){ const c = getComputedStyle(e).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)'){ bg = c; break; } e = e.parentElement; }
+      return { cor: getComputedStyle(a).color, bg }; });
+    await ctx.close();
+    const lum2 = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+    const A = lum2(r.cor), B = lum2(r.bg);
+    return { ...r, contraste: +((Math.max(A, B) + .05) / (Math.min(A, B) + .05)).toFixed(2) };
+  };
+  for (const pg of ['aulas/', 'sobre.html', 'privacidade-cookies.html', 'privacidade-google-agenda.html', 'privacidade-login.html', 'privacidade-notion.html', '']){
+    const r = await contrasteAceitar(pg, 'dark');
+    check(`${pg || 'entrada'} (escuro): "Aceitar todos" com contraste de pelo menos 4,5`, r.contraste >= 4.5, r);
+  }
+  for (const pg of ['teste-de-nivelamento-fr/', 'teste-de-nivelamento-pt/']){
+    const claro = await contrasteAceitar(pg, 'light'), escuro = await contrasteAceitar(pg, 'dark');
+    check(`${pg}: aparelho no escuro não muda a cor do "Aceitar todos" (página sem modo escuro)`, claro.cor === escuro.cor && claro.bg === escuro.bg, { claro, escuro });
+  }
   await browser.close(); server.close();
   console.log(`tema das páginas abertas: ${ok}/${ok + fail} ok`);
   process.exit(fail ? 1 : 0);
