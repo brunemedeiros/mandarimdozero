@@ -102,7 +102,11 @@ async function scenes(page, visit){
       const A = await H.boot(browser, wt, { theme, viewport: { width, height: 844 } });
       const B = await H.boot(browser, ROOT, { theme, viewport: { width, height: 844 } });
       const ra = await A.page.evaluate(COLLECT), rb = await B.page.evaluate(COLLECT);
-      const key = (r) => r.sel + '|' + r.media + '|' + JSON.stringify(r.props);
+      // Durações com nome (decisão da autora, 2026-12-15; docs/historico/38-animacoes.md): as transições de toque viraram
+      // var(--mov-toque, 160ms), e com var() o navegador escreve as longhands transition-* de outro jeito. Os tempos são guardados por
+      // tests/animacoes/test_duracoes.js; aqui as propriedades transition* ficam fora da comparação das regras.
+      const semTransicao = (props) => Object.fromEntries(Object.entries(props).filter(([p]) => !p.startsWith('transition')));
+      const key = (r) => r.sel + '|' + r.media + '|' + JSON.stringify(semTransicao(r.props));
       // 2. mesmas regras
       const cnt = (list) => { const m = new Map(); list.forEach(r => m.set(key(r), (m.get(key(r)) || 0) + 1)); return m; };
       const ca = cnt(ra), cb = cnt(rb);
