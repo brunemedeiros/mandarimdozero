@@ -105,6 +105,7 @@
 <link rel="preload" as="script" href="../shared/toast.js">
 <link rel="preload" as="script" href="../shared/modal-a11y.js">
 <link rel="preload" as="script" href="../shared/janelas-movimento.js">
+<link rel="preload" as="script" href="../shared/movimento.js">
 <link rel="preload" as="script" href="../shared/novidades.js">
 <link rel="preload" as="script" href="../shared/supabase-client.js">
 <link rel="preload" as="script" href="../shared/language-pref.js">
@@ -547,7 +548,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
 .flag-badge-lg{ width:30px; height:30px; }
 .sister-app-link .flag-badge{ vertical-align:middle; margin-right:4px; }
 .topbar-flag-link{
-  display:inline-flex; align-items:center; padding:2px; border-radius:50%; transition: transform .12s ease;
+  display:inline-flex; align-items:center; padding:2px; border-radius:50%; transition: transform var(--mov-toque, 160ms) ease;
 }
 .topbar-flag-link:hover{ transform: scale(1.08); }
 
@@ -564,7 +565,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
   flex:1; display:flex; align-items:center; justify-content:center; gap:6px;
   padding:10px 8px; border:none; background:transparent; cursor:pointer;
   font-family: var(--font-body); font-weight:700; font-size: 14px; color: var(--ink-soft);
-  border-radius: 9px; transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, opacity .15s ease; white-space:nowrap; min-width:fit-content;
+  border-radius: 9px; transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease; white-space:nowrap; min-width:fit-content;
 }
 .tab-btn.active{ background: var(--paper); color: var(--seal-red-dark); box-shadow: var(--shadow-card); }
 .tab-btn:hover:not(.active){ color: var(--ink); }
@@ -717,7 +718,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
   }
   .sidebar-toggle-btn:hover{ color:var(--ink); background:var(--paper-warm); }
   #app.sidebar-collapsed .sidebar-toggle-btn{ align-self:center; }
-  .sidebar-toggle-icon{ transition:transform .2s ease; }
+  .sidebar-toggle-icon{ transition:transform var(--mov-toque, 160ms) ease; }
   #app.sidebar-collapsed .sidebar-toggle-icon{ transform:rotate(180deg); }
   @media (prefers-reduced-motion: reduce){ .sidebar-toggle-icon{ transition:none; } }
   .sidebar-nav{ display:flex; flex-direction:column; gap:2px; }
@@ -820,7 +821,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
 .ub-icon{
   width:44px; height:44px; border-radius:12px; background:var(--paper-warm); flex-shrink:0;
   display:flex; align-items:center; justify-content:center; font-size:22px;
-  transition: background .15s ease;
+  transition: background var(--mov-toque, 160ms) ease;
 }
 .unit-block.done .ub-icon{ background: rgba(58,115,89,0.14); }
 .unit-block.current .ub-icon{ background: color-mix(in srgb, var(--seal-red) 12%, var(--paper)); }
@@ -845,7 +846,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
 .ub-chevron{
   flex-shrink:0; width:26px; height:26px; border-radius:50%; border:none; background:var(--paper-warm);
   display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--ink-soft);
-  cursor:pointer; transition: transform .15s ease;
+  cursor:pointer; transition: transform var(--mov-toque, 160ms) ease;
 }
 .unit-block.expanded .ub-chevron{ transform: rotate(180deg); }
 
@@ -896,7 +897,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
   position:relative; min-height:128px; min-width:0; padding:12px 12px 10px; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:8px; text-align:left;
   background: var(--paper); border:1.5px solid var(--paper-line); border-radius:18px; cursor:pointer;
   font-family: var(--font-body); color: var(--ink);
-  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  transition: transform var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease;
 }
 .tm-node:hover{ transform: translateY(-2px); box-shadow: var(--shadow-lift, 0 6px 16px rgba(0,0,0,.08)); }
 .tm-node:active{ transform: scale(.98); }
@@ -1013,7 +1014,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 .lesson-close-btn{
   flex-shrink:0; width:36px; height:36px; border-radius:50%; border:1px solid var(--paper-line);
   background: var(--paper); color: var(--ink-soft); font-size:16px; cursor:pointer;
-  display:flex; align-items:center; justify-content:center; transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, opacity .15s ease; font-family: var(--font-body);
+  display:flex; align-items:center; justify-content:center; transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease; font-family: var(--font-body);
 }
 .lesson-close-btn:hover{ border-color: var(--imperial-gold); color: var(--ink); }
 .lesson-progress-track{ flex:1; height:8px; background: var(--paper-warm); border-radius:4px; overflow:hidden; }
@@ -1190,7 +1191,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 .know-btn{
   background: var(--paper-warm); border:1px solid var(--paper-line); border-radius:999px;
   padding:6px 12px; font-family: var(--font-body); font-weight:700; font-size:11.5px;
-  color: var(--ink-soft); cursor:pointer; white-space:nowrap; transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, opacity .15s ease;
+  color: var(--ink-soft); cursor:pointer; white-space:nowrap; transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease;
 }
 .know-btn:hover{ border-color: var(--imperial-gold); color: var(--seal-red-dark); }
 .know-btn.known{ background: rgba(58,115,89,0.14); border-color: var(--jade); color: var(--jade); }
@@ -1236,7 +1237,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 .tf-option{
   flex:1; background: var(--paper); border:2px solid var(--paper-line); border-radius:12px;
   padding:16px 12px; cursor:pointer; font-family: var(--font-body); font-size:15px; font-weight:800;
-  color: var(--ink); text-align:center; transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease;
+  color: var(--ink); text-align:center; transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease;
 }
 @media (hover:hover) and (pointer:fine){ .tf-option:hover{ border-color: var(--imperial-gold); transform: translateY(-1px); } }
 .tf-option.correct{ border-color: var(--jade); background: rgba(58,115,89,0.12); }
@@ -1263,7 +1264,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
   position:relative;
   background: var(--paper); border:2px solid var(--paper-line); border-radius:12px;
   padding:13px 40px; cursor:pointer; font-family: var(--font-body); font-size:15px; font-weight:700;
-  color: var(--ink); text-align:center; transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease;
+  color: var(--ink); text-align:center; transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease;
 }
 @media (hover:hover) and (pointer:fine){ .cloze-option:hover{ border-color: var(--imperial-gold); transform: translateY(-1px); } }
 .cloze-option.correct{ border-color: var(--jade); background: rgba(58,115,89,0.12); }
@@ -1323,127 +1324,18 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
   display:inline-block; margin: 0 0 8px; padding:8px 16px; border-radius:999px;
   background: rgba(29,90,130,0.08); color: var(--seal-red-dark); font-weight:700; font-size:13.5px;
 }
-/* Chip contextual dos Desafios de hoje -- só aparece quando a lição que
-   acabou de terminar fez algum desafio avançar (ver renderChallengeChipHTML). */
-.lesson-boundary-challenge-chip{
-  display:inline-flex; align-items:center; gap:8px; margin: 4px 0 0; padding:8px 14px;
-  border-radius:999px; background: rgba(52,152,110,0.12); color: var(--jade); font-weight:700; font-size:13px;
-  max-width: 100%;
-}
-.lesson-boundary-challenge-chip .lbc-chip-label{ text-align:left; }
-.lesson-boundary-challenge-chip.done{ background: rgba(227,179,65,0.18); color: var(--seal-red-dark); }
-.lbc-chip-count{ font-weight:800; opacity:.75; flex-shrink:0; }
-.lbc-chip-check{ font-weight:800; flex-shrink:0; }
-
-/* Tela "Unidade concluída!" (Fase 4) -- lista de competências/objetivo
-   comunicacional, mesmo padrão visual de .module-skills (Tier 4/6) mas em
-   classe própria porque esta tela é sobre UMA unidade, não módulo/nível. */
-.unit-skills{ text-align:left; background: var(--paper); border:1px solid var(--paper-line); border-radius: var(--radius); padding:6px 0; margin-bottom:14px; }
-.unit-skills-label{
-  padding:10px 16px; font-weight:800; font-size:11px; text-transform:uppercase; letter-spacing:.05em;
-  color: var(--seal-red-dark);
-}
-.unit-skill-item{
-  display:flex; align-items:flex-start; gap:10px; padding:10px 16px; font-size:14px; font-weight:600;
-  line-height:1.4; color: var(--ink);
-}
-.unit-skill-item + .unit-skill-item{ border-top:1px solid var(--paper-line); }
-.unit-skill-check{
-  flex-shrink:0; width:20px; height:20px; border-radius:50%; background: var(--success-fill); color:var(--on-success-fill);
-  font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:1px;
-}
-
-.lesson-recap{ text-align:left; background: var(--paper); border:1px solid var(--paper-line); border-radius: var(--radius); overflow:hidden; }
-.lesson-recap-label{ background: var(--brand-fill); color: var(--on-brand-fill); font-weight:800; font-size:11px; text-transform:uppercase; letter-spacing:.05em; padding:10px 16px; }
-.lesson-recap-item{ padding:12px 16px; }
-.lesson-recap-item + .lesson-recap-item{ border-top:1px solid var(--paper-line); }
-.lesson-recap-french{ font-size:15px; font-weight:700; display:flex; align-items:center; gap:8px; }
+</style>
+<!-- Fim da lição e da unidade: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6c do CSS comum) -->
+<link rel="stylesheet" href="../shared/licao-fim.css">
+<style>
 .lesson-recap-trans{ font-size:12.5px; color:var(--ink-soft); margin-top:2px; }
 
 /* Tela de módulo/nível concluído (.module-complete*, .module-skill*, .module-retry-note): shared/modulos-niveis.css. */
 
-/* ---------- Desafios de hoje (estilo Busuu/Duolingo) ---------- */
-/* Nome próprio (.daily-challenge-*, não .challenge-*) de propósito -- a aba
-   "Desafios" (challenge-category-card/.challenge-card mais abaixo) é uma
-   funcionalidade DIFERENTE (frases de prática por nível), que só coincide
-   no nome. Compartilhar a classe faria uma mudança aqui vazar pra lá sem
-   nenhuma relação pedagógica real entre as duas (ver CLAUDE.md). */
-.challenges-screen h2{ text-align:center; margin:0 0 20px; font-size:22px; }
-.daily-challenge-card{
-  display:flex; align-items:center; gap:14px; background: var(--paper); border:1px solid var(--paper-line);
-  border-radius: var(--radius); padding:16px; margin-bottom:12px; box-shadow: var(--shadow-card);
-}
-.daily-challenge-icon-sq{
-  flex-shrink:0; width:52px; height:52px; border-radius:15px;
-  display:flex; align-items:center; justify-content:center; font-size:26px;
-}
-.daily-challenge-icon-sq.slot-0{ background: var(--dc-slot-0); }
-.daily-challenge-icon-sq.slot-1{ background: var(--dc-slot-1); }
-.daily-challenge-icon-sq.slot-2{ background: var(--dc-slot-2); }
-.daily-challenge-body{ flex:1; min-width:0; }
-.daily-challenge-label{ font-weight:800; font-size:15px; color: var(--ink); margin-bottom:9px; }
-.daily-challenge-progress-row{ display:flex; align-items:center; gap:10px; }
-.daily-challenge-progress-track{ flex:1; height:8px; border-radius:4px; background: var(--paper-warm); overflow:hidden; }
-.daily-challenge-progress-fill{ height:100%; border-radius:4px; background: var(--jade); transition: width .3s ease; }
-.daily-challenge-fraction{ flex-shrink:0; font-size:14px; font-weight:800; color: var(--ink); font-variant-numeric: tabular-nums; }
-
-/* Chip de meta diária (plano de estudo) na Trilha -- ver artefato "A
-   Gramática da Recompensa", §6: "hábito" precisa aparecer na Home, hoje só
-   vive escondido na aba "Seu progresso". Clique leva pro card completo, sem
-   duplicar a lógica do wizard (renderDailyGoalChip, shared/wizard.js). */
-.daily-goal-chip{
-  display:flex; align-items:center; gap:12px; background: var(--paper); border:1px solid var(--paper-line);
-  border-radius: var(--radius); padding:12px 16px; margin: 2px 0 12px; cursor:pointer;
-}
-.daily-goal-chip:hover{ border-color: var(--imperial-gold); }
-.daily-goal-chip.done{ border-color: var(--jade); background: rgba(58,115,89,0.06); }
-.daily-goal-chip-icon{ font-size:20px; flex-shrink:0; }
-.daily-goal-chip-body{ flex:1; min-width:0; }
-.daily-goal-chip-label{ font-size:12.5px; font-weight:800; color: var(--ink); }
-.daily-goal-chip-track{ height:5px; border-radius:999px; background: var(--paper-warm); overflow:hidden; margin-top:6px; }
-.daily-goal-chip-fill{ height:100%; border-radius:999px; background: var(--jade); transition: width .3s ease; }
-.daily-goal-chip-check{ font-size:16px; color: var(--jade); flex-shrink:0; font-weight:800; }
-
-/* Faixa compacta e sempre visível na Trilha (opção que NÃO exige terminar
-   uma lição pra ver o progresso do dia -- ver artefato "A Gramática da
-   Recompensa", tier 2.4/2.5): os mesmos 3 desafios de todaysChallenges(),
-   com a MESMA linguagem visual da tela cheia "Desafios de hoje" (selo
-   colorido + barra + fração) só que em escala reduzida -- fica
-   deliberadamente mais discreta que o chip de Meta diária logo acima
-   (auditoria "O problema dos 100%", §6: hierarquia clara, não elementos do
-   mesmo peso competindo pela mesma atenção). Título funciona como toggle --
-   clicar nele recolhe/expande os cards (estado lembrado em localStorage);
-   pra ver o texto completo de cada desafio o aluno ainda usa a aba/tela
-   "Desafios de hoje" (renderDailyChallengesScreen), que já existe. */
-.daily-challenges-strip{ margin: 2px 0 18px; }
-.dcs-caption-btn{
-  display:flex; align-items:center; justify-content:space-between; width:100%;
-  background:none; border:none; padding:2px 2px 8px; margin:0; cursor:pointer; font-family: var(--font-body);
-}
-.dcs-caption-btn:hover .dcs-caption{ color: var(--ink); }
-.dcs-caption{ font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color: var(--ink-soft); }
-.dcs-caption-chevron{ font-size:14px; color: var(--ink-soft); transition: transform .15s ease; }
-.dcs-caption-btn[aria-expanded="false"] .dcs-caption-chevron{ transform: rotate(-90deg); }
-.dcs-cards{ display:flex; flex-direction:column; gap:7px; }
-.dcs-card{
-  display:flex; align-items:center; gap:11px; background: var(--paper); border:1px solid var(--paper-line);
-  border-radius: 12px; padding:10px 12px;
-}
-.dcs-card.done{ border-color: var(--jade); background: rgba(58,115,89,0.06); }
-.dcs-card:disabled{ cursor:default; } /* missão de Revisão sem nada para hoje: não leva a tela vazia (2026-12-04) */
-.dcs-icon-sq{
-  flex-shrink:0; width:34px; height:34px; border-radius:10px; font-size:17px;
-  display:flex; align-items:center; justify-content:center;
-}
-.dcs-icon-sq.slot-0{ background: var(--dc-slot-0); }
-.dcs-icon-sq.slot-1{ background: var(--dc-slot-1); }
-.dcs-icon-sq.slot-2{ background: var(--dc-slot-2); }
-.dcs-body{ flex:1; min-width:0; }
-.dcs-card-label{ font-size:12px; font-weight:700; color: var(--ink); margin-bottom:5px; line-height:1.3; }
-.dcs-progress-row{ display:flex; align-items:center; gap:7px; }
-.dcs-track{ flex:1; height:6px; border-radius:999px; background: var(--paper-warm); overflow:hidden; }
-.dcs-fill{ height:100%; border-radius:999px; background: var(--jade); transition: width .3s ease; }
-.dcs-fraction{ flex-shrink:0; font-size:11px; font-weight:800; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+</style>
+<!-- Missões do dia: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6c do CSS comum) -->
+<link rel="stylesheet" href="../shared/missoes-do-dia.css">
+<style>
 
 /* ---------- Exercício de ordenar palavras (reorder) ---------- */
 .reorder-answer-slots{
@@ -1467,7 +1359,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 .reorder-blocks{ display:flex; flex-wrap:wrap; gap:12px; justify-content:center; padding:4px 0; }
 .reorder-block{
   background: var(--paper); border:2px solid var(--paper-line); border-radius:12px; padding:12px 16px; min-height:48px;
-  cursor:pointer; font-family: var(--font-body); transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease; display:flex; flex-direction:column; gap:2px; align-items:center;
+  cursor:pointer; font-family: var(--font-body); transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease; display:flex; flex-direction:column; gap:2px; align-items:center;
   font-weight:700; font-size:16px;
 }
 .reorder-target{ margin-bottom:14px; }
@@ -1494,7 +1386,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
   display:flex; align-items:center; justify-content:center;
   background: var(--paper); border:2px solid var(--imperial-gold); border-radius:12px;
   font-family: var(--font-body); font-weight:700; font-size:16px; color: var(--ink);
-  transition: transform .25s cubic-bezier(.2,.7,.3,1), width .25s ease, height .25s ease, opacity .15s ease;
+  transition: transform .25s cubic-bezier(.2,.7,.3,1), width .25s ease, height .25s ease, opacity var(--mov-toque, 160ms) ease;
 }
 .reorder-block.disabled{ opacity:.4; pointer-events:none; }
 
@@ -1504,7 +1396,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
    O fallback rgba vem antes para navegador sem color-mix. */
 .btn{
   font-family: var(--font-body); font-weight:800; font-size:14.5px; border:none; border-radius:14px;
-  padding: 12px 20px; cursor:pointer; transition: transform .08s ease, box-shadow .08s ease, filter .15s ease; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding: 12px 20px; cursor:pointer; transition: transform .08s ease, box-shadow .08s ease, filter var(--mov-toque, 160ms) ease; display:inline-flex; align-items:center; justify-content:center; gap:8px;
   position:relative;
 }
 .btn:active:not(:disabled){ transform: translateY(2px); }
@@ -1549,134 +1441,10 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 
 .review-progress{ display:flex; align-items:center; gap:10px; margin-bottom:18px; }
 
-/* Projeto "Reorganização da experiência de revisão e prática": a tela de
-   Revisão separa REVISAR (Flashcard/Speed Review, mesma fila devida) de
-   PRATICAR (Combinar/Palavras difíceis, sempre disponíveis) -- dois grids
-   .review-mode-cards distintos, cada um sob sua própria .section-label. */
-.review-section-hint{ font-size:12px; color:var(--ink-soft); margin:0 0 12px; line-height:1.5; }
-.review-mode-cards{ display:grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap:12px; margin-bottom:22px; }
-.review-mode-card{
-  background: var(--paper); border:1px solid var(--paper-line); border-radius: var(--radius);
-  padding: 20px 16px; text-align:center; cursor:pointer; box-shadow: var(--shadow-card);
-  transition: transform .15s ease, box-shadow .15s ease; display:flex; flex-direction:column; align-items:center; gap:8px;
-}
-.review-mode-card:hover{ transform: translateY(-2px); box-shadow: var(--shadow-lift); }
-/* Desativado: o cartão continua apagado (escolha da autora, 2026-11-27: sem cinza), mas o motivo escrito no lugar da descrição fica legível. */
-.review-mode-card:disabled{ cursor:not-allowed; box-shadow:none; border-color:transparent; background:rgba(127,110,80,.08); } /* opção C (autora, 2026-12-04): sem sombra e sem borda, fundo suave */
-.review-mode-card:disabled > :not(.desc){ opacity:.5; }
-.review-mode-card:disabled .desc{ color:var(--ink-soft); font-weight:700; }
-.review-mode-card:disabled:hover{ transform:none; box-shadow:none; }
-.review-mode-card .icon{ font-size:32px; }
-.review-mode-card .count{ font-size:26px; font-weight:800; color: var(--seal-red-dark); }
-.review-mode-card .name{ font-size:14px; font-weight:700; color: var(--ink); }
-.review-mode-card .desc{ font-size:11.5px; color: var(--ink-soft); }
-
-/* ---------- Bloco hero + filtro de fila (Fase 12, reformulado 4x após
-   feedback da autora -- ver sessões de grilling registradas em app.js):
-   1ª rodada trocou o número grande por texto escondido no rótulo "Revisar"
-   pra cortar a repetição 4x (número + legenda + 2 cards idênticos). Ficou
-   discreto demais -- 2ª rodada trouxe o número grande de volta como
-   trueCount (total real, nunca cortado pela sessão), agora ÚNICO em vez de
-   repetido, mais um <select> explícito pra escolher COMO consumir a fila.
-   3ª rodada: a legenda "N palavras prontas pra revisar" ainda repetia o
-   mesmo trueCount em forma de frase -- vira um rótulo estático (sem
-   número) acima do número, mesmo estilo de .section-label.
-   4ª rodada: o <select> de filtro saiu daqui e foi pro painel ⚙️ (autora
-   achou estranho ter 2 lugares de config na mesma tela) -- no lugar dele
-   sobra .review-active-filter, um indicador discreto (não clicável) do
-   filtro ativo, pra não perder visibilidade total com o painel fechado
-   por padrão. */
-#review-today-widget:empty{ display:none; }
-.review-study-all-btn{ margin-top:12px; min-width:200px; }
-/* Speed Review, Palavras difíceis e Combinar numa fileira só (3 colunas
-   inclusive no celular). */
-.review-mode-cards-row{ grid-template-columns: repeat(3, minmax(0,1fr)); gap:10px; }
-.review-mode-cards-row .review-mode-card{ padding-left:8px; padding-right:8px; min-width:0; }
-@media (max-width:480px){
-  .review-mode-cards-row .review-mode-card .icon{ font-size:26px; }
-  .review-mode-cards-row .review-mode-card .count{ font-size:22px; }
-  .review-mode-cards-row .review-mode-card .name{ font-size:12.5px; }
-  .review-mode-cards-row .review-mode-card .desc{ font-size:10.5px; }
-}
-#review-today-widget{ text-align:center; margin:12px 0 14px; }
-.review-today-label{ font-size:12px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-soft); font-weight:800; margin-bottom:4px; }
-.review-today-count{ font-size:38px; font-weight:800; line-height:1; color:var(--seal-red-dark); font-variant-numeric:tabular-nums; }
-.review-today-split{ display:flex; justify-content:center; gap:22px; margin:2px 0 10px; }
-.review-today-col-label{ font-size:11px; color:var(--ink-soft); font-weight:700; margin-top:2px; }
-.review-today-count.is-new{ color:var(--count-new); }
-.review-today-count.is-learning{ color:var(--count-learning); }
-.review-today-count.is-review{ color:var(--count-review); }
-.review-today-count.is-zero{ color:var(--ink-soft); opacity:.55; }
-.review-today-filter{ font-size:12px; color:var(--ink-soft); margin:0 0 10px; }
-.review-today-filter-clear{ font-size:12px; }
-.review-today-split .review-today-count{ font-size:30px; }
-.review-active-filter{ margin-top:6px; font-size:13px; color:var(--ink-soft); }
-.review-settings-select{
-  font-size:13px; font-weight:700; color:var(--ink); background:var(--paper);
-  border:1px solid var(--paper-line); border-radius:10px; padding:8px 12px; cursor:pointer; max-width:280px; width:100%;
-}
-
-/* ---------- Acesso a "Configurar sessão" (5ª rodada de grilling): saiu
-   do ícone circular ao lado do título (3ª/4ª rodada) e virou um pill
-   #review-header-settings-btn dentro do MESMO .leaderboard-tabs que
-   "📇 Meus Cartões" já usava -- logo abaixo de título+subtítulo,
-   centralizado, exatamente como as sub-abas do Painel de Admin/Perfil
-   (.leaderboard-tabs/.leaderboard-tab, zero CSS novo pro botão em si). */
-
-/* Painel movido de Configurações > Revisões (2ª rodada) -- recolhido por
-   padrão, [hidden] nativo, sem JS extra pra esconder. 4ª rodada: o filtro
-   de fila entrou como 1º controle do painel (antes vivia solto no hero),
-   por ser a decisão mais "de conteúdo" (o que entra na sessão) das 4,
-   ficando à frente das 3 que ajustam o motor por trás dos panos. */
-.review-settings-panel{ margin-bottom:22px; }
-.review-settings-modal .review-settings-panel{ margin-bottom:0; }
-
-/* ---------- "Suas palavras" (resumo fracas/medianas/fortes) ----------
-   SÓ uma contagem visual do vocabulário já revisável -- não é SRS novo, não
-   abre carta nenhuma, não é modo de revisão (ver vocabStrengthBuckets() em
-   app.js). Pote que enche de baixo pra cima, proporcional à MAIOR das 3
-   categorias -- dá pra ver de relance qual predomina na coleção. Mora em
-   Progresso (view-progress), não mais na tela de Revisão -- projeto
-   "Reorganização da experiência de revisão e prática": esse dado responde
-   "como está meu vocabulário", não "o que eu devo estudar agora", então
-   não deve competir por atenção com REVISAR/PRATICAR. */
-#vocab-strength-widget:empty{ display:none; }
-#vocab-strength-widget{ text-align:center; margin-bottom:22px; }
-.vocab-strength-row{ display:flex; justify-content:center; gap:28px; }
-.vs-item{ display:flex; align-items:flex-end; gap:9px; flex:0 0 auto; }
-.vs-jar{
-  position:relative; width:34px; height:88px; flex-shrink:0; border-radius:8px;
-  background: var(--paper-warm); border:1px solid var(--paper-line); overflow:hidden;
-}
-.vs-fill{ position:absolute; left:0; right:0; bottom:0; }
-.vs-fill[data-tier="none"]{ background: var(--ink-soft); opacity:.45; }
-.vs-fill[data-tier="weak"]{ background: var(--error-red); }
-.vs-fill[data-tier="mid"]{ background: var(--dc-slot-0); }
-.vs-fill[data-tier="strong"]{ background: var(--jade); }
-.vs-text{ padding-bottom:1px; min-width:0; }
-.vs-count{ font-size:22px; font-weight:800; line-height:1; color:var(--ink); font-variant-numeric:tabular-nums; }
-.vs-label{ font-size:11.5px; color:var(--ink-soft); margin-top:3px; }
-@media (max-width:480px){
-  .vocab-strength-row{ gap:10px; }
-  .vs-item{ gap:6px; }
-  .vs-jar{ width:26px; height:70px; }
-  .vs-count{ font-size:18px; }
-  .vs-label{ font-size:10.5px; }
-}
-
-.speed-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
-.speed-hearts{ display:flex; gap:4px; font-size:22px; }
-.speed-hearts .heart-lost{ opacity:.25; filter:grayscale(1); }
-.speed-score{ font-size:15px; font-weight:800; color: var(--seal-red-dark); }
-
-.speed-timer-track{ height:8px; background: var(--paper-warm); border-radius:5px; overflow:hidden; margin-bottom:20px; }
-.speed-timer-fill{ height:100%; background: linear-gradient(90deg, var(--jade), var(--imperial-gold), var(--error-red)); border-radius:5px; transition: width .1s linear; }
-.speed-timer-fill.urgent{ background: var(--error-red); }
-
-.speed-prompt{
-  background: var(--paper-warm); border:1px solid var(--paper-line); border-radius: var(--radius);
-  padding: 26px 20px; text-align:center; margin-bottom:18px;
-}
+</style>
+<!-- Revisão: resumo e modos: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6c do CSS comum) -->
+<link rel="stylesheet" href="../shared/revisao-modos.css">
+<style>
 .speed-prompt .french{ font-size:28px; font-weight:800; }
 
 .speed-options{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
@@ -1758,50 +1526,9 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 }
 .flashcard-tag{ position:absolute; top:16px; left:18px; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color: var(--ink-soft); background:var(--paper-warm); padding:4px 9px; border-radius:999px; }
 .flashcard-french{ font-size: 34px; font-weight:800; margin-bottom: 10px; line-height:1.2; display:flex; align-items:center; justify-content:center; gap:14px; }
-.flashcard-trans{ font-size:16px; color: var(--ink-soft); }
-.flashcard-hint{ position:absolute; bottom:16px; font-size:12px; color: var(--ink-soft); opacity:.7; }
-.flashcard .divider-line{ width:40px; height:3px; background:var(--paper-line); border-radius:2px; margin: 16px 0; }
-
-/* Observação da professora (depois de responder) e "Quase lá" (digitar) -- Banco de Revisão */
-.review-observation{ display:flex; flex-direction:column; gap:2px; margin:12px 0; padding:10px 14px; background:var(--paper-warm); border:1px solid var(--paper-line); border-radius:var(--radius); color:var(--ink); font-size:14px; line-height:1.45; text-align:left; white-space:pre-line; }
-.review-observation strong{ font-size:12px; font-weight:800; color:var(--ink-soft); }
-#delete-account-yes{ background:var(--error-red, var(--grade-again-bg)); border-color:var(--error-red, var(--grade-again-bg)); color:var(--on-vivid); }
-#delete-account-yes:disabled{ background:var(--disabled-fill); color:var(--on-disabled-fill); border-color:var(--disabled-fill); box-shadow:none; opacity:1; transform:none; cursor:not-allowed; }
-.privacy-draft{ max-width:760px; margin:0 auto; padding:4px 0 24px; line-height:1.55; }
-.privacy-draft-h{ margin:22px 0 6px; font-size:17px; }
-.privacy-draft-p{ margin:0 0 10px; }
-.privacy-draft-list{ margin:0 0 10px; padding-left:20px; }
-.privacy-draft-list li{ margin-bottom:6px; }
-.privacy-draft-scroll{ overflow-x:auto; margin:8px 0 14px; }
-.privacy-draft-table{ border-collapse:collapse; font-size:13px; min-width:640px; }
-.privacy-draft-table th, .privacy-draft-table td{ border:1px solid var(--paper-line); padding:6px 8px; text-align:left; vertical-align:top; }
-.privacy-draft-table th{ background:var(--paper-warm); font-weight:800; }
-.review-almost{ margin:10px 0 0; text-align:center; font-weight:800; font-size:14px; color:var(--ink); }
-.grade-buttons{ display:grid; grid-template-columns: repeat(4,1fr); gap:8px; margin-top:18px; }
-.grade-btn{
-  padding: 12px 6px; border-radius:12px; border:none; cursor:pointer; font-family:var(--font-body);
-  font-weight:800; font-size:13px; display:flex; flex-direction:column; gap:3px; align-items:center;
-  transition: transform .1s ease, filter .15s;
-}
-.typed-grade{ grid-template-columns: repeat(2,1fr); }
-.grade-btn:active{ transform: scale(.96); }
-.grade-btn small{ font-weight:600; font-size:10.5px; opacity:.85; }
-/* 4 botões unificados no MESMO par cor-de-fundo/on-vivid (antes hard/good
-   usavam --on-seal-red -- texto escuro sempre, mesmo no claro, enquanto
-   again/easy usavam on-vivid -- texto branco no claro. Ficava 2 brancos +
-   2 escuros lado a lado no claro, print real reportado pela autora).
-   grade-hard/grade-good (ver --grade-hard-bg/--grade-good-bg no :root)
-   ganharam cor PRÓPRIA (não var(--seal-red), a cor de MARCA, nem o hex
-   solto #E0A526 de antes) que também clareia no escuro como
-   --error-red/--jade -- agora os 4 concordam: texto branco no claro,
-   texto escuro no escuro, em vez de 2 fixos sempre-escuro + 2 que
-   alternam. */
-.grade-again{ background: var(--grade-fill-again); color: var(--on-grade-fill); }
-.grade-hard{ background: var(--grade-fill-hard); color: var(--on-grade-fill); }
-.grade-good{ background: var(--grade-fill-good); color: var(--on-grade-fill); }
-.grade-easy{ background: var(--grade-fill-easy); color: var(--on-grade-fill); }
-
 </style>
+<!-- Cartão da Revisão e botões de nota: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6c do CSS comum) -->
+<link rel="stylesheet" href="../shared/revisao-cartao-notas.css">
 <!-- Progresso, Meu Perfil, Amigos e Ranking: comuns aos sites, no mesmo ponto onde as regras estavam (etapa 3 do CSS comum) -->
 <link rel="stylesheet" href="../shared/progresso-ranking.css">
 <!-- Perfil, conta e Admin antigo: comuns aos sites, no mesmo ponto onde as regras estavam (etapa 4 do CSS comum) -->
@@ -1944,7 +1671,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
   width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
   background: var(--paper); border:1.5px solid var(--paper-line); border-radius:11px;
   padding:13px 20px; font-family: var(--font-body); font-weight:800; font-size:14px; color: var(--ink);
-  cursor:pointer; transition: background .15s ease, transform .1s ease;
+  cursor:pointer; transition: background var(--mov-toque, 160ms) ease, transform .1s ease;
 }
 .login-oauth-btn:hover{ background: var(--paper-warm); }
 .login-oauth-btn:active{ transform: scale(.97); }
@@ -2519,7 +2246,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
         <article id="settings-cookies-box">
           <header><h3 data-i18n="consent.settings.title">Privacidade e cookies</h3></header>
           <p class="pref-row-sub" data-i18n="consent.settings.sub">Escolha se o site pode medir as visitas com o Google Analytics. Dá para mudar quando quiser.</p>
-          <footer><button type="button" class="outline" data-consent-open data-i18n="consent.footer.prefs">Preferências de cookies</button> <a href="../privacidade-cookies.html" data-i18n="consent.footer.policy">Política de cookies</a></footer>
+          <footer><button type="button" class="outline" data-consent-open data-i18n="consent.footer.prefs">Preferências de cookies</button> <a href="../privacidade-cookies.html" data-i18n="consent.footer.policy" target="_blank" rel="noopener">Política de cookies</a></footer>
         </article>
         <article id="settings-delete-box" hidden>
           <header><h3 data-i18n="accountDelete.title">Excluir minha conta</h3></header>
@@ -3266,6 +2993,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 <script src="../shared/toast.js"></script>
 <script src="../shared/modal-a11y.js"></script>
 <script src="../shared/janelas-movimento.js"></script>
+<script src="../shared/movimento.js"></script>
 <script src="../shared/novidades.js"></script>
 <script src="../shared/supabase-client.js"></script>
 <script src="../shared/language-pref.js"></script>

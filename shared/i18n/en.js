@@ -1307,6 +1307,7 @@ window.I18N_CATALOG['en'] = {
   'profile.loading': 'Loading profile...', // ALTA
   'profile.guestNote': '⚠️ Guest mode — create an account to have a saved profile (username, bio) that stays visible across sessions.', // ALTA
   'profile.guestLogin': 'Sign in with Google to save', // ALTA
+  'profile.badgeNew': 'New!', // ALTA: etiqueta da conquista nova no Perfil (movPerfilAbrir, shared/movimento.js)
   'profile.noBadges': 'No achievements yet — your first lesson unlocks one.', // ALTA
   'profile.avatarAlt': 'Profile photo', // ALTA
   'profile.subnavAria': 'Profile section', // ALTA

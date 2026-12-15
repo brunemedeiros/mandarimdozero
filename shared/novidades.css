@@ -17,11 +17,11 @@
 }
 
 .nvd-overlay{ position:fixed; inset:0; z-index:9500; background:rgba(20,14,30,.5); display:flex; align-items:center; justify-content:center; padding:16px;
-  animation:mov-surgir var(--mov-janela, 240ms) ease both; }
+  animation:mov-surgir var(--mov-janela, 300ms) ease both; }
 .nvd-overlay.nvd-saindo{ opacity:0; transition:opacity 160ms ease; }
 .nvd-jan{ width:min(380px, 100%); max-height:calc(100dvh - 32px); overflow:auto; background:var(--paper); color:var(--ink); border-radius:26px;
   padding:20px 20px 10px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.28);
-  animation:mov-entrar var(--mov-janela, 240ms) var(--mov-curva-entrar, cubic-bezier(.2,.8,.2,1)) both; }
+  animation:mov-entrar var(--mov-janela, 300ms) var(--mov-curva-entrar, cubic-bezier(.2,.8,.2,1)) both; }
 .nvd-jan:focus{ outline:none; }
 .nvd-titulo{ margin:14px 0 8px; font-size:22px; line-height:1.2; font-weight:800; color:var(--ink); }
 .nvd-texto{ margin:0 0 12px; color:var(--ink-soft); font-size:14.5px; line-height:1.5; }

@@ -1,0 +1,132 @@
+/* Revisão: resumo do dia, filtro da fila, cartões dos modos (Revisão rápida, Palavras difíceis, Combinar), "Suas palavras" e Revisão rápida, comuns a todos os sites (plano do CSS comum, etapa 6c, 2026-12-14; docs/css-comum/plano.md).
+   Veio IGUAL de fr/index.html, zh/index.html e pt/index.html e é ligado no mesmo ponto (o <style> foi fechado antes e
+   reaberto depois): a ordem da cascata não mudou. Regra nova destas telas entra aqui, nunca de volta num index.html. */
+
+/* Projeto "Reorganização da experiência de revisão e prática": a tela de
+   Revisão separa REVISAR (Flashcard/Speed Review, mesma fila devida) de
+   PRATICAR (Combinar/Palavras difíceis, sempre disponíveis) -- dois grids
+   .review-mode-cards distintos, cada um sob sua própria .section-label. */
+.review-section-hint{ font-size:12px; color:var(--ink-soft); margin:0 0 12px; line-height:1.5; }
+.review-mode-cards{ display:grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap:12px; margin-bottom:22px; }
+.review-mode-card{
+  background: var(--paper); border:1px solid var(--paper-line); border-radius: var(--radius);
+  padding: 20px 16px; text-align:center; cursor:pointer; box-shadow: var(--shadow-card);
+  transition: transform var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease; display:flex; flex-direction:column; align-items:center; gap:8px;
+}
+.review-mode-card:hover{ transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+/* Desativado: o cartão continua apagado (escolha da autora, 2026-11-27: sem cinza), mas o motivo escrito no lugar da descrição fica legível. */
+.review-mode-card:disabled{ cursor:not-allowed; box-shadow:none; border-color:transparent; background:rgba(127,110,80,.08); } /* opção C (autora, 2026-12-04): sem sombra e sem borda, fundo suave */
+.review-mode-card:disabled > :not(.desc){ opacity:.5; }
+.review-mode-card:disabled .desc{ color:var(--ink-soft); font-weight:700; }
+.review-mode-card:disabled:hover{ transform:none; box-shadow:none; }
+.review-mode-card .icon{ font-size:32px; }
+.review-mode-card .count{ font-size:26px; font-weight:800; color: var(--seal-red-dark); }
+.review-mode-card .name{ font-size:14px; font-weight:700; color: var(--ink); }
+.review-mode-card .desc{ font-size:11.5px; color: var(--ink-soft); }
+
+/* ---------- Bloco hero + filtro de fila (Fase 12, reformulado 4x após
+   feedback da autora -- ver sessões de grilling registradas em app.js):
+   1ª rodada trocou o número grande por texto escondido no rótulo "Revisar"
+   pra cortar a repetição 4x (número + legenda + 2 cards idênticos). Ficou
+   discreto demais -- 2ª rodada trouxe o número grande de volta como
+   trueCount (total real, nunca cortado pela sessão), agora ÚNICO em vez de
+   repetido, mais um <select> explícito pra escolher COMO consumir a fila.
+   3ª rodada: a legenda "N palavras prontas pra revisar" ainda repetia o
+   mesmo trueCount em forma de frase -- vira um rótulo estático (sem
+   número) acima do número, mesmo estilo de .section-label.
+   4ª rodada: o <select> de filtro saiu daqui e foi pro painel ⚙️ (autora
+   achou estranho ter 2 lugares de config na mesma tela) -- no lugar dele
+   sobra .review-active-filter, um indicador discreto (não clicável) do
+   filtro ativo, pra não perder visibilidade total com o painel fechado
+   por padrão. */
+#review-today-widget:empty{ display:none; }
+.review-study-all-btn{ margin-top:12px; min-width:200px; }
+/* Speed Review, Palavras difíceis e Combinar numa fileira só (3 colunas
+   inclusive no celular). */
+.review-mode-cards-row{ grid-template-columns: repeat(3, minmax(0,1fr)); gap:10px; }
+.review-mode-cards-row .review-mode-card{ padding-left:8px; padding-right:8px; min-width:0; }
+@media (max-width:480px){
+  .review-mode-cards-row .review-mode-card .icon{ font-size:26px; }
+  .review-mode-cards-row .review-mode-card .count{ font-size:22px; }
+  .review-mode-cards-row .review-mode-card .name{ font-size:12.5px; }
+  .review-mode-cards-row .review-mode-card .desc{ font-size:10.5px; }
+}
+#review-today-widget{ text-align:center; margin:12px 0 14px; }
+.review-today-label{ font-size:12px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-soft); font-weight:800; margin-bottom:4px; }
+.review-today-count{ font-size:38px; font-weight:800; line-height:1; color:var(--seal-red-dark); font-variant-numeric:tabular-nums; }
+.review-today-split{ display:flex; justify-content:center; gap:22px; margin:2px 0 10px; }
+.review-today-col-label{ font-size:11px; color:var(--ink-soft); font-weight:700; margin-top:2px; }
+.review-today-count.is-new{ color:var(--count-new); }
+.review-today-count.is-learning{ color:var(--count-learning); }
+.review-today-count.is-review{ color:var(--count-review); }
+.review-today-count.is-zero{ color:var(--ink-soft); opacity:.55; }
+.review-today-filter{ font-size:12px; color:var(--ink-soft); margin:0 0 10px; }
+.review-today-filter-clear{ font-size:12px; }
+.review-today-split .review-today-count{ font-size:30px; }
+.review-active-filter{ margin-top:6px; font-size:13px; color:var(--ink-soft); }
+.review-settings-select{
+  font-size:13px; font-weight:700; color:var(--ink); background:var(--paper);
+  border:1px solid var(--paper-line); border-radius:10px; padding:8px 12px; cursor:pointer; max-width:280px; width:100%;
+}
+
+/* ---------- Acesso a "Configurar sessão" (5ª rodada de grilling): saiu
+   do ícone circular ao lado do título (3ª/4ª rodada) e virou um pill
+   #review-header-settings-btn dentro do MESMO .leaderboard-tabs que
+   "📇 Meus Cartões" já usava -- logo abaixo de título+subtítulo,
+   centralizado, exatamente como as sub-abas do Painel de Admin/Perfil
+   (.leaderboard-tabs/.leaderboard-tab, zero CSS novo pro botão em si). */
+
+/* Painel movido de Configurações > Revisões (2ª rodada) -- recolhido por
+   padrão, [hidden] nativo, sem JS extra pra esconder. 4ª rodada: o filtro
+   de fila entrou como 1º controle do painel (antes vivia solto no hero),
+   por ser a decisão mais "de conteúdo" (o que entra na sessão) das 4,
+   ficando à frente das 3 que ajustam o motor por trás dos panos. */
+.review-settings-panel{ margin-bottom:22px; }
+.review-settings-modal .review-settings-panel{ margin-bottom:0; }
+
+/* ---------- "Suas palavras" (resumo fracas/medianas/fortes) ----------
+   SÓ uma contagem visual do vocabulário já revisável -- não é SRS novo, não
+   abre carta nenhuma, não é modo de revisão (ver vocabStrengthBuckets() em
+   app.js). Pote que enche de baixo pra cima, proporcional à MAIOR das 3
+   categorias -- dá pra ver de relance qual predomina na coleção. Mora em
+   Progresso (view-progress), não mais na tela de Revisão -- projeto
+   "Reorganização da experiência de revisão e prática": esse dado responde
+   "como está meu vocabulário", não "o que eu devo estudar agora", então
+   não deve competir por atenção com REVISAR/PRATICAR. */
+#vocab-strength-widget:empty{ display:none; }
+#vocab-strength-widget{ text-align:center; margin-bottom:22px; }
+.vocab-strength-row{ display:flex; justify-content:center; gap:28px; }
+.vs-item{ display:flex; align-items:flex-end; gap:9px; flex:0 0 auto; }
+.vs-jar{
+  position:relative; width:34px; height:88px; flex-shrink:0; border-radius:8px;
+  background: var(--paper-warm); border:1px solid var(--paper-line); overflow:hidden;
+}
+.vs-fill{ position:absolute; left:0; right:0; bottom:0; }
+.vs-fill[data-tier="none"]{ background: var(--ink-soft); opacity:.45; }
+.vs-fill[data-tier="weak"]{ background: var(--error-red); }
+.vs-fill[data-tier="mid"]{ background: var(--dc-slot-0); }
+.vs-fill[data-tier="strong"]{ background: var(--jade); }
+.vs-text{ padding-bottom:1px; min-width:0; }
+.vs-count{ font-size:22px; font-weight:800; line-height:1; color:var(--ink); font-variant-numeric:tabular-nums; }
+.vs-label{ font-size:11.5px; color:var(--ink-soft); margin-top:3px; }
+@media (max-width:480px){
+  .vocab-strength-row{ gap:10px; }
+  .vs-item{ gap:6px; }
+  .vs-jar{ width:26px; height:70px; }
+  .vs-count{ font-size:18px; }
+  .vs-label{ font-size:10.5px; }
+}
+
+.speed-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.speed-hearts{ display:flex; gap:4px; font-size:22px; }
+.speed-hearts .heart-lost{ opacity:.25; filter:grayscale(1); }
+.speed-score{ font-size:15px; font-weight:800; color: var(--seal-red-dark); }
+
+.speed-timer-track{ height:8px; background: var(--paper-warm); border-radius:5px; overflow:hidden; margin-bottom:20px; }
+.speed-timer-fill{ height:100%; background: linear-gradient(90deg, var(--jade), var(--imperial-gold), var(--error-red)); border-radius:5px; transition: width .1s linear; }
+.speed-timer-fill.urgent{ background: var(--error-red); }
+
+.speed-prompt{
+  background: var(--paper-warm); border:1px solid var(--paper-line); border-radius: var(--radius);
+  padding: 26px 20px; text-align:center; margin-bottom:18px;
+}

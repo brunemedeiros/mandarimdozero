@@ -6,7 +6,7 @@
   border:none; background: var(--paper-warm); color: var(--seal-red-dark);
   width:26px; height:26px; border-radius:50%; cursor:pointer; font-size:13px;
   display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
-  transition: transform .12s ease, background .15s ease; padding:0; line-height:1;
+  transition: transform var(--mov-toque, 160ms) ease, background var(--mov-toque, 160ms) ease; padding:0; line-height:1;
 }
 @media (hover:hover) and (pointer:fine){ .audio-btn:hover, .custom-audio-btn:hover{ background: var(--paper-line); transform: scale(1.08); } }
 .audio-btn:active, .custom-audio-btn:active{ transform: scale(.94); }
