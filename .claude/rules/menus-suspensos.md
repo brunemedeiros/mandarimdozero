@@ -30,6 +30,6 @@ Decisão da autora (2026-11-29, a partir do vídeo "The perfect dropdown"). Vale
 7. **Menu dentro de peça `sticky`/`fixed` fica por cima da tela** (2026-12-15, o "Mais" da sidebar ficava atrás do Perfil e das conquistas):
    `sticky`/`fixed` vira uma camada própria, e o `z-index` do menu só vale dentro dela. A peça que contém o menu ganha um nível da
    escala `--z-*` do `:root` (ex.: `.sidebar{ z-index:var(--z-sidebar) }`, 90, abaixo da topbar). Ao testar, `elementFromPoint` nos pontos
-   do menu aberto não pode achar nada de fora dele (`tests/menu-mais/test_playwright.js`, "por cima do conteúdo").
+   do menu aberto não pode achar nada de fora dele (`tests/menu-mais/test_playwright.js`, "por cima do conteúdo"). Também no guia do Design System ("Menu com grupos e atalhos").
 
 Números são regra prática do projeto; mudar só com a autora.
