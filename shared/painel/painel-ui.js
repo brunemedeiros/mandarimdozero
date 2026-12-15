@@ -452,7 +452,7 @@
     return todos[0] || null;
   }
 
-  // PainelUI.confirmar({ titulo, descricao, confirmar, cancelar, perigo }) -> Promise<boolean>. Substitui o confirm() do navegador.
+  // PainelUI.confirmar({ titulo, descricao, confirmar, cancelar, perigo, tresRespostas }) -> Promise<boolean> (ou null, ver tresRespostas). Substitui o confirm() do navegador.
   function confirmar(op){
     op = op || {};
     return new Promise(function(resolve){
@@ -462,8 +462,9 @@
       t.textContent = op.titulo || 'Tem certeza?'; p.textContent = op.descricao || ''; h.appendChild(t); if (op.descricao) h.appendChild(p);
       var nao = document.createElement('button'); nao.type = 'button'; nao.className = 'secondary'; nao.textContent = op.cancelar || 'Cancelar'; nao.setAttribute('data-foco-inicial', '');
       var sim = document.createElement('button'); sim.type = 'button'; sim.textContent = op.confirmar || 'Continuar'; if (op.perigo) sim.className = 'p-perigo';
-      var resposta = false;
-      sim.addEventListener('click', function(){ resposta = true; d.close(); }); nao.addEventListener('click', function(){ d.close(); });
+      // op.tresRespostas: true = Sim, false = botão Não, null = fechou sem escolher (Esc). Sem a opção, fechar vale como Não.
+      var resposta = op.tresRespostas ? null : false;
+      sim.addEventListener('click', function(){ resposta = true; d.close(); }); nao.addEventListener('click', function(){ resposta = false; d.close(); });
       d.addEventListener('close', function(){ if (d.parentNode) d.parentNode.removeChild(d); resolve(resposta); });
       f.appendChild(nao); f.appendChild(sim); a.appendChild(h); a.appendChild(f); d.appendChild(a); raiz.appendChild(d); d.showModal(); nao.focus();
     });
