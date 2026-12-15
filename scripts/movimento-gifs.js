@@ -14,7 +14,7 @@ const server = http.createServer((req, res) => { let p = decodeURIComponent(req.
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()){ res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); });
 const PASSO = 40; // 25 quadros por segundo
 const DEMOS = [
-  { nome: 'luz', alvo: '#mov-luz-demo', dur: 1950, antes: 300, depois: 700, acao: () => { const b = document.getElementById('mov-luz-demo'); b.classList.add('mov-luz'); } },
+  { nome: 'luz', alvo: '#mov-luz-demo', dur: 1250, antes: 300, depois: 700, acao: () => { const b = document.getElementById('mov-luz-demo'); b.classList.add('mov-luz'); } },
   { nome: 'cascata', alvo: '#mov-cascata-demo', dur: 760, antes: 400, depois: 1000, acao: () => movCascata(document.getElementById('mov-cascata-demo')) },
   { nome: 'numero', alvo: '#mov-num-demo', dur: 1550, antes: 300, depois: 1100, acao: () => { const n = document.getElementById('mov-num-demo'); n.querySelectorAll('.lc-stat-value').forEach(v => { const t = v.textContent; delete v.dataset.movContado; v.textContent = t; }); movContarEm(n); } },
   { nome: 'giro-modo-aula', alvo: '#mov-giro-demo', dur: 460, antes: 500, depois: 900, dois: true, acao: () => document.getElementById('mov-giro-de-novo').click() },

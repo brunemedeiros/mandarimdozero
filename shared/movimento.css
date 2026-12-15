@@ -240,7 +240,8 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
   content:""; position:absolute; inset:-4px; border-radius:17px; padding:3px; pointer-events:none;
   background: conic-gradient(from var(--mov-ang), transparent 0 70%, color-mix(in srgb, var(--brand-fill) 40%, #fff) 82%, #fff 88%, transparent 96%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
-  animation: mov-luz-volta 1500ms cubic-bezier(.45, 0, .25, 1) 350ms both;
+  /* Termina junto com a CENA (1,2 s): 150 ms de espera + a volta (autora, 2026-12-15; antes 350 ms + 1,5 s = 1,85 s). */
+  animation: mov-luz-volta calc(var(--mov-cena, 1200ms) - 150ms) cubic-bezier(.45, 0, .25, 1) 150ms both;
 }
 @keyframes mov-luz-volta{ 0%{ --mov-ang:0deg; opacity:0; } 10%{ opacity:1; } 85%{ opacity:1; } 100%{ --mov-ang:360deg; opacity:0; } }
 
