@@ -3159,6 +3159,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'ageAck.required': 'Marque a caixinha para continuar.',
   'novidades.btn.more': 'Saiba mais',
   'novidades.btn.ok': 'Entendi',
+  'novidades.btn.goTo': 'Ir para {menu}',
   'novidades.cena.revisao': 'Revisão',
   'novidades.cena.caderno': 'Caderno',
   'novidades.cena.aula': 'Aula',
