@@ -318,6 +318,9 @@ async function comeback(browser, base, app, o){
 async function teacher(browser, base, app){
   for (const lang of ['pt-BR', 'en']){
     const { ctx, page, errs } = await openApp(browser, base, app, { lang, width: 1280 });
+    // A ficha (teacher-students-ui.js) vem com o código do painel, baixado só ao abrir (Etapa 3 da abertura mais leve, 2026-12-12).
+    await page.evaluate(() => garantirPainel());
+    await page.waitForFunction(() => typeof tsuRestartHTML === 'function', null, { timeout: 15000 });
     const r = await page.evaluate(() => {
       const n = (ev) => teacherBellText({ event_type: ev, params: { name: 'Sofia', course: 'frances' }, language_app_key: 'frances', body: 'x' });
       const ov = { restarts: [{ course_key: 'frances', created_at: '2026-10-30T14:00:00Z', restored_at: null }] };

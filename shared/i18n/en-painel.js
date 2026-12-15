@@ -1009,17 +1009,12 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'rb.openForNoClass': 'This class is not linked to a Review Bank record in this language yet. Pick one from the list.', // ALTA
   'rb.intro': 'Everything that comes out of your class notebooks. Pick a student, then approve or cut items. Items for students with an account become cards in Teacher cards. Items with a doubt stay in Pending for you to check.', // ALTA
   'rb.autoLabel': 'Create cards automatically', // ALTA
-  // Nielsen review (2026-12-10): Bank pills, auto-generation explanation, class cut, Recap count
-  'rb.sub.loose': 'Single cards', // ALTA
   'rb.autoHint': 'On: an item without "To check", from a student with an account or a class, becomes a card without your approval (except Mandarin, which needs pinyin). Off: you approve one by one. Applies to all students.', // ALTA
   'rb.cutHint': 'Removes the item from the review of everyone who has this card. You can undo it.', // ALTA
   'rb.cutDoneClass': 'Item cut for the whole class.', // ALTA
   'rb.recapCount': { one: '{n} item', other: '{n} items' }, // ALTA
   'rb.autoOn': 'Automatic creation is on.', // ALTA
   'rb.autoOff': 'Automatic creation is off.', // ALTA
-  'rb.tabStudents': 'Students', // ALTA
-  'rb.tabOverview': 'Overview', // ALTA
-  'rb.tabManual': 'Notes manual', // ALTA
   'rb.type.vocabulario': 'Vocabulary', // ALTA
   'rb.type.estrutura': 'Structure', // ALTA
   'rb.type.verbo': 'Verb', // ALTA
@@ -1537,9 +1532,10 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'panel.gcal.calendarGone': 'calendar no longer in the list', // ALTA
   'panel.gcal.noTitle': '(no title)', // ALTA
   'panel.gcal.noAccountGroup': 'Students without a site account', // ALTA
-  'panel.gcal.cancelledHint': 'This event was deleted or canceled in Google. The lesson stays on the site with everything you recorded.', // ALTA
-  'panel.gcal.keep': 'Keep the lesson', // ALTA
-  'panel.gcal.unlink': 'Unlink from Google', // ALTA
+  'panel.gcal.cancelledHint': 'This event was deleted or canceled in Google. The lesson stays on the site with everything you recorded until you choose what to do.', // ALTA
+  'panel.gcal.deleteLessonTitle': 'Delete this lesson from the site?', // ALTA
+  'panel.gcal.deleteLessonText': 'This lesson already has things recorded (topic, attendance, notes or a Notion row). All of it leaves the site with the lesson, and the Notion row is no longer read. This cannot be undone.', // ALTA
+  'panel.gcal.lessonDeleted': 'Lesson deleted.', // ALTA
   'panel.gcal.saved': 'Done.', // ALTA
   'panel.gcal.reconnect': 'Connect again', // ALTA
   'panel.gcal.restored': 'Back in To review.', // ALTA
@@ -1574,4 +1570,5 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'panel.gcal.cancelledToast': 'Google connection canceled.', // ALTA
   'panel.gcal.confirmFailed': "We couldn't confirm the Google Calendar connection. Start again in the same browser where you're signed in to the site.", // ALTA
   'panel.gcal.timeFromGoogle': 'Time comes from Google Calendar: to change it, change it there.', // ALTA
+  'rb.sub.cards': 'Cards', // ALTA
 };

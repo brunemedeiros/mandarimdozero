@@ -2624,7 +2624,6 @@ window.I18N_CATALOG['en'] = {
   'cards.deck.delete.confirm': 'Delete Deck', // ALTA
 
   // ---- Banco de Revisão (Professora > Cartões) ----
-  'rb.sub.cards': 'Cards', // ALTA
   'rb.sub.bank': 'Review Bank', // ALTA
   'rb.lang.frances': 'French', // ALTA
   'rb.lang.portugues': 'Portuguese', // ALTA
@@ -2991,6 +2990,7 @@ window.I18N_CATALOG['en'] = {
   'gate.login.notConfirmed': 'Your account isn\'t confirmed yet. We sent a new code to your email.', // ALTA
   'gate.login.wrong': 'Wrong email or password.', // ALTA
   // Nielsen review (2026-12-10): "Logging in...", show-password eye and a way out of the wrong-password error
+  'gate.login.network': 'Couldn\'t connect. Check your internet and try again.', // ALTA
   'gate.login.submitting': 'Logging in...', // ALTA
   'gate.login.wrongHelp': 'Forgot your password or signed up with Google?', // ALTA
   'gate.login.wrongReset': 'Create a new password', // ALTA
@@ -3146,6 +3146,8 @@ window.I18N_CATALOG['en'] = {
   'novidades.muralProfessora.text': 'The Board now opens on a home screen with all your classes and students. Each class\'s students are in the People box.', // ALTA
   'novidades.alunosCadastro.title': 'Adding students now happens in the Students tab', // ALTA
   'novidades.alunosCadastro.text': 'Use "+ New student" to create a record for someone who has no account yet and send them a link of their own. When they accept, their account is linked to the record automatically. The Review Bank is now just for cards.', // ALTA
+  'novidades.apagarAula.title': 'Lesson canceled in Google? Now you can delete it', // ALTA
+  'novidades.apagarAula.text': 'When an event is canceled in Google Calendar, it shows up in "To check". Besides keeping the lesson, you can now delete it from the site. If it already has something recorded, the site asks first.', // ALTA
   'novidades.engajamento4w.title': 'Engagement over 7 days or 4 weeks', // ALTA
   'novidades.engajamento4w.text': 'In the Engagement block of the Overview, choose "4 weeks" to see who studied little or a lot over the last month, in 4 bands: none, low, medium and high.', // ALTA
   'novidades.metaRevisao.title': 'Your goal now includes review', // ALTA
@@ -3532,6 +3534,7 @@ window.I18N_CATALOG['en'] = {
   'publicProfile.footer.cta': 'Create my account →', // ALTA
   'publicDeck.modal.title': 'Public Deck', // ALTA
   'painel.busca.vazio': 'Nothing matches those letters.', // ALTA
+  'painel.loadFailed': "Couldn't open the panel. Check your connection and try again.", // ALTA
   'mural.links.title': 'Class links', // ALTA
   'mural.links.notebook': 'My notebook', // ALTA
   'mural.links.studentNotebook': "Student's notebook", // ALTA
@@ -3542,4 +3545,11 @@ window.I18N_CATALOG['en'] = {
   'mural.meet.save': 'Save', // ALTA
   'mural.meet.saved': 'Class link saved!', // ALTA
   'mural.meet.invalid': 'Paste a link that starts with https://', // ALTA
+  'rb.sub.loose': 'Single cards', // ALTA
+  'rb.tabStudents': 'Students', // ALTA
+  'rb.tabOverview': 'Overview', // ALTA
+  'rb.tabManual': 'Notes manual', // ALTA
+  'panel.gcal.keep': 'Keep the lesson', // ALTA
+  'panel.gcal.deleteLesson': 'Delete the lesson', // ALTA
+  'panel.gcal.unlink': 'Unlink from Google', // ALTA
 };

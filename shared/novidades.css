@@ -100,6 +100,17 @@
 .nvd-meta-parte{ display:flex; flex-direction:column; gap:3px; font-size:9.5px; font-weight:800; color:var(--ink-soft, inherit); }
 .nvd-meta-parte i{ display:block; height:7px; border-radius:7px; background:var(--nvd-azul); }
 .nvd-meta-rev i{ background:var(--nvd-verde); }
+/* "Apagar a aula" de evento cancelado no Google (2026-12-10) */
+.nvd-tela.nvd-cancel{ width:244px; }
+.nvd-cancel{ display:flex; flex-direction:column; gap:10px; }
+.nvd-cancel i, .nvd-cancel b, .nvd-cancel u{ display:block; font-style:normal; text-decoration:none; }
+.nvd-cancel-item{ display:flex; flex-direction:column; gap:5px; padding:7px; border-radius:8px; background:var(--paper-warm); border:1px solid var(--paper-line); }
+.nvd-cancel-tit{ width:90px; height:8px; border-radius:8px; background:var(--nvd-rosa); }
+.nvd-cancel-sub{ width:140px; height:6px; border-radius:6px; background:var(--paper-line); }
+.nvd-cancel-bts{ display:flex; gap:4px; flex-wrap:nowrap; }
+.nvd-cancel-bts b{ padding:2px 6px; border-radius:999px; background:var(--brand-fill); color:var(--on-brand-fill); font-size:8px; font-weight:800; white-space:nowrap; }
+.nvd-cancel-bts u{ padding:2px 6px; border-radius:999px; border:1px solid var(--paper-line); color:var(--ink); font-size:8px; font-weight:800; white-space:nowrap; }
+.nvd-cancel-bts u.on{ border:1.5px solid var(--nvd-rosa); box-shadow:0 0 0 2px color-mix(in srgb, var(--nvd-rosa) 30%, transparent); }
 .nvd-brilho{ position:absolute; width:12px; height:12px; clip-path:polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); z-index:1; }
 .nvd-b1{ left:28px; top:30px; background:var(--nvd-brilho-rosa); }
 .nvd-b2{ right:30px; top:18px; background:var(--nvd-brilho-azul); }

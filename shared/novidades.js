@@ -68,6 +68,13 @@
       + '<div class="nvd-meta-parte nvd-meta-rev"><span>🔁 ' + esc(tr('wizard.chip.review')) + '</span><i></i></div></div>';
   }
 
+  // "Apagar a aula" para evento cancelado no Google (182, 2026-12-10): item de "Para conferir" riscado e três botões.
+  function cenaApagarAula(){
+    return '<div class="nvd-tela nvd-cancel"><div class="nvd-cancel-item"><i class="nvd-cancel-tit"></i><i class="nvd-cancel-sub"></i></div>'
+      + '<div class="nvd-cancel-bts"><b>' + esc(tr('panel.gcal.keep')) + '</b><u>' + esc(tr('panel.gcal.unlink')) + '</u>'
+      + '<u class="on">' + esc(tr('panel.gcal.deleteLesson')) + '</u></div></div>';
+  }
+
   // para: 'professora' | 'aluna' | 'todos'. cena: função que devolve o HTML do desenho. artigo: slug na Central de Ajuda.
   var NOVIDADES_LISTA = [
     { id: 'mural-professora-2026-11', para: 'professora', cena: cenaMuralProfessora, artigo: 'novo-mural',
@@ -85,6 +92,8 @@
     // na tela e só para meta antiga (quem montou a meta pelo plano da entrada já nasceu com a versão nova).
     { id: 'meta-licao-revisao-2026-12', para: 'todos', cena: cenaMetaLicaoRevisao, artigo: 'meta-licao-revisao',
       titulo: 'novidades.metaRevisao.title', texto: 'novidades.metaRevisao.text' },
+    { id: 'apagar-aula-cancelada-2026-12', para: 'professora', cena: cenaApagarAula, artigo: 'aula-cancelada-no-google',
+      titulo: 'novidades.apagarAula.title', texto: 'novidades.apagarAula.text' },
   ];
 
   // ---------- Quem já viu ----------

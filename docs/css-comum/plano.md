@@ -1,6 +1,6 @@
 # Plano: CSS repetido dos `index.html` para `shared/`
 
-Situação: **etapas 0, 1, 2a, 2b, 3 e 4 feitas (2026-11-24 a 2026-12-10).** Cada etapa só começa com a autorização da autora.
+Situação: **etapas 0, 1, 2a, 2b, 3, 4, 5, 6a e 6c feitas (2026-11-24 a 2026-12-14).** Cada etapa só começa com a autorização da autora.
 Lista das diferenças fr x zh que vieram antes deste plano, e o que já foi decidido sobre elas: `docs/css-comum/diferencas-fr-zh.md`.
 
 ## Por que
@@ -70,9 +70,10 @@ mapa com as linhas do dia.
 | 2b (FEITA, 2026-12-09) | Perfil (acabamento), Configurações no Design System, painéis da Professora e do Aluno (Minhas aulas, registro de aula, Mural, sino da professora, convite), 468 linhas, agora em `shared/paineis-config.css` (fr, zh e pt) | baixo |
 | 3 (FEITA, 2026-12-10) | Progresso, Meu Perfil, Amigos, Ranking e a janela do perfil público (base dessas telas), 279 linhas do meio do 3º `<style>`, agora em `shared/progresso-ranking.css` (fr, zh e pt). Feita inteira por decisão da autora (2026-12-10): a divisão em 3a e 3b, sugerida antes, partia de uma leitura errada do mapa (o trecho de 670 linhas inclui a etapa 4 e um pedaço da Revisão) | baixo |
 | 4 (FEITA, 2026-12-10) | Blocos antigos do Admin (Badges, Reports, Analytics), perfil público, janelas Editar perfil e Reportar, Preferências, Configurações, Revisões e preferências de notificação, 345 linhas do 3º `<style>` (logo depois da etapa 3), agora em `shared/perfil-conta-admin.css` (fr, zh e pt) | médio |
-| 5 | Meta de estudo, avisos, toasts, sino, menu no celular | médio |
-| 6 | Lição e Revisão (parte misturada com as regras de pinyin do zh) | médio |
-| 6b (nova, pedida pela autora em 2026-12-10) | Começo da página: topo, abas, barra de baixo do celular, menu lateral, trilha em lista e mapa (cerca de 430 linhas em 7 trechos do 1º `<style>`; o mapa de 2026-12-10 mostra quais) | médio (é a 1ª coisa que toda tela mostra) |
+| 5 (FEITA, 2026-12-12) | Meta de estudo (sequência, Plano de estudo, assistente, lembrete de revisão, aviso de nova versão), 200 linhas, agora em `shared/meta-de-estudo.css`; comemorações e avisos rápidos (marca do rodapé, toast de XP, conquista nova, confete, chama da sequência), 109 linhas, agora em `shared/comemoracoes.css` (fr, zh e pt). Menu do usuário e sino (148 linhas em 2 trechos) passaram para a etapa 6b por decisão da autora (2026-12-12): fazem parte do topo | médio |
+| 6a (FEITA, 2026-12-14) | Lição: diálogo em balões, selo de acertos seguidos e botões "Continuar" do acerto e do erro, imagem no cartão e editor de lacunas (Cloze), exercícios com opções numeradas; 222 linhas em 4 trechos separados (1º e 2º `<style>`), agora em `shared/licao-dialogo.css`, `shared/licao-acerto-erro.css`, `shared/cartao-imagem-lacunas.css` e `shared/licao-exercicios.css`, cada um ligado no ponto exato do seu trecho (fr, zh e pt). A etapa 6 foi dividida em 6a e 6c pela autora (2026-12-14). O vocabulário do fim da lição ficou para a 6c: está grudado na caixa "Missões do dia" | médio |
+| 6c (FEITA, 2026-12-14) | Revisão e laterais: fim da lição e da unidade (chip dos Desafios, competências da unidade, vocabulário da lição), caixa "Missões do dia" (no mapa: "Desafios de hoje"), resumo e modos da Revisão, cartão da Revisão com Observação e botões de nota (o mesmo trecho igual leva o botão de excluir a conta e o rascunho da Política); 287 linhas em 4 trechos do 3º `<style>`, agora em `shared/licao-fim.css`, `shared/missoes-do-dia.css`, `shared/revisao-modos.css` e `shared/revisao-cartao-notas.css`, cada um ligado no ponto exato do seu trecho (fr, zh e pt) | médio |
+| 6b (nova, pedida pela autora em 2026-12-10) | Começo da página: topo, menu do usuário e sino (vindos da etapa 5), abas, barra de baixo do celular, menu lateral, trilha em lista e mapa (cerca de 430 linhas em 7 trechos do 1º `<style>`; o mapa de 2026-12-10 mostra quais) | médio (é a 1ª coisa que toda tela mostra) |
 | 7 | Arremate: juntar arquivos vizinhos quando provado seguro, atualizar `.claude/rules/frontend-fr-zh.md`, registro em `docs/historico/` | baixo |
 
 Cores que são de propósito diferentes (azul/rosa no fr, vermelho/dourado no zh) não impedem a mudança: a regra vira uma só

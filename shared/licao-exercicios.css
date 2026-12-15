@@ -1,0 +1,60 @@
+/* Exercícios da lição: pergunta, "Não sei", botão de revelar e opções de resposta numeradas, comuns a todos os sites (plano do CSS comum, etapa 6a, 2026-12-14; docs/css-comum/plano.md).
+   Veio IGUAL de fr/index.html, zh/index.html e pt/index.html e é ligado no mesmo ponto (o <style> foi fechado antes e
+   reaberto depois): a ordem da cascata não mudou. Regra nova destas telas entra aqui, nunca de volta num index.html. */
+
+.exercise-dontknow{
+  background:none; border:none; color: var(--ink-soft); font-family: var(--font-body); font-weight:700;
+  font-size:13px; cursor:pointer; margin-top:16px; padding:8px 12px; text-decoration: underline;
+  text-decoration-color: var(--paper-line); text-underline-offset:3px;
+}
+.exercise-dontknow:hover{ color: var(--seal-red-dark); text-decoration-color: var(--seal-red-dark); }
+.exercise-dontknow.disabled{ display:none; }
+
+/* Bloco da dica: substitui o próprio botão "Não sei" (não fica ao lado
+   dele) e aparece no MESMO lugar em que o aluno pediu ajuda -- relação
+   espacial direta entre "Não sei" e a dica, sem pular pro topo da tela nem
+   duplicar controle nenhum.
+   Reformulado junto com o painel de resultado (auditoria de UX/UI
+   mobile-first, 2026-09): usava uma caixa com fundo/borda numa cor azul
+   que não existe em nenhum outro lugar da paleta do app (nem
+   seal-red/imperial-gold), com dois botões num terceiro estilo -- exatamente
+   a caixa "flutuante, desconectada da página" mostrada no print de
+   referência do estado de Dica. Agora usa a MESMA gramática visual do
+   painel de resultado (divisor no topo, sem fundo/borda própria) e os
+   botões reais do sistema (.btn-secondary), lado a lado com peso igual. */
+.inline-hint-block{
+  margin-top:22px; padding-top:18px; border-top:1px solid var(--paper-line);
+  text-align:left; animation: wrongFeedbackIn .25s ease;
+}
+.inline-hint-label{ display:flex; align-items:center; gap:8px; font-weight:800; font-size:16px; color: var(--seal-red-dark); margin-bottom:14px; }
+.inline-hint-text{ margin:0 0 16px; color: var(--ink); font-size:14.5px; line-height:1.6; }
+.inline-hint-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+.inline-hint-actions .btn{ flex:1; min-width:140px; }
+.exercise-reveal-btn.disabled{ pointer-events:none; opacity:.4; }
+
+.exercise-options{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+.exercise-option{
+  position:relative;
+  background: var(--paper); border:2px solid var(--paper-line); border-radius:12px; padding:32px 12px 16px;
+  cursor:pointer; font-family: var(--font-body); text-align:center; transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease;
+  display:flex; flex-direction:column; gap:4px; align-items:center;
+}
+/* Atalho de teclado 1-4 -- discreto, canto superior esquerdo, só aparece
+   quando a correspondência tecla<->opção é inequívoca (ver wireKeyboardOptions
+   em app.js). Nunca no caminho de quem usa toque -- só mais uma pista pra
+   quem já está de mãos no teclado.
+   padding-top:32px acima (em vez de 16px) reserva espaço de verdade pra ele
+   -- antes o texto centralizado começava logo depois do padding antigo
+   (16px), entrando bem na faixa vertical do badge (8-26px) sempre que o
+   texto era largo o bastante pra ficar com a borda esquerda perto da
+   borda esquerda da opção (texto curto como "tudo bem" escapava por
+   coincidência, um texto mais largo como "boa noite (saudação)" ficava
+   embaixo do número -- reproduzido e confirmado via Playwright antes
+   deste fix). */
+.kbd-hint{
+  position:absolute; top:8px; left:8px; width:18px; height:18px; border-radius:5px;
+  background:var(--ink); color:var(--paper);
+  font-size:10px; font-weight:800; font-family: var(--font-body);
+  display:flex; align-items:center; justify-content:center; pointer-events:none;
+}
+@media (hover:hover) and (pointer:fine){ .exercise-option:hover{ border-color: var(--imperial-gold); transform: translateY(-1px); } }
