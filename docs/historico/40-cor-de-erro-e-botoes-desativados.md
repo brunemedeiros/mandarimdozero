@@ -297,3 +297,10 @@ Conjugação 332/344, Módulos e níveis 86/91.
   completo, e a rodada de 06/12 fez um clone completo e rodou estes testes (o de Ditados falhou no lote e passou sozinho). As falhas
   não apareceram porque o plano entrou na `main` em 10/12, depois dessa rodada; a próxima é domingo 13/12. A lista de falhas
   conhecidas (T8 e T9) não precisa mudar.
+- **Guarda (2026-12-15, pedido da autora):** `tests/paridade-sites/test_campos_estado.js` abre o fr no commit de referência de cada um
+  dos quatro testes e no código de agora e compara os campos do progresso salvo (`serializeState`). Campo novo ou removido que não
+  esteja em `tests/paridade-sites/campos-novos-do-estado.js` (com data, motivo e a marca da neutralização em cada teste) faz o teste
+  falhar com o nome do campo. Hoje a lista tem `conjGames` (Jogos da Conjugação, 2026-11-06) e `studyGoal.blocker`. Resultado: 29/29
+  em ~5 s. Provas: um campo inventado em `studyGoal` deu 4 falhas, uma em cada teste; tirar a neutralização do `blocker` do
+  `test_ditados` deu 1 falha. As duas mudanças de prova foram desfeitas. Limite: só vê os campos que existem logo ao abrir o site; os
+  que nascem depois de uma ação continuam cobertos pelos quatro testes.
