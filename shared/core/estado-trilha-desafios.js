@@ -262,6 +262,7 @@ async function loadStateAndRender(){
   renderUnitsGrid();
   renderExportDeckSelect(ANKI_EXPORT_CONFIG);
   maybeShowReviewReminder();
+  if (typeof updateAppIconCount === 'function') updateAppIconCount(); // número no ícone do site instalado
   maybeSendStudyReminder();
   // +N da aba Aluno > Revisão (cartões da professora) já com o progresso carregado.
   if (typeof muralApplyBadges === 'function') muralApplyBadges();

@@ -2,7 +2,9 @@
 
 Pedido da autora: no lugar do widget (em espera, ver `docs/app-loja-lembretes.md`), mostrar no ícone do site instalado
 o total de **cartões da professora para hoje**, em todos os sites (fr, zh, pt), **grátis para todas**. Prévia visual:
-`docs/numero-no-icone-previa.html`. Nada implementado até a autora aprovar a prévia.
+`docs/numero-no-icone-previa.html`. **Prévia aprovada pela autora em 2026-12-15 e implementada** (código em
+`shared/core/revisao-decks.js`: `updateAppIconCount`, `scheduleAppIconCount`, `clearAppIconCount`; ganchos no fim do
+carregamento, em `saveState()` e ao sair da conta, em `shared/auth.js`; teste `tests/numero-no-icone/`).
 
 ## Como funcionaria
 
@@ -38,9 +40,9 @@ etapa, se a recontagem de 26/12 mostrar alunas usando o celular.
 
 Tudo grátis, para todas (decisão da autora, 2026-12-15).
 
-## Perguntas abertas para a autora
+## Decisões da autora (2026-12-15)
 
-1. Janela de novidades: o número no ícone é recurso novo, então pela regra ganha janela e artigo da Central de Ajuda
-   (pt-BR e en). Recomendação: mostrar a janela **só para quem abre o site instalado** (as outras não veriam o número),
-   e o artigo explicar como instalar o site e ativar as notificações para ver o número.
-2. Aceita o limite do número velho com o site fechado nesta primeira etapa?
+1. **Sem janela de novidades desta vez.** Sem a janela, também não há artigo na Central de Ajuda: o artigo só seria aberto
+   pelo "Saiba mais" da janela (a Central ainda não tem link em nenhum menu).
+2. **Aceito o número velho com o site fechado** nesta primeira etapa. Atualizar pelo push fica para depois da recontagem
+   de 26/12.
