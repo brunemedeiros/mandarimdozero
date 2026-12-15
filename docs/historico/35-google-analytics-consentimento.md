@@ -370,3 +370,32 @@ comentário na constante `GA`); se aparecerem recusas deles, não liberar sem a 
 - Testes: `tests/aulas/test_playwright.js` 83/83 (17 novos: sem roxo, canônico mantido, botão azul, foto carregada,
   aviso de cookies sem cobrir o botão no iPhone SE e no iPhone 16 Pro Max, selo dentro do cartão e botão centralizado no
   computador).
+
+### Ajustes de 2026-12-15 no /aulas/ (e nas outras páginas abertas)
+
+Três pedidos da dona no mesmo dia, cada um publicado e conferido no site ao vivo:
+
+1. **"Política de cookies" abre em aba nova** (PR #696): clicar no link não tira mais a pessoa da página em que estava. Vale
+   para o site inteiro: aviso de cookies e Preferências (`shared/consent.js`), rodapé do `/aulas/`, Configurações do fr, zh e
+   pt, entrada, Sobre, as 3 páginas de privacidade e a Política na Central de Ajuda (`target="_blank" rel="noopener"`).
+   Guarda em `tests/privacidade-padrao/test_pagina_cookies.js`. No celular, com o aviso aberto, ele fica por cima do rodapé;
+   o link do próprio aviso também abre em aba nova.
+2. **Páginas abertas seguem a escolha de claro/escuro do app** (PR #700): o `/aulas/` abria escuro para a dona, que usa o
+   app no claro com o celular no escuro. As 9 páginas abertas (`aulas/`, Sobre, Ajuda, 4 de privacidade, `sair-cartoes/`,
+   `sair-lembretes/`) só olhavam o aparelho; agora leem a chave `app_theme` do app antes de desenhar a tela. Quem nunca
+   escolheu (ex.: quem chega do Instagram) segue o aparelho. Sem botão de claro/escuro nessas páginas (decisão da dona,
+   que preferiu essa opção à de um botão). A escolha fica no navegador onde o app é usado: aberto pelo navegador do
+   Instagram ou do WhatsApp, segue o aparelho. Guarda: `tests/tema-paginas-abertas/` (inclui a regra de que toda página
+   publicada com modo escuro lê a escolha do app).
+3. **Tela baixa e "Aceitar todos" no escuro** (prévia aprovada, PR #703): aberto pelo Instagram num iPhone SE ou num Android
+   comum, o aviso de cookies cobria o botão "Preencher o formulário"; com altura até 650 px, selo, título e texto ficam um
+   pouco menores e o botão aparece acima do aviso (iPhone SE no navegador, iPhone 13/16 e computador não mudam; o iPhone SE
+   de 2016, com 320 px, continua coberto, de propósito). No escuro, o "Aceitar todos" tinha 3,5 a 3,9:1; as páginas abertas
+   com modo escuro e a entrada ganharam `--seal-red-dark: #7FC4F5` no escuro (8,7 a 9,6:1). O `shared/consent.css` não mudou:
+   uma regra no próprio aviso deixaria azul-claro sobre branco nos testes de nivelamento, que não têm modo escuro.
+   Guardas: `tests/aulas/test_playwright.js` (101/101; Instagram no iPhone SE, Android e iPhone 13, claro e escuro) e
+   `tests/tema-paginas-abertas/` (63/63).
+
+Ainda com roxo #3D167B (a dona quer tirar, depois de revisar o Design System da marca em outra conversa): modelos de e-mail,
+`sair-cartoes/`, `sair-lembretes/`, `ajuda/`, `contrato/` e trechos dos `index.html` do fr/zh/pt. Prévia dos e-mails sem
+roxo (variantes "Faixa azul" e "Cartão-postal") mostrada em 2026-12-15, aguardando escolha.
