@@ -4,11 +4,17 @@
    Peça nova usa os tempos e curvas daqui, em vez de número solto. Registro: docs/historico/38-animacoes.md. */
 
 :root{
-  --mov-toque: 120ms;    /* aperto de botão, troca de cor */
-  --mov-surgir: 160ms;   /* algo que aparece no mesmo lugar (resposta, aba) */
-  --mov-entrar: 200ms;   /* questão/cartão novo, item que sai */
-  --mov-janela: 240ms;   /* janela que cobre a tela */
-  --mov-menu: 150ms;     /* menu pequeno que abre colado ao botão (regra 5 de .claude/rules/menus-suspensos.md) */
+  /* Três durações com nome (decisão da autora, 2026-12-15; Design System > Movimento). Peça nova usa uma delas. */
+  --mov-toque: 160ms;           /* TOQUE: resposta ao dedo/mouse (passar o mouse, apertar, trocar de cor, marcar opção) */
+  --mov-revelar: 250ms;         /* REVELAR, item pequeno: resposta que aparece, questão/cartão novo, aba, cartão ao passar o mouse */
+  --mov-revelar-janela: 300ms;  /* REVELAR, janela ou gaveta que cobre a tela (a autora escolheu 300 ms em 2026-12-15) */
+  --mov-revelar-tela: 700ms;    /* REVELAR, teto para uma tela inteira que troca de verdade; nada usa ainda */
+  --mov-cena: 1200ms;           /* CENA: comemoração (peça nova). Luz, contagem, Perfil e sequência ficam como aprovados (2026-12-15) */
+  /* Nomes antigos, mantidos para não quebrar quem já usa: */
+  --mov-surgir: var(--mov-revelar);
+  --mov-entrar: var(--mov-revelar);
+  --mov-janela: var(--mov-revelar-janela);
+  --mov-menu: 150ms;            /* menu pequeno colado ao botão (regra 5 de .claude/rules/menus-suspensos.md); 150 x 250 ms em prévia, 2026-12-15 */
   --mov-curva-entrar: cubic-bezier(.2, .8, .2, 1);  /* começa rápido e assenta (a mesma do ranking) */
 }
 
@@ -165,7 +171,7 @@ dialog[open]{ animation: mov-fundo-in var(--mov-janela) ease-out; }
 dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-curva-entrar); }
 @media (max-width: 899px){
   /* No celular estas viram gaveta que sobe de baixo. */
-  .user-dropdown.open:not(.notifications-dropdown), .tm-panel{ animation: mov-gaveta-in 280ms var(--mov-curva-entrar); }
+  .user-dropdown.open:not(.notifications-dropdown), .tm-panel{ animation: mov-gaveta-in var(--mov-revelar-janela) var(--mov-curva-entrar); }
 }
 
 .mov-fantasma{ pointer-events:none !important; animation: mov-fundo-out 170ms var(--mov-curva-sair) forwards !important; }

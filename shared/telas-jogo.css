@@ -203,7 +203,7 @@
   .friends-push-actions .btn{ flex:1 1 auto; min-height:44px; }
 }
 /* ---------- Missão em dupla automática (109): grade da semana, quadro "Missões do dia" clicável, fim da lição ---------- */
-button.dcs-card{ width:100%; font:inherit; color:inherit; text-align:left; cursor:pointer; transition: border-color .15s ease, transform .15s ease; }
+button.dcs-card{ width:100%; font:inherit; color:inherit; text-align:left; cursor:pointer; transition: border-color var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease; }
 button.dcs-card:hover{ border-color: var(--seal-red); transform: translateY(-1px); }
 button.dcs-card:focus-visible{ outline: 3px solid var(--seal-red); outline-offset: 2px; }
 .dcs-duo{ border-color: var(--seal-red); background: color-mix(in srgb, var(--seal-red) 8%, var(--paper)); }

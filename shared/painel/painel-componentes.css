@@ -256,7 +256,7 @@
 .painel .p-menunav details{ margin: 0; } /* o Pico dá margem embaixo ao details e desalinha o link simples */
 .painel .p-menunav :is(summary, a){ margin: 0; } /* idem: margem negativa do Pico em nav */
 .painel .p-menunav summary::-webkit-details-marker{ display: none; }
-.painel .p-menunav details > summary::after{ content: ""; display: inline-block; float: none; flex: none; width: .45rem; height: .45rem; margin: 0 0 .2rem .25rem; border: 0; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; background: none; background-image: none; opacity: .7; transform: rotate(45deg); transition: transform .15s ease; }
+.painel .p-menunav details > summary::after{ content: ""; display: inline-block; float: none; flex: none; width: .45rem; height: .45rem; margin: 0 0 .2rem .25rem; border: 0; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; background: none; background-image: none; opacity: .7; transform: rotate(45deg); transition: transform var(--mov-toque, 160ms) ease; }
 .painel .p-menunav details[open] > summary::after{ transform: translateY(.2rem) rotate(-135deg); }
 .painel .p-menunav :is(summary, a.p-menunav-link):hover, .painel .p-menunav details[open] > summary{ background: var(--p-superficie); }
 .painel .p-menunav a[aria-current="page"]{ background: var(--p-superficie); }
@@ -356,7 +356,7 @@
 /* Só CSS: abre no hover e no foco do teclado (e ao tocar, no celular, que dá foco ao link). */
 .painel .p-hover{ position: relative; display: inline-block; }
 .painel .p-hover-gatilho{ color: var(--p-tinta); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, var(--p-tinta) 45%, transparent); }
-.painel .p-hover-corpo{ position: absolute; z-index: 30; top: calc(100% + .5rem); left: 50%; width: 16rem; display: grid; gap: .35rem; padding: .9rem 1rem; border: 1px solid var(--p-linha); border-radius: 12px; background: var(--p-elevado); color: var(--p-tinta); box-shadow: var(--p-sombra), 0 8px 24px color-mix(in srgb, var(--p-tinta) 14%, transparent); opacity: 0; visibility: hidden; transform: translate(-50%, 4px); transition: opacity .15s ease, transform .15s ease, visibility 0s linear .15s; }
+.painel .p-hover-corpo{ position: absolute; z-index: 30; top: calc(100% + .5rem); left: 50%; width: 16rem; display: grid; gap: .35rem; padding: .9rem 1rem; border: 1px solid var(--p-linha); border-radius: 12px; background: var(--p-elevado); color: var(--p-tinta); box-shadow: var(--p-sombra), 0 8px 24px color-mix(in srgb, var(--p-tinta) 14%, transparent); opacity: 0; visibility: hidden; transform: translate(-50%, 4px); transition: opacity var(--mov-revelar, 250ms) ease, transform var(--mov-revelar, 250ms) ease, visibility 0s linear var(--mov-revelar, 250ms); }
 .painel .p-hover:is(:hover, :focus-within) .p-hover-corpo{ opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: .2s, .2s, 0s; }
 .painel .p-hover-corpo > *{ margin: 0; }
 .painel .p-hover-corpo strong{ font-size: .95rem; }

@@ -34,11 +34,11 @@
 .conj-toggle-item.active{ border-color: var(--seal-red); background: rgba(52,152,214,0.06); }
 .conj-toggle-switch{
   flex-shrink:0; width:38px; height:22px; border-radius:999px; background:var(--paper-line);
-  position:relative; transition: background .15s ease;
+  position:relative; transition: background var(--mov-toque, 160ms) ease;
 }
 .conj-toggle-switch::after{
   content:''; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%;
-  background:var(--paper); box-shadow: 0 1px 2px rgba(0,0,0,0.25); transition: transform .15s ease;
+  background:var(--paper); box-shadow: 0 1px 2px rgba(0,0,0,0.25); transition: transform var(--mov-toque, 160ms) ease;
 }
 .conj-toggle-item.active .conj-toggle-switch{ background: var(--seal-red); }
 .conj-toggle-item.active .conj-toggle-switch::after{ transform: translateX(16px); }
@@ -201,7 +201,7 @@
 #view-conjugaison .conj-chip-x{ width:30px; height:30px; border-radius:50%; border:none; background:transparent; color:var(--ink-soft); font-size:19px; line-height:1; cursor:pointer; }
 #view-conjugaison .conj-chip-x:hover{ color:var(--ink); background:color-mix(in srgb, var(--seal-red) 18%, transparent); }
 #view-conjugaison .conj-picked-note{ margin:8px 0 0; font-size:13px; color:var(--ink-soft); }
-#view-conjugaison .conj-filters{ margin-top:18px; padding-top:16px; border-top:1px solid var(--paper-line); transition:opacity .2s ease; }
+#view-conjugaison .conj-filters{ margin-top:18px; padding-top:16px; border-top:1px solid var(--paper-line); transition:opacity var(--mov-toque, 160ms) ease; }
 #view-conjugaison .conj-filters.is-off{ opacity:.42; pointer-events:none; }
 #view-conjugaison .conj-filters-title{ margin:0 0 12px; font-size:14px; font-weight:800; color:var(--ink); }
 #view-conjugaison .conj-filter-pair, #view-conjugaison .conj-toggle-pair{ display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
@@ -211,7 +211,7 @@
 #view-conjugaison .conj-tense-cards{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap:10px; }
 #view-conjugaison .conj-tense-card{
   position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:14px 16px 14px 44px; border-radius:14px;
-  border:1px solid var(--paper-line); background:var(--paper); box-shadow:var(--shadow-card); font-weight:400; transition:background .15s ease, box-shadow .15s ease;
+  border:1px solid var(--paper-line); background:var(--paper); box-shadow:var(--shadow-card); font-weight:400; transition:background var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease;
 }
 #view-conjugaison .conj-tense-card input{ position:absolute; left:16px; top:17px; width:18px; height:18px; margin:0; }
 #view-conjugaison .conj-tense-card:has(input:checked){ border-color:var(--seal-red); box-shadow:inset 0 0 0 1px var(--seal-red), var(--shadow-card); background:color-mix(in srgb, var(--seal-red) 6%, var(--paper)); }
@@ -325,7 +325,7 @@
 #view-conjugaison .cg-clue{ color:inherit; background:color-mix(in srgb, var(--imperial-gold) 24%, transparent); border-radius:5px; padding:0 .12em; }
 #view-conjugaison .cg-choices{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 #view-conjugaison .cg-choice{ display:flex; flex-direction:column; align-items:center; gap:4px; min-height:72px; padding:12px 10px; border-radius:16px; border:2px solid var(--paper-line);
-  background:var(--paper-warm); color:var(--ink); font-family:var(--font-body); cursor:pointer; transition:border-color .12s ease, transform .12s ease; overflow-wrap:anywhere; }
+  background:var(--paper-warm); color:var(--ink); font-family:var(--font-body); cursor:pointer; transition:border-color var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease; overflow-wrap:anywhere; }
 @media (hover:hover){ #view-conjugaison .cg-choice:not(:disabled):hover{ border-color:var(--seal-red); transform:translateY(-1px); } }
 #view-conjugaison .cg-choice:focus-visible{ outline:2px solid var(--seal-red); outline-offset:2px; }
 #view-conjugaison .cg-choice-form{ font-size:clamp(18px, 2.6vw, 22px); font-weight:900; }

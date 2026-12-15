@@ -83,7 +83,7 @@ const aberta = page => page.evaluate(() => { const o = document.getElementById('
     L('desenho da professora tem os 6 cartões coloridos', info.cards === 6);
     L('foco no botão Entendi', info.foco === 'nvd-ok', info.foco);
     L('botões com 44 px de altura', info.hOk >= 44 && info.hMais >= 44, info.hOk + '/' + info.hMais);
-    L('abre em 240 ms (--mov-janela)', info.dur === '0.24s', info.dur);
+    L('abre em 300 ms (--mov-janela = revelar janela, autora 2026-12-15)', info.dur === '0.3s', info.dur);
     L('brilhinhos piscam quando o movimento está normal', info.brilho === 'nvd-pisca', info.brilho);
     L('fundo escurecido', /rgba\(20, 14, 30, 0\.5\)/.test(info.fundo), info.fundo);
     L('sem rolagem horizontal em 390', info.scrollW <= info.innerW, info.scrollW + '>' + info.innerW);

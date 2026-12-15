@@ -186,3 +186,30 @@ Prévia aprovada: artifact "Prévia: animações do Perfil". Tudo grátis. Mudan
   perfil-privado 24/24, perfil-progresso 88 + 144 + 24, push-convite 90/90, painel-ds (escopo 9, tokens 88, contraste 131, playwright 194,
   alinhamento 4, painel-ui 288), `test_quase_iguais` 2770/2770. i18n: `test_i18n_unit` 2337/2343 e `test_playwright` 203/209, as mesmas
   falhas da `main` (tags do painel de Revisão, bloco CSS de Amigos, modais em inglês); `profile.badgeNew` entrou na lista de textos novos.
+
+## Sexta leva: três durações com nome (2026-12-15)
+
+Pedido da autora: "Crie no Design System três durações com nome: toque (160 ms), revelar (250 ms para itens pequenos, até 700 ms para
+tela cheia) e cena (1,2 s). Depois aplique no app." Respostas dela às dúvidas: janelas e gavetas em 300 ms; "cena" criada sem mexer nas
+comemorações aprovadas (luz 1,9 s, contagem 0,9 s, Perfil, janela da sequência); menus (150 x 250 ms) e cartões (aprovados x 250 ms) em
+prévia antes de decidir (artifact "Durações com nome: prévias e onde mudou"). Tudo grátis. Mudança só de tempo: sem janela de novidades.
+
+- Tokens em `shared/movimento.css`: `--mov-toque` 160ms (era 120), `--mov-revelar` 250ms, `--mov-revelar-janela` 300ms,
+  `--mov-revelar-tela` 700ms (teto; nada usa ainda), `--mov-cena` 1200ms (nada usa ainda). Nomes antigos viram apelidos:
+  `--mov-surgir` e `--mov-entrar` = revelar (eram 160 e 200), `--mov-janela` = revelar janela (era 240). `--mov-menu` continua 150 ms.
+  Gaveta do celular (`mov-gaveta-in`) passou de 280 para a revelar janela.
+- ~85 transições de 120 a 200 ms (cor, fundo, borda, sombra, opacidade, filtro, transform) nos `index.html` de fr e zh (pt regerado) e em
+  `shared/*.css` viraram `var(--mov-toque, 160ms)` (a reserva serve para página que não carrega `movimento.css`). O balão das conquistas
+  (`.badge-info-popover`) e o cartão ao passar o mouse do Painel (`.p-hover-corpo`) viraram `var(--mov-revelar, 250ms)`.
+- Ficaram de propósito: aperto de botão abaixo de 120 ms (base 3D, `.btn` .08s, jogo rápido .1s), janelas fechando (150 a 200 ms),
+  barras de progresso (largura), o tremido do erro (.4s), a janelinha de novidades saindo (160 ms, o JS espera esse tempo) e as cenas aprovadas.
+- Guia do Design System: peça "Três durações com nome: toque, revelar e cena" com demonstração e `duracoes.gif`/`duracoes.png`; a lista
+  "Tempos e curvas" e o checklist de menus foram atualizados. Regra 5 de `.claude/rules/menus-suspensos.md`: janela e gaveta em 300 ms.
+- Guarda: `tests/animacoes/test_duracoes.js` (valores dos tokens e nenhuma transição de toque com número solto) 7/7;
+  `tests/novidades/test_playwright.js` passou a esperar 0.3s na janela.
+
+Investigação do "Sair" coberto nos Desafios (`tests/desafios-etapa-d`, mesma data): não era o Sair dos Desafios, e sim o Sair da Revisão
+no fim do mesmo teste. A janela da sequência abre 500 ms depois do fim da revisão (`maybeShowStreakCelebration`, de propósito); o teste a
+escondia aos ~435 ms, ela abria logo depois e, em máquina carregada, cobria o ✕. Reproduzido com um atraso de 80 ms entre esconder e
+clicar (mesmo erro "streak-modal-overlay intercepts pointer events"). A aluna não fica presa: a janela tem "Continuar" e fecha com Esc.
+Conserto só no teste: espera a janela abrir e fecha pelo botão (pt-BR) ou Esc (en), conferindo que fechou. 612/612 (antes 596).

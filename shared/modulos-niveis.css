@@ -11,7 +11,7 @@
   display:flex; align-items:center; gap:6px; background:none; border:none; cursor:pointer;
   padding:4px 0 12px; font-family: var(--font-display); font-weight:800; font-size:20px; color: var(--ink);
 }
-.level-toggle-chevron{ font-size:19px; color: var(--ink-soft); transition: transform .15s ease; }
+.level-toggle-chevron{ font-size:19px; color: var(--ink-soft); transition: transform var(--mov-toque, 160ms) ease; }
 .level-toggle-btn:hover .level-toggle-chevron{ transform: translateY(2px); }
 .level-empty{ text-align:center; padding:50px 20px; color: var(--ink-soft); }
 .level-empty .big-emoji{ font-size:40px; margin-bottom:10px; }
@@ -21,13 +21,13 @@
 .level-skip-chip{
   flex-shrink:0; background: var(--level-skip-bg, var(--brand-fill)); color: var(--on-level-skip-bg, var(--on-brand-fill)); border:none; cursor:pointer;
   font-family: var(--font-body); font-weight:800; font-size:12px; border-radius:999px;
-  padding:8px 14px; white-space:nowrap; transition: background .15s ease;
+  padding:8px 14px; white-space:nowrap; transition: background var(--mov-toque, 160ms) ease;
 }
 .level-skip-chip:hover{ background: var(--seal-red-dark); }
 .level-list-item{
   display:flex; align-items:center; gap:14px; flex:1; min-width:0; text-align:left;
   background: var(--paper); border:1px solid var(--paper-line); border-radius: var(--radius);
-  padding:14px 16px; cursor:pointer; font-family: var(--font-body); transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, opacity .15s ease;
+  padding:14px 16px; cursor:pointer; font-family: var(--font-body); transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease;
 }
 .level-list-item:hover{ border-color: var(--imperial-gold); }
 /* Nível sem módulos ("Em breve"): desativado, no visual da opção C dos cartões da Revisão (autora, 2026-12-04). */
@@ -77,7 +77,7 @@
   background: linear-gradient(135deg, color-mix(in srgb, var(--seal-red) 8%, transparent), color-mix(in srgb, var(--seal-red) 15%, transparent));
   border:2px solid var(--seal-red); border-radius: var(--radius);
   padding:18px 20px; margin-top:8px; cursor:pointer; font-family: var(--font-body);
-  transition: transform .15s ease, box-shadow .15s ease;
+  transition: transform var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease;
 }
 .level-test-card:hover{ transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 .level-test-card.done{ border-color: var(--jade); background: linear-gradient(135deg, rgba(58,115,89,0.06), rgba(58,115,89,0.1)); }
