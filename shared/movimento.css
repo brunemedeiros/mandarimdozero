@@ -14,7 +14,7 @@
   --mov-surgir: var(--mov-revelar);
   --mov-entrar: var(--mov-revelar);
   --mov-janela: var(--mov-revelar-janela);
-  --mov-menu: 150ms;            /* menu pequeno colado ao botão (regra 5 de .claude/rules/menus-suspensos.md); 150 x 250 ms em prévia, 2026-12-15 */
+  --mov-menu: 150ms;            /* menu pequeno colado ao botão (regra 5 de .claude/rules/menus-suspensos.md); a autora manteve 150 ms em 2026-12-15 (não viu diferença para 250 ms) */
   --mov-curva-entrar: cubic-bezier(.2, .8, .2, 1);  /* começa rápido e assenta (a mesma do ranking) */
 }
 
