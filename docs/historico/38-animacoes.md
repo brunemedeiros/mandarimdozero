@@ -216,4 +216,4 @@ Conserto só no teste: espera a janela abrir e fecha pelo botão (pt-BR) ou Esc 
 - Menus (resposta da autora à prévia, 2026-12-15): "Pra mim eles são absolutamente iguais". Ficam em 150 ms (`--mov-menu`), como já estavam.
 - Cartões: a 1ª prévia tinha `perspective` no bloco em volta além da `perspective()` da animação (giro em 3D dobrado) e cartão pequeno, e a
   autora achou exagerado. Prévia refeita com as regras e funções copiadas de `shared/movimento.css`/`.js` e o cartão do tamanho da Revisão;
-  decisão (aprovado x 250 ms) ainda pendente. Lembrete: virar e pilha só chegam ao site quando o PR #680 for mesclado.
+  decisão da autora (2026-12-15): "Menu A, Cartões A", ficam os tempos aprovados (190 + 260 ms e 300 / 360 ms). Lembrete: virar e pilha só chegam ao site quando o PR #680 for mesclado.
