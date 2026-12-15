@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Tema escolhido no app (Configurações, chave 'app_theme' de shared/theme.js) vale também aqui; sem escolha, segue o aparelho.
+(function () { try { var t = localStorage.getItem('app_theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+</script>
 <title>Aulas de francês · Prof. Brune</title>
 <meta name="description" content="Quer ter aulas de francês com a Prof. Brune? Conte um pouco sobre você e o seu objetivo com o francês.">
 <link rel="canonical" href="https://app.profbrune.com.br/aulas/">
@@ -34,11 +38,15 @@
   --paper: #FFFFFF; --paper-line: #E4DDD2; --brand-fill: #2879B3; --on-brand-fill: #FFFFFF;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --page: #17141F; --card: #211D2B; --ink: #EEE9F5; --ink-soft: #B3ABC2; --rule: #3A3347; --shadow-card: #2B2537;
+  :root:not([data-theme="light"]) { --page: #17141F; --card: #211D2B; --ink: #EEE9F5; --ink-soft: #B3ABC2; --rule: #3A3347; --shadow-card: #2B2537;
     --brand: #2879B3; --on-brand: #FFFFFF; --brand-shadow: #0F3550; --accent: #F08ADB;
     --link: #8CC4EC; --postmark: #F08ADB; --pink: #E36BCA;
     --paper: #211D2B; --paper-line: #3A3347; --brand-fill: #2879B3; --on-brand-fill: #FFFFFF; }
 }
+:root[data-theme="dark"] { --page: #17141F; --card: #211D2B; --ink: #EEE9F5; --ink-soft: #B3ABC2; --rule: #3A3347; --shadow-card: #2B2537;
+    --brand: #2879B3; --on-brand: #FFFFFF; --brand-shadow: #0F3550; --accent: #F08ADB;
+    --link: #8CC4EC; --postmark: #F08ADB; --pink: #E36BCA;
+    --paper: #211D2B; --paper-line: #3A3347; --brand-fill: #2879B3; --on-brand-fill: #FFFFFF; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body { min-height: 100vh; min-height: 100dvh; background: var(--page); color: var(--ink);
