@@ -27,6 +27,7 @@ const STUB = `window.supabase = { createClient: () => {
       getSession: async () => ({ data: { session: null } }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe(){} } } }),
       signInWithPassword: (a) => { window.__calls.push(['signIn', a]);
+        if (window.__falhaRede) return Promise.reject(new TypeError('Failed to fetch'));
         return new Promise(ok => { window.__soltar = () => ok({ data: {}, error: { message: 'Invalid login credentials' } }); }); },
       signInWithOAuth: async (a) => { window.__calls.push(['oauth', a]); return { error: null }; },
       resetPasswordForEmail: async () => ({ error: null }), resend: async () => ({ error: null }),
@@ -36,8 +37,8 @@ const STUB = `window.supabase = { createClient: () => {
 } };`;
 
 const TXT = {
-  'pt-BR': { busy: 'Entrando...', submit: 'Entrar', help: 'Esqueceu a senha ou criou a conta com o Google?', reset: 'Criar uma senha nova', google: 'Entrar com o Google', show: 'Mostrar senha', hide: 'Esconder senha', min: 'Mínimo de 8 caracteres.', phSignup: 'Crie uma senha', phNew: 'Senha nova' },
-  'en': { busy: 'Logging in...', submit: 'Log in', help: 'Forgot your password or signed up with Google?', reset: 'Create a new password', google: 'Log in with Google', show: 'Show password', hide: 'Hide password', min: 'At least 8 characters.', phSignup: 'Create a password', phNew: 'New password' },
+  'pt-BR': { net: 'Não deu para conectar. Confira sua internet e tente de novo.', busy: 'Entrando...', submit: 'Entrar', help: 'Esqueceu a senha ou criou a conta com o Google?', reset: 'Criar uma senha nova', google: 'Entrar com o Google', show: 'Mostrar senha', hide: 'Esconder senha', min: 'Mínimo de 8 caracteres.', phSignup: 'Crie uma senha', phNew: 'Senha nova' },
+  'en': { net: 'Couldn\'t connect. Check your internet and try again.', busy: 'Logging in...', submit: 'Log in', help: 'Forgot your password or signed up with Google?', reset: 'Create a new password', google: 'Log in with Google', show: 'Show password', hide: 'Hide password', min: 'At least 8 characters.', phSignup: 'Create a password', phNew: 'New password' },
 };
 const DEVICES = [['iphone-se', devices['iPhone SE']], ['iphone-16-pro-max', devices['iPhone 16 Pro Max']], ['desktop', { viewport: { width: 1280, height: 860 }, deviceScaleFactor: SHOTS ? 2 : 1 }]];
 
@@ -117,13 +118,28 @@ const DEVICES = [['iphone-se', devices['iPhone SE']], ['iphone-16-pro-max', devi
         await page.waitForSelector('#gate-forgot', { state: 'visible' });
         L('"Criar uma senha nova" abre o Esqueci a senha com o e-mail preenchido', await page.inputValue('#gate-forgot-email') === 'aluna@x.com');
         await page.click('#gate-forgot-cancel'); await page.waitForSelector('#gate-login', { state: 'visible' });
+        // P-154: na volta do Esqueci a senha, o aviso de senha errada e o bloco de saída não ficam lá parados
+        L('volta do Esqueci a senha: sem a ajuda e sem o aviso velho', await page.evaluate(() => document.getElementById('gate-login-help').hidden
+          && document.getElementById('gate-login-note').textContent === '' && document.getElementById('gate-password').getAttribute('aria-invalid') !== 'true'));
+        // erra de novo para testar o botão do Google
+        await page.click('#gate-submit-btn'); await page.waitForFunction(() => window.__calls.filter(c => c[0] === 'signIn').length === 2);
+        await page.evaluate(() => window.__soltar());
+        await page.waitForFunction(() => !document.getElementById('gate-login-help').hidden);
         await page.click('#gate-login-help-google');
         await page.waitForFunction(() => window.__calls.some(c => c[0] === 'oauth'));
         L('"Entrar com o Google" chama o Google', await page.evaluate(() => window.__calls.some(c => c[0] === 'oauth' && c[1].provider === 'google')));
         // nova tentativa esconde a ajuda até o próximo erro
-        await page.click('#gate-submit-btn'); await page.waitForFunction(() => window.__calls.filter(c => c[0] === 'signIn').length === 2);
+        await page.click('#gate-submit-btn'); await page.waitForFunction(() => window.__calls.filter(c => c[0] === 'signIn').length === 3);
         L('nova tentativa esconde a ajuda', await page.evaluate(() => document.getElementById('gate-login-help').hidden));
         await page.evaluate(() => window.__soltar());
+        await page.waitForFunction(() => !document.getElementById('gate-login-help').hidden);
+        // P-154: sem internet, o login avisa a conexão (e não "senha errada"), sem ajuda e com o botão de volta ao normal
+        await page.evaluate(() => { window.__falhaRede = true; });
+        await page.click('#gate-submit-btn');
+        await page.waitForFunction(() => !document.getElementById('gate-submit-btn').disabled && /err/.test(document.getElementById('gate-login-note').className));
+        L('sem internet: aviso de conexão, sem ajuda de senha', await page.evaluate((net) => document.getElementById('gate-login-note').textContent === net
+          && document.getElementById('gate-login-help').hidden, T.net), await page.evaluate(() => document.getElementById('gate-login-note').textContent));
+        await page.evaluate(() => { window.__falhaRede = false; });
 
         // olho também no cadastro e na senha nova
         L('olho no cadastro e nas 2 senhas novas', await page.evaluate(() => ['signup-password', 'gate-new-password-input', 'gate-new-password-confirm'].every(id => !!document.querySelector(`[data-senha-olho="${id}"] svg`))));

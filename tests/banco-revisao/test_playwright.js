@@ -323,6 +323,11 @@ const BANK_STUB = (who, appKey) => {
       L('escolher pelo menu troca o aluno (painel e pílulas)', await ev(() => document.querySelector('#rb-student .rb-head h3').textContent.includes('Evan') && !document.querySelector('.rb-stu[aria-pressed="true"]')), await ev(() => document.querySelector('#rb-student').textContent.slice(0, 80)));
       await pick('Antigo');
       L('escolher arquivado pelo menu abre o aluno', await ev(() => document.querySelector('#rb-student .rb-head h3').textContent.includes('Antigo')));
+      // arquivado com pendentes: some da faixa "Para conferir", mas continua no menu com os pendentes no texto
+      await ev(() => { RB.summary['rb-old'] = { pendente: 3 }; rbRender(); });
+      L('"Para conferir": arquivado com pendentes não aparece na faixa', await ev(() => [...document.querySelectorAll('.rb-stu')].map(b => b.firstChild.textContent).join('|') === 'Carol|Sem Conta' && !document.querySelector('.rb-stu.is-archived')));
+      L('arquivado com pendentes continua no menu, com o número', await ev(() => [...document.querySelectorAll('select[data-rb-pick] option')].some(o => o.textContent.startsWith('Antigo') && o.textContent.includes('(3 para conferir)') && o.textContent.includes('(arquivado)'))));
+      await ev(() => { delete RB.summary['rb-old']; rbRender(); });
       // sem pendentes: "Nada para conferir"; com mais de 10 alunos o menu vira busca (grupos por idioma, filtro, escolher)
       const bak = await ev(() => { const o = { stu: RB.students.slice(), sum: JSON.parse(JSON.stringify(RB.summary)) }; Object.keys(RB.summary).forEach(k => { RB.summary[k].pendente = 0; }); rbRender(); return o; });
       L('sem pendentes: "Nada para conferir" e nenhuma pílula', await ev(() => document.querySelectorAll('.rb-stu').length === 0 && document.querySelector('.rb-todo').textContent.includes('Nada para conferir')));
@@ -484,6 +489,7 @@ const BANK_STUB = (who, appKey) => {
       await shot('modo-aula');
       await page.keyboard.press('Space');
       await page.waitForSelector('#rb-class .rb-sa');
+      L('Modo aula: mostrar a resposta só faz a resposta surgir, sem girar o cartão (autora, 2026-12-12)', await ev(() => { const sl = document.querySelector('#rb-class .rb-slide'); return sl.classList.contains('mov-revela') && !/mov-giro/.test(sl.className) && getComputedStyle(document.querySelector('#rb-class .rb-sa')).animationName === 'mov-surgir'; }));
       L('espaço mostra a resposta com os 4 botões (Errei, Difícil, Bom, Fácil) e o intervalo de cada um', await ev(() => { const b = [...document.querySelectorAll('#rb-class .rb-ctrl .rb-big')]; return b.length === 4 && b.every(x => x.querySelector('small') && x.querySelector('small').textContent.trim()) && b.map(x => x.dataset.g).join() === '0,1,2,3'; }));
       L('Modo aula: os botões de nota mostram o número 1 a 4', await ev(() => [...document.querySelectorAll('#rb-class .rb-ctrl .rb-big .rb-kbd')].map(k => k.textContent).join('') === '1234'));
       await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('h'); await page.waitForTimeout(250);
@@ -494,7 +500,10 @@ const BANK_STUB = (who, appKey) => {
       await shot('modo-aula-motivo');
       const chosenReason = await ev(() => document.querySelector('#rb-class .rb-reasons .chips button:not(.is-none)').dataset.r);
       await page.click('#rb-class .rb-reasons .chips button:not(.is-none)');
+      L('Modo aula: dar a nota faz o cartão girar para fora (e esconde os botões até o próximo)', await ev(() => !!document.querySelector('#rb-class .rb-slide.mov-giro-sai') && !!document.querySelector('#rb-class .mov-escondido')));
       await page.waitForFunction((rs) => window.__DB.review_bank_reviews.some(r => r.reason === rs && r.mode === 'recap' && r.id.startsWith('u')), chosenReason);
+      await page.waitForFunction(() => !RBC.busy); // o próximo cartão entra depois do giro (190 ms)
+      L('Modo aula: o próximo cartão entra girando do outro lado (ou o placar aparece)', await ev(() => !!document.querySelector('#rb-class .rb-end') || (!!document.querySelector('#rb-class .rb-slide.mov-giro-chega') && !document.querySelector('#rb-class .mov-escondido'))));
       const rv = await ev(() => window.__DB.review_bank_reviews.filter(r => r.id.startsWith('u')));
       L('resposta gravada com motivo, modo e data; aluno vinculado recebe o aluno_id', rv.length === 1 && rv[0].outcome === 'errou' && rv[0].student_id === 'S1' && rv[0].mode === 'recap' && /^\d{4}-\d\d-\d\d$/.test(rv[0].review_date), rv);
       L('Errei grava a nota 0 e a origem "aula"', rv[0].grade === 0 && rv[0].via === 'aula', rv[0]);

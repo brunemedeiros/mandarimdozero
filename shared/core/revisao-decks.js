@@ -220,6 +220,8 @@ function buildClassReviewBanner(variant){
     el.innerHTML = `<div class="tc-info"><div class="tc-eyebrow">${escapeHTML(t('classBanner.eyebrow'))}</div><div class="tc-title">${escapeHTML(short)}</div><div class="tc-sub">${escapeHTML(t('classBanner.sub'))}</div></div>
       <button type="button" class="btn btn-primary tc-cta">${escapeHTML(t('classBanner.cta', { n }))}</button>`;
     el.querySelector('.tc-cta').addEventListener('click', () => startClassReviewSession());
+    // Luz que dá uma volta na borda do botão, uma vez por dia (shared/movimento.js; pedido da autora, 2026-12-12).
+    if (typeof movLuzDoDia === 'function') movLuzDoDia(el.querySelector('.tc-cta'), 'professora', 'estudo');
     return el;
   }
   el.className = 'class-review-banner';
@@ -228,6 +230,7 @@ function buildClassReviewBanner(variant){
   el.innerHTML = `<div class="crb-ico" aria-hidden="true">👩‍🏫</div><div class="crb-txt"><strong>${escapeHTML(title)}</strong><span>${escapeHTML(t('classBanner.subReview'))}</span></div>
     <button type="button" class="btn btn-primary crb-cta">${escapeHTML(t('classBanner.cta', { n }))}</button>`;
   el.querySelector('.crb-cta').addEventListener('click', () => startClassReviewSession());
+  if (typeof movLuzDoDia === 'function') movLuzDoDia(el.querySelector('.crb-cta'), 'professora', 'revisao');
   return el;
 }
 
@@ -1004,6 +1007,8 @@ document.addEventListener('click', ev => {
 
 function gradeCurrentCard(grade){
   const card = STATE.reviewQueue[STATE.reviewIndex];
+  // O cartão avaliado sai da pilha deslizando quando o próximo for desenhado (shared/movimento.js, autora, 2026-12-12).
+  if (typeof movPilhaGuardar === 'function') movPilhaGuardar(document.querySelector('#review-content #flashcard'));
   // Atrasada de verdade = venceu ANTES de hoje, não só "due agora" (toda
   // carta na fila já é due por definição -- ver eligibleReviewPool). Precisa
   // ser lido antes de applyMemoryGrade/scheduleReview mutar card.due pra reavaliação.

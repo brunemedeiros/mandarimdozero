@@ -758,3 +758,18 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
 - Teste `tests/google-agenda-lista/teste_staging.sql` (transação desfeita), igual nos dois: lista vazia não tira nada, desmarcada sumida sai, marcada
   fica, nova entra, outra conta intacta, conta comum sem permissão. Conferido com a autora: depois de "Atualizar lista de agendas", só ficaram as 2 agendas reais.
 - PR #642. Registro também em `docs/historico/36-auditoria-seguranca-2026-11.md`.
+
+## 182_gcal_delete_cancelled_lesson ("Apagar a aula" de evento cancelado no Google, 2026-12-10)
+
+- Caso da Rachel (20/11 feriado e 27/11 remarcada): o site nunca apagava a aula de evento cancelado; em "Para conferir" só havia "Manter a aula" e
+  "Soltar do Google". As duas aulas (vazias) foram apagadas com autorização da autora em 2026-12-10.
+- `google_calendar_delete_lesson(evento, confirmado)`: só a dona; só evento cancelado; acha a aula pela cópia do evento ou pela outra cópia (176/180);
+  aula com algo registrado ou ligada ao Notion só com confirmação (a linha do Notion fica descartada, para a sincronização não recriar a aula); o aviso do
+  Mural some sozinho; o evento sai de "Para conferir".
+- Teste local `test_182` 10/10. Staging `20261210204843`; produção em 2026-12-14 pela autora no SQL Editor (`docs/rollout-sql/2026-12-14-182-e-limpeza-aulas.sql`,
+  autorizado; o pedido de aprovação da ferramenta expirava). Conferido: função existe e `anon` não executa.
+- Mesmo arquivo (autorizado: "se são aulas vazias porque o evento foi removido da agenda, pode apagar"): apagadas as 10 aulas vazias soltas de eventos
+  cancelados (Rachel 30/10; Turma Jeanne D'Arc 02/11; Evan 02/11 e 20/11; Marconi 06/11 e 02/12; Catharina 10/11 e 24/11; Francielly 20/11; Bea 24/11),
+  conferindo de novo no DELETE que estavam vazias; a da Bea de 17/11 (com algo registrado) ficou.
+- Rachel 10/12 (duas aulas no mesmo dia; a autora apagou no Notion a linha vazia "Aula 11 -"): a linha ficou descartada, a aula vazia que vinha do Google
+  saiu e a aula da "Leçon 3" (com presença) passou a ser a ligada ao evento do Google.

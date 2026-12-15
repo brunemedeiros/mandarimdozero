@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-3X38Z+hakjF8kUqtD1bW6WPcf1ooi73t/ucvp+MeyHw=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-j9eyDL6PisN3ygGmKY6cZdx61WNkctcMR08WmHuwnjc=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
 <!-- preload:scripts/csp-atualizar.js -->
 <link rel="preload" as="script" href="shared/anti-moldura.js">
 <link rel="preload" as="script" href="shared/consent.js">
@@ -210,6 +210,7 @@ h1{
 .gate-login-ajuda p{ margin:0 0 6px; }
 .gate-login-ajuda-botoes{ display:flex; justify-content:center; align-items:center; gap:4px 18px; flex-wrap:wrap; }
 @media (max-width:640px){
+  .gate-input{ font-size:16px; }   /* com menos de 16 px o iPhone dá zoom ao tocar no campo */
   .senha-olho{ width:44px; height:44px; right:3px; }
   .gate-login-ajuda-botoes{ gap:0 18px; }
   .gate-login-ajuda .gate-link-btn{ min-height:44px; display:inline-flex; align-items:center; }
@@ -748,6 +749,15 @@ const GUEST_MODE_FLAG = 'guest_mode'; // mesma chave usada por shared/auth.js de
 
 function showOnly(id){
   if (typeof esconderSenhas === 'function') esconderSenhas();
+  // P-154: ao sair do login, o aviso de senha errada e o bloco de saída não ficam esperando a volta
+  if (id !== 'gate-login'){
+    const help = document.getElementById('gate-login-help'); if (help) help.hidden = true;
+    const note = document.getElementById('gate-login-note');
+    if (note && /\berr\b/.test(note.className)){
+      note.textContent = ''; note.className = 'gate-note';
+      ['gate-email', 'gate-password'].forEach(x => { const el = document.getElementById(x); if (el && el.getAttribute('aria-invalid') === 'true'){ el.removeAttribute('aria-invalid'); el.dispatchEvent(new Event('input')); } });
+    }
+  }
   ['gate-loading', 'gate-login', 'gate-signup-course', 'gate-signup-method', 'gate-signup-data', 'gate-signup-retry', 'gate-verify', 'gate-forgot', 'gate-forgot-sent',
    'gate-confirm-link', 'gate-new-password', 'gate-choose-language', 'gate-choose-experience', 'gate-plan-blocker', 'gate-plan-time',
    'gate-plan-ready'].forEach(x => {
@@ -1109,7 +1119,16 @@ document.getElementById('gate-email-form').addEventListener('submit', async (e) 
   gatePendingPassword = password;
   gateLoginBusy(true);
   try {
-    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    // P-154: sem internet, o login não pode dizer "senha errada" (nem ficar mudo se a chamada falhar)
+    let res;
+    try { res = await supabaseClient.auth.signInWithPassword({ email, password }); }
+    catch (err){ res = { data: null, error: { status: 0, name: 'AuthRetryableFetchError', message: String((err && err.message) || err) } }; }
+    const { data, error } = res;
+    if (error && (error.status === 0 || error.name === 'AuthRetryableFetchError' || /failed to fetch|network|load failed/i.test(error.message || ''))){
+      note.textContent = t('gate.login.network');
+      note.className = 'gate-note err';
+      return;
+    }
     if (error && (error.code === 'email_not_confirmed' || /not confirmed/i.test(error.message || ''))){
       await supabaseClient.auth.resend({ type: 'signup', email });
       showVerify(email, t('gate.login.notConfirmed'));
@@ -1764,6 +1783,6 @@ paintGateTexts();
   <a href="aulas/" data-cta-lang="pt-BR">Buscando aulas particulares de francês?</a>
   <a href="teste-de-nivelamento-pt/" data-cta-lang="en" lang="en" hidden>Find your Portuguese level</a>
 </nav>
-<p class="gate-cookie-links"><a href="privacidade-cookies.html" data-i18n="consent.footer.policy">Política de cookies</a> · <a href="#" data-consent-open data-i18n="consent.footer.prefs">Preferências de cookies</a></p>
+<p class="gate-cookie-links"><a href="privacidade-cookies.html" data-i18n="consent.footer.policy" target="_blank" rel="noopener">Política de cookies</a> · <a href="#" data-consent-open data-i18n="consent.footer.prefs">Preferências de cookies</a></p>
 </body>
 </html>
