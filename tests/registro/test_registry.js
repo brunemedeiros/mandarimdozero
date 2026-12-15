@@ -49,6 +49,7 @@ const EXCECOES = {
   'admin-reports.js': 'REPORT_LANGUAGE_LABELS (getters i18n)',
   'admin-overview-ui.js': 'AOV_LANG_LABELS (getters i18n); a lista de idiomas vem do registro (2026-11-28)',
   'admin-students.js': 'STUDENT_LANGUAGE_LABELS (getters i18n) e FLASHCARD_DIRECTION_LANGUAGE_LABELS (decisão da autora)',
+  'cartao-tipos.js': 'FLASHCARD_DIRECTION_LANGUAGE_LABELS (decisão da autora; veio de admin-students.js na Etapa 3 da abertura mais leve, 2026-12-12)',
   'deck-browser.js': 'DECK_BROWSER_LANG_LABELS (getters i18n)',
   'my-flashcards.js': 'myFlashcardLangName: nome em português como lógica (docs/i18n/inventario)',
   'study-trail-model.js': 'tabela de rótulos de tag em português (STUDY_TRAIL_TAG_LABEL_PT)',

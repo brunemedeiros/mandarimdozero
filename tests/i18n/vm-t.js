@@ -4,7 +4,9 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 function installT(ctx){
   const sb = { window: {} }; sb.window = sb;
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', '..', 'shared', 'i18n', 'pt-BR.js'), 'utf8'), sb);
-  const cat = sb.I18N_CATALOG['pt-BR'];
+  // textos dos painéis (Professora e Admin) moram em pt-BR-painel.js desde 2026-12-12: o teste enxerga os dois
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', '..', 'shared', 'i18n', 'pt-BR-painel.js'), 'utf8'), sb);
+  const cat = Object.assign({}, sb.I18N_CATALOG['pt-BR'], sb.I18N_CATALOG_PAINEL['pt-BR']);
   const interp = (s, p) => String(s).replace(/\{(\w+)\}/g, (m, k) => (p && p[k] !== undefined) ? String(p[k]) : m);
   ctx.t = (k, p) => (k in cat) ? interp(typeof cat[k] === 'object' ? cat[k].other : cat[k], p) : k;
   ctx.tp = (k, n, p) => {

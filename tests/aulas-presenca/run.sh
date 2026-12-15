@@ -98,3 +98,7 @@ $P aulas94 -f "$MIG/181_alunos_cadastro_revisao.sql" >/dev/null
 psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_181.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
 for t in 117 133 134 138 173 176; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
 bash "$HERE/concorrencia_181/run.sh"
+# 182: "Apagar a aula" de evento cancelado no Google.
+$P aulas94 -f "$MIG/182_gcal_delete_cancelled_lesson.sql" >/dev/null
+$P aulas94 -f "$MIG/182_gcal_delete_cancelled_lesson.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_182.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'

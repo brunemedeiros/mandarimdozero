@@ -40,6 +40,11 @@ const PRECACHE_URLS = [
   './logo/ativo3-icone.svg'
 ];
 
+// Lista dos arquivos do painel (shared/painel-arquivos.js). Se não vier, nada é pulado (como antes).
+try { importScripts('../shared/painel-arquivos.js'); } catch (e) {}
+const PAINEL_URLS = new Set((self.ARQUIVOS_PAINEL || []).map((n) => new URL('../shared/' + n + '.js', self.location.href).href));
+const ePainel = (u) => PAINEL_URLS.has(String(u).split(/[?#]/)[0]);
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
@@ -56,7 +61,9 @@ self.addEventListener('install', (event) => {
     const urls = new Set();
     for (const n of antigos) for (const req of await (await caches.open(n)).keys()) urls.add(req.url);
     const jaTem = new Set((await cache.keys()).map((req) => req.url));
-    await Promise.all([...urls].filter((u) => !jaTem.has(u)).map((u) =>
+    // Arquivos do painel (Etapa 3 da abertura mais leve, 2026-12-12): só professora/admin baixa, ao abrir o painel. Não
+    // entram de novo aqui (antes desta etapa toda aluna os tinha no cache, e a cópia passaria de versão em versão).
+    await Promise.all([...urls].filter((u) => !jaTem.has(u) && !ePainel(u)).map((u) =>
       fetch(u, { cache: 'no-cache' }).then((res) => (res.ok ? cache.put(u, res) : null)).catch(() => null)));
     await self.skipWaiting();
   })());

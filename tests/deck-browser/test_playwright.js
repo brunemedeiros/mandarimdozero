@@ -391,6 +391,18 @@ const listRows = page => page.evaluate(() => Array.from(document.querySelectorAl
     check(lang + ' Limpar tira todas as tags (4)', (await listRows(page)).length === 4 && await page.evaluate(() => !document.querySelector('[data-tagmenu-rm]') && !document.querySelector('.deck-tagmenu-count')));
     await page.click('#deck-panel-modal [data-panel-state="Aprendendo"]');
     check(lang + ' filtro de estado Aprendendo -> 0', (await listRows(page)).length === 0);
+    // P-156: o número de cada tag segue os outros filtros (aqui o Estado), como a lista
+    await page.click('#deck-panel-modal [data-tagmenu-trigger]');
+    const tmE = await page.evaluate(() => Object.values(Object.fromEntries(Array.from(document.querySelectorAll('[data-tagmenu-tag]')).map(b => [b.dataset.tagmenuTag, b.querySelector('.deck-tagmenu-n').textContent]))));
+    check(lang + ' número das tags segue o filtro de Estado (Aprendendo: todas 0)', tmE.length > 0 && tmE.every(n => n === '0'), tmE);
+    await page.keyboard.press('Escape');
+    await page.fill('[data-panel-search]', 'pão');
+    await page.click('#deck-panel-modal [data-panel-state="all"]');
+    await page.click('#deck-panel-modal [data-tagmenu-trigger]');
+    const tmQ = await page.evaluate(() => Array.from(document.querySelectorAll('[data-tagmenu-tag]')).reduce((a, b) => a + Number(b.querySelector('.deck-tagmenu-n').textContent), 0));
+    check(lang + ' número das tags segue a busca (pão: soma bate com 1 cartão)', tmQ >= 1 && tmQ <= 3, tmQ);
+    await page.keyboard.press('Escape');
+    await page.fill('[data-panel-search]', '');
     await page.click('#deck-panel-modal [data-panel-state="all"]');
     await page.click('#deck-panel-modal [data-panel-scope="9002"]');
     check(lang + ' clicar num Deck da lateral muda o escopo (Verbos -> 2)', (await listRows(page)).length === 2);

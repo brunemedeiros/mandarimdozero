@@ -55,6 +55,8 @@ check('uma forma só continua igual', E('bonjour', 'bonjour') === 'ok' && E('', 
 // 2026-12-04 (autora): "oe" por "œ" é CERTO (teclado brasileiro não tem a ligadura; era quase); com acento faltando junto, segue quase
 check('oe por œ = ok', V('soeur', ['sœur']) === 'ok' && V('Coeur', ['cœur']) === 'ok');
 check('oe por œ E acento faltando = quase', V('a la soeur', ['à la sœur']) === 'quase');
+// Jogos da Conjugação e Expressões usam typedAnswerVerdictForExpected: mesma regra (2026-12-04)
+check('Jogos/Expressões: soeur por sœur = ok; com acento faltando = quase; letra a mais = errou', E('soeur','sœur') === 'ok' && E('a la soeur','à la sœur') === 'quase' && E('soeurs','sœur') === 'errou');
 check('ae por æ = ok (2026-12-04, como oe por œ)', V('curriculum vitae', ['curriculum vitæ']) === 'ok');
 check('œ digitado certo = ok', V('sœur', ['sœur']) === 'ok');
 check('oe por œ numa das duas formas = quase', E('soeur / frere', 'sœur / frère') === 'quase');

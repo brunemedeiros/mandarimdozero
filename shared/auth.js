@@ -459,6 +459,7 @@ document.getElementById('logout-btn').addEventListener('click', async () => {
     // este navegador como "já estudou aqui antes" e entrava direto em modo
     // convidado, pulando a tela de login mesmo pra quem saiu de propósito.
     localStorageSafeRemove(LAST_LANGUAGE_KEY);
+    if (typeof marcarAparelhoPainel === 'function') marcarAparelhoPainel(false); // o próximo a entrar neste aparelho não baixa o painel
     await supabaseClient.auth.signOut();
   } else {
     // Mesma lógica do logout com conta acima: sair de propósito do modo
