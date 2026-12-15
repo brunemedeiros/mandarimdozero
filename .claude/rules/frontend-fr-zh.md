@@ -27,7 +27,7 @@ paths:
 - URL de mídia de cartão (imagem/áudio) no HTML: sempre `safeMediaUrl()`/`flashcardImageHTML()` (`shared/core/midia-segura.js`), nunca crua. Guarda: `tests/revisao-seguranca/`.
 - Texto visível novo passa por `t()`/`shared/i18n` (ver `.claude/rules/i18n.md`); português não muda sem aprovação.
 - `let`/`const` top-level de `<script>` são bindings léxicos: não redeclarar o mesmo nome em dois scripts da página
-  (ex.: `CARD_TYPE_UI_META` só em `admin-flashcards.js`); `window.X` não enxerga `let X`.
+  (ex.: `CARD_TYPE_UI_META` só em `cartao-tipos.js`); `window.X` não enxerga `let X`.
 - Nunca re-renderizar um formulário inteiro por mudança de seleção/digitação (apaga o que a pessoa digitou):
   atualizar só o pedaço dependente via DOM. Re-render completo só no carregamento e depois de salvar.
 - `STATE.streak` só muda ao estudar: para exibir use `effectiveStreak()` (`shared/srs.js`).
@@ -93,6 +93,9 @@ paths:
   (pt-BR e en). Os testes `tests/paridade-sites/test_desafios*.js` e `test_conjugacao*.js` comparam "antes x depois" do refactor: mudança de propósito
   entra na lista de neutralizações do teste (com data e motivo), nunca apagando a comparação. Testes: `tests/desafios-expressoes-passos/`.
   Dados opcionais de cada expressão: `example/secondExample.{pt,mark}` (tradução e trecho exato do francês a destacar), `literal.{pt,note}` (tradução literal e nota de origem); no site em outro idioma vêm do overlay (`docs/i18n/challenges-en.json`: `example`, `secondExample`, `literal`, `literalNote`) e nunca entram em `CHALLENGE_SITE_LANG_FIELDS` (sem o campo, a parte some; o desafio não). Teste: `tests/desafios-exemplos-traducao/`. Gravar SQL no navegador troca `\n` por `\r\n`: usar `chr(10)` (`docs/i18n/lote-exemplos-expressoes/gerar.py`) e conferir por hash.
+- **Campo novo no estado salvo** (`STATE`/`progress.data`, nos `app.js` ou em `shared/`): no mesmo PR, rodar os testes "antes x depois" de
+  `tests/paridade-sites/` e neutralizar o campo neles (pedido da autora, 2026-12-12; passo a passo em `.claude/rules/testes.md`;
+  guarda rápida: `node tests/paridade-sites/test_campos_estado.js`).
 - **Lembrete de revisão do rodapé** (`maybeShowReviewReminder`, `shared/core/revisao-decks.js`): o dia só é gravado depois de o banner ficar visível uns segundos ou ser clicado/dispensado
   (`markReviewReminderSeen`); em lição (`lesson-focus`) nem aparece nem gasta o dia; reavalia ao voltar para a aba e ao sair da lição. Guarda: `tests/lembrete-revisao/`.
 - **Teclado na Revisão da aluna** (decisão da autora, 2026-11-05; `wireReviewKeyboard`, `shared/core/revisao-cartoes.js`; CSS `shared/revisao-teclado.css`): Espaço/Enter mostram a resposta do cartão Normal;
@@ -114,6 +117,14 @@ paths:
   botão; rótulo do painel de erro em cinza. Celular: topo só com o logo. Guarda: `tests/paridade-sites/test_visual_licao_topo.js`.
 - **Progresso, Meu Perfil, Amigos e Ranking (base)** (números e conquistas do Progresso, selo "+N", ranking de amigos, janela do perfil público):
   CSS em `shared/progresso-ranking.css`, ligado no meio do 3º `<style>` de cada site (etapa 3 do plano `docs/css-comum/plano.md`).
+- **Lição** (diálogo em balões, selo de acertos seguidos e botões "Continuar" do acerto e do erro, imagem no cartão e editor de lacunas,
+  exercícios com opções numeradas): CSS em `shared/licao-dialogo.css`, `shared/licao-acerto-erro.css`, `shared/cartao-imagem-lacunas.css` e
+  `shared/licao-exercicios.css`, cada um ligado no ponto exato onde o trecho estava (1º e 2º `<style>`, etapa 6a). Regra nova dessas telas entra nesses arquivos.
+- **Fim da lição, Missões do dia e Revisão** (chip dos Desafios, competências da unidade, vocabulário da lição; caixa "Missões do dia";
+  resumo e modos da Revisão; cartão da Revisão, Observação e botões de nota): CSS em `shared/licao-fim.css`, `shared/missoes-do-dia.css`,
+  `shared/revisao-modos.css` e `shared/revisao-cartao-notas.css`, cada um ligado no ponto exato onde o trecho estava (3º `<style>`, etapa 6c).
+- **Meta de estudo e comemorações** (tela da sequência, Plano de estudo, assistente da meta, lembrete de revisão, aviso de nova versão; toast de XP,
+  conquista nova, confete, chama da sequência): CSS em `shared/meta-de-estudo.css` e `shared/comemoracoes.css`, ligados no meio do 4º `<style>` (etapa 5).
 - **Perfil, conta e Admin antigo** (perfil público, janelas Editar perfil e Reportar, Preferências, Configurações, preferências de notificação,
   Badges/Reports/Analytics do Admin antigo): CSS em `shared/perfil-conta-admin.css`, ligado logo depois de `progresso-ranking.css` (etapa 4).
 - **Perfil, Configurações e painéis** (acabamento do Perfil, Configurações no Design System, painéis da Professora e do Aluno, Mural, convite):

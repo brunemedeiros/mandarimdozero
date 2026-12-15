@@ -40,5 +40,18 @@ check('sem "pra" no texto', !/\bpra\b/i.test(pt));
 for (const f of ['sobre.html', 'privacidade-login.html', 'privacidade-google-agenda.html', 'privacidade-notion.html']){
   check(`${f} leva à página de cookies`, fs.readFileSync(path.join(ROOT, f), 'utf8').includes('href="privacidade-cookies.html"'));
 }
+// Todo link para a política abre em NOVA aba, para a pessoa não perder a página em que estava
+// (pedido da dona, 2026-12-15, a partir do /aulas/; vale para o site inteiro).
+const LINK_RE = /<a href="(?:\.\.\/)?privacidade-cookies\.html[^"]*"[^>]*>/g;
+for (const f of ['aulas/index.html', 'index.html', 'fr/index.html', 'zh/index.html', 'pt/index.html', 'sobre.html',
+  'privacidade-login.html', 'privacidade-google-agenda.html', 'privacidade-notion.html', 'ajuda/textos/politica.html']){
+  const tags = fs.readFileSync(path.join(ROOT, f), 'utf8').match(LINK_RE) || [];
+  check(`${f}: tem link da política`, tags.length > 0);
+  for (const t of tags) check(`${f}: link da política abre em nova aba`, /target="_blank"/.test(t) && /rel="noopener"/.test(t), t);
+}
+const consentJs = fs.readFileSync(path.join(ROOT, 'shared', 'consent.js'), 'utf8');
+const ccPolicy = consentJs.match(/<p class=\\?"cc-policy\\?"><a [^\n]*/g) || [];
+check('consent.js: aviso e preferências têm o link da política', ccPolicy.length === 2, ccPolicy.length);
+for (const t of ccPolicy) check('consent.js: link da política abre em nova aba', /target=\\?"_blank\\?"/.test(t) && /rel=\\?"noopener\\?"/.test(t), t);
 console.log(`página de cookies: ${passed}/${passed + failed} ok`);
 process.exit(failed ? 1 : 0);

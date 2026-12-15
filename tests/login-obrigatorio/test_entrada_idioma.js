@@ -41,8 +41,9 @@ const nb = (x) => String(x).replace(/\u00a0/g, ' ');
   const loginText = (page) => page.evaluate(() => (document.getElementById('gate-login').innerText + ' ' + document.getElementById('site-lang').innerText + ' ' +
     [...document.querySelectorAll('#gate-login [placeholder]')].map(e => e.placeholder).join(' ') + ' ' + document.title).replace(/\u00a0/g, ' '));
   // o catálogo em inglês chega um instante depois de getUiLang() mudar: espera o título da página já traduzido
+  // (título trocado de propósito no plano de SEO, etapa D, 2026-12-12: docs/seo/plano-app.md)
   const waitLang = (page, v) => page.waitForFunction((v) => getUiLang() === v && document.documentElement.lang === v &&
-    document.title.replace(/\u00a0/g, ' ') === (v === 'en' ? 'Languages with Prof. Brune' : 'Idiomas com Prof. Brune'), v, { timeout: 5000 });
+    document.title.replace(/\u00a0/g, ' ') === (v === 'en' ? 'Learn languages online with Prof. Brune' : 'Aprenda idiomas online com a Prof. Brune'), v, { timeout: 5000 });
   const visible = (page, id) => page.waitForSelector('#' + id, { state: 'visible', timeout: 5000 });
   const userState = (page, p) => page.evaluate((p) => ({ v: document.getElementById(p + '-arroba').value, msg: document.getElementById(p + '-arroba-msg').textContent,
     cls: document.getElementById(p + '-arroba-box').className, inv: document.getElementById(p + '-arroba').getAttribute('aria-invalid'),

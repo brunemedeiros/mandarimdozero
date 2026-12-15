@@ -11,6 +11,11 @@
 .rb [hidden]{ display:none !important; }
 .rb-subnav{ margin:0 0 4px; }
 .rb-topline{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+/* Geração automática com a explicação embaixo (avaliação de Nielsen, 2026-12-10) */
+.rb-auto{ display:flex; flex-direction:column; gap:2px; }
+.rb-auto-lbl{ display:inline-flex; gap:8px; align-items:center; font-weight:800; font-size:14px; color:var(--ink); cursor:pointer; }
+.rb-auto-lbl input{ width:18px; height:18px; }
+.rb-auto .rb-meta{ margin:0 0 0 26px; max-width:70ch; }
 .rb-hint{ font-size:13px; color:var(--ink-soft); line-height:1.5; margin:0; max-width:64ch; }
 .rb-h{ font-size:15px; font-weight:800; color:var(--ink); margin:0; }
 .rb-meta{ font-size:13px; color:var(--ink-soft); }
@@ -57,6 +62,14 @@
 /* récap */
 .rb-recap{ background:var(--paper-warm); border:1px solid var(--paper-line); border-radius:var(--radius); padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
 .rb-recap h4{ margin:0; font-size:15px; font-weight:800; }
+/* Récap em acordeão (2026-12-10): fechado por padrão, abre no toque; seta gira ao abrir */
+.rb-recap:not([open]){ gap:0; }
+.rb-recap > summary{ cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:15px; font-weight:800; min-height:32px; }
+.rb-recap > summary::-webkit-details-marker{ display:none; }
+.rb-recap > summary::before{ content:"›"; display:inline-block; font-size:20px; line-height:1; color:var(--ink-soft); transition:transform var(--mov-menu, .15s) ease; }
+.rb-recap[open] > summary::before{ transform:rotate(90deg); }
+.rb-recap > summary:focus-visible{ outline:2px solid var(--seal-red); outline-offset:3px; border-radius:6px; }
+@media (max-width:640px){ .rb-recap > summary{ min-height:44px; } }
 .rb-recap ol{ margin:0; padding-left:22px; display:flex; flex-direction:column; gap:8px; }
 .rb-recap .rb-q{ font-weight:700; }
 .rb-recap .rb-a{ color:var(--rb-answer); font-weight:800; }
@@ -322,10 +335,15 @@
 .rb-pickline input{ width:18px; height:18px; }
 .rb-batchbar{ position:sticky; bottom:10px; z-index:5; display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px; padding:10px 14px; border-radius:14px; background:var(--brand-fill); color:var(--on-brand-fill); font-weight:800; box-shadow:var(--shadow-card); }
 .rb-batchbar[hidden]{ display:none; }
-.rb-more{ position:relative; display:inline-block; }
-.rb-more > summary{ list-style:none; text-align:center; letter-spacing:2px; }
-.rb-more > summary::-webkit-details-marker{ display:none; }
-.rb-more-menu{ display:flex; flex-direction:column; gap:6px; margin-top:6px; padding:8px; background:var(--paper); border:1px solid var(--paper-line); border-radius:12px; }
+/* Menu ⋯ do item (2026-12-10, pedido da dona): o "Menu de ações" do Design System (details.p-menu, shared/painel/), que abre por cima
+   da tela sem esticar o quadro do item, igual ao ⋯ da lista de Cartões avulsos. O .painel em volta só dá o escopo das peças do painel. */
+.rb-acoes-menu{ display:inline-block; line-height:normal; background:none; }
+.rb-acoes-menu details.p-menu > summary.rb-btn{ display:inline-flex; align-items:center; justify-content:center; letter-spacing:2px; width:auto; color:var(--ink); }
+.rb-acoes-menu details.p-menu[open] > summary.rb-btn{ background:var(--paper-warm, var(--paper)); }
+.rb-acoes-menu .p-menu-lista{ z-index:40; min-width:11rem; }
+.rb-acoes-menu .rb-menu-nota{ padding-left:.7rem; max-width:14rem; white-space:normal; font-weight:700; }
+/* Onde os botões do item ficam em linha, embaixo (celular), o ⋯ fica à esquerda: o menu abre para a direita, para não sair da tela */
+@media (max-width:640px){ .rb .rb-acoes-menu details.p-menu[data-alinhar="fim"] > .p-menu-lista{ left:0; right:auto; } }
 .rb-line input[type=date]{ flex:0 0 auto; width:190px; }
 
 /* Etapa 3 (143): o que foi digitado ao errar e itens com erros seguidos. Vermelho = --rb-wrong/--rb-bad (iguais no fr e no zh). */

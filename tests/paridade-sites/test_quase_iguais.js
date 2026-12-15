@@ -74,6 +74,10 @@ const ETAPA6 = (v) => etapa7(PROGRESSO_ORDEM(FAIXA_CONVIDADO(SELOS_PERFIL(v)))).
   // mov-entrar (cartão novo) ou mov-revelar (resposta). Só a classe sai; o cartão continua comparado.
   .replace(/ mov-(?:entrar|revelar|liberada)(?=\\*")/g, '')
   .replace(/\.mov-(?:entrar|revelar|liberada)(?=[.\[#:\s])/g, '') // e no nome da cena (seletor do elemento clicado)
+  // 4ª leva (2026-12-12, aprovada pela autora): cartão revelado ganha "virado" (resposta em destaque) e as classes de chegada da
+  // virada/pilha; o palco ganha mov-pilha-palco. Só as classes saem; a cópia (fantasma) sai no harness.
+  .replace(/ (?:virado|mov-vira-chega|mov-pilha-chega|mov-pilha-palco)(?=[\s\\"])/g, '')
+  .replace(/\.(?:virado|mov-vira-chega|mov-pilha-chega|mov-pilha-palco)(?=[.\[#:\s])/g, '')
   // Configurações > Exportar (painel arquivado, escondido) no site em inglês (2026-11-29): o seletor era montado antes de o catálogo
   // en.js e o content.en.js chegarem e ficava em português, ou não, conforme a corrida (a árvore antiga tem o defeito). Agora ele se
   // remonta quando o idioma chega (repaintExportForUiLanguage, shared/anki-export.js). Só o conteúdo do seletor sai; o resto continua comparado.

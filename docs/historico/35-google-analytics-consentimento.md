@@ -351,3 +351,22 @@ sai (`www.google-analytics.com/g/collect`), **sem nenhuma recusa da CSP** e sem 
 `stats.g.doubleclick.net` não foram chamados: são da parte de anúncios/"sinais do Google", desligada em `shared/consent.js`
 (`allow_google_signals: false`, `allow_ad_personalization_signals: false`). Decisão: continuam FORA da lista (`scripts/csp-atualizar.js`,
 comentário na constante `GA`); se aparecerem recusas deles, não liberar sem a autora. Nenhuma mudança no site.
+
+## Página /aulas/ como cartão-postal (decisão da dona, 2026-12-14 e 15)
+
+- Visual novo aprovado depois de comparar a página de hoje com propostas da Impeccable e da frontend-design: cartão-postal,
+  cores da logo (azul #2879B3 no botão e no aviso de cookies, rosa #E36BCA no selo e no carimbo, rosa escuro #B83A94 nos
+  números dos passos), nada de roxo. Foto nova da dona na Torre Eiffel dentro de um selo (`icons/brune-paris-240.jpg` e
+  `-480.jpg`, sem dados escondidos da foto). No computador, o selo fica no alto da coluna direita, dentro do cartão; botão,
+  nota, título e texto de cima centralizados.
+- Textos: "Online, individual ou em turma"; passos com "WhatsApp e e-mail"; nota "Leva poucos minutos, no Google Forms"
+  (saiu a promessa de "menos de 2 minutos"). O código do botão (link, `utm_source` que marca "Como conheceu") não mudou.
+- Consertos que vieram junto: no iPhone SE o aviso de cookies cobria o botão, e o "Aceitar todos" ficava fora da cor da
+  página (a página não tinha `--brand-fill`).
+- Sem janela de novidades: a /aulas/ é página aberta para quem ainda não é aluno, fora do app.
+- No mesmo período a dona refez o Google Forms (4 páginas com pulo da página Turma para quem quer aula individual, faixa de
+  idade no lugar da data de nascimento, e-mail com validação, descrição nova, cabeçalho no azul e rosa). Análise e decisões
+  no documento "Formulário de aulas: análise e proposta" (Claude Docs).
+- Testes: `tests/aulas/test_playwright.js` 83/83 (17 novos: sem roxo, canônico mantido, botão azul, foto carregada,
+  aviso de cookies sem cobrir o botão no iPhone SE e no iPhone 16 Pro Max, selo dentro do cartão e botão centralizado no
+  computador).

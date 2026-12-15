@@ -500,6 +500,12 @@ function applyOnboardingPlan(){
   const plan = takeOnboardingPlan();
   if (!plan) return false;
   const goal = STATE.studyGoal;
+  // "Pular" no plano da entrada: sem meta, como antes; só fica a marca blocker:'skip' para o resumo das respostas
+  // (2026-12-12, pedido da dona). Quem já tem meta ou resposta não é tocado.
+  if (plan.skipped){
+    if (!goal.dailyLessonsGoal && !goal.blocker){ goal.blocker = 'skip'; saveState(); }
+    return false;
+  }
   const tier = [1, 2, 3].indexOf(Number(plan.goal)) >= 0 ? Number(plan.goal) : 0;
   if (tier && !goal.dailyLessonsGoal){
     goal.dailyLessonsGoal = tier;

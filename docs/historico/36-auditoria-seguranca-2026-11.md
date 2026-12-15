@@ -601,3 +601,20 @@ não mexeu nela); o mesmo teste deu igual ao Staging e as 3 agendas reais seguir
   partir da 2ª lição); **4 revisaram cartões** (731 respostas), e na Revisão não há convite. O convite quase não teve chance de aparecer.
 - O site não registra no servidor se o convite apareceu, se a pessoa clicou ou se o navegador recusou (fica só no aparelho). Sugestões para a autora:
   medir esses 3 passos em `usage_events`; mostrar o convite também ao terminar uma sessão de Revisão (onde as alunas estão).
+
+## Convite dos alertas também no fim da Revisão (aprovado pela autora em 2026-12-12)
+
+- Prévia enviada em 2026-12-10 (capturas fr/zh, claro/escuro, celular, iPhone e computador); a autora aprovou: lugar e texto, opção B no
+  computador, sem janela de novidades (o próprio convite já é o aviso).
+- **Lugar**: tela "Revisão concluída" (Revisão da trilha e revisão dos cartões da professora em Aluno > Revisão), embaixo do botão principal,
+  para não disputar com "Voltar ao Aluno"/"Continuar revisando" (`loadPushReviewInvite`, chamado em `shared/core/licao-base.js`).
+- **Regra única**: lição concluída e sessão de revisão terminada somam no MESMO contador (`pushLessonInvite:<conta>`, campo `lessons`, mantido
+  para não zerar quem já tinha); convida a partir da 2ª atividade, de novo depois de 7 dias, no máximo 3 vezes, em qualquer das duas telas.
+  A revisão conta uma vez por sessão (só quando a sessão tinha começado de verdade; reabrir a tela final não soma).
+- **Texto da revisão dos cartões da professora**: "Quer saber quando seus cartões estiverem esperando?" / "A gente avisa no celular quando os
+  cartões da sua professora ficarem parados há alguns dias e quando a sequência estiver em risco..." (promete só o que já existe: o alerta de
+  revisão atrasada do `notification-cron` conta os cartões da professora; o aviso de cartões novos continua só por e-mail).
+- **Computador (opção B)**, na lição e na revisão: "Quer os avisos no celular?" com o passo para abrir o site no celular; "Entendi" é o botão
+  principal e "Ativar neste computador" a segunda opção (ativar no computador liga os alertas do computador, não do celular).
+- Textos em pt-BR e en (`push.invite.classTitle/classText`, `push.invite.desktop.*`). Grátis para todos. Vale para fr, zh e pt (código comum).
+- Testes: `tests/push-convite/` 90/90 no claro e 90/90 no escuro (eram 58; casos novos da revisão, dos cartões da professora e do computador).
