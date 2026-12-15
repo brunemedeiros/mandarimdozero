@@ -937,7 +937,7 @@ function regradeReviewEntry(idx, newGrade){
     if (at >= STATE.reviewIndex) q.splice(at, 1);
     e.requeued = false;
     if (STATE.reviewRequeued) delete STATE.reviewRequeued[card.id];
-  } else if (!e.requeued && newGrade === 0 && q.length - STATE.reviewIndex >= 3 && !(STATE.reviewRequeued && STATE.reviewRequeued[card.id])){
+  } else if (!e.requeued && newGrade === 0 && q.length - STATE.reviewIndex >= 3 && !(STATE.reviewRequeued && STATE.reviewRequeued[card.id]) && matchesReviewOriginFilter(card)){ // P-148: cartão de outra categoria (fila anterior) não entra no fim desta fila
     q.push(card);
     e.requeued = true;
     if (!STATE.reviewRequeued) STATE.reviewRequeued = {};
