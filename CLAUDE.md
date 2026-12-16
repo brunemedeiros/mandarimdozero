@@ -78,6 +78,9 @@ Se uma regra deste arquivo ficar específica de uma pasta, mova-a para `.claude/
 - Fases grandes: auditoria/grilling antes de codar; não avançar de fase sem autorização da autora.
 - Não abrir PR, mergear ou publicar sem pedido explícito. Outras conversas editam o mesmo repo em paralelo:
   em conflito, manter os dois lados (nunca descartar o trabalho da outra conversa).
+- **A `main` exige a verificação `campos-estado`** (regra "proteger main" do GitHub, ligada pela autora em 2026-12-15; também exige PR, sem revisão):
+  mesclar só com ela verde (~2 min); vermelha = campo novo no progresso salvo (`.claude/rules/testes.md`); PR sem o resultado = atualizar o branch com a
+  `main`; parada há mais de 30 min = avisar a autora (só ela desliga a regra, em Settings > Rules). Nunca contornar.
 - Confirmar o estado real (`git log`, código, `list_migrations`) antes de reimplementar algo que uma instrução
   diz "não existir" -- o histórico/instrução pode estar desatualizado.
 - Testes ficam versionados em `tests/<tema>/`. Sempre rodar a regressão da área tocada e relatar números reais.

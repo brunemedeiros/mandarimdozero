@@ -307,3 +307,8 @@ Conjugação 332/344, Módulos e níveis 86/91.
 - **No GitHub (2026-12-15, pedido da autora):** `.github/workflows/guarda-campos-estado.yml` ("Guarda do progresso salvo") roda esse teste
   em todo PR, com o histórico completo e o Playwright 1.63.0 instalado numa pasta temporária (`NODE_PATH`). Se o teste falhar, o PR fica
   vermelho. Só lê o repositório (sem segredo, sem Supabase, nada publicado). A pasta `.github/` não vai para o site.
+- **Trava na `main` (2026-12-15, ligada pela autora no GitHub):** a regra "proteger main" (Settings > Rules > Rulesets), que já
+  impedia apagar a `main`, gravar por cima à força e mudar sem PR (0 aprovações), passou a exigir a verificação `campos-estado`
+  (só do GitHub Actions; sem exigir o branch atualizado). Conferido pela API no mesmo dia. PR criado antes da verificação fica
+  "blocked" até um novo envio ou "Update branch" (era o caso do PR 674). Se a verificação não terminar por problema do GitHub, só a
+  autora desliga a regra (Enforcement status); regra para as conversas no `CLAUDE.md` (Processo).
