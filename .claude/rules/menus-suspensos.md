@@ -29,5 +29,9 @@ Decisão da autora (2026-11-29, a partir do vídeo "The perfect dropdown"). Vale
    Não inventar menu novo: Painel e telas da professora usam o "Menu de ações" do Design System (`details.p-menu` + `.p-menu-lista` +
    `.p-menu-item`, dentro de um `.painel`; `data-alinhar="fim"` abre para a esquerda); telas da aluna usam `.deck-more-menu` (`shared/menus.*`).
    Ao testar, abrir o menu e conferir que a altura do quadro não mudou e que a lista cabe na largura da tela (ex.: `tests/banco-revisao/test_playwright.js`, "⋯: abre por cima").
+7. **Menu dentro de peça `sticky`/`fixed` fica por cima da tela** (2026-12-15, o "Mais" da sidebar ficava atrás do Perfil e das conquistas):
+   `sticky`/`fixed` vira uma camada própria, e o `z-index` do menu só vale dentro dela. A peça que contém o menu ganha um nível da
+   escala `--z-*` do `:root` (ex.: `.sidebar{ z-index:var(--z-sidebar) }`, 90, abaixo da topbar). Ao testar, `elementFromPoint` nos pontos
+   do menu aberto não pode achar nada de fora dele (`tests/menu-mais/test_playwright.js`, "por cima do conteúdo"). Também no guia do Design System ("Menu com grupos e atalhos").
 
 Números são regra prática do projeto; mudar só com a autora.
