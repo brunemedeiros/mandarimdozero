@@ -263,6 +263,8 @@ async function loadStateAndRender(){
   renderExportDeckSelect(ANKI_EXPORT_CONFIG);
   maybeShowReviewReminder();
   maybeSendStudyReminder();
+  // Professora: novidade ainda não vista, com o botão "Ir para [menu]" (shared/novidades.js, 2026-12-15).
+  if (window.Novidades && typeof window.Novidades.aoEntrar === 'function') window.Novidades.aoEntrar();
   // +N da aba Aluno > Revisão (cartões da professora) já com o progresso carregado.
   if (typeof muralApplyBadges === 'function') muralApplyBadges();
 }

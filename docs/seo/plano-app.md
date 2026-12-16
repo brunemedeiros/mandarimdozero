@@ -96,7 +96,7 @@ Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Pre
 - **D4. Chamadas**: ver etapa B.
 - **D5. Search Console**: feito pela dona em 2026-12-12. Propriedade "Prefixo do URL" `https://app.profbrune.com.br/`, verificada
   AUTOMATICAMENTE pelo provedor do nome de domínio (registro no DNS de profbrune.com.br): não remover esse registro. Sem arquivo
-  HTML no site. Falta enviar o `sitemap.xml` em Sitemaps, depois que a etapa A for publicada.
+  HTML no site. `sitemap.xml` enviado em Sitemaps em 2026-12-12; status "Processado", 8 páginas encontradas (última leitura 2026-12-15, conferido pela dona).
 
 ## 4. Descobertas durante as etapas B a E (2026-12-12)
 

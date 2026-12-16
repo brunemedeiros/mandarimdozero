@@ -2,6 +2,7 @@
 # 094 (Presença, Competências, aula de turma) -- Postgres LOCAL (nunca produção): banco com 001..092 + 094 (duas vezes:
 # idempotente) e o teste. Cluster em /tmp/pg:54329 (ver tests/perfil-privado/run.sh).
 set -e
+LOG=$(mktemp); exec > >(tee "$LOG") 2>&1
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT="$HERE/../.."; MIG="$ROOT/shared/supabase_migrations"
 P="psql -h /tmp/pg -p 54329 -U pguser -q -v ON_ERROR_STOP=1"
 bash "$ROOT/tests/fase-identity/build_db.sh" aulas94 >/dev/null 2>&1
@@ -85,12 +86,12 @@ psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_173.sql" 2>&1 |
 # 176: o mesmo evento do Google em duas agendas da professora vira UMA aula.
 $P aulas94 -f "$MIG/176_gcal_same_event_two_calendars.sql" >/dev/null
 $P aulas94 -f "$MIG/176_gcal_same_event_two_calendars.sql" >/dev/null
-psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_176.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+# (P-153: o test_176 também confere a 180, por isso só roda depois dela, abaixo.)
 for t in 117 133 134 138 173; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
 # 180: a cópia de uma agenda ainda lida assume a aula; cancelamento olha as outras cópias (P-116).
 $P aulas94 -f "$MIG/180_gcal_copy_takes_over.sql" >/dev/null
 $P aulas94 -f "$MIG/180_gcal_copy_takes_over.sql" >/dev/null
-psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_176.sql" 2>&1 | grep -v '^\s*$' | grep -E 'FALHOU|verificações|ERROR'
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_176.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
 for t in 117 133 134 138 173; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
 # 181: trava por evento (P-120), link da ficha aceito por conta de outra ficha (P-128), permissão do Banco (P-131).
 $P aulas94 -f "$MIG/181_alunos_cadastro_revisao.sql" >/dev/null
@@ -102,3 +103,13 @@ bash "$HERE/concorrencia_181/run.sh"
 $P aulas94 -f "$MIG/182_gcal_delete_cancelled_lesson.sql" >/dev/null
 $P aulas94 -f "$MIG/182_gcal_delete_cancelled_lesson.sql" >/dev/null
 psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_182.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+# 183: aviso do link da ficha só com outra ficha de verdade (P-140), juntar ou dispensar (P-141), ordem dos eventos (P-149).
+$P aulas94 -f "$MIG/183_alunos_conflito_e_gcal_ordem.sql" >/dev/null
+$P aulas94 -f "$MIG/183_alunos_conflito_e_gcal_ordem.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_183.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+for t in 117 133 134 138 173 176 181 182; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
+bash "$HERE/concorrencia_181/run.sh"
+# P-153: o resultado do script vale pelo texto inteiro, não pelo último comando.
+sleep 0.2
+if grep -qE 'FALHOU|ERROR|ERRO' "$LOG"; then echo "RESULTADO: há falhas acima"; exit 1; fi
+echo "RESULTADO: tudo ok"

@@ -3139,6 +3139,7 @@ window.I18N_CATALOG['en'] = {
   'ageAck.required': 'Tick the box to continue.', // ALTA
   'novidades.btn.more': 'Learn more', // ALTA
   'novidades.btn.ok': 'Got it', // ALTA
+  'novidades.btn.goTo': 'Go to {menu}', // ALTA
   'novidades.cena.revisao': 'Review', // ALTA
   'novidades.cena.caderno': 'Notebook', // ALTA
   'novidades.cena.aula': 'Class', // ALTA

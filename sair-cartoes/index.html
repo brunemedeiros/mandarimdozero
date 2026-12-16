@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <script src="../shared/anti-moldura.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Tema escolhido no app (Configurações, chave 'app_theme' de shared/theme.js) vale também aqui; sem escolha, segue o aparelho.
+(function () { try { var t = localStorage.getItem('app_theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+</script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Prof. Brune</title>
@@ -17,7 +21,8 @@
      Prévia aprovada: docs/email/previas/sair-cartoes-previa.html. Textos em pt-BR e en (`l=en`, sem português no inglês). -->
 <style>
 :root { --bg: #FAF5EA; --card: #fff; --ink: #22113f; --soft: #5d4f72; --band: #3D167B; --pink: #E36BCA; --btn-pink: #C23FA3; --pink-dark: #7E2269; --box: #FAF5EA; --line: #ece4f2; --link: #1d6fa5; --chip: #fff; --chip-line: #cfc3e3; }
-@media (prefers-color-scheme: dark) { :root { --bg: #17141F; --card: #201C2B; --ink: #EEE9F5; --soft: #ADA5BE; --box: #2a2538; --line: #362F44; --link: #6CB8E6; --chip: #2a2538; --chip-line: #4a4060; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #17141F; --card: #201C2B; --ink: #EEE9F5; --soft: #ADA5BE; --box: #2a2538; --line: #362F44; --link: #6CB8E6; --chip: #2a2538; --chip-line: #4a4060; } }
+:root[data-theme="dark"] { --bg: #17141F; --card: #201C2B; --ink: #EEE9F5; --soft: #ADA5BE; --box: #2a2538; --line: #362F44; --link: #6CB8E6; --chip: #2a2538; --chip-line: #4a4060; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', 'Helvetica Neue', Arial, sans-serif; }
 .wrap { max-width: 520px; margin: 32px auto 24px; padding: 0 16px; }
