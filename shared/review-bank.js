@@ -147,6 +147,8 @@ function rbRender(){
   </div>`;
   if (RB.view === 'overview') rbLoadOverview(false);
   if (RB.view === 'students') rbAfterStudentsRender();
+  // Movimento (Brune, 2026-12-16): os itens do aluno entram em cascata na 1ª vez que a lista abre na visita (nunca a cada busca ou ação).
+  if (RB.view === 'students' && RB.tab === 'itens' && typeof movCascataPrimeiraVez === 'function') movCascataPrimeiraVez('banco:' + RB.cur, document.getElementById('rb-list'), movCascataCartoes);
 }
 
 // ---------- aba Alunos ----------

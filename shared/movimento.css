@@ -16,6 +16,16 @@
   --mov-janela: var(--mov-revelar-janela);
   --mov-menu: 150ms;            /* menu pequeno colado ao botão (regra 5 de .claude/rules/menus-suspensos.md); a autora manteve 150 ms em 2026-12-15 (não viu diferença para 250 ms) */
   --mov-curva-entrar: cubic-bezier(.2, .8, .2, 1);  /* começa rápido e assenta (a mesma do ranking) */
+  /* Movimento e resposta (pedido da Brune, 2026-12-16; prévia aprovada: docs/movimento-banco-revisao-previa.html).
+     Curvas: entrar/aparecer = ease-out, sair/fechar = ease-in. Mudar só com a autora. */
+  --mov-ease-out: cubic-bezier(.32, .72, 0, 1);
+  --mov-ease-in: cubic-bezier(.55, 0, 1, .45);
+  --mov-cartao: 240ms;          /* cartão de uma lista entra: sobe 8 px e aparece */
+  --mov-cartao-passo: 40ms;     /* espera entre um cartão e o próximo; só os 6 primeiros esperam (o resto chega com o 6º) */
+  --mov-aperto: 120ms;          /* botão encolhe a 96% ao apertar */
+  --mov-solta: 150ms;           /* e volta ao soltar, sem mola */
+  --mov-menu-abre: 200ms;       /* menu e balãozinho crescem a partir do botão (de 95%) */
+  --mov-menu-fecha: 150ms;      /* e voltam para o botão ao fechar */
 }
 
 @keyframes mov-surgir{ from{ opacity:0; } to{ opacity:1; } }
@@ -154,18 +164,18 @@
 :root{ --mov-curva-sair: cubic-bezier(.4, 0, 1, 1); }
 @keyframes mov-fundo-in{ from{ opacity:0; } }
 @keyframes mov-janela-in{ from{ opacity:0; scale:.96; } }
-@keyframes mov-menu-in{ from{ opacity:0; scale:.95; translate:0 -4px; } }
+@keyframes mov-menu-in{ from{ opacity:0; scale:.95; } }
 @keyframes mov-gaveta-in{ from{ translate:0 100%; } }
 @keyframes mov-fundo-out{ to{ opacity:0; } }
 @keyframes mov-janela-out{ to{ scale:.97; } }
-@keyframes mov-menu-out{ to{ opacity:0; scale:.96; } }
+@keyframes mov-menu-out{ to{ opacity:0; scale:.95; } }
 @keyframes mov-gaveta-out{ to{ translate:0 100%; } }
 
 .app-modal-overlay, .manual-modal-overlay, .age-ack-overlay, .tm-backdrop, .mais-backdrop.open{ animation: mov-fundo-in var(--mov-janela) ease-out; }
 .app-modal, .manual-modal, .tpop.age-ack-pop, .tm-panel{ animation: mov-janela-in var(--mov-janela) var(--mov-curva-entrar); }
-.lang-switcher-dropdown.open, .user-dropdown.open, .deck-more-menu[open] > .deck-more-menu-list{ transform-origin: top right; animation: mov-menu-in var(--mov-menu) var(--mov-curva-entrar); }
-.tpop:not(.age-ack-pop){ transform-origin: var(--caret-x, 50%) 0; animation: mov-menu-in var(--mov-menu) var(--mov-curva-entrar); }
-.sidebar-mais.open .sidebar-mais-menu{ transform-origin: left top; animation: mov-menu-in var(--mov-menu) var(--mov-curva-entrar); }
+.lang-switcher-dropdown.open, .user-dropdown.open, .deck-more-menu[open] > .deck-more-menu-list{ transform-origin: top right; animation: mov-menu-in var(--mov-menu-abre) var(--mov-ease-out); }
+.tpop:not(.age-ack-pop){ transform-origin: var(--caret-x, 50%) 0; animation: mov-menu-in var(--mov-menu-abre) var(--mov-ease-out); }
+.sidebar-mais.open .sidebar-mais-menu{ transform-origin: left top; animation: mov-menu-in var(--mov-menu-abre) var(--mov-ease-out); }
 /* Painel (Admin, Professora): janela nativa do navegador. Só a entrada; ao fechar ela some na hora, como antes. */
 dialog[open]{ animation: mov-fundo-in var(--mov-janela) ease-out; }
 dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-curva-entrar); }
@@ -177,7 +187,7 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
 .mov-fantasma{ pointer-events:none !important; animation: mov-fundo-out 170ms var(--mov-curva-sair) forwards !important; }
 .mov-fantasma *{ animation:none !important; transition:none !important; }
 .mov-fantasma > .app-modal, .mov-fantasma > .manual-modal, .mov-fantasma > .tpop{ animation: mov-janela-out 170ms var(--mov-curva-sair) forwards !important; }
-.mov-fantasma.tpop, .mov-fantasma.lang-switcher-dropdown, .mov-fantasma.user-dropdown, .mov-fantasma.tm-panel{ animation: mov-menu-out 150ms var(--mov-curva-sair) forwards !important; }
+.mov-fantasma.tpop, .mov-fantasma.lang-switcher-dropdown, .mov-fantasma.user-dropdown, .mov-fantasma.tm-panel{ animation: mov-menu-out var(--mov-menu-fecha) var(--mov-ease-in) forwards !important; }
 @media (max-width: 899px){
   .mov-fantasma.user-dropdown:not(.notifications-dropdown), .mov-fantasma.tm-panel{ animation: mov-gaveta-out 200ms var(--mov-curva-sair) forwards !important; }
 }
@@ -294,6 +304,32 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
 @keyframes mov-pilha-sai{ 70%{ opacity:1; } to{ opacity:0; transform: translateX(-58%) rotate(-6deg); } }
 @keyframes mov-pilha-chega{ from{ opacity:.5; transform: translateY(10px) scale(.94); } }
 .mov-pilha-palco{ animation:none !important; }
+
+/* ==========================================================================
+   Movimento e resposta (Brune, 2026-12-16; prévia aprovada em docs/movimento-banco-revisao-previa.html).
+   Vale para o Banco de Revisão e para a Revisão em geral (fr, zh, pt). O giro do cartão (Modo aula) ficou como estava.
+   ========================================================================== */
+
+/* ---------- Cartões de uma lista entram em cascata (JS: movCascataCartoes) ---------- */
+.mov-cartao{ animation: mov-cartao var(--mov-cartao) var(--mov-ease-out) both; animation-delay: calc(min(var(--mov-i, 0), 5) * var(--mov-cartao-passo)); }
+@keyframes mov-cartao{ from{ opacity:0; translate:0 8px; } }
+
+/* ---------- Botões: encolhem a 96% ao apertar e voltam sem mola ----------
+   Usa a propriedade solta `scale` (não brigar com transform). Apertar é mais rápido que soltar; soltar no meio volta do ponto onde estava. */
+.grade-btn, .rb-btn, .rb-big, .rb-fchip, #view-review .btn, .rb .btn, .rb-class .btn{
+  transition: scale var(--mov-solta) var(--mov-ease-out), box-shadow var(--mov-toque) ease, filter var(--mov-toque) ease,
+              background-color var(--mov-toque) ease, border-color var(--mov-toque) ease, opacity var(--mov-toque) ease;
+}
+.grade-btn:active:not(:disabled), .rb-btn:active:not(:disabled), .rb-big:active:not(:disabled), .rb-fchip:active:not(:disabled),
+#view-review .btn:active:not(:disabled), .rb .btn:active:not(:disabled), .rb-class .btn:active:not(:disabled){
+  scale:.96; transform:none;
+  transition: scale var(--mov-aperto) var(--mov-ease-out), box-shadow var(--mov-toque) ease, filter var(--mov-toque) ease,
+              background-color var(--mov-toque) ease, border-color var(--mov-toque) ease, opacity var(--mov-toque) ease;
+}
+@media (prefers-reduced-motion: reduce){
+  .mov-cartao{ animation:none !important; }
+  .grade-btn, .rb-btn, .rb-big, .rb-fchip, #view-review .btn, .rb .btn, .rb-class .btn{ scale:none !important; transition:none !important; }
+}
 
 @media (prefers-reduced-motion: reduce){
   .btn.mov-luz::after{ animation:none !important; content:none; }

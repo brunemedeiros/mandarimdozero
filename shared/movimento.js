@@ -63,13 +63,26 @@ function movCascata(raiz){
   setTimeout(() => blocos.forEach(c => { c.classList.remove('mov-cascata'); c.style.removeProperty('--mov-i'); }), 200 + 45 * MOV_CASCATA_MAX + 150);
   return true;
 }
+/* Cartões de uma lista (Decks da Revisão, itens do Banco): 40 ms entre um e outro, só os 6 primeiros esperam (o resto chega com o 6º),
+   240 ms cada, sobem 8 px (Brune, 2026-12-16; desenho em movimento.css, .mov-cartao). Também só na 1ª abertura da lista por visita. */
+const MOV_CARTAO_MAX = 40;
+function movCascataCartoes(raiz){
+  if (!raiz || movCalmo()) return true;
+  const itens = movVisiveis(raiz).slice(0, MOV_CARTAO_MAX).filter(c => {
+    try { return getComputedStyle(c).animationName === 'none'; } catch (e) { return false; }
+  });
+  if (itens.length < 2) return false;
+  itens.forEach((c, i) => { c.style.setProperty('--mov-i', i); c.classList.add('mov-cartao'); });
+  setTimeout(() => itens.forEach(c => { c.classList.remove('mov-cartao'); c.style.removeProperty('--mov-i'); }), 240 + 40 * 5 + 150);
+  return true;
+}
 // Páginas que entram em cascata (as de "chegar e olhar"; telas de exercício e Configurações ficam como estão).
 const MOV_CASCATA_ABAS = ['path', 'review', 'progress', 'teacher-panel', 'student-panel', 'leaderboard', 'friends'];
 function movCascataAba(aba, raiz){
   if (MOV_CASCATA_ABAS.includes(aba)) movCascataPrimeiraVez('aba:' + aba, raiz);
   // Listas de dentro da página, também só na 1ª abertura: Conquistas (Progresso) e a tabela de Decks (Revisão).
   if (aba === 'progress') movCascataPrimeiraVez('conquistas', document.getElementById('badge-grid'));
-  if (aba === 'review') movCascataPrimeiraVez('decks', document.querySelector('#view-review .deck-table tbody'));
+  if (aba === 'review') movCascataPrimeiraVez('decks', document.querySelector('#view-review .deck-table tbody'), movCascataCartoes);
   if (aba === 'progress') movContarAba(raiz);
 }
 // Números do Progresso: contam toda vez que a página abre (a página é desenhada de novo ao abrir).
@@ -77,16 +90,16 @@ function movContarAba(raiz){
   if (!raiz || movCalmo() || !(window.CSS && typeof CSS.registerProperty === 'function')) return;
   raiz.querySelectorAll('.stat-card .num').forEach((el, i) => movEmbrulharNumero(el, i));
 }
-function movCascataPrimeiraVez(chave, raiz){
+function movCascataPrimeiraVez(chave, raiz, anima = movCascata){
   if (!raiz || MOV_CASCATA_VISTAS.has(chave)) return;
   MOV_CASCATA_VISTAS.add(chave);
   // Um quadro de espera (roda antes de a tela ser pintada: nada aparece e some). Painel que ainda está carregando (só a rodinha): vigia a página por até 1,5 s e anima
   // no instante em que o conteúdo chega (o vigia roda antes de a tela ser pintada, então nada pisca).
   requestAnimationFrame(() => {
-    if (movCascata(raiz) || typeof MutationObserver !== 'function') return;
+    if (anima(raiz) || typeof MutationObserver !== 'function') return;
     const obs = new MutationObserver(() => {
       if (raiz.classList.contains('view') && !raiz.classList.contains('active')){ obs.disconnect(); return; }
-      if (movCascata(raiz)) obs.disconnect();
+      if (anima(raiz)) obs.disconnect();
     });
     obs.observe(raiz, { childList: true, subtree: true });
     setTimeout(() => obs.disconnect(), 1500);
