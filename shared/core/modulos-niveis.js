@@ -445,8 +445,8 @@ function renderModuleCompleteScreen(contentEl, nextBtn, { passed, title, subtitl
       </div>
       <div class="module-skills">
         <div class="module-skills-label">${t('fr.moduleDone.nowYouKnow')}</div>
-        ${goals.map(g => `
-          <div class="module-skill-item"><span class="module-skill-check">✓</span><span>${g}</span></div>
+        ${goals.map((g, i) => `
+          <div class="module-skill-item" style="--mov-i:${i}"><span class="module-skill-check">✓</span><span>${g}</span></div>
         `).join('')}
       </div>
     </div>

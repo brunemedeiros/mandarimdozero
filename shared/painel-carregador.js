@@ -47,12 +47,14 @@
     return emVoo[n];
   }
 
+  var tardio = null; // o código que passou dos 20 s e ainda pode chegar (P-167: o pedido não é abandonado)
   function carregarCodigo(){
     if (codigoPronto()) return Promise.resolve(true);
     var todos = Promise.all(ARQUIVOS_PAINEL.map(carregarArquivo)).then(codigoPronto);
     // Rede presa (portal de Wi-Fi, conexão parada): depois de 20 s responde "não deu"; quem chamou destrava e o próximo
-    // pedido espera os mesmos arquivos (os que ainda estão a caminho não são injetados de novo).
-    var limite = new Promise(function(resolve){ setTimeout(function(){ resolve(false); }, LIMITE_MS); });
+    // pedido espera os mesmos arquivos (os que ainda estão a caminho não são injetados de novo). Se eles chegarem
+    // depois, `tardio` avisa quem pediu (quandoPainelPronto com o 3º argumento).
+    var limite = new Promise(function(resolve){ setTimeout(function(){ tardio = todos; resolve(false); }, LIMITE_MS); });
     return Promise.race([todos, limite]);
   }
 
@@ -78,15 +80,48 @@
     try { fn(); } catch (e) { setTimeout(function(){ throw e; }, 0); } // erro de tela continua aparecendo no console
   }
 
-  function quandoPainelPronto(fn, falhou){
+  function executar(fn){
+    var r = function(){ rodar(fn); };
+    // Código aqui; textos ainda não (falharam): whenPanelI18nReady roda fn uma vez assim mesmo.
+    if (textosProntos() || typeof window.whenPanelI18nReady !== 'function' || !window.whenPanelI18nReady(r)) r();
+  }
+
+  // tarde (opcional): roda se o código chegar DEPOIS do limite de 20 s (quem chamou decide se a tela ainda quer).
+  function quandoPainelPronto(fn, falhou, tarde){
     if (painelPronto()) return false;
     garantirPainel().then(function(ok){
-      if (!ok){ avisoFalha(); if (falhou) falhou(); return; }
-      var r = function(){ rodar(fn); };
-      // Código aqui; textos ainda não (falharam): whenPanelI18nReady roda fn uma vez assim mesmo.
-      if (textosProntos() || typeof window.whenPanelI18nReady !== 'function' || !window.whenPanelI18nReady(r)) r();
+      if (!ok){
+        avisoFalha(); if (falhou) falhou();
+        var t = tardio; tardio = null;
+        if (tarde && t) t.then(function(ok2){ if (ok2) executar(tarde); });
+        return;
+      }
+      executar(fn);
     });
     return true;
+  }
+
+  // Aviso no lugar do painel enquanto o código chega (P-167): "Carregando..." e, se não deu, a mesma frase do aviso de
+  // falha (textos do catálogo comum, que a professora já tem). Some quando o painel aparece.
+  var VIEWS = { 'admin-badges': 'view-admin-badges', 'teacher-panel': 'view-teacher-panel' };
+  function indicador(aba, estado){
+    var antigo = document.getElementById('painel-carregando-aviso');
+    if (!estado){ if (antigo) antigo.remove(); return; }
+    var view = document.getElementById(VIEWS[aba] || '');
+    if (!view) return;
+    var tt = function(k, pt, en){ var v = typeof window.t === 'function' ? window.t(k) : ''; return v && v !== k ? v : (/^en/.test(document.documentElement.lang || '') ? en : pt); };
+    var el = antigo || document.createElement('div');
+    el.id = 'painel-carregando-aviso';
+    el.className = 'painel';
+    el.setAttribute('role', 'status');
+    el.innerHTML = estado === 'falhou'
+      ? '<div class="p-carregando"></div>'
+      : '<div class="p-carregando"><span class="p-spinner" aria-hidden="true"></span><span class="painel-carregando-texto"></span></div>';
+    var alvo = el.querySelector(estado === 'falhou' ? '.p-carregando' : '.painel-carregando-texto');
+    alvo.textContent = estado === 'falhou'
+      ? tt('painel.loadFailed', 'Não foi possível abrir o painel. Confira a internet e tente de novo.', "Couldn't open the panel. Check your connection and try again.")
+      : tt('loading.phrase.loading', 'Carregando...', 'Loading...');
+    if (el.parentNode !== view) view.appendChild(el);
   }
 
   // Sem papel de professora/admin (permissões já lidas): não baixa nada. Permissões ainda não lidas: deixa baixar
@@ -98,21 +133,29 @@
     } catch (e) { return false; }
   }
 
-  var pedidoCom = null; // último pedido de comPainel enquanto espera (uma espera só)
+  function abaAtiva(aba){
+    var app = document.getElementById('app');
+    return !aba || !app || !app.dataset.activeTab || app.dataset.activeTab === aba;
+  }
+
+  var pedidoCom = null;   // último pedido de comPainel (vale o último; fica guardado se o código chegar depois dos 20 s)
+  var emEspera = false;   // uma espera só por vez
   function comPainel(fn, aba){
     if (painelPronto()) return fn();
     if (semPapel()) return;
-    var esperando = !!pedidoCom;
     pedidoCom = { fn: fn, aba: aba };
-    if (esperando) return;
+    indicador(aba, 'carregando');
+    if (emEspera) return;
+    emEspera = true;
     var concluir = function(){
+      emEspera = false;
       var p = pedidoCom; pedidoCom = null;
-      if (!p) return;
-      var app = document.getElementById('app');
-      if (p.aba && app && app.dataset.activeTab && app.dataset.activeTab !== p.aba) return; // a pessoa já foi para outra aba
+      indicador(null);
+      if (!p || !abaAtiva(p.aba)) return; // a pessoa já foi para outra aba
       rodar(p.fn);
     };
-    quandoPainelPronto(concluir, function(){ pedidoCom = null; });
+    // Sem internet: aviso no lugar; o próximo clique tenta de novo e, se o código chegar depois, o painel abre sozinho.
+    quandoPainelPronto(concluir, function(){ emEspera = false; indicador(aba, 'falhou'); }, concluir);
   }
 
   // Marca do aparelho: liga quando a conta aberta é professora/admin e desliga quando não é (ou ao sair da conta), para
@@ -148,9 +191,19 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ir); else ir();
   }
 
+  // Um arquivo avulso (lista ARQUIVOS_SOB_DEMANDA de shared/painel-arquivos.js), com o mesmo limite de 20 s e sem nunca
+  // rodar o mesmo arquivo duas vezes. Devolve uma promessa: true quando o arquivo rodou.
+  function carregarAvulso(n){
+    if ((window.ARQUIVOS_SOB_DEMANDA || []).indexOf(n) < 0) return Promise.resolve(false);
+    var limite = new Promise(function(resolve){ setTimeout(function(){ resolve(false); }, LIMITE_MS); });
+    return Promise.race([carregarArquivo(n), limite]);
+  }
+
   window.garantirPainel = garantirPainel;
   window.painelPronto = painelPronto;
   window.quandoPainelPronto = quandoPainelPronto;
   window.comPainel = comPainel;
   window.marcarAparelhoPainel = marcarAparelho;
+  window.carregarArquivoAvulso = carregarAvulso;
+  window.indicadorPainel = indicador;
 })();

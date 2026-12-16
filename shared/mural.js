@@ -760,7 +760,15 @@ function wireMuralSide(side, ctx){
   }
 }
 
-function muralOpenFicha(id){
+// Atalhos do Mural que mexem em peças do painel (RB, ADMIN_CLASS_LOGS_STATE, STUDENT_VIEW): esperam o código do painel
+// chegar (shared/painel-carregador.js) antes de mexer nelas (P-166). Sem o carregador (versão antiga), roda na hora.
+function muralComPainel(fn){
+  if (typeof painelPronto !== 'function' || painelPronto() || typeof garantirPainel !== 'function') return fn();
+  garantirPainel().then((ok) => { if (ok) fn(); });
+}
+
+function muralOpenFicha(id){ muralComPainel(() => muralOpenFichaJa(id)); }
+function muralOpenFichaJa(id){
   switchTeacherPanelSection('students');
   // A ficha abre pelo vínculo; espera a lista de alunos carregar (até ~3 s).
   let tries = 0;
@@ -1133,19 +1141,19 @@ async function renderMuralHome(wrap, classrooms, roster){
     </div>`;
   wrap.querySelectorAll('[data-mural-sel-go]').forEach(b => b.addEventListener('click', () => { st.sel = b.dataset.muralSelGo; renderTeacherMuralSection(); }));
   wrap.querySelectorAll('[data-mural-card-people]').forEach(b => b.addEventListener('click', () => { st.sel = b.dataset.muralCardPeople; st.focusPeople = true; renderTeacherMuralSection(); }));
-  wrap.querySelectorAll('[data-mural-card-lessons]').forEach(b => b.addEventListener('click', () => {
+  wrap.querySelectorAll('[data-mural-card-lessons]').forEach(b => b.addEventListener('click', () => muralComPainel(() => {
     const k = b.dataset.muralCardLessons;
     // Aluno: abre Aulas só com as aulas dele (o mesmo atalho da ficha). Turma: Aulas com todas.
     if (k.startsWith('s:') && typeof ADMIN_CLASS_LOGS_STATE !== 'undefined'){ ADMIN_CLASS_LOGS_STATE.studentIds = new Set([k.slice(2)]); ADMIN_CLASS_LOGS_STATE.fromFicha = true; }
     switchTeacherPanelSection('classlogs');
-  }));
-  wrap.querySelectorAll('[data-mural-card-review]').forEach(b => b.addEventListener('click', () => {
+  })));
+  wrap.querySelectorAll('[data-mural-card-review]').forEach(b => b.addEventListener('click', () => muralComPainel(() => {
     const k = b.dataset.muralCardReview;
     // Banco de Revisão já aberto no aluno do Banco ligado a esta conta/turma (review-bank.js lê RB.openFor).
     if (typeof RB !== 'undefined') RB.openFor = { lang: APP_KEY, ...(k.startsWith('c:') ? { classroomId: Number(k.slice(2)) } : { studentId: k.slice(2) }) };
     TEACHER_PANEL_STATE.cardsSub = 'bank';
     switchTeacherPanelSection('flashcards');
-  }));
+  })));
 }
 
 // ---------- Aluno ----------

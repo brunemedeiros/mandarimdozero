@@ -98,7 +98,7 @@ def gerar(fr):
             '<script src="../shared/i18n/pt-BR.js"></script>\n<!-- O /pt só tem site em inglês: o catálogo en entra já no carregamento (sem piscar português). -->\n<script src="../shared/i18n/en.js"></script>\n')
     for x in ('conjugation-data.js', 'conj-games.js', 'dictations.js', '../courses/fr-pt-BR/layer.js', '../shared/conj-games.js',
               '../shared/conjugacao.js', 'conj-config.js', '../shared/ditados.js', 'ditados-config.js', '../shared/desafios.js',
-              '../shared/desafios-telas.js', '../shared/desafios-admin.js', 'desafios-config.js'):
+              '../shared/desafios-telas.js', 'desafios-config.js'):
         s = rep(s, '<script src="%s"></script>\n' % x, '')
     if '<!-- challenges.js não é mais carregado' in s:
         i = s.index('<!-- challenges.js não é mais carregado')

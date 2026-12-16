@@ -17,6 +17,12 @@ check('revelar tela = 700ms', tok('mov-revelar-tela') === '700ms', tok('mov-reve
 check('cena = 1200ms', tok('mov-cena') === '1200ms', tok('mov-cena'));
 check('nomes antigos apontam para os novos', tok('mov-surgir') === 'var(--mov-revelar)' && tok('mov-entrar') === 'var(--mov-revelar)' && tok('mov-janela') === 'var(--mov-revelar-janela)');
 
+// Luz na borda = uma CENA (autora, 2026-12-15: encurtada de 1,85 s para 1,2 s; o Perfil ficou como estava).
+const luz = (mov.match(/\.btn\.mov-luz::after\{[^}]*\}/) || [''])[0];
+check('luz na borda termina junto com a cena (espera + volta = var(--mov-cena))', /animation:\s*mov-luz-volta calc\(var\(--mov-cena, 1200ms\) - 150ms\) [^;]* 150ms both;/.test(luz), luz);
+const luzMs = Number((fs.readFileSync(path.join(ROOT, 'shared/movimento.js'), 'utf8').match(/const MOV_LUZ_MS = (\d+);/) || [])[1]);
+check('a marca da luz sai logo depois da cena (MOV_LUZ_MS entre 1200 e 1500)', luzMs >= 1200 && luzMs <= 1500, luzMs);
+
 // Número solto de toque: transição de cor/fundo/borda/sombra/opacidade/transform entre 120 e 200 ms.
 // Ficam de fora de propósito: largura/altura (barras de progresso), aperto de botão abaixo de 120 ms e a janelinha de novidades saindo.
 const files = ['fr/index.html', 'zh/index.html', 'pt/index.html'];

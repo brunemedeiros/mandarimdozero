@@ -191,7 +191,7 @@ Prévia aprovada: artifact "Prévia: animações do Perfil". Tudo grátis. Mudan
 
 Pedido da autora: "Crie no Design System três durações com nome: toque (160 ms), revelar (250 ms para itens pequenos, até 700 ms para
 tela cheia) e cena (1,2 s). Depois aplique no app." Respostas dela às dúvidas: janelas e gavetas em 300 ms; "cena" criada sem mexer nas
-comemorações aprovadas (luz 1,9 s, contagem 0,9 s, Perfil, janela da sequência); menus (150 x 250 ms) e cartões (aprovados x 250 ms) em
+comemorações aprovadas (luz 1,9 s, encurtada para 1,2 s na sétima leva; contagem 0,9 s, Perfil, janela da sequência); menus (150 x 250 ms) e cartões (aprovados x 250 ms) em
 prévia antes de decidir (artifact "Durações com nome: prévias e onde mudou"). Tudo grátis. Mudança só de tempo: sem janela de novidades.
 
 - Tokens em `shared/movimento.css`: `--mov-toque` 160ms (era 120), `--mov-revelar` 250ms, `--mov-revelar-janela` 300ms,
@@ -217,3 +217,59 @@ Conserto só no teste: espera a janela abrir e fecha pelo botão (pt-BR) ou Esc 
 - Cartões: a 1ª prévia tinha `perspective` no bloco em volta além da `perspective()` da animação (giro em 3D dobrado) e cartão pequeno, e a
   autora achou exagerado. Prévia refeita com as regras e funções copiadas de `shared/movimento.css`/`.js` e o cartão do tamanho da Revisão;
   decisão da autora (2026-12-15): "Menu A, Cartões A", ficam os tempos aprovados (190 + 260 ms e 300 / 360 ms). Lembrete: virar e pilha só chegam ao site quando o PR #680 for mesclado.
+
+## 2026-12-16: Movimento e resposta no Banco de Revisão e na Revisão (pedido da Brune; prévia aprovada)
+
+Prévia: `docs/movimento-banco-revisao-previa.html`. Tudo em `shared/` (vale para fr, zh e pt). Mudança só visual: sem janela de novidades.
+- Cartões de listas (tabela de Decks da Revisão e itens do aluno no Banco) entram em cascata, 40 ms entre um e outro, só os 6 primeiros esperam, 240 ms, sobem 8 px, ease-out. Só na 1ª abertura da lista por visita (`movCascataCartoes`, `shared/movimento.js`; classe `.mov-cartao`).
+- Botões (`.grade-btn`, `.rb-btn`, `.rb-big`, `.rb-fchip`, `.btn` da Revisão e do Banco): encolhem a 96% em 120 ms e voltam em 150 ms sem mola (propriedade `scale`; sai o `translateY(2px)` do aperto, a base escura de 3px continua).
+- Menus e balõezinhos: 95% a 100% em 200 ms (ease-out); fecham em 150 ms (ease-in). Curvas novas: `--mov-ease-out`, `--mov-ease-in`.
+- Giro do cartão do Modo aula: a Brune escolheu manter como estava (190 + 260 ms). Reduzir movimento: nada anima.
+- Teste: `tests/animacoes/test_movimento_banco_revisao.js` (36/36).
+
+## Oitava leva: cinco lugares novos (2026-12-16)
+
+Prévia "6 lugares novos para animação" (artifact privado, telas copiadas do site com nomes inventados, Hoje x Proposta). Decisão da autora:
+"Implemente todos menos o Painel e numero 2 sem tremidinha". Tudo grátis; só visual, sem janela de novidades. Tudo em `shared/` (fr, zh e pt).
+
+1. **Ranking, você subiu** (`movRankingSubiu`, chamada por `animateOwnRowRankChange` em `shared/leaderboard.js`): a sua linha começa no lugar
+   antigo e desliza até o novo, quem foi passado desce um degrau e o número da posição muda a cada pessoa passada (medalha no pódio). Uma
+   CENA (300 ms de espera + 900 ms). No máximo 4 degraus de deslize (subida maior que 4 posições: o número sai da posição antiga, pula para 4 acima da nova e conta o resto). Desceu: o deslize simples
+   que já existia. Correção da prévia: a coluna "Hoje" mostrava a linha parada, mas o site já tinha esse deslize simples só da sua linha, no ranking Geral.
+2. **"Você escreveu"** (`.painel-resposta .pr-sua .typed-attempt` e o erro da lição `.wrong-feedback .typed-attempt`): varrido da esquerda para
+   a direita (máscara, REVELAR 250 ms depois de 160 ms). Sem tremer (decisão da autora). A lista "O que foi digitado ao errar" do Banco fica parada.
+   Na prévia era letra a letra; no site virou um varrido com a mesma duração, que dá o mesmo efeito sem reescrever o texto em pedaços.
+3. **Ponto de verificação / Teste de Nível aprovado** (`renderModuleCompleteScreen`, `shared/core/modulos-niveis.js` numera as linhas com `--mov-i`):
+   as linhas de "Agora você já sabe" sobem e cada ✓ carimba (300 ms), 80 ms depois do anterior, a partir de 450 ms. A nota já contava e o
+   troféu já carimbava antes.
+4. **Cutucar** (`friendsNudge`, `shared/friends.js`): o botão afunda no toque (`movAperto`, TOQUE); "Cutucado" entra com um pulinho e a
+   mãozinha (`.friend-nudged-mao`) acena por 0,5 s (`--mov-aceno`).
+5. **Sino** (`renderNotificationBellBadge` e `renderNotificationDropdown`, `shared/notifications.js`): quando o número SOBE com o site aberto, ele
+   pula e o sino balança (0,6 s, `--mov-balanco`); a primeira contagem ao entrar não anima. Ao abrir, o grupo e os avisos entram como os cartões
+   de uma lista (`movCascataItens`, a mesma peça `.mov-cartao` da leva "Movimento e resposta").
+
+Tokens novos no `:root` de `shared/movimento.css`: `--mov-check-inicio`, `--mov-check-passo`, `--mov-aceno`, `--mov-balanco`. Guia do Design System:
+uma peça para cada lugar, com demonstração ao vivo ("Ver de novo") e GIF gravado (`shared/painel/movimento-gifs/ranking`, `voce-escreveu`,
+`ponto-verificacao`, `cutucar` e `sino`, pedido da autora: "grave gifs"). O sino do site passou a ser achado pela classe `.notifications-pill`
+(a mesma nos 3 sites), para a demonstração do guia usar a mesma regra. O gravador (`scripts/movimento-gifs.js`) ganhou `SO=nome,nome` (grava
+só alguns), começa do zero cada animação que nasce no meio da gravação e espera todos os GIFs da página carregarem antes de medir (sem isso o
+quadro saía deslocado). Guarda: `tests/animacoes/test_cinco_lugares.js` (fr, zh e pt, com "menos movimento").
+
+**Troféu sem rolagem de lado** (mesmo dia, prévia "Troféu do Ponto de verificação: hoje x consertado", artifact privado; aprovada pela autora):
+o carimbo do 🏆 da tela de aprovado (`iconStampIn`, começa em 2,4x) aumentava uma faixa da largura da tela inteira, e no computador a página ficava
+256 px mais larga que a janela por um instante (no Windows, barra de rolagem de lado piscando; no celular, 0 px). Conserto: `.module-complete-icon`
+só da largura do troféu (`width: fit-content`, centralizada) em `shared/modulos-niveis.css`; a tela final ficou igual pixel por pixel. O ✅ do fim de
+lição (`iconPopIn`, 1,25x) não passa da borda e ficou como estava. Guarda: `tests/animacoes/test_trofeu_sem_rolagem.js` (fr, zh e pt, computador e
+iPhone SE; 30/30, e 21/30 com o CSS antigo).
+
+## Sétima leva: luz na borda em 1,2 s (2026-12-15)
+
+Prévia lado a lado "luz e Perfil, hoje x 1,2 s" (artifact privado, código de verdade do site, medido na página: luz 1,85 s x 1,20 s;
+Perfil 2,10 s x 1,15 s). Decisão da autora: "Encurte a luz para 1,2 s e mantenha o Perfil como está." Tudo grátis; só visual, sem janela.
+
+- `.btn.mov-luz::after` (`shared/movimento.css`): 150 ms de espera + `calc(var(--mov-cena) - 150ms)` de volta (antes 350 ms + 1,5 s).
+  `MOV_LUZ_MS` (`shared/movimento.js`, quando a marca sai) de 1900 para 1300. Vale para a faixa da professora e o "Ativar avisos".
+- Perfil, números que contam e janela da sequência continuam como estavam (cenas aprovadas).
+- Guia do Design System: a luz saiu da lista de exceções e a peça "Luz na borda" diz que dura uma cena; `luz.gif` regravado (1,25 s).
+- Guarda: `tests/animacoes/test_duracoes.js` confere que a luz termina junto com `--mov-cena` e que `MOV_LUZ_MS` fica entre 1200 e 1500
+  (9/9); `tests/animacoes/test_luz_cascata_numeros.js` confere no navegador 0,15 s + 1,05 s em fr, zh e pt (63/63).

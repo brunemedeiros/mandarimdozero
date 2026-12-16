@@ -100,7 +100,9 @@
 .level-test-card.level-test-highlight{ animation: levelTestPulse 1s ease-out 3; }
 /* ---------- Tela de conclusão de módulo/nível (checkpoint / teste de nível) ---------- */
 .module-complete{ text-align:center; padding: 20px 4px; }
-.module-complete-icon{ font-size:52px; margin-bottom:8px; }
+/* Caixa só da largura do troféu (2026-12-16): o carimbo (iconStampIn, scale 2.4) aumentava uma faixa da largura da tela inteira e
+   a página ficava 256 px mais larga no computador por um instante. Guarda: tests/animacoes/test_trofeu_sem_rolagem.js. */
+.module-complete-icon{ font-size:52px; margin-bottom:8px; width:fit-content; margin-left:auto; margin-right:auto; }
 .module-complete h2{ margin:0 0 4px; font-size:22px; }
 .module-complete-sub{ margin:0 0 18px; color: var(--ink-soft); font-size:13.5px; font-weight:700; }
 .module-skills{ text-align:left; background: var(--paper); border:1px solid var(--paper-line); border-radius: var(--radius); padding:6px 0; }

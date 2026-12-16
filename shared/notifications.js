@@ -267,9 +267,23 @@ async function refreshNotificationUnreadCount(){
   renderNotificationBellBadge();
 }
 
+// Último número mostrado no sino: quando ele SOBE (aviso novo com o site aberto), o número dá um pulinho e o sino balança
+// (shared/movimento.css, .mov-sino-novo; autora, 2026-12-16). A primeira contagem ao entrar não anima.
+let NOTIFICATION_BADGE_SHOWN = null;
 function renderNotificationBellBadge(){
   const badge = document.getElementById('notifications-badge');
   if (!badge) return;
+  const subiu = NOTIFICATION_BADGE_SHOWN !== null && NOTIFICATION_UNREAD_COUNT > NOTIFICATION_BADGE_SHOWN;
+  NOTIFICATION_BADGE_SHOWN = NOTIFICATION_UNREAD_COUNT;
+  const sino = document.getElementById('notifications-topbar-btn');
+  if (subiu && sino && !(typeof movCalmo === 'function' && movCalmo())){
+    sino.classList.remove('mov-sino-novo');
+    void sino.offsetWidth; // recomeça a animação se outro aviso chegar no meio
+    sino.classList.add('mov-sino-novo');
+    clearTimeout(renderNotificationBellBadge.timer);
+    renderNotificationBellBadge.timer = setTimeout(() => sino.classList.remove('mov-sino-novo'),
+      typeof movMs === 'function' ? movMs('--mov-revelar-janela', 300) * 2 + 100 : 700);
+  }
   if (NOTIFICATION_UNREAD_COUNT > 0){
     badge.textContent = NOTIFICATION_UNREAD_COUNT > 9 ? '9+' : String(NOTIFICATION_UNREAD_COUNT);
     badge.style.display = 'flex';
@@ -339,6 +353,8 @@ async function renderNotificationDropdown(){
       ${unread ? `<button type="button" class="p-selo p-selo--info notification-unread-dot" data-mark-read="${n.id}" ${twin} title="${escapeHTML(t('notif.markOne'))}" aria-label="${escapeHTML(t('notif.new') + ': ' + t('notif.markOne'))}">${escapeHTML(t('notif.new'))}</button>` : ''}
     </li>`;
   }).join('') + (open ? '</ul>' : '');
+  // Os grupos e os avisos entram um depois do outro, a cada abertura (a peça dos cartões, shared/movimento.js).
+  if (typeof movCascataItens === 'function') movCascataItens(list.querySelectorAll('.notification-group, .notification-row'));
 
   // A bolinha marca só aquele aviso como lido, sem abrir nada.
   list.querySelectorAll('[data-mark-read]').forEach(dot => {
