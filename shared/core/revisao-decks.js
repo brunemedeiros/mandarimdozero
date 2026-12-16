@@ -395,6 +395,9 @@ let appIconCountTimer = null;
 function updateAppIconCount(){
   if (typeof navigator === 'undefined' || typeof navigator.setAppBadge !== 'function') return;
   if (typeof CARDS_READY_FOR_MISSIONS === 'undefined' || !CARDS_READY_FOR_MISSIONS) return;
+  // P-169: busca de cartões que falhou (sem internet, erro do servidor) daria 0 e apagaria um número certo; mesma trava
+  // das missões (swapImpossibleRevisaoMission em shared/core/estado-trilha-desafios.js).
+  if (typeof cardOriginsWithFailedFetch === 'function' && cardOriginsWithFailedFetch().length) return;
   let n = 0;
   try { n = classReviewTodayCount(); } catch (e) { return; }
   const done = n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge();
@@ -406,6 +409,9 @@ function scheduleAppIconCount(){
   appIconCountTimer = setTimeout(() => { appIconCountTimer = null; updateAppIconCount(); }, 800);
 }
 function clearAppIconCount(){
+  // P-170: cancela a atualização agendada por um salvamento logo antes de sair da conta; senão ela regravaria o número
+  // de quem saiu.
+  if (appIconCountTimer){ clearTimeout(appIconCountTimer); appIconCountTimer = null; }
   if (typeof navigator === 'undefined' || typeof navigator.clearAppBadge !== 'function') return;
   const done = navigator.clearAppBadge();
   if (done && typeof done.catch === 'function') done.catch(() => {});

@@ -79,6 +79,15 @@ check('fim do carregamento atualiza o número', /maybeShowReviewReminder\(\);\s*
     await ev(() => { window.__badge = []; CARDS_READY_FOR_MISSIONS = false; updateAppIconCount(); CARDS_READY_FOR_MISSIONS = true; });
     L('antes de os cartões carregarem não mexe no número', (await ev(() => window.__badge.length)) === 0);
 
+    // P-169: busca de cartões que falhou: não mexe (daria 0 e apagaria o número certo)
+    await ev(() => { window.__badge = []; CARD_FETCH_FAILED.teacher = true; updateAppIconCount(); CARD_FETCH_FAILED.teacher = false; });
+    L('P-169: busca de cartões falhou, não mexe no número', (await ev(() => window.__badge.length)) === 0, await ev(() => window.__badge));
+
+    // P-170: salvamento logo antes de sair da conta: a atualização agendada é cancelada e o número fica apagado
+    await ev(() => { STATE.cards.filter(c => c.origin === 'teacher').forEach(c => Object.assign(c, { due: Date.now() - 86400000 })); window.__badge = []; scheduleAppIconCount(); clearAppIconCount(); });
+    await page.waitForTimeout(1100);
+    L('P-170: sair da conta cancela a atualização agendada', JSON.stringify(await ev(() => window.__badge)) === '[["clear"]]', await ev(() => window.__badge));
+
     // navegador sem o recurso (ou que recusa): nenhum erro
     const semRecurso = await ev(async () => {
       try {
