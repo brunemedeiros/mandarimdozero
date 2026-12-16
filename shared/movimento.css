@@ -367,3 +367,58 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
   .profile-lang-bar > .mov-encher, .pp-carimbo.mov-carimbo-cai, .pp-carimbo.mov-carimbo-cai::after, .selo.mov-selo-sobe, .selo.mov-selo-novo,
   .selo .selo-borda path[pathLength], .mov-selo-tag{ animation:none !important; }
 }
+
+/* ==========================================================================
+   Cinco lugares novos (autora, 2026-12-16; prévia aprovada "6 lugares novos para animação", sem o Painel e
+   sem a tremidinha na palavra errada). Vale para fr, zh e pt. JS em movimento.js (movRankingSubiu, movAperto)
+   e nos arquivos de cada tela. Registro: docs/historico/38-animacoes.md.
+   ========================================================================== */
+:root{
+  --mov-check-inicio: 450ms;    /* Ponto de verificação aprovado: a lista "Agora você já sabe" começa depois do troféu */
+  --mov-check-passo: 80ms;      /* e cada linha entra um pouco depois da anterior (só as 8 primeiras esperam) */
+  --mov-aceno: calc(2 * var(--mov-revelar));          /* a mãozinha do "Cutucado" acena (0,5 s) */
+  --mov-balanco: calc(2 * var(--mov-revelar-janela)); /* o sino balança quando chega aviso novo (0,6 s) */
+}
+
+/* ---------- 2. "Você escreveu" aparece num varrido rápido, da esquerda para a direita ----------
+   Só no painel de resposta (Revisão, Desafios, Jogos) e no erro da lição; a lista do Banco fica parada.
+   Sem tremer: a palavra errada só fica vermelha (decisão da autora). */
+.painel-resposta .pr-sua .typed-attempt, .wrong-feedback .typed-attempt{
+  -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%); mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  -webkit-mask-size: 220% 100%; mask-size: 220% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0; mask-position: 0 0;
+  animation: mov-varrer var(--mov-revelar) ease-out var(--mov-toque) both;
+}
+@keyframes mov-varrer{ from{ -webkit-mask-position: 100% 0; mask-position: 100% 0; } to{ -webkit-mask-position: 0 0; mask-position: 0 0; } }
+
+/* ---------- 3. Ponto de verificação / Teste de Nível aprovado: os ✓ carimbam um por um ----------
+   (A nota já contava e o troféu já carimbava antes: shared/modulos-niveis.css.) --mov-i vem do HTML de modulos-niveis.js. */
+.module-complete .module-skill-item{
+  animation: mov-entrar var(--mov-revelar) var(--mov-curva-entrar) both;
+  animation-delay: calc(var(--mov-check-inicio) + min(var(--mov-i, 0), 7) * var(--mov-check-passo));
+}
+.module-complete .module-skill-check{
+  animation: mov-check-carimbo var(--mov-revelar-janela) var(--mov-curva-entrar) both;
+  animation-delay: calc(var(--mov-check-inicio) + var(--mov-check-passo) + min(var(--mov-i, 0), 7) * var(--mov-check-passo));
+}
+@keyframes mov-check-carimbo{ 0%{ opacity:0; scale:1.8; rotate:-14deg; } 60%{ opacity:1; scale:.9; rotate:3deg; } 100%{ scale:1; rotate:0deg; } }
+
+/* ---------- 4. Cutucar: o botão afunda (movAperto), vira "Cutucado" com um pulinho e a mãozinha acena ---------- */
+.friend-nudged.mov-cutucou{ display:inline-block; animation: mov-pulinho var(--mov-revelar) var(--mov-curva-entrar) both; }
+.friend-nudged-mao{ display:inline-block; }
+.friend-nudged.mov-cutucou .friend-nudged-mao{ transform-origin:70% 85%; animation: mov-aceno var(--mov-aceno) ease-in-out calc(var(--mov-revelar) / 2); }
+@keyframes mov-pulinho{ 0%{ opacity:0; scale:.6; } 70%{ opacity:1; scale:1.08; } 100%{ scale:1; } }
+@keyframes mov-aceno{ 20%{ rotate:22deg; } 40%{ rotate:-12deg; } 60%{ rotate:18deg; } 80%{ rotate:-6deg; } }
+
+/* ---------- 5. Sino: aviso novo faz o número dar um pulinho e o sino balançar; ao abrir, os avisos entram em cascata ----------
+   A cascata usa a peça dos cartões (.mov-cartao, "Movimento e resposta"). */
+#notifications-topbar-btn.mov-sino-novo > .notifications-badge{ animation: mov-pulo-numero var(--mov-revelar) ease-out; }
+#notifications-topbar-btn.mov-sino-novo > .emo{ display:inline-block; transform-origin:50% 10%; animation: mov-balanco var(--mov-balanco) ease-in-out; }
+@keyframes mov-pulo-numero{ 50%{ scale:1.45; } }
+@keyframes mov-balanco{ 20%{ rotate:16deg; } 40%{ rotate:-12deg; } 60%{ rotate:8deg; } 80%{ rotate:-4deg; } }
+
+@media (prefers-reduced-motion: reduce){
+  .painel-resposta .pr-sua .typed-attempt, .wrong-feedback .typed-attempt{ animation:none !important; -webkit-mask-image:none; mask-image:none; }
+  .module-complete .module-skill-item, .module-complete .module-skill-check, .friend-nudged.mov-cutucou, .friend-nudged.mov-cutucou .friend-nudged-mao,
+  #notifications-topbar-btn.mov-sino-novo > .notifications-badge, #notifications-topbar-btn.mov-sino-novo > .emo{ animation:none !important; }
+}

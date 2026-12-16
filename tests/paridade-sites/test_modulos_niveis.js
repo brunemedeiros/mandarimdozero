@@ -234,7 +234,9 @@ async function fingerprint(browser, root){
         .replace(/(class=\\"unit-block[^"\\]*\bskipped\b[\s\S]*?<div class=\\"ub-frac\\">)[^<]*(<\/div>)/g, '$1$2')
         .replace(/(tm-status\\">Pulada<\/div>[\s\S]*?)<p class=\\"tm-line\\">\d+ de \d+ lições? concluídas?<\/p>/g, '$1');
       if (k === 'a2_desativado') continue; // só existe a partir de 2026-12-04; conferido abaixo
-      const a = etapa7(etapa6(norm(antes[k]))), b = norm(depois[k]).replace(/(data-level=\\"A2\\") disabled(=\\"\\")?/g, '$1'); // A2 desativado (2026-12-04) // etapa7: vocabulário (2026-10-31)
+      const a = etapa7(etapa6(norm(antes[k]))), b = norm(depois[k]).replace(/(data-level=\\"A2\\") disabled(=\\"\\")?/g, '$1') // A2 desativado (2026-12-04) // etapa7: vocabulário (2026-10-31)
+        // os ✓ de "Agora você já sabe" carimbam um por um (autora, 2026-12-16; docs/historico/38-animacoes.md, oitava leva): a linha ganha --mov-i
+        .replace(/(class=\\"module-skill-item\\") style=\\"--mov-i:\d+\\"/g, '$1');
       if (a === b){ iguais++; passed++; continue; }
       let i = 0; while (i < a.length && a[i] === b[i]) i++;
       check('igual ao fr de antes: ' + k, false, { antes: a.slice(Math.max(0, i - 120), i + 200), depois: (b || '').slice(Math.max(0, i - 120), i + 200) });

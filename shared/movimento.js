@@ -68,7 +68,12 @@ function movCascata(raiz){
 const MOV_CARTAO_MAX = 40;
 function movCascataCartoes(raiz){
   if (!raiz || movCalmo()) return true;
-  const itens = movVisiveis(raiz).slice(0, MOV_CARTAO_MAX).filter(c => {
+  return movCascataItens(movVisiveis(raiz));
+}
+// A mesma cascata para uma lista já escolhida (ex.: grupos e avisos do sino, que ficam em mais de uma <ul>).
+function movCascataItens(lista){
+  if (movCalmo()) return true;
+  const itens = [...lista].slice(0, MOV_CARTAO_MAX).filter(c => {
     try { return getComputedStyle(c).animationName === 'none'; } catch (e) { return false; }
   });
   if (itens.length < 2) return false;
@@ -295,4 +300,69 @@ function movPerfilAbrir(wrap){
   // As marcas saem no fim (a etiqueta "Nova!" fica até a próxima vez que o Perfil for desenhado).
   setTimeout(() => marcados.forEach(([el, cls, vars]) => { el.classList.remove(cls); vars.forEach(k => el.style.removeProperty(k)); }),
     MOV_PERFIL_MS + novos.length * 300);
+}
+
+
+/* ---------- Cinco lugares novos (autora, 2026-12-16; desenho em movimento.css) ---------- */
+// Lê um tempo do :root (ex.: '--mov-cena' -> 1200), para o JS seguir os tokens em vez de número solto.
+function movMs(nome, padrao){
+  try {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+    const m = v.match(/^([\d.]+)(ms|s)$/);
+    if (m) return parseFloat(m[1]) * (m[2] === 's' ? 1000 : 1);
+  } catch (e) {}
+  return padrao;
+}
+function movCurva(){
+  try { return getComputedStyle(document.documentElement).getPropertyValue('--mov-curva-entrar').trim() || 'ease-out'; } catch (e) { return 'ease-out'; }
+}
+
+// Botão que afunda no toque (TOQUE, 160 ms): para ações que trocam o botão por outra coisa logo depois (ex.: Cutucar).
+function movAperto(btn){
+  if (!btn || movCalmo() || typeof btn.animate !== 'function') return;
+  btn.animate([{ transform: 'none' }, { transform: 'scale(.94) translateY(2px)' }, { transform: 'none' }],
+    { duration: movMs('--mov-toque', 160), easing: 'ease-out' });
+}
+
+/* 1. Ranking: você subiu de posição. A sua linha começa onde estava e desliza até o lugar novo, passando pelos outros, que
+   descem um degrau; o número da posição acompanha a cada pessoa passada. Dura uma CENA (espera de 0,3 s + deslize).
+   Mostra no máximo 4 degraus de deslize (subida maior: os números contam do mesmo jeito). Devolve false se não animou. */
+const MOV_RANK_MAX_LINHAS = 4;
+function movRankingSubiu(meRow, posAntes, posAgora, rotulo){
+  const passos = posAntes - posAgora;
+  if (!meRow || !meRow.parentElement || movCalmo() || !(passos > 0) || typeof meRow.animate !== 'function') return false;
+  const rows = [...meRow.parentElement.children].filter(r => r.classList.contains('leaderboard-row'));
+  const i = rows.indexOf(meRow);
+  const outros = rows.slice(i + 1, i + 1 + Math.min(passos, MOV_RANK_MAX_LINHAS));
+  const k = outros.length;
+  if (!k) return false;
+  const meR = meRow.getBoundingClientRect(), cs = getComputedStyle(meRow);
+  const dist = outros[k - 1].getBoundingClientRect().bottom - meR.bottom;
+  const degrau = meR.height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+  const espera = movMs('--mov-revelar-janela', 300), dur = movMs('--mov-cena', 1200) - espera, curva = movCurva();
+  const o = { duration: dur, delay: espera, easing: curva, fill: 'backwards' };
+  meRow.animate([
+    { transform: `translateY(${dist}px)`, filter: 'drop-shadow(0 0 0 rgba(0,0,0,0))' },
+    { offset: .45, transform: `translateY(${dist * .35}px) scale(1.03)`, filter: 'drop-shadow(0 10px 14px rgba(0,0,0,.18))' },
+    { transform: 'none', filter: 'drop-shadow(0 0 0 rgba(0,0,0,0))' }], o);
+  outros.forEach(r => r.animate([{ transform: `translateY(${-degrau}px)` }, { transform: 'none' }], o));
+  // Números: quem foi passado mostra a posição de antes (um a menos) até ser passado; a sua conta de posAntes até posAgora.
+  const rk = r => r.querySelector('.leaderboard-rank');
+  const rot = n => (typeof rotulo === 'function' ? rotulo(n) : n);
+  const finais = outros.map(r => rk(r) && rk(r).innerHTML), meuFinal = rk(meRow) && rk(meRow).innerHTML;
+  if (!rk(meRow) || finais.some(f => f == null)) return true;
+  outros.forEach((r, m) => { rk(r).textContent = rot(posAgora + m); });
+  rk(meRow).textContent = rot(posAntes);
+  // A curva começa rápida: a linha passa pela j-ésima pessoa (de baixo para cima) quando já andou (j - 0,5)/k do caminho.
+  // Inversa aproximada de "ease-out" cúbica: t = 1 - (1 - fração)^(1/3).
+  for (let j = 1; j <= k; j++){
+    const t = 1 - Math.pow(1 - (j - 0.5) / k, 1 / 3);
+    setTimeout(() => {
+      if (!meRow.isConnected) return;
+      const m = k - j; // quem fica logo abaixo da posição nova é o último a ser passado
+      rk(outros[m]).innerHTML = finais[m];
+      if (j === k) rk(meRow).innerHTML = meuFinal; else rk(meRow).textContent = rot(posAgora + k - j);
+    }, espera + dur * t);
+  }
+  return true;
 }

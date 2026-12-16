@@ -227,6 +227,30 @@ Prévia: `docs/movimento-banco-revisao-previa.html`. Tudo em `shared/` (vale par
 - Giro do cartão do Modo aula: a Brune escolheu manter como estava (190 + 260 ms). Reduzir movimento: nada anima.
 - Teste: `tests/animacoes/test_movimento_banco_revisao.js` (36/36).
 
+## Oitava leva: cinco lugares novos (2026-12-16)
+
+Prévia "6 lugares novos para animação" (artifact privado, telas copiadas do site com nomes inventados, Hoje x Proposta). Decisão da autora:
+"Implemente todos menos o Painel e numero 2 sem tremidinha". Tudo grátis; só visual, sem janela de novidades. Tudo em `shared/` (fr, zh e pt).
+
+1. **Ranking, você subiu** (`movRankingSubiu`, chamada por `animateOwnRowRankChange` em `shared/leaderboard.js`): a sua linha começa no lugar
+   antigo e desliza até o novo, quem foi passado desce um degrau e o número da posição muda a cada pessoa passada (medalha no pódio). Uma
+   CENA (300 ms de espera + 900 ms). No máximo 4 degraus de deslize (subida maior que 4 posições: o número sai da posição antiga, pula para 4 acima da nova e conta o resto). Desceu: o deslize simples
+   que já existia. Correção da prévia: a coluna "Hoje" mostrava a linha parada, mas o site já tinha esse deslize simples só da sua linha, no ranking Geral.
+2. **"Você escreveu"** (`.painel-resposta .pr-sua .typed-attempt` e o erro da lição `.wrong-feedback .typed-attempt`): varrido da esquerda para
+   a direita (máscara, REVELAR 250 ms depois de 160 ms). Sem tremer (decisão da autora). A lista "O que foi digitado ao errar" do Banco fica parada.
+   Na prévia era letra a letra; no site virou um varrido com a mesma duração, que dá o mesmo efeito sem reescrever o texto em pedaços.
+3. **Ponto de verificação / Teste de Nível aprovado** (`renderModuleCompleteScreen`, `shared/core/modulos-niveis.js` numera as linhas com `--mov-i`):
+   as linhas de "Agora você já sabe" sobem e cada ✓ carimba (300 ms), 80 ms depois do anterior, a partir de 450 ms. A nota já contava e o
+   troféu já carimbava antes.
+4. **Cutucar** (`friendsNudge`, `shared/friends.js`): o botão afunda no toque (`movAperto`, TOQUE); "Cutucado" entra com um pulinho e a
+   mãozinha (`.friend-nudged-mao`) acena por 0,5 s (`--mov-aceno`).
+5. **Sino** (`renderNotificationBellBadge` e `renderNotificationDropdown`, `shared/notifications.js`): quando o número SOBE com o site aberto, ele
+   pula e o sino balança (0,6 s, `--mov-balanco`); a primeira contagem ao entrar não anima. Ao abrir, o grupo e os avisos entram como os cartões
+   de uma lista (`movCascataItens`, a mesma peça `.mov-cartao` da leva "Movimento e resposta").
+
+Tokens novos no `:root` de `shared/movimento.css`: `--mov-check-inicio`, `--mov-check-passo`, `--mov-aceno`, `--mov-balanco`. Guia do Design System:
+peça "Cinco lugares pequenos". Guarda: `tests/animacoes/test_cinco_lugares.js` (fr, zh e pt, com "menos movimento").
+
 ## Sétima leva: luz na borda em 1,2 s (2026-12-15)
 
 Prévia lado a lado "luz e Perfil, hoje x 1,2 s" (artifact privado, código de verdade do site, medido na página: luz 1,85 s x 1,20 s;
