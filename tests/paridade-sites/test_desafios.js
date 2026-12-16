@@ -128,7 +128,8 @@ async function fingerprint(browser, root, keys){
     });
     return r.join('\n');
   });
-  // Complete a frase
+  // Complete a frase (clozeGrammarBlanksText é do arquivo da admin, que só vem quando é pedido; 2026-12-14)
+  await page.evaluate(() => typeof garantirDesafiosAdmin === 'function' ? garantirDesafiosAdmin() : null); // versão antiga já tem
   out.cloze = await page.evaluate(() => {
     const r = [];
     const prod = (lists) => lists.reduce((acc, l) => acc.flatMap(a => l.map(x => a.concat([x]))), [[]]);
