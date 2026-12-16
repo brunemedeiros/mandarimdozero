@@ -52,7 +52,6 @@ Atualizado em: 16/12
 - [P-144] [desde 11/12] [Leve] #646 · o plano guardado em `localStorage` (`onboarding-plan`) vale 3 dias e só no aparelho: quem confirma o e-mail em outro aparelho perde o plano em silêncio · `shared/wizard.js:~506` · resolvido quando a autora aceitar ou o plano for guardado na conta
 
 ## Conversa "Cadastro de alunos e Google Agenda" (#689) · https://claude.ai/code/session_01KTCF2mBzG2M8vbE4BSoP42
-- [P-160] [desde 15/12] [Severo já no ar] #689 · o PR diz que a `182_gcal_delete_cancelled_lesson` está na produção (14/12, SQL Editor), mas `list_migrations` da produção termina na 178 (`20261212052449`); só o Staging tem a 182. Se a função não existe, o botão "Apagar a aula" falha na tela da professora · `shared/supabase_migrations/182_gcal_delete_cancelled_lesson.sql`, `CLAUDE.md` (Estado atual) · resolvido quando a 182 aparecer no `list_migrations` da produção (ou a autora confirmar que aplicou e a versão for anotada)
 - [P-161] [desde 15/12] [Médio] #689 · "Apagar a aula" não confere se outra cópia do mesmo evento (outra agenda lida) continua ativa: se o evento saiu só de uma agenda e segue na outra, a aula (assunto, dever, presença, linha do Notion) é apagada mesmo vindo a acontecer · `shared/supabase_migrations/182_gcal_delete_cancelled_lesson.sql:19-22`, `tests/aulas-presenca/test_182.sql` (não cobre) · resolvido quando recusar/avisar com cópia ativa e houver teste
 - [P-162] [desde 15/12] [Médio] #689 · aula vazia com comentário de aluna no aviso do Mural é apagada sem confirmação e o comentário some da tela (`_mural_ref` devolve null); os dados ficam órfãos · `182_gcal_delete_cancelled_lesson.sql:27-31` · resolvido quando comentário no aviso exigir confirmação
 - [P-163] [desde 15/12] [Leve] #689 · a limpeza da Parte 3 apagou a aula 731 (Rachel, 10/12) conferindo só assunto e presença (não `homework`/`notes`/`observations`/`skills`) e descartou a linha do Notion 643 por id fixo; não conferido na produção que a 643 era da "Aula 11 -" e que a aula 1222 manteve o vínculo do Notion · `docs/rollout-sql/2026-12-14-182-e-limpeza-aulas.sql:56-66` · resolvido quando a produção confirmar
@@ -83,10 +82,10 @@ Atualizado em: 16/12
 - (11/12) #658/#654: conferir na produção se há outra conta de professora sem a permissão `review_bank` (a 181 tranca a aba Alunos para ela) e se `my_class_links` e `_gcal_materialize` ao vivo batem com os arquivos 176/181.
 - (11/12) #644: conferir na produção se `get_teacher_student_overview` é igual à 173 e se `review_bank_requests.decision_note` existe.
 
-- (16/12) P-160: a produção ainda não lista a `182_gcal_delete_cancelled_lesson` (só a 183); conferir se a função `google_calendar_delete_lesson` existe (SQL Editor não registra no list_migrations).
 - (15/12) #693: conferir se o manifest/escopo do PWA separa /fr, /zh e /pt (senão o número de um site aparece no ícone dos outros).
 
 ## Resolvidas (ficam 7 dias e saem)
+- [P-160] resolvida em 16/12 · #689 · alarme falso: a 182 foi aplicada pelo SQL Editor (não entra no `list_migrations`); `google_calendar_delete_lesson` existe na produção, security definer, `search_path=public`, execute para authenticated, corpo igual ao do repositório (só muda a quebra de linha CRLF); conferido em 15/12
 - [P-137] resolvida em 16/12 · #674 · lê só o servidor, sem loadState (mas ver P-172)
 - [P-146] resolvida em 16/12 · #697 · linha do Estado atual corrigida
 - [P-147] resolvida em 16/12 · #697 · run.sh aplica a 176 e test_145 olha decision_note
