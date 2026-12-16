@@ -255,6 +255,13 @@ uma peça para cada lugar, com demonstração ao vivo ("Ver de novo") e GIF grav
 só alguns), começa do zero cada animação que nasce no meio da gravação e espera todos os GIFs da página carregarem antes de medir (sem isso o
 quadro saía deslocado). Guarda: `tests/animacoes/test_cinco_lugares.js` (fr, zh e pt, com "menos movimento").
 
+**Troféu sem rolagem de lado** (mesmo dia, prévia "Troféu do Ponto de verificação: hoje x consertado", artifact privado; aprovada pela autora):
+o carimbo do 🏆 da tela de aprovado (`iconStampIn`, começa em 2,4x) aumentava uma faixa da largura da tela inteira, e no computador a página ficava
+256 px mais larga que a janela por um instante (no Windows, barra de rolagem de lado piscando; no celular, 0 px). Conserto: `.module-complete-icon`
+só da largura do troféu (`width: fit-content`, centralizada) em `shared/modulos-niveis.css`; a tela final ficou igual pixel por pixel. O ✅ do fim de
+lição (`iconPopIn`, 1,25x) não passa da borda e ficou como estava. Guarda: `tests/animacoes/test_trofeu_sem_rolagem.js` (fr, zh e pt, computador e
+iPhone SE; 30/30, e 21/30 com o CSS antigo).
+
 ## Sétima leva: luz na borda em 1,2 s (2026-12-15)
 
 Prévia lado a lado "luz e Perfil, hoje x 1,2 s" (artifact privado, código de verdade do site, medido na página: luz 1,85 s x 1,20 s;
