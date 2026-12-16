@@ -218,6 +218,15 @@ Conserto só no teste: espera a janela abrir e fecha pelo botão (pt-BR) ou Esc 
   autora achou exagerado. Prévia refeita com as regras e funções copiadas de `shared/movimento.css`/`.js` e o cartão do tamanho da Revisão;
   decisão da autora (2026-12-15): "Menu A, Cartões A", ficam os tempos aprovados (190 + 260 ms e 300 / 360 ms). Lembrete: virar e pilha só chegam ao site quando o PR #680 for mesclado.
 
+## 2026-12-16: Movimento e resposta no Banco de Revisão e na Revisão (pedido da Brune; prévia aprovada)
+
+Prévia: `docs/movimento-banco-revisao-previa.html`. Tudo em `shared/` (vale para fr, zh e pt). Mudança só visual: sem janela de novidades.
+- Cartões de listas (tabela de Decks da Revisão e itens do aluno no Banco) entram em cascata, 40 ms entre um e outro, só os 6 primeiros esperam, 240 ms, sobem 8 px, ease-out. Só na 1ª abertura da lista por visita (`movCascataCartoes`, `shared/movimento.js`; classe `.mov-cartao`).
+- Botões (`.grade-btn`, `.rb-btn`, `.rb-big`, `.rb-fchip`, `.btn` da Revisão e do Banco): encolhem a 96% em 120 ms e voltam em 150 ms sem mola (propriedade `scale`; sai o `translateY(2px)` do aperto, a base escura de 3px continua).
+- Menus e balõezinhos: 95% a 100% em 200 ms (ease-out); fecham em 150 ms (ease-in). Curvas novas: `--mov-ease-out`, `--mov-ease-in`.
+- Giro do cartão do Modo aula: a Brune escolheu manter como estava (190 + 260 ms). Reduzir movimento: nada anima.
+- Teste: `tests/animacoes/test_movimento_banco_revisao.js` (36/36).
+
 ## Sétima leva: luz na borda em 1,2 s (2026-12-15)
 
 Prévia lado a lado "luz e Perfil, hoje x 1,2 s" (artifact privado, código de verdade do site, medido na página: luz 1,85 s x 1,20 s;
