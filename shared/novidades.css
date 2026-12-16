@@ -17,15 +17,21 @@
 }
 
 .nvd-overlay{ position:fixed; inset:0; z-index:9500; background:rgba(20,14,30,.5); display:flex; align-items:center; justify-content:center; padding:16px;
-  animation:mov-surgir var(--mov-janela, 240ms) ease both; }
+  animation:mov-surgir var(--mov-janela, 300ms) ease both; }
 .nvd-overlay.nvd-saindo{ opacity:0; transition:opacity 160ms ease; }
 .nvd-jan{ width:min(380px, 100%); max-height:calc(100dvh - 32px); overflow:auto; background:var(--paper); color:var(--ink); border-radius:26px;
   padding:20px 20px 10px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.28);
-  animation:mov-entrar var(--mov-janela, 240ms) var(--mov-curva-entrar, cubic-bezier(.2,.8,.2,1)) both; }
+  animation:mov-entrar var(--mov-janela, 300ms) var(--mov-curva-entrar, cubic-bezier(.2,.8,.2,1)) both; }
 .nvd-jan:focus{ outline:none; }
 .nvd-titulo{ margin:14px 0 8px; font-size:22px; line-height:1.2; font-weight:800; color:var(--ink); }
 .nvd-texto{ margin:0 0 12px; color:var(--ink-soft); font-size:14.5px; line-height:1.5; }
 .nvd-bts{ display:flex; justify-content:flex-end; gap:4px; }
+/* "Ir para [menu]" (opção B, 2026-12-15): botão cheio da cor da marca, largura toda, acima de "Saiba mais" e "Entendi". */
+.nvd-ir{ width:100%; min-height:48px; margin:2px 0 6px; border:0; border-radius:12px; background:var(--brand-fill); color:var(--on-brand-fill);
+  font:inherit; font-weight:800; font-size:15px; cursor:pointer; box-shadow:0 3px 0 color-mix(in srgb, var(--brand-fill) 70%, #000); }
+.nvd-ir:hover{ filter:brightness(1.05); }
+.nvd-ir:active{ transform:translateY(2px); box-shadow:0 1px 0 color-mix(in srgb, var(--brand-fill) 70%, #000); }
+.nvd-ir:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
 .nvd-mais, .nvd-ok{ min-height:44px; min-width:44px; display:inline-flex; align-items:center; justify-content:center; padding:0 14px; border:0; background:none;
   color:var(--seal-red-dark); font:inherit; font-weight:800; font-size:15px; border-radius:12px; text-decoration:none; cursor:pointer; }
 .nvd-mais:hover, .nvd-ok:hover{ background:var(--paper-warm); }

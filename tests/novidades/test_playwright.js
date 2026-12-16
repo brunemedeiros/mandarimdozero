@@ -81,9 +81,9 @@ const aberta = page => page.evaluate(() => { const o = document.getElementById('
     L('janela: role=dialog e aria-modal', info.role === 'dialog' && info.modal === 'true' && info.lab === 'nvd-titulo');
     L('professora: título em pt-BR', info.titulo === 'Conheça o novo Mural', info.titulo);
     L('desenho da professora tem os 6 cartões coloridos', info.cards === 6);
-    L('foco no botão Entendi', info.foco === 'nvd-ok', info.foco);
+    L('aberta fora do Mural: foco no botão "Ir para Mural"', info.foco === 'nvd-ir', info.foco);
     L('botões com 44 px de altura', info.hOk >= 44 && info.hMais >= 44, info.hOk + '/' + info.hMais);
-    L('abre em 240 ms (--mov-janela)', info.dur === '0.24s', info.dur);
+    L('abre em 300 ms (--mov-janela = revelar janela, autora 2026-12-15)', info.dur === '0.3s', info.dur);
     L('brilhinhos piscam quando o movimento está normal', info.brilho === 'nvd-pisca', info.brilho);
     L('fundo escurecido', /rgba\(20, 14, 30, 0\.5\)/.test(info.fundo), info.fundo);
     L('sem rolagem horizontal em 390', info.scrollW <= info.innerW, info.scrollW + '>' + info.innerW);
@@ -121,6 +121,65 @@ const aberta = page => page.evaluate(() => { const o = document.getElementById('
     L('Saiba mais abre o artigo em pt', popup.url().includes('/ajuda/?lang=pt#/a/mural-da-aluna') && (await popup.textContent('h1')).startsWith('Seu mural'), popup.url());
     await p3; L('Saiba mais também marca como vista', await page.evaluate(() => JSON.parse(localStorage.getItem('novidades-vistas:aluna-2')).length === 1));
     L('fr: zero pageerrors', erros.length === 0, erros.join(' | '));
+    await ctx.close();
+  }
+
+  // ===== 1b. "Ir para [menu]" (opção B da autora, 2026-12-15) e a novidade na entrada do site =====
+  {
+    const { ctx, page, erros } = await abrirSite(browser, base, { lang: 'fr' });
+    await entrar(page, 'prof-ir', true);
+    await page.evaluate(() => {
+      window.quandoPainelPronto = () => false;   // código do painel "já aqui"
+      window.TEACHER_PANEL_STATE = { section: 'students' }; window.ADMIN_CLASS_LOGS_STATE = { view: 'register' };
+    });
+    const p1 = page.evaluate(() => window.Novidades.mostrar('apagar-aula-cancelada-2026-12'));
+    await page.waitForSelector('.nvd-jan'); await sleep(350);
+    const b = await page.evaluate(() => { const ir = document.querySelector('.nvd-ir'), r = ir && ir.getBoundingClientRect(), j = document.querySelector('.nvd-jan').getBoundingClientRect();
+      return ir && { txt: ir.textContent, h: r.height, larga: r.width > j.width * 0.8, antes: !!ir.nextElementSibling && ir.nextElementSibling.classList.contains('nvd-bts'),
+        bg: getComputedStyle(ir).backgroundColor, cor: getComputedStyle(ir).color, foco: document.activeElement === ir }; });
+    L('Ir para: botão "Ir para Aulas" cheio, largura toda, acima de Saiba mais/Entendi, com foco', !!b && b.txt === 'Ir para Aulas' && b.h >= 44 && b.larga && b.antes && b.foco, b);
+    L('Ir para: cor da marca com texto branco', !!b && b.cor === 'rgb(255, 255, 255)' && b.bg !== 'rgba(0, 0, 0, 0)', b);
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'janela-ir-para-390.png') });
+    await page.click('.nvd-ir');
+    L('Ir para: fecha a janela e marca como vista', (await p1) === true && await page.evaluate(() => JSON.parse(localStorage.getItem('novidades-vistas:prof-ir')).includes('apagar-aula-cancelada-2026-12')));
+    await sleep(300);
+    L('Ir para: abre Professora > Aulas > Para conferir', await page.evaluate(() => document.querySelector('.view.active').id === 'view-teacher-panel' && TEACHER_PANEL_STATE.section === 'classlogs' && ADMIN_CLASS_LOGS_STATE.view === 'check'));
+    // já na tela da novidade: sem botão
+    await page.evaluate(() => { document.querySelectorAll('.view.active').forEach(v => v.classList.remove('active')); document.getElementById('view-teacher-panel').classList.add('active'); TEACHER_PANEL_STATE.section = 'students'; });
+    const p2 = page.evaluate(() => window.Novidades.mostrar('alunos-cadastro-2026-12'));
+    await page.waitForSelector('.nvd-jan'); await sleep(200);
+    L('Ir para: já em Alunos, a janela não mostra o botão', await page.evaluate(() => !document.querySelector('.nvd-ir') && document.activeElement.className === 'nvd-ok'));
+    await page.keyboard.press('Escape'); await p2;
+    // Visão Geral só para a admin
+    await page.evaluate(() => { window.isAdminUser = () => false; });
+    const p3 = page.evaluate(() => window.Novidades.mostrar('engajamento-4-semanas-2026-12'));
+    await page.waitForSelector('.nvd-jan'); await sleep(200);
+    L('Ir para: professora que não é admin não ganha "Ir para Visão Geral"', await page.evaluate(() => !document.querySelector('.nvd-ir')));
+    await page.keyboard.press('Escape'); await p3;
+    L('Ir para: zero pageerrors', erros.length === 0, erros.join(' | '));
+    await ctx.close();
+  }
+  // Na entrada do site: a professora vê a novidade mais nova que não viu (uma por entrada); a aluna, nenhuma.
+  for (const [ui, esperado] of [['pt-BR', 'Ir para Aulas'], ['en', 'Go to Classes']]) {
+    const { ctx, page, erros } = await abrirSite(browser, base, { lang: 'zh', ui, scheme: 'dark', width: 1200, height: 800 });
+    await entrar(page, 'prof-entrada-' + ui, true);
+    await page.evaluate(() => { window.quandoPainelPronto = () => false; window.TEACHER_PANEL_STATE = { section: 'students' }; });
+    const pe = page.evaluate(() => window.Novidades.aoEntrar());
+    await page.waitForSelector('.nvd-jan', { timeout: 8000 }); await sleep(300);
+    const r = await page.evaluate(() => ({ titulo: document.getElementById('nvd-titulo').textContent, ir: (document.querySelector('.nvd-ir') || {}).textContent }));
+    L(`entrada (${ui}): abre a novidade mais nova da professora com "${esperado}"`, r.ir === esperado, r);
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `entrada-${ui}-zh-dark-1200.png`) });
+    await page.keyboard.press('Escape'); await pe;
+    await page.evaluate(() => window.Novidades.aoEntrar()); await sleep(1800);
+    L(`entrada (${ui}): só uma janela por entrada`, !(await aberta(page)));
+    L(`entrada (${ui}): zero pageerrors`, erros.length === 0, erros.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { ctx, page, erros } = await abrirSite(browser, base, { lang: 'fr' });
+    await entrar(page, 'aluna-entrada', false);
+    await page.evaluate(() => window.Novidades.aoEntrar()); await sleep(1900);
+    L('entrada: aluna não vê janela da professora', !(await aberta(page)));
     await ctx.close();
   }
 

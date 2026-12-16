@@ -76,7 +76,7 @@
 .wizard-option-row{
   display:flex; align-items:center; gap:14px; background: var(--paper); border:2px solid var(--paper-line);
   border-radius:14px; padding:14px 16px; cursor:pointer; font-family: var(--font-body); text-align:left;
-  transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease;
+  transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease;
 }
 .wizard-option-row:hover{ border-color: var(--imperial-gold); }
 .wizard-option-row.active{ border-color: var(--seal-red); }

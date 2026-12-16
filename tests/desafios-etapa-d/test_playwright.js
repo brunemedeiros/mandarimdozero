@@ -200,9 +200,17 @@ const frame = async (page, label, cmd) => {
     check(L + ' revisão: jogo de pares sem trilha de progresso', await page.evaluate(() => getComputedStyle(document.querySelector('#review-session-wrap .lesson-progress-track')).visibility === 'hidden'));
     await page.evaluate(() => openReviewSession('flashcard')); await page.waitForTimeout(150);
     check(L + ' revisão: de volta ao Flashcard a trilha volta', await page.evaluate(() => getComputedStyle(document.querySelector('#review-session-wrap .lesson-progress-track')).visibility === 'visible'));
-    // A janela da sequência (🔥) aparece quando a revisão conta como o 1º estudo do dia, o que depende da hora em que o teste roda;
-    // ela não é o que este teste confere, então é fechada se estiver aberta (2026-11-28).
-    await page.evaluate(() => { const m = document.getElementById('streak-modal-overlay'); if (m && getComputedStyle(m).display !== 'none') m.style.display = 'none'; });
+    // A janela da sequência (🔥) abre 500 ms DEPOIS do fim da revisão (setTimeout em maybeShowStreakCelebration,
+    // shared/core/gamificacao.js), porque o 1º estudo do dia conta no fim da sessão. Antes o teste escondia a janela "se estivesse
+    // aberta" aos ~435 ms, ela abria logo depois e cobria o ✕: falha só em máquina lenta (investigado em 2026-12-15).
+    // Agora espera a janela abrir e fecha como a aluna fecharia (Continuar no pt-BR, Esc no en), o que também prova que ela não fica presa.
+    const streakOpen = await page.waitForFunction(() => getComputedStyle(document.getElementById('streak-modal-overlay')).display !== 'none', null, { timeout: 3000 }).then(() => true, () => false);
+    check(L + ' revisão: janela da sequência abre no fim da 1ª sessão do dia', streakOpen);
+    if (streakOpen){
+      if (lang === 'en') await page.keyboard.press('Escape'); else await page.click('#streak-modal-continue-btn');
+      await page.waitForTimeout(150);
+      check(L + ' revisão: ' + (lang === 'en' ? 'Esc' : 'Continuar') + ' fecha a janela da sequência', await page.evaluate(() => getComputedStyle(document.getElementById('streak-modal-overlay')).display === 'none'));
+    }
     await page.click('#review-session-wrap .activity-exit-btn'); await page.waitForTimeout(200);
     check(L + ' revisão: ✕ volta aos modos e desliga o foco', !(await vis(page, '#review-session-wrap')) && await page.evaluate(() => !document.getElementById('app').classList.contains('lesson-focus')));
     check(L + ' Ditados e Desafios: ✕ com nome "Sair"', await page.evaluate(x => [...document.querySelectorAll('#dictation-player-wrap .activity-exit-btn, #challenge-player-wrap .activity-exit-btn')].every(b => b.getAttribute('aria-label') === x), lang === 'en' ? 'Exit' : 'Sair'));

@@ -105,6 +105,7 @@
 <link rel="preload" as="script" href="../shared/toast.js">
 <link rel="preload" as="script" href="../shared/modal-a11y.js">
 <link rel="preload" as="script" href="../shared/janelas-movimento.js">
+<link rel="preload" as="script" href="../shared/movimento.js">
 <link rel="preload" as="script" href="../shared/novidades.js">
 <link rel="preload" as="script" href="../shared/supabase-client.js">
 <link rel="preload" as="script" href="../shared/language-pref.js">
@@ -547,7 +548,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
 .flag-badge-lg{ width:30px; height:30px; }
 .sister-app-link .flag-badge{ vertical-align:middle; margin-right:4px; }
 .topbar-flag-link{
-  display:inline-flex; align-items:center; padding:2px; border-radius:50%; transition: transform .12s ease;
+  display:inline-flex; align-items:center; padding:2px; border-radius:50%; transition: transform var(--mov-toque, 160ms) ease;
 }
 .topbar-flag-link:hover{ transform: scale(1.08); }
 
@@ -564,7 +565,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
   flex:1; display:flex; align-items:center; justify-content:center; gap:6px;
   padding:10px 8px; border:none; background:transparent; cursor:pointer;
   font-family: var(--font-body); font-weight:700; font-size: 14px; color: var(--ink-soft);
-  border-radius: 9px; transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, opacity .15s ease; white-space:nowrap; min-width:fit-content;
+  border-radius: 9px; transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease; white-space:nowrap; min-width:fit-content;
 }
 .tab-btn.active{ background: var(--paper); color: var(--seal-red-dark); box-shadow: var(--shadow-card); }
 .tab-btn:hover:not(.active){ color: var(--ink); }
@@ -717,7 +718,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
   }
   .sidebar-toggle-btn:hover{ color:var(--ink); background:var(--paper-warm); }
   #app.sidebar-collapsed .sidebar-toggle-btn{ align-self:center; }
-  .sidebar-toggle-icon{ transition:transform .2s ease; }
+  .sidebar-toggle-icon{ transition:transform var(--mov-toque, 160ms) ease; }
   #app.sidebar-collapsed .sidebar-toggle-icon{ transform:rotate(180deg); }
   @media (prefers-reduced-motion: reduce){ .sidebar-toggle-icon{ transition:none; } }
   .sidebar-nav{ display:flex; flex-direction:column; gap:2px; }
@@ -820,7 +821,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
 .ub-icon{
   width:44px; height:44px; border-radius:12px; background:var(--paper-warm); flex-shrink:0;
   display:flex; align-items:center; justify-content:center; font-size:22px;
-  transition: background .15s ease;
+  transition: background var(--mov-toque, 160ms) ease;
 }
 .unit-block.done .ub-icon{ background: rgba(58,115,89,0.14); }
 .unit-block.current .ub-icon{ background: color-mix(in srgb, var(--seal-red) 12%, var(--paper)); }
@@ -845,7 +846,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
 .ub-chevron{
   flex-shrink:0; width:26px; height:26px; border-radius:50%; border:none; background:var(--paper-warm);
   display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--ink-soft);
-  cursor:pointer; transition: transform .15s ease;
+  cursor:pointer; transition: transform var(--mov-toque, 160ms) ease;
 }
 .unit-block.expanded .ub-chevron{ transform: rotate(180deg); }
 
@@ -896,7 +897,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
   position:relative; min-height:128px; min-width:0; padding:12px 12px 10px; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:8px; text-align:left;
   background: var(--paper); border:1.5px solid var(--paper-line); border-radius:18px; cursor:pointer;
   font-family: var(--font-body); color: var(--ink);
-  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  transition: transform var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease;
 }
 .tm-node:hover{ transform: translateY(-2px); box-shadow: var(--shadow-lift, 0 6px 16px rgba(0,0,0,.08)); }
 .tm-node:active{ transform: scale(.98); }
@@ -1013,7 +1014,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 .lesson-close-btn{
   flex-shrink:0; width:36px; height:36px; border-radius:50%; border:1px solid var(--paper-line);
   background: var(--paper); color: var(--ink-soft); font-size:16px; cursor:pointer;
-  display:flex; align-items:center; justify-content:center; transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, opacity .15s ease; font-family: var(--font-body);
+  display:flex; align-items:center; justify-content:center; transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease; font-family: var(--font-body);
 }
 .lesson-close-btn:hover{ border-color: var(--imperial-gold); color: var(--ink); }
 .lesson-progress-track{ flex:1; height:8px; background: var(--paper-warm); border-radius:4px; overflow:hidden; }
@@ -1190,7 +1191,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 .know-btn{
   background: var(--paper-warm); border:1px solid var(--paper-line); border-radius:999px;
   padding:6px 12px; font-family: var(--font-body); font-weight:700; font-size:11.5px;
-  color: var(--ink-soft); cursor:pointer; white-space:nowrap; transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, opacity .15s ease;
+  color: var(--ink-soft); cursor:pointer; white-space:nowrap; transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease;
 }
 .know-btn:hover{ border-color: var(--imperial-gold); color: var(--seal-red-dark); }
 .know-btn.known{ background: rgba(58,115,89,0.14); border-color: var(--jade); color: var(--jade); }
@@ -1236,7 +1237,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 .tf-option{
   flex:1; background: var(--paper); border:2px solid var(--paper-line); border-radius:12px;
   padding:16px 12px; cursor:pointer; font-family: var(--font-body); font-size:15px; font-weight:800;
-  color: var(--ink); text-align:center; transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease;
+  color: var(--ink); text-align:center; transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease;
 }
 @media (hover:hover) and (pointer:fine){ .tf-option:hover{ border-color: var(--imperial-gold); transform: translateY(-1px); } }
 .tf-option.correct{ border-color: var(--jade); background: rgba(58,115,89,0.12); }
@@ -1263,7 +1264,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
   position:relative;
   background: var(--paper); border:2px solid var(--paper-line); border-radius:12px;
   padding:13px 40px; cursor:pointer; font-family: var(--font-body); font-size:15px; font-weight:700;
-  color: var(--ink); text-align:center; transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease;
+  color: var(--ink); text-align:center; transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease;
 }
 @media (hover:hover) and (pointer:fine){ .cloze-option:hover{ border-color: var(--imperial-gold); transform: translateY(-1px); } }
 .cloze-option.correct{ border-color: var(--jade); background: rgba(58,115,89,0.12); }
@@ -1358,7 +1359,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 .reorder-blocks{ display:flex; flex-wrap:wrap; gap:12px; justify-content:center; padding:4px 0; }
 .reorder-block{
   background: var(--paper); border:2px solid var(--paper-line); border-radius:12px; padding:12px 16px; min-height:48px;
-  cursor:pointer; font-family: var(--font-body); transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease; display:flex; flex-direction:column; gap:2px; align-items:center;
+  cursor:pointer; font-family: var(--font-body); transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease; display:flex; flex-direction:column; gap:2px; align-items:center;
   font-weight:700; font-size:16px;
 }
 .reorder-target{ margin-bottom:14px; }
@@ -1385,7 +1386,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
   display:flex; align-items:center; justify-content:center;
   background: var(--paper); border:2px solid var(--imperial-gold); border-radius:12px;
   font-family: var(--font-body); font-weight:700; font-size:16px; color: var(--ink);
-  transition: transform .25s cubic-bezier(.2,.7,.3,1), width .25s ease, height .25s ease, opacity .15s ease;
+  transition: transform .25s cubic-bezier(.2,.7,.3,1), width .25s ease, height .25s ease, opacity var(--mov-toque, 160ms) ease;
 }
 .reorder-block.disabled{ opacity:.4; pointer-events:none; }
 
@@ -1395,7 +1396,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
    O fallback rgba vem antes para navegador sem color-mix. */
 .btn{
   font-family: var(--font-body); font-weight:800; font-size:14.5px; border:none; border-radius:14px;
-  padding: 12px 20px; cursor:pointer; transition: transform .08s ease, box-shadow .08s ease, filter .15s ease; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding: 12px 20px; cursor:pointer; transition: transform .08s ease, box-shadow .08s ease, filter var(--mov-toque, 160ms) ease; display:inline-flex; align-items:center; justify-content:center; gap:8px;
   position:relative;
 }
 .btn:active:not(:disabled){ transform: translateY(2px); }
@@ -1670,7 +1671,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
   width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
   background: var(--paper); border:1.5px solid var(--paper-line); border-radius:11px;
   padding:13px 20px; font-family: var(--font-body); font-weight:800; font-size:14px; color: var(--ink);
-  cursor:pointer; transition: background .15s ease, transform .1s ease;
+  cursor:pointer; transition: background var(--mov-toque, 160ms) ease, transform .1s ease;
 }
 .login-oauth-btn:hover{ background: var(--paper-warm); }
 .login-oauth-btn:active{ transform: scale(.97); }
@@ -2245,7 +2246,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
         <article id="settings-cookies-box">
           <header><h3 data-i18n="consent.settings.title">Privacidade e cookies</h3></header>
           <p class="pref-row-sub" data-i18n="consent.settings.sub">Escolha se o site pode medir as visitas com o Google Analytics. Dá para mudar quando quiser.</p>
-          <footer><button type="button" class="outline" data-consent-open data-i18n="consent.footer.prefs">Preferências de cookies</button> <a href="../privacidade-cookies.html" data-i18n="consent.footer.policy">Política de cookies</a></footer>
+          <footer><button type="button" class="outline" data-consent-open data-i18n="consent.footer.prefs">Preferências de cookies</button> <a href="../privacidade-cookies.html" data-i18n="consent.footer.policy" target="_blank" rel="noopener">Política de cookies</a></footer>
         </article>
         <article id="settings-delete-box" hidden>
           <header><h3 data-i18n="accountDelete.title">Excluir minha conta</h3></header>
@@ -2992,6 +2993,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 <script src="../shared/toast.js"></script>
 <script src="../shared/modal-a11y.js"></script>
 <script src="../shared/janelas-movimento.js"></script>
+<script src="../shared/movimento.js"></script>
 <script src="../shared/novidades.js"></script>
 <script src="../shared/supabase-client.js"></script>
 <script src="../shared/language-pref.js"></script>

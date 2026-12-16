@@ -1326,6 +1326,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'profile.loading': 'Carregando perfil...',
   'profile.guestNote': '⚠️ Modo convidado — crie uma conta para ter um perfil salvo (nome de usuário, bio) e visível entre sessões.',
   'profile.guestLogin': 'Entrar com Google para salvar',
+  'profile.badgeNew': 'Nova!', // etiqueta da conquista nova no Perfil (movPerfilAbrir, shared/movimento.js)
   'profile.noBadges': 'Nenhuma conquista ainda — sua primeira lição já desbloqueia uma.',
   'profile.avatarAlt': 'Foto de perfil',
   'profile.subnavAria': 'Seção do Perfil',
@@ -3158,6 +3159,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'ageAck.required': 'Marque a caixinha para continuar.',
   'novidades.btn.more': 'Saiba mais',
   'novidades.btn.ok': 'Entendi',
+  'novidades.btn.goTo': 'Ir para {menu}',
   'novidades.cena.revisao': 'Revisão',
   'novidades.cena.caderno': 'Caderno',
   'novidades.cena.aula': 'Aula',

@@ -4,12 +4,28 @@
    Peça nova usa os tempos e curvas daqui, em vez de número solto. Registro: docs/historico/38-animacoes.md. */
 
 :root{
-  --mov-toque: 120ms;    /* aperto de botão, troca de cor */
-  --mov-surgir: 160ms;   /* algo que aparece no mesmo lugar (resposta, aba) */
-  --mov-entrar: 200ms;   /* questão/cartão novo, item que sai */
-  --mov-janela: 240ms;   /* janela que cobre a tela */
-  --mov-menu: 150ms;     /* menu pequeno que abre colado ao botão (regra 5 de .claude/rules/menus-suspensos.md) */
+  /* Três durações com nome (decisão da autora, 2026-12-15; Design System > Movimento). Peça nova usa uma delas. */
+  --mov-toque: 160ms;           /* TOQUE: resposta ao dedo/mouse (passar o mouse, apertar, trocar de cor, marcar opção) */
+  --mov-revelar: 250ms;         /* REVELAR, item pequeno: resposta que aparece, questão/cartão novo, aba, cartão ao passar o mouse */
+  --mov-revelar-janela: 300ms;  /* REVELAR, janela ou gaveta que cobre a tela (a autora escolheu 300 ms em 2026-12-15) */
+  --mov-revelar-tela: 700ms;    /* REVELAR, teto para uma tela inteira que troca de verdade; nada usa ainda */
+  --mov-cena: 1200ms;           /* CENA: comemoração (peça nova). Luz, contagem, Perfil e sequência ficam como aprovados (2026-12-15) */
+  /* Nomes antigos, mantidos para não quebrar quem já usa: */
+  --mov-surgir: var(--mov-revelar);
+  --mov-entrar: var(--mov-revelar);
+  --mov-janela: var(--mov-revelar-janela);
+  --mov-menu: 150ms;            /* menu pequeno colado ao botão (regra 5 de .claude/rules/menus-suspensos.md); a autora manteve 150 ms em 2026-12-15 (não viu diferença para 250 ms) */
   --mov-curva-entrar: cubic-bezier(.2, .8, .2, 1);  /* começa rápido e assenta (a mesma do ranking) */
+  /* Movimento e resposta (pedido da Brune, 2026-12-16; prévia aprovada: docs/movimento-banco-revisao-previa.html).
+     Curvas: entrar/aparecer = ease-out, sair/fechar = ease-in. Mudar só com a autora. */
+  --mov-ease-out: cubic-bezier(.32, .72, 0, 1);
+  --mov-ease-in: cubic-bezier(.55, 0, 1, .45);
+  --mov-cartao: 240ms;          /* cartão de uma lista entra: sobe 8 px e aparece */
+  --mov-cartao-passo: 40ms;     /* espera entre um cartão e o próximo; só os 6 primeiros esperam (o resto chega com o 6º) */
+  --mov-aperto: 120ms;          /* botão encolhe a 96% ao apertar */
+  --mov-solta: 150ms;           /* e volta ao soltar, sem mola */
+  --mov-menu-abre: 200ms;       /* menu e balãozinho crescem a partir do botão (de 95%) */
+  --mov-menu-fecha: 150ms;      /* e voltam para o botão ao fechar */
 }
 
 @keyframes mov-surgir{ from{ opacity:0; } to{ opacity:1; } }
@@ -148,30 +164,30 @@
 :root{ --mov-curva-sair: cubic-bezier(.4, 0, 1, 1); }
 @keyframes mov-fundo-in{ from{ opacity:0; } }
 @keyframes mov-janela-in{ from{ opacity:0; scale:.96; } }
-@keyframes mov-menu-in{ from{ opacity:0; scale:.95; translate:0 -4px; } }
+@keyframes mov-menu-in{ from{ opacity:0; scale:.95; } }
 @keyframes mov-gaveta-in{ from{ translate:0 100%; } }
 @keyframes mov-fundo-out{ to{ opacity:0; } }
 @keyframes mov-janela-out{ to{ scale:.97; } }
-@keyframes mov-menu-out{ to{ opacity:0; scale:.96; } }
+@keyframes mov-menu-out{ to{ opacity:0; scale:.95; } }
 @keyframes mov-gaveta-out{ to{ translate:0 100%; } }
 
 .app-modal-overlay, .manual-modal-overlay, .age-ack-overlay, .tm-backdrop, .mais-backdrop.open{ animation: mov-fundo-in var(--mov-janela) ease-out; }
 .app-modal, .manual-modal, .tpop.age-ack-pop, .tm-panel{ animation: mov-janela-in var(--mov-janela) var(--mov-curva-entrar); }
-.lang-switcher-dropdown.open, .user-dropdown.open, .deck-more-menu[open] > .deck-more-menu-list{ transform-origin: top right; animation: mov-menu-in var(--mov-menu) var(--mov-curva-entrar); }
-.tpop:not(.age-ack-pop){ transform-origin: var(--caret-x, 50%) 0; animation: mov-menu-in var(--mov-menu) var(--mov-curva-entrar); }
-.sidebar-mais.open .sidebar-mais-menu{ transform-origin: left top; animation: mov-menu-in var(--mov-menu) var(--mov-curva-entrar); }
+.lang-switcher-dropdown.open, .user-dropdown.open, .deck-more-menu[open] > .deck-more-menu-list{ transform-origin: top right; animation: mov-menu-in var(--mov-menu-abre) var(--mov-ease-out); }
+.tpop:not(.age-ack-pop){ transform-origin: var(--caret-x, 50%) 0; animation: mov-menu-in var(--mov-menu-abre) var(--mov-ease-out); }
+.sidebar-mais.open .sidebar-mais-menu{ transform-origin: left top; animation: mov-menu-in var(--mov-menu-abre) var(--mov-ease-out); }
 /* Painel (Admin, Professora): janela nativa do navegador. Só a entrada; ao fechar ela some na hora, como antes. */
 dialog[open]{ animation: mov-fundo-in var(--mov-janela) ease-out; }
 dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-curva-entrar); }
 @media (max-width: 899px){
   /* No celular estas viram gaveta que sobe de baixo. */
-  .user-dropdown.open:not(.notifications-dropdown), .tm-panel{ animation: mov-gaveta-in 280ms var(--mov-curva-entrar); }
+  .user-dropdown.open:not(.notifications-dropdown), .tm-panel{ animation: mov-gaveta-in var(--mov-revelar-janela) var(--mov-curva-entrar); }
 }
 
 .mov-fantasma{ pointer-events:none !important; animation: mov-fundo-out 170ms var(--mov-curva-sair) forwards !important; }
 .mov-fantasma *{ animation:none !important; transition:none !important; }
 .mov-fantasma > .app-modal, .mov-fantasma > .manual-modal, .mov-fantasma > .tpop{ animation: mov-janela-out 170ms var(--mov-curva-sair) forwards !important; }
-.mov-fantasma.tpop, .mov-fantasma.lang-switcher-dropdown, .mov-fantasma.user-dropdown, .mov-fantasma.tm-panel{ animation: mov-menu-out 150ms var(--mov-curva-sair) forwards !important; }
+.mov-fantasma.tpop, .mov-fantasma.lang-switcher-dropdown, .mov-fantasma.user-dropdown, .mov-fantasma.tm-panel{ animation: mov-menu-out var(--mov-menu-fecha) var(--mov-ease-in) forwards !important; }
 @media (max-width: 899px){
   .mov-fantasma.user-dropdown:not(.notifications-dropdown), .mov-fantasma.tm-panel{ animation: mov-gaveta-out 200ms var(--mov-curva-sair) forwards !important; }
 }
@@ -220,4 +236,134 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
 @media (prefers-reduced-motion: reduce){
   .dcs-fill.dc-anim{ transition:none; }
   .dcs-card.dc-done-now .dc-done-pill, .dcs-card.dc-done-now .dcs-icon-sq{ animation:none; }
+}
+
+/* ==========================================================================
+   Animações de 2026-12-12 (pedido da autora; prévia aprovada). Código nosso: a ideia de cada uma veio de efeitos vistos
+   no React Bits (Star Border, Animated List, Count Up), mas nada do código de lá. JS em shared/movimento.js.
+   ========================================================================== */
+
+/* ---------- 1. Luz na borda: uma volta pela borda do botão, uma vez por dia (JS: movLuzDoDia) ----------
+   Usada no botão da faixa "N cartões da sua professora para hoje" (Estudo e Revisão). Serve para qualquer .btn. */
+@property --mov-ang{ syntax:'<angle>'; inherits:false; initial-value:0deg; }
+.btn.mov-luz::after{
+  content:""; position:absolute; inset:-4px; border-radius:17px; padding:3px; pointer-events:none;
+  background: conic-gradient(from var(--mov-ang), transparent 0 70%, color-mix(in srgb, var(--brand-fill) 40%, #fff) 82%, #fff 88%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  /* Termina junto com a CENA (1,2 s): 150 ms de espera + a volta (autora, 2026-12-15; antes 350 ms + 1,5 s = 1,85 s). */
+  animation: mov-luz-volta calc(var(--mov-cena, 1200ms) - 150ms) cubic-bezier(.45, 0, .25, 1) 150ms both;
+}
+@keyframes mov-luz-volta{ 0%{ --mov-ang:0deg; opacity:0; } 10%{ opacity:1; } 85%{ opacity:1; } 100%{ --mov-ang:360deg; opacity:0; } }
+
+/* ---------- 2. Página em cascata: na 1ª abertura da página na visita, os blocos sobem um depois do outro (JS: movCascata) ---------- */
+.mov-cascata{ animation: mov-entrar var(--mov-entrar) var(--mov-curva-entrar) both; animation-delay: calc(var(--mov-i, 0) * 45ms); }
+
+/* ---------- 3. Número que conta subindo (JS: movContarEm) ----------
+   O número de verdade fica no texto, transparente (dá a largura e é o que o leitor de tela lê); o que se vê é o contador
+   desenhado por cima, de 0 até o valor, em 0,9 s. Sem animação, o contador já começa no valor final. */
+@property --mov-n{ syntax:'<integer>'; inherits:false; initial-value:0; }
+.mov-num{ position:relative; display:inline-block; font-variant-numeric: tabular-nums; }
+.mov-num-real{ color:transparent; }
+.mov-num::before{
+  --mov-n: var(--mov-alvo, 0);
+  counter-reset: movn var(--mov-n); content: counter(movn); content: counter(movn) / "";
+  position:absolute; inset:0; text-align:center; color: currentColor;
+  animation: mov-contar 900ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(150ms + var(--mov-i, 0) * 120ms);
+}
+@keyframes mov-contar{ from{ --mov-n: 0; } }
+
+/* ---------- 4. Modo aula (Banco de Revisão): o cartão gira ao dar a nota; "Mostrar resposta" só faz a resposta surgir ----------
+   JS em shared/review-bank-class.js (rbcGiroSai e RBC.anim). Menos movimento: review-bank.css já desliga tudo dentro de .rb-class. */
+.rb-slide.mov-giro-sai{ animation: mov-giro-sai 190ms var(--mov-curva-sair) forwards; }
+.rb-slide.mov-giro-chega{ animation: mov-giro-chega 260ms var(--mov-curva-entrar); }
+@keyframes mov-giro-sai{ to{ transform: perspective(1100px) rotateY(90deg); opacity:.5; } }
+@keyframes mov-giro-chega{ from{ transform: perspective(1100px) rotateY(-90deg); opacity:.5; } }
+.rb-slide.mov-revela > .rb-sa, .rb-slide.mov-revela > .rb-sn, .rb-ctrl.mov-revela{ animation: mov-surgir var(--mov-surgir) ease-out both; }
+.rb-class .mov-escondido{ visibility:hidden; }
+
+/* Número com milhar ("1.776"): o desenho vem do JavaScript (movContarMilhar), não do contador do CSS. */
+.mov-num.mov-num-js::before{ content: attr(data-mov-ver); content: attr(data-mov-ver) / ""; animation:none; }
+
+/* Cartão de virar da Revisão da aluna (opção 1 da prévia; movVirarGuardar/movVirarChegar em movimento.js): a cópia da frente dá
+   a meia volta para fora por cima; o verso, já desenhado, espera de lado e chega com a outra meia volta.
+   No verso o foco passa para a resposta: a tradução cresce e o francês/português da frente fica menor (o hanzi não muda). */
+.mov-vira-fantasma{ position:absolute !important; margin:0 !important; box-sizing:border-box; z-index:3; pointer-events:none;
+  animation: mov-giro-sai 190ms var(--mov-curva-sair) forwards !important; }
+.mov-vira-fantasma *{ animation:none !important; transition:none !important; }
+.flashcard.mov-vira-chega{ animation: mov-giro-chega 260ms var(--mov-curva-entrar) 190ms both !important; }
+.flashcard.mov-vira-chega ~ *{ animation: mov-surgir var(--mov-surgir) ease-out 300ms both; }
+.flashcard.virado > .divider-line ~ .flashcard-trans{ font-size:30px; font-weight:800; color: var(--ink); line-height:1.2; }
+.flashcard.virado > .flashcard-french:not(.divider-line ~ *){ font-size:20px; }
+@media (max-width: 600px){ .flashcard.virado > .divider-line ~ .flashcard-trans{ font-size:25px; } }
+
+/* O cartão sai da pilha deslizando (movPilhaGuardar/movPilhaChegar em movimento.js): a cópia do cartão velho desliza para a
+   esquerda girando e some (fica inteira até 70%, para os textos dos dois não se misturarem); o novo cresce no lugar. */
+.mov-pilha-fantasma{ position:absolute !important; margin:0 !important; box-sizing:border-box; z-index:3; pointer-events:none;
+  animation: mov-pilha-sai 300ms var(--mov-curva-sair) forwards !important; }
+.mov-pilha-fantasma *{ animation:none !important; transition:none !important; }
+.mov-pilha-chega{ animation: mov-pilha-chega 360ms var(--mov-curva-entrar) !important; }
+@keyframes mov-pilha-sai{ 70%{ opacity:1; } to{ opacity:0; transform: translateX(-58%) rotate(-6deg); } }
+@keyframes mov-pilha-chega{ from{ opacity:.5; transform: translateY(10px) scale(.94); } }
+.mov-pilha-palco{ animation:none !important; }
+
+/* ==========================================================================
+   Movimento e resposta (Brune, 2026-12-16; prévia aprovada em docs/movimento-banco-revisao-previa.html).
+   Vale para o Banco de Revisão e para a Revisão em geral (fr, zh, pt). O giro do cartão (Modo aula) ficou como estava.
+   ========================================================================== */
+
+/* ---------- Cartões de uma lista entram em cascata (JS: movCascataCartoes) ---------- */
+.mov-cartao{ animation: mov-cartao var(--mov-cartao) var(--mov-ease-out) both; animation-delay: calc(min(var(--mov-i, 0), 5) * var(--mov-cartao-passo)); }
+@keyframes mov-cartao{ from{ opacity:0; translate:0 8px; } }
+
+/* ---------- Botões: encolhem a 96% ao apertar e voltam sem mola ----------
+   Usa a propriedade solta `scale` (não brigar com transform). Apertar é mais rápido que soltar; soltar no meio volta do ponto onde estava. */
+.grade-btn, .rb-btn, .rb-big, .rb-fchip, #view-review .btn, .rb .btn, .rb-class .btn{
+  transition: scale var(--mov-solta) var(--mov-ease-out), box-shadow var(--mov-toque) ease, filter var(--mov-toque) ease,
+              background-color var(--mov-toque) ease, border-color var(--mov-toque) ease, opacity var(--mov-toque) ease;
+}
+.grade-btn:active:not(:disabled), .rb-btn:active:not(:disabled), .rb-big:active:not(:disabled), .rb-fchip:active:not(:disabled),
+#view-review .btn:active:not(:disabled), .rb .btn:active:not(:disabled), .rb-class .btn:active:not(:disabled){
+  scale:.96; transform:none;
+  transition: scale var(--mov-aperto) var(--mov-ease-out), box-shadow var(--mov-toque) ease, filter var(--mov-toque) ease,
+              background-color var(--mov-toque) ease, border-color var(--mov-toque) ease, opacity var(--mov-toque) ease;
+}
+@media (prefers-reduced-motion: reduce){
+  .mov-cartao{ animation:none !important; }
+  .grade-btn, .rb-btn, .rb-big, .rb-fchip, #view-review .btn, .rb .btn, .rb-class .btn{ scale:none !important; transition:none !important; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .btn.mov-luz::after{ animation:none !important; content:none; }
+  .mov-cascata, .mov-num::before{ animation:none !important; }
+  .flashcard.mov-vira-chega, .flashcard.mov-vira-chega ~ *, .mov-pilha-chega{ animation:none !important; }
+  .mov-pilha-fantasma, .mov-vira-fantasma{ display:none !important; }
+}
+
+/* Perfil (movPerfilAbrir em movimento.js; prévia aprovada pela autora em 2026-12-12): barra que enche, carimbos dos idiomas
+   que caem no passaporte (com uma onda de tinta), conquistas que sobem com o anel enchendo e conquista nova que cai como
+   carimbo com a etiqueta "Nova!". O carimbo usa scale/rotate soltos porque o .pp-carimbo já tem transform (inclinado). */
+.profile-lang-bar > .mov-encher{ animation: mov-encher 900ms var(--mov-curva-entrar) 350ms both; }
+@keyframes mov-encher{ from{ width:0; } }
+.pp-carimbo.mov-carimbo-cai{ position:relative; animation: mov-carimbo-cai 560ms var(--mov-curva-entrar) both;
+  animation-delay: calc(450ms + var(--mov-a, 0) * 260ms); }
+.pp-carimbo.mov-carimbo-cai::after{ content:""; position:absolute; inset:-6px; border-radius:50%; pointer-events:none;
+  animation: mov-tinta 700ms ease-out both; animation-delay: calc(700ms + var(--mov-a, 0) * 260ms); }
+@keyframes mov-carimbo-cai{ 0%{ opacity:0; scale:1.9; rotate:-14deg; } 55%{ opacity:1; scale:.9; rotate:3deg; } 75%{ scale:1.04; } 100%{ scale:1; rotate:0deg; } }
+@keyframes mov-tinta{ from{ box-shadow:0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); } to{ box-shadow:0 0 0 16px transparent; } }
+.selo.mov-selo-sobe{ animation: mov-selo-sobe 220ms var(--mov-curva-entrar) both; animation-delay: calc(200ms + var(--mov-a, 0) * 40ms); }
+@keyframes mov-selo-sobe{ from{ opacity:0; translate:0 8px; } }
+.selo.mov-selo-sobe .selo-borda path[pathLength]{ animation: mov-anel 900ms var(--mov-curva-entrar) both; animation-delay: calc(450ms + var(--mov-a, 0) * 40ms); }
+.selo.mov-selo-novo .selo-borda path[pathLength]{ animation: mov-anel 900ms var(--mov-curva-entrar) both; animation-delay: calc(var(--mov-d, 900ms) + 300ms + var(--mov-n, 0) * 300ms); }
+@keyframes mov-anel{ from{ stroke-dasharray:0 100; } }
+.selo.mov-selo-novo{ animation: mov-selo-carimbo 600ms var(--mov-curva-entrar) both; animation-delay: calc(var(--mov-d, 900ms) + var(--mov-n, 0) * 300ms); }
+@keyframes mov-selo-carimbo{ 0%{ opacity:0; scale:1.7; rotate:-12deg; } 55%{ opacity:1; scale:.92; rotate:2deg; } 78%{ scale:1.03; } 100%{ scale:1; rotate:0deg; } }
+.mov-selo-tag{ position:absolute; top:-6px; right:-4px; z-index:3; background:var(--success-fill); color:var(--on-success-fill);
+  font-weight:900; font-size:11px; line-height:1.3; border-radius:999px; padding:3px 8px; pointer-events:none;
+  animation: mov-selo-tag 200ms ease-out both; animation-delay: calc(var(--mov-d, 900ms) + 200ms + var(--mov-n, 0) * 300ms); }
+@keyframes mov-selo-tag{ from{ opacity:0; scale:.6; } }
+/* O selo que cai começa maior (1,7x): perto da borda da tela, sem isto a página ganharia rolagem lateral por um instante no celular. */
+#profile-content{ overflow-x:clip; }
+@media (prefers-reduced-motion: reduce){
+  .profile-lang-bar > .mov-encher, .pp-carimbo.mov-carimbo-cai, .pp-carimbo.mov-carimbo-cai::after, .selo.mov-selo-sobe, .selo.mov-selo-novo,
+  .selo .selo-borda path[pathLength], .mov-selo-tag{ animation:none !important; }
 }

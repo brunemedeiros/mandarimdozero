@@ -51,11 +51,18 @@ function refreshStudyCardTexts(){
 // Movimento do cartão (2026-11-25): o mesmo objeto `card` volta aqui ao revelar/verificar; um objeto novo é um
 // cartão novo. Cartão novo entra suave (mov-entrar); no mesmo cartão, só o que acabou de aparecer surge (mov-revelar).
 // O CSS fica em shared/movimento.css.
+// Animações de 2026-12-12 (shared/movimento.js): depois de uma nota, o cartão novo chega com a troca da pilha (o velho sai
+// deslizando, movPilhaChegar); o cartão de virar que acabou de ser tocado (movVirarGuardar) ganha o giro: a frente sai por cima e o verso chega.
 function movimentoCartaoRevisao(mountEl, card){
   const novo = mountEl.__movCartao !== card;
   mountEl.__movCartao = card;
+  const virou = mountEl.__movVirou;
+  mountEl.__movVirou = false;
   const el = mountEl.querySelector('#flashcard');
-  if (el) el.classList.add(novo ? 'mov-entrar' : 'mov-revelar');
+  if (!el) return;
+  if (novo){
+    if (!(typeof movPilhaChegar === 'function' && movPilhaChegar(el))) el.classList.add('mov-entrar');
+  } else if (!(virou && typeof movVirarChegar === 'function' && movVirarChegar(el))) el.classList.add('mov-revelar');
 }
 
 function renderClozeCard(mountEl, card, localState, callbacks){
@@ -372,7 +379,7 @@ function renderNormalCard(mountEl, card, localState, callbacks){
 
   mountEl.innerHTML = `
     ${reviewProgressBarHTML(card)}
-    <div class="flashcard" id="flashcard">
+    <div class="flashcard${localState.revealed ? ' virado' : ''}" id="flashcard">
       <div class="flashcard-tag">${escapeHTML(reviewCardTagLabel(card))}</div>
       ${flashcardImageHTML(resolvedFrontImageUrl)}
       ${frontHTML}
@@ -390,11 +397,13 @@ function renderNormalCard(mountEl, card, localState, callbacks){
   movimentoCartaoRevisao(mountEl, card);
 
 
-  mountEl.querySelector('#flashcard').addEventListener('click', () => {
+  mountEl.querySelector('#flashcard').addEventListener('click', (ev) => {
     if (!localState.revealed){
       // Interação intermediária (revelar) -- o PRÓPRIO renderer se chama
       // de novo com os mesmos 4 parâmetros, sem envolver a sessão. Só a
       // transição FINAL (grau escolhido / Rever mais) sobe via callbacks.
+      // O cartão gira ao mostrar o verso (shared/movimento.js; opção 1 da autora, 2026-12-12): só o desenho, o verso já vem agora.
+      if (typeof movVirarGuardar === 'function'){ movVirarGuardar(ev.currentTarget); mountEl.__movVirou = true; }
       localState.revealed = true;
       renderNormalCard(mountEl, card, localState, callbacks);
     }
