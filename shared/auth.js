@@ -141,6 +141,7 @@ async function initAuth(){
       await onUserLoggedIn(session.user);
     } else if (event === 'SIGNED_OUT'){
       CURRENT_USER = null;
+      if (typeof clearAppIconCount === 'function') clearAppIconCount(); // sem conta, sem número no ícone
       if (typeof clearMyPermissions === 'function') clearMyPermissions();
       pendingAccountUiLanguage = null;
       progressAccountUiLanguage = null;
@@ -650,6 +651,8 @@ function notifyStaleLocalProgress(){
 
 async function saveState(){
   if (!CURRENT_USER) return;
+  // Número no ícone do site instalado (shared/core/revisao-decks.js): todo salvamento pode ter mudado os cartões para hoje.
+  if (typeof scheduleAppIconCount === 'function') scheduleAppIconCount();
   if (!progressLoadedOk){
     // Nunca escreve por cima do progresso remoto sem antes ter CONFIRMADO
     // que conseguimos ler o que já existia lá -- ver bug real (autora,

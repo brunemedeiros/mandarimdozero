@@ -152,9 +152,9 @@ function maybeShowReviewReminder(){
 
 // Voltar para a aba (ou para a janela) reavalia: cobre quem deixa o site aberto de um dia para o outro.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') maybeShowReviewReminder();
+  if (document.visibilityState === 'visible'){ maybeShowReviewReminder(); updateAppIconCount(); }
 });
-window.addEventListener('focus', () => { maybeShowReviewReminder(); });
+window.addEventListener('focus', () => { maybeShowReviewReminder(); updateAppIconCount(); });
 
 function registerDailyReviewCard(){
   ensureDailyBucket();
@@ -386,6 +386,38 @@ function renderClassReviewCats(){
 // +N da aba Revisão do Aluno: o que a sessão entregaria hoje (mesma fila do "Estudar tudo").
 function classReviewTodayCount(category){
   return getStudyQueue(classReviewPool(category), { scope: 'due', newCardsLimit: STATE.studySettings.newCardsPerDay }).length;
+}
+
+// Número no ícone do site instalado (decisão da autora, 2026-12-15; docs/numero-no-icone-proposta.md): o total de cartões
+// da professora para hoje, o mesmo da faixa (classReviewTodayCount), aparece no ícone do site instalado (Badging API).
+// Com 0, o número some. Só depois de os cartões carregarem (antes disso daria 0 e apagaria um número certo). Com o site
+// fechado nada atualiza: o número fica o da última vez que o site foi aberto (limite aceito pela autora nesta etapa).
+// Navegador sem o recurso, site aberto sem instalar ou iPhone sem as notificações aceitas: o navegador ignora ou recusa,
+// sem erro para a aluna. Grátis para todas.
+let appIconCountTimer = null;
+function updateAppIconCount(){
+  if (typeof navigator === 'undefined' || typeof navigator.setAppBadge !== 'function') return;
+  if (typeof CARDS_READY_FOR_MISSIONS === 'undefined' || !CARDS_READY_FOR_MISSIONS) return;
+  // P-169: busca de cartões que falhou (sem internet, erro do servidor) daria 0 e apagaria um número certo; mesma trava
+  // das missões (swapImpossibleRevisaoMission em shared/core/estado-trilha-desafios.js).
+  if (typeof cardOriginsWithFailedFetch === 'function' && cardOriginsWithFailedFetch().length) return;
+  let n = 0;
+  try { n = classReviewTodayCount(); } catch (e) { return; }
+  const done = n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge();
+  if (done && typeof done.catch === 'function') done.catch(() => {});
+}
+// Depois de cada salvamento (cartão revisado, aula, etc.): espera um pouco para juntar várias notas seguidas numa conta só.
+function scheduleAppIconCount(){
+  if (appIconCountTimer) clearTimeout(appIconCountTimer);
+  appIconCountTimer = setTimeout(() => { appIconCountTimer = null; updateAppIconCount(); }, 800);
+}
+function clearAppIconCount(){
+  // P-170: cancela a atualização agendada por um salvamento logo antes de sair da conta; senão ela regravaria o número
+  // de quem saiu.
+  if (appIconCountTimer){ clearTimeout(appIconCountTimer); appIconCountTimer = null; }
+  if (typeof navigator === 'undefined' || typeof navigator.clearAppBadge !== 'function') return;
+  const done = navigator.clearAppBadge();
+  if (done && typeof done.catch === 'function') done.catch(() => {});
 }
 
 // Abre a sessão de Flashcard com o escopo "cartões da professora". Mesmo motor
