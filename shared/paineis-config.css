@@ -419,7 +419,7 @@ button.att-swatch[aria-pressed="false"]{ background:transparent; font-weight:600
 .tinv-pending-row.is-expired .tinv-pending-meta{ color:var(--seal-red-dark); font-weight:600; }
 .tinv-direct > summary{ cursor:pointer; list-style:none; }
 .tinv-direct > summary::-webkit-details-marker{ display:none; }
-.tinv-direct > summary::before{ content:'▸'; display:inline-block; width:1em; color:var(--ink-soft); transition:transform .15s; }
+.tinv-direct > summary::before{ content:'▸'; display:inline-block; width:1em; color:var(--ink-soft); transition:transform var(--mov-toque, 160ms); }
 .tinv-direct[open] > summary::before{ transform:rotate(90deg); }
 #teacher-invite-banner{ display:flex; flex-direction:column; gap:10px; margin:0 0 16px; }
 #teacher-invite-banner[hidden]{ display:none; }

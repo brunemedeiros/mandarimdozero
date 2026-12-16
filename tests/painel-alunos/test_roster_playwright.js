@@ -24,6 +24,8 @@ const MONTAR = (appKey) => {
   supabaseClient.rpc = async (n, a) => {
     if (n === 'link_review_bank_student'){ const f = window.__fichas.find(x => x.id === a.p_bank_student_id); if (f) f.linked_student_id = a.p_student_id; window.__chamadas.push('ligar:' + a.p_bank_student_id); return { data: { ok: true }, error: null }; }
     if (n === 'teacher_refresh_waiting'){ window.__chamadas.push('refresh'); return { data: { ok: true }, error: null }; }
+    if (n === 'teacher_invite_conflict_dismiss'){ const f = window.__fichas.find(x => x.id === a.p_bank_student_id); if (f) delete f.invite_conflict; window.__chamadas.push('dispensar:' + a.p_bank_student_id); return { data: { ok: true, cleared: 1 }, error: null }; }
+    if (n === 'merge_review_bank_students'){ window.__chamadas.push('juntar:' + a.p_from + '>' + a.p_into + (a.p_dry_run ? ':ensaio' : '')); if (!a.p_dry_run) window.__fichas = window.__fichas.filter(x => x.id !== a.p_from); return { data: { ok: true }, error: null }; }
     if (n === 'teacher_card_invite_link'){ window.__chamadas.push('link:' + a.p_bank + (a.p_reset ? ':novo' : '')); return { data: { ok: true, code: a.p_reset ? 'novo222222' : 'abcdefghij' }, error: null }; }
     return rpc0(n, a);
   };
@@ -121,27 +123,65 @@ const MONTAR = (appKey) => {
     await p.click('#dlg-ficha-aluno [data-fechar-dialogo]');
     await p.click('[data-voltar-alunos]'); await p.waitForSelector('[data-tsu="geral"]');
 
-    // P-115: aluno que já tinha ficha sem conta (mesmo nome) e entrou pelo link geral: "Editar ficha" oferece essa ficha
-    await ev((k) => { window.__fichas.push({ id: 'f-tiago', name: 'Tiago', language_app_key: k, reference_language: 'pt', status: 'ativo', agent_managed: false,
-      notebook_id: null, agenda_names: ['Tiago N.'], linked_student_id: null, classroom_id: null, last_entry_read: null }); ROSTER.loaded = false; }, lang === 'fr' ? 'frances' : 'mandarim');
+    // P-115: aluno que já tinha ficha sem conta (mesmo nome) e entrou pelo link geral: "Editar ficha" oferece essa ficha.
+    // P-139: "Tiago L." (outra pessoa, nome com duas palavras) não é oferecida à conta "Tiago Nunes". P-151: todas as candidatas,
+    // uma de cada vez ("Tiago Nunes", depois "Tiago"). P-152: fechar a pergunta com Esc só cancela (não cria ficha).
+    await ev((k) => {
+      const base = { language_app_key: k, reference_language: 'pt', status: 'ativo', agent_managed: false, notebook_id: null, linked_student_id: null, classroom_id: null, last_entry_read: null };
+      window.__fichas.push(Object.assign({ id: 'f-tiagol', name: 'Tiago L.', agenda_names: [] }, base), Object.assign({ id: 'f-tn', name: 'Tiago Nunes', agenda_names: [] }, base),
+        Object.assign({ id: 'f-tiago', name: 'Tiago', agenda_names: ['Tiago N.'] }, base));
+      ROSTER.loaded = false; }, lang === 'fr' ? 'frances' : 'mandarim');
     const contaTiago = lang === 'fr' ? '4' : null;
     if (contaTiago){
+      const pergunta = () => ev(() => { const d = document.querySelector('dialog.p-dialogo--alerta[open]'); return d ? d.querySelector('h3').textContent : null; });
       await p.click('[data-abrir-aluno="4"]'); await p.waitForSelector('[data-tsu="ficha"] [data-editar-ficha-link="4"]');
       await p.click('[data-editar-ficha-link="4"]'); await p.waitForSelector('dialog.p-dialogo--alerta[open]');
+      const n0 = await ev(() => window.__fichas.length), c0 = await ev(() => window.__chamadas.length);
+      await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+      L('P-152: Esc na pergunta só cancela (sem ficha nova, sem ligar)', await ev(([n0, c0]) => window.__fichas.length === n0 && !document.getElementById('dlg-ficha-aluno')
+        && !document.querySelector('dialog.p-dialogo--alerta[open]') && !window.__chamadas.slice(c0).some(c => c.startsWith('ligar:') || c.startsWith('insert:')), [n0, c0]));
+      await p.click('[data-editar-ficha-link="4"]'); await p.waitForSelector('dialog.p-dialogo--alerta[open]');
+      const q1 = await pergunta();
+      L('P-139/P-151: primeira candidata é "Tiago Nunes" (nome inteiro)', /Tiago Nunes/.test(q1) && !/Tiago L\./.test(q1), q1);
+      await p.locator('dialog.p-dialogo--alerta[open] footer button').first().click();
+      await p.waitForFunction(() => { const d = document.querySelector('dialog.p-dialogo--alerta[open]'); return d && !/Tiago Nunes/.test(d.querySelector('h3').textContent); });
+      const q2 = await pergunta();
+      L('P-151: recusada a primeira, oferece a outra ("Tiago")', /Tiago/.test(q2) && !/Tiago Nunes|Tiago L\./.test(q2), q2);
       L('P-115: oferece a ficha sem conta com o mesmo nome', await ev(() => document.querySelector('dialog.p-dialogo--alerta[open]').textContent.includes('Tiago')));
       await p.locator('dialog.p-dialogo--alerta[open] footer button').last().click();
       await p.waitForSelector('#dlg-ficha-aluno[open]');
       L('P-115: "Ligar à ficha" liga a conta à ficha antiga e não cria outra', await ev(() => window.__fichas.find(f => f.id === 'f-tiago').linked_student_id === 's4'
         && window.__fichas.filter(f => f.linked_student_id === 's4').length === 1 && window.__chamadas.includes('ligar:f-tiago') && window.__chamadas.includes('refresh')));
+      L('P-139: a ficha "Tiago L." nunca foi oferecida nem ligada', await ev(() => !window.__fichas.find(f => f.id === 'f-tiagol').linked_student_id));
       await p.click('#dlg-ficha-aluno [data-fechar-dialogo]'); await p.waitForFunction(() => !document.getElementById('dlg-ficha-aluno'));
       await p.click('[data-voltar-alunos]'); await p.waitForSelector('[data-tsu="geral"]');
     }
+    await ev(() => { window.__fichas = window.__fichas.filter(f => !['f-tiagol', 'f-tn'].includes(f.id)); ROSTER.loaded = false; });
 
-    // P-128: ficha cujo convite foi aceito por uma conta que já tinha outra ficha mostra o aviso para juntar
-    await ev(() => { window.__fichas.find(f => f.id === 'f-teo').invite_conflict = { name: 'Carla Prado', at: '2026-12-10T10:00:00Z' }; ROSTER.loaded = false; });
+    // P-128/P-141: ficha cujo convite foi aceito por uma conta que já está em outra ficha: aviso com a outra ficha, "Juntar" e "Não é a mesma pessoa"
+    await ev(() => { window.__fichas.find(f => f.id === 'f-teo').invite_conflict = { name: 'Carla Prado', at: '2026-12-10T10:00:00Z', other_id: 'f-helena', other_name: 'Helena Duarte' }; ROSTER.loaded = false; });
     await p.click('[data-atualizar-alunos]'); await p.waitForSelector('[data-alunos-aba="semconta"]');
     await p.click('[data-alunos-aba="semconta"]');
-    L('P-128: aviso "convite aceito por quem já tem outra ficha" na lista Ainda sem conta', await ev(() => { const el = document.querySelector('[data-roster-linha="f-teo"] [data-roster-conflito]'); return !!el && el.textContent.includes('Carla Prado'); }));
+    L('P-128: aviso "convite aceito por quem já tem outra ficha" na lista Ainda sem conta', await ev(() => { const el = document.querySelector('[data-roster-linha="f-teo"] [data-roster-conflito]'); return !!el && el.textContent.includes('Carla Prado') && el.textContent.includes('Helena Duarte'); }));
+    L('P-141: aviso com "Juntar com “Helena Duarte”" e "Não é a mesma pessoa"', await ev(() => !!document.querySelector('[data-roster-linha="f-teo"] [data-roster-juntar="f-teo"]') && !!document.querySelector('[data-roster-linha="f-teo"] [data-roster-nao-e="f-teo"]')
+      && document.querySelector('[data-roster-juntar="f-teo"]').textContent.includes('Helena Duarte')));
+    if (OUT) await p.locator('[data-roster-linha="f-teo"]').screenshot({ path: path.join(OUT, `p141-${lang}-${scheme}-${width}.png`) });
+    await p.click('[data-roster-juntar="f-teo"]'); await p.waitForSelector('dialog.p-dialogo--alerta[open]');
+    await p.locator('dialog.p-dialogo--alerta[open] footer button').first().click(); await p.waitForTimeout(300);
+    L('P-141: "Juntar" pergunta antes e Cancelar não junta', await ev(() => !window.__chamadas.some(c => c.startsWith('juntar:'))));
+    await p.click('[data-roster-nao-e="f-teo"]');
+    await p.waitForFunction(() => window.__chamadas.includes('dispensar:f-teo'));
+    await p.waitForFunction(() => !document.querySelector('[data-roster-linha="f-teo"] [data-roster-conflito]'));
+    L('P-141: "Não é a mesma pessoa" tira o aviso', true);
+    await ev(() => { window.__fichas.find(f => f.id === 'f-teo').invite_conflict = { name: 'Carla Prado', at: '2026-12-10T10:00:00Z', other_id: 'f-helena', other_name: 'Helena Duarte' }; });
+    await p.click('[data-alunos-aba="conta"]'); await p.click('[data-atualizar-alunos]'); await p.waitForSelector('[data-alunos-aba="semconta"]'); await p.click('[data-alunos-aba="semconta"]');
+    await p.click('[data-roster-juntar="f-teo"]'); await p.waitForSelector('dialog.p-dialogo--alerta[open]');
+    await p.locator('dialog.p-dialogo--alerta[open] footer button').last().click();
+    await p.waitForFunction(() => window.__chamadas.includes('juntar:f-teo>f-helena'));
+    await p.waitForFunction(() => !document.querySelector('[data-roster-linha="f-teo"]'));
+    L('P-141: "Juntar" passa a ficha sem conta para a ficha com a conta (fica a de Helena)', await ev(() => !window.__fichas.find(f => f.id === 'f-teo') && !!window.__fichas.find(f => f.id === 'f-helena')));
+    await ev(() => { window.__fichas.unshift({ id: 'f-teo', name: 'Teodoro', language_app_key: 'portugues', reference_language: 'en', status: 'ativo', agent_managed: false, notebook_id: null,
+      agenda_names: ['Teodoro', 'Teodoro Lima (Teo)'], linked_student_id: null, classroom_id: null, last_entry_read: null, waiting_google: 3, waiting_notion: 3 }); ROSTER.loaded = false; });
     await p.click('[data-alunos-aba="conta"]');
 
     // P-130: se remover o vínculo falhar, a ficha NÃO é arquivada

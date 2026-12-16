@@ -3,7 +3,8 @@
 // conforme o assunto, título, uma frase, "Saiba mais" (artigo da Central de Ajuda, na mesma língua do site) e "Entendi".
 // Aparece UMA vez por pessoa, só para quem a mudança atinge ('professora' | 'aluna' | 'todos').
 // API: window.Novidades.mostrar(id) -> Promise<boolean> (true = a janela abriu e foi fechada). Quem liga a chamada no lugar
-// certo é cada tela (ex.: o Mural); este arquivo não chama mostrar() sozinho.
+// certo é cada tela (ex.: o Mural). Exceção (2026-12-15): Novidades.aoEntrar(), chamada na entrada do site, mostra à professora a
+// novidade mais nova que ela não viu, com o botão "Ir para [menu]" (só aparece quando a janela abre fora da tela da novidade).
 // "Uma vez por pessoa": a conta guarda a lista em progress.data._meta.novidadesVistas (vale em todos os aparelhos, via
 // mergeProgressMeta de shared/language-pref.js) e o aparelho guarda uma cópia em localStorage por id de usuário (vale
 // mesmo se o banco falhar). Basta uma das duas dizer "já viu" para não mostrar.
@@ -68,23 +69,65 @@
       + '<div class="nvd-meta-parte nvd-meta-rev"><span>🔁 ' + esc(tr('wizard.chip.review')) + '</span><i></i></div></div>';
   }
 
+  // "Apagar a aula" para evento cancelado no Google (182, 2026-12-10): item de "Para conferir" riscado e três botões.
+  function cenaApagarAula(){
+    return '<div class="nvd-tela nvd-cancel"><div class="nvd-cancel-item"><i class="nvd-cancel-tit"></i><i class="nvd-cancel-sub"></i></div>'
+      + '<div class="nvd-cancel-bts"><b>' + esc(tr('panel.gcal.keep')) + '</b><u>' + esc(tr('panel.gcal.unlink')) + '</u>'
+      + '<u class="on">' + esc(tr('panel.gcal.deleteLesson')) + '</u></div></div>';
+  }
+
+  // ---------- "Ir para [menu]" (opção B da autora, 2026-12-15) ----------
+  // Cada destino diz o nome do menu (chave de texto que o próprio menu usa), se a pessoa já está lá e como chegar.
+  // O botão só aparece quando a janela abre FORA da tela da novidade (ex.: na entrada do site).
+  function abaAtual(){ var v = document.querySelector('.view.active'); return v ? v.id.replace(/^view-/, '') : ''; }
+  // Código do painel só chega para professora/admin (shared/painel-carregador.js): espera chegar antes de navegar.
+  function depoisDoPainel(fn){
+    if (typeof window.quandoPainelPronto === 'function' && window.quandoPainelPronto(fn)) return;
+    fn();
+  }
+  function painelProfessora(secao, antes){
+    return {
+      aqui: function(){ return abaAtual() === 'teacher-panel' && typeof TEACHER_PANEL_STATE !== 'undefined' && TEACHER_PANEL_STATE.section === secao; },
+      ir: function(){ depoisDoPainel(function(){
+        if (typeof TEACHER_PANEL_STATE === 'undefined' || typeof switchTab !== 'function') return;
+        TEACHER_PANEL_STATE.section = secao; if (antes) antes();
+        switchTab('teacher-panel');
+      }); },
+    };
+  }
+  var DESTINOS = {
+    mural: Object.assign({ menu: 'panel.tab.mural' }, painelProfessora('mural')),
+    alunos: Object.assign({ menu: 'panel.tab.students' }, painelProfessora('students')),
+    aulasConferir: Object.assign({ menu: 'panel.tab.classlogs' }, painelProfessora('classlogs', function(){
+      if (typeof ADMIN_CLASS_LOGS_STATE !== 'undefined') ADMIN_CLASS_LOGS_STATE.view = 'check';
+    })),
+    visaoGeral: { menu: 'panel.tab.overview',
+      pode: function(){ return typeof isAdminUser === 'function' && !!isAdminUser(); },
+      aqui: function(){ return abaAtual() === 'admin-badges' && typeof ADMIN_PANEL_STATE !== 'undefined' && ADMIN_PANEL_STATE.section === 'overview'; },
+      ir: function(){ depoisDoPainel(function(){ if (typeof ADMIN_PANEL_STATE !== 'undefined') ADMIN_PANEL_STATE.section = 'overview'; if (typeof switchTab === 'function') switchTab('admin-badges'); }); } },
+  };
+  function destinoDe(n){ var d = n && n.ir ? DESTINOS[n.ir] : null; if (!d) return null; try { return d.pode && !d.pode() ? null : d; } catch (e) { return null; } }
+  function foraDaTela(d){ try { return !d.aqui(); } catch (e) { return true; } }
+
   // para: 'professora' | 'aluna' | 'todos'. cena: função que devolve o HTML do desenho. artigo: slug na Central de Ajuda.
   var NOVIDADES_LISTA = [
-    { id: 'mural-professora-2026-11', para: 'professora', cena: cenaMuralProfessora, artigo: 'novo-mural',
+    { id: 'mural-professora-2026-11', para: 'professora', ir: 'mural', cena: cenaMuralProfessora, artigo: 'novo-mural',
       titulo: 'novidades.muralProfessora.title', texto: 'novidades.muralProfessora.text' },
     { id: 'mural-aluna-2026-11', para: 'aluna', cena: cenaMuralAluna, artigo: 'mural-da-aluna',
       titulo: 'novidades.muralAluna.title', texto: 'novidades.muralAluna.text' },
-    { id: 'ficha-aulas-2026-12', para: 'professora', cena: cenaFichaAulas, artigo: 'ficha-do-aluno',
+    { id: 'ficha-aulas-2026-12', para: 'professora', ir: 'alunos', cena: cenaFichaAulas, artigo: 'ficha-do-aluno',
       titulo: 'novidades.fichaAulas.title', texto: 'novidades.fichaAulas.text' },
     // Só a admin vê a Visão Geral; a tela só chama mostrar() lá dentro.
-    { id: 'engajamento-4-semanas-2026-12', para: 'professora', cena: cenaEngajamento4w, artigo: 'engajamento-4-semanas',
+    { id: 'engajamento-4-semanas-2026-12', para: 'professora', ir: 'visaoGeral', cena: cenaEngajamento4w, artigo: 'engajamento-4-semanas',
       titulo: 'novidades.engajamento4w.title', texto: 'novidades.engajamento4w.text' },
-    { id: 'alunos-cadastro-2026-12', para: 'professora', cena: cenaAlunosCadastro, artigo: 'cadastrar-alunos',
+    { id: 'alunos-cadastro-2026-12', para: 'professora', ir: 'alunos', cena: cenaAlunosCadastro, artigo: 'cadastrar-alunos',
       titulo: 'novidades.alunosCadastro.title', texto: 'novidades.alunosCadastro.text' },
     // Quem estuda com meta (aluna ou professora). A chamada fica em shared/wizard.js (maybeShowGoalNovidade): só com a Meta de hoje
     // na tela e só para meta antiga (quem montou a meta pelo plano da entrada já nasceu com a versão nova).
     { id: 'meta-licao-revisao-2026-12', para: 'todos', cena: cenaMetaLicaoRevisao, artigo: 'meta-licao-revisao',
       titulo: 'novidades.metaRevisao.title', texto: 'novidades.metaRevisao.text' },
+    { id: 'apagar-aula-cancelada-2026-12', para: 'professora', ir: 'aulasConferir', cena: cenaApagarAula, artigo: 'aula-cancelada-no-google',
+      titulo: 'novidades.apagarAula.title', texto: 'novidades.apagarAula.text' },
   ];
 
   // ---------- Quem já viu ----------
@@ -144,6 +187,8 @@
   }
 
   function abrir(n, uid){
+    var destino = destinoDe(n);
+    if (destino && !foraDaTela(destino)) destino = null;
     return new Promise(function(resolve){
       aberta = true;
       var antes = document.activeElement;
@@ -156,6 +201,7 @@
         + n.cena() + '</div>'
         + '<h2 id="nvd-titulo" class="nvd-titulo">' + esc(tr(n.titulo)) + '</h2>'
         + '<p id="nvd-texto" class="nvd-texto">' + esc(tr(n.texto)) + '</p>'
+        + (destino ? '<button type="button" class="nvd-ir">' + esc(tr('novidades.btn.goTo').replace('{menu}', tr(destino.menu))) + '</button>' : '')
         + '<div class="nvd-bts">'
         + '<a class="nvd-mais" href="' + esc(linkArtigo(n.artigo)) + '" target="_blank" rel="noopener">' + esc(tr('novidades.btn.more')) + '</a>'
         + '<button type="button" class="nvd-ok">' + esc(tr('novidades.btn.ok')) + '</button></div></div>';
@@ -191,8 +237,10 @@
       }
       document.addEventListener('keydown', teclas, true);
       ok.addEventListener('click', fechar);
+      var ir = ov.querySelector('.nvd-ir');
+      if (ir) ir.addEventListener('click', function(){ fechar(); try { destino.ir(); } catch (e) {} });
       mais.addEventListener('click', function(){ setTimeout(fechar, 0); }); // o link abre em outra aba; aqui só fecha e marca
-      try { ok.focus({ preventScroll: true }); } catch (e) {}
+      try { (ir || ok).focus({ preventScroll: true }); } catch (e) {}
     });
   }
 
@@ -214,5 +262,35 @@
     } catch (e) { return false; }
   }
 
-  window.Novidades = { mostrar: mostrar, lista: NOVIDADES_LISTA.map(function(n){ return { id: n.id, para: n.para, artigo: n.artigo }; }) };
+  // Na entrada do site (shared/core/estado-trilha-desafios.js, depois de carregar o progresso): a professora vê a novidade mais nova
+  // que ainda não viu e que tem um menu para onde ir, com o botão "Ir para [menu]". Uma por entrada; nada se outra janela estiver aberta.
+  var entrou = false;
+  // Só conta janela VISÍVEL: vários modais do site ficam no HTML com aria-modal o tempo todo, escondidos.
+  function outraJanelaAberta(){
+    return [].slice.call(document.querySelectorAll('dialog[open], [aria-modal="true"], [role="dialog"]')).some(function(e){
+      if (e.tagName === 'DIALOG') return true;
+      var cs = getComputedStyle(e);
+      return e.getClientRects().length > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && cs.opacity !== '0';
+    });
+  }
+  async function aoEntrar(){
+    if (entrou) return;
+    try {
+      await new Promise(function(r){ setTimeout(r, 1500); });
+      var uid = userId(); if (!uid || entrou) return;   // sem login ainda: a próxima carga do progresso tenta de novo
+      entrou = true;
+      if (!(await ehProfessora())) return;
+      var lista = NOVIDADES_LISTA.filter(function(n){ return n.para === 'professora' && destinoDe(n); }).reverse();
+      for (var i = 0; i < lista.length; i++){
+        if (await jaViu(uid, lista[i].id)) continue;
+        if (!foraDaTela(destinoDe(lista[i]))) continue;
+        if (outraJanelaAberta()) return;
+        // pela API pública (quem troca window.Novidades.mostrar, como os testes de outras telas, desliga também esta janela)
+        await (window.Novidades && window.Novidades.mostrar ? window.Novidades.mostrar : mostrar)(lista[i].id);
+        return;
+      }
+    } catch (e) {}
+  }
+
+  window.Novidades = { mostrar: mostrar, aoEntrar: aoEntrar, lista: NOVIDADES_LISTA.map(function(n){ return { id: n.id, para: n.para, artigo: n.artigo }; }) };
 })();

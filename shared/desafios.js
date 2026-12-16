@@ -27,7 +27,7 @@
 // Configuração (registerChallenges). Obrigatórios: lang, familia. O resto tem padrão.
 //   lang                   código do idioma estudado (fr: 'fr'): o sentido da Expressão em meaning[lang]
 //   familia()              a instância da família do idioma (fr: latinaFr()): a correção da Acentuação
-//                          (resultadoAcentuacao: acento exigido, "oe" por "œ" = quase)
+//                          (resultadoAcentuacao: acento exigido; "oe" por "œ" = certo, 2026-12-04)
 //   texts                  { 'pt-BR': {...}, en: {...} } textos que citam o idioma estudado: ch.sub,
 //                          ch.knowMore, ch.goFurther (consultados antes dos textos comuns de CHALLENGE_I18N)
 //   table, publishedRpc    tabela e RPC do Supabase (padrão 'challenges' e 'get_published_challenges')
@@ -1185,8 +1185,8 @@ function stripDiacriticsForAccentCompare(s){
   return FamiliaLatina.semAcentoParaAcentuacao(s);
 }
 
-// 'ok' = igual; 'partial' = só o acento/cedilha/trema difere, ou "oe" no lugar
-// de "œ" (decisão da dona, 2026-10-15) -- erro leve, conclui; 'fail' = palavra
+// 'ok' = igual, ou "oe" no lugar de "œ" (certo desde 2026-12-04: teclado brasileiro não tem a ligadura; era 'partial');
+// 'partial' = só o acento/cedilha/trema difere -- erro leve, conclui; 'fail' = palavra
 // diferente ou vazio (erro total, não conclui).
 function accentAnswerOutcome(studentAnswer, targetText){
   return chFamilia().resultadoAcentuacao(studentAnswer, targetText);

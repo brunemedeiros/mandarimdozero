@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="vendor/pico.painel.css">
 <link rel="stylesheet" href="painel-tokens.css">
 <link rel="stylesheet" href="painel-componentes.css">
+<link rel="stylesheet" href="../movimento.css">
 <style>
   html, body{ margin: 0; background: var(--paper); }
   .g-topo{ position: sticky; top: 0; z-index: 10; display: flex; gap: .75rem 1.5rem; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: .75rem 1.5rem; background: var(--p-bg); border-bottom: 1px solid var(--p-linha); }
@@ -38,6 +39,50 @@
   .g-token b{ display: block; font-size: .85rem; }
   .g-token small{ display: block; color: var(--p-tinta-suave); font-size: .72rem; line-height: 1.3; }
   .g-par{ display: flex; gap: .5rem; flex-wrap: wrap; }
+  .g-dur{ display: grid; gap: .6rem; max-width: 26rem; }
+  .g-dur-linha{ display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: .75rem; }
+  .g-dur-linha small{ color: var(--p-tinta-suave, inherit); }
+  .g-dur-palco{ min-height: 2.4rem; }
+  .g-dur-alvo{ min-height: 2.4rem; display: flex; align-items: center; padding: 0 .8rem; border: 2px solid var(--p-linha); border-radius: 10px; background: var(--p-elevado); color: var(--p-tinta); font-weight: 700; }
+  .g-dur-toque{ transition: background-color var(--mov-toque) ease, color var(--mov-toque) ease, border-color var(--mov-toque) ease; }
+  .g-dur-toque.on{ background: var(--brand-fill); color: var(--on-brand-fill); border-color: var(--brand-fill); }
+  .g-dur-revelar, .g-dur-janela{ visibility: hidden; }
+  .g-dur.on .g-dur-revelar{ visibility: visible; animation: mov-entrar var(--mov-revelar) var(--mov-curva-entrar) both; }
+  .g-dur.on .g-dur-janela{ visibility: visible; animation: mov-janela-in var(--mov-revelar-janela) var(--mov-curva-entrar) both; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+  .g-dur-cena{ padding: 0; overflow: hidden; }
+  .g-dur-cena i{ display: block; align-self: stretch; width: 0; background: var(--success-fill); }
+  .g-dur.on .g-dur-cena i{ width: 100%; transition: width var(--mov-cena) var(--mov-curva-entrar); }
+  .g-mov-btn{ position: relative; border-radius: 14px; background: var(--brand-fill); color: var(--on-brand-fill); border: 0; font-weight: 800; }
+  .g-mov-blocos{ display: grid; gap: .5rem; max-width: 24rem; }
+  .g-mov-blocos > div{ padding: .7rem .9rem; border: 1px solid var(--p-linha); border-radius: var(--p-raio-controle); background: var(--p-elevado); }
+  .g-mov-num{ display: flex; gap: .75rem; flex-wrap: wrap; }
+  .g-mov-num .lc-stat{ min-width: 6.5rem; padding: .6rem .8rem; border: 1px solid var(--p-linha); border-radius: var(--p-raio-controle); background: var(--p-elevado); text-align: center; }
+  .g-mov-num .lc-stat small{ display: block; color: var(--p-tinta-suave); font-weight: 700; }
+  .g-mov-num .lc-stat-value{ font-size: 1.6rem; font-weight: 900; }
+  .g-mov-carta{ max-width: 22rem; padding: 1.2rem; border: 1px solid var(--p-linha); border-left: 6px solid var(--brand-fill); border-radius: 14px; background: var(--p-elevado); }
+  .g-mov-carta b{ display: block; font-size: 1.4rem; }
+  .g-mov-pilha{ position: relative; max-width: 22rem; }
+  .g-mov-pilha .g-mov-carta{ min-height: 7.5rem; display: flex; flex-direction: column; justify-content: center; text-align: center; border-left-width: 1px; }
+  .g-mov-pilha .g-mov-carta small{ color: var(--p-tinta-suave); font-weight: 700; }
+  .g-mov-pilha .g-mov-carta .g-resp{ font-size: 1.4rem; font-weight: 800; color: var(--p-tinta); }
+  .g-perfil{ max-width: 26rem; padding: 1rem 1.1rem; border: 1px solid var(--p-linha); border-radius: 18px; background: var(--p-elevado); overflow: hidden; }
+  .g-perfil .g-pp{ display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .g-perfil small{ display: block; color: var(--p-tinta-suave); font-weight: 700; font-size: .8rem; }
+  .g-perfil .pp-campo-v{ display: flex; gap: .35rem; align-items: center; font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums; margin-bottom: .4rem; }
+  .g-perfil .pp-carimbo{ width: 96px; height: 96px; border-radius: 50%; display: grid; place-content: center; justify-items: center; text-align: center; flex: none;
+    color: var(--brand-fill); border: 3px double; box-shadow: inset 0 0 0 5px var(--p-elevado), inset 0 0 0 6.5px currentColor; transform: rotate(-9deg); }
+  .g-perfil .pp-carimbo b{ font-size: .85rem; font-weight: 900; } .g-perfil .pp-carimbo span{ font-size: .7rem; font-weight: 800; }
+  .g-perfil .profile-lang-bar{ height: 8px; border-radius: 999px; background: var(--p-linha); margin: .3rem 0 .9rem; overflow: hidden; }
+  .g-perfil .profile-lang-bar > div{ height: 100%; border-radius: 999px; background: var(--brand-fill); }
+  .g-perfil .selos-pagina{ display: flex; gap: .9rem; }
+  .g-perfil .selo{ position: relative; width: 74px; height: 74px; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; display: grid; place-items: center; color: var(--p-tinta); }
+  .g-perfil .selo-borda{ position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .g-perfil .selo-nivel{ position: relative; font-size: .68rem; font-weight: 900; display: grid; justify-items: center; line-height: 1.1; }
+  .g-perfil .g-selo-ico{ font-size: 1.3rem; }
+  .g-mov-pilha .g-mov-carta .g-frente{ font-size: 1rem; color: var(--p-tinta-suave); font-weight: 700; }
+  .g-gif{ margin: .75rem 0 0; }
+  .g-gif img{ display: block; max-width: 100%; height: auto; border: 1px solid var(--p-linha); border-radius: var(--p-raio-controle); }
+  .g-gif figcaption{ margin-top: .35rem; color: var(--p-tinta-suave); font-size: .8rem; }
   @media (max-width: 900px){ .g-corpo{ grid-template-columns: 1fr; } .g-menu{ position: static; flex-direction: row; flex-wrap: wrap; max-height: none; } }
 </style>
 </head>
@@ -63,6 +108,7 @@
 </div>
 
 <script src="painel-ui.js"></script>
+<script src="../movimento.js"></script>
 <script>
 /* ---------- Conteúdo do guia ---------- */
 var TOKENS = [
@@ -201,7 +247,7 @@ var SECOES = [
   {t:'Vazio com ações', pico:false, uso:'Use p-vazio-icone, p-vazio-acoes e p-vazio-mais. Sempre ofereça o próximo passo.', html:'<article class="p-vazio">\n  <span class="p-vazio-icone" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>\n  <strong>Nenhum aluno vinculado ainda</strong>\n  <span>Você ainda não vinculou ninguém.<br>Comece vinculando a primeira pessoa.</span>\n  <div class="p-vazio-acoes"><button type="button">Vincular aluno</button><button type="button" class="outline">Importar lista</button></div>\n  <a class="p-vazio-mais" href="#">Saiba mais</a>\n</article>'}
  ]},
  {id:'menu-suspenso', titulo:'Menu suspenso: as 5 regras', texto:'Vale para todo menu que abre de um botão ou campo: select, menu de ações, busca com lista, menu Mais. São as regras do projeto inteiro (.claude/rules/menus-suspensos.md), decididas em 29/11/2026.', ex:[
-  {t:'Checklist antes de publicar um menu', pico:true, uso:'Use como lista de conferência ao criar ou mudar um menu. O que ainda falta nas peças que já existem está em docs/auditoria-menus-suspensos.md.', html:'<ol>\n  <li><strong>Parece clicável.</strong> No celular, 44 px de altura e letra de 16 px (com menos, o iPhone dá zoom). Seta ou ícone visível, e o botão muda ao passar o mouse e ao receber o foco.</li>\n  <li><strong>Vira na borda.</strong> Sem espaço embaixo, abre para cima. Nunca corta o último item.</li>\n  <li><strong>Funciona no teclado.</strong> Setas andam, Enter escolhe, Esc fecha e devolve o foco ao botão.</li>\n  <li><strong>Lista que cresce ganha busca.</strong> Acima de uns 10 itens (alunos, cartões, decks), use a busca com lista. Lista curta e fixa não precisa.</li>\n  <li><strong>Abre rápido.</strong> Menu pequeno em 150 ms; gaveta e janela entre 200 e 300 ms. Quem pediu menos movimento no aparelho não vê animação.</li>\n</ol>'}
+  {t:'Checklist antes de publicar um menu', pico:true, uso:'Use como lista de conferência ao criar ou mudar um menu. O que ainda falta nas peças que já existem está em docs/auditoria-menus-suspensos.md.', html:'<ol>\n  <li><strong>Parece clicável.</strong> No celular, 44 px de altura e letra de 16 px (com menos, o iPhone dá zoom). Seta ou ícone visível, e o botão muda ao passar o mouse e ao receber o foco.</li>\n  <li><strong>Vira na borda.</strong> Sem espaço embaixo, abre para cima. Nunca corta o último item.</li>\n  <li><strong>Funciona no teclado.</strong> Setas andam, Enter escolhe, Esc fecha e devolve o foco ao botão.</li>\n  <li><strong>Lista que cresce ganha busca.</strong> Acima de uns 10 itens (alunos, cartões, decks), use a busca com lista. Lista curta e fixa não precisa.</li>\n  <li><strong>Abre rápido.</strong> Menu pequeno em 150 ms; gaveta e janela em 300 ms (revelar janela). Quem pediu menos movimento no aparelho não vê animação.</li>\n</ol>'}
  ]},
  {id:'menu-acoes', titulo:'Menu de ações', texto:'Uma lista de ações que abre sob um botão, com título de grupo, atalhos, itens desabilitados e item de risco. Do shadcn (Dropdown Menu). Usa details e o painel-ui.js.', ex:[
   {t:'Menu com grupos e atalhos', pico:false, livre:true, uso:'Itens são botões com role="menuitem". Esc, clique fora e as setas do teclado funcionam. p-menu-item--perigo deixa o item em vermelho. data-alinhar="fim" abre para a esquerda. Perto do fim da tela ele abre para cima sozinho. A lista flutua por cima do conteúdo e nunca estica o quadro onde o menu está: use este menu para o "⋯" de mais ações de um item (na área da aluna, a peça .deck-more-menu).', html:'<details class="p-menu">\n  <summary role="button" class="outline">Abrir</summary>\n  <div class="p-menu-lista" role="menu">\n    <span class="p-menu-rotulo">Minha conta</span>\n    <button type="button" class="p-menu-item" role="menuitem">Perfil <span class="p-menu-atalho">Ctrl P</span></button>\n    <button type="button" class="p-menu-item" role="menuitem">Assinatura <span class="p-menu-atalho">Ctrl B</span></button>\n    <button type="button" class="p-menu-item" role="menuitem">Configurações <span class="p-menu-atalho">Ctrl S</span></button>\n    <div class="p-menu-sep" role="separator"></div>\n    <button type="button" class="p-menu-item" role="menuitem">Convidar alunos</button>\n    <button type="button" class="p-menu-item" role="menuitem" aria-disabled="true">API</button>\n    <div class="p-menu-sep" role="separator"></div>\n    <button type="button" class="p-menu-item p-menu-item--perigo" role="menuitem">Sair <span class="p-menu-atalho">Ctrl Q</span></button>\n  </div>\n</details>\n<div style="height:16rem"></div>'}
@@ -310,6 +356,17 @@ var SECOES = [
  {t:"Presença e Competências", pico:false, uso:"Rótulos coloridos de presença (as 9 cores do Notion), escolhidos com um clique; o ⋯ abre nome, cor e arquivar. As classes .att-pill, .skill-toggle e .skill-chip vêm do index de fr e zh (iguais às da tela da aluna), por isso este exemplo só mostra o código.", html:
 "<fieldset class=\"class-log-extras\" data-class-log-extras=\"new\">\n  <legend>Presença</legend>\n  <div class=\"att-choices\">\n    <label class=\"att-pill att-choice\" data-color=\"gray\"><input type=\"radio\" name=\"new-att\" value=\"\" checked> Sem registro</label>\n    <span class=\"att-chip-wrap\"><label class=\"att-pill att-choice\" data-color=\"green\"><input type=\"radio\" name=\"new-att\" value=\"61\"> Presente</label><button type=\"button\" class=\"att-more\" aria-label=\"Editar o rótulo Presente\">⋯</button></span>\n  </div>\n  <input type=\"text\" class=\"att-new\" placeholder=\"Digite um nome e aperte Enter para criar um rótulo\">\n  <legend>Competências trabalhadas</legend>\n  <div class=\"skill-toggles\"><label class=\"skill-toggle\"><input type=\"checkbox\" data-skill value=\"conversacao\"> Conversação</label></div>\n</fieldset>", so_codigo:true}
  ]},
+
+ {id:'movimento', titulo:'Movimento', texto:'Animações comuns do site e do painel (shared/movimento.css e shared/movimento.js). Regra da casa: o que se faz muitas vezes é curto e discreto; festa só nos momentos raros. Quem pediu menos movimento no aparelho não vê nenhuma destas. Ideias vistas no React Bits, código nosso.', ex:[
+  {t:'Três durações com nome: toque, revelar e cena', pico:false, uso:'Toda animação nova escolhe uma destas três (decisão da autora, 2026-12-15). TOQUE (160 ms): resposta ao dedo ou ao mouse, como passar o mouse, apertar, trocar de cor ou marcar uma opção. REVELAR: algo que aparece. Item pequeno (resposta, questão ou cartão novo, aba, cartão ao passar o mouse) em 250 ms; janela ou gaveta que cobre a tela em 300 ms; uma tela inteira que troca de verdade pode ir até 700 ms. CENA (1,2 s): comemoração, o momento raro. Exceções aprovadas que ficam como estão: menu pequeno colado ao botão (150 ms; a autora não viu diferença para 250 ms), cartão que vira ou sai da pilha (190 + 260 ms e 300 / 360 ms, mantidos pela autora), número que conta (0,9 s), Perfil que se monta e janela da sequência (cenas aprovadas). Aperto de botão de 3D abaixo de 120 ms também fica.', gif:'duracoes', html:'<div class="g-dur" id="mov-dur-demo"><div class="g-dur-linha"><span><b>Toque</b><br><small>160 ms</small></span><div class="g-dur-alvo g-dur-toque">Opção marcada</div></div><div class="g-dur-linha"><span><b>Revelar</b><br><small>250 ms</small></span><div class="g-dur-palco"><div class="g-dur-alvo g-dur-revelar">pechinchar</div></div></div><div class="g-dur-linha"><span><b>Revelar janela</b><br><small>300 ms</small></span><div class="g-dur-palco"><div class="g-dur-alvo g-dur-janela">Janela</div></div></div><div class="g-dur-linha"><span><b>Cena</b><br><small>1,2 s</small></span><div class="g-dur-alvo g-dur-cena"><i></i></div></div></div>\n<p></p>\n<button type="button" class="outline" id="mov-dur-de-novo">Ver as três</button>'},
+  {t:'Tempos e curvas', pico:false, so_codigo:true, uso:'Peça nova usa estes nomes, nunca número solto. Com reserva, para página que não carrega movimento.css: var(--mov-toque, 160ms).', html:'--mov-toque: 160ms           TOQUE: passar o mouse, apertar, trocar de cor\n--mov-revelar: 250ms         REVELAR item pequeno: resposta, cartão novo, aba\n--mov-revelar-janela: 300ms  REVELAR janela ou gaveta que cobre a tela\n--mov-revelar-tela: 700ms    REVELAR teto para uma tela inteira\n--mov-cena: 1200ms           CENA: comemoração\n--mov-menu: 150ms            menu pequeno colado ao botão (exceção mantida)\n--mov-surgir, --mov-entrar   nomes antigos = --mov-revelar\n--mov-janela                 nome antigo = --mov-revelar-janela\n--mov-curva-entrar           começa rápido e assenta\n--mov-curva-sair             sai acelerando'},  {t:'Luz na borda (uma vez por dia)', pico:false, uso:'Para chamar a atenção para um botão importante sem piscar sem parar. Uma volta só, uma vez por dia por aparelho, quando o botão aparece na tela. Dura uma CENA (1,2 s; encurtada de 1,9 s pela autora em 2026-12-15). Pelo código: movLuzDoDia(botao, "chave", "lugar"). Hoje: botão da faixa "N cartões da sua professora para hoje" (Estudo e Revisão) e o "Ativar avisos" do convite no fim da lição. No máximo uma luz por tela.', gif:'luz', html:'<button type="button" class="btn g-mov-btn" id="mov-luz-demo">Revisar agora (3)</button>\n<p></p>\n<button type="button" class="outline" id="mov-luz-de-novo">Ver de novo</button>'},
+  {t:'Página em cascata (só na 1ª abertura)', pico:false, uso:'Os blocos sobem um depois do outro, 45 ms entre eles, na primeira vez que a página abre na visita. Nas trocas de aba seguintes fica só o esmaecer curto de sempre. Pelo código: movCascata(elemento). Hoje: Estudo, Revisão, Progresso, Ranking, Amigos, os painéis da Professora e do Aluno e, dentro das páginas, a grade de Conquistas e a tabela de Decks.', gif:'cascata', html:'<div class="g-mov-blocos" id="mov-cascata-demo"><div>Continue de onde parou</div><div>Missões do dia</div><div>Unidade 1</div><div>Unidade 2</div></div>\n<p></p>\n<button type="button" class="outline" id="mov-cascata-de-novo">Ver de novo</button>'},
+  {t:'Número que conta subindo', pico:false, uso:'Nos números das telas de fim (Revisão concluída, lição, Desafios) e no placar do Modo aula. Também nas janelas ⭐ XP e 🔥 do topo, nos números do Progresso (ao abrir a página) e na Visão Geral do Admin. O texto da página já é o valor final; só o desenho conta, de 0 até ele, em 0,9 s. Número com milhar (1.776) também conta, com o ponto no lugar; decimal fica parado. Basta a classe lc-stat-value dentro de lesson-complete-stats (ou rb-score no Modo aula); para outro lugar, acrescente o seletor em MOV_CONTAR_SEL (movimento.js).', gif:'numero', html:'<div class="g-mov-num lesson-complete-stats" id="mov-num-demo"><div class="lc-stat"><small>Cartões</small><div class="lc-stat-value">24</div></div><div class="lc-stat"><small>Acertos</small><div class="lc-stat-value">92%</div></div><div class="lc-stat"><small>XP</small><div class="lc-stat-value">+35</div></div><div class="lc-stat"><small>XP do curso</small><div class="lc-stat-value">1.776</div></div></div>\n<p></p>\n<button type="button" class="outline" id="mov-num-de-novo">Ver de novo</button>'},
+  {t:'Cartão que gira ao dar a nota (Modo aula)', pico:false, uso:'"Mostrar resposta" só faz a resposta surgir. Ao dar a nota (Errei, Difícil, Bom, Fácil), o cartão gira para fora em 190 ms e o próximo entra girando do outro lado em 260 ms. Classes mov-giro-sai e mov-giro-chega em .rb-slide.', gif:'giro-modo-aula', html:'<div class="rb-slide g-mov-carta" id="mov-giro-demo"><small>Vocabulário · 1 / 3</small><b>marchander</b></div>\n<p></p>\n<button type="button" class="outline" id="mov-giro-de-novo">Dar a nota</button>'},
+  {t:'Cartão que vira ao mostrar a resposta (Revisão da aluna)', pico:false, uso:'No cartão de virar, tocar (ou Espaço/Enter) gira o cartão: a frente sai em meia volta (190 ms) e o verso chega com a outra (260 ms), com a resposta em destaque. O verso já está na página na hora (teclado e leitor de tela não esperam); só o desenho gira, com uma cópia da frente por cima. Pelo código: movVirarGuardar(cartao) antes de desenhar o verso e movVirarChegar(cartao) logo depois; o cartão precisa da classe flashcard.', gif:'virar', html:'<div class="g-mov-pilha"><div class="flashcard g-mov-carta" id="mov-virar-demo"><small>Meus cartões</small><b>marchander</b><small>Toque para ver a resposta</small></div></div>\n<p></p>\n<button type="button" class="outline" id="mov-virar-de-novo">Mostrar a resposta</button>'},
+  {t:'Cartão que sai da pilha (Revisão, Expressões e Jogos)', pico:false, uso:'Depois da nota ou do Continuar, o cartão que acabou desliza para a esquerda girando um pouco e some (300 ms), enquanto o próximo cresce no lugar (360 ms). Na Revisão da aluna, nos passos das Expressões e nas frases dos Jogos da Conjugação. Pelo código: movPilhaGuardar(cartao) antes de trocar e movPilhaChegar(novoCartao) depois de desenhar o novo.', gif:'pilha', html:'<div class="g-mov-pilha" id="mov-pilha-palco"><div class="g-mov-carta"><small>Meus cartões · 1 / 3</small><b>marchander</b><span class="g-frente">pechinchar</span></div></div>\n<p></p>\n<button type="button" class="outline" id="mov-pilha-de-novo">Dar a nota</button>'},
+  {t:'Perfil que se monta ao abrir (passaporte e conquistas)', pico:false, uso:'Na 1ª abertura do Perfil na visita: Dias seguidos e XP contam subindo, a barra "Rumo ao próximo nível" enche, os carimbos dos idiomas caem no passaporte e as conquistas sobem uma depois da outra com o anel de progresso enchendo. Conquista nova (ou nível novo) desde a última visita ao Perfil neste aparelho cai como carimbo, com a etiqueta "Nova!" (na demonstração, a 4ª). Pelo código: movPerfilAbrir(elemento), no fim do desenho do Perfil; ele procura .pp-campo-v, .pp-rumo .profile-lang-bar, .pp-carimbo e .selos-pagina > .selo.', gif:'perfil', html:'<div class="g-perfil" id="mov-perfil-demo"><div class="g-pp"><div><small>Dias seguidos</small><span class="pp-campo-v"><span aria-hidden="true">🔥</span>12</span><small>XP acumulado</small><span class="pp-campo-v"><span aria-hidden="true">⭐</span>1776</span></div><div class="pp-carimbo" role="img" aria-label="Francês, Nível 1"><b>Francês</b><span>Nível 1</span></div></div><div class="pp-rumo"><small>Rumo ao próximo nível</small><div class="profile-lang-bar"><div style="width:60%"></div></div></div><div class="selos-pagina"><button type="button" class="selo" data-track-chip="0"><svg class="selo-borda" viewBox="0 0 120 120" aria-hidden="true"><g fill="none"><path d="M60 8a52 52 0 1 1 0 104a52 52 0 1 1 0-104" stroke="var(--p-linha)" stroke-width="6"/><path d="M60 8a52 52 0 1 1 0 104a52 52 0 1 1 0-104" stroke="var(--brand-fill)" stroke-width="6" pathLength="100" stroke-dasharray="70 100" stroke-linecap="round"/></g></svg><span class="selo-nivel"><span class="g-selo-ico" aria-hidden="true">🌱</span>Nível 2</span></button><button type="button" class="selo" data-track-chip="1"><svg class="selo-borda" viewBox="0 0 120 120" aria-hidden="true"><g fill="none"><path d="M60 8a52 52 0 1 1 0 104a52 52 0 1 1 0-104" stroke="var(--p-linha)" stroke-width="6"/><path d="M60 8a52 52 0 1 1 0 104a52 52 0 1 1 0-104" stroke="var(--brand-fill)" stroke-width="6" pathLength="100" stroke-dasharray="40 100" stroke-linecap="round"/></g></svg><span class="selo-nivel"><span class="g-selo-ico" aria-hidden="true">🔥</span>Nível 1</span></button><button type="button" class="selo" data-track-chip="2"><svg class="selo-borda" viewBox="0 0 120 120" aria-hidden="true"><g fill="none"><path d="M60 8a52 52 0 1 1 0 104a52 52 0 1 1 0-104" stroke="var(--p-linha)" stroke-width="6"/><path d="M60 8a52 52 0 1 1 0 104a52 52 0 1 1 0-104" stroke="var(--brand-fill)" stroke-width="6" pathLength="100" stroke-dasharray="85 100" stroke-linecap="round"/></g></svg><span class="selo-nivel"><span class="g-selo-ico" aria-hidden="true">⭐</span>Nível 3</span></button><button type="button" class="selo" data-track-chip="3"><svg class="selo-borda" viewBox="0 0 120 120" aria-hidden="true"><g fill="none"><path d="M60 8a52 52 0 1 1 0 104a52 52 0 1 1 0-104" stroke="var(--p-linha)" stroke-width="6"/><path d="M60 8a52 52 0 1 1 0 104a52 52 0 1 1 0-104" stroke="var(--brand-fill)" stroke-width="6" pathLength="100" stroke-dasharray="55 100" stroke-linecap="round"/></g></svg><span class="selo-nivel"><span class="g-selo-ico" aria-hidden="true">💪</span>Nível 1</span></button></div></div>\n<p></p>\n<button type="button" class="outline" id="mov-perfil-de-novo">Abrir o Perfil de novo</button>'},
+ ]},
  {id:'padroes', titulo:'Padrões de página', texto:'A mesma estrutura em toda tela: cabeçalho, alerta se houver, faixa de resumo, ferramentas e blocos. Isso é o que dá o ar de uma família só.', ex:[
   {t:'Tela de lista: Alunos', pico:false, uso:'Quadro geral da turma.', html:
 '<div class="p-pagina" style="padding:0">\n  <header class="p-cabecalho">\n    <div><span class="p-sobretitulo">Painel da professora</span><h1>Alunos de Francês</h1><span class="p-subtitulo">18 alunos ativos</span></div>\n    <div class="p-acoes"><button class="outline">Exportar lista</button><button>Convidar aluno</button></div>\n  </header>\n  <div class="p-alerta"><span><strong>3 alunos</strong> estão há mais de 7 dias sem estudar.</span><button style="padding:.3rem .8rem">Enviar lembrete</button></div>\n  <div class="p-resumo">\n    <article class="p-indicador"><span class="p-indicador-rotulo">Alunos ativos</span><span class="p-indicador-valor">18</span><span class="p-indicador-detalhe">2 novos este mês</span></article>\n    <article class="p-indicador"><span class="p-indicador-rotulo">Estudaram hoje</span><span class="p-indicador-valor">11</span><span class="p-indicador-detalhe">61% da turma</span></article>\n    <article class="p-indicador"><span class="p-indicador-rotulo">Parados há 7+ dias</span><span class="p-indicador-valor">3</span><span class="p-indicador-detalhe">precisam de atenção</span></article>\n  </div>\n  <div class="p-ferramentas"><input class="p-cresce" type="search" placeholder="Buscar por nome ou @usuário" aria-label="Buscar aluno"><label><input type="checkbox" role="switch"> Só quem precisa de atenção</label></div>\n  <article class="p-tabela"><table class="striped"><thead><tr><th>Aluno</th><th>Nível</th><th>Atividade</th><th>Situação</th></tr></thead><tbody>\n    <tr><td><div class="p-pessoa"><span class="p-avatar">MA</span><div><strong>Marina Alves</strong><small>@marina.alves</small></div></div></td><td>A2</td><td>hoje</td><td><span class="p-selo p-selo--ok">Em dia</span></td></tr>\n    <tr><td><div class="p-pessoa"><span class="p-avatar">TN</span><div><strong>Tiago Nunes</strong><small>@tiagonunes</small></div></div></td><td>A1</td><td>há 3 dias</td><td><span class="p-selo p-selo--aviso">Atenção</span></td></tr>\n  </tbody></table></article>\n</div>'},
@@ -342,6 +399,15 @@ function montar(){
       art.appendChild(h);
       art.appendChild(criar('p','g-uso',ex.uso));
       if(!ex.so_codigo){ var palco = criar('div','g-palco'); if(ex.livre) palco.style.overflow = 'visible'; palco.innerHTML = ex.html; art.appendChild(palco); }
+      if(ex.gif){
+        // GIF para outros artifacts e sites verem a animação sem rodar o código; quem pediu menos movimento vê o quadro final parado.
+        var fig = criar('figure','g-gif'), pic = criar('picture'), src = criar('source'), img = criar('img');
+        src.setAttribute('media','(prefers-reduced-motion: reduce)'); src.setAttribute('srcset','movimento-gifs/'+ex.gif+'.png');
+        img.src = 'movimento-gifs/'+ex.gif+'.gif'; img.alt = 'Exemplo animado: '+ex.t; img.loading = 'lazy';
+        pic.appendChild(src); pic.appendChild(img); fig.appendChild(pic);
+        var cap = criar('figcaption',null,'GIF animado para mostrar em outros artifacts e sites: shared/painel/movimento-gifs/'+ex.gif+'.gif');
+        fig.appendChild(cap); art.appendChild(fig);
+      }
       var det = criar('details'); det.appendChild(criar('summary',null,'Ver o HTML'));
       var pre = criar('pre'); pre.appendChild(criar('code',null,ex.html)); det.appendChild(pre); art.appendChild(det);
       sec.appendChild(art);
@@ -390,6 +456,58 @@ montar();
     var lista = document.getElementById('anx-lista'), a = PainelUI.anexo(lista, { nome:'licao-5.pdf', progresso:0 }), v = 0;
     var t = setInterval(function(){ v += 12; a.progresso(v); if(v >= 100){ clearInterval(t); a.concluir('1,1 MB'); } }, 250);
   });
+})();
+(function ligarMovimento(){
+  var $ = function(id){ return document.getElementById(id); };
+  var dur = $('mov-dur-demo');
+  if(dur) $('mov-dur-de-novo').addEventListener('click', function(){ dur.classList.remove('on'); dur.querySelector('.g-dur-toque').classList.remove('on'); void dur.offsetWidth; dur.classList.add('on'); dur.querySelector('.g-dur-toque').classList.add('on'); });
+  var luz = $('mov-luz-demo');
+  if(luz) $('mov-luz-de-novo').addEventListener('click', function(){ if(movCalmo()) return; luz.classList.remove('mov-luz'); void luz.offsetWidth; luz.classList.add('mov-luz'); setTimeout(function(){ luz.classList.remove('mov-luz'); }, MOV_LUZ_MS); });
+  var cas = $('mov-cascata-demo');
+  if(cas) $('mov-cascata-de-novo').addEventListener('click', function(){ cas.querySelectorAll('.mov-cascata').forEach(function(c){ c.classList.remove('mov-cascata'); }); void cas.offsetWidth; movCascata(cas); });
+  var num = $('mov-num-demo');
+  if(num) $('mov-num-de-novo').addEventListener('click', function(){ num.querySelectorAll('.lc-stat-value').forEach(function(v){ var t = v.textContent; delete v.dataset.movContado; v.textContent = t; }); movContarEm(num); });
+  var palavras = ['marchander', 'se débrouiller', 'la fatigue'], k = 0, carta = $('mov-giro-demo');
+  if(carta) $('mov-giro-de-novo').addEventListener('click', function(){
+    var troca = function(){ k = (k + 1) % palavras.length; carta.querySelector('b').textContent = palavras[k]; carta.querySelector('small').textContent = 'Vocabulário · ' + (k + 1) + ' / 3'; };
+    if(movCalmo()){ troca(); return; }
+    carta.classList.remove('mov-giro-chega'); carta.classList.add('mov-giro-sai');
+    setTimeout(function(){ troca(); carta.classList.remove('mov-giro-sai'); void carta.offsetWidth; carta.classList.add('mov-giro-chega'); }, 190);
+  });
+  var vira = $('mov-virar-demo'), virada = false;
+  if(vira){
+    var mostrar = function(){
+      movVirarGuardar(vira);
+      virada = !virada;
+      vira.innerHTML = virada ? '<small>Meus cartões</small><span class="g-frente">marchander</span><span class="g-resp">pechinchar</span>'
+        : '<small>Meus cartões</small><b>marchander</b><small>Toque para ver a resposta</small>';
+      movVirarChegar(vira);
+      $('mov-virar-de-novo').textContent = virada ? 'Ver a frente de novo' : 'Mostrar a resposta';
+    };
+    $('mov-virar-de-novo').addEventListener('click', mostrar);
+  }
+  var pilha = $('mov-pilha-palco'), pares = [['marchander','pechinchar'],['se débrouiller','se virar'],['la fatigue','o cansaço']], np = 0;
+  if(pilha) $('mov-pilha-de-novo').addEventListener('click', function(){
+    var velha = pilha.querySelector('.g-mov-carta:not([inert])');
+    movPilhaGuardar(velha);
+    np = (np + 1) % pares.length;
+    var nova = document.createElement('div'); nova.className = 'g-mov-carta';
+    nova.innerHTML = '<small>Meus cartões · ' + (np + 1) + ' / 3</small><b>' + pares[np][0] + '</b><span class="g-frente">' + pares[np][1] + '</span>';
+    velha.replaceWith(nova);
+    movPilhaChegar(nova);
+  });
+  var perfil = $('mov-perfil-demo');
+  if(perfil){
+    var perfilHTML = perfil.innerHTML;
+    var abrirPerfil = function(){
+      perfil.innerHTML = perfilHTML;
+      MOV_CASCATA_VISTAS.delete('perfil');
+      // as 3 primeiras já tinham sido vistas; a 4ª é a conquista nova da demonstração
+      try { localStorage.setItem(movSelosChave(), JSON.stringify(['0:2', '1:1', '2:3'])); } catch (e) {}
+      movPerfilAbrir(perfil);
+    };
+    $('mov-perfil-de-novo').addEventListener('click', abrirPerfil);
+  }
 })();
 aplicar(estado.curso, estado.tema);
 document.getElementById('curso').addEventListener('click', function(e){ var b = e.target.closest('button'); if(b){ estado.curso = b.getAttribute('data-v'); aplicar(estado.curso, estado.tema); } });

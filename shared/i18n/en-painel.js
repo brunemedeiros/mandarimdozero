@@ -727,7 +727,14 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'students.roster.match.text': '{conta} already has a record without an account: "{name}", with the saved classes from Google Calendar and Notion. Link the account to that record instead of creating another one?', // ALTA
   'students.roster.match.yes': 'Link to record', // ALTA
   'students.roster.match.no': 'Create a new record', // ALTA
-  'students.roster.conflict': 'The invite was accepted by {name}, who already has another record. To join the two, use "Merge into one…" under "Possible duplicates" in the Review Bank.', // ALTA
+  'students.roster.conflict': 'This record\'s invite was accepted by {name}, who is already in the record “{other}”. If it is the same person, merge the two.', // ALTA
+  'students.roster.conflict.merge': 'Merge with “{other}”', // ALTA
+  'students.roster.conflict.notSame': 'Not the same person', // ALTA
+  'students.roster.conflict.mergeTitle': 'Merge “{from}” into “{other}”?', // ALTA
+  'students.roster.conflict.mergeText': 'The cards, classes and history of “{from}” move to “{other}”, which already has {name}\'s account. Nothing is lost.', // ALTA
+  'students.roster.conflict.mergeYes': 'Merge', // ALTA
+  'students.roster.conflict.merged': 'Records merged.', // ALTA
+  'students.roster.conflict.dismissed': 'Notice removed.', // ALTA
   'students.roster.err.link': 'The record was saved, but the account could not be linked (the link must be active in this language). Try again.', // ALTA
   'students.roster.f.newTitle': 'New student', // ALTA
   'students.roster.f.editTitle': "{name}'s record", // ALTA
@@ -758,6 +765,7 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'students.roster.err.name': "Write the student's name.", // ALTA
   'students.roster.err.notebook': 'This address does not look like a Google Doc. Paste the full document link.', // ALTA
   'students.roster.err.save': 'Could not save right now. Please try again.', // ALTA
+  'students.roster.err.refresh': 'The account is now linked to the record, but the saved classes could not be reread right now. Click Save on the record to try again.', // ALTA
   'students.roster.err.invite': 'Could not create the invite link right now.', // ALTA
   'students.roster.nb.title': 'Change the notebook?', // ALTA
   'students.roster.nb.text': "The nightly routine will start reading {name}'s new notebook.", // ALTA
@@ -1532,9 +1540,10 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'panel.gcal.calendarGone': 'calendar no longer in the list', // ALTA
   'panel.gcal.noTitle': '(no title)', // ALTA
   'panel.gcal.noAccountGroup': 'Students without a site account', // ALTA
-  'panel.gcal.cancelledHint': 'This event was deleted or canceled in Google. The lesson stays on the site with everything you recorded.', // ALTA
-  'panel.gcal.keep': 'Keep the lesson', // ALTA
-  'panel.gcal.unlink': 'Unlink from Google', // ALTA
+  'panel.gcal.cancelledHint': 'This event was deleted or canceled in Google. The lesson stays on the site with everything you recorded until you choose what to do.', // ALTA
+  'panel.gcal.deleteLessonTitle': 'Delete this lesson from the site?', // ALTA
+  'panel.gcal.deleteLessonText': 'This lesson already has things recorded (topic, attendance, notes or a Notion row). All of it leaves the site with the lesson, and the Notion row is no longer read. This cannot be undone.', // ALTA
+  'panel.gcal.lessonDeleted': 'Lesson deleted.', // ALTA
   'panel.gcal.saved': 'Done.', // ALTA
   'panel.gcal.reconnect': 'Connect again', // ALTA
   'panel.gcal.restored': 'Back in To review.', // ALTA
