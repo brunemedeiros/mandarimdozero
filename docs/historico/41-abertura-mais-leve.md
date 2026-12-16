@@ -10,7 +10,7 @@ arquivos um a um).
 |---|---|---|---|---|
 | 1 | Importar/exportar do Anki (jszip, sql.js) só quando usado | ~0,2 s | baixo | feita (2026-11-28, junto com a 2) |
 | 2 | Cópia publicada sem comentários e espaços (.js e .css) | ~3 s | baixo a médio | aprovada (2026-11-28) |
-| 3 | Painéis Admin/Professora só ao abrir a aba | medido: -1,1 s no 4G lento (fr, zh e pt; -13 a -15%) | médio | NO AR (PR #681, 2026-12-14, conferido no site publicado: 166/166); 3b (Desafios da admin, fr): -0,07 s, feita na branch |
+| 3 | Painéis Admin/Professora só ao abrir a aba | medido: -1,1 s no 4G lento (fr, zh e pt; -13 a -15%) | médio | NO AR (PR #681, 2026-12-14, conferido no site publicado: 166/166); 3b (Desafios da admin, fr): -0,07 s, em PR com P-166 a P-168 |
 | 4 | Conjugação (fr) e Hanzi Writer (zh) só na hora do uso; Ditados e Desafios ficaram fora (a lição e a trilha usam) | fr ~54 KB (~0,3 s, estimado); zh ~0 s no 4G lento, mas o zh deixa de esperar o jsdelivr | médio | zh feito e NÃO publicado (dona, 2026-12-10); fr não feito |
 | 5 | Catálogo de textos por área (aluna x painel); no site em inglês, o pt-BR sem travar a abertura | parte B: -27 KB por aluna, tempo de abertura igual no 4G lento | médio | parte B NO AR (PR #675, 2026-12-12, conferido no site publicado); parte A pendente até o /pt abrir |
 
@@ -211,3 +211,17 @@ Pedido da dona: "Tire o arquivo dos Desafios da admin na próxima etapa, medindo
 - **Testes**: `tests/i18n-painel` 174/174 (aluna abre os Desafios sem baixar o arquivo; admin vê a barra, baixa uma vez só e "Importar JSON"
   abre a janela). Ajustados para pedir o arquivo antes de usar: `desafios-album`, `desafios-cloze`, `paridade-sites/test_desafios`,
   `paridade-sites/test_desafios_motor` (com a prova de que a janela de importação só entra para a admin).
+
+## Revisão diária: P-166, P-167, P-168 (2026-12-16, junto com a 3b)
+
+- **P-166** (`shared/mural.js`): os atalhos do Mural para Aulas e Revisão, e o que abre a ficha, mexiam em `RB`, `ADMIN_CLASS_LOGS_STATE`
+  e na lista de alunos antes de o código do painel chegar (o clique se perdia). Agora passam por `muralComPainel()`, que espera
+  `garantirPainel()` quando o painel ainda não está pronto.
+- **P-167** (`shared/painel-carregador.js`, `shared/teacher-panel.js`): ao abrir o Admin ou o painel da professora enquanto o código baixa,
+  aparece "Carregando..." no lugar do painel (`indicadorPainel`, peças `.p-carregando`/`.p-spinner` do Design System); depois de 20 s o
+  aviso vira a frase de falha que já existia (`painel.loadFailed`). O pedido não é mais abandonado: se o código chegar depois dos 20 s,
+  o painel abre sozinho, desde que a pessoa ainda esteja naquela aba. Nenhum texto novo em português (as duas frases já existiam).
+- **P-168** (`shared/permissions.js`): falha passageira ao ler as permissões marcava a leitura como provisória e apagava a marca do aparelho;
+  agora a marca só sai com leitura bem-sucedida de uma conta que não é professora.
+- Teste: `tests/i18n-painel/test_playwright.js` ganhou as partes 2c e 2d (aviso aparece e some, atalho do Mural espera, código que chega
+  aos 23 s abre o Admin sozinho, marca mantida na falha): 185/185.

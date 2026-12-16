@@ -30,10 +30,14 @@ function switchTeacherPanelSection(section){
     // a aba clicada já fica marcada enquanto os textos chegam (o clique não parece perdido)
     document.querySelectorAll('[data-teacher-section]').forEach(btn => { const on = btn.dataset.teacherSection === section; btn.classList.toggle('is-active', on); btn.setAttribute('aria-selected', on ? 'true' : 'false'); });
     if (typeof quandoPainelPronto !== 'function'){ showToast(t('painel.loadFailed')); return; } // nem o carregador chegou
+    const aviso = (e) => { if (typeof indicadorPainel === 'function') indicadorPainel('teacher-panel', e); };
+    aviso('carregando'); // "Carregando..." no lugar do painel enquanto o código chega (P-167)
     if (!TEACHER_PANEL_STATE.waitingI18n){
       TEACHER_PANEL_STATE.waitingI18n = true;
-      quandoPainelPronto(() => { TEACHER_PANEL_STATE.waitingI18n = false; switchTeacherPanelSection(TEACHER_PANEL_STATE.section); },
-        () => { TEACHER_PANEL_STATE.waitingI18n = false; }); // sem internet: aviso; o próximo clique tenta de novo
+      const abrir = () => { TEACHER_PANEL_STATE.waitingI18n = false; aviso(null); switchTeacherPanelSection(TEACHER_PANEL_STATE.section); };
+      quandoPainelPronto(abrir,
+        () => { TEACHER_PANEL_STATE.waitingI18n = false; aviso('falhou'); }, // sem internet: aviso; o próximo clique tenta de novo
+        () => { const app = document.getElementById('app'); if (!app || app.dataset.activeTab === 'teacher-panel') abrir(); else aviso(null); }); // chegou depois dos 20 s
     }
     return;
   }

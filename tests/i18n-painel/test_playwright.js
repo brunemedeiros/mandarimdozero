@@ -148,6 +148,56 @@ const APP_KEY = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
     await A.ctx.close();
   }
 
+  // ---- 2c. P-168: falha passageira ao ler as permissões não apaga a marca do aparelho; leitura que deu certo apaga ----
+  {
+    const A = await abrir('fr', true);
+    await A.login('S');
+    await A.ev(async () => { localStorage.setItem('i18n-painel', '1'); MY_PERMISSIONS = { roles: ['user'], admin: false, permissions: {}, provisorio: true }; await applyRoleNavUI(); });
+    check('P-168: leitura das permissões falhou -> a marca do aparelho fica', (await A.ev(() => localStorage.getItem('i18n-painel'))) === '1');
+    await A.ev(async () => { MY_PERMISSIONS = { roles: ['user'], admin: false, permissions: {} }; await applyRoleNavUI(); });
+    check('P-168: leitura deu certo e a conta não é professora -> a marca sai', (await A.ev(() => localStorage.getItem('i18n-painel'))) === null);
+    await A.ctx.close();
+  }
+
+  // ---- 2d. P-167 e P-166: "Carregando..." enquanto o código chega; atalho do Mural espera o painel; código que chega depois dos 20 s abre o painel ----
+  {
+    const lento = ARQ_PAINEL[ARQ_PAINEL.length - 1]; // o último da lista: o painel só fica pronto quando ele chega
+    const P = await abrir('fr', false);
+    let atraso = 1500;
+    await P.page.route(new RegExp(`/shared/${lento}\\.js`), async (r) => { await new Promise(res => setTimeout(res, atraso)); r.continue(); });
+    await P.login('P');
+    await P.ev(() => { window.__muralFez = 0; muralComPainel(() => { window.__muralFez = painelPronto() ? 1 : -1; }); });
+    await P.ev(() => switchTab('teacher-panel'));
+    await P.page.waitForTimeout(300);
+    const aviso = await P.ev(() => { const el = document.getElementById('painel-carregando-aviso'); return el && el.closest('#view-teacher-panel') ? el.innerText.trim() : null; });
+    check('P-167: professora vê "Carregando..." enquanto o painel baixa', aviso === 'Carregando...', aviso);
+    check('P-166: atalho do Mural ainda não rodou (painel a caminho)', (await P.ev(() => window.__muralFez)) === 0);
+    await P.page.waitForFunction(() => painelPronto() && document.querySelector('#admin-students-content') && document.querySelector('#admin-students-content').innerText.trim().length > 20, null, { timeout: 15000 });
+    await P.page.waitForTimeout(200);
+    check('P-167: o aviso some quando o painel aparece', !(await P.ev(() => document.getElementById('painel-carregando-aviso'))));
+    check('P-166: atalho do Mural rodou depois do painel pronto', (await P.ev(() => window.__muralFez)) === 1);
+    check('P-166/167: 0 erros de página', P.errors.length === 0, P.errors);
+    await P.ctx.close();
+
+    // Admin com rede muito lenta: passa dos 20 s, vê a frase de falha e o painel abre sozinho quando o código chega.
+    const Ad = await abrir('fr', false);
+    atraso = 23000;
+    await Ad.page.route(new RegExp(`/shared/${lento}\\.js`), async (r) => { await new Promise(res => setTimeout(res, atraso)); r.continue(); });
+    await Ad.login('A');
+    await Ad.ev(() => switchTab('admin-badges'));
+    await Ad.page.waitForTimeout(300);
+    const a1 = await Ad.ev(() => { const el = document.getElementById('painel-carregando-aviso'); return el && el.closest('#view-admin-badges') ? el.innerText.trim() : null; });
+    check('P-167: admin vê "Carregando..." no lugar do painel', a1 === 'Carregando...', a1);
+    await Ad.page.waitForTimeout(20500);
+    const a2 = await Ad.ev(() => { const el = document.getElementById('painel-carregando-aviso'); return el ? el.innerText.trim() : null; });
+    const falha = await Ad.ev(() => t('painel.loadFailed'));
+    check('P-167: depois de 20 s o aviso troca para a frase de falha', a2 === falha, a2);
+    await Ad.page.waitForFunction(() => painelPronto() && !document.getElementById('painel-carregando-aviso') && document.getElementById('view-admin-badges').innerText.trim().length > 40, null, { timeout: 15000 }).catch(() => {});
+    check('P-167: código que chega depois dos 20 s abre o painel sozinho', await Ad.ev(() => painelPronto() && !document.getElementById('painel-carregando-aviso')));
+    check('P-167 (lento): 0 erros de página', Ad.errors.length === 0, Ad.errors);
+    await Ad.ctx.close();
+  }
+
   // ---- 3. professora e admin: recebem o arquivo e veem o painel sem chave crua ----
   for (const site of ['fr', 'zh', 'pt']){
     const lang = site === 'pt' ? 'en' : 'pt-BR'; // o /pt só tem site em inglês
