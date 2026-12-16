@@ -249,7 +249,11 @@ Prévia "6 lugares novos para animação" (artifact privado, telas copiadas do s
    de uma lista (`movCascataItens`, a mesma peça `.mov-cartao` da leva "Movimento e resposta").
 
 Tokens novos no `:root` de `shared/movimento.css`: `--mov-check-inicio`, `--mov-check-passo`, `--mov-aceno`, `--mov-balanco`. Guia do Design System:
-peça "Cinco lugares pequenos". Guarda: `tests/animacoes/test_cinco_lugares.js` (fr, zh e pt, com "menos movimento").
+uma peça para cada lugar, com demonstração ao vivo ("Ver de novo") e GIF gravado (`shared/painel/movimento-gifs/ranking`, `voce-escreveu`,
+`ponto-verificacao`, `cutucar` e `sino`, pedido da autora: "grave gifs"). O sino do site passou a ser achado pela classe `.notifications-pill`
+(a mesma nos 3 sites), para a demonstração do guia usar a mesma regra. O gravador (`scripts/movimento-gifs.js`) ganhou `SO=nome,nome` (grava
+só alguns), começa do zero cada animação que nasce no meio da gravação e espera todos os GIFs da página carregarem antes de medir (sem isso o
+quadro saía deslocado). Guarda: `tests/animacoes/test_cinco_lugares.js` (fr, zh e pt, com "menos movimento").
 
 ## Sétima leva: luz na borda em 1,2 s (2026-12-15)
 

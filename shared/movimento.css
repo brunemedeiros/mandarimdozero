@@ -412,13 +412,13 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
 
 /* ---------- 5. Sino: aviso novo faz o número dar um pulinho e o sino balançar; ao abrir, os avisos entram em cascata ----------
    A cascata usa a peça dos cartões (.mov-cartao, "Movimento e resposta"). */
-#notifications-topbar-btn.mov-sino-novo > .notifications-badge{ animation: mov-pulo-numero var(--mov-revelar) ease-out; }
-#notifications-topbar-btn.mov-sino-novo > .emo{ display:inline-block; transform-origin:50% 10%; animation: mov-balanco var(--mov-balanco) ease-in-out; }
+.notifications-pill.mov-sino-novo > .notifications-badge{ animation: mov-pulo-numero var(--mov-revelar) ease-out; }
+.notifications-pill.mov-sino-novo > .emo{ display:inline-block; transform-origin:50% 10%; animation: mov-balanco var(--mov-balanco) ease-in-out; }
 @keyframes mov-pulo-numero{ 50%{ scale:1.45; } }
 @keyframes mov-balanco{ 20%{ rotate:16deg; } 40%{ rotate:-12deg; } 60%{ rotate:8deg; } 80%{ rotate:-4deg; } }
 
 @media (prefers-reduced-motion: reduce){
   .painel-resposta .pr-sua .typed-attempt, .wrong-feedback .typed-attempt{ animation:none !important; -webkit-mask-image:none; mask-image:none; }
   .module-complete .module-skill-item, .module-complete .module-skill-check, .friend-nudged.mov-cutucou, .friend-nudged.mov-cutucou .friend-nudged-mao,
-  #notifications-topbar-btn.mov-sino-novo > .notifications-badge, #notifications-topbar-btn.mov-sino-novo > .emo{ animation:none !important; }
+  .notifications-pill.mov-sino-novo > .notifications-badge, .notifications-pill.mov-sino-novo > .emo{ animation:none !important; }
 }
