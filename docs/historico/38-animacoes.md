@@ -191,7 +191,7 @@ Prévia aprovada: artifact "Prévia: animações do Perfil". Tudo grátis. Mudan
 
 Pedido da autora: "Crie no Design System três durações com nome: toque (160 ms), revelar (250 ms para itens pequenos, até 700 ms para
 tela cheia) e cena (1,2 s). Depois aplique no app." Respostas dela às dúvidas: janelas e gavetas em 300 ms; "cena" criada sem mexer nas
-comemorações aprovadas (luz 1,9 s, contagem 0,9 s, Perfil, janela da sequência); menus (150 x 250 ms) e cartões (aprovados x 250 ms) em
+comemorações aprovadas (luz 1,9 s, encurtada para 1,2 s na sétima leva; contagem 0,9 s, Perfil, janela da sequência); menus (150 x 250 ms) e cartões (aprovados x 250 ms) em
 prévia antes de decidir (artifact "Durações com nome: prévias e onde mudou"). Tudo grátis. Mudança só de tempo: sem janela de novidades.
 
 - Tokens em `shared/movimento.css`: `--mov-toque` 160ms (era 120), `--mov-revelar` 250ms, `--mov-revelar-janela` 300ms,
@@ -226,3 +226,15 @@ Prévia: `docs/movimento-banco-revisao-previa.html`. Tudo em `shared/` (vale par
 - Menus e balõezinhos: 95% a 100% em 200 ms (ease-out); fecham em 150 ms (ease-in). Curvas novas: `--mov-ease-out`, `--mov-ease-in`.
 - Giro do cartão do Modo aula: a Brune escolheu manter como estava (190 + 260 ms). Reduzir movimento: nada anima.
 - Teste: `tests/animacoes/test_movimento_banco_revisao.js` (36/36).
+
+## Sétima leva: luz na borda em 1,2 s (2026-12-15)
+
+Prévia lado a lado "luz e Perfil, hoje x 1,2 s" (artifact privado, código de verdade do site, medido na página: luz 1,85 s x 1,20 s;
+Perfil 2,10 s x 1,15 s). Decisão da autora: "Encurte a luz para 1,2 s e mantenha o Perfil como está." Tudo grátis; só visual, sem janela.
+
+- `.btn.mov-luz::after` (`shared/movimento.css`): 150 ms de espera + `calc(var(--mov-cena) - 150ms)` de volta (antes 350 ms + 1,5 s).
+  `MOV_LUZ_MS` (`shared/movimento.js`, quando a marca sai) de 1900 para 1300. Vale para a faixa da professora e o "Ativar avisos".
+- Perfil, números que contam e janela da sequência continuam como estavam (cenas aprovadas).
+- Guia do Design System: a luz saiu da lista de exceções e a peça "Luz na borda" diz que dura uma cena; `luz.gif` regravado (1,25 s).
+- Guarda: `tests/animacoes/test_duracoes.js` confere que a luz termina junto com `--mov-cena` e que `MOV_LUZ_MS` fica entre 1200 e 1500
+  (9/9); `tests/animacoes/test_luz_cascata_numeros.js` confere no navegador 0,15 s + 1,05 s em fr, zh e pt (63/63).

@@ -16,7 +16,7 @@ function movHojeLocal(){
    Uma volta só, e uma vez por dia neste aparelho (chave no localStorage). Só começa quando o botão aparece na tela,
    para a volta do dia não se perder com o botão escondido. Uso: movLuzDoDia(botao, 'professora', 'estudo'): a chave do dia é a mesma para os botões da mesma
    chamada (a faixa da professora existe no Estudo e na Revisão; a volta é uma por dia somando as duas); o lugar separa os vigias. */
-const MOV_LUZ_MS = 1900;
+const MOV_LUZ_MS = 1300; // a luz dura a CENA (1,2 s, movimento.css); a marca sai um pouco depois
 const MOV_LUZ_OBS = {};
 function movLuzDoDia(btn, chave, lugar){
   if (!btn || movCalmo()) return;
