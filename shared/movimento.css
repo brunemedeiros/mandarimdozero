@@ -315,6 +315,10 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
 .mov-cartao{ animation: mov-cartao var(--mov-cartao) var(--mov-ease-out) both; animation-delay: calc(min(var(--mov-i, 0), 5) * var(--mov-cartao-passo)); }
 @keyframes mov-cartao{ from{ opacity:0; translate:0 8px; } }
 
+/* ---------- O ⋯ (details) fecha voltando ao botão: MenusSuspensos.fechar põe .mov-fechando e tira o `open` depois de 150 ms ---------- */
+.deck-more-menu[open].mov-fechando > .deck-more-menu-list{ animation: mov-menu-out var(--mov-menu-fecha) var(--mov-ease-in) forwards; pointer-events:none; }
+.deck-more-menu[open][data-abre="acima"].mov-fechando > .deck-more-menu-list{ transform-origin: bottom right; }
+
 /* ---------- Botões: encolhem a 96% ao apertar e voltam sem mola ----------
    Usa a propriedade solta `scale` (não brigar com transform). Apertar é mais rápido que soltar; soltar no meio volta do ponto onde estava. */
 .grade-btn, .rb-btn, .rb-big, .rb-fchip, #view-review .btn, .rb .btn, .rb-class .btn{

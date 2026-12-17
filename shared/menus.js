@@ -31,5 +31,16 @@
     var faltaEmbaixo = r.bottom > window.innerHeight - FOLGA, cabeEmCima = g.top - r.height - FOLGA >= FOLGA;
     if (faltaEmbaixo && cabeEmCima) caixa.setAttribute('data-abre', 'acima');
   }
-  window.MenusSuspensos = { setas: setas, abrirAcima: abrirAcima };
+  // fechar(caixa): fecha um menu feito com <details> devolvendo-o ao botão em --mov-menu-fecha (150 ms, ease-in; Design System, Movimento e
+  // resposta, regra 8). O `open` só sai depois da animação (classe .mov-fechando, em shared/movimento.css). "Reduzir movimento": fecha na hora.
+  function fechar(caixa){
+    if (!caixa || !caixa.open || caixa.classList.contains('mov-fechando')) return;
+    var calmo = false;
+    try { calmo = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    if (calmo){ caixa.open = false; return; }
+    var ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mov-menu-fecha')) || 150;
+    caixa.classList.add('mov-fechando');
+    setTimeout(function(){ caixa.classList.remove('mov-fechando'); caixa.open = false; }, ms);
+  }
+  window.MenusSuspensos = { setas: setas, abrirAcima: abrirAcima, fechar: fechar };
 })();
