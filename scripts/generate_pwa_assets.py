@@ -26,9 +26,11 @@ são sempre reescritos do zero:
     reduzindo o ícone-mestre pra ~80% do canvas e centralizando sobre um
     fundo sólido da cor de fundo do próprio app, sem inventar nenhum
     desenho novo -- ver "Fase 3: não faça redesign")
-  - shared/brand/favicon-{32,16}.png e as cópias em fr/icons/, zh/icons/
-    e icons/ (raiz) -- reduzidos do ícone-mestre de 192px, nunca do de
-    512 (menos perda de nitidez numa redução menor)
+  - shared/brand/favicon-{48,32,16}.png, a cópia em icons/ (raiz) e o
+    favicon.ico da raiz -- o "B" no creme, reduzido do ícone-mestre de 192px
+  - fr/icons/favicon-{16,32,48}.png, zh/..., pt/... -- o "B" branco sobre a
+    cor do site (themeColor), para as abas dos idiomas não ficarem iguais
+    (Etapa G de docs/seo/plano-app.md, escolha da dona em 2026-12-17)
 
 Depende só de Pillow (`pip install Pillow`) -- não faz parte do deploy (não
 há build step no GitHub Pages), é rodado manualmente sempre que a
@@ -67,6 +69,10 @@ def course_name(language_name):
 
 ICON_SIZES = [192, 512]
 FAVICON_SIZES = [32, 16]
+# Favicon de cada site de idioma (Etapa G do plano de SEO, escolha C da dona em 2026-12-17): o "B" branco sobre a cor do
+# site (themeColor), para as abas de fr, zh e pt não ficarem iguais. Raiz, Sobre, Aulas e testes ficam com o "B" no creme.
+# 48 px: o Google pede múltiplo de 48 para o ícone do resultado de busca.
+LANG_FAVICON_SIZES = [16, 32, 48]
 LOGO_FILES = {
     'logo-lockup.svg': 'ativo1-lockup.svg',
     'logo-mark.svg': 'ativo3-icone.svg',
@@ -207,24 +213,52 @@ def sync_brand_assets(lang_id):
 
 
 def make_favicons():
-    """Reduz o ícone-mestre de 192px (não o de 512 -- menos perda numa
-    redução menor) pros tamanhos clássicos de favicon, guarda o
-    resultado em shared/brand/ (fonte única) e devolve os caminhos
-    gerados pra sync_favicons() copiar."""
+    """Favicons da raiz (portão neutro, Sobre, Aulas, testes): o "B" no creme, reduzido do ícone-mestre de 192px (não o de
+    512 -- menos perda numa redução menor). Guarda em shared/brand/ (fonte única) e gera também o 48px e o favicon.ico da
+    raiz (endereço que navegador e Google procuram sozinhos; antes dava 404)."""
     master = Image.open(os.path.join(BRAND_DIR, 'icon-192.png')).convert('RGB')
-    for size in FAVICON_SIZES:
+    for size in FAVICON_SIZES + [48]:
         resized = master.resize((size, size), Image.LANCZOS)
         dst = os.path.join(BRAND_DIR, f'favicon-{size}.png')
         resized.save(dst)
         print(f'  escrito {os.path.relpath(dst, ROOT)}')
+    ico = os.path.join(ROOT, 'favicon.ico')
+    master.save(ico, format='ICO', sizes=[(16, 16), (32, 32), (48, 48)])
+    print(f'  escrito {os.path.relpath(ico, ROOT)}')
+
+
+def brand_mark_mask(size=512):
+    """Máscara (tons de cinza) do desenho do "B": tudo que difere do fundo do ícone-mestre."""
+    from PIL import ImageChops
+    src = Image.open(os.path.join(BRAND_DIR, 'icon-512.png')).convert('RGB')
+    bg = src.getpixel((5, 5))
+    diff = ImageChops.difference(src, Image.new('RGB', src.size, bg)).convert('L')
+    mask = diff.point(lambda v: 255 if v > 40 else (v * 6 if v > 8 else 0))
+    return mask if size == 512 else mask.resize((size, size), Image.LANCZOS)
+
+
+def make_lang_favicons(lang_id, theme_color):
+    """Favicon do site de idioma: quadrado de cantos arredondados na cor do site com o "B" branco (opção C)."""
+    from PIL import ImageDraw
+    W = 512
+    canvas = Image.new('RGBA', (W, W), (0, 0, 0, 0))
+    round_mask = Image.new('L', (W, W), 0)
+    ImageDraw.Draw(round_mask).rounded_rectangle((0, 0, W - 1, W - 1), radius=110, fill=255)
+    canvas.paste(Image.new('RGBA', (W, W), theme_color), (0, 0), round_mask)
+    mark = brand_mark_mask(int(W * 0.92))
+    canvas.paste(Image.new('RGBA', mark.size, '#FFFFFF'), ((W - mark.width) // 2, (W - mark.height) // 2), mark)
+    icons_dir = os.path.join(ROOT, lang_id, 'icons')
+    for size in LANG_FAVICON_SIZES:
+        dst = os.path.join(icons_dir, f'favicon-{size}.png')
+        canvas.resize((size, size), Image.LANCZOS).save(dst)
+        print(f'  escrito {os.path.relpath(dst, ROOT)}')
 
 
 def sync_favicons(lang_id=None):
-    """lang_id=None copia pro favicon da raiz (portão neutro, sem PWA
-    próprio -- só precisa de um ícone de aba, não do conjunto completo)."""
+    """Copia o favicon do "B" no creme para a raiz (icons/), sem PWA próprio -- só precisa de um ícone de aba."""
     icons_dir = os.path.join(ROOT, lang_id, 'icons') if lang_id else os.path.join(ROOT, 'icons')
     os.makedirs(icons_dir, exist_ok=True)
-    for size in FAVICON_SIZES:
+    for size in FAVICON_SIZES + [48]:
         _copy(os.path.join(BRAND_DIR, f'favicon-{size}.png'), os.path.join(icons_dir, f'favicon-{size}.png'))
 
 
@@ -265,8 +299,8 @@ def main():
         for size in ICON_SIZES:
             make_maskable_icon(lang_id, size, app['backgroundColor'])
     make_favicons()
-    for lang_id in identity['apps']:
-        sync_favicons(lang_id)
+    for lang_id, app in identity['apps'].items():
+        make_lang_favicons(lang_id, app['themeColor'])
     sync_favicons(None)
     write_identity_js(identity)
     print('Pronto.')

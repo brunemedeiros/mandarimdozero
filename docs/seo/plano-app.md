@@ -71,10 +71,27 @@ Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Pre
   www.profbrune.com.br: decidido (dona, 2026-12-12) = o app apresenta o APP; o www vende as AULAS (planos, pacotes, depoimentos das aulas).
 - Depoimentos só reais e com autorização; no repositório (público), só primeiro nome ou iniciais.
 
+### Etapa G (pedido da dona, 2026-12-16; escolhas de 2026-12-17): favicon por idioma e prévia de link
+- **Favicon C** (ícone da aba e do resultado do Google): fundo na cor do site com o "B" branco, só em `fr/`, `zh/` e `pt/` (azul #3498D6,
+  vermelho #C0231F, verde #009C3B, lidas de `themeColor` em `shared/app-identity.json`); página inicial, Sobre, Aulas e testes ficam com o "B"
+  no creme. Tamanhos 16, 32 e 48 (o 48 é o que o Google usa na busca) e `favicon.ico` na raiz (antes dava 404). Ícone da tela inicial do
+  celular (`apple-touch-icon` e `manifest.json`) NÃO muda. Gerados por `python3 scripts/generate_pwa_assets.py`.
+- **Imagem de prévia A** (WhatsApp, Instagram, LinkedIn, iMessage): 1200x630 com a foto da Prof. Brune, título e endereço, uma por página
+  do sitemap em `shared/brand/og/og-<pagina>.jpg` (~75 KB). Molde `scripts/og/molde.html`, gerador `node scripts/gerar-og.js` (Playwright).
+- Etiquetas padronizadas nas 8 páginas do sitemap: `og:description` e `twitter:description` iguais à `description`; `og:image:width/height/alt`;
+  `twitter:card=summary_large_image`. Descrições novas de fr, zh e pt (também no `manifest.json`, pela fonte única `shared/app-identity.json`);
+  o /pt muda pelo `scripts/gerar-pt-index.py`. Roxo antigo saiu do `theme-color` e do link do teste de francês.
+- Tudo grátis; nada muda dentro do app, então sem janela de novidades (mudança só visual). A gaveta de compartilhar (PR seguinte) é outra entrega.
+- Prévia aprovada pela dona: página privada "Prévia favicon e compartilhar" no Claude.
+- Depois de publicar: `curl` nas etiquetas e em `/favicon.ico`; renovar a prévia no WhatsApp pelo depurador de compartilhamento do Facebook
+  (developers.facebook.com/tools/debug), que guarda a imagem antiga por alguns dias; a dona manda um link real no WhatsApp para conferir.
+
 ### Guarda (teste)
 - `tests/seo/test_robots_sitemap.js` (feito na etapa A, 63/63; com C e D, 92/92): robots.txt, sitemap.xml, páginas com noindex fora do sitemap e
   legíveis. Nas etapas C e D, acrescentar: confere que `robots.txt` aponta o sitemap; que cada endereço do sitemap existe no repositório, não tem `noindex`
   e tem canonical apontando para ele mesmo; e que os títulos têm entre 30 e 65 caracteres.
+- Etapa G (2026-12-17, 254/254): favicon 16/32/48 existindo e do tamanho certo em toda página do sitemap, `favicon.ico`, favicon de cada idioma
+  diferente do da raiz, og = description = twitter, `og:image` 1200x630 com menos de 300 KB, sem roxo nas etiquetas.
 
 ### Depois de publicar
 - Conferir no ar (`curl` em app.profbrune.com.br/robots.txt e /sitemap.xml) e rodar de novo a Claude SEO para comparar.
