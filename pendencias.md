@@ -80,11 +80,11 @@ Atualizado em: 17/12
 - (05/12) #616: perguntar se alguém pode contar na produção quantos cartões têm `bankSeed` no bloco do curso e não em `_lang` (P-091); o Claude da madrugada não tem SQL.
 - (05/12) #603: DECIDIDO pela autora em 14/12: a janela de novidades da aluna deve ESPERAR haver link do Meet ou do caderno (P-095); falta conferir/corrigir no código (shared/novidades.js:75, id `mural-aluna-2026-11`; ver P-155). Política e Meet/caderno (P-093): a autora acha que SIM, precisa de linha; conferido na main em 14/12: a Política (ajuda/textos/politica.html, shared/privacy-draft.js:284-291) JÁ cita o caderno e o Meet numa linha da tabela. Falta: a autora confirmar que o texto basta e avisar o advogado da inclusão.
 - (11/12) #658/#654: conferir na produção se há outra conta de professora sem a permissão `review_bank` (a 181 tranca a aba Alunos para ela) e se `my_class_links` e `_gcal_materialize` ao vivo batem com os arquivos 176/181.
-- (11/12) #644: conferir na produção se `get_teacher_student_overview` é igual à 173 e se `review_bank_requests.decision_note` existe.
 
-- (15/12) #693: conferir se o manifest/escopo do PWA separa /fr, /zh e /pt (senão o número de um site aparece no ícone dos outros).
 
 ## Resolvidas (ficam 7 dias e saem)
+- [pergunta #644] respondida em 17/12 · `get_teacher_student_overview` na produção igual à 173 (só faltam 5 comentários), security definer, execute só para authenticated; `review_bank_requests.decision_note` existe (text)
+- [pergunta #693] respondida em 17/12 · cada site tem o próprio manifest (`fr/`, `zh/`, `pt/manifest.json`, scope `./`): são 3 apps separados, o número de um não vai para o ícone dos outros
 - [P-169] [P-170] resolvidas em 17/12 · #693 · trava de busca com falha (`revisao-decks.js:401-403`) e timer cancelado no logout (`:414-418`); `test_numero_no_icone` 37/37
 - [P-166] [P-167] [P-168] resolvidas em 17/12 · #706 · `muralComPainel`, aviso "Carregando" do painel e marca do aparelho só apagada com permissões lidas
 - [P-160] resolvida em 16/12 · #689 · alarme falso: a 182 foi aplicada pelo SQL Editor (não entra no `list_migrations`); `google_calendar_delete_lesson` existe na produção, security definer, `search_path=public`, execute para authenticated, corpo igual ao do repositório (só muda a quebra de linha CRLF); conferido em 15/12
