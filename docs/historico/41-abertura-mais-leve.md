@@ -1,4 +1,4 @@
-# 41. Abertura mais leve (2026-11-28)
+# 41. Abertura mais leve (2026-11-28; ENCERRADA pela dona em 2026-12-17)
 
 Pedido da dona: investigar como baixar menos na abertura (o site no ar ficava pronto em ~12,5 s no "4G lento" do Chrome; quase
 todo o tempo é download, ~1,7 MB comprimido em ~220 arquivos). Levantamento só de leitura (subagente) com 5 etapas, do menor risco
@@ -10,9 +10,10 @@ arquivos um a um).
 |---|---|---|---|---|
 | 1 | Importar/exportar do Anki (jszip, sql.js) só quando usado | ~0,2 s | baixo | feita (2026-11-28, junto com a 2) |
 | 2 | Cópia publicada sem comentários e espaços (.js e .css) | ~3 s | baixo a médio | aprovada (2026-11-28) |
-| 3 | Painéis Admin/Professora só ao abrir a aba | medido: -1,1 s no 4G lento (fr, zh e pt; -13 a -15%) | médio | NO AR (PR #681, 2026-12-14, conferido no site publicado: 166/166); 3b (Desafios da admin, fr): -0,07 s, em PR com P-166 a P-168 |
-| 4 | Conjugação (fr) e Hanzi Writer (zh) só na hora do uso; Ditados e Desafios ficaram fora (a lição e a trilha usam) | fr ~54 KB (~0,3 s, estimado); zh ~0 s no 4G lento, mas o zh deixa de esperar o jsdelivr | médio | zh feito e NÃO publicado (dona, 2026-12-10); fr não feito |
-| 5 | Catálogo de textos por área (aluna x painel); no site em inglês, o pt-BR sem travar a abertura | parte B: -27 KB por aluna, tempo de abertura igual no 4G lento | médio | parte B NO AR (PR #675, 2026-12-12, conferido no site publicado); parte A pendente até o /pt abrir |
+| 3 | Painéis Admin/Professora só ao abrir a aba | medido: -1,1 s no 4G lento (fr, zh e pt; -13 a -15%) | médio | NO AR (PR #681, 2026-12-14, conferido no site publicado: 166/166); 3b (Desafios da admin, fr): -0,07 s, NO AR (PR #706, 2026-12-16, conferido no site publicado: 185/185) |
+| 4 | Conjugação (fr) e Hanzi Writer (zh) só na hora do uso; Ditados e Desafios ficaram fora (a lição e a trilha usam) | fr ~54 KB (~0,3 s, estimado); zh ~0 s no 4G lento, mas o zh deixa de esperar o jsdelivr | médio | zh feito e NÃO publicado (dona, 2026-12-10); fr não feito (fica de fora com o encerramento) |
+| 5 | Catálogo de textos por área (aluna x painel); no site em inglês, o pt-BR sem travar a abertura | parte B: -27 KB por aluna, tempo de abertura igual no 4G lento | médio | parte B NO AR (PR #675, 2026-12-12, conferido no site publicado); parte A pendente até o /pt abrir (fora do encerramento: volta junto com a abertura do /pt) |
+| 6 | Parte só da professora dos arquivos que a aluna ainda baixa | medido: -0,03 s (fr, zh e pt) | médio a alto | NÃO feita: não vale o risco (dona, 2026-12-17) |
 
 ## Etapa 2: cópia publicada limpa
 
@@ -212,7 +213,7 @@ Pedido da dona: "Tire o arquivo dos Desafios da admin na próxima etapa, medindo
   abre a janela). Ajustados para pedir o arquivo antes de usar: `desafios-album`, `desafios-cloze`, `paridade-sites/test_desafios`,
   `paridade-sites/test_desafios_motor` (com a prova de que a janela de importação só entra para a admin).
 
-## Revisão diária: P-166, P-167, P-168 (2026-12-16, junto com a 3b)
+## Revisão diária: P-166, P-167, P-168 (2026-12-16, publicadas com a 3b pelo PR #706)
 
 - **P-166** (`shared/mural.js`): os atalhos do Mural para Aulas e Revisão, e o que abre a ficha, mexiam em `RB`, `ADMIN_CLASS_LOGS_STATE`
   e na lista de alunos antes de o código do painel chegar (o clique se perdia). Agora passam por `muralComPainel()`, que espera
@@ -225,3 +226,44 @@ Pedido da dona: "Tire o arquivo dos Desafios da admin na próxima etapa, medindo
   agora a marca só sai com leitura bem-sucedida de uma conta que não é professora.
 - Teste: `tests/i18n-painel/test_playwright.js` ganhou as partes 2c e 2d (aviso aparece e some, atalho do Mural espera, código que chega
   aos 23 s abre o Admin sozinho, marca mantida na falha): 185/185.
+
+## Levantamento final: o que é só da professora e ainda chega para a aluna (2026-12-17)
+
+Pedido da dona: "Faça o levantamento do que é só da professora e ainda vem na abertura, com o ganho medido, sem mudar código".
+Nenhum código mudou.
+
+**Idioma**: cada site baixa só o próprio (fr: Conjugação, Ditados, camada `courses/fr-pt-BR`; zh: hanzi e `courses/zh-pt-BR`; pt: nada do
+fr nem do zh). Exceção pequena: o catálogo `shared/i18n/pt-BR.js` traz os textos das telas `fr.*` e `zh.*` dos dois sites (~8 KB de 67 KB
+comprimidos), assunto da parte A da Etapa 5.
+
+**Como foi medido**: (1) cobertura de código do Chrome (Playwright, JS e CSS) com a aluna em todas as abas dos 3 sites e com a professora
+e a admin em todas as seções; (2) conferência função por função de quem chama cada pedaço; (3) duas cópias do site já minificadas como
+na publicação, uma igual à `main` e outra sem a parte só da professora (funções trocadas por `function x(){}` e 4 CSS esvaziados),
+medidas no "4G lento" (150 ms, 1,6 Mbps, CPU 4x, mediana de 9, script `medir-gz.js` da Etapa 3).
+
+**O que é só da professora** (minificado e comprimido, total ~21 KB):
+
+| Arquivo | Parte só da professora | Peso |
+|---|---|---|
+| `shared/mural.js` | Início da professora, capa, renomear, Meet, Pessoas, link da turma, atalhos para a ficha | ~36% (6,6 KB) |
+| `shared/teacher-panel.js` | Troca de seções do painel e o sino da professora | ~51% (4,6 KB) |
+| `shared/teacher-invites.js` | Busca de aluno e envio do convite | ~51% (3,1 KB) |
+| `shared/review-bank-model.js` | Estatísticas, Manual (markdown), duplicatas, mover, erros seguidos | ~36% (3,1 KB) |
+| `shared/roles.js` | Vincular/desvincular aluno, mudar plano, buscar perfil | ~38% (1,6 KB) |
+| `shared/teacher-class-logs.js` | Criar, editar e apagar aula; presença | ~31% (1,6 KB) |
+| `shared/teacher-support-materials.js`, `shared/teacher-flashcards.js` | Enviar, editar e listar (o editor de cartões é comum com "Meus cartões") | 1,6 KB |
+| `admin-overview.css`, `aulas-painel.css`, `notion-sync.css`, `teacher-roster.css` | Tudo | ~7 KB |
+| HTML de `#view-teacher-panel` e `#view-admin-badges` | Tudo | ~1,3 KB |
+
+Ficam para todos: o Design System (`shared/painel/*.css`), porque a aluna usa nos Decks e em "Meus cartões" (`deck-browser.js`,
+`my-flashcards.js`); `review-bank.css` e `perfil-conta-admin.css` são em boa parte da professora/admin, mas misturados.
+
+**Medido** (antes x depois, mediana de 9): fr 7,54 x 7,51 s; zh 6,80 x 6,77 s; pt 6,91 x 6,88 s, ou seja, **-0,03 s**. Separar exigiria
+dividir em dois arquivos telas de uso diário (Mural, convites, Aulas, Banco). Decisão da dona (2026-12-17): não fazer; se um desses
+arquivos for mexido por outro motivo, dá para aproveitar e separar a parte da professora.
+
+## Encerramento (dona, 2026-12-17)
+
+A "abertura mais leve" está encerrada. No ar: Etapas 1, 2, 3, 3b e 5 (parte B). Ficaram de fora de propósito: Etapa 4 (Hanzi Writer do zh
+pronto no commit `798eeb50`, Conjugação do fr ~0,3 s) e Etapa 6 (parte só da professora, -0,03 s). Só a parte A da Etapa 5 (catálogo de
+textos por site) volta à mesa, quando o /pt abrir.
