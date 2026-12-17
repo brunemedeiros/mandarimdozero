@@ -466,6 +466,21 @@ const PANEL_STUB = (who) => {
         return calls.join(',');
       });
       L('google (182): pede confirmação e só então apaga (p_confirm false, depois true)', delOk === 'false,true', delOk);
+      // 184 (P-161, P-162): evento ainda ativo em outra agenda = aviso e nada apagado; comentários no Mural entram na pergunta.
+      const del184 = await ev(async () => {
+        const rpc0 = supabaseClient.rpc.bind(supabaseClient), st0 = window.showToast, toasts = [], perguntas = [], calls = [];
+        window.showToast = (m) => toasts.push(m);
+        const pc = PainelUI.confirmar; PainelUI.confirmar = async (o) => { perguntas.push(o.descricao); return false; };
+        supabaseClient.rpc = async (n, a) => { if (n === 'google_calendar_delete_lesson'){ calls.push(a.p_event_id + ':' + a.p_confirm);
+          return { data: a.p_event_id === 601 ? { error: 'other_copy_active' } : { needs_confirm: true, comments: 2 }, error: null }; } return rpc0(n, a); };
+        await gcalDeleteLesson(601, null);
+        await gcalDeleteLesson(602, null);
+        PainelUI.confirmar = pc; supabaseClient.rpc = rpc0; window.showToast = st0;
+        return { toasts, perguntas, calls };
+      });
+      L('google (184/P-161): outra cópia ativa: avisa e não pergunta nem apaga', del184.toasts[0] === await ev(() => t('panel.gcal.otherCopyActive')) && del184.calls.join() === '601:false,602:false', del184);
+      L('google (184/P-162): a pergunta diz quantos comentários do Mural somem; cancelar não apaga',
+        (del184.perguntas[0] || '').includes(await ev(() => t('panel.gcal.deleteLessonComments', { n: 2 }))) && !del184.calls.some(c => c.endsWith(':true')), del184);
       await ev(() => document.querySelector('[data-gcal-tab="open"]').click());
       await ev(() => { delete window.__gcalResolved; document.querySelector('#admin-gcal-box .gcal-review-item [data-gcal-do="skip"]').click(); });
       await page.waitForFunction(() => !!window.__gcalResolved);

@@ -170,8 +170,10 @@ async function syncUser(sb: any, userPlan: any) {
       if (!events.length) break;
     }
   }
-  await sb.rpc('gcal_retry_waiting', { p_user: userId });
-  return { user: userId, calendars: out };
+  // P-174: a releitura dos eventos que esperam (conta nova, para revisar) também pode falhar; antes o erro sumia em silêncio.
+  const retry = await sb.rpc('gcal_retry_waiting', { p_user: userId });
+  if (retry.error) await sb.rpc('gcal_set_error', { p_user: userId, p_error: `retry: ${retry.error.message}` });
+  return { user: userId, calendars: out, retried: retry.error ? null : retry.data, retry_error: retry.error ? true : undefined };
 }
 
 Deno.serve(async (req: Request) => {
