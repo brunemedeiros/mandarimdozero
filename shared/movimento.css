@@ -459,10 +459,11 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
 .dictation-result .dictation-result-text > *{ animation: mov-surgir var(--mov-revelar) ease-out both; animation-delay: calc(var(--mov-i, 0) * var(--mov-palavra-passo)); }
 .dictation-result .dictation-score-badge{ animation: mov-check-carimbo var(--mov-revelar-janela) var(--mov-curva-entrar) var(--mov-cena) both; }
 
-/* 5. Lição, acertou a alternativa: a certa pula e solta uma luz verde. Só quando a aluna ACERTOU: sem opção errada marcada
-   e sem a dica do "Não sei" na mesma questão (quando ela erra ou pede a resposta, a certa só fica verde, como antes). */
+/* 5. Lição, acertou a alternativa: a certa pula e solta uma luz verde. Só NA HORA do acerto: a classe .mov-acertou é posta
+   por movAcertouAgora (shared/movimento.js) logo depois do clique e sai no fim da cena. Errou ou pediu a resposta ("Não sei"):
+   a certa só fica verde, como antes. Reabrir ou voltar a uma tela que já mostra a resposta certa não anima (P-182, 2026-12-17). */
 @keyframes mov-acertou{ 40%{ scale:1.04; } }
-.exercise-wrap:not(:has(.incorrect, .inline-hint-block)) :is(.exercise-option, .tf-option, .cloze-option).correct{
+:is(.exercise-option, .tf-option, .cloze-option).correct.mov-acertou{
   animation: mov-acertou var(--mov-revelar-janela) ease-out, mov-luz-verde var(--mov-cena) ease-out;
 }
 
@@ -477,6 +478,6 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
 @media (prefers-reduced-motion: reduce){
   .daily-goal-chip.mov-meta-batida, .daily-goal-chip.mov-meta-batida *, .friends-duo-card.mov-dupla-ok, .friends-duo-card.mov-dupla-ok *,
   .expr-card-wrap.mov-figurinha-nova, .expr-card-wrap.mov-figurinha-nova *, .dictation-result .dictation-result-text > *,
-  .dictation-result .dictation-score-badge, .exercise-option.correct, .tf-option.correct, .cloze-option.correct,
+  .dictation-result .dictation-score-badge, .mov-acertou,
   .speed-score.mov-placar-pulou, .speed-hearts .heart-lost.mov-coracao-perdido{ animation:none !important; }
 }

@@ -243,9 +243,21 @@ function movVirarChegar(novo){
 const MOV_PERFIL_MS = 2600;
 function movSelosChave(){
   const site = (location.pathname.split('/').filter(Boolean)[0]) || 'raiz';
-  const conta = (typeof CURRENT_USER !== 'undefined' && CURRENT_USER && (CURRENT_USER.id || CURRENT_USER.email)) || 'convidado';
+  // Só o número da conta (nunca o e-mail, P-164, 2026-12-17); a Política e a página de cookies descrevem esta marca.
+  const conta = (typeof CURRENT_USER !== 'undefined' && CURRENT_USER && CURRENT_USER.id) || 'convidado';
   return 'mov-selos-vistos:' + site + ':' + conta;
 }
+// Até 2026-12-17 a chave podia levar o e-mail no lugar do número da conta: apaga essas marcas antigas deste aparelho.
+(function movSelosLimparEmail(){
+  try {
+    const velhas = [];
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (k && k.indexOf('mov-selos-vistos:') === 0 && k.indexOf('@') !== -1) velhas.push(k);
+    }
+    velhas.forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+})();
 // Conquistas novas: devolve os selos ganhos que ainda não estavam na lista vista e grava a lista atual.
 function movSelosNovos(selos){
   const k = movSelosChave();
@@ -254,6 +266,9 @@ function movSelosNovos(selos){
   const atual = selos.map(s => s.dataset.trackChip + ':' + nivel(s));
   let vistos = null;
   try { vistos = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+  // Perfil sem nenhuma conquista: não grava. Ele pode ter aberto antes de o progresso carregar; gravar a lista vazia faria
+  // todas as conquistas parecerem novas quando o progresso chegasse (P-165, 2026-12-17).
+  if (!atual.length) return [];
   try { localStorage.setItem(k, JSON.stringify(atual)); } catch (e) {}
   if (!Array.isArray(vistos)) return [];
   const ja = new Set(vistos);
@@ -426,6 +441,27 @@ function movPalavrasEm(raiz){
     for (const r of lista) for (const no of r.addedNodes) if (no.nodeType === 1) movPalavrasEm(no);
   }).observe(document.body, { childList: true, subtree: true });
 })();
+
+/* 5. Lição, acertou a alternativa: a classe .mov-acertou (desenho em movimento.css) entra só logo depois do CLIQUE que
+   acertou e sai no fim da cena. Antes ela vinha só do CSS (.correct sem .incorrect) e tocava de novo quando a tela já
+   respondida voltava a aparecer (P-182, 2026-12-17). Um vigia só, na fase de captura: o clique pelo teclado (1 a 4) também
+   é um clique; o setTimeout espera a tela marcar .correct/.incorrect. Errou ou "Não sei" (dica na questão): nada anima. */
+const MOV_OPCOES = '.exercise-option, .tf-option, .cloze-option';
+function movAcertouAgora(wrap){
+  if (!wrap || !wrap.isConnected || movCalmo()) return false;
+  if (wrap.querySelector('.incorrect, .inline-hint-block')) return false;
+  const certa = [...wrap.querySelectorAll(MOV_OPCOES)].find(b => b.classList.contains('correct'));
+  if (!certa || certa.dataset.movAcertou) return false;
+  certa.dataset.movAcertou = '1'; // uma vez por opção: outro clique na mesma questão já respondida não repete
+  certa.classList.add('mov-acertou');
+  setTimeout(() => certa.classList.remove('mov-acertou'), movMs('--mov-cena', 1200) + 100);
+  return true;
+}
+document.addEventListener('click', (e) => {
+  const op = e.target && e.target.closest ? e.target.closest(MOV_OPCOES) : null;
+  const wrap = op && op.closest('.exercise-wrap');
+  if (wrap && !op.classList.contains('correct')) setTimeout(() => movAcertouAgora(wrap), 0);
+}, true);
 
 /* 6. Revisão rápida: o placar pula quando soma e o coração perdido incha e apaga. renderSpeedReview (shared/core/licao-base.js)
    chama depois de desenhar a questão; compara com a questão anterior da MESMA sessão. */

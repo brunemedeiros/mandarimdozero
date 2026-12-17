@@ -180,6 +180,18 @@ const MONTAR = (appKey) => {
     await p.waitForFunction(() => window.__chamadas.includes('juntar:f-teo>f-helena'));
     await p.waitForFunction(() => !document.querySelector('[data-roster-linha="f-teo"]'));
     L('P-141: "Juntar" passa a ficha sem conta para a ficha com a conta (fica a de Helena)', await ev(() => !window.__fichas.find(f => f.id === 'f-teo') && !!window.__fichas.find(f => f.id === 'f-helena')));
+    L('P-175: depois de juntar, relê o Google Agenda e o Notion', await ev(() => { const c = window.__chamadas; const j = c.indexOf('juntar:f-teo>f-helena'); return j >= 0 && c.indexOf('refresh', j) > j; }));
+    // P-175: se o servidor ainda recusar (aula guardada, motivo do Banco), a mensagem diz por quê
+    L('P-175: erro do Juntar com aula guardada vira mensagem clara', await ev(() => rosterMergeErrorText('update or delete on table "review_bank_students" violates foreign key constraint "teacher_class_logs_bank_student_id_fkey"') === t('students.roster.conflict.mergeFailed', { why: t('students.roster.conflict.whyLessons') })));
+    L('P-175: motivo do Banco (contas diferentes) também aparece', await ev(() => typeof rbManageErrKey !== 'function' || rosterMergeErrorText('different_targets') === t('students.roster.conflict.mergeFailed', { why: t('rb.err.different_targets') })));
+    L('P-175: erro sem motivo conhecido: mensagem geral', await ev(() => rosterMergeErrorText('xyz') === t('students.roster.conflict.mergeFailedGeneric')));
+    // P-176: hífen e ponto valem dos dois lados (ficha "Ana-Clara" x conta "ana.clara")
+    L('P-176: ficha "Ana-Clara Prado" é oferecida para a conta "ana.clara.prado"', await ev(() => {
+      const antes = ROSTER.list; ROSTER.list = [{ id: 'x1', name: 'Ana-Clara Prado', language_app_key: 'frances', status: 'ativo', agenda_names: [] },
+        { id: 'x2', name: 'Ana.Clara', language_app_key: 'frances', status: 'ativo', agenda_names: [] }, { id: 'x3', name: 'Ana Lima', language_app_key: 'frances', status: 'ativo', agenda_names: [] }];
+      const r = rosterFichasSemContaPara({ username: 'ana.clara.prado', display_name: 'Ana Clara Prado', language_app_key: 'frances' }).map(x => x.id).join();
+      ROSTER.list = antes; return r === 'x1';
+    }));
     await ev(() => { window.__fichas.unshift({ id: 'f-teo', name: 'Teodoro', language_app_key: 'portugues', reference_language: 'en', status: 'ativo', agent_managed: false, notebook_id: null,
       agenda_names: ['Teodoro', 'Teodoro Lima (Teo)'], linked_student_id: null, classroom_id: null, last_entry_read: null, waiting_google: 3, waiting_notion: 3 }); ROSTER.loaded = false; });
     await p.click('[data-alunos-aba="conta"]');
