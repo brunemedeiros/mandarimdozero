@@ -122,7 +122,12 @@ Com login obrigatório, o Google só vê as telas de entrada. As etapas A a D fa
 concorrência, o app precisaria de **conteúdo público** (por exemplo, uma página aberta por curso com o que ele ensina e uma lição
 de amostra). Isso é uma decisão de produto, não de SEO técnico.
 
-## 6. Etapa F, parte 1: o Google ver a página em inglês (diagnóstico e opções, 2026-12-17; NADA decidido)
+## 6. Etapa F, parte 1: o Google ver a página em inglês (diagnóstico e opções, 2026-12-17; opção A escolhida)
+
+**Decisão da dona (2026-12-17): opção A** (`/` em português e `/en/` em inglês, uma apontando para a outra com hreflang).
+**Confirmado pelo Search Console (Inspeção de URL > Testar URL publicado > Captura de tela, 2026-12-17):** o Google
+renderiza `https://app.profbrune.com.br/` em inglês ("Languages with Prof. Brune", "Continue with Google"), com o
+celular do robô. Próximo passo: plano e prévia da página inicial nova nas duas versões, antes de qualquer código.
 
 **Como o site escolhe o idioma hoje** (`index.html`, script antes do `i18n.js`): na primeira visita, sem escolha guardada, português se o
 navegador estiver em português e inglês em qualquer outro caso; a escolha fica guardada no aparelho. O `i18n.js` também aceita
