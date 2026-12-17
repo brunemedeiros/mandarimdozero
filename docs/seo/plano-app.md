@@ -177,3 +177,5 @@ Prévia: `docs/seo/previa-pagina-inicial.html` (`?lang=en` mostra a inglesa, `?t
 
 **Perguntas abertas para a dona**: textos da prévia; foto da Torre Eiffel na abertura de um site que também tem chinês e
 português; faixa x redirecionamento na primeira visita; janela de novidades (proposta: nenhuma).
+
+**Auditoria dos concorrentes (2026-12-17):** `docs/seo/auditoria-concorrentes-paginas-iniciais.md` (10 sites; plano da prévia v2 na seção 5 de lá). A prévia v1 continua aguardando a dona.
