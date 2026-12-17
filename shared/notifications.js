@@ -254,6 +254,8 @@ async function refreshNotificationUnreadCount(){
   if (typeof CURRENT_USER === 'undefined' || !CURRENT_USER){
     NOTIFICATION_UNREAD_COUNT = 0;
     renderNotificationBellBadge();
+    // Sem conta, a contagem não é de verdade: a 1ª contagem depois do login não pode contar como "subiu" (P-178, 2026-12-17).
+    NOTIFICATION_BADGE_SHOWN = null;
     return;
   }
   const run = () => notificationsOwnBell(supabaseClient
@@ -319,7 +321,8 @@ function notificationBodyText(body){
   return String(body || '').replace(NOTIFICATION_LEADING_EMOJI, '');
 }
 
-async function renderNotificationDropdown(){
+// semCascata: redesenho da lista que já estava aberta (ex.: "Marcar todos como lidos"), sem os avisos entrarem de novo (P-179).
+async function renderNotificationDropdown(opts = {}){
   const list = document.getElementById('notifications-list');
   if (!list) return;
   list.innerHTML = loadingHTML(t('notifications.loading'));
@@ -354,7 +357,7 @@ async function renderNotificationDropdown(){
     </li>`;
   }).join('') + (open ? '</ul>' : '');
   // Os grupos e os avisos entram um depois do outro, a cada abertura (a peça dos cartões, shared/movimento.js).
-  if (typeof movCascataItens === 'function') movCascataItens(list.querySelectorAll('.notification-group, .notification-row'));
+  if (!opts.semCascata && typeof movCascataItens === 'function') movCascataItens(list.querySelectorAll('.notification-group, .notification-row'));
 
   // A bolinha marca só aquele aviso como lido, sem abrir nada.
   list.querySelectorAll('[data-mark-read]').forEach(dot => {
@@ -418,7 +421,7 @@ async function markAllNotificationsRead(){
   const { error } = await run();
   if (notificationAudienceMissing(error)) await run();
   refreshNotificationUnreadCount();
-  renderNotificationDropdown();
+  renderNotificationDropdown({ semCascata: true });
 }
 
 // Ancora o dropdown embaixo do PRÓPRIO sino (não no canto fixo que

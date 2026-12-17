@@ -800,7 +800,9 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
 - Base conferida igual (hash sem comentários) no arquivo (118, 176, 182), no Staging e na produção. Teste local `test_184` 8/8 (o caso do
   P-175 reproduz o erro real sem a 184); `run.sh` inteiro sem falhas. Staging `20261217134039`, igual ao banco local depois de aplicar.
   Produção: autorizada em 2026-12-17 ("Pode fazer tudo"), mas o pedido de aprovação da ferramenta expirou (duas tentativas, nada aplicado,
-  conferido por hash); fica pelo SQL Editor com `docs/rollout-sql/2026-12-17-184-e-aviso-62.sql` (traz também a remoção do aviso 62).
+  conferido por hash); aplicada pela autora no SQL Editor em 2026-12-17 com `docs/rollout-sql/2026-12-17-184-e-aviso-62.sql` (sem linha em
+  `schema_migrations`, como toda migration pelo SQL Editor). Conferido depois: as 3 funções com o mesmo hash do Staging e do banco local,
+  `anon` sem acesso, e o aviso 62 do Mural apagado (sem comentários).
 - `google-calendar` **v8** na produção e v11 no Staging (2026-12-17): shim fixado no commit `2bea2fb0` (merge do PR #713); voltar atrás = v7
   (arquivos inteiros do commit `9d300f9f`). Sem login responde 401 e o callback sem state 400, como antes.
 - P-163 (conferido na produção em 2026-12-17, só leitura): a linha 643 do Notion é a "Aula 11 -" (página apagada no Notion em 10/12) e está

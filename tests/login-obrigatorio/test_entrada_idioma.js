@@ -72,7 +72,32 @@ const nb = (x) => String(x).replace(/\u00a0/g, ' ');
       check(`${locale}: entrada abre em português`, /Idiomas com Prof\. Brune/.test(txt) && /Continuar com Google/.test(txt) && /E-mail/.test(txt) && /Senha/.test(txt) && /Esqueceu sua senha\?/.test(txt) && /Não tem conta\? Crie sua conta grátis/.test(txt) && cur === 'Português', txt);
       check(`${locale}: sem travessão`, !/—|--/.test(txt));
     }
+    // chamadas do rodapé (plano de SEO, etapa B): só as do idioma do site
+    const ctas = await page.evaluate(() => [...document.querySelectorAll('.gate-ctas a')].filter(a => a.offsetParent).map(a => a.textContent));
+    check(`${locale}: chamadas do rodapé no idioma do site`, want === 'en' ? ctas.join('|') === 'Find your Portuguese level'
+      : ctas.join('|') === 'Descubra seu nível de francês|Buscando aulas particulares de francês?', ctas);
     check(`${locale}: sem erros de página`, errors.length === 0, errors);
+    await ctx.close();
+  }
+
+  // 1b) P-171: com o catálogo do inglês demorando, o site em inglês não mostra as chamadas em português nem por um instante
+  {
+    const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, locale: 'en-US' });
+    const page = await ctx.newPage(); const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
+    await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase|\/shared\/vendor\/supabase-js/, r => r.fulfill({ contentType: 'text/javascript', body: GATE_STUB }));
+    let soltar; const espera = new Promise(r => { soltar = r; });
+    await page.route(/\/shared\/i18n\/en\.js/, async r => { await espera; await r.continue(); });
+    await page.goto(`${base}/index.html`, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(400);
+    const antes = await page.evaluate(() => [...document.querySelectorAll('.gate-ctas a')].filter(a => a.offsetParent).map(a => a.textContent));
+    check('P-171: catálogo do inglês ainda carregando, nenhuma chamada em português visível', !antes.some(x => /Descubra|Buscando/.test(x)), antes);
+    soltar();
+    await page.waitForFunction(() => [...document.querySelectorAll('.gate-ctas a')].some(a => a.offsetParent), null, { timeout: 5000 }).catch(() => {});
+    const depois = await page.evaluate(() => [...document.querySelectorAll('.gate-ctas a')].filter(a => a.offsetParent).map(a => a.textContent));
+    check('P-171: depois do catálogo, só "Find your Portuguese level"', depois.join('|') === 'Find your Portuguese level', depois);
+    check('P-171: sem erros de página', errors.length === 0, errors);
     await ctx.close();
   }
 
