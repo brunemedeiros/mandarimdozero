@@ -1115,6 +1115,7 @@ window.I18N_CATALOG_PAINEL['pt-BR'] = {
   'rb.endMissed': 'Para retomar',
   'rb.endRedo': 'Rever os que errou',
   'rb.endMore': 'Mais {n} que já venceram',
+  'rb.endMoreHint': 'De qualquer aba e de aulas anteriores. Cada cartão mostra de qual aula ele é.',
   'rb.endSome': '{n} para retomar.',
   'rb.endTitle': 'Fim da rodada',
   'rb.error': 'Não foi possível concluir.',

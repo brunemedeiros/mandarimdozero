@@ -514,6 +514,15 @@ const BANK_STUB = (who, appKey) => {
       if (await ev(() => !!document.querySelector('#rb-class .rb-end'))) L('fim da rodada com placar', true);
       else { await page.keyboard.press('Space'); await page.keyboard.press('3'); await page.waitForSelector('#rb-class .rb-end'); L('fim da rodada com placar', await ev(() => document.querySelector('#rb-class .rb-score').textContent.includes('/'))); }
       await shot('modo-aula-fim');
+      // P-064: o "Mais 5" avisa que vem de qualquer aba/aula, e cada cartão que ele traz mostra a data da aula
+      const mais = await ev(() => { const btn = document.querySelector('#rb-class [data-c="more"]'); return { has: !!btn, hint: !!document.querySelector('#rb-class .rb-more-hint') && document.querySelector('#rb-class .rb-more-hint').textContent.trim().length > 10, dated: rbcMoreItems().every(i => !!i.class_date) }; });
+      L('P-064: com "Mais 5" na tela o aviso aparece; sem o botão, não (' + (mais.has ? 'com' : 'sem') + ' botão)', mais.has === mais.hint, mais);
+      if (mais.has){
+        L('P-064: todo item que o "Mais 5" traz tem data de aula (o cartão mostra "aula de ...")', mais.dated);
+        await page.click('#rb-class [data-c="more"]');
+        L('P-064: depois do "Mais 5" o cartão mostra de qual aula é', await ev(() => /\d/.test((document.querySelector('#rb-class .rb-kind span:nth-child(2)') || {}).textContent || '')));
+        await ev(() => { RBC.done = true; rbcRender(); });
+      }
       L('Modo aula: chips de categoria com contagem aparecem (Tudo + as que têm item)', await ev(() => { const b = [...document.querySelectorAll('#rb-class .rb-cats button')]; return b.length >= 2 && /\(\d+\)/.test(b[0].textContent) && b[0].getAttribute('aria-pressed') === 'true'; }));
       L('Modo aula: os chips de categoria ficam na mesma coluna da barra e dos tracinhos (nada colado na borda)', await ev(() => { const c = document.querySelector('#rb-class .rb-cats'), b = document.querySelector('#rb-class .rb-class-bar'), d = document.querySelector('#rb-class .rb-dots'); if (!c || !b) return false; const cr = c.getBoundingClientRect(), br = b.getBoundingClientRect(); return Math.abs(cr.left - br.left) <= 1 && (!d || Math.abs(cr.left - d.getBoundingClientRect().left) <= 1); }));
       await shot('modo-aula-categorias');
