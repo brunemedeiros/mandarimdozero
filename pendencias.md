@@ -6,7 +6,7 @@ quais foram resolvidas, move essas para "Resolvidas" e acrescenta as novas.
 
 Formato de cada linha: `- [P-NNN] [desde DD/MM] [Severo já no ar | Severo corrigir antes de ligar | Médio | Leve] #PR · o problema · onde (arquivo:linha) · como conferir que foi resolvido`
 
-Atualizado em: 16/12
+Atualizado em: 17/12
 
 ## Conversa "Banco de Revisão" · https://claude.ai/code/session_01MbTyCoU1yEuwCeRkWS9maB
 - [P-077] [desde 03/12] [Leve] #599 · o link "Trazer meu progresso" só aparece junto da faixa dos cartões da professora, que some com 0 cartões para hoje: quem já fez os do dia (ou tem tudo agendado) não acha onde colar o código, nem o "Trazer de novo" · `shared/core/revisao-decks.js:638-643` (faixa nula em `:214`) · resolvido quando o link aparecer também sem a faixa (ou a autora aceitar)
@@ -60,17 +60,17 @@ Atualizado em: 16/12
 - [P-164] [desde 15/12] [Severo já no ar] #680 · novos dados guardados no aparelho (`localStorage`) e não descritos na Política nem na Ajuda: `mov-selos-vistos:<site>:<id ou e-mail da conta>` (conquistas e níveis já vistos; o e-mail pode ir no nome da chave) e `mov-luz-*` (data da luz). Nada sai do aparelho · `shared/movimento.js:21-30`, `:226-243` · resolvido quando a chave usar só o id (ou hash) e a Política/Ajuda (`shared/privacy-draft.js:399`, `ajuda/textos/politica.html`) citarem os dois itens
 - [P-165] [desde 15/12] [Médio] #680 · `movSelosNovos` grava a lista mesmo vazia (Perfil aberto antes de o progresso carregar): na visita seguinte todas as conquistas caem como "Nova!" · `shared/movimento.js:232-243`, chamada em `shared/profile.js:~633` · resolvido quando não gravar com `selos.length === 0`
 
-## Conversa "Abertura mais leve" (#681) · https://claude.ai/code/session_01W7mkF5YMW3jR8UcQjjYedq
-- [P-166] [desde 15/12] [Leve] #681 · atalhos do Mural (Revisão e Aulas da turma/aluno) usam `RB` e `ADMIN_CLASS_LOGS_STATE` antes de o painel terminar de baixar: abrem sem o aluno/turma escolhido, e a ficha desiste após 3 s · `shared/mural.js:762-770`, `:1139-1146` · resolvido quando usar `garantirPainel().then(...)`
-- [P-167] [desde 15/12] [Leve] #681 · sem indicador de carregamento ao abrir o Admin e, passados 20 s, o pedido é abandonado (se o arquivo chegar depois, nada abre sozinho) · `shared/painel-carregador.js:60-65`, `:98-114` · resolvido quando houver indicador ou a autora aceitar
-- [P-168] [desde 15/12] [Leve] #681 · falha passageira ao ler as permissões apaga a marca do aparelho e perde o download antecipado do painel · `shared/permissions.js:141-143` · resolvido quando só apagar com permissões lidas com sucesso
-
-## Conversa "Número no ícone" (#693, aberto) · https://claude.ai/code/session_01W7mkF6qLk2BJnJdxUzrfS4
-- [P-169] [desde 15/12] [Médio] #693 · `updateAppIconCount` só olha `CARDS_READY_FOR_MISSIONS`; se a busca dos cartões da professora falhou, a contagem dá 0 e `clearAppBadge()` apaga o número certo (a trava de missões já usa `cardOriginsWithFailedFetch()`) · `shared/core/revisao-decks.js:~396-403`, `shared/core/estado-trilha-desafios.js:256`, `:372` · resolvido quando sair sem mexer no ícone com `cardOriginsWithFailedFetch().length > 0`
-- [P-170] [desde 15/12] [Leve] #693 · `clearAppIconCount()` não cancela o timer de 800 ms: um save pouco antes do logout pode regravar o número de quem saiu · `shared/core/revisao-decks.js` (`clearAppIconCount`), `shared/auth.js` (SIGNED_OUT) · resolvido quando fizer `clearTimeout`
+## Conversa "Número no ícone" (#693, #709) · https://claude.ai/code/session_01W7mkF6qLk2BJnJdxUzrfS4
+- [P-180] [desde 17/12] [Leve] #693 · `docs/numero-no-icone-proposta.md:25` e a prévia dizem que no Android "aparece só uma bolinha"; na verdade não aparece (o PR #709, aberto, corrige) · resolvido quando o #709 for mesclado
+- [P-181] [desde 17/12] [Leve] #693 · `updateAppIconCount` não confere `CURRENT_USER`: um focus entre o SIGNED_OUT e o redirecionamento poderia regravar o número de quem saiu · `shared/core/revisao-decks.js:~401` · resolvido com `if (!CURRENT_USER) return;`
 
 ## Conversa "SEO do app" (#669, #678) · https://claude.ai/code/session_01W7mkF7gHZTk8Z3zV6kcpcL
 - [P-171] [desde 15/12] [Leve] #678 · as chamadas do rodapé da entrada ("Descubra seu nível de francês", "Buscando aulas particulares de francês?") nascem visíveis em português no HTML e só somem no site em inglês depois do JS (`paintGateCtas`); no site em inglês pisca português (mesmo padrão do P-016) · `index.html` (nav `.gate-ctas`) · resolvido quando os links pt-BR nascerem com `hidden` (ou o JS rodar antes de pintar)
+
+## Conversa "Animações" (#707, #711) · https://claude.ai/code/session_01W7mkF89QiFNr38n6yPKbfj
+- [P-178] [desde 17/12] [Leve] #707 · falso "aviso novo": `refreshNotificationUnreadCount()` sem usuário deixa `NOTIFICATION_BADGE_SHOWN = 0` e, quando a contagem real chega no login, o sino balança como se fosse novo · `shared/notifications.js:276-286` · resolvido quando o ramo sem usuário não gravar 0
+- [P-179] [desde 17/12] [Leve] #707 · "Marcar todos como lidos" refaz a lista e a cascata roda de novo (pisca) · `shared/notifications.js:356` · resolvido quando o re-render pular a cascata
+- [P-182] [desde 17/12] [Leve] #711 · a animação do acerto vale para qualquer `.correct` em `.exercise-wrap`: reabrir tela que já mostra a resposta certa toca de novo · `shared/movimento.css:465` · resolvido quando só tocar na hora do acerto
 
 ## Perguntas para a autora (não são de nenhuma conversa)
 - (03/12) #599: conferir no artifact (versão 83) se a chave de cada item do código `PBP1.` é igual a `review_bank_items.import_key` e se o artifact usa a mesma normalização e o mesmo carimbo (FNV-1a) de `bankProgressNorm`/`bankProgressHash`; senão o casamento pelo texto nunca casa. Também: quando o site `pt` nascer, `pt/index.html` precisa carregar `shared/progresso-trazer.js`.
@@ -85,6 +85,8 @@ Atualizado em: 16/12
 - (15/12) #693: conferir se o manifest/escopo do PWA separa /fr, /zh e /pt (senão o número de um site aparece no ícone dos outros).
 
 ## Resolvidas (ficam 7 dias e saem)
+- [P-169] [P-170] resolvidas em 17/12 · #693 · trava de busca com falha (`revisao-decks.js:401-403`) e timer cancelado no logout (`:414-418`); `test_numero_no_icone` 37/37
+- [P-166] [P-167] [P-168] resolvidas em 17/12 · #706 · `muralComPainel`, aviso "Carregando" do painel e marca do aparelho só apagada com permissões lidas
 - [P-160] resolvida em 16/12 · #689 · alarme falso: a 182 foi aplicada pelo SQL Editor (não entra no `list_migrations`); `google_calendar_delete_lesson` existe na produção, security definer, `search_path=public`, execute para authenticated, corpo igual ao do repositório (só muda a quebra de linha CRLF); conferido em 15/12
 - [P-137] resolvida em 16/12 · #674 · lê só o servidor, sem loadState (mas ver P-172)
 - [P-146] resolvida em 16/12 · #697 · linha do Estado atual corrigida
