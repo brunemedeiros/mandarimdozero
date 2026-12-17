@@ -43,7 +43,10 @@ check('fim do carregamento atualiza o número', /maybeShowReviewReminder\(\);\s*
 
     // Modo convidado não passa por loadStateAndRender (o gancho do fim do carregamento é conferido no código, acima):
     // aqui o teste marca os cartões como carregados, como aquela função faz.
-    await ev(() => { CARDS_READY_FOR_MISSIONS = true; window.__badge = []; updateAppIconCount(); });
+    // P-181: sem conta (modo convidado ou depois de sair), não mexe no ícone
+    await ev(() => { CARDS_READY_FOR_MISSIONS = true; CURRENT_USER = null; window.__badge = []; updateAppIconCount(); document.dispatchEvent(new Event('visibilitychange')); });
+    L('P-181: sem conta, não mexe no número', (await ev(() => window.__badge.length)) === 0, await ev(() => window.__badge));
+    await ev(() => { CURRENT_USER = { id: 'aluna-teste' }; window.__badge = []; updateAppIconCount(); });
     L('sem cartões da professora: número apagado', JSON.stringify(await last()) === '["clear"]', await ev(() => window.__badge));
 
     const n = await ev(([lang]) => {
@@ -82,6 +85,12 @@ check('fim do carregamento atualiza o número', /maybeShowReviewReminder\(\);\s*
     // P-169: busca de cartões que falhou: não mexe (daria 0 e apagaria o número certo)
     await ev(() => { window.__badge = []; CARD_FETCH_FAILED.teacher = true; updateAppIconCount(); CARD_FETCH_FAILED.teacher = false; });
     L('P-169: busca de cartões falhou, não mexe no número', (await ev(() => window.__badge.length)) === 0, await ev(() => window.__badge));
+
+    // P-181: atualização agendada que dispara depois de sair da conta (sem o clearAppIconCount) não regrava o número
+    await ev(() => { STATE.cards.filter(c => c.origin === 'teacher').forEach(c => Object.assign(c, { due: Date.now() - 86400000 })); window.__badge = []; scheduleAppIconCount(); CURRENT_USER = null; });
+    await page.waitForTimeout(1100);
+    L('P-181: atualização atrasada depois de sair da conta não regrava', (await ev(() => window.__badge.length)) === 0, await ev(() => window.__badge));
+    await ev(() => { CURRENT_USER = { id: 'aluna-teste' }; });
 
     // P-170: salvamento logo antes de sair da conta: a atualização agendada é cancelada e o número fica apagado
     await ev(() => { STATE.cards.filter(c => c.origin === 'teacher').forEach(c => Object.assign(c, { due: Date.now() - 86400000 })); window.__badge = []; scheduleAppIconCount(); clearAppIconCount(); });
