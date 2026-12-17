@@ -22,8 +22,8 @@ carregamento, em `saveState()` e ao sair da conta, em `shared/auth.js`; teste `t
 | Onde | Aparece? |
 |---|---|
 | iPhone (iOS 16.4 ou mais novo), site instalado na tela de início | Sim, **só se a aluna aceitou as notificações do site** (regra da Apple) |
-| Android, site instalado | Depende do celular: em muitos aparece só uma bolinha, sem o número |
-| Computador (Chrome ou Edge), site instalado como app | Sim, no ícone da barra de tarefas |
+| Android, site instalado | **Não** (o Android não tem esse recurso; a bolinha que às vezes aparece no ícone vem de notificação não lida, não do número). Corrigido em 2026-12-17: a prévia dizia "depende do celular" |
+| Computador (Chrome ou Edge, Windows ou Mac), site instalado como app | Sim, no ícone da barra de tarefas (no Linux não aparece) |
 | Site aberto no navegador, sem instalar | Não aparece |
 
 ## Limite importante: o número pode ficar velho
@@ -46,3 +46,8 @@ Tudo grátis, para todas (decisão da autora, 2026-12-15).
    pelo "Saiba mais" da janela (a Central ainda não tem link em nenhum menu).
 2. **Aceito o número velho com o site fechado** nesta primeira etapa. Atualizar pelo push fica para depois da recontagem
    de 26/12.
+
+## Como a autora confere (2026-12-17)
+
+A autora não tem iPhone e o Android não mostra o número. O jeito de conferir é no computador com Windows: instalar o site como
+app pelo Chrome ou Edge e entrar com uma conta de aluna que tenha cartões da professora para hoje.
