@@ -146,3 +146,34 @@ Captura de tela), como o Google enxergou a `/`.
   chegada de quem estuda português (o público do /pt/, que fala inglês).
 - **C. Deixar como está** e só acompanhar no Search Console.
 - Descartado: mostrar uma versão para o robô e outra para as pessoas (o Google pune isso).
+
+## 7. Etapa F, parte 2: página inicial nova (plano, 2026-12-17; prévia aguarda a dona)
+
+Decisões da dona (2026-12-17): opção A (`/` em português, `/en/` em inglês) e **login em página própria, `/entrar/`**; o resto
+como proposto (vitrine com abertura, cursos, "Como funciona", chamadas e rodapé; sem depoimentos, que vão para o www de vendas).
+Prévia: `docs/seo/previa-pagina-inicial.html` (`?lang=en` mostra a inglesa, `?theme=dark` o escuro).
+
+**O que muda para quem usa**
+- Quem chega sem conta vê a vitrine; "Começar grátis" leva ao cadastro e "Já tenho conta"/"Entrar" ao login, os dois em `/entrar/`.
+- Quem já está logado e abre `/` ou `/en/` vai direto para o curso, como hoje.
+- Grátis x Premium: as páginas são abertas e grátis; a vitrine só diz que a conta é grátis (não fala de Premium).
+- Sem janela de novidades: quem está logado não passa pela vitrine (a confirmar com a dona).
+
+**Etapas (cada uma com testes e aprovação antes da seguinte)**
+1. **`/entrar/`**: mover login, cadastro em 3 passos, "Esqueci a senha", confirmação de e-mail, senha nova, escolha do curso
+   e plano de estudo de `index.html` para `entrar/index.html`, sem mudar nada do visual. `/` continua repassando para `/entrar/`
+   qualquer link antigo com código de login (e-mails já enviados, volta do Google, `#access_token`, `?code=`, `type=recovery`).
+   `goToNeutralGate()` (`shared/auth.js`) passa a mandar para `/entrar/`. Os testes de `tests/login-obrigatorio/` mudam de endereço.
+   **Passo manual da dona:** conferir se o Supabase Auth (URL Configuration > Redirect URLs, Staging e produção) aceita
+   `https://app.profbrune.com.br/entrar/`; o login volta para a página onde começou (`cleanRedirectURL()`).
+2. **Vitrine em `/`** (português), com o texto escrito direto no HTML (o Google lê sem esperar código), `hreflang` pt-BR, en e
+   `x-default`, CSP, anti-moldura e aviso de cookies como nas outras páginas.
+3. **Vitrine em `/en/`** (inglês), com os três cursos em teste (Beta) e só a chamada "Find your Portuguese level".
+4. **Primeira visita**: `/` deixa de virar inglês sozinho pelo idioma do navegador; quem tem o navegador em outra língua vê
+   uma faixa "This page is also in English" com link para `/en/` (recomendado; a outra opção é mandar direto, o que o Google
+   desaconselha). Quem já escolheu inglês antes (`ui-language`) é levado para `/en/`.
+5. **Sitemap e conferência**: `/en/` no `sitemap.xml` (o `/entrar/` fica fora), `tests/seo/` com hreflang, pedir nova
+   indexação no Search Console e conferir na Inspeção de URL que o Google vê `/` em português e `/en/` em inglês.
+
+**Perguntas abertas para a dona**: textos da prévia; foto da Torre Eiffel na abertura de um site que também tem chinês e
+português; faixa x redirecionamento na primeira visita; janela de novidades (proposta: nenhuma).
