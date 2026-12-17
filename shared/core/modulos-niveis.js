@@ -418,8 +418,8 @@ function registerDailyStars(amount){
 function renderModuleCompleteScreen(contentEl, nextBtn, { passed, title, subtitle, units, scorePct, passThreshold, nextLabel, tier = 'module' }){
   if (!passed){
     contentEl.innerHTML = `
-      <div class="lesson-complete">
-        <div class="lesson-complete-icon">💪</div>
+      <div class="lesson-complete tier-bounce">
+        <div class="lesson-complete-icon tier-pop">💪</div>
         <h2>${t('fr.moduleDone.almostThere')}</h2>
         <p class="module-complete-sub">${subtitle}</p>
         <div class="lesson-complete-stats">

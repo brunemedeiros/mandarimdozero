@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="vendor/pico.painel.css">
 <link rel="stylesheet" href="painel-tokens.css">
 <link rel="stylesheet" href="painel-componentes.css">
+<link rel="stylesheet" href="../comemoracoes.css">
 <link rel="stylesheet" href="../movimento.css">
 <style>
   html, body{ margin: 0; background: var(--paper); }
@@ -107,6 +108,46 @@
   .g-mov-sino .g-sino-lista{ list-style: none; margin: 0; padding: .4rem; width: 100%; border: 1px solid var(--p-linha); border-radius: 14px; background: var(--p-elevado); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
   .g-mov-sino .g-sino-lista li{ list-style: none; margin: 0 0 .3rem; padding: .5rem .7rem; border-radius: 10px; background: color-mix(in srgb, var(--brand-fill) 9%, var(--p-elevado)); font-weight: 700; font-size: .9rem; }
   .g-mov-sino .g-sino-lista li.g-grupo{ background: none; padding: .2rem .4rem; font-size: .75rem; color: var(--p-tinta-suave); }
+  /* Mais sete lugares (2026-12-17): versões simples das telas do site, só para mostrar o movimento */
+  .g-mov7{ --medal-gold: #F2B33D; max-width: 24rem; }
+  .g-mov7 .daily-goal-chip{ display: flex; align-items: center; gap: .7rem; padding: .7rem .9rem; border: 1.5px solid var(--jade); border-radius: 14px; background: color-mix(in srgb, var(--jade) 6%, var(--p-elevado)); }
+  .g-mov7 .daily-goal-chip-icon .g-emo, .g-mov7 .lesson-complete-icon .g-emo{ width: 1.4em; height: 1.4em; }
+  .g-mov7 .daily-goal-chip-body{ flex: 1; }
+  .g-mov7 .daily-goal-chip-label{ font-size: .8rem; font-weight: 800; }
+  .g-mov7 .daily-goal-chip-parts{ display: flex; gap: .8rem; margin-top: .3rem; }
+  .g-mov7 .daily-goal-chip-part{ flex: 1; font-size: .8rem; font-weight: 800; }
+  .g-mov7 .daily-goal-chip-part-value{ color: var(--jade); }
+  .g-mov7 .daily-goal-chip-track{ height: 5px; border-radius: 999px; background: var(--p-linha); overflow: hidden; margin-top: .35rem; }
+  .g-mov7 .daily-goal-chip-fill{ height: 100%; border-radius: 999px; background: var(--jade); }
+  .g-mov7 .daily-goal-chip-check{ color: var(--jade); font-weight: 900; }
+  .g-mov7 .friends-duo-card{ padding: .9rem 1rem; border: 1.5px solid var(--medal-gold); border-radius: 16px; background: var(--p-elevado); }
+  .g-mov7 .duo-week-row{ display: grid; grid-template-columns: 3.4rem repeat(7, 1.2rem) 2rem; gap: .35rem; align-items: center; font-size: .8rem; font-weight: 800; margin-top: .35rem; }
+  .g-mov7 .duo-dot{ width: 1.2rem; height: 1.2rem; border-radius: 50%; border: 2px solid var(--p-linha); }
+  .g-mov7 .duo-dot.is-on{ background: var(--brand-fill); border-color: var(--brand-fill); }
+  .g-mov7 .duo-dot.is-today{ box-shadow: 0 0 0 2px var(--medal-gold); }
+  .g-mov7 .friends-duo-done{ margin: .6rem 0 0; font-size: .9rem; }
+  .g-mov7 .g-figurinhas{ display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .g-mov7 .expr-card{ position: relative; width: 100%; margin: 0; text-align: left; display: flex; flex-direction: column; gap: .2rem; padding: .8rem .7rem; border: 1.5px solid var(--jade); border-radius: 14px; background: var(--p-elevado); color: var(--p-tinta); font-weight: 800; }
+  .g-mov7 .expr-card-meaning{ font-size: .8rem; font-weight: 600; color: var(--p-tinta-suave); }
+  .g-mov7 .expr-card-seal{ position: absolute; top: -.6rem; right: .4rem; padding: .1rem .5rem; border-radius: 999px; background: var(--success-fill, var(--jade)); color: #fff; font-size: .7rem; font-weight: 900; }
+  .g-mov7 .dictation-result{ padding: .9rem 1rem; border: 1px solid var(--p-linha); border-radius: 14px; background: var(--p-elevado); }
+  .g-mov7 .dictation-result-text{ line-height: 2; }
+  .g-mov7 .dictation-word-wrong{ color: var(--p-erro); text-decoration: line-through; }
+  .g-mov7 .dictation-word-correct{ background: color-mix(in srgb, var(--jade) 18%, transparent); border-radius: 6px; padding: 0 .2rem; font-weight: 800; }
+  .g-mov7 .dictation-result-summary{ display: flex; align-items: center; gap: .7rem; margin-top: .6rem; font-size: .85rem; color: var(--p-tinta-suave); }
+  .g-mov7 .dictation-score-badge{ width: 3rem; height: 3rem; border-radius: 12px; display: grid; place-items: center; background: var(--jade); color: #fff; font-weight: 900; font-size: 1.2rem; }
+  .g-mov7 .exercise-options{ display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .g-mov7 .exercise-option{ margin: 0; padding: .7rem; border: 1.5px solid var(--p-linha); border-radius: 12px; background: var(--p-elevado); color: var(--p-tinta); font-weight: 700; }
+  .g-mov7 .exercise-option.correct{ border-color: var(--jade); background: color-mix(in srgb, var(--jade) 12%, var(--p-elevado)); }
+  .g-mov7 .speed-header{ display: flex; justify-content: space-between; align-items: center; padding: .7rem 1rem; border: 1px solid var(--p-linha); border-radius: 14px; background: var(--p-elevado); }
+  .g-mov7 .speed-hearts{ display: flex; gap: .3rem; }
+  .g-mov7 .speed-hearts .g-emo{ width: 1.4em; height: 1.4em; }
+  .g-mov7 .speed-hearts .heart-lost{ opacity: .25; filter: grayscale(1); }
+  .g-mov7 .speed-score{ font-weight: 900; color: var(--brand-fill); }
+  .g-mov7 .lesson-complete{ text-align: center; padding: 1rem; border: 1px solid var(--p-linha); border-radius: 16px; background: var(--p-elevado); }
+  .g-mov7 .lesson-complete-icon{ font-size: 2.6rem; line-height: 1; }
+  .g-mov7 .lesson-complete h4{ margin: .5rem 0 .2rem; }
+  .g-mov7 .g-nota{ font-size: 1.4rem; font-weight: 900; color: var(--brand-fill); }
   .g-gif{ margin: .75rem 0 0; }
   .g-gif img{ display: block; max-width: 100%; height: auto; border: 1px solid var(--p-linha); border-radius: var(--p-raio-controle); }
   .g-gif figcaption{ margin-top: .35rem; color: var(--p-tinta-suave); font-size: .8rem; }
@@ -398,6 +439,13 @@ var SECOES = [
   {t:'Ponto de verificação aprovado: ✓ que carimbam', pico:false, uso:'REVELAR: na tela de módulo ou nível concluído, as linhas de "Agora você já sabe" sobem e cada ✓ carimba (0,3 s), 80 ms depois do anterior, a partir de 0,45 s (a nota conta e o troféu carimba antes). Cada linha leva style="--mov-i:N".', gif:'ponto-verificacao', html:'<div class="module-complete g-mov-check" id="mov-check-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-check-de-novo">Ver de novo</button>'},
   {t:'Cutucar: botão que afunda e mãozinha que acena', pico:false, uso:'TOQUE: o botão afunda (movAperto(botao), 160 ms); "Cutucado" entra com um pulinho (0,25 s) e a mãozinha (.friend-nudged-mao) acena por 0,5 s. Classe mov-cutucou no .friend-nudged.', gif:'cutucar', html:'<div class="g-mov-amigo" id="mov-cutucar-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-cutucar-de-novo">Ver de novo</button>'},
   {t:'Sino: aviso novo e lista em cascata', pico:false, uso:'Quando o número do sino SOBE com o site aberto: ele dá um pulinho (0,25 s) e o sino balança (0,6 s); a primeira contagem ao entrar não anima. Ao abrir, os avisos entram como os cartões de uma lista (movCascataItens). Classe mov-sino-novo no .notifications-pill.', gif:'sino', html:'<div class="g-mov-sino" id="mov-sino-demo"><button type="button" class="notifications-pill" aria-label="Avisos"><img class="emo" src="../icons/fluent/1f514.svg" alt=""><span class="notifications-badge">3</span></button><ul class="g-sino-lista"><li class="g-grupo">Hoje</li><li>Sua professora adicionou 5 cartões</li><li>Bruno te cutucou</li><li>Nova conquista!</li></ul></div>\n<p></p>\n<button type="button" class="outline" id="mov-sino-de-novo">Ver de novo</button>'},
+  {t:'Meta do dia batida', pico:false, uso:'Uma vez por dia, quando a "Meta de hoje" fecha: a barra de lições enche de onde estava (REVELAR, 0,25 s), o 🎯 pula, o ✓ carimba (0,3 s) e uma luz verde passa pela borda (CENA, 1,2 s). Só começa quando o quadro aparece na tela. Pelo código: movMetaDoDia(quadro, pct, batida), chamado por renderDailyGoalChip; classe mov-meta-batida.', gif:'meta-do-dia', html:'<div class="g-mov7" id="mov-meta-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-meta-de-novo">Ver de novo</button>'},
+  {t:'Missão em dupla cumprida', pico:false, uso:'Uma vez por missão: a bolinha de hoje acende com um estalo, o "4/4" pula, uma luz dourada passa pelo cartão (CENA) e "Missão cumprida!" sobe (REVELAR, depois de 0,3 s). Pelo código: movDuplaCumprida(cartao, idDaMissao); classe mov-dupla-ok.', gif:'dupla', html:'<div class="g-mov7" id="mov-dupla-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-dupla-de-novo">Ver de novo</button>'},
+  {t:'Figurinha nova no álbum de Expressões', pico:false, uso:'Ao tocar em Concluir numa Expressão nova e voltar ao álbum, só a figurinha que acabou de ser colada pula, o selo "Concluído" carimba (0,3 s), o sentido aparece e uma luz dourada passa em volta (CENA). Pelo código: movFigurinhaNova(lista, id); classe mov-figurinha-nova no .expr-card-wrap.', gif:'figurinha', html:'<div class="g-mov7" id="mov-figurinha-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-figurinha-de-novo">Ver de novo</button>'},
+  {t:'Resultado do Ditado: palavras num varrido', pico:false, uso:'As palavras do texto corrigido aparecem uma depois da outra, 18 ms entre elas (--mov-palavra-passo; só as 30 primeiras esperam), e a nota carimba depois de uma CENA. Automático: todo .dictation-result que entra na página ganha a ordem (--mov-i) pelo movimento.js.', gif:'ditado', html:'<div class="g-mov7" id="mov-ditado-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-ditado-de-novo">Ver de novo</button>'},
+  {t:'Lição: acertou a alternativa', pico:false, uso:'TOQUE de festa pequena (0,3 s): a alternativa certa pula e solta uma luz verde, só quando a aluna ACERTOU. Errou ou pediu a resposta ("Não sei"): a certa só fica verde, como antes. Só CSS (:has), em .exercise-option, .tf-option e .cloze-option.', gif:'acertou', html:'<div class="g-mov7" id="mov-acertou-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-acertou-de-novo">Ver de novo</button>'},
+  {t:'Revisão rápida: placar e coração', pico:false, uso:'Na questão seguinte: o placar pula quando somou pontos (REVELAR) e o coração que acabou de se perder incha e apaga (0,3 s). A 1ª questão da sessão fica parada. Pelo código: movPlacarRapido(tela, SPEED_STATE), chamado por renderSpeedReview.', gif:'revisao-rapida', html:'<div class="g-mov7" id="mov-rapida-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-rapida-de-novo">Ver de novo</button>'},
+  {t:'Ponto de verificação: "Quase lá!"', pico:false, uso:'A tela de quem não passou entra com o mesmo quique das outras telas de fim (tier-bounce, 0,5 s) e o 💪 estoura (tier-pop, 0,45 s). Sem confete: não é comemoração, só não parece mais uma tela parada.', gif:'quase-la', html:'<div class="g-mov7" id="mov-quase-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-quase-de-novo">Ver de novo</button>'},
  ]},
  {id:'padroes', titulo:'Padrões de página', texto:'A mesma estrutura em toda tela: cabeçalho, alerta se houver, faixa de resumo, ferramentas e blocos. Isso é o que dá o ar de uma família só.', ex:[
   {t:'Tela de lista: Alunos', pico:false, uso:'Quadro geral da turma.', html:
@@ -568,6 +616,79 @@ montar();
       setTimeout(function(){ num.textContent = '3'; if(!movCalmo()){ void pill.offsetWidth; pill.classList.add('mov-sino-novo'); } }, 400);
       setTimeout(function(){ pill.classList.remove('mov-sino-novo'); lista.hidden = false; movCascataItens(lista.children); }, 1250);
     });
+  }
+  // Mais sete lugares (2026-12-17)
+  var emo = function(c){ return '<img class="g-emo" src="../icons/fluent/' + c + '.svg" alt="">'; };
+  var meta = $('mov-meta-demo');
+  if(meta){
+    var desenhaMeta = function(feita){
+      meta.innerHTML = '<div class="daily-goal-chip"><span class="daily-goal-chip-icon">' + emo('1f3af') + '</span><div class="daily-goal-chip-body"><div class="daily-goal-chip-label">Meta de hoje</div><div class="daily-goal-chip-parts">'
+        + '<div class="daily-goal-chip-part" data-part="lesson">Lições <span class="daily-goal-chip-part-value">' + (feita ? '2/2 ✓' : '1/2') + '</span><div class="daily-goal-chip-track"><div class="daily-goal-chip-fill" style="width:' + (feita ? 100 : 50) + '%"></div></div></div>'
+        + '<div class="daily-goal-chip-part" data-part="review">Revisão <span class="daily-goal-chip-part-value">✓</span><div class="daily-goal-chip-track"><div class="daily-goal-chip-fill" style="width:100%"></div></div></div>'
+        + '</div></div>' + (feita ? '<span class="daily-goal-chip-check">✓</span>' : '') + '</div>';
+      return meta.firstChild;
+    };
+    desenhaMeta(true);
+    $('mov-meta-de-novo').addEventListener('click', function(){
+      desenhaMeta(false);
+      setTimeout(function(){ var c = desenhaMeta(true); c.style.setProperty('--mov-de', '50%'); if(!movCalmo()) c.classList.add('mov-meta-batida'); }, 400);
+    });
+  }
+  var dupla = $('mov-dupla-demo');
+  if(dupla){
+    var linha = function(nome, n){ var d = ''; for(var i = 0; i < 7; i++) d += '<span class="duo-dot' + (i < n ? ' is-on' : '') + (i === 3 ? ' is-today' : '') + '"></span>'; return '<div class="duo-week-row"><span>' + nome + '</span>' + d + '<span class="duo-week-count">' + n + '/4</span></div>'; };
+    var desenhaDupla = function(feita){
+      dupla.innerHTML = '<div class="friends-duo-card"><b>' + emo('1f91d') + ' Sua dupla da semana: Carla</b><div class="duo-week-row" style="color:var(--p-tinta-suave)"><span></span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span><span>D</span><span></span></div>'
+        + linha('Você', feita ? 4 : 3) + linha('Carla', 4) + (feita ? '<p class="friends-duo-done"><strong>Missão cumprida! ' + emo('1f389') + '</strong> Vocês estudaram 4 dias cada.</p>' : '<p class="friends-duo-done">Estudem 4 dias cada esta semana.</p>') + '</div>';
+      return dupla.firstChild;
+    };
+    desenhaDupla(true);
+    $('mov-dupla-de-novo').addEventListener('click', function(){
+      desenhaDupla(false);
+      setTimeout(function(){ var c = desenhaDupla(true); if(!movCalmo()) c.classList.add('mov-dupla-ok'); }, 400);
+    });
+  }
+  var fig = $('mov-figurinha-demo');
+  if(fig){
+    var cartaFig = function(expr, sentido, feita){ return '<div class="expr-card-wrap"><button type="button" class="expr-card">' + (feita ? '<span class="expr-card-seal">Concluído</span>' : '') + '<span>' + expr + '</span>' + (feita ? '<span class="expr-card-meaning">' + sentido + '</span>' : '<span class="expr-card-meaning">&nbsp;</span>') + '</button></div>'; };
+    var desenhaFig = function(feita){ fig.innerHTML = '<div class="g-figurinhas">' + cartaFig('avoir le cafard', 'Estar na fossa.', true) + cartaFig('poser un lapin', 'Dar um bolo em alguém.', feita) + '</div>'; };
+    desenhaFig(true);
+    $('mov-figurinha-de-novo').addEventListener('click', function(){
+      desenhaFig(false);
+      setTimeout(function(){ desenhaFig(true); if(!movCalmo()) fig.querySelectorAll('.expr-card-wrap')[1].classList.add('mov-figurinha-nova'); }, 400);
+    });
+  }
+  var dit = $('mov-ditado-demo');
+  if(dit){
+    var desenhaDit = function(){
+      dit.innerHTML = '<div class="dictation-result"><div class="dictation-result-text"><span>Bonjour</span> ! <span>Je</span> <span class="dictation-word-wrong">m\'apelle</span> <span class="dictation-word-correct">m\'appelle</span> <span>Sophie</span>. <span>J\'ai</span> <span>vingt</span> <span>ans</span> <span>et</span> <span>je</span> <span>suis</span> <span>française</span>.</div>'
+        + '<div class="dictation-result-summary"><div class="dictation-score-badge">81</div><span>Você escreveu 10 de 11 palavras corretamente.</span></div></div>';
+    };
+    desenhaDit();
+    $('mov-ditado-de-novo').addEventListener('click', desenhaDit);
+  }
+  var ace = $('mov-acertou-demo');
+  if(ace){
+    var desenhaAce = function(){ ace.innerHTML = '<div class="exercise-wrap"><p style="text-align:center;font-weight:900;font-size:1.3rem;margin:0 0 .6rem">bonsoir</p><div class="exercise-options"><button type="button" class="exercise-option">olá / bom dia</button><button type="button" class="exercise-option">boa noite</button><button type="button" class="exercise-option">tchau</button><button type="button" class="exercise-option">oi</button></div></div>'; };
+    desenhaAce();
+    $('mov-acertou-de-novo').addEventListener('click', function(){ desenhaAce(); setTimeout(function(){ ace.querySelectorAll('.exercise-option')[1].classList.add('correct'); }, 400); });
+  }
+  var rap = $('mov-rapida-demo');
+  if(rap){
+    var sessaoRap = 0;
+    var desenhaRap = function(st){
+      rap.innerHTML = '<div class="speed-header"><div class="speed-hearts">' + [0, 1, 2].map(function(i){ return '<span class="' + (i < st.hearts ? '' : 'heart-lost') + '">' + emo('2764') + '</span>'; }).join('') + '</div><div class="speed-score">' + st.score + ' pts</div></div>';
+      movPlacarRapido(rap, st);
+    };
+    var rodaRap = function(){ sessaoRap++; desenhaRap({ session: sessaoRap, score: 40, hearts: 3 }); setTimeout(function(){ desenhaRap({ session: sessaoRap, score: 50, hearts: 3 }); }, 400); setTimeout(function(){ desenhaRap({ session: sessaoRap, score: 50, hearts: 2 }); }, 1000); };
+    desenhaRap({ session: 0, score: 50, hearts: 2 });
+    $('mov-rapida-de-novo').addEventListener('click', rodaRap);
+  }
+  var quase = $('mov-quase-demo');
+  if(quase){
+    var desenhaQuase = function(anima){ quase.innerHTML = '<div class="lesson-complete' + (anima ? ' tier-bounce' : '') + '"><div class="lesson-complete-icon' + (anima ? ' tier-pop' : '') + '">' + emo('1f4aa') + '</div><h4>Quase lá!</h4><div class="g-nota">50%</div><small>Você precisa de pelo menos 70% para ser aprovado.</small></div>'; };
+    desenhaQuase(false);
+    $('mov-quase-de-novo').addEventListener('click', function(){ desenhaQuase(true); });
   }
   var perfil = $('mov-perfil-demo');
   if(perfil){
