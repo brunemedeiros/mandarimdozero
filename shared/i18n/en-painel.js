@@ -735,6 +735,12 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'students.roster.conflict.mergeYes': 'Merge', // ALTA
   'students.roster.conflict.merged': 'Records merged.', // ALTA
   'students.roster.conflict.dismissed': 'Notice removed.', // ALTA
+  'students.roster.conflict.mergeFailed': 'Could not merge the records: {why}', // ALTA
+  'students.roster.conflict.mergeFailedGeneric': 'Could not merge the records right now. Try again; if it keeps failing, merge them in the Review Bank (Possible duplicates).', // ALTA
+  'students.roster.conflict.whyLessons': 'the record without an account has saved classes and the site could not move them yet. Reload the page and try again.', // ALTA
+  'students.roster.conflict.mergedNoRefresh': 'Records merged. The saved classes could not be reread right now: click Save on the record to try again.', // ALTA
+  'panel.gcal.otherCopyActive': 'This event is still on another calendar the site reads, so the lesson stays. To delete it, cancel the event there too (or turn that calendar off).', // ALTA
+  'panel.gcal.deleteLessonComments': 'The lesson notice on the Board has {n} student comment(s), which will also be deleted.', // ALTA
   'students.roster.err.link': 'The record was saved, but the account could not be linked (the link must be active in this language). Try again.', // ALTA
   'students.roster.f.newTitle': 'New student', // ALTA
   'students.roster.f.editTitle': "{name}'s record", // ALTA
