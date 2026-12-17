@@ -118,3 +118,13 @@ gamificados** (italki, LingQ, Memrise em inglês). Os de professores vendem **ge
 1. Depoimentos de alunos na página do app: sim (com autorização) ou continuam só no www?
 2. Qual título (⭐ ou outro)?
 3. Pode mostrar a formação (UFRJ) e o "também estou aprendendo mandarim" na página?
+
+## 6. Respostas da dona (2026-12-17)
+
+- **O que foi auditado:** as páginas iniciais dos SITES dessas empresas (duolingo.com, babbel.com etc., abertas no navegador
+  do computador e do celular), não as telas dos aplicativos nem as páginas das lojas de apps.
+- **Autoridade:** a UFRJ NÃO entra (quem não conhece não ganha nada com ela) e o "aprendendo mandarim" também não (põe a
+  Brune como estudante, não como autoridade). "Poliglota" entra.
+- **Título:** não restringir a francês e chinês desde o início (o português para quem fala inglês está quase pronto) e
+  misturar com "Lições curtas, revisão na hora certa e uma professora de verdade por trás".
+- **Depoimentos:** na página do app e no www (com autorização por escrito, regras de `provas.md` do Pedro).
