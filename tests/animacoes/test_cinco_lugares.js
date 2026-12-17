@@ -145,12 +145,33 @@ async function site(browser, port, s){
     window.fetchRecentNotifications = async () => [1, 2, 3].map(i => ({ id: i, created_at: agora, read_at: null, category: 'sistema', title: 'Aviso ' + i, body: 'Texto ' + i }));
     await renderNotificationDropdown();
     const itens = [...document.querySelectorAll('#notifications-list .notification-group, #notifications-list .notification-row')];
-    return { primeira, subiu, badge, balanco, saiu, desceu, cascata: itens.map(e => e.classList.contains('mov-cartao') ? e.style.getPropertyValue('--mov-i') : '-').join(',') };
+    const cascata = itens.map(e => e.classList.contains('mov-cartao') ? e.style.getPropertyValue('--mov-i') : '-').join(',');
+    // P-179 (2026-12-17): "Marcar todos como lidos" redesenha a lista sem a cascata de novo.
+    await new Promise(r => setTimeout(r, 700));
+    const antes = CURRENT_USER;
+    CURRENT_USER = { id: 'conta-sino' };
+    const cadeia = { update(){ return this; }, select(){ return this; }, eq(){ return this; }, neq(){ return this; }, is(){ return this; }, then(r){ r({ error: null, count: 0 }); } };
+    const fromOriginal = supabaseClient.from;
+    supabaseClient.from = () => cadeia;
+    await markAllNotificationsRead();
+    await new Promise(r => setTimeout(r, 80));
+    const marcarTodos = [...document.querySelectorAll('#notifications-list .notification-row')];
+    const marcarTodosCascata = marcarTodos.some(e => e.classList.contains('mov-cartao'));
+    supabaseClient.from = fromOriginal;
+    // P-178 (2026-12-17): sem conta o sino zera, e a 1ª contagem depois do login não balança o sino.
+    CURRENT_USER = null;
+    await refreshNotificationUnreadCount();
+    NOTIFICATION_UNREAD_COUNT = 3; renderNotificationBellBadge();
+    const login = btn.classList.contains('mov-sino-novo');
+    CURRENT_USER = antes;
+    return { primeira, subiu, badge, balanco, saiu, desceu, cascata, marcarTodos: marcarTodos.length, marcarTodosCascata, login };
   });
   check(`${s}: sino: a primeira contagem (ao entrar) não anima`, !b.primeira, b);
   check(`${s}: sino: aviso novo faz o número pular e o sino balançar por 0,6 s`, b.subiu && b.badge === 'mov-pulo-numero' && b.balanco === 'mov-balanco 0.6s', b);
   check(`${s}: sino: a marca sai sozinha e o número que desce não anima`, b.saiu && !b.desceu, b);
   check(`${s}: sino: ao abrir, o grupo e os 3 avisos entram um depois do outro`, b.cascata === '0,1,2,3', b.cascata);
+  check(`${s}: sino: "Marcar todos como lidos" redesenha a lista sem a cascata de novo`, b.marcarTodos === 3 && !b.marcarTodosCascata, b);
+  check(`${s}: sino: a 1ª contagem depois de entrar na conta não balança o sino`, !b.login, b);
 
   check(`${s}: sem erro na página`, errors.length === 0, errors);
   await ctx.close();
