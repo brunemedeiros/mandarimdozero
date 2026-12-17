@@ -756,6 +756,8 @@ function friendsRefreshDuoMissionCard(){
   const m = FRIENDS_STATE.mission;
   if (!el || !m) return;
   el.innerHTML = m.kind === 'days' ? friendsDuoDaysMissionHTML(m) : friendsDuoXpMissionHTML(m);
+  // Missão cumprida: luz dourada e "Missão cumprida!" sobe, uma vez por missão (movimento.js).
+  if (typeof movDuplaCumprida === 'function') movDuplaCumprida(el.querySelector('.friends-duo-card'), m.id || [m.week_start, m.partner && m.partner.user_id].join(':'));
 }
 
 function friendsDuoEmptyHTML(off){

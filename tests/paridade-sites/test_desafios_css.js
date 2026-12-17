@@ -80,7 +80,9 @@ async function scenes(page, visit){
   await visit('foco');
   await ev(() => { const a = document.getElementById('app'); if (a) a.classList.remove('lesson-focus'); CURRENT_USER = { id: 'a', email: 'brunemed1310@gmail.com' }; challengesLoadedAt = 0; renderChallengeCategories(); });
   await page.waitForFunction(() => document.querySelector('#challenges-categories .challenge-category-card'));
-  await ev(() => renderChallengesAdmin()); await page.waitForFunction(() => document.querySelector('#challenges-admin-content .challenges-admin-filters'));
+  // O código do painel (shared/desafios-admin.js e outros) passou a ser baixado só quando é preciso (shared/painel-carregador.js);
+  // no commit de REF ele vinha junto com a página. Sem isto o teste parava com "renderChallengesAdmin is not defined" (2026-12-17).
+  await ev(async () => { if (typeof garantirPainel === 'function') await garantirPainel(); renderChallengesAdmin(); }); await page.waitForFunction(() => document.querySelector('#challenges-admin-content .challenges-admin-filters'));
   await visit('admin');
   await ev(() => { const c = pendingChallenges()[0]; challengesAdminEditingId = c.id; renderChallengesAdminList(); }); await visit('admin-edit');
   await ev(() => { const cbs = document.querySelectorAll('.challenges-admin-select-checkbox'); cbs[0].checked = true; cbs[0].dispatchEvent(new Event('change')); }); await visit('admin-sel');

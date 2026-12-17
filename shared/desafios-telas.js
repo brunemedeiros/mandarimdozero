@@ -223,6 +223,7 @@ function wireChallengeCompleteButton(c, xpGain){
   const btn = document.getElementById('challenge-complete-btn');
   if (!btn) return;
   btn.addEventListener('click', () => {
+    const figurinhaNova = c.type === 'expression' && !isChallengeCompleted(c.id); // volta ao álbum com a figurinha colando (movimento.js)
     if (xpGain > 0 && !isChallengeCompleted(c.id)){ challengeLastXP = xpGain; addXP(xpGain); } // XP antes de marcar concluído
     markChallengeCompleted(c.id);
     if (challengeReviewQueueActive){
@@ -238,6 +239,7 @@ function wireChallengeCompleteButton(c, xpGain){
       return;
     }
     renderChallengesList(currentChallengesCategory);
+    if (figurinhaNova && typeof movFigurinhaNova === 'function') movFigurinhaNova(document.getElementById('challenges-cards'), c.id);
   });
 }
 
