@@ -396,6 +396,19 @@ Três pedidos da dona no mesmo dia, cada um publicado e conferido no site ao viv
    Guardas: `tests/aulas/test_playwright.js` (101/101; Instagram no iPhone SE, Android e iPhone 13, claro e escuro) e
    `tests/tema-paginas-abertas/` (63/63).
 
-Ainda com roxo #3D167B (a dona quer tirar, depois de revisar o Design System da marca em outra conversa): modelos de e-mail,
-`sair-cartoes/`, `sair-lembretes/`, `ajuda/`, `contrato/` e trechos dos `index.html` do fr/zh/pt. Prévia dos e-mails sem
-roxo (variantes "Faixa azul" e "Cartão-postal") mostrada em 2026-12-15, aguardando escolha.
+Ainda com roxo #3D167B (a dona quer tirar, depois de revisar o Design System da marca em outra conversa): `sair-cartoes/`,
+`sair-lembretes/`, `ajuda/`, `contrato/` e trechos dos `index.html` do fr/zh/pt.
+
+### E-mails sem roxo: cabeçalho cartão-postal (2026-12-17)
+
+- Prévias: "Faixa azul" (A) e "Cartão-postal" (B, B1 a B3) em 2026-12-15; a dona achou estranho o topo da cor do fundo e não
+  gostou dos cabeçalhos B. Pediu para reaproveitar a ideia do /aulas/ (selo com a foto, carimbo): C1 (selo no centro) e C2
+  (selo ao lado do título). Escolheu a **C2** e, depois de comparar, o **botão azul** (o mesmo do /aulas/) no lugar do rosa.
+- Feito nos 7 e-mails (e no lembrete da professora, que usa a mesma moldura do de cartões): 4 do Supabase Auth (`docs/email/supabase/` e
+  `bilingue/`) e as funções `notification-cron` (`email-brand.mjs`), `report-reply-send` (`email.ts`), `teacher-cards-digest` (`core.mjs`;
+  `admin-send-reminder` importa dela). Selo + carimbo viraram uma imagem só, `icons/selo-email.png` (PNG transparente de 36 KB), porque o
+  Gmail não desenha máscara nem SVG. Etiquetas longas ("Resposta ao seu report", "A note from your teacher") ficam numa linha no celular.
+- Conferido no iPhone SE, iPhone 16 Pro Max e computador (9 e-mails × 3 telas): selo carregado, marca e etiqueta numa linha, sem rolagem
+  lateral. Padrão atualizado em `docs/email/PADRAO-EMAIL.md`; guarda nova `tests/email-auth/test_visual_postal.js`.
+- Só chega a quem recebe depois de: merge na `main` e publicação do site (a imagem precisa estar no ar), colar os 4 modelos do Auth no
+  painel do Supabase (a dona) e publicar de novo as 4 funções (só com a autorização dela).
