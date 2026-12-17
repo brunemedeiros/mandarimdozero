@@ -161,9 +161,21 @@ async function bankProgressReload(){
   try {
     const { data, error } = await supabaseClient.from('progress').select('data').eq('user_id', CURRENT_USER.id).maybeSingle();
     if (error || !data || !data.data) return null;
-    const block = data.data[progressBlockKey(data.data)];
+    const key = progressBlockKey(data.data);
+    let block = data.data[key];
+    // P-173: a memória dos cartões da professora e próprios mora também em _lang[APP_KEY] (shared/lang-card-memory.js); o histórico do servidor
+    // é a cópia de mais histórico entre _lang e os blocos do idioma, a mesma que o loadState usa. Sem isso, estudo feito em outro curso do idioma passava batido.
+    if (typeof LangCardMemory !== 'undefined' && LangCardMemory.blockForLoad){
+      try { block = LangCardMemory.blockForLoad(data.data, APP_KEY, key) || block; } catch (e) { /* fica com o bloco puro */ }
+    }
     const set = new Set();
-    ((block && block.cards) || []).forEach(c => { if (c && ((c.state && c.state !== 'new') || (c.reps || 0) > 0)) set.add(c.id); });
+    ((block && block.cards) || []).forEach(c => {
+      if (!c) return;
+      // P-172: cartão que só tem o progresso vindo da AULA (bankSeed, sem estudo no site) não é "histórico do servidor": vale a regra seededOnly
+      // do plano (o progresso de casa mais novo entra por cima).
+      if (c.bankSeed && typeof bankCardHasSiteHistory === 'function' && !bankCardHasSiteHistory(c)) return;
+      if ((c.state && c.state !== 'new') || (c.reps || 0) > 0) set.add(c.id);
+    });
     return set;
   } catch (e) { return null; }
 }
@@ -197,7 +209,8 @@ function bankProgressStep2(plan, entries, bankItems){
     const finalPlan = bankProgressPlan(entries, bankItems, STATE.cards, serverHistory);
     if (!finalPlan.enter.length){ bankProgressStep2(finalPlan, entries, bankItems); return; }
     finalPlan.enter.forEach(x => bankProgressSeed(x.card, x.entry));
-    try { await saveState(); } catch (e) { /* confere abaixo */ }
+    // P-173: `semRecarregar` impede que a recusa por campo vitalício (aba velha) dispare o loadState(), que apagaria o STATE da tela.
+    try { await saveState({ semRecarregar: true }); } catch (e) { /* confere abaixo */ }
     // P-074: só diz "Pronto" e marca a data com a gravação confirmada no servidor.
     if (!(await bankProgressVerifySaved(finalPlan))){ bankProgressStep1(t('progImp.errSave')); return; }
     bankProgressMarkImported();

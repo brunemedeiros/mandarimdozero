@@ -122,6 +122,11 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     await shot('trazer-pronto');
     await page.click('#bank-progress-dialog [data-a="close"]');
     L('Trazer progresso: a janela fecha', await ev(() => !document.getElementById('bank-progress-dialog')));
+    // P-077: com cartões da professora mas nenhum para hoje, a faixa some e o link continua na Revisão
+    await ev(() => { STATE.cards.filter(c => c.origin === 'teacher').forEach(c => { c.due = Date.now() + 30 * 86400000; if (c.state === 'new') { c.state = 'review'; c.reps = 1; c.fsrsReps = 1; c.stability = 6; c.difficulty = 5; c.lastReview = Date.now(); c.interval = 6; } }); switchTab('path'); switchTab('review'); });
+    await page.waitForTimeout(300);
+    L('P-077: sem cartão para hoje a faixa some', await ev(() => !document.getElementById('class-review-banner') && classReviewTodayCount() === 0));
+    L('P-077: o link "Trazer meu progresso" continua na Revisão, acima do resumo de hoje', await ev(() => { const l = document.getElementById('class-import-link'), w = document.getElementById('review-today-widget'); return !!l && !!w && l.nextSibling === w; }));
     await ctx.close();
   }
   await browser.close(); server.close();
