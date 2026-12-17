@@ -1,0 +1,42 @@
+# Estudo antes de trazer (P-081) -- plano da migration
+
+Decisão da autora (2026-12-17): ela quer o número real do estudo da aluna, mesmo o anterior ao "Trazer meu progresso". Os registros trazidos ficam
+MARCADOS como trazidos; o que a aluna estudar no site continua sendo gravado como hoje (`via = 'casa'`). Grátis, todos os sites.
+Prévia visual: `docs/banco-revisao-previa-estudo-trazido.html` (aguarda aprovação).
+
+## O que o código do artifact leva
+Por item: caixa (0 a 5), próxima data e `seen` (quantas vezes ela viu). Não leva o dia de cada vez nem se acertou. Portanto o número é
+"vezes que viu cada item antes de trazer", não uma lista de respostas. (A conferir no artifact que `seen` conta toda vez que o item aparece.)
+
+## Por que uma tabela própria e não `via = 'trazido'`
+`via` hoje só aceita 'aula' e 'casa', e várias contas (Desempenho `inClass = total - atHome`, filtros `via = 'aula'` das 096/112, Visão Geral da 146)
+tratam "o que não é casa" como aula. Uma terceira opção em `via` entraria no "Na aula" sem ninguém ver. Tabela própria não toca em nenhuma
+conta existente.
+
+## Migration `184_bank_brought_progress` (Staging primeiro; produção só com autorização)
+- Tabela `review_bank_brought`: `item_id` (FK `review_bank_items`, on delete cascade), `student_id` (FK auth.users, on delete cascade; excluir a
+  conta apaga), `teacher_id`, `bank_student_id`, `language_app_key`, `seen_before int check (seen_before between 1 and 1000)`, `brought_at timestamptz`;
+  chave única (`item_id`, `student_id`). RLS ligada. Leitura: só a professora dona do item (mesma regra de `review_bank_reviews`). Escrita: nenhuma
+  direta; só pela função.
+- Função `log_my_bank_brought(p_items jsonb)` (security definer, `search_path` fixo): recebe `[{card_id, seen}]`; para cada um confere que o cartão é da
+  própria aluna, tem `bank_item_id` e vínculo ativo (mesmas conferências da `log_my_bank_review`); grava com `on conflict do update` guardando o MAIOR
+  `seen_before`, então colar o código de novo não soma nem duplica. Devolve quantos itens gravou. Máximo de 500 itens por chamada.
+- Função de leitura `bank_brought_for_student(p_bank_student_id)` (ou leitura direta pela RLS) para a professora; sem dado pessoal além do que o Banco já mostra.
+- Aditiva, sem DROP. Desfazer (manual): apagar as duas funções e a tabela.
+
+## Site
+- `shared/progresso-trazer.js`: depois da gravação confirmada (`bankProgressVerifySaved`), envia `log_my_bank_brought` com `seen` de TODOS os itens do
+  código casados com cartão da aluna (inclusive os que já tinham histórico no site e os de caixa 0), porque a contagem é histórica e não mexe no
+  agendamento. Falha de rede não trava o "Pronto": o envio repete na próxima vez que ela colar o código (é idempotente). O código decodificado já traz `seen`.
+- Banco da professora: caixa "Antes de trazer" no Desempenho e a etiqueta "Antes de trazer: N vezes" na linha do item (prévia aprovada antes), com a nota
+  explicativa. pt-BR e en. "Na aula" e "Em casa" não mudam.
+- Janela de novidades: mudança visível na tela da professora, então ganha a janelinha e o artigo na Ajuda (pt-BR e en), com prévia, pela regra do projeto.
+
+## Testes
+Banco local (`tests/banco-revisao-trazido/run.sh`, molde de `tests/banco-revisao-compartilhado/`): função grava, repete sem duplicar, mantém o maior,
+recusa cartão de outra aluna e vínculo inativo, professora de outro aluno não lê. Navegador: envio depois do "Pronto", falha de rede não trava,
+caixa e etiqueta nos 2 temas e em fr/zh/pt. Regressão de `tests/banco-revisao/`.
+
+## Pendências suas
+Aprovar a prévia; autorizar a migration no Staging e, depois, na produção. Os números anteriores ao dia em que cada aluna trouxer o progresso só
+aparecem depois que ela trouxer (o código só existe no aparelho dela).

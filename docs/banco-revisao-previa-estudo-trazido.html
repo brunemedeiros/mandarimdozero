@@ -1,0 +1,44 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prévia: estudo antes de trazer, no Desempenho</title>
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1d2433;--mut:#6b7280;--line:#e2ddd0;--brand:#2a7db3;--on:#fff;--ok:#2e7d4f;--bad:#B81F13;--trazido:#6b4fa0}
+@media(prefers-color-scheme:dark){:root{--bg:#161a22;--card:#1f2530;--ink:#eef1f6;--mut:#9aa4b5;--line:#323a49;--brand:#2b6fa3;--ok:#58b27a;--bad:#FF6B5C;--trazido:#C9A9FF}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:16px}
+main{max-width:980px;margin:0 auto}h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.05rem;margin:1.6em 0 .4em}p.s{color:var(--mut);margin:.2em 0 .8em}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.cmp{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tag{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-bottom:8px;background:var(--brand);color:var(--on)}.tag.g{background:var(--line);color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.tile b{display:block;font-size:1.3rem}.tile span{font-size:.78rem;color:var(--mut)}
+.tile.tr{border:2px dashed var(--trazido)}.tile.tr b{color:var(--trazido)}
+.note{font-size:.85rem;color:var(--mut);margin-top:10px}
+.item{border-top:1px solid var(--line);padding:8px 0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.chip{font-size:.78rem;border-radius:99px;padding:2px 9px;border:1px solid var(--line);color:var(--mut)}.chip.tr{border-color:var(--trazido);color:var(--trazido);font-weight:700}
+</style></head><body><main>
+<h1>Prévia: "Estudou antes de trazer" no Banco de Revisão</h1>
+<p class="s">Exemplo com uma aluna inventada (Ana). Nada disso está no ar. Os números abaixo são de mentira.</p>
+
+<h2>1. Desempenho (aula e casa) da aluna</h2>
+<div class="cmp">
+<div class="box"><span class="tag g">Hoje</span>
+<div class="tiles"><div class="tile"><b>64</b><span>respostas</span></div><div class="tile"><b>9</b><span>aulas revisadas</span></div><div class="tile"><b>40</b><span>Na aula</span></div><div class="tile"><b>24</b><span>Em casa</span></div></div>
+<p class="note">A Ana estudou 180 vezes no artifact antes de vir para o site, mas o Banco não mostra isso.</p></div>
+<div class="box"><span class="tag">Proposta</span>
+<div class="tiles"><div class="tile"><b>64</b><span>respostas</span></div><div class="tile"><b>9</b><span>aulas revisadas</span></div><div class="tile"><b>40</b><span>Na aula</span></div><div class="tile"><b>24</b><span>Em casa</span></div><div class="tile tr"><b>180</b><span>Antes de trazer</span></div></div>
+<p class="note">A caixa nova fica separada, com borda tracejada. "Na aula" e "Em casa" continuam contando só o que aconteceu de verdade. Quem ainda não trouxe o progresso não vê a caixa.</p></div>
+</div>
+
+<h2>2. Linha do item (lista de itens do aluno)</h2>
+<div class="cmp">
+<div class="box"><span class="tag g">Hoje</span>
+<div class="item"><span><b>estar na fossa</b><br><small style="color:var(--mut)">aula de 12/11</small></span><span class="chip">Em casa: 3 respostas</span></div></div>
+<div class="box"><span class="tag">Proposta</span>
+<div class="item"><span><b>estar na fossa</b><br><small style="color:var(--mut)">aula de 12/11</small></span><span><span class="chip tr">Antes de trazer: 5 vezes</span> <span class="chip">Em casa: 3 respostas</span></span></div></div>
+</div>
+
+<h2>3. Nota explicativa no Desempenho</h2>
+<div class="box"><span class="tag">Proposta</span>
+<p style="margin:.2em 0"><b>PT-BR:</b> "Antes de trazer: quantas vezes a aluna viu os itens no estudo antigo, antes de levar o progresso para o site. É uma contagem só. Não diz o dia nem se acertou."</p>
+<p style="margin:.2em 0"><b>EN:</b> "Before bringing: how many times the student saw these items in the old study tool, before bringing her progress to the site. It is a count only. It does not show the day or whether she got it right."</p></div>
+<p class="note">Grátis: tudo. Premium: nada. A caixa só aparece para a professora dona do aluno, como o resto do Desempenho.</p>
+</main></body></html>
