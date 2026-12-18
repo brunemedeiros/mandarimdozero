@@ -13,7 +13,7 @@ Por item: caixa (0 a 5), próxima data e `seen` (quantas vezes ela viu). Não le
 tratam "o que não é casa" como aula. Uma terceira opção em `via` entraria no "Na aula" sem ninguém ver. Tabela própria não toca em nenhuma
 conta existente.
 
-## Migration `184_bank_brought_progress` (Staging primeiro; produção só com autorização)
+## Migration `185_bank_brought_progress` (Staging primeiro; produção só com autorização)
 - Tabela `review_bank_brought`: `item_id` (FK `review_bank_items`, on delete cascade), `student_id` (FK auth.users, on delete cascade; excluir a
   conta apaga), `teacher_id`, `bank_student_id`, `language_app_key`, `seen_before int check (seen_before between 1 and 1000)`, `brought_at timestamptz`;
   chave única (`item_id`, `student_id`). RLS ligada. Leitura: só a professora dona do item (mesma regra de `review_bank_reviews`). Escrita: nenhuma
@@ -40,3 +40,7 @@ caixa e etiqueta nos 2 temas e em fr/zh/pt. Regressão de `tests/banco-revisao/`
 ## Pendências suas
 Aprovar a prévia; autorizar a migration no Staging e, depois, na produção. Os números anteriores ao dia em que cada aluna trouxer o progresso só
 aparecem depois que ela trouxer (o código só existe no aparelho dela).
+
+## Estado (2026-12-18)
+- Prévia aprovada pela autora (2026-12-17). Migration `185_bank_brought_progress` (a 184 já era `184_gcal_ordem_juntar_aulas_apagar`, de outra conversa) aplicada no STAGING em 2026-12-18 (versão `20261218181010`, autorizada); teste local `tests/banco-revisao-trazido/run.sh` 14/14; conferido: RLS ligada, `security definer` com `search_path=public`, `anon` sem execução, 0 linhas.
+- NÃO aplicada na produção. Falta: envio no "Trazer meu progresso", caixa e etiqueta no Banco (sem janela de novidades, por decisão da autora), testes de navegador.
