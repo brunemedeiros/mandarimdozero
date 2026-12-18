@@ -6,7 +6,7 @@ quais foram resolvidas, move essas para "Resolvidas" e acrescenta as novas.
 
 Formato de cada linha: `- [P-NNN] [desde DD/MM] [Severo já no ar | Severo corrigir antes de ligar | Médio | Leve] #PR · o problema · onde (arquivo:linha) · como conferir que foi resolvido`
 
-Atualizado em: 17/12
+Atualizado em: 18/12
 
 ## Conversa "Banco de Revisão" · https://claude.ai/code/session_01MbTyCoU1yEuwCeRkWS9maB
 - [P-077] [desde 03/12] [Leve] #599 · o link "Trazer meu progresso" só aparece junto da faixa dos cartões da professora, que some com 0 cartões para hoje: quem já fez os do dia (ou tem tudo agendado) não acha onde colar o código, nem o "Trazer de novo" · `shared/core/revisao-decks.js:638-643` (faixa nula em `:214`) · resolvido quando o link aparecer também sem a faixa (ou a autora aceitar)
@@ -19,9 +19,10 @@ Atualizado em: 17/12
 - [P-173] [desde 16/12] [Leve] #674 · a leitura só olha o bloco do curso desta página, não `_lang[APP_KEY]` (curso novo do idioma sem bloco no servidor + aba velha deixa a lista vazia); e o `saveState()` da confirmação ainda pode disparar o `loadState` da recusa por campos vitalícios (`shared/auth.js:708-712`) · `shared/progresso-trazer.js:164` · resolvido quando juntar as duas fontes ou a autora aceitar
 
 ## Conversa "Cadastro de alunos e Google Agenda" · https://claude.ai/code/session_01KTCF2mBzG2M8vbE4BSoP42
-- [P-174] [desde 16/12] [Leve] #698 · só o `gcal_ingest` ficou ordenado; `gcal_retry_waiting` percorre os eventos sem `order by` e passa pela mesma trava (roda em toda sincronização, `teacher_refresh_waiting` e `accept_invite_code`): possível deadlock com a rotina; o retorno do retry não é conferido · `shared/supabase_migrations/118_gcal_retry_review.sql` (`gcal_retry_waiting`), `supabase/functions/google-calendar/index.ts:173` · resolvido quando houver `order by event_id, id` (migration nova)
-- [P-175] [desde 16/12] [Leve] #698 · "Juntar" na aba Alunos falha (tudo desfeito, sem perda) quando a ficha sem conta já tem aula em `teacher_class_logs.bank_student_id` (FK restrict): a professora vê só "Não foi possível salvar agora" e a janela promete que as aulas passam; depois de juntar não chama `teacher_refresh_waiting` · `shared/teacher-roster.js:371-383` (`merge_review_bank_students`, 176) · resolvido quando o merge mover `teacher_class_logs.bank_student_id` e a tela reler as aulas esperando
-- [P-176] [desde 16/12] [Leve] #698 · nome com hífen ou ponto não casa nem quando é idêntico (conta "Jean-Pierre Martin" x ficha igual): lado da conta troca `.`, `_`, `-` por espaço, o da ficha (`bate`) não; cria ficha repetida · `shared/teacher-roster.js:322-334` · resolvido quando `bate` usar o mesmo `.replace(/[._-]+/g,' ')`
+- [P-183] [desde 18/12] [Médio] #713 · "Juntar" leva as aulas guardadas (`bank_student_id`) da ficha sem conta para a ficha que tem conta: essas aulas ficam sem `student_id`/`classroom_id` e a regra de acesso (138) só deixa editar aula de ficha arquivada sem conta; a professora não consegue mais editar assunto, presença ou competências delas (erro genérico) e `fetchTeacherFormerLogs` ainda as lista como "ex-alunos"; nenhum dado se perde · `shared/supabase_migrations/184_gcal_ordem_juntar_aulas_apagar.sql:136`, `shared/teacher-class-logs.js:86-95` · perguntar à Brune/conversa: no Juntar, quando a ficha que fica tem conta, passar `student_id` e zerar `bank_student_id` (migration nova); precisa conferir na produção quantas aulas já estão nesse estado
+- [P-184] [desde 18/12] [Leve] #713 · quando a aula está vazia e só o aviso do Mural tem comentário, a pergunta de apagar começa dizendo "Esta aula já tem coisas registradas (assunto, presença, anotações ou uma linha do Notion)", o que é falso nesse caso · `shared/google-calendar.js:267` · resolvido quando a pergunta só falar dos comentários nesse caso
+- [P-185] [desde 18/12] [Leve] #713 · a mensagem "Fichas juntas. Não deu para reler as aulas guardadas" quase nunca aparece: `teacher_refresh_waiting` captura qualquer erro dentro do banco e só registra no log; a professora vê "Fichas juntas." mesmo se a releitura falhou (nada se perde, a próxima rodada relê) · `shared/teacher-roster.js:~385-390`, `shared/supabase_migrations/173_alunos_cadastro.sql:70-85` · resolvido quando a função devolver o erro ou a autora aceitar
+- [P-186] [desde 18/12] [Leve] #713 · o `test_184.sql` não confere que a aula levada pelo Juntar continua editável, que a ordem do `gcal_retry_waiting` é real (só procura o texto `order by event_id, id`) nem que outro aviso do Mural fica intacto ao apagar · `tests/aulas-presenca/test_184.sql` · resolvido quando os três casos entrarem
 
 ## Conversa "Páginas abertas, cookies e /aulas" · https://claude.ai/code/session_01W7mkF7yFmCzdFD4ZaiC7E8
 - [P-177] [desde 16/12] [Leve] #696 · os links da política de cookies agora abrem em nova aba (`target=_blank rel=noopener`) sem avisar quem usa leitor de tela (WCAG G201); decisão pedida pela dona · `shared/consent.js:240`, `:256` e as 10 páginas · perguntar à Brune se quer um aviso (precisa de chave em pt-BR e en)
@@ -52,25 +53,14 @@ Atualizado em: 17/12
 - [P-144] [desde 11/12] [Leve] #646 · o plano guardado em `localStorage` (`onboarding-plan`) vale 3 dias e só no aparelho: quem confirma o e-mail em outro aparelho perde o plano em silêncio · `shared/wizard.js:~506` · resolvido quando a autora aceitar ou o plano for guardado na conta
 
 ## Conversa "Cadastro de alunos e Google Agenda" (#689) · https://claude.ai/code/session_01KTCF2mBzG2M8vbE4BSoP42
-- [P-161] [desde 15/12] [Médio] #689 · "Apagar a aula" não confere se outra cópia do mesmo evento (outra agenda lida) continua ativa: se o evento saiu só de uma agenda e segue na outra, a aula (assunto, dever, presença, linha do Notion) é apagada mesmo vindo a acontecer · `shared/supabase_migrations/182_gcal_delete_cancelled_lesson.sql:19-22`, `tests/aulas-presenca/test_182.sql` (não cobre) · resolvido quando recusar/avisar com cópia ativa e houver teste
-- [P-162] [desde 15/12] [Médio] #689 · aula vazia com comentário de aluna no aviso do Mural é apagada sem confirmação e o comentário some da tela (`_mural_ref` devolve null); os dados ficam órfãos · `182_gcal_delete_cancelled_lesson.sql:27-31` · resolvido quando comentário no aviso exigir confirmação
 - [P-163] [desde 15/12] [Leve] #689 · a limpeza da Parte 3 apagou a aula 731 (Rachel, 10/12) conferindo só assunto e presença (não `homework`/`notes`/`observations`/`skills`) e descartou a linha do Notion 643 por id fixo; não conferido na produção que a 643 era da "Aula 11 -" e que a aula 1222 manteve o vínculo do Notion · `docs/rollout-sql/2026-12-14-182-e-limpeza-aulas.sql:56-66` · resolvido quando a produção confirmar
 
-## Conversa "Animações" (#680) · https://claude.ai/code/session_01W7mkF89QiFNr38n6yPKbfj
-- [P-164] [desde 15/12] [Severo já no ar] #680 · novos dados guardados no aparelho (`localStorage`) e não descritos na Política nem na Ajuda: `mov-selos-vistos:<site>:<id ou e-mail da conta>` (conquistas e níveis já vistos; o e-mail pode ir no nome da chave) e `mov-luz-*` (data da luz). Nada sai do aparelho · `shared/movimento.js:21-30`, `:226-243` · resolvido quando a chave usar só o id (ou hash) e a Política/Ajuda (`shared/privacy-draft.js:399`, `ajuda/textos/politica.html`) citarem os dois itens
-- [P-165] [desde 15/12] [Médio] #680 · `movSelosNovos` grava a lista mesmo vazia (Perfil aberto antes de o progresso carregar): na visita seguinte todas as conquistas caem como "Nova!" · `shared/movimento.js:232-243`, chamada em `shared/profile.js:~633` · resolvido quando não gravar com `selos.length === 0`
-
 ## Conversa "Número no ícone" (#693, #709) · https://claude.ai/code/session_01W7mkF6qLk2BJnJdxUzrfS4
-- [P-180] [desde 17/12] [Leve] #693 · `docs/numero-no-icone-proposta.md:25` e a prévia dizem que no Android "aparece só uma bolinha"; na verdade não aparece (o PR #709, aberto, corrige) · resolvido quando o #709 for mesclado
 - [P-181] [desde 17/12] [Leve] #693 · `updateAppIconCount` não confere `CURRENT_USER`: um focus entre o SIGNED_OUT e o redirecionamento poderia regravar o número de quem saiu · `shared/core/revisao-decks.js:~401` · resolvido com `if (!CURRENT_USER) return;`
 
-## Conversa "SEO do app" (#669, #678) · https://claude.ai/code/session_01W7mkF7gHZTk8Z3zV6kcpcL
-- [P-171] [desde 15/12] [Leve] #678 · as chamadas do rodapé da entrada ("Descubra seu nível de francês", "Buscando aulas particulares de francês?") nascem visíveis em português no HTML e só somem no site em inglês depois do JS (`paintGateCtas`); no site em inglês pisca português (mesmo padrão do P-016) · `index.html` (nav `.gate-ctas`) · resolvido quando os links pt-BR nascerem com `hidden` (ou o JS rodar antes de pintar)
-
-## Conversa "Animações" (#707, #711) · https://claude.ai/code/session_01W7mkF89QiFNr38n6yPKbfj
-- [P-178] [desde 17/12] [Leve] #707 · falso "aviso novo": `refreshNotificationUnreadCount()` sem usuário deixa `NOTIFICATION_BADGE_SHOWN = 0` e, quando a contagem real chega no login, o sino balança como se fosse novo · `shared/notifications.js:276-286` · resolvido quando o ramo sem usuário não gravar 0
-- [P-179] [desde 17/12] [Leve] #707 · "Marcar todos como lidos" refaz a lista e a cascata roda de novo (pisca) · `shared/notifications.js:356` · resolvido quando o re-render pular a cascata
-- [P-182] [desde 17/12] [Leve] #711 · a animação do acerto vale para qualquer `.correct` em `.exercise-wrap`: reabrir tela que já mostra a resposta certa toca de novo · `shared/movimento.css:465` · resolvido quando só tocar na hora do acerto
+## Conversa "Animações" (#714) · https://claude.ai/code/session_01W7mkF89QiFNr38n6yPKbfj
+- [P-187] [desde 18/12] [Severo já no ar] #714 · promessa de privacidade imprecisa na Política: a frase "Guardado só no seu aparelho: o login, o idioma, ... Isso fica no navegador e não é enviado ao site" junta o login (o token de sessão vai ao servidor em toda requisição) com as marcas das animações; também tem parêntese dentro de parêntese · `ajuda/textos/politica.html:11`, `shared/privacy-draft.js:54` · resolvido quando separar a frase (marcas das animações só no aparelho; login guardado para manter conectada) e levar ao documento do advogado
+- [P-188] [desde 18/12] [Leve] #714 · a luz do acerto pode tocar de novo se uma questão já respondida certa for reaberta (DOM novo com `.disabled .correct`) e a aluna tocar numa opção errada; não confirmado que alguma tela reabre assim · `shared/movimento.js:462-465` · resolvido quando ignorar clique em opção com `.disabled`
 
 ## Perguntas para a autora (não são de nenhuma conversa)
 - (03/12) #599: conferir no artifact (versão 83) se a chave de cada item do código `PBP1.` é igual a `review_bank_items.import_key` e se o artifact usa a mesma normalização e o mesmo carimbo (FNV-1a) de `bankProgressNorm`/`bankProgressHash`; senão o casamento pelo texto nunca casa. Também: quando o site `pt` nascer, `pt/index.html` precisa carregar `shared/progresso-trazer.js`.
@@ -83,6 +73,10 @@ Atualizado em: 17/12
 
 
 ## Resolvidas (ficam 7 dias e saem)
+- [P-174] [P-175] [P-176] [P-161] [P-162] resolvidas em 18/12 · #713 · 184 (retry em ordem, Juntar leva as aulas, hífen/ponto, outra cópia ativa, comentário pede confirmação) no Staging `20261217134039`; produção pelo SQL Editor (não aparece no `list_migrations`); `google-calendar` v8 na produção; ver P-183 a P-186
+- [P-164] [P-165] [P-178] [P-179] [P-182] resolvidas em 18/12 · #714 · marca só com id da conta, lista vazia não grava, sino e "marcar todos" ajustados, luz só no toque que acertou; testes de animações e sino passam (ver P-187, P-188)
+- [P-171] resolvida em 18/12 · #715 · chamadas do rodapé nascem `hidden`; `test_entrada_idioma` 180/180, `tests/seo` 96/96
+- [P-180] resolvida em 18/12 · #709 · docs dizem que o Android não mostra o número
 - [pergunta #644] respondida em 17/12 · `get_teacher_student_overview` na produção igual à 173 (só faltam 5 comentários), security definer, execute só para authenticated; `review_bank_requests.decision_note` existe (text)
 - [pergunta #693] respondida em 17/12 · cada site tem o próprio manifest (`fr/`, `zh/`, `pt/manifest.json`, scope `./`): são 3 apps separados, o número de um não vai para o ícone dos outros
 - [P-169] [P-170] resolvidas em 17/12 · #693 · trava de busca com falha (`revisao-decks.js:401-403`) e timer cancelado no logout (`:414-418`); `test_numero_no_icone` 37/37
