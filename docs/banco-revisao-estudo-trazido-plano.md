@@ -43,5 +43,5 @@ aparecem depois que ela trouxer (o código só existe no aparelho dela).
 
 ## Estado (2026-12-18)
 - Prévia aprovada pela autora (2026-12-17). Migration `185_bank_brought_progress` (a 184 já era `184_gcal_ordem_juntar_aulas_apagar`, de outra conversa) aplicada no STAGING em 2026-12-18 (versão `20261218181010`, autorizada); teste local `tests/banco-revisao-trazido/run.sh` 14/14; conferido: RLS ligada, `security definer` com `search_path=public`, `anon` sem execução, 0 linhas.
-- NÃO aplicada na produção.
+- Aplicada na PRODUÇÃO em 2026-12-18 (versão `20261218201429`, autorizada pela autora); conferido: RLS ligada, `security definer` com `search_path=public`, `anon` sem execução, 0 linhas, e as 1865 respostas e o hash dos itens iguais aos de antes.
 - Site pronto na branch (2026-12-18, sem janela de novidades por decisão da autora): `bankProgressSendSeen` em `shared/progresso-trazer.js` (manda depois do "Pronto" e também quando nada entra no agendamento), leitura em `rbLoadStudentData`, caixa "Antes de trazer" no Desempenho e etiqueta no item (`shared/review-bank.js`, CSS e textos pt-BR e en). Testes: `test_banner_professora` 136/136, `test_playwright` 1110/1110, `tests/banco-revisao-trazido` 14/14. Sem a migration na produção, a leitura falha em silêncio (sem caixa) e o envio é ignorado.
