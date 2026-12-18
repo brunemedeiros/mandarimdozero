@@ -69,10 +69,10 @@ Atualizado em: 18/12
 - (01/12) #591: DECIDIDO pela autora em 14/12: "soeur" deve valer como CERTA em todo lugar (hoje já é na Trilha e no "Digite o que ouviu"; falta na Revisão, nos Jogos e na Acentuação). Falta implementar: pedir à conversa do #591 (ver `acentoNoQuase()` e as listas de Quase) e conferir depois.
 - (05/12) #616: perguntar se alguém pode contar na produção quantos cartões têm `bankSeed` no bloco do curso e não em `_lang` (P-091); o Claude da madrugada não tem SQL.
 - (05/12) #603: DECIDIDO pela autora em 14/12: a janela de novidades da aluna deve ESPERAR haver link do Meet ou do caderno (P-095); falta conferir/corrigir no código (shared/novidades.js:75, id `mural-aluna-2026-11`; ver P-155). Política e Meet/caderno (P-093): a autora acha que SIM, precisa de linha; conferido na main em 14/12: a Política (ajuda/textos/politica.html, shared/privacy-draft.js:284-291) JÁ cita o caderno e o Meet numa linha da tabela. Falta: a autora confirmar que o texto basta e avisar o advogado da inclusão.
-- (11/12) #658/#654: conferir na produção se há outra conta de professora sem a permissão `review_bank` (a 181 tranca a aba Alunos para ela) e se `my_class_links` e `_gcal_materialize` ao vivo batem com os arquivos 176/181.
 
 
 ## Resolvidas (ficam 7 dias e saem)
+- [pergunta #658/#654] respondida em 18/12 · só existe 1 conta de professora/admin e ela tem a permissão `review_bank`; `my_class_links` na produção idêntica à 176; `_gcal_materialize` igual à 181 (só mudam comentários)
 - [P-174] [P-175] [P-176] [P-161] [P-162] resolvidas em 18/12 · #713 · 184 (retry em ordem, Juntar leva as aulas, hífen/ponto, outra cópia ativa, comentário pede confirmação) no Staging `20261217134039`; produção pelo SQL Editor (não aparece no `list_migrations`); `google-calendar` v8 na produção; ver P-183 a P-186
 - [P-164] [P-165] [P-178] [P-179] [P-182] resolvidas em 18/12 · #714 · marca só com id da conta, lista vazia não grava, sino e "marcar todos" ajustados, luz só no toque que acertou; testes de animações e sino passam (ver P-187, P-188)
 - [P-171] resolvida em 18/12 · #715 · chamadas do rodapé nascem `hidden`; `test_entrada_idioma` 180/180, `tests/seo` 96/96
