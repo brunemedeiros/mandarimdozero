@@ -3,7 +3,7 @@
 // 2. Missão em dupla cumprida: a bolinha de hoje acende, o "4/4" pula, luz dourada e "Missão cumprida!" sobe (1 vez por missão).
 // 3. Figurinha nova no álbum de Expressões: só a que acabou de ser concluída pula, o selo carimba e o sentido aparece.
 // 4. Resultado do Ditado: as palavras aparecem num varrido rápido e a nota carimba depois.
-// 5. Lição: a alternativa certa pula e solta luz verde SÓ quando a aluna acertou (errou ou pediu a resposta: fica só verde).
+// 5. Lição: a alternativa certa pula e solta luz verde SÓ na hora do clique que acertou (errou, pediu a resposta, reabriu: fica só verde).
 // 6. Revisão rápida: o placar pula ao somar e o coração perdido incha e apaga.
 // 7. "Quase lá!" do Ponto de verificação entra com o quique das outras telas de fim.
 // Nos 3 sites (Ditado e Expressões só no fr), com os arquivos de produção e a rede stubada; "menos movimento" desliga tudo;
@@ -150,18 +150,31 @@ async function site(browser, port, s, { reduce = false, largura = 375 } = {}){
     }
   }
 
-  // ---------- 5. Alternativa certa ----------
-  const opcoes = (extra) => `<div class="exercise-wrap">${extra || ''}<div class="exercise-options">
-    <button class="exercise-option disabled" data-idx="0">a</button><button class="exercise-option disabled correct" data-idx="1">b</button>
-    <button class="exercise-option disabled ${extra === 'errou' ? 'incorrect' : ''}" data-idx="2">c</button></div></div>`;
-  const certa = async (extra) => { await page.evaluate((h) => PALCO(h), opcoes(extra)); await sleep(40);
-    return page.evaluate(() => document.querySelector('#teste-palco .exercise-option.correct').getAnimations().map(a => a.animationName)); };
-  const c1 = await certa('');
+  // ---------- 5. Alternativa certa (só na hora do clique que acertou; P-182, 2026-12-17) ----------
+  // As opções respondem como na lição (revealCorrectVisual de shared/core/licao-exercicios.js): a certa é a 2ª.
+  const opcoes = (extra, jaRespondida) => `<div class="exercise-wrap">${extra || ''}<div class="exercise-options">
+    ${['a', 'b', 'c'].map((x, i) => `<button class="exercise-option${jaRespondida ? ' disabled' + (i === 1 ? ' correct' : '') : ''}" data-idx="${i}">${x}</button>`).join('')}</div></div>`;
+  const montar = (extra, jaRespondida) => page.evaluate(([h]) => {
+    PALCO(h);
+    const w = document.querySelector('#teste-palco .exercise-wrap');
+    w.addEventListener('click', (e) => { const b = e.target.closest('.exercise-option'); if (!b || b.classList.contains('disabled')) return;
+      w.querySelectorAll('.exercise-option').forEach((o, i) => { o.classList.add('disabled'); if (i === 1) o.classList.add('correct'); else if (o === b) o.classList.add('incorrect'); }); });
+  }, [opcoes(extra, jaRespondida)]);
+  const anim = () => page.evaluate(() => document.querySelector('#teste-palco .exercise-option[data-idx="1"]').getAnimations().map(a => a.animationName).filter(Boolean)); // sem as transições de cor
+  const clica = async (i) => { await page.evaluate((i) => document.querySelectorAll('#teste-palco .exercise-option')[i].click(), i); await sleep(40); };
+  await montar(''); await clica(1); const c1 = await anim();
   if (reduce) check(`${tag}: acertou, menos movimento: nada anima`, !c1.length, c1);
   else {
     check(`${tag}: acertou: a certa pula e solta luz verde`, c1.join() === 'mov-acertou,mov-luz-verde', c1);
-    const c2 = await certa('errou'); check(`${tag}: errou: a certa só fica verde (sem pulo)`, !c2.length, c2);
-    const c3 = await certa('<div class="inline-hint-block"></div>'); check(`${tag}: pediu a resposta ("Não sei"): a certa só fica verde`, !c3.length, c3);
+    await clica(1); check(`${tag}: acertou: tocar de novo na certa não repete`, await page.evaluate(() => document.querySelector('#teste-palco .exercise-option[data-idx="1"]').dataset.movAcertou === '1'));
+    await sleep(1350);
+    const fim = await page.evaluate(() => document.querySelector('#teste-palco .exercise-option[data-idx="1"]').className);
+    check(`${tag}: acertou: a marca sai no fim da cena`, !/mov-acertou/.test(fim) && /correct/.test(fim), fim);
+    await page.evaluate(() => { const w = document.querySelector('#teste-palco .exercise-wrap'); w.style.display = 'none'; void w.offsetWidth; w.style.display = ''; });
+    await sleep(40); const c4 = await anim(); check(`${tag}: tela já respondida que some e volta não anima de novo`, !c4.length, c4);
+    await montar('errou'); await clica(0); const c2 = await anim(); check(`${tag}: errou: a certa só fica verde (sem pulo)`, !c2.length, c2);
+    await montar('<div class="inline-hint-block"></div>'); await clica(1); const c3 = await anim(); check(`${tag}: pediu a resposta ("Não sei"): a certa só fica verde`, !c3.length, c3);
+    await montar('', true); await sleep(40); const c5 = await anim(); check(`${tag}: reabrir uma questão já respondida não anima`, !c5.length, c5);
   }
 
   // ---------- 6. Revisão rápida ----------

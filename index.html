@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-j9eyDL6PisN3ygGmKY6cZdx61WNkctcMR08WmHuwnjc=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-6gxk19QKUGkiFmo54Q2ikItKiwviAXLREGMiuby2I9g=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
 <!-- preload:scripts/csp-atualizar.js -->
 <link rel="preload" as="script" href="shared/anti-moldura.js">
 <link rel="preload" as="script" href="shared/consent.js">
@@ -1723,6 +1723,9 @@ function paintGateCtas(){
 })();
 window.addEventListener('i18n:change', paintGateTexts);
 paintGateTexts();
+// P-171: as chamadas do rodapé (.gate-ctas) nascem todas escondidas e ficam DEPOIS deste script na página; pinta assim que
+// existirem, no idioma já escolhido, sem esperar o catálogo do inglês (antes o site em inglês mostrava as de português).
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintGateCtas); else paintGateCtas();
 
 // Botão de tema do topo: troca claro/escuro (toggleTheme, shared/theme.js). Antes não tinha clique nenhum.
 // O ícone mostra o tema para onde vai: lua no claro, sol no escuro.
@@ -1779,8 +1782,8 @@ paintGateTexts();
 })();
 </script>
 <nav class="gate-ctas" aria-label="Mais da Prof. Brune" data-i18n-attr="aria-label:gate.ctas.label">
-  <a href="teste-de-nivelamento-fr/" data-cta-lang="pt-BR">Descubra seu nível de francês</a>
-  <a href="aulas/" data-cta-lang="pt-BR">Buscando aulas particulares de francês?</a>
+  <a href="teste-de-nivelamento-fr/" data-cta-lang="pt-BR" hidden>Descubra seu nível de francês</a>
+  <a href="aulas/" data-cta-lang="pt-BR" hidden>Buscando aulas particulares de francês?</a>
   <a href="teste-de-nivelamento-pt/" data-cta-lang="en" lang="en" hidden>Find your Portuguese level</a>
 </nav>
 <p class="gate-cookie-links"><a href="privacidade-cookies.html" data-i18n="consent.footer.policy" target="_blank" rel="noopener">Política de cookies</a> · <a href="#" data-consent-open data-i18n="consent.footer.prefs">Preferências de cookies</a></p>

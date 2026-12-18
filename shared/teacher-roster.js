@@ -326,7 +326,7 @@ function rosterFichasSemContaPara(link){
     if (n){ inteiros.add(n); primeiros.add(n.split(' ')[0]); }
   });
   const bate = v => {
-    const n = rosterNorm(v).replace(/\s+/g, ' ').trim();
+    const n = rosterNorm(v).replace(/[._-]+/g, ' ').replace(/\s+/g, ' ').trim();   // P-176: "Ana-Clara" e "Ana.Clara" = "ana clara", dos dois lados
     if (!n) return false;
     return inteiros.has(n) || (!n.includes(' ') && primeiros.has(n));
   };
@@ -378,9 +378,22 @@ async function rosterMergeConflict(id, btn){
   if (btn) btn.disabled = true;
   const { data, error } = await supabaseClient.rpc('merge_review_bank_students', { p_from: f.id, p_into: c.other_id, p_dry_run: false });
   if (error || (data && (data.blocked || data.error))){
-    console.error('Erro ao juntar as fichas:', error || data); showToast(t('students.roster.err.save')); if (btn) btn.disabled = false; return;
+    console.error('Erro ao juntar as fichas:', error || data);
+    showToast(rosterMergeErrorText(error ? error.message : (data.blocked || data.error))); if (btn) btn.disabled = false; return;
   }
-  await rosterLoad(); rosterRerender(); showToast(t('students.roster.conflict.merged'));
+  // P-175: as aulas e eventos guardados agora são da ficha com a conta: reler o Google Agenda e o Notion.
+  const rw = await supabaseClient.rpc('teacher_refresh_waiting');
+  if (rw.error || (rw.data && rw.data.error)) console.error('Erro ao reler as aulas guardadas:', rw.error || rw.data.error);
+  await rosterLoad(); rosterRerender();
+  showToast(rw.error || (rw.data && rw.data.error) ? t('students.roster.conflict.mergedNoRefresh') : t('students.roster.conflict.merged'));
+}
+// P-175: diz por que o Juntar não deu certo (motivos do Banco, rb.err.*), em vez do "Não foi possível salvar" genérico.
+function rosterMergeErrorText(msg){
+  const m = String(msg || '');
+  let why = null;
+  if (/teacher_class_logs/.test(m)) why = t('students.roster.conflict.whyLessons');
+  else if (typeof rbManageErrKey === 'function'){ const k = rbManageErrKey(m); if (k) why = t('rb.' + k); }
+  return why ? t('students.roster.conflict.mergeFailed', { why }) : t('students.roster.conflict.mergeFailedGeneric');
 }
 async function rosterDismissConflict(id, btn){
   if (btn) btn.disabled = true;
