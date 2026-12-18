@@ -22,7 +22,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
 const BANK_STUB = (who, appKey) => {
   const uuid = () => 'u' + Math.random().toString(16).slice(2, 10) + Math.random().toString(16).slice(2, 10);
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-  const BANK = new Set(['review_bank_students', 'review_bank_items', 'review_bank_recaps', 'review_bank_reviews', 'review_bank_settings', 'review_bank_requests']);
+  const BANK = new Set(['review_bank_students', 'review_bank_items', 'review_bank_recaps', 'review_bank_reviews', 'review_bank_settings', 'review_bank_requests', 'review_bank_brought']);
   const DEF = {
     review_bank_items: () => ({ status: 'pendente', level: 0, due_date: null, last_result: null, last_review_date: null, proposal: null, student_id: null, teacher_flashcard_id: null }),
     review_bank_reviews: () => ({ applied_at: null, mode: null, review_date: today() }),
@@ -33,6 +33,7 @@ const BANK_STUB = (who, appKey) => {
   window.__DB.review_bank_items = window.__DB.review_bank_items || [];
   window.__DB.review_bank_recaps = window.__DB.review_bank_recaps || [];
   window.__DB.review_bank_reviews = window.__DB.review_bank_reviews || [];
+  window.__DB.review_bank_brought = window.__DB.review_bank_brought || [];
   window.__DB.review_bank_settings = window.__DB.review_bank_settings || [];
   window.__DB.review_bank_requests = window.__DB.review_bank_requests || [];
   function bankBuilder(table){
@@ -364,6 +365,17 @@ const BANK_STUB = (who, appKey) => {
       await page.click('.rb-tabs [data-t=desempenho]');
       L('Desempenho: título "aula e casa" e nota explicando Na aula x Em casa', await ev(() => { const t = document.querySelector('#rb-stats summary span').textContent; const n = document.querySelector('#rb-stats .rb-stats-note'); return !/modo aula$/i.test(t) && /casa|home/i.test(t) && !!n && /Em casa|At home/.test(n.textContent); }));
       L('estatísticas do modo aula aparecem com os números', await ev(() => document.querySelector('#rb-stats .rb-tile b').textContent === '2'));
+      // 185: "Antes de trazer" aparece separado, sem mexer em Na aula nem em Em casa; a etiqueta aparece no item
+      const antes = await ev(() => [...document.querySelectorAll('#rb-stats .rb-tile b')].map(b => b.textContent));
+      await ev(() => { const its = RB.itemsBy[RB.cur] || []; RB.broughtBy[RB.cur] = { [its[0].id]: 5, [its[1].id]: 1 }; window.__brItem = its[0].id; window.__brItem1 = its[1].id; rbRender(); });
+      const depois = await ev(() => ({ tiles: [...document.querySelectorAll('#rb-stats .rb-tile')].map(t => t.querySelector('span').textContent + '=' + t.querySelector('b').textContent), note: !!document.querySelector('#rb-stats .rb-stats-note:last-of-type') && /Antes de trazer|Before bringing/.test(document.querySelector('#rb-stats').textContent) }));
+      L('185: a caixa "Antes de trazer" mostra a soma (6) e as outras caixas ficam iguais', depois.tiles.some(t => /^(Antes de trazer|Before bringing)=6$/.test(t)) && depois.tiles.filter(t => !/^(Antes de trazer|Before bringing)=/.test(t)).map(t => t.split('=')[1]).join() === antes.join(), { antes, depois });
+      L('185: a nota explica que é só uma contagem', depois.note);
+      L('185: a etiqueta do item diz "5 vezes" e "1 vez"', await ev(() => { const a = rbBroughtTagHTML(RB.itemsBy[RB.cur].find(i => i.id === window.__brItem)), b = rbBroughtTagHTML(RB.itemsBy[RB.cur].find(i => i.id === window.__brItem1)); return /5 (vezes|times)/.test(a) && /1 (vez|time)\b/.test(b); }));
+      await ev(() => { document.getElementById('rb-stats').open = true; });
+      await shot('desempenho-trazido');
+      await ev(() => { RB.broughtBy[RB.cur] = {}; rbRender(); });
+      L('185: sem contagem trazida a caixa não aparece', await ev(() => ![...document.querySelectorAll('#rb-stats .rb-tile span')].some(x => /Antes de trazer|Before bringing/.test(x.textContent))));
       await ev(() => { document.getElementById('rb-stats').open = true; });
       await shot('desempenho');
       await page.click('.rb-tabs [data-t=aulas]');
