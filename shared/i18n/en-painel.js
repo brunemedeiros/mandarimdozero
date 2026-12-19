@@ -735,6 +735,12 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'students.roster.conflict.mergeYes': 'Merge', // ALTA
   'students.roster.conflict.merged': 'Records merged.', // ALTA
   'students.roster.conflict.dismissed': 'Notice removed.', // ALTA
+  'students.roster.conflict.mergeFailed': 'Could not merge the records: {why}', // ALTA
+  'students.roster.conflict.mergeFailedGeneric': 'Could not merge the records right now. Try again; if it keeps failing, merge them in the Review Bank (Possible duplicates).', // ALTA
+  'students.roster.conflict.whyLessons': 'the record without an account has saved classes and the site could not move them yet. Reload the page and try again.', // ALTA
+  'students.roster.conflict.mergedNoRefresh': 'Records merged. The saved classes could not be reread right now: click Save on the record to try again.', // ALTA
+  'panel.gcal.otherCopyActive': 'This event is still on another calendar the site reads, so the lesson stays. To delete it, cancel the event there too (or turn that calendar off).', // ALTA
+  'panel.gcal.deleteLessonComments': 'The lesson notice on the Board has {n} student comment(s), which will also be deleted.', // ALTA
   'students.roster.err.link': 'The record was saved, but the account could not be linked (the link must be active in this language). Try again.', // ALTA
   'students.roster.f.newTitle': 'New student', // ALTA
   'students.roster.f.editTitle': "{name}'s record", // ALTA
@@ -1115,6 +1121,7 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'rb.endMissed': 'To go over again', // ALTA
   'rb.endRedo': 'Review the missed ones', // ALTA
   'rb.endMore': '{n} more that are due', // ALTA
+  'rb.endMoreHint': 'From any tab and earlier classes. Each card shows which class it is from.', // ALTA
   'rb.endSome': '{n} to go over again.', // ALTA
   'rb.endTitle': 'End of the round', // ALTA
   'rb.error': 'Could not finish.', // ALTA
@@ -1200,6 +1207,11 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'rb.lessonNoDate': 'No lesson date', // ALTA
   'rb.sInClass': 'In class', // ALTA
   'rb.sAtHome': 'At home', // ALTA
+  'rb.sBrought': 'Before bringing', // ALTA
+  'rb.broughtNote': 'Before bringing: how many times the student saw these items in the old study tool, before bringing her progress to the site. It is a count only: it does not show the day or whether she got it right. It is not part of In class or At home.', // ALTA
+  'rb.broughtTag': 'Before bringing: {n} times', // ALTA
+  'rb.broughtTag1': 'Before bringing: 1 time', // ALTA
+  'rb.broughtHint': 'How many times the student saw this item in the old study tool, before bringing her progress to the site.', // ALTA
   'rb.sDays': 'classes reviewed', // ALTA
   'rb.sHelp': 'with help', // ALTA
   'rb.sHint': 'since tracking started', // ALTA

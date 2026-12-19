@@ -246,7 +246,7 @@ Tudo em `shared/` (fr, zh e pt; Ditado e Expressões existem só no fr). Desenho
 4. **Resultado do Ditado**: as palavras aparecem uma depois da outra (`--mov-palavra-passo` 18 ms, só as 30 primeiras esperam) e a nota
    carimba depois de uma CENA. A ordem (`--mov-i`) é posta pelo vigia de `movimento.js` (`movPalavrasEm`) em todo `.dictation-result-text`
    que entra na página; `shared/ditados.js` não mudou.
-5. **Lição, acertou a alternativa** (só CSS, com `:has`): a certa pula (1,04x) e solta luz verde em `.exercise-option`, `.tf-option` e
+5. **Lição, acertou a alternativa** (desde o P-182, só na hora do clique; ver abaixo): a certa pula (1,04x) e solta luz verde em `.exercise-option`, `.tf-option` e
    `.cloze-option`, só quando a aluna ACERTOU (sem opção `.incorrect` e sem a dica do "Não sei" na mesma questão). Errou ou pediu a resposta:
    a certa só fica verde, como antes.
 6. **Revisão rápida** (`movPlacarRapido`, chamada por `renderSpeedReview` em `shared/core/licao-base.js`): na questão seguinte, o placar pula
@@ -261,6 +261,27 @@ Peça comum nova: `movQuandoAparecer(el, classe, ms, chave, valor)` toca uma mar
 (quique e estouro do "Quase lá!"). Ficaram de fora (prévia): troca de passo no cadastro, cartão novo em "Meus cartões", recado no Mural,
 foguinho dos amigos e a barra da lição ao chegar a 100%. Guarda: `tests/animacoes/test_sete_lugares.js` (fr, zh e pt, iPhone SE, com
 "menos movimento").
+
+**Publicada** pelo PR #711 (2026-12-17; merge `7215f3f7`), junto com o conserto de dois testes que já falhavam na `main`
+(`tests/paridade-sites/test_desafios_css.js` sem `garantirPainel`; `tests/amigos-dupla/test_playwright.js` medindo 44 px com
+`getBoundingClientRect`). Publicação do site verde e conferida no ar (código novo e os 7 GIFs em app.profbrune.com.br).
+
+### Revisão diária de 2026-12-17 (P-164, P-165, P-178, P-179, P-182)
+
+- **P-182** (acerto tocava de novo): a luz da alternativa certa vinha só do CSS (`.correct` sem `.incorrect`) e tocava outra vez quando uma
+  tela já respondida voltava a aparecer. Agora a classe `.mov-acertou` é posta por `movAcertouAgora` (`shared/movimento.js`, um vigia de
+  cliques na fase de captura, vale também para as teclas 1 a 4) logo depois do clique que acertou e sai no fim da cena; uma vez por opção.
+- **P-164** (privacidade): a marca das conquistas vistas (`mov-selos-vistos:<site>:<conta>`) leva só o número da conta, nunca o e-mail; as
+  marcas antigas com e-mail são apagadas ao abrir o site (`movSelosLimparEmail`). As marcas das animações (dia em que tocou, missão em
+  dupla, conquistas vistas) estão descritas na página de cookies (pt-BR e en, data de 17/12/2026), na Política (`ajuda/textos/politica.html`)
+  e no rascunho do Painel (`shared/privacy-draft.js`). Falta levar a frase ao documento do advogado.
+- **P-165**: `movSelosNovos` não grava a lista vazia (Perfil aberto antes de o progresso chegar fazia todas as conquistas parecerem novas).
+- **P-178**: sem conta, o sino zera e esquece o último número mostrado; a 1ª contagem depois do login não balança o sino.
+- **P-179**: "Marcar todos como lidos" redesenha a lista sem a cascata (`renderNotificationDropdown({ semCascata: true })`).
+
+Guardas: `tests/animacoes/test_sete_lugares.js` (acerto só no clique, tela que some e volta, questão reaberta), `test_perfil.js` (chave sem
+e-mail, lista vazia, limpeza das marcas antigas) e `test_cinco_lugares.js` (Marcar todos, 1ª contagem depois do login). GIF `acertou`
+regravado (a demonstração do guia agora responde ao clique, como a lição).
 
 ## Oitava leva: cinco lugares novos (2026-12-16)
 

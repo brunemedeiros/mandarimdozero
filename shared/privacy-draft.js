@@ -51,6 +51,10 @@ const PRIVACY_DRAFT = {
  ],
  [
   "li",
+  "Guardado só no seu aparelho: o login, o idioma, o tema, as preferências e marcas para as animações não se repetirem (por exemplo, o dia (ou a missão em dupla) em que uma animação já tocou e a lista das conquistas que você já viu no Perfil, ligada ao número da sua conta, sem nome nem e-mail). Isso fica no navegador e não é enviado ao site. A lista completa está na página Privacidade: cookies e medição de visitas (app.profbrune.com.br/privacidade-cookies.html)."
+ ],
+ [
+  "li",
   "Notificações: preferências, avisos no sino do site, aparelhos registrados para avisos push e e-mails enviados pelo site (por exemplo, confirmação de conta), incluindo recados de lembrete que a professora escreve e envia por e-mail a quem é aluna dela e ficou um tempo sem estudar. Dá para desligar em Configurações > Notificações > Lembretes para voltar, ou pelo link no próprio e-mail."
  ],
  [

@@ -33,6 +33,7 @@ const PRECACHE_URLS = [
   './icons/icon-512.png',
   './icons/icon-192-maskable.png',
   './icons/icon-512-maskable.png',
+  './icons/favicon-48.png',
   './icons/favicon-32.png',
   './icons/favicon-16.png',
   './logo/ativo1-lockup.svg',
