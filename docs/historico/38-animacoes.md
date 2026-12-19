@@ -227,6 +227,41 @@ Prévia: `docs/movimento-banco-revisao-previa.html`. Tudo em `shared/` (vale par
 - Giro do cartão do Modo aula: a Brune escolheu manter como estava (190 + 260 ms). Reduzir movimento: nada anima.
 - Teste: `tests/animacoes/test_movimento_banco_revisao.js` (36/36).
 
+## Nona leva: mais sete lugares (2026-12-17)
+
+Prévia "Prévia: mais 7 lugares para animação" (artifact privado, telas de verdade do site com dados inventados, Hoje x Proposta, câmera lenta,
+claro/escuro). Decisão da autora: "Implemente as 7 e grave os GIFs no Design System." Tudo grátis; só visual, sem janela de novidades.
+Tudo em `shared/` (fr, zh e pt; Ditado e Expressões existem só no fr). Desenho em `shared/movimento.css`, quando tocar em `shared/movimento.js`.
+
+1. **Meta do dia batida** (`movMetaDoDia`, chamada por `renderDailyGoalChip` em `shared/wizard.js`): a barra de lições enche de onde estava
+   (`--mov-de`, guardado no próprio quadro a cada desenho antes de a meta fechar), o 🎯 e o "2/2" pulam, o ✓ carimba e uma luz verde passa
+   pela borda (CENA). Uma vez por dia neste aparelho (chave `mov-meta-batida` no localStorage) e só quando o quadro aparece na tela (a meta
+   costuma fechar dentro da lição, com o quadro escondido).
+2. **Missão em dupla cumprida** (`movDuplaCumprida`, chamada por `friendsRefreshDuoMissionCard` em `shared/friends.js`): a bolinha de hoje
+   acende com um estalo, o "4/4" pula, luz dourada no cartão e "Missão cumprida!" sobe. Uma vez por missão (chave `mov-dupla-cumprida`
+   guarda o id da missão). Vale também para a missão de XP (luz e "Missão cumprida!").
+3. **Figurinha nova no álbum de Expressões** (`movFigurinhaNova`, chamada pelo "Concluir" de `wireChallengeCompleteButton` em
+   `shared/desafios-telas.js`, só na 1ª conclusão de uma Expressão): só a figurinha que acabou de ser colada pula, o selo carimba, o sentido
+   aparece e uma luz dourada passa em volta.
+4. **Resultado do Ditado**: as palavras aparecem uma depois da outra (`--mov-palavra-passo` 18 ms, só as 30 primeiras esperam) e a nota
+   carimba depois de uma CENA. A ordem (`--mov-i`) é posta pelo vigia de `movimento.js` (`movPalavrasEm`) em todo `.dictation-result-text`
+   que entra na página; `shared/ditados.js` não mudou.
+5. **Lição, acertou a alternativa** (só CSS, com `:has`): a certa pula (1,04x) e solta luz verde em `.exercise-option`, `.tf-option` e
+   `.cloze-option`, só quando a aluna ACERTOU (sem opção `.incorrect` e sem a dica do "Não sei" na mesma questão). Errou ou pediu a resposta:
+   a certa só fica verde, como antes.
+6. **Revisão rápida** (`movPlacarRapido`, chamada por `renderSpeedReview` em `shared/core/licao-base.js`): na questão seguinte, o placar pula
+   quando somou e o coração que acabou de se perder incha e apaga. Compara com a questão anterior da mesma sessão; a 1ª fica parada.
+7. **"Quase lá!" do Ponto de verificação** (`renderModuleCompleteScreen`, `shared/core/modulos-niveis.js`): ganhou `tier-bounce` e `tier-pop`,
+   o mesmo quique das outras telas de fim (`shared/comemoracoes.css`). Sem confete. A comparação "antes x depois" de
+   `tests/paridade-sites/test_modulos_niveis.js` neutraliza essas duas classes (com data e motivo).
+
+Peça comum nova: `movQuandoAparecer(el, classe, ms, chave, valor)` toca uma marca uma vez, só quando o elemento aparece na tela. Token novo:
+`--mov-palavra-passo`. Guia do Design System: uma peça para cada lugar, com demonstração ao vivo e GIF (`shared/painel/movimento-gifs/`
+`meta-do-dia`, `dupla`, `figurinha`, `ditado`, `acertou`, `revisao-rapida`, `quase-la`); o guia passou a carregar `shared/comemoracoes.css`
+(quique e estouro do "Quase lá!"). Ficaram de fora (prévia): troca de passo no cadastro, cartão novo em "Meus cartões", recado no Mural,
+foguinho dos amigos e a barra da lição ao chegar a 100%. Guarda: `tests/animacoes/test_sete_lugares.js` (fr, zh e pt, iPhone SE, com
+"menos movimento").
+
 ## Oitava leva: cinco lugares novos (2026-12-16)
 
 Prévia "6 lugares novos para animação" (artifact privado, telas copiadas do site com nomes inventados, Hoje x Proposta). Decisão da autora:

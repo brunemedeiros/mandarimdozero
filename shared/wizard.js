@@ -449,6 +449,7 @@ function renderDailyGoalChip(){
     </div>
     ${reached ? '<span class="daily-goal-chip-check" aria-hidden="true">✓</span>' : ''}
   `;
+  if (typeof movMetaDoDia === 'function') movMetaDoDia(chip, pct, reached); // meta batida: barra enche, ✓ carimba (movimento.js)
   maybeShowGoalNovidade();
 }
 

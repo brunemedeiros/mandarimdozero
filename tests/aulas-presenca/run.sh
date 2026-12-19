@@ -109,6 +109,16 @@ $P aulas94 -f "$MIG/183_alunos_conflito_e_gcal_ordem.sql" >/dev/null
 psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_183.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
 for t in 117 133 134 138 173 176 181 182; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
 bash "$HERE/concorrencia_181/run.sh"
+# 184: releitura em ordem (P-174), Juntar com aula guardada (P-175), Apagar a aula com outra cópia ativa (P-161) ou comentário no Mural (P-162).
+# O Juntar fichas precisa das migrations do Banco (114, 137, 145, 176).
+for f in 114_review_bank_requests.sql 137_review_bank_manage_students_items.sql 145_review_bank_merge_keep_history.sql 176_merge_review_bank_decision_note.sql; do
+  $P aulas94 -f "$MIG/$f" >/dev/null 2>&1 || { echo "FALHA ao aplicar $f"; exit 1; }
+done
+$P aulas94 -f "$MIG/184_gcal_ordem_juntar_aulas_apagar.sql" >/dev/null
+$P aulas94 -f "$MIG/184_gcal_ordem_juntar_aulas_apagar.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_184.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+for t in 117 133 134 138 173 176 181 182 183; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
+bash "$HERE/concorrencia_181/run.sh"
 # P-153: o resultado do script vale pelo texto inteiro, não pelo último comando.
 sleep 0.2
 if grep -qE 'FALHOU|ERROR|ERRO' "$LOG"; then echo "RESULTADO: há falhas acima"; exit 1; fi

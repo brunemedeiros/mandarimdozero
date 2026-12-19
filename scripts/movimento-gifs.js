@@ -28,6 +28,14 @@ const DEMOS = [
   { nome: 'ponto-verificacao', alvo: '#mov-check-demo', dur: 1100, antes: 300, depois: 1200, acao: () => document.getElementById('mov-check-de-novo').click() },
   { nome: 'cutucar', alvo: '#mov-cutucar-demo', dur: 1150, antes: 300, depois: 1200, acao: () => document.getElementById('mov-cutucar-de-novo').click() },
   { nome: 'sino', alvo: '#mov-sino-demo', dur: 1700, antes: 300, depois: 1300, acao: () => document.getElementById('mov-sino-de-novo').click() },
+  // Mais sete lugares (2026-12-17)
+  { nome: 'meta-do-dia', alvo: '#mov-meta-demo', dur: 1900, antes: 300, depois: 1200, acao: () => document.getElementById('mov-meta-de-novo').click() },
+  { nome: 'dupla', alvo: '#mov-dupla-demo', dur: 1950, antes: 300, depois: 1200, acao: () => document.getElementById('mov-dupla-de-novo').click() },
+  { nome: 'figurinha', alvo: '#mov-figurinha-demo', dur: 1950, antes: 300, depois: 1200, acao: () => document.getElementById('mov-figurinha-de-novo').click() },
+  { nome: 'ditado', alvo: '#mov-ditado-demo', dur: 1550, antes: 300, depois: 1300, acao: () => document.getElementById('mov-ditado-de-novo').click() },
+  { nome: 'acertou', alvo: '#mov-acertou-demo', dur: 1650, antes: 300, depois: 1000, acao: () => document.getElementById('mov-acertou-de-novo').click() },
+  { nome: 'revisao-rapida', alvo: '#mov-rapida-demo', dur: 1350, antes: 300, depois: 1200, acao: () => document.getElementById('mov-rapida-de-novo').click() },
+  { nome: 'quase-la', alvo: '#mov-quase-demo', dur: 550, antes: 400, depois: 1200, acao: () => document.getElementById('mov-quase-de-novo').click() },
 ];
 // Só alguns: SO=ranking,sino node scripts/movimento-gifs.js
 const SO = (process.env.SO || '').split(',').filter(Boolean);

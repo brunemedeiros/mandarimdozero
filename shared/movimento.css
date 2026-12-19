@@ -422,3 +422,61 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
   .module-complete .module-skill-item, .module-complete .module-skill-check, .friend-nudged.mov-cutucou, .friend-nudged.mov-cutucou .friend-nudged-mao,
   .notifications-pill.mov-sino-novo > .notifications-badge, .notifications-pill.mov-sino-novo > .emo{ animation:none !important; }
 }
+
+/* ==========================================================================
+   Mais sete lugares (autora, 2026-12-17; prévia aprovada "mais 7 lugares para animação"). Vale para fr, zh e pt
+   (Ditado e Expressões hoje só no fr). JS em movimento.js (movMetaDoDia, movDuplaCumprida, movFigurinhaNova,
+   movPalavrasEm, movPlacarRapido). Só visual: sem janela de novidades. Registro: docs/historico/38-animacoes.md.
+   ========================================================================== */
+:root{ --mov-palavra-passo: 18ms; } /* Ditado: espera entre uma palavra e a próxima (30 palavras = cerca de 0,55 s) */
+@keyframes mov-luz-verde{ from{ box-shadow:0 0 0 0 color-mix(in srgb, var(--jade) 55%, transparent); } to{ box-shadow:0 0 0 12px transparent; } }
+@keyframes mov-luz-ouro{ from{ box-shadow:0 0 0 0 color-mix(in srgb, var(--medal-gold) 70%, transparent); } to{ box-shadow:0 0 0 14px transparent; } }
+@keyframes mov-pula{ 45%{ scale:1.12; } }
+@keyframes mov-estalo{ 0%{ scale:0; opacity:0; } 60%{ scale:1.35; opacity:1; } 100%{ scale:1; } }
+
+/* 1. Meta do dia batida */
+@keyframes mov-meta-encher{ from{ width: var(--mov-de, 0%); } }
+.daily-goal-chip.mov-meta-batida{ animation: mov-luz-verde var(--mov-cena) ease-out var(--mov-revelar) both; }
+.daily-goal-chip.mov-meta-batida [data-part="lesson"] .daily-goal-chip-fill{ animation: mov-meta-encher var(--mov-revelar) ease-out both; }
+.daily-goal-chip.mov-meta-batida [data-part="lesson"] .daily-goal-chip-part-value{ display:inline-block; animation: mov-pula var(--mov-revelar) ease-out; }
+.daily-goal-chip.mov-meta-batida .daily-goal-chip-icon{ display:inline-block; animation: mov-pula var(--mov-revelar) ease-out var(--mov-revelar); }
+.daily-goal-chip.mov-meta-batida .daily-goal-chip-check{ display:inline-block; animation: mov-check-carimbo var(--mov-revelar-janela) var(--mov-curva-entrar) var(--mov-revelar) both; }
+
+/* 2. Missão em dupla cumprida ("Você" é a 2ª linha da semana: a 1ª é a dos dias) */
+.friends-duo-card.mov-dupla-ok{ animation: mov-luz-ouro var(--mov-cena) ease-out var(--mov-revelar-janela) both; }
+.friends-duo-card.mov-dupla-ok .duo-week-row:nth-child(2) .duo-dot.is-today{ animation: mov-estalo var(--mov-revelar) var(--mov-curva-entrar) both; }
+.friends-duo-card.mov-dupla-ok .duo-week-row:nth-child(2) .duo-week-count{ display:inline-block; animation: mov-pula var(--mov-revelar) ease-out var(--mov-toque); }
+.friends-duo-card.mov-dupla-ok .friends-duo-done{ animation: mov-entrar var(--mov-revelar) var(--mov-curva-entrar) var(--mov-revelar-janela) both; }
+
+/* 3. Figurinha nova no álbum de Expressões */
+@keyframes mov-figurinha{ 40%{ scale:1.04; } }
+.expr-card-wrap.mov-figurinha-nova{ border-radius:14px; animation: mov-luz-ouro var(--mov-cena) ease-out var(--mov-revelar-janela) both; }
+.expr-card-wrap.mov-figurinha-nova > .expr-card{ animation: mov-figurinha var(--mov-revelar-janela) ease-out; }
+.expr-card-wrap.mov-figurinha-nova .expr-card-seal{ animation: mov-check-carimbo var(--mov-revelar-janela) var(--mov-curva-entrar) var(--mov-toque) both; }
+.expr-card-wrap.mov-figurinha-nova .expr-card-meaning{ animation: mov-entrar var(--mov-revelar) var(--mov-curva-entrar) var(--mov-revelar-janela) both; }
+
+/* 4. Resultado do Ditado: palavras num varrido rápido (cerca de 0,8 s) e a nota carimba depois de uma cena */
+.dictation-result .dictation-result-text > *{ animation: mov-surgir var(--mov-revelar) ease-out both; animation-delay: calc(var(--mov-i, 0) * var(--mov-palavra-passo)); }
+.dictation-result .dictation-score-badge{ animation: mov-check-carimbo var(--mov-revelar-janela) var(--mov-curva-entrar) var(--mov-cena) both; }
+
+/* 5. Lição, acertou a alternativa: a certa pula e solta uma luz verde. Só quando a aluna ACERTOU: sem opção errada marcada
+   e sem a dica do "Não sei" na mesma questão (quando ela erra ou pede a resposta, a certa só fica verde, como antes). */
+@keyframes mov-acertou{ 40%{ scale:1.04; } }
+.exercise-wrap:not(:has(.incorrect, .inline-hint-block)) :is(.exercise-option, .tf-option, .cloze-option).correct{
+  animation: mov-acertou var(--mov-revelar-janela) ease-out, mov-luz-verde var(--mov-cena) ease-out;
+}
+
+/* 6. Revisão rápida: placar pula e o coração perdido incha e apaga (termina igual ao .heart-lost de sempre) */
+@keyframes mov-coracao-perdido{ 0%{ opacity:1; filter:none; scale:1; } 35%{ opacity:1; filter:none; scale:1.3; translate:0 -3px; } }
+.speed-score.mov-placar-pulou{ display:inline-block; animation: mov-pula var(--mov-revelar) ease-out; }
+.speed-hearts .heart-lost.mov-coracao-perdido{ display:inline-block; animation: mov-coracao-perdido var(--mov-revelar-janela) ease-out; }
+
+/* 7. "Quase lá!" do Ponto de verificação: entra com o mesmo quique das outras telas de fim (tier-bounce e tier-pop de
+   shared/comemoracoes.css, ligados no HTML de modulos-niveis.js). Nada aqui. */
+
+@media (prefers-reduced-motion: reduce){
+  .daily-goal-chip.mov-meta-batida, .daily-goal-chip.mov-meta-batida *, .friends-duo-card.mov-dupla-ok, .friends-duo-card.mov-dupla-ok *,
+  .expr-card-wrap.mov-figurinha-nova, .expr-card-wrap.mov-figurinha-nova *, .dictation-result .dictation-result-text > *,
+  .dictation-result .dictation-score-badge, .exercise-option.correct, .tf-option.correct, .cloze-option.correct,
+  .speed-score.mov-placar-pulou, .speed-hearts .heart-lost.mov-coracao-perdido{ animation:none !important; }
+}

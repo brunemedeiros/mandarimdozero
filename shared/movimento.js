@@ -366,3 +366,77 @@ function movRankingSubiu(meRow, posAntes, posAgora, rotulo){
   }
   return true;
 }
+
+/* ---------- Mais sete lugares (autora, 2026-12-17; prévia aprovada "mais 7 lugares para animação"; desenho em movimento.css) ---------- */
+// Toca uma marca de animação (classe) num elemento UMA vez: só quando ele aparece na tela (vigia de visibilidade) e só se a
+// chave do localStorage ainda não tem aquele valor. Sem chave: toca na primeira vez que aparecer. A classe sai depois de `ms`.
+function movQuandoAparecer(el, classe, ms, chave, valor){
+  if (!el || movCalmo()) return;
+  const ja = () => { if (!chave) return false; try { return localStorage.getItem(chave) === valor; } catch (e) { return false; } };
+  if (ja()) return;
+  const toca = () => {
+    if (ja() || !el.isConnected) return;
+    if (chave){ try { localStorage.setItem(chave, valor); } catch (e) {} }
+    el.classList.remove(classe); void el.offsetWidth; el.classList.add(classe);
+    setTimeout(() => el.classList.remove(classe), ms);
+  };
+  if (typeof IntersectionObserver !== 'function'){ setTimeout(toca, 0); return; }
+  if (el.__movVigia) el.__movVigia.disconnect();
+  const io = el.__movVigia = new IntersectionObserver((es) => {
+    if (!es.some(e => e.isIntersecting)) return;
+    io.disconnect(); el.__movVigia = null; toca();
+  }, { threshold: 0.6 });
+  io.observe(el);
+}
+
+/* 1. Meta do dia batida: a barra de lições enche até o fim (a partir de onde estava), o 🎯 pula, o ✓ carimba e uma luz verde
+   passa pela borda. Uma vez por dia neste aparelho. renderDailyGoalChip (shared/wizard.js) chama a cada desenho do quadro. */
+function movMetaDoDia(chip, pctLicoes, batida){
+  if (!chip) return;
+  if (!batida){ chip.dataset.movDe = String(pctLicoes); return; } // guarda onde a barra estava antes de a meta fechar
+  const de = chip.dataset.movDe != null ? Number(chip.dataset.movDe) : pctLicoes;
+  chip.style.setProperty('--mov-de', Math.min(de, pctLicoes) + '%');
+  movQuandoAparecer(chip, 'mov-meta-batida', movMs('--mov-cena', 1200) + 400, 'mov-meta-batida', movHojeLocal());
+}
+
+/* 2. Missão em dupla cumprida: a bolinha de hoje acende com um estalo, o "4/4" pula, luz dourada e "Missão cumprida!" sobe.
+   Uma vez por missão neste aparelho (a chave guarda a semana e a dupla). friendsRefreshDuoMissionCard chama. */
+function movDuplaCumprida(cartao, idMissao){
+  if (!cartao || !cartao.classList.contains('is-done')) return;
+  movQuandoAparecer(cartao, 'mov-dupla-ok', movMs('--mov-cena', 1200) + 400, 'mov-dupla-cumprida', String(idMissao));
+}
+
+/* 3. Figurinha nova no álbum de Expressões: só a que acabou de ser concluída (o "Concluir" chama com o id dela). */
+function movFigurinhaNova(lista, id){
+  if (!lista || !id) return;
+  const cartao = lista.querySelector('.expr-card[data-challenge-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+  if (cartao && cartao.parentElement) movQuandoAparecer(cartao.parentElement, 'mov-figurinha-nova', movMs('--mov-cena', 1200) + 400);
+}
+
+/* 4. Resultado do Ditado: as palavras aparecem num varrido rápido (a ordem vai em --mov-i; só as 30 primeiras esperam).
+   Ligado pelo mesmo vigia dos números (qualquer .dictation-result que entra na página). */
+function movPalavrasEm(raiz){
+  if (!raiz || !raiz.querySelectorAll || movCalmo()) return;
+  const textos = raiz.matches && raiz.matches('.dictation-result-text') ? [raiz] : [...raiz.querySelectorAll('.dictation-result-text')];
+  textos.forEach(tx => [...tx.children].forEach((s, i) => s.style.setProperty('--mov-i', Math.min(i, 30))));
+}
+(function movVigiarPalavras(){
+  if (typeof MutationObserver !== 'function' || !document.body) return;
+  new MutationObserver((lista) => {
+    for (const r of lista) for (const no of r.addedNodes) if (no.nodeType === 1) movPalavrasEm(no);
+  }).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* 6. Revisão rápida: o placar pula quando soma e o coração perdido incha e apaga. renderSpeedReview (shared/core/licao-base.js)
+   chama depois de desenhar a questão; compara com a questão anterior da MESMA sessão. */
+let MOV_RAPIDA = null;
+function movPlacarRapido(el, s){
+  if (!el || !s) return;
+  const ant = MOV_RAPIDA && MOV_RAPIDA.sessao === s.session ? MOV_RAPIDA : null;
+  MOV_RAPIDA = { sessao: s.session, pontos: s.score, vidas: s.hearts };
+  if (!ant || movCalmo()) return;
+  const placar = el.querySelector('.speed-score');
+  if (placar && s.score > ant.pontos) placar.classList.add('mov-placar-pulou');
+  const coracao = el.querySelectorAll('.speed-hearts > span')[s.hearts];
+  if (coracao && s.hearts < ant.vidas) coracao.classList.add('mov-coracao-perdido');
+}
