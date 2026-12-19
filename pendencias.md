@@ -36,11 +36,6 @@ Atualizado em: 19/12
 ## Conversa "Páginas abertas, cookies e /aulas" · https://claude.ai/code/session_01W7mkF7yFmCzdFD4ZaiC7E8
 - [P-177] [desde 16/12] [Leve] #696 · os links da política de cookies agora abrem em nova aba (`target=_blank rel=noopener`) sem avisar quem usa leitor de tela (WCAG G201); decisão pedida pela dona · `shared/consent.js:240`, `:256` e as 10 páginas · perguntar à Brune se quer um aviso (precisa de chave em pt-BR e en)
 
-## Conversa "Google Agenda: lista" · https://claude.ai/code/session_01W7mkF4iqmJot9jd8prH5xV
-- [P-122] [desde 10/12] [Leve] #642 · a lista do Google é pedida com `maxResults=250` sem páginas seguintes: com mais de 250 agendas, desmarcadas fora da 1ª página sairiam da lista (voltam na próxima atualização) · `supabase/functions/google-calendar/index.ts:91` · resolvido quando paginar ou a autora aceitar
-- [P-123] [desde 10/12] [Leve] #642 · evento de agenda que saiu da lista e ainda está em "Para conferir"/"Fora do site" aparece sem o nome da agenda (`left join`) · `shared/supabase_migrations/120_gcal_outside_tab.sql` (`google_calendar_review_items`) · resolvido quando o nome vier do evento ou a autora aceitar
-- [P-124] [desde 10/12] [Leve] #642 · a 174 não está no histórico 08 e a versão do Staging (`20261209230102`) não foi anotada (produção `20261210031510`) · `docs/historico/08-public-deck-migrations-rollout-059-069.md` · resolvido quando registrada
-
 ## Conversa "Avaliação de Nielsen" · https://claude.ai/code/session_01W7mkF7g3vC2EzQzjY2by94
 
 ## Conversa "Menus suspensos" · https://claude.ai/code/session_01W7mkF8t4kkmidka482uXqM
@@ -81,6 +76,9 @@ Atualizado em: 19/12
 
 
 ## Resolvidas (ficam 7 dias e saem)
+- [P-122] resolvida em 19/12 · #673 · a lista de agendas lê todas as páginas: `supabase/functions/google-calendar/calendar-list.mjs` (`listAllCalendars`, segue o `nextPageToken`; o `maxResults=250` que ficou na linha 91 é o tamanho de CADA página, não um corte); `google-calendar` v7 na produção desde 12/12 (mesmo pacote da v10 do Staging); teste `tests/google-agenda-lista/test_paginas.mjs` 10/10. Marcada pela conversa "Google Agenda: lista", a pedido da autora
+- [P-123] resolvida em 19/12 · #673 · a autora escolheu a opção B (12/12): evento de agenda que saiu da lista mostra "agenda que saiu da lista" no lugar do nome (`gcalReviewItemHTML` em `shared/google-calendar.js`, chave `panel.gcal.calendarGone`, pt-BR e en); conta como "a autora aceitar"; `tests/painel-professora/test_playwright.js` 919/919. Marcada pela conversa "Google Agenda: lista", a pedido da autora
+- [P-124] resolvida em 19/12 · #673 · seção `## 174_gcal_list_drop_removed` no histórico 08 com Staging `20261209230102` e produção `20261210031510`. Marcada pela conversa "Google Agenda: lista", a pedido da autora
 - (19/12) nada resolvido na main desde 18/12: só entrou o #717 (docs da rotina); o #718 (P-064, P-077, P-081, P-172, P-173, P-028) está aberto e não conta até mesclar; a 185 já está na produção `20261218201429` e no Staging `20261218181010` (conferido)
 - [pergunta #658/#654] respondida em 18/12 · só existe 1 conta de professora/admin e ela tem a permissão `review_bank`; `my_class_links` na produção idêntica à 176; `_gcal_materialize` igual à 181 (só mudam comentários)
 - [P-174] [P-175] [P-176] [P-161] [P-162] resolvidas em 18/12 · #713 · 184 (retry em ordem, Juntar leva as aulas, hífen/ponto, outra cópia ativa, comentário pede confirmação) no Staging `20261217134039`; produção pelo SQL Editor (não aparece no `list_migrations`); `google-calendar` v8 na produção; ver P-183 a P-186
