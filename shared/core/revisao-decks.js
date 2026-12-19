@@ -667,12 +667,11 @@ function renderReviewModeSelect(){
     const oldLink = document.getElementById('class-import-link');
     if (oldLink) oldLink.remove();
     const banner = buildClassReviewBanner('review');
-    if (banner){
-      banner.id = 'class-review-banner'; widgetEl.parentNode.insertBefore(banner, widgetEl);
-      // "Trazer meu progresso" (shared/progresso-trazer.js): link pequeno sob a faixa.
-      const imp = typeof buildBankProgressLink === 'function' ? buildBankProgressLink() : null;
-      if (imp) banner.parentNode.insertBefore(imp, banner.nextSibling);
-    }
+    if (banner){ banner.id = 'class-review-banner'; widgetEl.parentNode.insertBefore(banner, widgetEl); }
+    // "Trazer meu progresso" (shared/progresso-trazer.js): link pequeno sob a faixa. P-077: aparece também quando a faixa some
+    // (0 cartões da professora hoje); nesse caso fica logo acima do resumo de hoje.
+    const imp = typeof buildBankProgressLink === 'function' ? buildBankProgressLink() : null;
+    if (imp) widgetEl.parentNode.insertBefore(imp, banner ? banner.nextSibling : widgetEl);
   }
   // Navegador de Decks (shared/deck-browser.js): tabela Deck | Novo | Aprendendo | Revisar.
   if (typeof renderReviewDeckTable === 'function') renderReviewDeckTable();
