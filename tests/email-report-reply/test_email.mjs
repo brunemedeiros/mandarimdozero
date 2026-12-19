@@ -13,7 +13,8 @@ check('sem preferência: francês sai em português', replyUiLanguage('frances',
 
 const pt = buildReplyEmail(corpo, 'frances', 'pt-BR'), en = buildReplyEmail('Hi! Thanks for letting me know.', 'portugues', 'en');
 for (const [n, e] of [['pt', pt], ['en', en]]) {
-  check(n + ': faixa roxa, botão rosa, foto e fundo bege', ['#3D167B', '#E36BCA', 'brune-email.jpg', '#FAF5EA', 'role="presentation"'].every(s => e.html.includes(s)));
+  check(n + ': cartão-postal (selo com a foto), botão azul com base de 3px, foto, fundo bege e nada de roxo (2026-12-17)', ['icons/selo-email.png', 'background:#2879B3;border-bottom:3px solid #17496B', '#E36BCA', 'brune-email.jpg', '#FAF5EA', 'role="presentation"'].every(s => e.html.includes(s)) && !/3D167B|7E2269|22113f|Anton/i.test(e.html));
+  check(n + ': texto alternativo do selo no idioma do e-mail', e.html.includes(n === 'en' ? 'alt="Stamp with a photo of Prof. Brune in Paris"' : 'alt="Selo com a foto da Prof. Brune em Paris"'));
   check(n + ': sem "--" nem "pra"', !/--|\bpra\b/.test(e.html.replace(/<!--[\s\S]*?-->/g, '').replace(/<style>[\s\S]*?<\/style>/, '')));
   check(n + ': texto puro existe', e.text.length > 20);
 }
