@@ -272,9 +272,9 @@ foguinho dos amigos e a barra da lição ao chegar a 100%. Guarda: `tests/animac
   tela já respondida voltava a aparecer. Agora a classe `.mov-acertou` é posta por `movAcertouAgora` (`shared/movimento.js`, um vigia de
   cliques na fase de captura, vale também para as teclas 1 a 4) logo depois do clique que acertou e sai no fim da cena; uma vez por opção.
 - **P-164** (privacidade): a marca das conquistas vistas (`mov-selos-vistos:<site>:<conta>`) leva só o número da conta, nunca o e-mail; as
-  marcas antigas com e-mail são apagadas ao abrir o site (`movSelosLimparEmail`). As marcas das animações (dia em que tocou, missão em
-  dupla, conquistas vistas) estão descritas na página de cookies (pt-BR e en, data de 17/12/2026), na Política (`ajuda/textos/politica.html`)
-  e no rascunho do Painel (`shared/privacy-draft.js`). Falta levar a frase ao documento do advogado.
+  marcas antigas com e-mail são apagadas ao abrir o site (`movSelosLimparEmail`). Textos de privacidade (decisão da autora, 2026-12-19:
+  animação não é funcionalidade e não se explica na Ajuda): só a página de cookies cita, numa linha genérica, "Lembretes do que você já
+  viu (avisos, novidades e conquistas)" (pt-BR e en, 19/12/2026); a Política e o rascunho do Painel não falam disso e nada vai ao advogado.
 - **P-165**: `movSelosNovos` não grava a lista vazia (Perfil aberto antes de o progresso chegar fazia todas as conquistas parecerem novas).
 - **P-178**: sem conta, o sino zera e esquece o último número mostrado; a 1ª contagem depois do login não balança o sino.
 - **P-179**: "Marcar todos como lidos" redesenha a lista sem a cascata (`renderNotificationDropdown({ semCascata: true })`).
