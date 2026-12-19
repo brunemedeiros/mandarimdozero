@@ -10,16 +10,45 @@ function refreshStudyCardTexts(){
   STATE.cards.forEach((c) => {
     if (c.origin !== 'study') return;
     const u = UNITS.find((x) => x.id === c.unitId);
-    // Cartão "Na frase": só a etiqueta muda com o idioma do site.
-    if (u && c.vocabIdx == null && c.gateVocabIdx != null){ c.unitTitle = studyPhraseCardTitle(u.title); return; }
+    // Cartão "Na frase": a etiqueta e o texto (frase e tradução) mudam com o idioma do site.
+    if (u && c.vocabIdx == null && c.gateVocabIdx != null){
+      c.unitTitle = studyPhraseCardTitle(u.title);
+      setStudyNoteFieldTexts(c, studyPhraseCardSource(c));
+      return;
+    }
     if (!u || !u.vocab || !u.vocab[c.vocabIdx]) return;
     // Palavra diferente no slot (país do aluno etc.): o progresso segue a palavra,
     // não a posição (shared/card-variants.js).
     LANG_HOOKS.vocabCardSwap(c, u.vocab[c.vocabIdx]); // o overlay `src` pode localizar a palavra estudada
     c.back_trans = u.vocab[c.vocabIdx].t;
     c.unitTitle = u.title;
+    setStudyNoteFieldTexts(c, u.vocab[c.vocabIdx]);
   });
   LANG_HOOKS.refreshExtraCards(); // zh: cartões de hanzi
+}
+
+// A tela da Revisão lê o texto dos Fields da Note (resolveCardContentView), não `back_trans`/`front`. O cartão da trilha
+// nasce com o texto do content.js (português) e o overlay do idioma do site (content.en.js) chega depois: sem isto, o site
+// em inglês mostrava "olá / bom dia" na Revisão (2026-12-19). Só o texto muda; ids dos Fields, do cartão e o FSRS ficam.
+// Mesma ordem de Fields de studyNoteRowForWord/studyNoteRowForPhrase (shared/study-trail-model.js):
+// idioma estudado, [pinyin], tradução.
+function setStudyNoteFieldTexts(c, item){
+  const fields = c && c.note && c.note.fields;
+  if (!item || !Array.isArray(fields)) return;
+  const cjk = fields.length === 3 && fields[0].pinyinFieldIndex === 1;
+  const texts = cjk ? [item.c, item.p, item.t] : [item.f, item.t];
+  if (texts.length !== fields.length) return;
+  texts.forEach((txt, i) => { if (typeof txt === 'string' && txt) fields[i].text = txt; });
+}
+
+// Frase de origem de um cartão "Na frase" (frases da unidade ou falas do diálogo), já no idioma do site.
+function studyPhraseCardSource(c){
+  const src = c && c.phraseSource;
+  if (!src || c.phraseIdx == null) return null;
+  const u = UNITS.find((x) => x.id === src.unitId);
+  if (!u) return null;
+  const list = src.kind === 'd' ? ((u.dialogue && u.dialogue.lines) || []) : (u.phrases || []);
+  return list[c.phraseIdx] || null;
 }
 
 // Fase 6C.3 (ver CLAUDE.md) -- renderer de "Cloze" (completar a frase),

@@ -2189,10 +2189,14 @@ function renderHanziWriteCard(char, contentEl, nextBtn){
 
   const feedbackEl = document.getElementById('hanzi-write-feedback');
 
+  // Tamanho do desenho = tamanho do quadro na tela (220px no computador, 180px no celular, `.hanzi-write-target` em
+  // zh/index.html). Antes era 220px fixo e, no celular, o guia passava da borda do quadro (2026-12-19).
+  const writeTarget = document.getElementById('hanzi-write-target');
+  const writeSize = (writeTarget && writeTarget.clientWidth) || 220;
   const writer = HanziWriter.create('hanzi-write-target', char.char, {
-    width: 220,
-    height: 220,
-    padding: 14,
+    width: writeSize,
+    height: writeSize,
+    padding: Math.round(writeSize * 14 / 220),
     showOutline: true,
     strokeColor: '#8E1915',
     outlineColor: '#E2CFA6',
