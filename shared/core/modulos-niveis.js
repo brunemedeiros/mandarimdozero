@@ -418,8 +418,8 @@ function registerDailyStars(amount){
 function renderModuleCompleteScreen(contentEl, nextBtn, { passed, title, subtitle, units, scorePct, passThreshold, nextLabel, tier = 'module' }){
   if (!passed){
     contentEl.innerHTML = `
-      <div class="lesson-complete">
-        <div class="lesson-complete-icon">💪</div>
+      <div class="lesson-complete tier-bounce">
+        <div class="lesson-complete-icon tier-pop">💪</div>
         <h2>${t('fr.moduleDone.almostThere')}</h2>
         <p class="module-complete-sub">${subtitle}</p>
         <div class="lesson-complete-stats">
@@ -445,8 +445,8 @@ function renderModuleCompleteScreen(contentEl, nextBtn, { passed, title, subtitl
       </div>
       <div class="module-skills">
         <div class="module-skills-label">${t('fr.moduleDone.nowYouKnow')}</div>
-        ${goals.map(g => `
-          <div class="module-skill-item"><span class="module-skill-check">✓</span><span>${g}</span></div>
+        ${goals.map((g, i) => `
+          <div class="module-skill-item" style="--mov-i:${i}"><span class="module-skill-check">✓</span><span>${g}</span></div>
         `).join('')}
       </div>
     </div>

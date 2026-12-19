@@ -75,15 +75,17 @@ def gerar(fr):
         ('<link rel="canonical" href="https://app.profbrune.com.br/fr/">', '<link rel="canonical" href="https://app.profbrune.com.br/pt/">'),
         ('<meta name="theme-color" content="#3498D6">', '<meta name="theme-color" content="#009C3B">'),
         ('<meta name="apple-mobile-web-app-title" content="Francês">', '<meta name="apple-mobile-web-app-title" content="Portuguese">'),
-        ('<meta name="description" content="Aprenda francês com Prof. Brune">', '<meta name="description" content="Learn Brazilian Portuguese with Prof. Brune">'),
+        ('<meta name="description" content="Aprenda francês com lições curtas, áudio e revisão na hora certa. Crie sua conta grátis.">', '<meta name="description" content="Learn Brazilian Portuguese with short lessons, audio and smart review. Create your free account.">'),
         ('<meta property="og:title" content="Aprenda francês online · Prof. Brune">', '<meta property="og:title" content="Learn Brazilian Portuguese online · Prof. Brune">'),
-        ('<meta property="og:description" content="Aprenda francês com Prof. Brune">', '<meta property="og:description" content="Learn Brazilian Portuguese with Prof. Brune">'),
+        ('<meta property="og:description" content="Aprenda francês com lições curtas, áudio e revisão na hora certa. Crie sua conta grátis.">', '<meta property="og:description" content="Learn Brazilian Portuguese with short lessons, audio and smart review. Create your free account.">'),
         ('<meta property="og:url" content="https://app.profbrune.com.br/fr/">', '<meta property="og:url" content="https://app.profbrune.com.br/pt/">'),
-        ('<meta property="og:image" content="https://app.profbrune.com.br/fr/icons/icon-512.png">', '<meta property="og:image" content="https://app.profbrune.com.br/pt/icons/icon-512.png">'),
+        ('<meta property="og:image" content="https://app.profbrune.com.br/shared/brand/og/og-fr.jpg">', '<meta property="og:image" content="https://app.profbrune.com.br/shared/brand/og/og-pt.jpg">'),
+        ('<meta property="og:image:alt" content="Foto da Prof. Brune em Paris, com o título: Aprenda francês online">', '<meta property="og:image:alt" content="Photo of Prof. Brune in Paris, with the title: Learn Brazilian Portuguese online">'),
         ('<meta property="og:locale" content="pt_BR">', '<meta property="og:locale" content="en_US">'),
         ('<meta name="twitter:title" content="Aprenda francês online · Prof. Brune">', '<meta name="twitter:title" content="Learn Brazilian Portuguese online · Prof. Brune">'),
-        ('<meta name="twitter:description" content="Aprenda francês com Prof. Brune">', '<meta name="twitter:description" content="Learn Brazilian Portuguese with Prof. Brune">'),
-        ('<meta name="twitter:image" content="https://app.profbrune.com.br/fr/icons/icon-512.png">', '<meta name="twitter:image" content="https://app.profbrune.com.br/pt/icons/icon-512.png">'),
+        ('<meta name="twitter:description" content="Aprenda francês com lições curtas, áudio e revisão na hora certa. Crie sua conta grátis.">', '<meta name="twitter:description" content="Learn Brazilian Portuguese with short lessons, audio and smart review. Create your free account.">'),
+        ('<meta name="twitter:image" content="https://app.profbrune.com.br/shared/brand/og/og-fr.jpg">', '<meta name="twitter:image" content="https://app.profbrune.com.br/shared/brand/og/og-pt.jpg">'),
+        ('<meta name="twitter:image:alt" content="Foto da Prof. Brune em Paris, com o título: Aprenda francês online">', '<meta name="twitter:image:alt" content="Photo of Prof. Brune in Paris, with the title: Learn Brazilian Portuguese online">'),
         ('     apps.fr.description. -->', '     apps.pt.description. -->'),
         ('data-i18n="publicProfile.footer.askFr">\n        Quer estudar francês também?', 'data-i18n="publicProfile.footer.askPt">\n        Want to study Portuguese too?'),
         ('<h1 data-i18n="brand.title.fr">Francês</h1>', '<h1 data-i18n="brand.title.pt">Portuguese</h1>'),
@@ -98,7 +100,7 @@ def gerar(fr):
             '<script src="../shared/i18n/pt-BR.js"></script>\n<!-- O /pt só tem site em inglês: o catálogo en entra já no carregamento (sem piscar português). -->\n<script src="../shared/i18n/en.js"></script>\n')
     for x in ('conjugation-data.js', 'conj-games.js', 'dictations.js', '../courses/fr-pt-BR/layer.js', '../shared/conj-games.js',
               '../shared/conjugacao.js', 'conj-config.js', '../shared/ditados.js', 'ditados-config.js', '../shared/desafios.js',
-              '../shared/desafios-telas.js', '../shared/desafios-admin.js', 'desafios-config.js'):
+              '../shared/desafios-telas.js', 'desafios-config.js'):
         s = rep(s, '<script src="%s"></script>\n' % x, '')
     if '<!-- challenges.js não é mais carregado' in s:
         i = s.index('<!-- challenges.js não é mais carregado')

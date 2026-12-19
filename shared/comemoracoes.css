@@ -1,0 +1,121 @@
+/* Comemorações e avisos rápidos, comuns a todos os sites (plano do CSS comum, etapa 5, 2026-12-12; docs/css-comum/plano.md).
+   Marca fixa no rodapé, ajustes do modo lição, contador de cartões, dica de atalhos, aviso "+XP" (toast), conquista nova,
+   confete, comemoração da lição concluída e chama da sequência.
+   Veio IGUAL do 4º <style> de fr/index.html, zh/index.html e pt/index.html e é ligado no mesmo ponto (o <style> foi fechado
+   antes e reaberto depois): a ordem da cascata não mudou. Regra nova destas peças entra aqui, nunca de volta num index.html. */
+/* position:fixed (não mais em fluxo normal) -- em fluxo normal, a altura
+   variava com o conteúdo da view ativa (uma tela curta como o Ranking sem
+   ninguém pontuando ainda deixava o rodapé "subir" logo abaixo do texto,
+   uma view longa empurrava ele lá embaixo) -- o logo ficava pulando de
+   posição ao trocar de aba. Fixo no canto inferior direito, sempre no
+   mesmo lugar; pointer-events:none pra nunca bloquear um toque em algo
+   por baixo dele. */
+footer.app-footer{
+  position:fixed; right:14px; bottom:14px; margin:0; z-index:var(--z-footer-credit); pointer-events:none;
+}
+footer.app-footer img{ height:40px; opacity:.85; }
+
+/* Onda 1 (estrutura da lição): dentro de uma lição em andamento o conteúdo
+   precisa começar logo -- objetivo e eyebrow somem (o título da unidade
+   continua), paddings menores. Nenhum botão do topo é removido. */
+body.lesson-focus .lesson-unit-goal{ display:none; }
+body.lesson-focus .lesson-unit-context{ margin-bottom:8px; padding-bottom:6px; }
+body.lesson-focus .lesson-focus-bar{ margin-bottom:12px; }
+body.lesson-focus .acq-phase-banner{ margin-bottom:10px; padding:4px 12px; }
+.vocab-card-counter{ display:flex; justify-content:center; align-items:center; gap:6px; margin-bottom:12px; }
+.vocab-card-counter .vc-dot{ width:8px; height:8px; border-radius:50%; background:var(--paper-line); }
+.vocab-card-counter .vc-dot.on{ background:var(--seal-red-dark); }
+@media (max-width:700px){
+  body.lesson-focus .lesson-hint-eyebrow{ display:none; }
+  body.lesson-focus .exercise-counter{ margin-bottom:8px; }
+  body.lesson-focus footer.app-footer{ display:none; }
+}
+/* atalhos 1-4 só fazem sentido com teclado físico */
+@media not all and (hover:hover) and (pointer:fine){ .kbd-hint{ display:none; } }
+
+/* toast for XP gain */
+/* top:18px fixo (via CSS) ficava por cima do próprio título da unidade
+   durante a lição -- nenhum número fixo cobre topbar normal e breadcrumb
+   do modo foco (que varia de altura por conteúdo) nos dois apps ao mesmo
+   tempo. shared/toast.js agora mede o header visível e ajusta este `top`
+   por JS antes de cada toast; o valor abaixo só vale antes do primeiro
+   toast (auditoria de UX/UI, 2026-09, P3). */
+#toast-layer{ position:fixed; top:18px; left:50%; transform:translateX(-50%); z-index:var(--z-toast); display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
+.toast{ background: var(--ink); color: var(--gold-bright); font-weight:800; font-size:13px; padding:9px 16px; border-radius:999px; box-shadow: var(--shadow-lift); animation: toastIn .25s ease; pointer-events:auto; max-width:min(560px, calc(100vw - 32px)); text-align:center; }
+/* Some com animação só depois do tempo de leitura (shared/toast.js); passar o mouse ou focar segura o aviso. */
+.toast.saindo{ animation: toastOut .3s ease forwards; }
+@media (prefers-reduced-motion: reduce){ .toast, .toast.saindo{ animation:none; } }
+/* Modo escuro: --ink fica claro e --gold-bright também (ilegível); troca para fundo escuro com texto claro. */
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .toast{ background: var(--paper-warm); color: var(--ink); box-shadow: var(--shadow-lift), inset 0 0 0 1px var(--paper-line); } }
+:root[data-theme="dark"] .toast{ background: var(--paper-warm); color: var(--ink); box-shadow: var(--shadow-lift), inset 0 0 0 1px var(--paper-line); }
+@keyframes toastIn{ from{opacity:0; transform:translateY(-10px);} to{opacity:1; transform:translateY(0);} }
+@keyframes toastOut{ to{opacity:0; transform:translateY(-8px);} }
+
+/* Celebração de badge recém-desbloqueado -- cartão flutuante, NUNCA modal
+   full-screen: pode aparecer no meio de qualquer fluxo (um exercício, uma
+   revisão), então precisa ficar por cima sem bloquear o que está por baixo.
+   Fila em JS (processBadgeCelebrationQueue) garante só 1 por vez. */
+#badge-unlock-layer{ position:fixed; bottom:calc(84px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); z-index:var(--z-top); display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
+.badge-unlock-toast{
+  pointer-events:auto; cursor:pointer; display:flex; align-items:center; gap:12px;
+  background: var(--paper); border:2px solid var(--imperial-gold); border-radius:16px;
+  padding:12px 18px; box-shadow: var(--shadow-lift); max-width:320px;
+  animation: badgeUnlockIn .4s cubic-bezier(.34,1.56,.64,1), badgeUnlockOut .3s ease 3.7s forwards;
+}
+.badge-unlock-icon{ font-size:32px; flex-shrink:0; animation: badgeUnlockSpin .5s ease; }
+.badge-unlock-label{ font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color: var(--seal-red-dark); }
+.badge-unlock-name{ font-size:14px; font-weight:800; color: var(--ink); }
+.badge-unlock-desc{ font-size:12px; color: var(--ink-soft); }
+@keyframes badgeUnlockIn{ from{opacity:0; transform:scale(.7) translateY(14px);} to{opacity:1; transform:scale(1) translateY(0);} }
+@keyframes badgeUnlockOut{ to{opacity:0; transform:translateY(10px);} }
+/* Embaixo, logo acima da barra de abas do celular; no computador (sem barra), perto da borda. */
+@media (min-width: 900px){ #badge-unlock-layer{ bottom:24px; } }
+@keyframes badgeUnlockSpin{ from{transform:rotate(-25deg) scale(.5);} to{transform:rotate(0) scale(1);} }
+/* Confete (tiers 3/4/6) -- peças de papel caindo em CSS puro, sem
+   biblioteca externa. spawnConfetti() (app.js) cria as peças aqui dentro e
+   as remove sozinho depois da animação; se prefers-reduced-motion estiver
+   ativo, spawnConfetti() nem chega a criar nada. */
+#confetti-layer{ position:fixed; inset:0; z-index:var(--z-confetti); pointer-events:none; overflow:hidden; }
+.confetti-piece{
+  position:absolute; top:-14px; width:8px; height:14px; opacity:0; border-radius:2px;
+  animation-name: confettiFall; animation-timing-function: ease-in; animation-fill-mode: forwards;
+}
+@keyframes confettiFall{
+  0%{ opacity:0; transform: translateY(0) rotate(0deg); }
+  8%{ opacity:1; }
+  85%{ opacity:1; }
+  100%{ opacity:0; transform: translateY(105vh) rotate(var(--rot, 360deg)); }
+}
+
+/* Escada visual de celebração (tiers 2/3/4) -- ver artefato "A Gramática da
+   Recompensa": intensidade cresce com a raridade do marco. Tier 2 (lição)
+   só o ícone salta; tier 3 (unidade) o cartão inteiro entra com leve
+   quique + confete curto; tier 4 (módulo/nível) o ícone "carimba". */
+.lesson-complete-icon.tier-pop{ animation: iconPopIn .45s cubic-bezier(.34,1.56,.64,1); }
+@keyframes iconPopIn{ 0%{ transform: scale(0); opacity:0; } 60%{ transform: scale(1.25); opacity:1; } 100%{ transform: scale(1); } }
+
+.lesson-complete.tier-bounce{ animation: lessonCompleteBounce .5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes lessonCompleteBounce{ 0%{ transform: scale(.85) translateY(10px); opacity:0; } 60%{ transform: scale(1.03) translateY(-2px); opacity:1; } 100%{ transform: scale(1) translateY(0); } }
+
+/* Carimbo do ícone da tela de módulo concluído (.module-complete-icon.tier-stamp): shared/modulos-niveis.css. */
+
+/* Chama do streak: entra com quique (mesma linguagem dos tiers acima) e,
+   depois de assentar, mantém um brilho pulsando bem sutil -- antes era
+   100% estática, só o drop-shadow fixo. */
+.streak-flame{
+  font-size:64px; margin-bottom:20px;
+  animation: streakFlameIn .5s cubic-bezier(.34,1.56,.64,1), streakFlameGlow 1.8s ease-in-out .5s infinite;
+}
+@keyframes streakFlameIn{ 0%{ transform: scale(0) rotate(-8deg); opacity:0; } 60%{ transform: scale(1.15) rotate(4deg); opacity:1; } 100%{ transform: scale(1) rotate(0); } }
+@keyframes streakFlameGlow{
+  0%,100%{ filter: drop-shadow(0 4px 10px rgba(0,0,0,0.15)); }
+  50%{ filter: drop-shadow(0 4px 16px rgba(227,107,45,0.5)); }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .badge-unlock-toast{ animation: badgeUnlockOut .3s ease 3.7s forwards; }
+  .badge-unlock-icon{ animation:none; }
+  .confetti-piece{ display:none; }
+  .lesson-complete-icon.tier-pop, .lesson-complete.tier-bounce{ animation:none; }
+  .streak-flame{ animation:none; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.15)); }
+}

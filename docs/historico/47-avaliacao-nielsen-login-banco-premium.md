@@ -84,6 +84,15 @@ O motor da rotina do Banco não mudou (só `review-bank-model.js`/`review-bank-i
   flutua por cima e nunca estica o quadro, e que é o menu do "⋯" de mais ações (na área da aluna, `.deck-more-menu`).
 - **Motor da rotina do Banco regerado** (só os nomes da 1ª lição de cada curso, que a rotina não usa): sem deploy.
 
+## Revisão diária de 2026-12-13 (P-134 e P-154)
+
+- **P-134** (teste de idioma 203/209 depois do #647): já resolvido pelo PR #679, que ensinou o teste a separar a linha do
+  e-mail de reserva; `tests/i18n/test_playwright.js` dá 215/215 na `main`.
+- **P-154** (login): sem internet, o login dizia "senha errada" (o Supabase devolve erro de rede, não lança) ou ficava mudo se a
+  chamada falhasse; agora mostra "Não deu para conectar. Confira sua internet e tente de novo." (chave `gate.login.network`),
+  sem a ajuda de senha. Ao sair da tela de login (ex.: Esqueci a senha), o bloco de saída e o aviso de senha errada somem
+  (`showOnly`). Guarda: `tests/login-obrigatorio/test_login_nielsen.js` 280/280 (conferido que falha sem o conserto).
+
 ## Pendentes (não pedidos ainda)
 
 | Tela | Regra | Grav. | Correção sugerida |

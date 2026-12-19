@@ -132,6 +132,7 @@ function gcalReviewItemHTML(ev){
       ? `<div class="p-item-acoes">
            <button type="button" class="p-pequeno" data-gcal-do="keep">${t('panel.gcal.keep')}</button>
            <button type="button" class="outline secondary p-pequeno" data-gcal-do="unlink">${t('panel.gcal.unlink')}</button>
+           <button type="button" class="outline secondary p-pequeno gcal-apagar" data-gcal-do="delete-lesson">${t('panel.gcal.deleteLesson')}</button>
          </div>`
       : `<div class="gcal-ligar">
            <select data-gcal-target aria-label="${escapeHTML(t('panel.gcal.pick'))}">${gcalTargetOptionsHTML()}</select>
@@ -295,6 +296,9 @@ async function renderGoogleCalendarBox(opts){
   if (typeof updateClassLogCheckTab === 'function') updateClassLogCheckTab();
   // Primeira vez: aberto se há algo para revisar ou se ainda não conectou; depois, mantém o que a professora escolheu.
   host.open = GCAL_STATE.open === null ? (!!n || !(GCAL_STATE.status && GCAL_STATE.status.connected)) : GCAL_STATE.open;
+  // Janela de novidades (só professora, uma vez): "Apagar a aula" para evento cancelado (182). Só quando há um cancelado na lista.
+  if (GCAL_STATE.review.some(e => e.match_state === 'cancelled' && !e.skipped_at) && window.Novidades && window.Novidades.mostrar)
+    window.Novidades.mostrar('apagar-aula-cancelada-2026-12');
 }
 
 // O .painel fica num <div> por fora (como no Notion): o PainelUI.confirmar() prende a janela no 1º .painel visível.
@@ -321,6 +325,28 @@ async function gcalAfter(promise, okMsg, doneEl){
   await renderGoogleCalendarBox({ quiet: true });
   if (ADMIN_CLASS_LOGS_STATE.view === 'calendar' && typeof renderTeacherClassCalendar === 'function') await renderTeacherClassCalendar();
   window.scrollTo({ top: y, behavior: 'instant' });
+}
+
+// 182 (pedido da autora, 2026-12-10): evento cancelado no Google (feriado, remarcação) pode tirar a aula do site.
+// Aula vazia: apaga direto. Com algo registrado ou ligada a uma linha do Notion: pergunta antes (a linha do Notion fica descartada).
+async function gcalDeleteLesson(id, li, confirmed){
+  const res = await supabaseClient.rpc('google_calendar_delete_lesson', { p_event_id: id, p_confirm: !!confirmed });
+  const d = res && res.data;
+  if (d && d.error === 'other_copy_active'){ showToast(t('panel.gcal.otherCopyActive')); return; }   // P-161 (184)
+  if (res.error || !d || d.error){
+    showToast(t('panel.gcal.errGeneric')); if (res && res.error) console.error('Google Agenda:', res.error.message || res.error); return;
+  }
+  if (d.needs_confirm){
+    // P-162 (184): comentário de aluna no aviso do Mural também apaga; a pergunta diz quantos.
+    const texto = t('panel.gcal.deleteLessonText') + (Number(d.comments) > 0 ? ' ' + t('panel.gcal.deleteLessonComments', { n: Number(d.comments) }) : '');
+    const ok = (window.PainelUI && PainelUI.confirmar)
+      ? await PainelUI.confirmar({ titulo: t('panel.gcal.deleteLessonTitle'), descricao: texto,
+          confirmar: t('panel.gcal.deleteLesson'), cancelar: t('students.dialog.cancel'), perigo: true })
+      : confirm(texto);
+    if (ok) await gcalDeleteLesson(id, li, true);
+    return;
+  }
+  await gcalAfter(Promise.resolve({ data: d }), d.deleted ? t('panel.gcal.lessonDeleted') : t('panel.gcal.saved'), li);
 }
 
 function wireGoogleCalendarBox(root){
@@ -364,6 +390,10 @@ function wireGoogleCalendarBox(root){
       const id = Number(li.dataset.gcalEvent);
       const act = btn.dataset.gcalDo;
       const remember = !!(li.querySelector('[data-gcal-remember]') || {}).checked;
+      if (act === 'delete-lesson'){
+        await gcalDeleteLesson(id, li);
+        return;
+      }
       if (act === 'assign'){
         const v = (li.querySelector('[data-gcal-target]') || {}).value || '';
         if (!v){ showToast(t('panel.gcal.pickFirst')); return; }

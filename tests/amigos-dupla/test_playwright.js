@@ -289,7 +289,9 @@ async function visual(browser, port){
       const c = await page.$eval('.friends-duo-card', el => { const s = getComputedStyle(el); const h = el.querySelector('.friends-duo-title'); return [s.backgroundColor, getComputedStyle(h).color]; });
       check(`${tag}: título legível`, c[0] !== c[1], c);
       if (vp.width === 390){
-        const small = await page.$$eval('#friends-duo button, .friend-nudge, .friend-duo-invite', els => els.filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).length);
+        // offsetHeight (pixels inteiros do desenho): o getBoundingClientRect devolvia 43,9999 num botão de 44 px (arredondamento
+        // de subpixel) e o teste falhava às vezes sim, às vezes não (2026-12-17; regra em .claude/rules/testes.md).
+        const small = await page.$$eval('#friends-duo button, .friend-nudge, .friend-duo-invite', els => els.filter(e => e.offsetParent && e.offsetHeight < 44).length);
         check(`${tag}: alvos de toque >= 44px`, small === 0, small);
       }
       if (SHOTS){ await page.$eval('#friends-duo', e => { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -110); }); await page.waitForTimeout(150); await page.screenshot({ path: path.join(SHOTS, `dupla-${lang}-${theme}-${vp.width}-${mission ? 'missao' : 'convite'}${sfx}.png`) }); }

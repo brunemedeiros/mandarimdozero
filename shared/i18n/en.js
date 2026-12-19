@@ -1307,6 +1307,7 @@ window.I18N_CATALOG['en'] = {
   'profile.loading': 'Loading profile...', // ALTA
   'profile.guestNote': '⚠️ Guest mode — create an account to have a saved profile (username, bio) that stays visible across sessions.', // ALTA
   'profile.guestLogin': 'Sign in with Google to save', // ALTA
+  'profile.badgeNew': 'New!', // ALTA: etiqueta da conquista nova no Perfil (movPerfilAbrir, shared/movimento.js)
   'profile.noBadges': 'No achievements yet — your first lesson unlocks one.', // ALTA
   'profile.avatarAlt': 'Profile photo', // ALTA
   'profile.subnavAria': 'Profile section', // ALTA
@@ -2989,6 +2990,7 @@ window.I18N_CATALOG['en'] = {
   'gate.login.notConfirmed': 'Your account isn\'t confirmed yet. We sent a new code to your email.', // ALTA
   'gate.login.wrong': 'Wrong email or password.', // ALTA
   // Nielsen review (2026-12-10): "Logging in...", show-password eye and a way out of the wrong-password error
+  'gate.login.network': 'Couldn\'t connect. Check your internet and try again.', // ALTA
   'gate.login.submitting': 'Logging in...', // ALTA
   'gate.login.wrongHelp': 'Forgot your password or signed up with Google?', // ALTA
   'gate.login.wrongReset': 'Create a new password', // ALTA
@@ -3137,6 +3139,7 @@ window.I18N_CATALOG['en'] = {
   'ageAck.required': 'Tick the box to continue.', // ALTA
   'novidades.btn.more': 'Learn more', // ALTA
   'novidades.btn.ok': 'Got it', // ALTA
+  'novidades.btn.goTo': 'Go to {menu}', // ALTA
   'novidades.cena.revisao': 'Review', // ALTA
   'novidades.cena.caderno': 'Notebook', // ALTA
   'novidades.cena.aula': 'Class', // ALTA
@@ -3144,6 +3147,8 @@ window.I18N_CATALOG['en'] = {
   'novidades.muralProfessora.text': 'The Board now opens on a home screen with all your classes and students. Each class\'s students are in the People box.', // ALTA
   'novidades.alunosCadastro.title': 'Adding students now happens in the Students tab', // ALTA
   'novidades.alunosCadastro.text': 'Use "+ New student" to create a record for someone who has no account yet and send them a link of their own. When they accept, their account is linked to the record automatically. The Review Bank is now just for cards.', // ALTA
+  'novidades.apagarAula.title': 'Lesson canceled in Google? Now you can delete it', // ALTA
+  'novidades.apagarAula.text': 'When an event is canceled in Google Calendar, it shows up in "To check". Besides keeping the lesson, you can now delete it from the site. If it already has something recorded, the site asks first.', // ALTA
   'novidades.engajamento4w.title': 'Engagement over 7 days or 4 weeks', // ALTA
   'novidades.engajamento4w.text': 'In the Engagement block of the Overview, choose "4 weeks" to see who studied little or a lot over the last month, in 4 bands: none, low, medium and high.', // ALTA
   'novidades.metaRevisao.title': 'Your goal now includes review', // ALTA
@@ -3545,4 +3550,7 @@ window.I18N_CATALOG['en'] = {
   'rb.tabStudents': 'Students', // ALTA
   'rb.tabOverview': 'Overview', // ALTA
   'rb.tabManual': 'Notes manual', // ALTA
+  'panel.gcal.keep': 'Keep the lesson', // ALTA
+  'panel.gcal.deleteLesson': 'Delete the lesson', // ALTA
+  'panel.gcal.unlink': 'Unlink from Google', // ALTA
 };

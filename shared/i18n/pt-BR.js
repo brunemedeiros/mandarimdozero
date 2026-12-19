@@ -1326,6 +1326,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'profile.loading': 'Carregando perfil...',
   'profile.guestNote': '⚠️ Modo convidado — crie uma conta para ter um perfil salvo (nome de usuário, bio) e visível entre sessões.',
   'profile.guestLogin': 'Entrar com Google para salvar',
+  'profile.badgeNew': 'Nova!', // etiqueta da conquista nova no Perfil (movPerfilAbrir, shared/movimento.js)
   'profile.noBadges': 'Nenhuma conquista ainda — sua primeira lição já desbloqueia uma.',
   'profile.avatarAlt': 'Foto de perfil',
   'profile.subnavAria': 'Seção do Perfil',
@@ -3009,6 +3010,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'gate.login.notConfirmed': 'Sua conta ainda não foi confirmada. Mandamos um código novo para o seu e-mail.',
   'gate.login.wrong': 'E-mail ou senha incorretos.',
   // avaliação de Nielsen (2026-12-10): "Entrando...", olho da senha e saída para o erro de senha
+  'gate.login.network': 'Não deu para conectar. Confira sua internet e tente de novo.',
   'gate.login.submitting': 'Entrando...',
   'gate.login.wrongHelp': 'Esqueceu a senha ou criou a conta com o Google?',
   'gate.login.wrongReset': 'Criar uma senha nova',
@@ -3157,6 +3159,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'ageAck.required': 'Marque a caixinha para continuar.',
   'novidades.btn.more': 'Saiba mais',
   'novidades.btn.ok': 'Entendi',
+  'novidades.btn.goTo': 'Ir para {menu}',
   'novidades.cena.revisao': 'Revisão',
   'novidades.cena.caderno': 'Caderno',
   'novidades.cena.aula': 'Aula',
@@ -3164,6 +3167,8 @@ window.I18N_CATALOG['pt-BR'] = {
   'novidades.muralProfessora.text': 'Agora o Mural abre numa tela inicial com todas as suas turmas e alunos. Os alunos de cada turma ficam na caixa Pessoas.',
   'novidades.alunosCadastro.title': 'Cadastrar alunos agora é na aba Alunos',
   'novidades.alunosCadastro.text': 'Use "+ Novo aluno" para criar a ficha de quem ainda não tem conta e mande um link só dele. Quando ele aceitar, a conta se liga à ficha sozinha. O Banco de Revisão fica só com os cartões.',
+  'novidades.apagarAula.title': 'Aula cancelada no Google? Agora dá para apagar',
+  'novidades.apagarAula.text': 'Quando um evento é cancelado no Google Agenda, ele aparece em "Para conferir". Além de manter a aula, agora você pode apagá-la do site. Se ela já tiver algo registrado, o site pergunta antes.',
   'novidades.engajamento4w.title': 'Engajamento em 7 dias ou 4 semanas',
   'novidades.engajamento4w.text': 'No bloco Engajamento da Visão Geral, escolha "4 semanas" para ver quem estudou pouco ou muito no último mês, em 4 faixas: nenhum, baixo, médio e alto.',
   'novidades.metaRevisao.title': 'Sua meta agora inclui a revisão',
@@ -3564,4 +3569,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'rb.tabStudents': 'Alunos',
   'rb.tabOverview': 'Visão geral',
   'rb.tabManual': 'Manual de anotações',
+  'panel.gcal.keep': 'Manter a aula',
+  'panel.gcal.deleteLesson': 'Apagar a aula',
+  'panel.gcal.unlink': 'Soltar do Google',
 };

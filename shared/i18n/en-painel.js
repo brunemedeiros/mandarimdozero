@@ -727,7 +727,20 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'students.roster.match.text': '{conta} already has a record without an account: "{name}", with the saved classes from Google Calendar and Notion. Link the account to that record instead of creating another one?', // ALTA
   'students.roster.match.yes': 'Link to record', // ALTA
   'students.roster.match.no': 'Create a new record', // ALTA
-  'students.roster.conflict': 'The invite was accepted by {name}, who already has another record. To join the two, use "Merge into one…" under "Possible duplicates" in the Review Bank.', // ALTA
+  'students.roster.conflict': 'This record\'s invite was accepted by {name}, who is already in the record “{other}”. If it is the same person, merge the two.', // ALTA
+  'students.roster.conflict.merge': 'Merge with “{other}”', // ALTA
+  'students.roster.conflict.notSame': 'Not the same person', // ALTA
+  'students.roster.conflict.mergeTitle': 'Merge “{from}” into “{other}”?', // ALTA
+  'students.roster.conflict.mergeText': 'The cards, classes and history of “{from}” move to “{other}”, which already has {name}\'s account. Nothing is lost.', // ALTA
+  'students.roster.conflict.mergeYes': 'Merge', // ALTA
+  'students.roster.conflict.merged': 'Records merged.', // ALTA
+  'students.roster.conflict.dismissed': 'Notice removed.', // ALTA
+  'students.roster.conflict.mergeFailed': 'Could not merge the records: {why}', // ALTA
+  'students.roster.conflict.mergeFailedGeneric': 'Could not merge the records right now. Try again; if it keeps failing, merge them in the Review Bank (Possible duplicates).', // ALTA
+  'students.roster.conflict.whyLessons': 'the record without an account has saved classes and the site could not move them yet. Reload the page and try again.', // ALTA
+  'students.roster.conflict.mergedNoRefresh': 'Records merged. The saved classes could not be reread right now: click Save on the record to try again.', // ALTA
+  'panel.gcal.otherCopyActive': 'This event is still on another calendar the site reads, so the lesson stays. To delete it, cancel the event there too (or turn that calendar off).', // ALTA
+  'panel.gcal.deleteLessonComments': 'The lesson notice on the Board has {n} student comment(s), which will also be deleted.', // ALTA
   'students.roster.err.link': 'The record was saved, but the account could not be linked (the link must be active in this language). Try again.', // ALTA
   'students.roster.f.newTitle': 'New student', // ALTA
   'students.roster.f.editTitle': "{name}'s record", // ALTA
@@ -758,6 +771,7 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'students.roster.err.name': "Write the student's name.", // ALTA
   'students.roster.err.notebook': 'This address does not look like a Google Doc. Paste the full document link.', // ALTA
   'students.roster.err.save': 'Could not save right now. Please try again.', // ALTA
+  'students.roster.err.refresh': 'The account is now linked to the record, but the saved classes could not be reread right now. Click Save on the record to try again.', // ALTA
   'students.roster.err.invite': 'Could not create the invite link right now.', // ALTA
   'students.roster.nb.title': 'Change the notebook?', // ALTA
   'students.roster.nb.text': "The nightly routine will start reading {name}'s new notebook.", // ALTA
@@ -1107,6 +1121,7 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'rb.endMissed': 'To go over again', // ALTA
   'rb.endRedo': 'Review the missed ones', // ALTA
   'rb.endMore': '{n} more that are due', // ALTA
+  'rb.endMoreHint': 'From any tab and earlier classes. Each card shows which class it is from.', // ALTA
   'rb.endSome': '{n} to go over again.', // ALTA
   'rb.endTitle': 'End of the round', // ALTA
   'rb.error': 'Could not finish.', // ALTA
@@ -1192,6 +1207,11 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'rb.lessonNoDate': 'No lesson date', // ALTA
   'rb.sInClass': 'In class', // ALTA
   'rb.sAtHome': 'At home', // ALTA
+  'rb.sBrought': 'Before bringing', // ALTA
+  'rb.broughtNote': 'Before bringing: how many times the student saw these items in the old study tool, before bringing her progress to the site. It is a count only: it does not show the day or whether she got it right. It is not part of In class or At home.', // ALTA
+  'rb.broughtTag': 'Before bringing: {n} times', // ALTA
+  'rb.broughtTag1': 'Before bringing: 1 time', // ALTA
+  'rb.broughtHint': 'How many times the student saw this item in the old study tool, before bringing her progress to the site.', // ALTA
   'rb.sDays': 'classes reviewed', // ALTA
   'rb.sHelp': 'with help', // ALTA
   'rb.sHint': 'since tracking started', // ALTA
@@ -1532,9 +1552,10 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'panel.gcal.calendarGone': 'calendar no longer in the list', // ALTA
   'panel.gcal.noTitle': '(no title)', // ALTA
   'panel.gcal.noAccountGroup': 'Students without a site account', // ALTA
-  'panel.gcal.cancelledHint': 'This event was deleted or canceled in Google. The lesson stays on the site with everything you recorded.', // ALTA
-  'panel.gcal.keep': 'Keep the lesson', // ALTA
-  'panel.gcal.unlink': 'Unlink from Google', // ALTA
+  'panel.gcal.cancelledHint': 'This event was deleted or canceled in Google. The lesson stays on the site with everything you recorded until you choose what to do.', // ALTA
+  'panel.gcal.deleteLessonTitle': 'Delete this lesson from the site?', // ALTA
+  'panel.gcal.deleteLessonText': 'This lesson already has things recorded (topic, attendance, notes or a Notion row). All of it leaves the site with the lesson, and the Notion row is no longer read. This cannot be undone.', // ALTA
+  'panel.gcal.lessonDeleted': 'Lesson deleted.', // ALTA
   'panel.gcal.saved': 'Done.', // ALTA
   'panel.gcal.reconnect': 'Connect again', // ALTA
   'panel.gcal.restored': 'Back in To review.', // ALTA

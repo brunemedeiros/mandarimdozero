@@ -85,9 +85,12 @@ function rosterTableHTML(aba, busca){
     const actions = aba === 'ex'
       ? `<button type="button" class="outline secondary p-pequeno" data-roster-editar="${tsuEsc(f.id)}">${tsuEsc(t('students.roster.edit'))}</button>`
       : `<button type="button" class="p-pequeno" data-roster-convidar="${tsuEsc(f.id)}">${tsuEsc(t('students.roster.invite'))}</button><button type="button" class="outline secondary p-pequeno" data-roster-editar="${tsuEsc(f.id)}">${tsuEsc(t('students.roster.edit'))}</button>`;
-    // P-128 (181): o link desta ficha foi aceito por uma conta que já estava em outra ficha; a ficha continua sem conta.
-    const conflito = aba !== 'ex' && f.invite_conflict && f.invite_conflict.name
-      ? `<br><span class="roster-aviso" data-roster-conflito>${tsuEsc(t('students.roster.conflict', { name: f.invite_conflict.name }))}</span>` : '';
+    // P-128 (181) / P-141 (183): o link desta ficha foi aceito por uma conta que já está em outra ficha; a ficha continua sem conta.
+    // O aviso diz qual é a outra ficha e resolve ali mesmo: juntar as duas ou "Não é a mesma pessoa" (tira o aviso).
+    const c = aba !== 'ex' ? f.invite_conflict : null;
+    const conflito = c && c.name && c.other_id
+      ? `<br><span class="roster-aviso" data-roster-conflito>${tsuEsc(t('students.roster.conflict', { name: c.name, other: c.other_name || '?' }))}</span>
+        <span class="roster-aviso-acoes"><button type="button" class="p-pequeno" data-roster-juntar="${tsuEsc(f.id)}">${tsuEsc(t('students.roster.conflict.merge', { other: c.other_name || '?' }))}</button><button type="button" class="outline secondary p-pequeno" data-roster-nao-e="${tsuEsc(f.id)}">${tsuEsc(t('students.roster.conflict.notSame'))}</button></span>` : '';
     return `<tr data-roster-linha="${tsuEsc(f.id)}"><td><strong>${tsuEsc(f.name)}</strong><br><span class="p-subtitulo">${tsuEsc(sub)}</span>${conflito}</td>
       <td>${tsuLangLabel(f.language_app_key)}</td><td>${rosterChipsHTML(f.agenda_names)}</td>
       ${aba === 'ex' ? '' : `<td class="roster-esperando">${waiting ? tsuEsc(waiting) : '—'}</td>`}
@@ -313,36 +316,44 @@ async function rosterOpenInvite(id, reset){
 }
 
 // ---------- Aluno com conta: "Editar ficha" (cria a ficha na primeira vez, decisão A) ----------
-// Ficha sem conta (ativa, sem turma, mesmo idioma) cujo nome ou "nome na agenda" bate com o nome ou o @ da conta.
-function rosterFichaSemContaPara(link){
-  const alvo = new Set();
+// Fichas sem conta (ativas, sem turma, mesmo idioma) que podem ser desta conta: o nome (ou um "nome na agenda") da ficha é igual ao
+// nome ou ao @ da conta. Só o primeiro nome basta quando o nome da ficha é uma palavra só (P-139: "Ana S." não pega a ficha "Ana L.").
+// Devolve TODAS as candidatas (P-151), na ordem da lista.
+function rosterFichasSemContaPara(link){
+  const inteiros = new Set(), primeiros = new Set();
   [link.display_name, link.username].forEach(v => {
-    const n = rosterNorm(v).replace(/[._-]+/g, ' ').trim();
-    if (n){ alvo.add(n); alvo.add(n.split(/\s+/)[0]); }
+    const n = rosterNorm(v).replace(/[._-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (n){ inteiros.add(n); primeiros.add(n.split(' ')[0]); }
   });
-  const bate = v => { const n = rosterNorm(v).trim(); return !!n && (alvo.has(n) || alvo.has(n.split(/\s+/)[0])); };
-  return ROSTER.list.find(x => x.language_app_key === link.language_app_key && x.status !== 'arquivado' && !x.linked_student_id
-    && !x.classroom_id && [x.name].concat(x.agenda_names || []).some(bate)) || null;
+  const bate = v => {
+    const n = rosterNorm(v).replace(/[._-]+/g, ' ').replace(/\s+/g, ' ').trim();   // P-176: "Ana-Clara" e "Ana.Clara" = "ana clara", dos dois lados
+    if (!n) return false;
+    return inteiros.has(n) || (!n.includes(' ') && primeiros.has(n));
+  };
+  return ROSTER.list.filter(x => x.language_app_key === link.language_app_key && x.status !== 'arquivado' && !x.linked_student_id
+    && !x.classroom_id && [x.name].concat(x.agenda_names || []).some(bate));
 }
 
 async function rosterOpenForLink(link){
   if (!ROSTER.loaded) await rosterLoad();
   let f = ROSTER.list.find(x => x.linked_student_id === link.student_id && x.language_app_key === link.language_app_key);
   // P-115 (revisão diária, 2026-12-10): quem foi cadastrado sem conta e entrou pelo link geral (ou por turma) já tem uma ficha
-  // em "Ainda sem conta", com as aulas guardadas do Google Agenda e do Notion. Antes de criar outra, oferecer essa ficha.
+  // em "Ainda sem conta", com as aulas guardadas do Google Agenda e do Notion. Antes de criar outra, oferecer essas fichas, uma
+  // de cada vez (P-151). Fechar a pergunta (Esc) só cancela: não cria ficha nenhuma (P-152).
   if (!f){
-    const par = rosterFichaSemContaPara(link);
-    if (par){
-      const ok = await PainelUI.confirmar({ titulo: t('students.roster.match.title', { name: par.name }),
+    for (const par of rosterFichasSemContaPara(link)){
+      const ok = await PainelUI.confirmar({ titulo: t('students.roster.match.title', { name: par.name }), tresRespostas: true,
         descricao: t('students.roster.match.text', { conta: link.display_name || link.username || '?', name: par.name }),
         confirmar: t('students.roster.match.yes'), cancelar: t('students.roster.match.no') });
-      if (ok){
-        const { error } = await supabaseClient.rpc('link_review_bank_student', { p_bank_student_id: par.id, p_student_id: link.student_id });
-        if (error){ console.error('Erro ao ligar a conta à ficha:', error); showToast(t('students.roster.err.save')); return; }
-        await supabaseClient.rpc('teacher_refresh_waiting');
-        await rosterLoad();
-        f = ROSTER.list.find(x => x.id === par.id) || par;
-      }
+      if (ok === null) return;
+      if (!ok) continue;
+      const { error } = await supabaseClient.rpc('link_review_bank_student', { p_bank_student_id: par.id, p_student_id: link.student_id });
+      if (error){ console.error('Erro ao ligar a conta à ficha:', error); showToast(t('students.roster.err.save')); return; }
+      const rw = await supabaseClient.rpc('teacher_refresh_waiting');
+      if (rw.error || (rw.data && rw.data.error)){ console.error('Erro ao reler as aulas guardadas:', rw.error || rw.data.error); showToast(t('students.roster.err.refresh')); }
+      await rosterLoad();
+      f = ROSTER.list.find(x => x.id === par.id) || par;
+      break;
     }
   }
   if (!f){
@@ -355,6 +366,40 @@ async function rosterOpenForLink(link){
     f = ROSTER.list.find(x => x.id === r.data.id) || r.data;
   }
   rosterOpenForm(f);
+}
+
+// P-141 (183): juntar a ficha sem conta com a ficha onde a conta já está (fica a ficha com a conta; nada se perde, migration 145).
+async function rosterMergeConflict(id, btn){
+  const f = ROSTER.list.find(x => x.id === id), c = f && f.invite_conflict; if (!c || !c.other_id) return;
+  const ok = await PainelUI.confirmar({ titulo: t('students.roster.conflict.mergeTitle', { from: f.name, other: c.other_name || '?' }),
+    descricao: t('students.roster.conflict.mergeText', { from: f.name, other: c.other_name || '?', name: c.name }),
+    confirmar: t('students.roster.conflict.mergeYes'), cancelar: t('students.dialog.cancel') });
+  if (!ok) return;
+  if (btn) btn.disabled = true;
+  const { data, error } = await supabaseClient.rpc('merge_review_bank_students', { p_from: f.id, p_into: c.other_id, p_dry_run: false });
+  if (error || (data && (data.blocked || data.error))){
+    console.error('Erro ao juntar as fichas:', error || data);
+    showToast(rosterMergeErrorText(error ? error.message : (data.blocked || data.error))); if (btn) btn.disabled = false; return;
+  }
+  // P-175: as aulas e eventos guardados agora são da ficha com a conta: reler o Google Agenda e o Notion.
+  const rw = await supabaseClient.rpc('teacher_refresh_waiting');
+  if (rw.error || (rw.data && rw.data.error)) console.error('Erro ao reler as aulas guardadas:', rw.error || rw.data.error);
+  await rosterLoad(); rosterRerender();
+  showToast(rw.error || (rw.data && rw.data.error) ? t('students.roster.conflict.mergedNoRefresh') : t('students.roster.conflict.merged'));
+}
+// P-175: diz por que o Juntar não deu certo (motivos do Banco, rb.err.*), em vez do "Não foi possível salvar" genérico.
+function rosterMergeErrorText(msg){
+  const m = String(msg || '');
+  let why = null;
+  if (/teacher_class_logs/.test(m)) why = t('students.roster.conflict.whyLessons');
+  else if (typeof rbManageErrKey === 'function'){ const k = rbManageErrKey(m); if (k) why = t('rb.' + k); }
+  return why ? t('students.roster.conflict.mergeFailed', { why }) : t('students.roster.conflict.mergeFailedGeneric');
+}
+async function rosterDismissConflict(id, btn){
+  if (btn) btn.disabled = true;
+  const { data, error } = await supabaseClient.rpc('teacher_invite_conflict_dismiss', { p_bank_student_id: id });
+  if (error || !data || data.error){ console.error('Erro ao tirar o aviso:', error || data); showToast(t('students.roster.err.save')); if (btn) btn.disabled = false; return; }
+  await rosterLoad(); rosterRerender(); showToast(t('students.roster.conflict.dismissed'));
 }
 
 // Remover o vínculo arquiva a ficha (decisão A): fica em Ex-alunos, com cartões e aulas guardados.
@@ -394,6 +439,8 @@ function rosterBind(wrap){
     if (e.target.closest('[data-novo-aluno]')) return rosterOpenForm(null);
     if ((el = e.target.closest('[data-roster-editar]'))){ const f = ROSTER.list.find(x => x.id === el.dataset.rosterEditar); if (f) rosterOpenForm(f); return; }
     if ((el = e.target.closest('[data-roster-convidar]'))) return rosterOpenInvite(el.dataset.rosterConvidar);
+    if ((el = e.target.closest('[data-roster-juntar]'))) return rosterMergeConflict(el.dataset.rosterJuntar, el);
+    if ((el = e.target.closest('[data-roster-nao-e]'))) return rosterDismissConflict(el.dataset.rosterNaoE, el);
     if ((el = e.target.closest('[data-editar-ficha-link]'))){
       const link = (STUDENT_VIEW.links || []).find(l => String(l.id) === String(el.dataset.editarFichaLink));
       if (link) await rosterOpenForLink(link);

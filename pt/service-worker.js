@@ -31,6 +31,7 @@ const PRECACHE_URLS = [
   './icons/icon-512.png',
   './icons/icon-192-maskable.png',
   './icons/icon-512-maskable.png',
+  './icons/favicon-48.png',
   './icons/favicon-32.png',
   './icons/favicon-16.png',
   './logo/ativo1-lockup.svg',
@@ -39,7 +40,7 @@ const PRECACHE_URLS = [
 
 // Lista dos arquivos do painel (shared/painel-arquivos.js). Se não vier, nada é pulado (como antes).
 try { importScripts('../shared/painel-arquivos.js'); } catch (e) {}
-const PAINEL_URLS = new Set((self.ARQUIVOS_PAINEL || []).map((n) => new URL('../shared/' + n + '.js', self.location.href).href));
+const PAINEL_URLS = new Set((self.ARQUIVOS_PAINEL || []).concat(self.ARQUIVOS_SOB_DEMANDA || []).map((n) => new URL('../shared/' + n + '.js', self.location.href).href));
 const ePainel = (u) => PAINEL_URLS.has(String(u).split(/[?#]/)[0]);
 
 self.addEventListener('install', (event) => {

@@ -86,6 +86,7 @@
 .rb-tile{ border:1px solid var(--paper-line); border-radius:10px; padding:8px 10px; background:var(--paper); }
 .rb-tile b{ display:block; font-size:24px; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; }
 .rb-tile span{ font-size:12px; font-weight:700; color:var(--ink-soft); }
+.rb-tile.is-brought{ border:2px dashed var(--ink-soft); }
 .rb-tile.is-ok b{ color:var(--jade); } .rb-tile.is-bad b{ color:var(--rb-wrong); }
 .rb-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:18px; }
 .rb-grid h5{ font-size:13px; font-weight:800; color:var(--ink-soft); margin:0 0 8px; }
@@ -117,6 +118,7 @@
 .rb-tags{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 .rb-tag{ display:inline-block; padding:2px 9px; border-radius:999px; background:var(--paper); border:1px solid var(--paper-line); color:var(--ink-soft); font-size:11.5px; font-weight:800; }
 .rb-tag.is-pend{ color:var(--grade-hard-bg); border-color:var(--grade-hard-bg); }
+.rb-tag.is-brought{ color:var(--ink-soft); border-color:var(--ink-soft); border-style:dashed; font-weight:700; }
 .rb-tag.is-card{ color:var(--jade); border-color:var(--jade); }
 .rb-q{ font-weight:700; white-space:pre-line; }
 .rb-wrong{ color:var(--rb-wrong); font-weight:700; white-space:pre-line; }
