@@ -223,6 +223,7 @@ function wireChallengeCompleteButton(c, xpGain){
   const btn = document.getElementById('challenge-complete-btn');
   if (!btn) return;
   btn.addEventListener('click', () => {
+    const figurinhaNova = c.type === 'expression' && !isChallengeCompleted(c.id); // volta ao álbum com a figurinha colando (movimento.js)
     if (xpGain > 0 && !isChallengeCompleted(c.id)){ challengeLastXP = xpGain; addXP(xpGain); } // XP antes de marcar concluído
     markChallengeCompleted(c.id);
     if (challengeReviewQueueActive){
@@ -238,6 +239,7 @@ function wireChallengeCompleteButton(c, xpGain){
       return;
     }
     renderChallengesList(currentChallengesCategory);
+    if (figurinhaNova && typeof movFigurinhaNova === 'function') movFigurinhaNova(document.getElementById('challenges-cards'), c.id);
   });
 }
 
@@ -304,10 +306,12 @@ async function renderChallengeCategories(){
     subEl.textContent = chT('ch.sub');
   }
 
+  // Barra do admin: aparece quando o arquivo dela chegou (shared/desafios-admin.js, baixado só para a admin).
   const adminBar = document.getElementById('challenges-admin-bar');
-  adminBar.style.display = isChallengesAdmin() ? 'flex' : 'none';
+  adminBar.style.display = 'none';
   if (isChallengesAdmin()){
     document.getElementById('challenges-pending-count').textContent = pendingChallenges().length;
+    garantirDesafiosAdmin().then((ok) => { if (ok && isChallengesAdmin()) adminBar.style.display = 'flex'; });
   }
 
   // Ditados não é um tipo de CHALLENGE_CATEGORIES (é uma tela/motor próprio,

@@ -1,7 +1,7 @@
 {
   "name": "Portuguese with Prof. Brune",
   "short_name": "Portuguese",
-  "description": "Learn Brazilian Portuguese with Prof. Brune",
+  "description": "Learn Brazilian Portuguese with short lessons, audio and smart review. Create your free account.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

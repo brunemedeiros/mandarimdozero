@@ -16,6 +16,16 @@
   --mov-janela: var(--mov-revelar-janela);
   --mov-menu: 150ms;            /* menu pequeno colado ao botão (regra 5 de .claude/rules/menus-suspensos.md); a autora manteve 150 ms em 2026-12-15 (não viu diferença para 250 ms) */
   --mov-curva-entrar: cubic-bezier(.2, .8, .2, 1);  /* começa rápido e assenta (a mesma do ranking) */
+  /* Movimento e resposta (pedido da Brune, 2026-12-16; prévia aprovada: docs/movimento-banco-revisao-previa.html).
+     Curvas: entrar/aparecer = ease-out, sair/fechar = ease-in. Mudar só com a autora. */
+  --mov-ease-out: cubic-bezier(.32, .72, 0, 1);
+  --mov-ease-in: cubic-bezier(.55, 0, 1, .45);
+  --mov-cartao: 240ms;          /* cartão de uma lista entra: sobe 8 px e aparece */
+  --mov-cartao-passo: 40ms;     /* espera entre um cartão e o próximo; só os 6 primeiros esperam (o resto chega com o 6º) */
+  --mov-aperto: 120ms;          /* botão encolhe a 96% ao apertar */
+  --mov-solta: 150ms;           /* e volta ao soltar, sem mola */
+  --mov-menu-abre: 200ms;       /* menu e balãozinho crescem a partir do botão (de 95%) */
+  --mov-menu-fecha: 150ms;      /* e voltam para o botão ao fechar */
 }
 
 @keyframes mov-surgir{ from{ opacity:0; } to{ opacity:1; } }
@@ -154,18 +164,18 @@
 :root{ --mov-curva-sair: cubic-bezier(.4, 0, 1, 1); }
 @keyframes mov-fundo-in{ from{ opacity:0; } }
 @keyframes mov-janela-in{ from{ opacity:0; scale:.96; } }
-@keyframes mov-menu-in{ from{ opacity:0; scale:.95; translate:0 -4px; } }
+@keyframes mov-menu-in{ from{ opacity:0; scale:.95; } }
 @keyframes mov-gaveta-in{ from{ translate:0 100%; } }
 @keyframes mov-fundo-out{ to{ opacity:0; } }
 @keyframes mov-janela-out{ to{ scale:.97; } }
-@keyframes mov-menu-out{ to{ opacity:0; scale:.96; } }
+@keyframes mov-menu-out{ to{ opacity:0; scale:.95; } }
 @keyframes mov-gaveta-out{ to{ translate:0 100%; } }
 
 .app-modal-overlay, .manual-modal-overlay, .age-ack-overlay, .tm-backdrop, .mais-backdrop.open{ animation: mov-fundo-in var(--mov-janela) ease-out; }
 .app-modal, .manual-modal, .tpop.age-ack-pop, .tm-panel{ animation: mov-janela-in var(--mov-janela) var(--mov-curva-entrar); }
-.lang-switcher-dropdown.open, .user-dropdown.open, .deck-more-menu[open] > .deck-more-menu-list{ transform-origin: top right; animation: mov-menu-in var(--mov-menu) var(--mov-curva-entrar); }
-.tpop:not(.age-ack-pop){ transform-origin: var(--caret-x, 50%) 0; animation: mov-menu-in var(--mov-menu) var(--mov-curva-entrar); }
-.sidebar-mais.open .sidebar-mais-menu{ transform-origin: left top; animation: mov-menu-in var(--mov-menu) var(--mov-curva-entrar); }
+.lang-switcher-dropdown.open, .user-dropdown.open, .deck-more-menu[open] > .deck-more-menu-list{ transform-origin: top right; animation: mov-menu-in var(--mov-menu-abre) var(--mov-ease-out); }
+.tpop:not(.age-ack-pop){ transform-origin: var(--caret-x, 50%) 0; animation: mov-menu-in var(--mov-menu-abre) var(--mov-ease-out); }
+.sidebar-mais.open .sidebar-mais-menu{ transform-origin: left top; animation: mov-menu-in var(--mov-menu-abre) var(--mov-ease-out); }
 /* Painel (Admin, Professora): janela nativa do navegador. Só a entrada; ao fechar ela some na hora, como antes. */
 dialog[open]{ animation: mov-fundo-in var(--mov-janela) ease-out; }
 dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-curva-entrar); }
@@ -177,7 +187,7 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
 .mov-fantasma{ pointer-events:none !important; animation: mov-fundo-out 170ms var(--mov-curva-sair) forwards !important; }
 .mov-fantasma *{ animation:none !important; transition:none !important; }
 .mov-fantasma > .app-modal, .mov-fantasma > .manual-modal, .mov-fantasma > .tpop{ animation: mov-janela-out 170ms var(--mov-curva-sair) forwards !important; }
-.mov-fantasma.tpop, .mov-fantasma.lang-switcher-dropdown, .mov-fantasma.user-dropdown, .mov-fantasma.tm-panel{ animation: mov-menu-out 150ms var(--mov-curva-sair) forwards !important; }
+.mov-fantasma.tpop, .mov-fantasma.lang-switcher-dropdown, .mov-fantasma.user-dropdown, .mov-fantasma.tm-panel{ animation: mov-menu-out var(--mov-menu-fecha) var(--mov-ease-in) forwards !important; }
 @media (max-width: 899px){
   .mov-fantasma.user-dropdown:not(.notifications-dropdown), .mov-fantasma.tm-panel{ animation: mov-gaveta-out 200ms var(--mov-curva-sair) forwards !important; }
 }
@@ -240,7 +250,8 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
   content:""; position:absolute; inset:-4px; border-radius:17px; padding:3px; pointer-events:none;
   background: conic-gradient(from var(--mov-ang), transparent 0 70%, color-mix(in srgb, var(--brand-fill) 40%, #fff) 82%, #fff 88%, transparent 96%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
-  animation: mov-luz-volta 1500ms cubic-bezier(.45, 0, .25, 1) 350ms both;
+  /* Termina junto com a CENA (1,2 s): 150 ms de espera + a volta (autora, 2026-12-15; antes 350 ms + 1,5 s = 1,85 s). */
+  animation: mov-luz-volta calc(var(--mov-cena, 1200ms) - 150ms) cubic-bezier(.45, 0, .25, 1) 150ms both;
 }
 @keyframes mov-luz-volta{ 0%{ --mov-ang:0deg; opacity:0; } 10%{ opacity:1; } 85%{ opacity:1; } 100%{ --mov-ang:360deg; opacity:0; } }
 
@@ -295,6 +306,32 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
 @keyframes mov-pilha-chega{ from{ opacity:.5; transform: translateY(10px) scale(.94); } }
 .mov-pilha-palco{ animation:none !important; }
 
+/* ==========================================================================
+   Movimento e resposta (Brune, 2026-12-16; prévia aprovada em docs/movimento-banco-revisao-previa.html).
+   Vale para o Banco de Revisão e para a Revisão em geral (fr, zh, pt). O giro do cartão (Modo aula) ficou como estava.
+   ========================================================================== */
+
+/* ---------- Cartões de uma lista entram em cascata (JS: movCascataCartoes) ---------- */
+.mov-cartao{ animation: mov-cartao var(--mov-cartao) var(--mov-ease-out) both; animation-delay: calc(min(var(--mov-i, 0), 5) * var(--mov-cartao-passo)); }
+@keyframes mov-cartao{ from{ opacity:0; translate:0 8px; } }
+
+/* ---------- Botões: encolhem a 96% ao apertar e voltam sem mola ----------
+   Usa a propriedade solta `scale` (não brigar com transform). Apertar é mais rápido que soltar; soltar no meio volta do ponto onde estava. */
+.grade-btn, .rb-btn, .rb-big, .rb-fchip, #view-review .btn, .rb .btn, .rb-class .btn{
+  transition: scale var(--mov-solta) var(--mov-ease-out), box-shadow var(--mov-toque) ease, filter var(--mov-toque) ease,
+              background-color var(--mov-toque) ease, border-color var(--mov-toque) ease, opacity var(--mov-toque) ease;
+}
+.grade-btn:active:not(:disabled), .rb-btn:active:not(:disabled), .rb-big:active:not(:disabled), .rb-fchip:active:not(:disabled),
+#view-review .btn:active:not(:disabled), .rb .btn:active:not(:disabled), .rb-class .btn:active:not(:disabled){
+  scale:.96; transform:none;
+  transition: scale var(--mov-aperto) var(--mov-ease-out), box-shadow var(--mov-toque) ease, filter var(--mov-toque) ease,
+              background-color var(--mov-toque) ease, border-color var(--mov-toque) ease, opacity var(--mov-toque) ease;
+}
+@media (prefers-reduced-motion: reduce){
+  .mov-cartao{ animation:none !important; }
+  .grade-btn, .rb-btn, .rb-big, .rb-fchip, #view-review .btn, .rb .btn, .rb-class .btn{ scale:none !important; transition:none !important; }
+}
+
 @media (prefers-reduced-motion: reduce){
   .btn.mov-luz::after{ animation:none !important; content:none; }
   .mov-cascata, .mov-num::before{ animation:none !important; }
@@ -329,4 +366,118 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
 @media (prefers-reduced-motion: reduce){
   .profile-lang-bar > .mov-encher, .pp-carimbo.mov-carimbo-cai, .pp-carimbo.mov-carimbo-cai::after, .selo.mov-selo-sobe, .selo.mov-selo-novo,
   .selo .selo-borda path[pathLength], .mov-selo-tag{ animation:none !important; }
+}
+
+/* ==========================================================================
+   Cinco lugares novos (autora, 2026-12-16; prévia aprovada "6 lugares novos para animação", sem o Painel e
+   sem a tremidinha na palavra errada). Vale para fr, zh e pt. JS em movimento.js (movRankingSubiu, movAperto)
+   e nos arquivos de cada tela. Registro: docs/historico/38-animacoes.md.
+   ========================================================================== */
+:root{
+  --mov-check-inicio: 450ms;    /* Ponto de verificação aprovado: a lista "Agora você já sabe" começa depois do troféu */
+  --mov-check-passo: 80ms;      /* e cada linha entra um pouco depois da anterior (só as 8 primeiras esperam) */
+  --mov-aceno: calc(2 * var(--mov-revelar));          /* a mãozinha do "Cutucado" acena (0,5 s) */
+  --mov-balanco: calc(2 * var(--mov-revelar-janela)); /* o sino balança quando chega aviso novo (0,6 s) */
+}
+
+/* ---------- 2. "Você escreveu" aparece num varrido rápido, da esquerda para a direita ----------
+   Só no painel de resposta (Revisão, Desafios, Jogos) e no erro da lição; a lista do Banco fica parada.
+   Sem tremer: a palavra errada só fica vermelha (decisão da autora). */
+.painel-resposta .pr-sua .typed-attempt, .wrong-feedback .typed-attempt{
+  -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%); mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  -webkit-mask-size: 220% 100%; mask-size: 220% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0; mask-position: 0 0;
+  animation: mov-varrer var(--mov-revelar) ease-out var(--mov-toque) both;
+}
+@keyframes mov-varrer{ from{ -webkit-mask-position: 100% 0; mask-position: 100% 0; } to{ -webkit-mask-position: 0 0; mask-position: 0 0; } }
+
+/* ---------- 3. Ponto de verificação / Teste de Nível aprovado: os ✓ carimbam um por um ----------
+   (A nota já contava e o troféu já carimbava antes: shared/modulos-niveis.css.) --mov-i vem do HTML de modulos-niveis.js. */
+.module-complete .module-skill-item{
+  animation: mov-entrar var(--mov-revelar) var(--mov-curva-entrar) both;
+  animation-delay: calc(var(--mov-check-inicio) + min(var(--mov-i, 0), 7) * var(--mov-check-passo));
+}
+.module-complete .module-skill-check{
+  animation: mov-check-carimbo var(--mov-revelar-janela) var(--mov-curva-entrar) both;
+  animation-delay: calc(var(--mov-check-inicio) + var(--mov-check-passo) + min(var(--mov-i, 0), 7) * var(--mov-check-passo));
+}
+@keyframes mov-check-carimbo{ 0%{ opacity:0; scale:1.8; rotate:-14deg; } 60%{ opacity:1; scale:.9; rotate:3deg; } 100%{ scale:1; rotate:0deg; } }
+
+/* ---------- 4. Cutucar: o botão afunda (movAperto), vira "Cutucado" com um pulinho e a mãozinha acena ---------- */
+.friend-nudged.mov-cutucou{ display:inline-block; animation: mov-pulinho var(--mov-revelar) var(--mov-curva-entrar) both; }
+.friend-nudged-mao{ display:inline-block; }
+.friend-nudged.mov-cutucou .friend-nudged-mao{ transform-origin:70% 85%; animation: mov-aceno var(--mov-aceno) ease-in-out calc(var(--mov-revelar) / 2); }
+@keyframes mov-pulinho{ 0%{ opacity:0; scale:.6; } 70%{ opacity:1; scale:1.08; } 100%{ scale:1; } }
+@keyframes mov-aceno{ 20%{ rotate:22deg; } 40%{ rotate:-12deg; } 60%{ rotate:18deg; } 80%{ rotate:-6deg; } }
+
+/* ---------- 5. Sino: aviso novo faz o número dar um pulinho e o sino balançar; ao abrir, os avisos entram em cascata ----------
+   A cascata usa a peça dos cartões (.mov-cartao, "Movimento e resposta"). */
+.notifications-pill.mov-sino-novo > .notifications-badge{ animation: mov-pulo-numero var(--mov-revelar) ease-out; }
+.notifications-pill.mov-sino-novo > .emo{ display:inline-block; transform-origin:50% 10%; animation: mov-balanco var(--mov-balanco) ease-in-out; }
+@keyframes mov-pulo-numero{ 50%{ scale:1.45; } }
+@keyframes mov-balanco{ 20%{ rotate:16deg; } 40%{ rotate:-12deg; } 60%{ rotate:8deg; } 80%{ rotate:-4deg; } }
+
+@media (prefers-reduced-motion: reduce){
+  .painel-resposta .pr-sua .typed-attempt, .wrong-feedback .typed-attempt{ animation:none !important; -webkit-mask-image:none; mask-image:none; }
+  .module-complete .module-skill-item, .module-complete .module-skill-check, .friend-nudged.mov-cutucou, .friend-nudged.mov-cutucou .friend-nudged-mao,
+  .notifications-pill.mov-sino-novo > .notifications-badge, .notifications-pill.mov-sino-novo > .emo{ animation:none !important; }
+}
+
+/* ==========================================================================
+   Mais sete lugares (autora, 2026-12-17; prévia aprovada "mais 7 lugares para animação"). Vale para fr, zh e pt
+   (Ditado e Expressões hoje só no fr). JS em movimento.js (movMetaDoDia, movDuplaCumprida, movFigurinhaNova,
+   movPalavrasEm, movPlacarRapido). Só visual: sem janela de novidades. Registro: docs/historico/38-animacoes.md.
+   ========================================================================== */
+:root{ --mov-palavra-passo: 18ms; } /* Ditado: espera entre uma palavra e a próxima (30 palavras = cerca de 0,55 s) */
+@keyframes mov-luz-verde{ from{ box-shadow:0 0 0 0 color-mix(in srgb, var(--jade) 55%, transparent); } to{ box-shadow:0 0 0 12px transparent; } }
+@keyframes mov-luz-ouro{ from{ box-shadow:0 0 0 0 color-mix(in srgb, var(--medal-gold) 70%, transparent); } to{ box-shadow:0 0 0 14px transparent; } }
+@keyframes mov-pula{ 45%{ scale:1.12; } }
+@keyframes mov-estalo{ 0%{ scale:0; opacity:0; } 60%{ scale:1.35; opacity:1; } 100%{ scale:1; } }
+
+/* 1. Meta do dia batida */
+@keyframes mov-meta-encher{ from{ width: var(--mov-de, 0%); } }
+.daily-goal-chip.mov-meta-batida{ animation: mov-luz-verde var(--mov-cena) ease-out var(--mov-revelar) both; }
+.daily-goal-chip.mov-meta-batida [data-part="lesson"] .daily-goal-chip-fill{ animation: mov-meta-encher var(--mov-revelar) ease-out both; }
+.daily-goal-chip.mov-meta-batida [data-part="lesson"] .daily-goal-chip-part-value{ display:inline-block; animation: mov-pula var(--mov-revelar) ease-out; }
+.daily-goal-chip.mov-meta-batida .daily-goal-chip-icon{ display:inline-block; animation: mov-pula var(--mov-revelar) ease-out var(--mov-revelar); }
+.daily-goal-chip.mov-meta-batida .daily-goal-chip-check{ display:inline-block; animation: mov-check-carimbo var(--mov-revelar-janela) var(--mov-curva-entrar) var(--mov-revelar) both; }
+
+/* 2. Missão em dupla cumprida ("Você" é a 2ª linha da semana: a 1ª é a dos dias) */
+.friends-duo-card.mov-dupla-ok{ animation: mov-luz-ouro var(--mov-cena) ease-out var(--mov-revelar-janela) both; }
+.friends-duo-card.mov-dupla-ok .duo-week-row:nth-child(2) .duo-dot.is-today{ animation: mov-estalo var(--mov-revelar) var(--mov-curva-entrar) both; }
+.friends-duo-card.mov-dupla-ok .duo-week-row:nth-child(2) .duo-week-count{ display:inline-block; animation: mov-pula var(--mov-revelar) ease-out var(--mov-toque); }
+.friends-duo-card.mov-dupla-ok .friends-duo-done{ animation: mov-entrar var(--mov-revelar) var(--mov-curva-entrar) var(--mov-revelar-janela) both; }
+
+/* 3. Figurinha nova no álbum de Expressões */
+@keyframes mov-figurinha{ 40%{ scale:1.04; } }
+.expr-card-wrap.mov-figurinha-nova{ border-radius:14px; animation: mov-luz-ouro var(--mov-cena) ease-out var(--mov-revelar-janela) both; }
+.expr-card-wrap.mov-figurinha-nova > .expr-card{ animation: mov-figurinha var(--mov-revelar-janela) ease-out; }
+.expr-card-wrap.mov-figurinha-nova .expr-card-seal{ animation: mov-check-carimbo var(--mov-revelar-janela) var(--mov-curva-entrar) var(--mov-toque) both; }
+.expr-card-wrap.mov-figurinha-nova .expr-card-meaning{ animation: mov-entrar var(--mov-revelar) var(--mov-curva-entrar) var(--mov-revelar-janela) both; }
+
+/* 4. Resultado do Ditado: palavras num varrido rápido (cerca de 0,8 s) e a nota carimba depois de uma cena */
+.dictation-result .dictation-result-text > *{ animation: mov-surgir var(--mov-revelar) ease-out both; animation-delay: calc(var(--mov-i, 0) * var(--mov-palavra-passo)); }
+.dictation-result .dictation-score-badge{ animation: mov-check-carimbo var(--mov-revelar-janela) var(--mov-curva-entrar) var(--mov-cena) both; }
+
+/* 5. Lição, acertou a alternativa: a certa pula e solta uma luz verde. Só NA HORA do acerto: a classe .mov-acertou é posta
+   por movAcertouAgora (shared/movimento.js) logo depois do clique e sai no fim da cena. Errou ou pediu a resposta ("Não sei"):
+   a certa só fica verde, como antes. Reabrir ou voltar a uma tela que já mostra a resposta certa não anima (P-182, 2026-12-17). */
+@keyframes mov-acertou{ 40%{ scale:1.04; } }
+:is(.exercise-option, .tf-option, .cloze-option).correct.mov-acertou{
+  animation: mov-acertou var(--mov-revelar-janela) ease-out, mov-luz-verde var(--mov-cena) ease-out;
+}
+
+/* 6. Revisão rápida: placar pula e o coração perdido incha e apaga (termina igual ao .heart-lost de sempre) */
+@keyframes mov-coracao-perdido{ 0%{ opacity:1; filter:none; scale:1; } 35%{ opacity:1; filter:none; scale:1.3; translate:0 -3px; } }
+.speed-score.mov-placar-pulou{ display:inline-block; animation: mov-pula var(--mov-revelar) ease-out; }
+.speed-hearts .heart-lost.mov-coracao-perdido{ display:inline-block; animation: mov-coracao-perdido var(--mov-revelar-janela) ease-out; }
+
+/* 7. "Quase lá!" do Ponto de verificação: entra com o mesmo quique das outras telas de fim (tier-bounce e tier-pop de
+   shared/comemoracoes.css, ligados no HTML de modulos-niveis.js). Nada aqui. */
+
+@media (prefers-reduced-motion: reduce){
+  .daily-goal-chip.mov-meta-batida, .daily-goal-chip.mov-meta-batida *, .friends-duo-card.mov-dupla-ok, .friends-duo-card.mov-dupla-ok *,
+  .expr-card-wrap.mov-figurinha-nova, .expr-card-wrap.mov-figurinha-nova *, .dictation-result .dictation-result-text > *,
+  .dictation-result .dictation-score-badge, .mov-acertou,
+  .speed-score.mov-placar-pulou, .speed-hearts .heart-lost.mov-coracao-perdido{ animation:none !important; }
 }

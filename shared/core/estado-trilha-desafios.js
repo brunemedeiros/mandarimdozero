@@ -262,6 +262,7 @@ async function loadStateAndRender(){
   renderUnitsGrid();
   renderExportDeckSelect(ANKI_EXPORT_CONFIG);
   maybeShowReviewReminder();
+  if (typeof updateAppIconCount === 'function') updateAppIconCount(); // número no ícone do site instalado
   maybeSendStudyReminder();
   // Professora: novidade ainda não vista, com o botão "Ir para [menu]" (shared/novidades.js, 2026-12-15).
   if (window.Novidades && typeof window.Novidades.aoEntrar === 'function') window.Novidades.aoEntrar();

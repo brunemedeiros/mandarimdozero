@@ -1,7 +1,7 @@
 {
   "name": "Francês com Prof. Brune",
   "short_name": "Francês",
-  "description": "Aprenda francês com Prof. Brune",
+  "description": "Aprenda francês com lições curtas, áudio e revisão na hora certa. Crie sua conta grátis.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -24,6 +24,7 @@ Procedimento de teste no navegador: skill `teste-navegador`. Para rodar regress�
   com data e motivo (molde: `tests/paridade-sites/plano-entrada-neutro.js`), nunca apagando a comparação, e registra o campo em
   `tests/paridade-sites/campos-novos-do-estado.js` (com a marca da neutralização em cada teste). Guarda rápida (~5 s):
   `node tests/paridade-sites/test_campos_estado.js` falha dizendo o NOME do campo novo ou removido; roda sozinha em todo PR no GitHub
-  (`.github/workflows/guarda-campos-estado.yml`, "Guarda do progresso salvo": PR vermelho = conserte antes de mesclar). Registro: `docs/historico/40-*`.
+  (`.github/workflows/guarda-campos-estado.yml`, "Guarda do progresso salvo"; desde 2026-12-15 a `main` só aceita PR com ela verde, ver `CLAUDE.md`).
+  Registro: `docs/historico/40-*`.
 - Biblioteca de terceiros no teste (sql.js, JSZip...) vem de `shared/vendor/`, nunca de pasta temporária (`/tmp`). Medir tamanho de janela com
   `offsetWidth` (o `getBoundingClientRect` pega a animação de entrada) e lembrar do fantasma `.mov-fantasma` (0,15 s) ao reabrir janela (2026-11-27).

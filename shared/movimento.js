@@ -16,7 +16,7 @@ function movHojeLocal(){
    Uma volta só, e uma vez por dia neste aparelho (chave no localStorage). Só começa quando o botão aparece na tela,
    para a volta do dia não se perder com o botão escondido. Uso: movLuzDoDia(botao, 'professora', 'estudo'): a chave do dia é a mesma para os botões da mesma
    chamada (a faixa da professora existe no Estudo e na Revisão; a volta é uma por dia somando as duas); o lugar separa os vigias. */
-const MOV_LUZ_MS = 1900;
+const MOV_LUZ_MS = 1300; // a luz dura a CENA (1,2 s, movimento.css); a marca sai um pouco depois
 const MOV_LUZ_OBS = {};
 function movLuzDoDia(btn, chave, lugar){
   if (!btn || movCalmo()) return;
@@ -63,13 +63,31 @@ function movCascata(raiz){
   setTimeout(() => blocos.forEach(c => { c.classList.remove('mov-cascata'); c.style.removeProperty('--mov-i'); }), 200 + 45 * MOV_CASCATA_MAX + 150);
   return true;
 }
+/* Cartões de uma lista (Decks da Revisão, itens do Banco): 40 ms entre um e outro, só os 6 primeiros esperam (o resto chega com o 6º),
+   240 ms cada, sobem 8 px (Brune, 2026-12-16; desenho em movimento.css, .mov-cartao). Também só na 1ª abertura da lista por visita. */
+const MOV_CARTAO_MAX = 40;
+function movCascataCartoes(raiz){
+  if (!raiz || movCalmo()) return true;
+  return movCascataItens(movVisiveis(raiz));
+}
+// A mesma cascata para uma lista já escolhida (ex.: grupos e avisos do sino, que ficam em mais de uma <ul>).
+function movCascataItens(lista){
+  if (movCalmo()) return true;
+  const itens = [...lista].slice(0, MOV_CARTAO_MAX).filter(c => {
+    try { return getComputedStyle(c).animationName === 'none'; } catch (e) { return false; }
+  });
+  if (itens.length < 2) return false;
+  itens.forEach((c, i) => { c.style.setProperty('--mov-i', i); c.classList.add('mov-cartao'); });
+  setTimeout(() => itens.forEach(c => { c.classList.remove('mov-cartao'); c.style.removeProperty('--mov-i'); }), 240 + 40 * 5 + 150);
+  return true;
+}
 // Páginas que entram em cascata (as de "chegar e olhar"; telas de exercício e Configurações ficam como estão).
 const MOV_CASCATA_ABAS = ['path', 'review', 'progress', 'teacher-panel', 'student-panel', 'leaderboard', 'friends'];
 function movCascataAba(aba, raiz){
   if (MOV_CASCATA_ABAS.includes(aba)) movCascataPrimeiraVez('aba:' + aba, raiz);
   // Listas de dentro da página, também só na 1ª abertura: Conquistas (Progresso) e a tabela de Decks (Revisão).
   if (aba === 'progress') movCascataPrimeiraVez('conquistas', document.getElementById('badge-grid'));
-  if (aba === 'review') movCascataPrimeiraVez('decks', document.querySelector('#view-review .deck-table tbody'));
+  if (aba === 'review') movCascataPrimeiraVez('decks', document.querySelector('#view-review .deck-table tbody'), movCascataCartoes);
   if (aba === 'progress') movContarAba(raiz);
 }
 // Números do Progresso: contam toda vez que a página abre (a página é desenhada de novo ao abrir).
@@ -77,16 +95,16 @@ function movContarAba(raiz){
   if (!raiz || movCalmo() || !(window.CSS && typeof CSS.registerProperty === 'function')) return;
   raiz.querySelectorAll('.stat-card .num').forEach((el, i) => movEmbrulharNumero(el, i));
 }
-function movCascataPrimeiraVez(chave, raiz){
+function movCascataPrimeiraVez(chave, raiz, anima = movCascata){
   if (!raiz || MOV_CASCATA_VISTAS.has(chave)) return;
   MOV_CASCATA_VISTAS.add(chave);
   // Um quadro de espera (roda antes de a tela ser pintada: nada aparece e some). Painel que ainda está carregando (só a rodinha): vigia a página por até 1,5 s e anima
   // no instante em que o conteúdo chega (o vigia roda antes de a tela ser pintada, então nada pisca).
   requestAnimationFrame(() => {
-    if (movCascata(raiz) || typeof MutationObserver !== 'function') return;
+    if (anima(raiz) || typeof MutationObserver !== 'function') return;
     const obs = new MutationObserver(() => {
       if (raiz.classList.contains('view') && !raiz.classList.contains('active')){ obs.disconnect(); return; }
-      if (movCascata(raiz)) obs.disconnect();
+      if (anima(raiz)) obs.disconnect();
     });
     obs.observe(raiz, { childList: true, subtree: true });
     setTimeout(() => obs.disconnect(), 1500);
@@ -225,9 +243,21 @@ function movVirarChegar(novo){
 const MOV_PERFIL_MS = 2600;
 function movSelosChave(){
   const site = (location.pathname.split('/').filter(Boolean)[0]) || 'raiz';
-  const conta = (typeof CURRENT_USER !== 'undefined' && CURRENT_USER && (CURRENT_USER.id || CURRENT_USER.email)) || 'convidado';
+  // Só o número da conta (nunca o e-mail, P-164, 2026-12-17); a Política e a página de cookies descrevem esta marca.
+  const conta = (typeof CURRENT_USER !== 'undefined' && CURRENT_USER && CURRENT_USER.id) || 'convidado';
   return 'mov-selos-vistos:' + site + ':' + conta;
 }
+// Até 2026-12-17 a chave podia levar o e-mail no lugar do número da conta: apaga essas marcas antigas deste aparelho.
+(function movSelosLimparEmail(){
+  try {
+    const velhas = [];
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (k && k.indexOf('mov-selos-vistos:') === 0 && k.indexOf('@') !== -1) velhas.push(k);
+    }
+    velhas.forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+})();
 // Conquistas novas: devolve os selos ganhos que ainda não estavam na lista vista e grava a lista atual.
 function movSelosNovos(selos){
   const k = movSelosChave();
@@ -236,6 +266,9 @@ function movSelosNovos(selos){
   const atual = selos.map(s => s.dataset.trackChip + ':' + nivel(s));
   let vistos = null;
   try { vistos = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+  // Perfil sem nenhuma conquista: não grava. Ele pode ter aberto antes de o progresso carregar; gravar a lista vazia faria
+  // todas as conquistas parecerem novas quando o progresso chegasse (P-165, 2026-12-17).
+  if (!atual.length) return [];
   try { localStorage.setItem(k, JSON.stringify(atual)); } catch (e) {}
   if (!Array.isArray(vistos)) return [];
   const ja = new Set(vistos);
@@ -282,4 +315,164 @@ function movPerfilAbrir(wrap){
   // As marcas saem no fim (a etiqueta "Nova!" fica até a próxima vez que o Perfil for desenhado).
   setTimeout(() => marcados.forEach(([el, cls, vars]) => { el.classList.remove(cls); vars.forEach(k => el.style.removeProperty(k)); }),
     MOV_PERFIL_MS + novos.length * 300);
+}
+
+
+/* ---------- Cinco lugares novos (autora, 2026-12-16; desenho em movimento.css) ---------- */
+// Lê um tempo do :root (ex.: '--mov-cena' -> 1200), para o JS seguir os tokens em vez de número solto.
+function movMs(nome, padrao){
+  try {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+    const m = v.match(/^([\d.]+)(ms|s)$/);
+    if (m) return parseFloat(m[1]) * (m[2] === 's' ? 1000 : 1);
+  } catch (e) {}
+  return padrao;
+}
+function movCurva(){
+  try { return getComputedStyle(document.documentElement).getPropertyValue('--mov-curva-entrar').trim() || 'ease-out'; } catch (e) { return 'ease-out'; }
+}
+
+// Botão que afunda no toque (TOQUE, 160 ms): para ações que trocam o botão por outra coisa logo depois (ex.: Cutucar).
+function movAperto(btn){
+  if (!btn || movCalmo() || typeof btn.animate !== 'function') return;
+  btn.animate([{ transform: 'none' }, { transform: 'scale(.94) translateY(2px)' }, { transform: 'none' }],
+    { duration: movMs('--mov-toque', 160), easing: 'ease-out' });
+}
+
+/* 1. Ranking: você subiu de posição. A sua linha começa onde estava e desliza até o lugar novo, passando pelos outros, que
+   descem um degrau; o número da posição acompanha a cada pessoa passada. Dura uma CENA (espera de 0,3 s + deslize).
+   Mostra no máximo 4 degraus de deslize (subida maior: os números contam do mesmo jeito). Devolve false se não animou. */
+const MOV_RANK_MAX_LINHAS = 4;
+function movRankingSubiu(meRow, posAntes, posAgora, rotulo){
+  const passos = posAntes - posAgora;
+  if (!meRow || !meRow.parentElement || movCalmo() || !(passos > 0) || typeof meRow.animate !== 'function') return false;
+  const rows = [...meRow.parentElement.children].filter(r => r.classList.contains('leaderboard-row'));
+  const i = rows.indexOf(meRow);
+  const outros = rows.slice(i + 1, i + 1 + Math.min(passos, MOV_RANK_MAX_LINHAS));
+  const k = outros.length;
+  if (!k) return false;
+  const meR = meRow.getBoundingClientRect(), cs = getComputedStyle(meRow);
+  const dist = outros[k - 1].getBoundingClientRect().bottom - meR.bottom;
+  const degrau = meR.height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+  const espera = movMs('--mov-revelar-janela', 300), dur = movMs('--mov-cena', 1200) - espera, curva = movCurva();
+  const o = { duration: dur, delay: espera, easing: curva, fill: 'backwards' };
+  meRow.animate([
+    { transform: `translateY(${dist}px)`, filter: 'drop-shadow(0 0 0 rgba(0,0,0,0))' },
+    { offset: .45, transform: `translateY(${dist * .35}px) scale(1.03)`, filter: 'drop-shadow(0 10px 14px rgba(0,0,0,.18))' },
+    { transform: 'none', filter: 'drop-shadow(0 0 0 rgba(0,0,0,0))' }], o);
+  outros.forEach(r => r.animate([{ transform: `translateY(${-degrau}px)` }, { transform: 'none' }], o));
+  // Números: quem foi passado mostra a posição de antes (um a menos) até ser passado; a sua conta de posAntes até posAgora.
+  const rk = r => r.querySelector('.leaderboard-rank');
+  const rot = n => (typeof rotulo === 'function' ? rotulo(n) : n);
+  const finais = outros.map(r => rk(r) && rk(r).innerHTML), meuFinal = rk(meRow) && rk(meRow).innerHTML;
+  if (!rk(meRow) || finais.some(f => f == null)) return true;
+  outros.forEach((r, m) => { rk(r).textContent = rot(posAgora + m); });
+  rk(meRow).textContent = rot(posAntes);
+  // A curva começa rápida: a linha passa pela j-ésima pessoa (de baixo para cima) quando já andou (j - 0,5)/k do caminho.
+  // Inversa aproximada de "ease-out" cúbica: t = 1 - (1 - fração)^(1/3).
+  for (let j = 1; j <= k; j++){
+    const t = 1 - Math.pow(1 - (j - 0.5) / k, 1 / 3);
+    setTimeout(() => {
+      if (!meRow.isConnected) return;
+      const m = k - j; // quem fica logo abaixo da posição nova é o último a ser passado
+      rk(outros[m]).innerHTML = finais[m];
+      if (j === k) rk(meRow).innerHTML = meuFinal; else rk(meRow).textContent = rot(posAgora + k - j);
+    }, espera + dur * t);
+  }
+  return true;
+}
+
+/* ---------- Mais sete lugares (autora, 2026-12-17; prévia aprovada "mais 7 lugares para animação"; desenho em movimento.css) ---------- */
+// Toca uma marca de animação (classe) num elemento UMA vez: só quando ele aparece na tela (vigia de visibilidade) e só se a
+// chave do localStorage ainda não tem aquele valor. Sem chave: toca na primeira vez que aparecer. A classe sai depois de `ms`.
+function movQuandoAparecer(el, classe, ms, chave, valor){
+  if (!el || movCalmo()) return;
+  const ja = () => { if (!chave) return false; try { return localStorage.getItem(chave) === valor; } catch (e) { return false; } };
+  if (ja()) return;
+  const toca = () => {
+    if (ja() || !el.isConnected) return;
+    if (chave){ try { localStorage.setItem(chave, valor); } catch (e) {} }
+    el.classList.remove(classe); void el.offsetWidth; el.classList.add(classe);
+    setTimeout(() => el.classList.remove(classe), ms);
+  };
+  if (typeof IntersectionObserver !== 'function'){ setTimeout(toca, 0); return; }
+  if (el.__movVigia) el.__movVigia.disconnect();
+  const io = el.__movVigia = new IntersectionObserver((es) => {
+    if (!es.some(e => e.isIntersecting)) return;
+    io.disconnect(); el.__movVigia = null; toca();
+  }, { threshold: 0.6 });
+  io.observe(el);
+}
+
+/* 1. Meta do dia batida: a barra de lições enche até o fim (a partir de onde estava), o 🎯 pula, o ✓ carimba e uma luz verde
+   passa pela borda. Uma vez por dia neste aparelho. renderDailyGoalChip (shared/wizard.js) chama a cada desenho do quadro. */
+function movMetaDoDia(chip, pctLicoes, batida){
+  if (!chip) return;
+  if (!batida){ chip.dataset.movDe = String(pctLicoes); return; } // guarda onde a barra estava antes de a meta fechar
+  const de = chip.dataset.movDe != null ? Number(chip.dataset.movDe) : pctLicoes;
+  chip.style.setProperty('--mov-de', Math.min(de, pctLicoes) + '%');
+  movQuandoAparecer(chip, 'mov-meta-batida', movMs('--mov-cena', 1200) + 400, 'mov-meta-batida', movHojeLocal());
+}
+
+/* 2. Missão em dupla cumprida: a bolinha de hoje acende com um estalo, o "4/4" pula, luz dourada e "Missão cumprida!" sobe.
+   Uma vez por missão neste aparelho (a chave guarda a semana e a dupla). friendsRefreshDuoMissionCard chama. */
+function movDuplaCumprida(cartao, idMissao){
+  if (!cartao || !cartao.classList.contains('is-done')) return;
+  movQuandoAparecer(cartao, 'mov-dupla-ok', movMs('--mov-cena', 1200) + 400, 'mov-dupla-cumprida', String(idMissao));
+}
+
+/* 3. Figurinha nova no álbum de Expressões: só a que acabou de ser concluída (o "Concluir" chama com o id dela). */
+function movFigurinhaNova(lista, id){
+  if (!lista || !id) return;
+  const cartao = lista.querySelector('.expr-card[data-challenge-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+  if (cartao && cartao.parentElement) movQuandoAparecer(cartao.parentElement, 'mov-figurinha-nova', movMs('--mov-cena', 1200) + 400);
+}
+
+/* 4. Resultado do Ditado: as palavras aparecem num varrido rápido (a ordem vai em --mov-i; só as 30 primeiras esperam).
+   Ligado pelo mesmo vigia dos números (qualquer .dictation-result que entra na página). */
+function movPalavrasEm(raiz){
+  if (!raiz || !raiz.querySelectorAll || movCalmo()) return;
+  const textos = raiz.matches && raiz.matches('.dictation-result-text') ? [raiz] : [...raiz.querySelectorAll('.dictation-result-text')];
+  textos.forEach(tx => [...tx.children].forEach((s, i) => s.style.setProperty('--mov-i', Math.min(i, 30))));
+}
+(function movVigiarPalavras(){
+  if (typeof MutationObserver !== 'function' || !document.body) return;
+  new MutationObserver((lista) => {
+    for (const r of lista) for (const no of r.addedNodes) if (no.nodeType === 1) movPalavrasEm(no);
+  }).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* 5. Lição, acertou a alternativa: a classe .mov-acertou (desenho em movimento.css) entra só logo depois do CLIQUE que
+   acertou e sai no fim da cena. Antes ela vinha só do CSS (.correct sem .incorrect) e tocava de novo quando a tela já
+   respondida voltava a aparecer (P-182, 2026-12-17). Um vigia só, na fase de captura: o clique pelo teclado (1 a 4) também
+   é um clique; o setTimeout espera a tela marcar .correct/.incorrect. Errou ou "Não sei" (dica na questão): nada anima. */
+const MOV_OPCOES = '.exercise-option, .tf-option, .cloze-option';
+function movAcertouAgora(wrap){
+  if (!wrap || !wrap.isConnected || movCalmo()) return false;
+  if (wrap.querySelector('.incorrect, .inline-hint-block')) return false;
+  const certa = [...wrap.querySelectorAll(MOV_OPCOES)].find(b => b.classList.contains('correct'));
+  if (!certa || certa.dataset.movAcertou) return false;
+  certa.dataset.movAcertou = '1'; // uma vez por opção: outro clique na mesma questão já respondida não repete
+  certa.classList.add('mov-acertou');
+  setTimeout(() => certa.classList.remove('mov-acertou'), movMs('--mov-cena', 1200) + 100);
+  return true;
+}
+document.addEventListener('click', (e) => {
+  const op = e.target && e.target.closest ? e.target.closest(MOV_OPCOES) : null;
+  const wrap = op && op.closest('.exercise-wrap');
+  if (wrap && !op.classList.contains('correct')) setTimeout(() => movAcertouAgora(wrap), 0);
+}, true);
+
+/* 6. Revisão rápida: o placar pula quando soma e o coração perdido incha e apaga. renderSpeedReview (shared/core/licao-base.js)
+   chama depois de desenhar a questão; compara com a questão anterior da MESMA sessão. */
+let MOV_RAPIDA = null;
+function movPlacarRapido(el, s){
+  if (!el || !s) return;
+  const ant = MOV_RAPIDA && MOV_RAPIDA.sessao === s.session ? MOV_RAPIDA : null;
+  MOV_RAPIDA = { sessao: s.session, pontos: s.score, vidas: s.hearts };
+  if (!ant || movCalmo()) return;
+  const placar = el.querySelector('.speed-score');
+  if (placar && s.score > ant.pontos) placar.classList.add('mov-placar-pulou');
+  const coracao = el.querySelectorAll('.speed-hearts > span')[s.hearts];
+  if (coracao && s.hearts < ant.vidas) coracao.classList.add('mov-coracao-perdido');
 }

@@ -56,9 +56,12 @@ const MOTOR = ['shared/desafios.js', 'shared/desafios-telas.js', 'shared/desafio
   const html = read('fr/index.html');
   const iStyleEnd = html.indexOf('</style>'), iCss = html.indexOf('href="../shared/desafios.css"'), iMod = html.indexOf('href="../shared/modulos-niveis.css"');
   const pos = (s) => html.indexOf(s);
-  check('fr carrega o CSS logo depois do <style> e motor -> telas -> admin -> config -> app.js (depois dos Ditados)', iCss > iStyleEnd && iCss < iMod
-    && pos('"ditados-config.js"') < pos('../shared/desafios.js"') && pos('../shared/desafios.js"') < pos('../shared/desafios-telas.js"') && pos('../shared/desafios-telas.js"') < pos('../shared/desafios-admin.js"')
-    && pos('../shared/desafios-admin.js"') < pos('"desafios-config.js"') && pos('"desafios-config.js"') < pos('<script src="app.js">'));
+  // desafios-admin.js saiu do index.html (2026-12-14): só a admin baixa, pela lista ARQUIVOS_SOB_DEMANDA (shared/painel-arquivos.js)
+  check('fr carrega o CSS logo depois do <style> e motor -> telas -> config -> app.js (depois dos Ditados)', iCss > iStyleEnd && iCss < iMod
+    && pos('"ditados-config.js"') < pos('../shared/desafios.js"') && pos('../shared/desafios.js"') < pos('../shared/desafios-telas.js"')
+    && pos('../shared/desafios-telas.js"') < pos('"desafios-config.js"') && pos('"desafios-config.js"') < pos('<script src="app.js">'));
+  check('fr/index.html não carrega desafios-admin.js; ele está na lista sob demanda', pos('../shared/desafios-admin.js') < 0
+    && /ARQUIVOS_SOB_DEMANDA = \['desafios-admin'\]/.test(read('shared/painel-arquivos.js')));
   const style = html.slice(html.indexOf('<style>'), iStyleEnd).replace(/\/\*[\s\S]*?\*\//g, '');
   const sobrou = style.split('\n').filter(l => /\.(challenge-|challenges-(?!screen)|expr-|listen-translate|cloze-grammar|tier-badge|tw-(ok|near|bad|miss)|fb-cmp|fb-ico|audio-btn-slow|dictation-play-btn-slow|audio-btn-row|module-challenges)|#(view-challenges|challenge-|challenges-)/.test(l));
   check('o <style> do fr não tem mais regra dos Desafios (fica a .challenges-screen, das Missões do dia)', sobrou.length === 0, sobrou.slice(0, 5));
@@ -106,6 +109,7 @@ const PT_CONFIG = `({
     const secao = html.slice(ini, fim).replace(/\s*<\/div>\s*$/, '');
     const premium = html.slice(html.indexOf('<div id="premium-challenges-modal"'), html.indexOf('<!-- Jogos da Conjugação (Premium)'));
     const imp = html.slice(html.indexOf('<div id="challenges-import-modal"'), html.indexOf('<!-- ===== MODAL: SELECIONAR NÍVEL ===== -->'));
+    await page.evaluate(() => garantirDesafiosAdmin()); // challengesImportModalHTML é do arquivo da admin (só vem quando pedido)
     const r = await page.evaluate(([secao, premium, imp]) => {
       const canon = (htmlStr) => {
         const doc = new DOMParser().parseFromString('<body>' + htmlStr + '</body>', 'text/html');
@@ -148,13 +152,16 @@ const PT_CONFIG = `({
       wireChallengesScreen();
       challengesLoadedAt = 0; STATE.completedChallenges = {}; STATE.challengeReviews = {};
       switchTab('challenges');
-      return { built: !!document.querySelector('#view-challenges #challenges-categories'), modals: !!document.getElementById('premium-challenges-modal') && !!document.getElementById('challenges-import-modal') };
+      // A janela de importação é da admin: só entra quando o arquivo da admin vem (garantirDesafiosAdmin, 2026-12-14).
+      const semImport = !document.getElementById('challenges-import-modal');
+      return { built: !!document.querySelector('#view-challenges #challenges-categories'), modals: !!document.getElementById('premium-challenges-modal') && semImport };
     }, [PT_CONFIG, PT_ROWS, PT_OVERLAY]);
+    L('janela de importação da admin entra quando o arquivo dela vem', await page.evaluate(async () => { const ok = await garantirDesafiosAdmin(); const el = document.getElementById('challenges-import-modal'); return ok && !!el && el.style.display === 'none'; }));
     await page.waitForFunction(() => document.querySelector('#challenges-categories .challenge-category-card'));
     const cats = await page.evaluate(() => ({ title: document.getElementById('challenges-categories-title').textContent, sub: document.getElementById('challenges-categories-sub').textContent,
       cards: [...document.querySelectorAll('.challenge-category-card')].map(c => c.querySelector('.challenge-category-title').textContent + ':' + c.querySelector('.challenge-category-subtitle').textContent), dit: !!document.getElementById('challenges-dictation-card'),
       n: CHALLENGES.length, db: window.__dbLog.map(x => x.table || x.rpc) }));
-    L('motor montou a seção e as janelas vazias; categorias em inglês, subtítulo do português, sem cartão de Ditados', montou.built && montou.modals && cats.title === 'Challenges' && /Portuguese/.test(cats.sub)
+    L('motor montou a seção e a janela Premium (a de importação só para a admin); categorias em inglês, subtítulo do português, sem cartão de Ditados', montou.built && montou.modals && cats.title === 'Challenges' && /Portuguese/.test(cats.sub)
       && cats.cards.length === 4 && /Expressions/.test(cats.cards[0]) && !cats.dit && cats.n === 5, { montou, cats });
     // álbum e Expressão do dia
     await page.evaluate(() => document.querySelector('.challenge-category-card[data-category="expression"]').click());

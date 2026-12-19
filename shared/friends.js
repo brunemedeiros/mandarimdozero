@@ -655,7 +655,7 @@ function friendsJointChipHTML(x){
 
 function friendsNudgeHTML(x, userId, name){
   if (!x || x.studied_today) return '';
-  if (x.nudged_today) return `<span class="friend-nudged">👋 ${t('friends.nudge.done')}</span>`;
+  if (x.nudged_today) return `<span class="friend-nudged"><span class="friend-nudged-mao">👋</span> ${t('friends.nudge.done')}</span>`;
   if (!x.can_nudge) return '';
   const risk = Number(x.joint_streak || 0) >= FRIENDS_JOINT_MIN ? t('friends.nudge.atRisk', { name }) : '';
   return `<button type="button" class="btn btn-secondary btn-sm friend-nudge" data-friend-nudge="${escapeAttr(userId)}"
@@ -680,6 +680,7 @@ function friendsDecorateDuo(){
 }
 
 async function friendsNudge(userId, btn){
+  if (typeof movAperto === 'function') movAperto(btn); // o botão afunda no toque (shared/movimento.js)
   btn.disabled = true;
   const res = await friendsRpc('nudge_friend', { p_friend: userId });
   if (!res.ok){
@@ -694,6 +695,10 @@ async function friendsNudge(userId, btn){
   showToast(t('friends.toast.nudged'));
   if (FRIENDS_STATE.duo?.[userId]) Object.assign(FRIENDS_STATE.duo[userId], { can_nudge: false, nudged_today: true });
   friendsDecorateDuo();
+  // "Cutucado" entra com um pulinho e a mãozinha acena (desenho em shared/movimento.css, .mov-cutucou).
+  document.querySelectorAll('#friends-content [data-friend-duo]').forEach(el => {
+    if (el.dataset.friendDuo === String(userId)) el.querySelector('.friend-nudged')?.classList.add('mov-cutucou');
+  });
   if (FRIENDS_STATE.mission) friendsRefreshDuoMissionCard();
 }
 
@@ -751,6 +756,8 @@ function friendsRefreshDuoMissionCard(){
   const m = FRIENDS_STATE.mission;
   if (!el || !m) return;
   el.innerHTML = m.kind === 'days' ? friendsDuoDaysMissionHTML(m) : friendsDuoXpMissionHTML(m);
+  // Missão cumprida: luz dourada e "Missão cumprida!" sobe, uma vez por missão (movimento.js).
+  if (typeof movDuplaCumprida === 'function') movDuplaCumprida(el.querySelector('.friends-duo-card'), m.id || [m.week_start, m.partner && m.partner.user_id].join(':'));
 }
 
 function friendsDuoEmptyHTML(off){
