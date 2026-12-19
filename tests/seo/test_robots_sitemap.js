@@ -139,5 +139,12 @@ for (const arq of ['ajuda/index.html', 'contrato/index.html', 'sair-cartoes/inde
   check(`${urlPath}: não bloqueado no robots.txt (o Google precisa ler o noindex)`, !bloqueado(urlPath));
 }
 
+// ---------- P-171: chamadas do rodapé da entrada nascem escondidas (o JavaScript mostra só as do idioma do site) ----------
+{
+  const ctas = [...ler('index.html').matchAll(/<a\b[^>]*\bdata-cta-lang="[^"]*"[^>]*>/g)].map(m => m[0]);
+  check('index.html: há chamadas no rodapé da entrada', ctas.length >= 2, ctas.length);
+  for (const tag of ctas) check(`index.html: chamada nasce escondida (${(tag.match(/href="([^"]*)"/) || [])[1]})`, /\shidden(\s|>|=)/.test(tag), tag);
+}
+
 console.log(`tests/seo/test_robots_sitemap.js: ${passed} ok, ${failed} falharam`);
 process.exit(failed ? 1 : 0);

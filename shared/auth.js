@@ -649,7 +649,9 @@ function notifyStaleLocalProgress(){
   showToast(t('auth.staleLocal'));
 }
 
-async function saveState(){
+// opts.semRecarregar (P-173, shared/progresso-trazer.js): quem salva por cima de uma tela que não pode ser apagada pede para a recusa por campo
+// vitalício NÃO disparar o loadState() (que troca o STATE pelo do servidor). Só o Trazer progresso usa.
+async function saveState(opts){
   if (!CURRENT_USER) return;
   // Número no ícone do site instalado (shared/core/revisao-decks.js): todo salvamento pode ter mudado os cartões para hoje.
   if (typeof scheduleAppIconCount === 'function') scheduleAppIconCount();
@@ -713,7 +715,7 @@ async function saveState(){
         // saveState() já vai com dado atualizado, sem a pessoa precisar
         // fazer nada; se não der (rede genuinamente fora do ar), a mensagem
         // acima já disse o que fazer.
-        loadState();
+        if (!(opts && opts.semRecarregar)) loadState();
         return;
       }
     }

@@ -1121,6 +1121,7 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'rb.endMissed': 'To go over again', // ALTA
   'rb.endRedo': 'Review the missed ones', // ALTA
   'rb.endMore': '{n} more that are due', // ALTA
+  'rb.endMoreHint': 'From any tab and earlier classes. Each card shows which class it is from.', // ALTA
   'rb.endSome': '{n} to go over again.', // ALTA
   'rb.endTitle': 'End of the round', // ALTA
   'rb.error': 'Could not finish.', // ALTA
@@ -1206,6 +1207,11 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'rb.lessonNoDate': 'No lesson date', // ALTA
   'rb.sInClass': 'In class', // ALTA
   'rb.sAtHome': 'At home', // ALTA
+  'rb.sBrought': 'Before bringing', // ALTA
+  'rb.broughtNote': 'Before bringing: how many times the student saw these items in the old study tool, before bringing her progress to the site. It is a count only: it does not show the day or whether she got it right. It is not part of In class or At home.', // ALTA
+  'rb.broughtTag': 'Before bringing: {n} times', // ALTA
+  'rb.broughtTag1': 'Before bringing: 1 time', // ALTA
+  'rb.broughtHint': 'How many times the student saw this item in the old study tool, before bringing her progress to the site.', // ALTA
   'rb.sDays': 'classes reviewed', // ALTA
   'rb.sHelp': 'with help', // ALTA
   'rb.sHint': 'since tracking started', // ALTA
