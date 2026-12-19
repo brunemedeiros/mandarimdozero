@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!-- Molde das imagens de prévia de link (Open Graph, 1200x630) da Etapa G do plano de SEO (docs/seo/plano-app.md).
+     Opção A escolhida pela dona em 2026-12-17: foto da Prof. Brune em todas as páginas. Gerado por scripts/gerar-og.js;
+     o resultado vai para shared/brand/og/og-<pagina>.jpg. Só azul e rosa da marca (sem roxo). -->
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:N;src:url(../../shared/fonts/nunito-latin.woff2) format('woff2');font-weight:200 1000}
+@font-face{font-family:N;src:url(../../shared/fonts/nunito-latin-ext.woff2) format('woff2');font-weight:200 1000;unicode-range:U+0100-02BA}
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{font-family:N,sans-serif;background:#FAF5EA;color:#1F2433;position:relative}
+.wrap{position:absolute;inset:0;display:flex;align-items:center;gap:56px;padding:0 80px}
+.txt{flex:1}
+.kicker{display:inline-flex;align-items:center;gap:12px;font-weight:800;font-size:28px;color:var(--c);margin-bottom:22px}
+.kicker i{width:18px;height:18px;border-radius:50%;background:var(--c)}
+h1{font-weight:900;font-size:66px;line-height:1.05;letter-spacing:-.01em}
+p{font-size:30px;line-height:1.3;margin-top:22px;color:#4A5060;max-width:640px}
+.url{position:absolute;left:80px;bottom:44px;font-weight:800;font-size:24px;color:#2879B3}
+.bar{position:absolute;left:0;right:0;bottom:0;height:18px;background:linear-gradient(90deg,#3498D6 0 50%,#E36BCA 50%)}
+.bar.site{background:var(--c)}
+.foto{width:330px;height:440px;border-radius:28px;overflow:hidden;box-shadow:0 18px 40px rgba(31,36,51,.18);border:10px solid #fff;transform:rotate(2.5deg);flex:none}
+.foto img{width:100%;height:100%;object-fit:cover}
+.selo{position:absolute;right:70px;top:56px;width:120px;height:120px;background:#FAF5EA;border-radius:50%;box-shadow:0 6px 18px rgba(0,0,0,.12);display:grid;place-items:center}
+.selo img{width:84px}
+</style></head><body><script>
+// Textos de cada imagem. A cor do site vai na bolinha e na barra de baixo; páginas que não são de um idioma usam azul e rosa.
+var PAGINAS = {
+  inicio:     {c:'#3498D6', marca:true,  kick:'Idiomas com Prof. Brune', t:'Aprenda idiomas online com a Prof. Brune', d:'Francês e chinês com lições curtas, áudio e revisão na hora certa.', u:'app.profbrune.com.br'},
+  sobre:      {c:'#3498D6', marca:true,  kick:'Idiomas com Prof. Brune', t:'Sobre o site da Prof. Brune', d:'Francês, chinês (mandarim) e português do Brasil, com revisão na hora certa.', u:'app.profbrune.com.br/sobre.html'},
+  fr:         {c:'#3498D6', kick:'Francês', t:'Aprenda francês online', d:'Lições curtas, áudio e revisão na hora certa. Crie sua conta grátis.', u:'app.profbrune.com.br/fr'},
+  zh:         {c:'#C0231F', kick:'Chinês (mandarim)', t:'Aprenda chinês online', d:'Hanzi, pinyin e áudio, com revisão na hora certa. Crie sua conta grátis.', u:'app.profbrune.com.br/zh'},
+  pt:         {c:'#009C3B', kick:'Brazilian Portuguese', t:'Learn Brazilian Portuguese online', d:'Short lessons, audio and smart review. Create your free account.', u:'app.profbrune.com.br/pt'},
+  aulas:      {c:'#E36BCA', marca:true,  kick:'Aulas particulares', t:'Aulas de francês com a Prof. Brune', d:'Conte um pouco sobre você e o seu objetivo com o francês.', u:'app.profbrune.com.br/aulas'},
+  'teste-fr': {c:'#3498D6', marca:true,  kick:'Teste grátis', t:'Descubra seu nível de francês', d:'Do A1 ao C1, em poucos minutos.', u:'app.profbrune.com.br/teste-de-nivelamento-fr'},
+  'teste-pt': {c:'#009C3B', kick:'Free test', t:'Find out your Portuguese level', d:'Brazilian Portuguese, A1 to C1, in a few minutes.', u:'app.profbrune.com.br/teste-de-nivelamento-pt'}
+};
+var P = PAGINAS[new URLSearchParams(location.search).get('k')];
+// "Prof. Brune" nunca quebra entre as duas palavras.
+['kick', 't', 'd'].forEach(function (c) { P[c] = P[c].replace(/Prof\. Brune/g, 'Prof.\u00a0Brune'); });
+document.body.style.setProperty('--c', P.c);
+document.body.innerHTML = '<div class="wrap"><div class="txt"><div class="kicker"><i></i>' + P.kick + '</div><h1>' + P.t + '</h1><p>' + P.d +
+  '</p></div><div class="foto"><img src="../../icons/brune-paris-480.jpg" alt=""></div></div><div class="selo"><img src="../../shared/brand/logo-mark.svg" alt=""></div>' +
+  '<div class="url">' + P.u + '</div><div class="bar' + (P.marca ? '' : ' site') + '"></div>';
+window.PAGINAS_OG = Object.keys(PAGINAS);
+</script></body></html>
