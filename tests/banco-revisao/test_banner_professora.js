@@ -101,7 +101,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     const codigoImp = await ev(() => {
       const teach = STATE.cards.filter(c => c.origin === 'teacher' && !String(c.id).endsWith('-b') && c.state === 'new' && !c.reps);
       window.__bank = teach.slice(0, 3).map((c, i) => ({ teacher_flashcard_id: c.rowId, import_key: 'k' + i, question: 'q' + i, answer: 'a' + i }));
-      supabaseClient.rpc = async (name) => name === 'get_my_bank_item_keys' ? { data: window.__bank, error: null } : { data: null, error: null };
+      window.__rpcs = []; supabaseClient.rpc = async (name, args) => { window.__rpcs.push({ name, args }); return name === 'get_my_bank_item_keys' ? { data: window.__bank, error: null } : { data: name === 'log_my_bank_brought' ? (args.p_items || []).length : null, error: null }; };
       const obj = { v: 1, t: Date.now(), e: [['k0', 3, '2099-01-09', 4], ['k1', 0, '2099-01-02', 1], ['nada', 2, '', 1]] };
       return 'PBP1.' + btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     });
@@ -122,6 +122,14 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     await shot('trazer-pronto');
     await page.click('#bank-progress-dialog [data-a="close"]');
     L('Trazer progresso: a janela fecha', await ev(() => !document.getElementById('bank-progress-dialog')));
+    // 185: o "Pronto" manda ao Banco quantas vezes ela viu cada item (inclui o que ficou na caixa 0); nada de resposta nem agendamento
+    const enviado = await ev(() => (window.__rpcs || []).filter(r => r.name === 'log_my_bank_brought'));
+    L('185: o Trazer progresso envia a contagem "vistas" uma vez, com os 2 itens (4 e 1 vezes)', enviado.length === 1 && enviado[0].args.p_items.map(x => x.seen).sort().join() === '1,4' && enviado[0].args.p_items.every(x => Number.isFinite(x.card_id)), enviado);
+    // P-077: com cartões da professora mas nenhum para hoje, a faixa some e o link continua na Revisão
+    await ev(() => { STATE.cards.filter(c => c.origin === 'teacher').forEach(c => { c.due = Date.now() + 30 * 86400000; if (c.state === 'new') { c.state = 'review'; c.reps = 1; c.fsrsReps = 1; c.stability = 6; c.difficulty = 5; c.lastReview = Date.now(); c.interval = 6; } }); switchTab('path'); switchTab('review'); });
+    await page.waitForTimeout(300);
+    L('P-077: sem cartão para hoje a faixa some', await ev(() => !document.getElementById('class-review-banner') && classReviewTodayCount() === 0));
+    L('P-077: o link "Trazer meu progresso" continua na Revisão, acima do resumo de hoje', await ev(() => { const l = document.getElementById('class-import-link'), w = document.getElementById('review-today-widget'); return !!l && !!w && l.nextSibling === w; }));
     await ctx.close();
   }
   await browser.close(); server.close();
