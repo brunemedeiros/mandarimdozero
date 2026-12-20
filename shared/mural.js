@@ -909,13 +909,17 @@ function wireMuralLinkBox(host, c){
         <input id="mural-link-${c.id}" class="profile-edit-input" readonly value="${escapeHTML(url)}"></div>
       <div class="tinv-link-actions">
         <button type="button" class="btn btn-primary tinv-small-btn" data-mural-link-copy>${t('tinvite.link.copy')}</button>
-        <a class="btn btn-secondary tinv-small-btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${t('tinvite.link.whatsapp')}</a>
+        <button type="button" class="btn btn-secondary tinv-small-btn" data-mural-link-share>${t('share.button')}</button>
         <button type="button" class="btn tinv-ghost tinv-small-btn" data-mural-link-reset>${t('tinvite.link.reset')}</button>
       </div>`;
     linkBox.querySelector('input').addEventListener('focus', (e) => e.target.select());
     linkBox.querySelector('[data-mural-link-copy]').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(url); showToast(t('tinvite.link.copied')); }
       catch (e) { const el = linkBox.querySelector('input'); el.focus(); el.select(); }
+    });
+    // Gaveta de compartilhar comum (shared/compartilhar.js, 2026-12-19).
+    linkBox.querySelector('[data-mural-link-share]').addEventListener('click', () => {
+      window.Compartilhar?.abrir({ url, texto: msg, titulo: t('mural.manage.link') + ': ' + c.name });
     });
     linkBox.querySelector('[data-mural-link-reset]').addEventListener('click', async () => {
       if (!confirm(t('tinvite.link.resetConfirm'))) return;

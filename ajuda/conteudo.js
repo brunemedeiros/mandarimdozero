@@ -44,6 +44,8 @@ const AJUDA = {
   ],
   // Cada pergunta: curta = resposta simples (2 a 4 linhas); artigo = slug do texto completo (opcional); ancora = id da seção no artigo.
   perguntas: [
+    { cat: 'novidades', q: 'Como mando um link pelo WhatsApp ou por QR code?', curta: 'Os botões de compartilhar do site abrem uma gaveta com WhatsApp, Copiar link, QR code e Mais opções. Nada é enviado antes de você tocar numa opção.', artigo: 'compartilhar-links',
+      en: { q: 'How do I send a link by WhatsApp or QR code?', curta: 'The site\'s share buttons open a panel with WhatsApp, Copy link, QR code and More options. Nothing is sent until you tap an option.' } },
     { cat: 'novidades', q: 'O que mudou na Meta de hoje?', curta: 'A meta diária agora tem duas partes: a lição nova e a revisão. Ela fica completa quando as duas estão feitas. Se não houver nada para revisar no dia, a revisão já conta como feita.', artigo: 'meta-licao-revisao',
       en: { q: 'What changed in Today\'s goal?', curta: 'The daily goal now has two parts: the new lesson and the review. It is complete when both are done. If there is nothing to review that day, the review already counts as done.' } },
     { cat: 'novidades', q: 'O que mudou no Mural?', curta: 'O Mural da professora abre numa tela inicial com as turmas e os alunos; o mural de cada aluna ganhou atalhos para a revisão, o caderno e a aula.', artigo: 'novo-mural',
@@ -80,6 +82,11 @@ const AJUDA = {
   ],
   // Textos completos. `simples` = "Em palavras simples" (resumo em linguagem comum, escrito por nós, mostrado ACIMA do texto do advogado).
   artigos: [
+    { slug: 'compartilhar-links', cat: 'novidades', titulo: 'Compartilhar links: WhatsApp, QR code e mais', arquivo: 'textos/compartilhar-links.html', estado: 'publicado', atualizado: '19 de dezembro de 2026',
+      simples: ['Os botões de compartilhar do site abrem uma gaveta com quatro opções: WhatsApp, Copiar link, QR code e Mais opções.', 'Nada é enviado antes de você tocar numa opção.'],
+      relacionados: ['cadastrar-alunos', 'novo-mural'],
+      en: { titulo: 'Sharing links: WhatsApp, QR code and more', arquivo: 'textos/compartilhar-links.en.html', atualizado: 'December 19, 2026',
+        simples: ['The site\'s share buttons open a panel with four options: WhatsApp, Copy link, QR code and More options.', 'Nothing is sent until you tap an option.'] } },
     { slug: 'novo-mural', cat: 'novidades', titulo: 'O novo Mural', arquivo: 'textos/novo-mural.html', estado: 'publicado', atualizado: '30 de novembro de 2026',
       simples: ['O Mural agora abre numa tela inicial com todas as turmas e alunos.', 'Para entrar num mural, toque no cartão ou escolha a turma ou o aluno no menu.', 'Os alunos de cada turma ficam na caixa Pessoas, dentro do mural da turma.'],
       relacionados: ['mural-da-aluna'],
