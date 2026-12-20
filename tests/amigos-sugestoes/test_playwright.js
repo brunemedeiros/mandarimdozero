@@ -110,7 +110,8 @@ async function run(browser, port, lang){
   check(`${L}: X fica como texto (fora da troca de ícones)`, await page.$$eval('.friend-suggest-x .emo', e => e.length) === 0);
   // X dispensa
   await page.click('#friends-suggest [data-suggest-dismiss="davi"]');
-  await page.waitForTimeout(150);
+  // o cartão sai da fileira animado (some em 0,15 s e o vão fecha em 0,3 s; animação de 2026-12-19, tests/animacoes/test_tres_telas.js)
+  await page.waitForTimeout(650);
   check(`${L}: X tira o cartão`, await page.$('#friends-suggest [data-suggest-row="davi"]') === null);
   const dis = await page.evaluate(() => window.__rpc.filter(r => r.name === 'dismiss_friend_suggestion').pop());
   check(`${L}: X chama dismiss_friend_suggestion`, dis && dis.args.p_user === 'davi', dis);
