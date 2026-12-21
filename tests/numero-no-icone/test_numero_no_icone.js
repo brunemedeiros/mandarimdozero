@@ -15,7 +15,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
 // Ganchos no código (guarda contra alguém tirar sem querer)
 const auth = fs.readFileSync(path.join(ROOT, 'shared/auth.js'), 'utf8');
 const estado = fs.readFileSync(path.join(ROOT, 'shared/core/estado-trilha-desafios.js'), 'utf8');
-check('saveState agenda a atualização do número', /async function saveState\(\)\{[\s\S]{0,400}scheduleAppIconCount\(\)/.test(auth));
+check('saveState agenda a atualização do número', /async function saveState\([^)]*\)\{[\s\S]{0,400}scheduleAppIconCount\(\)/.test(auth));
 check('sair da conta apaga o número', /SIGNED_OUT'\)\{[\s\S]{0,200}clearAppIconCount\(\)/.test(auth));
 check('fim do carregamento atualiza o número', /maybeShowReviewReminder\(\);\s*\n\s*if \(typeof updateAppIconCount === 'function'\) updateAppIconCount\(\)/.test(estado));
 
