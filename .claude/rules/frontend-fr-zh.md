@@ -123,6 +123,9 @@ paths:
 - **Fim da lição, Missões do dia e Revisão** (chip dos Desafios, competências da unidade, vocabulário da lição; caixa "Missões do dia";
   resumo e modos da Revisão; cartão da Revisão, Observação e botões de nota): CSS em `shared/licao-fim.css`, `shared/missoes-do-dia.css`,
   `shared/revisao-modos.css` e `shared/revisao-cartao-notas.css`, cada um ligado no ponto exato onde o trecho estava (3º `<style>`, etapa 6c).
+- **Topo, menu e lateral** (barra do topo, contadores da sequência e do XP, bandeiras e abas, barra de baixo do celular, menu lateral com as caixas
+  da direita, tela de Entrar, botão e menu do usuário, sino, Reportar): CSS em `shared/topo.css`, `shared/abas-bandeiras.css`, `shared/menu-lateral-barra.css`,
+  `shared/entrar-botao-usuario.css` e `shared/menu-sino-reportar.css`, ligados no ponto exato onde cada trecho estava (1º `<style>`, etapa 6b-1).
 - **Meta de estudo e comemorações** (tela da sequência, Plano de estudo, assistente da meta, lembrete de revisão, aviso de nova versão; toast de XP,
   conquista nova, confete, chama da sequência): CSS em `shared/meta-de-estudo.css` e `shared/comemoracoes.css`, ligados no meio do 4º `<style>` (etapa 5).
 - **Perfil, conta e Admin antigo** (perfil público, janelas Editar perfil e Reportar, Preferências, Configurações, preferências de notificação,
