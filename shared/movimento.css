@@ -481,3 +481,69 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
   .dictation-result .dictation-score-badge, .mov-acertou,
   .speed-score.mov-placar-pulou, .speed-hearts .heart-lost.mov-coracao-perdido{ animation:none !important; }
 }
+
+/* ==========================================================================
+   Cadastro, Aulas da aluna e sugestões de amigos (autora, 2026-12-19; prévia aprovada "animação no cadastro, nas Aulas e
+   nas sugestões de amigos", com a troca Lista | Calendário em deslize lateral). Vale para todos os sites: o cadastro fica
+   na página de entrada (index.html da raiz), que também carrega este arquivo. JS: movDeslizar, movClasseUmaVez e
+   movSairDaFila (movimento.js), index.html (cadastro), teacher-panel.js (Aulas) e friends.js (sugestões).
+   Só visual: sem janela de novidades. Registro: docs/historico/38-animacoes.md.
+   ========================================================================== */
+:root{
+  --mov-deslize-aba: 64px;    /* troca de aba dentro da tela (Lista | Calendário): anda bem visível (pedido da autora) */
+  --mov-deslize-curto: 28px;  /* passo do cadastro, mês do calendário */
+  --mov-mostrar-enviado: 800ms; /* sugestão de amigo: quanto o "✓ Pedido enviado!" fica à vista antes de o cartão sair */
+}
+@keyframes mov-vem-dir{ from{ opacity:0; translate: var(--mov-dx, var(--mov-deslize-curto)) 0; } }
+@keyframes mov-vem-esq{ from{ opacity:0; translate: calc(-1 * var(--mov-dx, var(--mov-deslize-curto))) 0; } }
+@keyframes mov-desce{ from{ opacity:0; translate:0 -6px; } }
+@keyframes mov-sobe-curto{ from{ opacity:0; translate:0 8px; } }
+@keyframes mov-luz-campo{ from{ box-shadow:0 0 0 0 color-mix(in srgb, var(--success) 45%, transparent); } to{ box-shadow:0 0 0 10px transparent; } }
+@keyframes mov-luz-vermelha{
+  from{ box-shadow:0 0 0 1px var(--danger, var(--error-red)), 0 0 0 0 color-mix(in srgb, var(--danger, var(--error-red)) 45%, transparent); }
+  to{ box-shadow:0 0 0 1px var(--danger, var(--error-red)), 0 0 0 10px transparent; }
+}
+@keyframes mov-some{ to{ opacity:0; scale:.9; } }
+@keyframes mov-fecha-vao{ from{ flex-basis: var(--mov-largura, 170px); } to{ flex-basis:0px; min-width:0; margin-inline-end: calc(-1 * var(--mov-vao, 0px)); padding-inline:0; border-width:0; } }
+
+/* Peças gerais (movDeslizar, movClasseUmaVez) */
+.mov-vem-dir{ animation: mov-vem-dir var(--mov-dur, var(--mov-revelar)) var(--mov-curva-entrar) both; }
+.mov-vem-esq{ animation: mov-vem-esq var(--mov-dur, var(--mov-revelar)) var(--mov-curva-entrar) both; }
+.mov-desce{ animation: mov-desce var(--mov-revelar) var(--mov-curva-entrar) both; }
+
+/* A1. Cadastro, troca de passo: o topo (Voltar, "Passo N de 3") fica parado, a barra anda do passo de antes até o novo
+   e o resto entra pela direita (seguir) ou pela esquerda (Voltar). --mov-de vem do index.html. */
+.gate-card:is(.mov-passo-ida, .mov-passo-volta){ overflow-x:clip; }
+.gate-card.mov-passo-ida > :not(.cad-topo):not(.cad-progress){ animation: mov-vem-dir var(--mov-revelar) var(--mov-curva-entrar) both; }
+.gate-card.mov-passo-volta > :not(.cad-topo):not(.cad-progress){ animation: mov-vem-esq var(--mov-revelar) var(--mov-curva-entrar) both; }
+.gate-card:is(.mov-passo-ida, .mov-passo-volta) .cad-progress > span{ animation: mov-meta-encher var(--mov-revelar-janela) var(--mov-curva-entrar) both; }
+
+/* A2. O @ conferido: o ❌/✅ carimba, a frase desce, as sugestões sobem uma depois da outra (--mov-i) e, livre, uma luz
+   verde curta passa pelo campo. Sem tremidinha. Só quando o resultado MUDA (não a cada letra). */
+.cad-campo.mov-arroba-novo .cad-arroba .st{ animation: mov-check-carimbo var(--mov-revelar-janela) var(--mov-curva-entrar) both; }
+.cad-campo.mov-arroba-novo .cad-msg{ animation: mov-desce var(--mov-revelar) var(--mov-curva-entrar) both; }
+.cad-campo.mov-arroba-novo .cad-sugestoes > button{ animation: mov-sobe-curto var(--mov-revelar) var(--mov-curva-entrar) both;
+  animation-delay: calc(var(--mov-toque) + var(--mov-i, 0) * 60ms); }
+.cad-campo.mov-arroba-novo .cad-arroba.ok .gate-input{ animation: mov-luz-campo var(--mov-cena) ease-out; }
+
+/* A3. Faltou marcar a caixinha da idade: uma luz vermelha curta sai da caixinha e o aviso desce. Sem tremidinha. */
+.cad-idade.is-invalid.mov-faltou{ animation: mov-luz-vermelha var(--mov-cena) ease-out; }
+
+/* B. Aulas da aluna: a lista que chega usa a cascata dos cartões (.mov-cartao); a troca Lista | Calendário, o mês e o dia
+   tocado usam .mov-vem-dir/.mov-vem-esq/.mov-desce. O deslize de 64 px não pode abrir rolagem lateral. */
+#my-class-logs-content{ overflow-x:clip; }
+.cal-cell.mov-dia-tocado{ animation: mov-pula var(--mov-revelar) ease-out; }
+
+/* C. Sugestões de amigos: "Adicionar" vira "✓ Pedido enviado!" (verde, o ✓ carimba) e o cartão sai da fileira;
+   o ✕ faz o cartão sair do mesmo jeito (movSairDaFila). */
+.friend-suggest-add.mov-enviado{ white-space:nowrap; font-size:12.5px; padding-inline:6px; background:var(--success-fill); color:var(--on-success-fill);
+  border-color:transparent; box-shadow: 0 var(--btn-depth, 4px) 0 color-mix(in srgb, var(--success-fill) 62%, #000); pointer-events:none; }
+.friend-suggest-add.mov-enviado .mov-check{ display:inline-block; animation: mov-check-carimbo var(--mov-revelar-janela) var(--mov-curva-entrar) both; }
+.mov-sai-da-fila{ overflow:hidden; pointer-events:none;
+  animation: mov-some var(--mov-menu-fecha) var(--mov-ease-in) both, mov-fecha-vao var(--mov-revelar-janela) var(--mov-curva-entrar) var(--mov-menu-fecha) both; }
+
+@media (prefers-reduced-motion: reduce){
+  .mov-vem-dir, .mov-vem-esq, .mov-desce, .gate-card.mov-passo-ida > *, .gate-card.mov-passo-volta > *,
+  .gate-card .cad-progress > span, .cad-campo.mov-arroba-novo *, .cad-idade.mov-faltou, .cal-cell.mov-dia-tocado,
+  .friend-suggest-add.mov-enviado .mov-check, .mov-sai-da-fila{ animation:none !important; }
+}
