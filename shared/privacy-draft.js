@@ -39,7 +39,7 @@ const PRIVACY_DRAFT = {
  ],
  [
   "li",
-  "Estudo: lições concluídas, cartões e a memória de cada um (quando revisar de novo), pontos (XP), dias estudados, sequência, conquistas, Decks e cartões próprios, e as imagens e áudios que você enviar para os cartões."
+  "Estudo: lições concluídas, cartões e a memória de cada um (quando revisar de novo), pontos (XP), dias estudados, sequência, conquistas, Decks e cartões próprios, e as imagens e áudios que você enviar para os cartões. Também a sua meta de estudo e, se você responder no começo, o que mais te trava no idioma (não saber por onde começar, esquecer o que aprende, travar na hora de falar ou falta de tempo). Usamos essa resposta só para ajustar o seu começo no site; ela fica no seu progresso e não vai para o Google Analytics."
  ],
  [
   "li",
@@ -48,10 +48,6 @@ const PRIVACY_DRAFT = {
  [
   "li",
   "Uso do site: telas e ações usadas, tipo de aparelho, navegador, sistema e um identificador da sessão. Usamos para melhorar o site e entender o que funciona."
- ],
- [
-  "li",
-  "Guardado só no seu aparelho: o login, o idioma, o tema, as preferências e marcas para as animações não se repetirem (por exemplo, o dia (ou a missão em dupla) em que uma animação já tocou e a lista das conquistas que você já viu no Perfil, ligada ao número da sua conta, sem nome nem e-mail). Isso fica no navegador e não é enviado ao site. A lista completa está na página Privacidade: cookies e medição de visitas (app.profbrune.com.br/privacidade-cookies.html)."
  ],
  [
   "li",

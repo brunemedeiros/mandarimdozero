@@ -278,8 +278,8 @@ Aprovados pela autora como na prévia (antes x depois), sem janela de novidades;
   196/196, faixa da professora 121/121, Alunos 292/292 e cadastro 67/67, chaves do Banco 5/5, missões do dia 33/33, missões animadas
   61/61, i18n 2335/2341 (as 6 falhas, `review.panel.tag*` e "bloco CSS de Amigos", são iguais na `main`), CSP 12/12, gerador do pt
   1/1, pacote 39/39, cadastro 71/71, paridade do CSS dos Desafios 25/25. Paridade dos Desafios (cenas) 1686/2333 depois de mesclar a
-  `main` de 2026-12-10: a `main` sozinha dá 1684/2333 (o estado salvo ganhou `dailyLessonsGoal`/`dailyLessonsLog` em outra
-  conversa e o teste ainda não conhece); as 2 a menos são o "Copiar e-mail" que este PR resolveu. Não rodados: `run.sh` (Postgres local).
+  `main` de 2026-12-10: a `main` sozinha dá 1684/2333 (o estado salvo ganhou o campo `studyGoal.blocker` do Plano de estudo
+  na entrada e o teste ainda não conhecia; corrigido pelo commit d6269d6d, ver a seção abaixo); as 2 a menos são o "Copiar e-mail" que este PR resolveu. Não rodados: `run.sh` (Postgres local).
 
 ## Paridade "antes x depois" vermelha na `main` 20b1ce0 (2026-12-12)
 Quatro testes de `tests/paridade-sites/` falhavam na `main` sem nenhuma mudança local: Desafios 1686/2333, Ditados 784/807,
@@ -287,8 +287,9 @@ Conjugação 332/344, Módulos e níveis 86/91.
 - **Causa única (mudança de propósito, não defeito):** o "Plano de estudo na entrada" (commit 3a001404, decisões da autora em
   2026-11-28 e 2026-12-04, `docs/onboarding-plano-entrada.md`, na `main` desde 2026-12-10) pôs no estado da aluna o campo novo
   `studyGoal.blocker` ("o que mais te trava", `null` para quem pulou ou já tinha conta). O estado salvo entra em quase toda cena dos
-  quatro testes, então uma linha nova virou centenas de falhas. Correção do registro acima ("o estado salvo ganhou
-  `dailyLessonsGoal`/`dailyLessonsLog`"): esses dois campos já existiam no commit de referência; a diferença era só o `blocker`.
+  quatro testes, então uma linha nova virou centenas de falhas. O registro acima chegou a culpar
+  `dailyLessonsGoal`/`dailyLessonsLog` (frase corrigida em 2026-12-19): esses dois campos já existiam no commit de referência; a
+  diferença era só o `blocker`.
 - **Neutralização** (regra dos Desafios em `.claude/rules/frontend-fr-zh.md`): `tests/paridade-sites/plano-entrada-neutro.js`
   (`semBlocker`, com data e motivo) tira o campo dos dois lados no `norm` de cada um dos quatro testes; a comparação continua inteira.
 - **Resultado:** Desafios 2333/2333, Ditados 807/807, Conjugação 344/344, Módulos e níveis 91/91; os outros 17 testes da pasta
