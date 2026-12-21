@@ -476,3 +476,45 @@ function movPlacarRapido(el, s){
   const coracao = el.querySelectorAll('.speed-hearts > span')[s.hearts];
   if (coracao && s.hearts < ant.vidas) coracao.classList.add('mov-coracao-perdido');
 }
+
+/* ==========================================================================
+   Cadastro, Aulas da aluna e sugestões de amigos (autora, 2026-12-19; prévia aprovada "animação no cadastro, nas Aulas e nas
+   sugestões de amigos", com a troca Lista | Calendário em deslize lateral). Desenho em movimento.css. A página de entrada
+   (index.html da raiz, onde fica o cadastro) também carrega este arquivo. Registro: docs/historico/38-animacoes.md.
+   ========================================================================== */
+// Põe uma classe de animação e tira quando a animação DO PRÓPRIO elemento termina (para poder tocar de novo depois).
+function movClasseUmaVez(el, cls){
+  if (!el || movCalmo()) return;
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  const fim = (e) => { if (e.target !== el) return; el.classList.remove(cls); el.removeEventListener('animationend', fim); };
+  el.addEventListener('animationend', fim);
+}
+// Conteúdo novo entra deslizando do lado para onde a pessoa "foi": 'dir' (aba/mês/passo seguinte) ou 'esq' (anterior).
+// tipo 'aba' anda 64 px em 0,3 s (troca Lista | Calendário, pedido da autora: bem visível); o resto, 28 px em 0,25 s.
+// Para quando a animação é dos FILHOS (o elemento em si não anima, então não há animationend nele): a classe fica um tempo e sai.
+function movClassePorUmTempo(el, cls, ms){
+  if (!el || movCalmo()) return;
+  clearTimeout(el['__mov_' + cls]);
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  el['__mov_' + cls] = setTimeout(() => el.classList.remove(cls), ms || 900);
+}
+function movDeslizar(els, lado, tipo){
+  if (movCalmo()) return;
+  const lista = (els && typeof els.length === 'number') ? [...els] : [els];
+  lista.filter(Boolean).forEach(el => {
+    if (tipo === 'aba'){ el.style.setProperty('--mov-dx', 'var(--mov-deslize-aba)'); el.style.setProperty('--mov-dur', 'var(--mov-revelar-janela)'); }
+    movClasseUmaVez(el, lado === 'esq' ? 'mov-vem-esq' : 'mov-vem-dir');
+  });
+}
+// Cartão de uma fileira (sugestões de amigos) sai: encolhe e esmaece, e o espaço fecha para os vizinhos deslizarem.
+// depois() roda quando o cartão já saiu (ou na hora, para quem pediu menos movimento).
+function movSairDaFila(card, depois){
+  const fim = () => { if (card && card.isConnected) card.remove(); if (typeof depois === 'function') depois(); };
+  if (!card || movCalmo()){ fim(); return; }
+  const fila = card.parentElement;
+  const vao = fila ? (parseFloat(getComputedStyle(fila).columnGap) || 0) : 0;
+  card.style.setProperty('--mov-largura', card.getBoundingClientRect().width + 'px');
+  card.style.setProperty('--mov-vao', vao + 'px');
+  card.classList.add('mov-sai-da-fila');
+  setTimeout(fim, movMs('--mov-menu-fecha', 150) + movMs('--mov-revelar-janela', 300) + 30);
+}
