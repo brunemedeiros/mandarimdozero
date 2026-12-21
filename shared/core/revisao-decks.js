@@ -234,22 +234,49 @@ function buildClassReviewBanner(variant){
   return el;
 }
 
-// Opção B (autora, 2026-12-21): aluna que TEM cartões da professora, mas nenhum para hoje, vê na Revisão uma linha discreta
-// "Cartões da sua professora: nada para hoje · Ver os cartões", que leva ao Aluno > Revisão. Antes a faixa sumia e nada na
-// Revisão lembrava que esses cartões existem. Sem cartão da professora (ou com cartões para hoje, quando a faixa aparece): null.
-function buildClassReviewQuietLine(){
-  let has = false;
-  try { has = classReviewPool().length > 0 && classReviewTodayCount() === 0; } catch (e) { has = false; }
-  if (!has) return null;
+// Opção A (autora, 2026-12-21; trocou a B no mesmo dia): quem tem cartões da professora vê SEMPRE, no topo da Revisão, o bloco
+// "Cartões da sua professora" com Novo, Aprendendo e Revisar do dia e o botão "Revisar (N)". Sem nada para hoje, diz "Tudo em dia!" e
+// quando é a próxima revisão. Os cartões continuam fora do "Estudar tudo" e da tabela de Decks (regra de 2026-10-14). No Estudo fica a
+// caixinha de sempre (buildClassReviewBanner('trail'), só com cartões para hoje). Sem cartão da professora: null.
+function buildClassReviewBlock(){
+  let pool = [];
+  try { pool = classReviewPool(); } catch (e) { pool = []; }
+  if (!pool.length) return null;
+  const queue = getStudyQueue(pool, { scope: 'due', newCardsLimit: STATE.studySettings.newCardsPerDay });
+  const split = { new: 0, learning: 0, review: 0 };
+  queue.forEach(c => { split[cardStudyBucket(c)]++; });
+  const n = queue.length;
+  const num = (v, cls, label) => `<div class="review-today-col"><div class="review-today-count ${v ? cls : 'is-zero'}">${v}</div><div class="review-today-col-label">${escapeHTML(label)}</div></div>`;
+  const title = t('classBlock.title');
   const el = document.createElement('div');
-  el.className = 'class-review-quiet';
-  el.innerHTML = `<div class="crb-ico" aria-hidden="true">👩‍🏫</div><span class="crq-txt">${escapeHTML(t('classBanner.quiet'))}</span>
-    <button type="button" class="crq-link">${escapeHTML(t('classBanner.quietLink'))} →</button>`;
-  el.querySelector('.crq-link').addEventListener('click', () => {
-    if (typeof STUDENT_PANEL_STATE !== 'undefined') STUDENT_PANEL_STATE.section = 'revisao';
-    if (typeof switchTab === 'function') switchTab('student-panel');
-  });
+  el.className = 'class-review-banner class-review-block';
+  el.setAttribute('role', 'region');
+  el.setAttribute('aria-label', title);
+  el.innerHTML = `<div class="crb-head"><div class="crb-ico" aria-hidden="true">👩‍🏫</div><div class="crb-txt"><strong>${escapeHTML(title)}</strong><span>${escapeHTML(tp('classBlock.sub', pool.length === 1 ? 1 : 2, { n: pool.length }))}</span></div></div>
+    <div class="review-today-strip">
+      <div class="review-today-split" aria-label="${escapeHTML(t('review.today.aria', { new: split.new, learning: split.learning, review: split.review }))}">${num(split.new, 'is-new', t('review.count.new'))}${num(split.learning, 'is-learning', t('review.count.learning'))}${num(split.review, 'is-review', t('review.count.review'))}</div>
+      <div class="review-today-go">${n
+        ? `<button type="button" class="btn btn-primary crb-cta">${escapeHTML(t('studentPanel.review.start', { n }))}</button>`
+        : `<span class="review-today-done">${escapeHTML(t('classBlock.upToDate'))} <span class="crb-next">${escapeHTML(classReviewNextText(pool))}</span></span>`}</div>
+    </div>`;
+  const cta = el.querySelector('.crb-cta');
+  if (cta){
+    cta.addEventListener('click', () => startClassReviewSession());
+    if (typeof movLuzDoDia === 'function') movLuzDoDia(cta, 'professora', 'revisao');
+  }
   return el;
+}
+// "Próxima revisão: amanhã / em N dias" do bloco sem nada para hoje. Cartão novo que ficou de fora pelo limite do dia entra amanhã;
+// senão vale o vencimento mais próximo (contado em dias do calendário).
+function classReviewNextText(pool){
+  if (pool.some(c => cardStudyBucket(c) === 'new')) return t('classBlock.nextTomorrow');
+  const dues = pool.map(c => Number(c.due)).filter(d => Number.isFinite(d) && d > 0);
+  if (!dues.length) return '';
+  const day = ts => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  const days = Math.round((day(Math.min(...dues)) - day(Date.now())) / 86400000);
+  if (days <= 0) return t('classBlock.nextToday');
+  if (days === 1) return t('classBlock.nextTomorrow');
+  return tp('classBlock.nextDays', 2, { n: days });
 }
 
 // Fase 2 da trilha: cartão "Continuar" no topo. Fonte única = nextTrailItem
@@ -650,6 +677,11 @@ function reviewPoolHasStudyCards(pool){
 function classBannerVisible(){
   try { return classReviewTodayCount() > 0; } catch (e) { return false; }
 }
+// O bloco dos cartões da professora está na Revisão (opção A: sempre que há cartões dela, mesmo sem nada para hoje). Com ele na
+// tela, o botão geral não pode dizer "Estudar tudo": não inclui os cartões dela.
+function classBlockVisible(){
+  try { return classReviewPool().length > 0; } catch (e) { return false; }
+}
 
 function renderReviewTodayWidget(){
   const wrap = document.getElementById('review-today-widget');
@@ -671,7 +703,7 @@ function renderReviewTodayWidget(){
       </div>
       <div class="review-today-go">
         ${trueCount ? `<button class="btn btn-secondary review-short-btn" id="review-short-btn" title="${escapeHTML(t('review.today.shortTitle'))}">${escapeHTML(t('review.today.short'))}</button>
-        <button class="btn btn-primary review-study-all-btn" id="review-study-all-btn">${escapeHTML(t(classBannerVisible() ? (reviewPoolHasStudyCards(pool) ? 'review.today.studyPath' : 'review.today.studyMyDecks') : 'review.today.studyAll', { n: trueCount }))}</button>`
+        <button class="btn btn-primary review-study-all-btn" id="review-study-all-btn">${escapeHTML(t(classBlockVisible() ? (reviewPoolHasStudyCards(pool) ? 'review.today.studyPath' : 'review.today.studyMyDecks') : 'review.today.studyAll', { n: trueCount }))}</button>`
         : `<span class="review-today-done">${escapeHTML(t(classBannerVisible() ? 'review.today.onlyTeacher' : 'review.today.upToDate'))}</span>`}
       </div>
     </div>
@@ -717,14 +749,13 @@ function renderReviewModeSelect(){
     const oldLink = document.getElementById('class-import-link');
     if (oldLink) oldLink.remove();
     // Faixa com cartões para hoje; sem nada para hoje, a linha discreta (opção B, 2026-12-21). Uma só, nunca as duas.
-    document.getElementById('class-review-quiet')?.remove();
-    const full = buildClassReviewBanner('review');
-    if (full) full.id = 'class-review-banner';
-    const banner = full || buildClassReviewQuietLine();
-    if (banner && !full) banner.id = 'class-review-quiet';
-    if (banner) widgetEl.parentNode.insertBefore(banner, widgetEl);
-    // "Trazer meu progresso" (shared/progresso-trazer.js): link pequeno sob a faixa ou sob a linha. P-077: aparece também
-    // quando as duas somem; nesse caso fica logo acima do resumo de hoje.
+    // Bloco fixo dos cartões da professora (opção A, 2026-12-21): aparece sempre que ela tem cartões, com ou sem nada para hoje.
+    const banner = buildClassReviewBlock();
+    if (banner){ banner.id = 'class-review-banner'; widgetEl.parentNode.insertBefore(banner, widgetEl); }
+    // Só cartões da professora (nada da trilha nem dos Meus Decks, como no /pt sem cartões próprios): o resumo geral ficaria
+    // zerado logo abaixo do bloco, repetindo-o; some até haver o que estudar fora dos cartões dela.
+    widgetEl.style.display = banner && !eligibleReviewPool().length ? 'none' : '';
+    // "Trazer meu progresso" (shared/progresso-trazer.js): link pequeno sob o bloco. P-077: sem o bloco, logo acima do resumo de hoje.
     const imp = typeof buildBankProgressLink === 'function' ? buildBankProgressLink() : null;
     if (imp) widgetEl.parentNode.insertBefore(imp, banner ? banner.nextSibling : widgetEl);
   }

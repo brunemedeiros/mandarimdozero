@@ -33,7 +33,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     // sem cartões da professora: nenhuma faixa
     await ev(() => { switchTab('review'); });
     await page.waitForTimeout(300);
-    L('Revisão sem cartões da professora: nenhuma faixa nem a linha "nada para hoje"', await ev(() => !document.getElementById('class-review-banner') && !document.getElementById('class-review-quiet')));
+    L('Revisão sem cartões da professora: nenhum bloco da professora, botão geral "Estudar tudo"', await ev(() => !document.getElementById('class-review-banner') && (!document.getElementById('review-study-all-btn') || document.getElementById('review-study-all-btn').textContent.trim().startsWith(t('review.today.studyAll', { n: 0 }).replace(/\s*\(0\)$/, '')))));
     await ev(() => { switchTab('path'); });
     await page.waitForTimeout(300);
     L('Estudo sem cartões da professora: sem linha dupla e sem caixa extra', await ev(() => !document.querySelector('.trail-continue-row') && !document.querySelector('.tc-teacher')));
@@ -50,8 +50,8 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     }, [lang]);
     await page.waitForTimeout(300);
     L('há cartões da professora para hoje', n >= 1, n);
-    const rv = await ev(() => { const b = document.getElementById('class-review-banner'), w = document.getElementById('review-today-widget'); return { has: !!b, txt: b ? b.textContent : '', before: !!b && !!(b.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING), btn: b ? b.querySelector('.crb-cta').offsetHeight : 0, ov: document.documentElement.scrollWidth <= window.innerWidth + 1 }; });
-    L('Revisão: faixa com o número certo, acima do resumo, botão de 44px, sem rolagem lateral', rv.has && rv.txt.includes(String(n)) && rv.before && rv.btn >= 44 && rv.ov, rv);
+    const rv = await ev(() => { const b = document.getElementById('class-review-banner'), w = document.getElementById('review-today-widget'); return { has: !!b, block: !!b && b.classList.contains('class-review-block') && b.querySelectorAll('.review-today-count').length === 3 && b.textContent.includes(t('classBlock.title')), txt: b ? b.textContent : '', before: !!b && !!(b.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING), btn: b ? b.querySelector('.crb-cta').offsetHeight : 0, ov: document.documentElement.scrollWidth <= window.innerWidth + 1 }; });
+    L('Revisão (opção A): bloco "Cartões da sua professora" com Novo/Aprendendo/Revisar, número certo, acima do resumo, botão de 44px, sem rolagem lateral', rv.has && rv.block && rv.txt.includes(String(n)) && rv.before && rv.btn >= 44 && rv.ov, rv);
     await shot('revisao');
     L('Revisão: com a faixa, o botão geral vira "Estudar a trilha"', await ev(() => { const b = document.getElementById('review-study-all-btn'); return !!b && b.textContent.trim().startsWith(t('review.today.studyPath', { n: 0 }).replace(/\s*\(0\)$/, '')); }));
     // categorias (2026-12-01, v2): a faixa fica só com o total; os chips ficam DENTRO da sessão
@@ -138,18 +138,16 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     // 185: o "Pronto" manda ao Banco quantas vezes ela viu cada item (inclui o que ficou na caixa 0); nada de resposta nem agendamento
     const enviado = await ev(() => (window.__rpcs || []).filter(r => r.name === 'log_my_bank_brought'));
     L('185: o Trazer progresso envia a contagem "vistas" uma vez, com os 2 itens (4 e 1 vezes)', enviado.length === 1 && enviado[0].args.p_items.map(x => x.seen).sort().join() === '1,4' && enviado[0].args.p_items.every(x => Number.isFinite(x.card_id)), enviado);
-    // P-077: com cartões da professora mas nenhum para hoje, a faixa some e o link continua na Revisão
-    await ev(() => { STATE.cards.filter(c => c.origin === 'teacher').forEach(c => { c.due = Date.now() + 30 * 86400000; if (c.state === 'new') { c.state = 'review'; c.reps = 1; c.fsrsReps = 1; c.stability = 6; c.difficulty = 5; c.lastReview = Date.now(); c.interval = 6; } }); switchTab('path'); switchTab('review'); });
+    // Opção A (2026-12-21): com cartões da professora mas nenhum para hoje, o bloco FICA, com "Tudo em dia!" e a próxima revisão
+    await ev(() => { STATE.cards.filter(c => c.origin === 'teacher').forEach(c => { c.due = Date.now() + 3 * 86400000; if (c.state === 'new') { c.state = 'review'; c.reps = 1; c.fsrsReps = 1; c.stability = 6; c.difficulty = 5; c.lastReview = Date.now(); c.interval = 6; } }); switchTab('path'); switchTab('review'); });
     await page.waitForTimeout(300);
-    L('P-077: sem cartão para hoje a faixa some', await ev(() => !document.getElementById('class-review-banner') && classReviewTodayCount() === 0));
-    L('P-077: o link "Trazer meu progresso" continua na Revisão, logo abaixo da linha "nada para hoje" e acima do resumo', await ev(() => { const q = document.getElementById('class-review-quiet'), l = document.getElementById('class-import-link'), w = document.getElementById('review-today-widget'); return !!q && !!l && !!w && q.nextSibling === l && l.nextSibling === w; }));
-    // Opção B (2026-12-21): com cartões da professora e nada para hoje, uma linha discreta leva ao Aluno > Revisão.
-    const quiet = await ev(() => { const q = document.getElementById('class-review-quiet'); if (!q) return null; const b = q.querySelector('.crq-link'); return { txtOk: q.textContent.includes(t('classBanner.quiet')) && q.textContent.includes(t('classBanner.quietLink')), txt: q.textContent, h: b.offsetHeight, one: document.querySelectorAll('#class-review-quiet, #class-review-banner').length, ov: document.documentElement.scrollWidth <= window.innerWidth + 1, h2: q.offsetHeight }; });
-    L('Opção B: linha "nada para hoje" com "Ver os cartões" (44px), uma só, sem rolagem lateral', quiet && quiet.txtOk && quiet.h >= 44 && quiet.one === 1 && quiet.ov, quiet);
+    const zero = await ev(() => { const b = document.getElementById('class-review-banner'); if (!b) return null; return { n: classReviewTodayCount(), cta: !!b.querySelector('.crb-cta'), txt: b.textContent, ok: b.textContent.includes(t('classBlock.upToDate')) && b.textContent.includes(tp('classBlock.nextDays', 2, { n: 3 })), zeros: [...b.querySelectorAll('.review-today-count')].every(x => x.textContent.trim() === '0'), ov: document.documentElement.scrollWidth <= window.innerWidth + 1 }; });
+    L('opção A: sem cartão para hoje o bloco continua, com 0 0 0, "Tudo em dia!" e "Próxima revisão: em 3 dias", sem botão', zero && zero.n === 0 && zero.ok && zero.zeros && !zero.cta && zero.ov, zero);
     await shot('nada-para-hoje');
-    await page.click('#class-review-quiet .crq-link');
-    await page.waitForTimeout(300);
-    L('Opção B: "Ver os cartões" abre Aluno > Revisão', await ev(() => document.getElementById('app').dataset.activeTab === 'student-panel' && STUDENT_PANEL_STATE.section === 'revisao'));
+    L('P-077: o link "Trazer meu progresso" continua logo abaixo do bloco', await ev(() => { const b = document.getElementById('class-review-banner'), l = document.getElementById('class-import-link'); return !!b && !!l && b.nextSibling === l; }));
+    L('opção A: com o bloco na tela, o botão geral nunca diz "Estudar tudo" (não inclui os cartões dela)', await ev(() => { const b = document.getElementById('review-study-all-btn'); return !b || !b.textContent.trim().startsWith(t('review.today.studyAll', { n: 0 }).replace(/\s*\(0\)$/, '')); }));
+    const amanha = await ev(() => { const c = STATE.cards.find(x => x.origin === 'teacher'); const keep = c.due; c.due = Date.now() + 86400000; const txt = classReviewNextText(classReviewPool()); c.due = keep; return txt === t('classBlock.nextTomorrow'); });
+    L('opção A: vencimento mais próximo amanhã = "Próxima revisão: amanhã"', amanha);
     await ctx.close();
   }
   await browser.close(); server.close();

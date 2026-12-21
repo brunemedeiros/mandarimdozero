@@ -80,7 +80,8 @@ const TEACHER_ROWS = [
     await shot('estudo');
     await ev(() => switchTab('review'));
     await page.waitForTimeout(350);
-    L('Revisão: faixa da professora', await ev(() => !!document.getElementById('class-review-banner')));
+    L('Revisão: bloco dos cartões da professora (opção A)', await ev(() => !!document.querySelector('#class-review-banner.class-review-block')));
+    L('Revisão: só cartões da professora, o resumo geral zerado some (não repete o bloco)', await ev(() => getComputedStyle(document.getElementById('review-today-widget')).display === 'none'));
     // 2026-12-21: o /pt não tem trilha; com a faixa e um cartão próprio para hoje, o botão geral diz "Study my decks"
     // (antes dizia "Study the path").
     const geral = await ev(() => {
@@ -90,6 +91,7 @@ const TEACHER_ROWS = [
       const b = document.getElementById('review-study-all-btn');
       return { txt: b ? b.textContent.trim() : null, want: t('review.today.studyMyDecks', { n: 0 }).replace(/\s*\(0\)$/, ''), path: t('review.today.studyPath', { n: 0 }).replace(/\s*\(0\)$/, '') };
     });
+    L('Revisão: com um cartão próprio, o resumo geral volta', await ev(() => getComputedStyle(document.getElementById('review-today-widget')).display !== 'none'));
     L('Revisão: sem trilha, o botão geral diz "Study my decks" (nunca "Study the path")', !!geral.txt && geral.txt.startsWith(geral.want) && !geral.txt.startsWith(geral.path), geral);
     await shot('revisao');
     await page.click('#class-review-banner .crb-cta');

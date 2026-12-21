@@ -3211,8 +3211,12 @@ window.I18N_CATALOG['en'] = {
   'classBanner.sub': 'From your latest classes', // ALTA
   'classBanner.subReview': 'From your latest classes. A few minutes keeps everything fresh.', // ALTA
   'classBanner.cta': 'Review now ({n})', // ALTA
-  'classBanner.quiet': "Your teacher's cards: nothing due today", // ALTA -- 2026-12-21
-  'classBanner.quietLink': 'See them', // ALTA -- 2026-12-21
+  'classBlock.title': "Your teacher's cards", // ALTA -- 2026-12-21, opção A
+  'classBlock.sub': { one: 'Made from your lessons ({n} card)', other: 'Made from your lessons ({n} cards)' }, // ALTA
+  'classBlock.upToDate': 'All caught up!', // ALTA
+  'classBlock.nextToday': 'Next review: later today', // ALTA
+  'classBlock.nextTomorrow': 'Next review: tomorrow', // ALTA
+  'classBlock.nextDays': { one: 'Next review: in {n} day', other: 'Next review: in {n} days' }, // ALTA
   'progImp.link': 'Bring my progress from the old study page', // ALTA
   'progImp.linkDone': 'Progress brought on {d}. Bring it again', // ALTA
   'progImp.title': 'Bring my progress', // ALTA
