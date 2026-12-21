@@ -9,7 +9,7 @@ window.APP_IDENTITY = {
   },
   "apps": {
     "fr": {
-      "description": "Aprenda francês com Prof. Brune",
+      "description": "Aprenda francês com lições curtas, áudio e revisão na hora certa. Crie sua conta grátis.",
       "themeColor": "#3498D6",
       "backgroundColor": "#FAF5EA",
       "name": "Francês com Prof. Brune",
@@ -17,7 +17,7 @@ window.APP_IDENTITY = {
       "manifestLang": "pt-BR"
     },
     "zh": {
-      "description": "Aprenda chinês (mandarim) com Prof. Brune",
+      "description": "Aprenda chinês (mandarim) com hanzi, pinyin, áudio e revisão na hora certa. Crie sua conta grátis.",
       "themeColor": "#C0231F",
       "backgroundColor": "#FBF4E8",
       "name": "Chinês com Prof. Brune",
@@ -25,7 +25,7 @@ window.APP_IDENTITY = {
       "manifestLang": "pt-BR"
     },
     "pt": {
-      "description": "Learn Brazilian Portuguese with Prof. Brune",
+      "description": "Learn Brazilian Portuguese with short lessons, audio and smart review. Create your free account.",
       "themeColor": "#009C3B",
       "backgroundColor": "#FAF5EA",
       "name": "Portuguese with Prof. Brune",

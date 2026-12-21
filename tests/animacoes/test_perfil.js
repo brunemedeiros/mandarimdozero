@@ -93,6 +93,29 @@ async function site(browser, port, s){
     await abrirPerfil(page);
     e = await page.evaluate(estado);
     check(`${s}: trocar o idioma do site não faz as conquistas parecerem novas`, e.novos.length === 0, e);
+    // P-164 e P-165 (revisão diária, 2026-12-17): a marca leva o número da conta, nunca o e-mail; o Perfil aberto antes de o
+    // progresso chegar (nenhuma conquista) não grava a lista vazia, senão todas pareceriam novas depois.
+    const v = await page.evaluate(() => {
+      const antes = CURRENT_USER;
+      CURRENT_USER = { id: 'conta-vazia', email: 'aluna@exemplo.com' };
+      const chave = movSelosChave();
+      const r1 = movSelosNovos([]);
+      const gravouVazia = localStorage.getItem(chave);
+      const selos = [...document.querySelectorAll('#profile-content .selos-pagina:not(.is-locked-preview) > .selo')];
+      const r2 = movSelosNovos(selos);
+      const gravou = JSON.parse(localStorage.getItem(chave) || 'null');
+      CURRENT_USER = antes;
+      return { chave, r1: r1.length, gravouVazia, r2: r2.length, n: selos.length, gravou: gravou && gravou.length };
+    });
+    check(`${s}: a marca das conquistas vistas leva o número da conta, sem e-mail`, v.chave === `mov-selos-vistos:${s}:conta-vazia`, v);
+    check(`${s}: Perfil sem conquista (progresso ainda chegando) não grava a lista vazia`, v.r1 === 0 && v.gravouVazia === null, v);
+    check(`${s}: quando o progresso chega, nenhuma conquista parece nova e a lista é gravada`, v.n > 0 && v.r2 === 0 && v.gravou === v.n, v);
+    // Marca antiga com e-mail no nome (até 2026-12-17) é apagada ao abrir o site; a de número fica.
+    await page.evaluate((s) => { localStorage.setItem(`mov-selos-vistos:${s}:aluna@exemplo.com`, '[]'); localStorage.setItem(`mov-selos-vistos:${s}:conta-2`, '[]'); }, s);
+    await page.reload();
+    await page.waitForFunction(() => typeof movSelosChave === 'function', null, { timeout: 20000 });
+    const marcas = await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mov-selos-vistos:')));
+    check(`${s}: a marca antiga com e-mail é apagada ao abrir o site`, !marcas.some(k => k.includes('@')) && marcas.includes(`mov-selos-vistos:${s}:conta-2`), marcas);
     check(`${s}: sem erro na página`, errors.length === 0, errors);
     await ctx.close();
   }

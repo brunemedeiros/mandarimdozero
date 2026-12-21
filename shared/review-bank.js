@@ -8,7 +8,7 @@
 const RB = {
   ready: false, loading: false,
   students: [], settings: { auto_generate: true, manual_markdown: '' }, links: [], classrooms: [],
-  summary: null, itemsBy: {}, reviewsBy: {}, recapBy: {}, reqBy: {},
+  summary: null, itemsBy: {}, reviewsBy: {}, recapBy: {}, reqBy: {}, broughtBy: {},
   view: 'students', tab: 'aulas', recapOpen: false, cur: null, filter: 'pendente', type: '', q: '', limit: 60,
   editingId: null, adding: false, studentForm: null, manualEditing: false, importPlan: null, importOpen: false,
   sel: {}, moving: null, deleting: null, merge: null, openFor: null,
@@ -89,6 +89,11 @@ async function rbLoadStudentData(id){
     RB.reqBy[id] = rq && !rq.error && rq.data ? rq.data : [];
   } catch (e) { RB.reqBy[id] = []; }
   RB.reviewsBy[id] = reviews || [];
+  // 185: quantas vezes a aluna viu cada item antes de trazer o progresso; banco sem a migration = sem a contagem.
+  try {
+    const br = await supabaseClient.from('review_bank_brought').select('item_id,seen_before').eq('bank_student_id', id);
+    RB.broughtBy[id] = br && !br.error && br.data ? Object.fromEntries(br.data.map(r => [r.item_id, r.seen_before])) : {};
+  } catch (e) { RB.broughtBy[id] = {}; }
   RB.recapBy[id] = (recaps && recaps.data && recaps.data[0]) || null;
   const s = RB.summary[id] = { total: items.length, pendente: 0, aprovado: 0, cortado: 0 };
   items.forEach(i => { s[i.status]++; });
@@ -204,7 +209,7 @@ async function rbImportRunNow(btn){
   if (!r.ok){ if (msg) msg.textContent = rbt('imp.errRun') + ' ' + r.error; btn.disabled = false; return; }
   const keep = RB.cur;
   await rbLoadBase();
-  RB.itemsBy = {}; RB.reviewsBy = {}; RB.recapBy = {}; RB.overview.data = null;
+  RB.itemsBy = {}; RB.broughtBy = {}; RB.reviewsBy = {}; RB.recapBy = {}; RB.overview.data = null;
   RB.cur = RB.students.find(x => x.id === keep) ? keep : ((RB.students.find(x => x.status !== 'arquivado') || RB.students[0] || {}).id || null);
   if (RB.cur) await rbLoadStudentData(RB.cur);
   RB.importPlan = null; RB.importOpen = false;
@@ -250,7 +255,7 @@ function rbStudentPanelHTML(s){
   // Ao abrir outro aluno, volta para Pendentes (ou o 1º filtro com itens); filtro que ficou com 0 pula para o próximo com itens.
   if (its && RB.filterFor !== s.id){ RB.filterFor = s.id; RB.filter = 'pendente'; }
   if (its && its.length && !fCount(RB.filter)) RB.filter = ['pendente', 'aprovado', 'cortado'].find(f => fCount(f)) || 'todos';
-  const hasReviews = !!(RB.reviewsBy[s.id] || []).length;
+  const hasReviews = !!(RB.reviewsBy[s.id] || []).length || rbBroughtTotal(s.id) > 0;
   if (RB.tab === 'desempenho' && RB.reviewsBy[s.id] && !hasReviews) RB.tab = 'aulas';
   const tabs = ['desempenho', 'aulas', 'itens'].filter(k => k !== 'desempenho' || hasReviews || !RB.reviewsBy[s.id]);
   const listEmpty = !rbFilteredItems(s).length;
@@ -328,7 +333,7 @@ function rbItemHTML(i, s){
         ${i.status === 'pendente' ? `<span class="rb-tag is-pend">${rbH(rbt('st.pendente'))}</span>` : i.status === 'cortado' ? `<span class="rb-tag">${rbH(rbt('st.cortado'))}</span>` : ''}
         ${i.sensitive ? `<span class="rb-tag is-pend" title="${rbH(rbt('sensitiveHint'))}">${rbH(rbt('sensitiveTag'))}</span>` : ''}
         ${i.teacher_flashcard_id ? `<span class="rb-tag is-card" title="${rbH(rbt('cardDelivered'))}">${rbH(rbt('cardTag'))}</span>` : ''}
-        ${rbStreakTagHTML(i)}</div>
+        ${rbStreakTagHTML(i)}${rbBroughtTagHTML(i)}</div>
       <div class="rb-q">${rbH(i.question)}</div>
       ${i.wrong_form ? `<div class="rb-wrong">${rbH(i.wrong_form)}</div>` : ''}
       <div class="rb-a">${rbH(i.answer)}</div>
@@ -358,6 +363,11 @@ function rbTypedAttemptHTML(typed, expected, lang){
   if (typeof typedAttemptHTML !== 'function') return `<div class="typed-attempt">${rbH(typed)}</div>`;
   const form = lang === 'mandarim' && typeof pinyinAttemptDisplayForm === 'function' ? pinyinAttemptDisplayForm : (x => x);
   return typedAttemptHTML(typed, expected, form) || `<div class="typed-attempt">${rbH(typed)}</div>`;
+}
+function rbBroughtTotal(sid){ return Object.values(RB.broughtBy[sid] || {}).reduce((a, n) => a + (n || 0), 0); }
+function rbBroughtTagHTML(i){
+  const n = (RB.broughtBy[i.bank_student_id] || {})[i.id];
+  return n ? `<span class="rb-tag is-brought" title="${rbH(rbt('broughtHint'))}">${rbH(rbt(n === 1 ? 'broughtTag1' : 'broughtTag', { n }))}</span>` : '';
 }
 function rbStreakTagHTML(i){
   const n = rbMissStreak(RB.reviewsBy[i.bank_student_id] || [], i.id);
@@ -466,7 +476,10 @@ function rbStatsHTML(s){
   const open = rbLs.get('stats-open') === '1';
   const label = k => (RB_REASONS.includes(k) ? rbt('reason.' + k) : k === 'sem' ? rbt('noReason') : k);
   let body;
-  if (!st.total) body = `<p class="rb-meta" style="margin:0;">${rbH(rbt('statsEmpty'))}</p>`;
+  const brought = rbBroughtTotal(s.id);
+  const broughtTile = brought ? `<div class="rb-tile is-brought"><b>${brought}</b><span>${rbH(rbt('sBrought'))}</span></div>` : '';
+  const broughtNote = brought ? `<p class="rb-meta rb-stats-note">${rbH(rbt('broughtNote'))}</p>` : '';
+  if (!st.total) body = `<p class="rb-meta" style="margin:0;">${rbH(rbt('statsEmpty'))}</p>${brought ? `<div class="rb-tiles" style="margin-top:8px;">${broughtTile}</div>${broughtNote}` : ''}`;
   else {
     const hb = (list, lab) => { const mx = Math.max(...list.map(x => x[1]), 1); return `<div class="rb-hbars">${list.map(([k, v]) => `<div class="rb-hb"><span class="t">${rbH(lab(k))}</span><span class="b"><i style="width:${Math.max(4, v * 100 / mx)}%"></i></span><span class="v">${v}</span></div>`).join('')}</div>`; };
     const wrongs = (RB.reviewsBy[s.id] || []).filter(r => r.outcome === 'errou');
@@ -476,9 +489,9 @@ function rbStatsHTML(s){
     const perItem = {}; wrongs.forEach(r => { perItem[r.item_id] = (perItem[r.item_id] || 0) + 1; });
     const top = Object.entries(perItem).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, n]) => [items.find(x => x.id === id), n]).filter(x => x[0]);
     body = `<div class="rb-tiles">
-      <div class="rb-tile"><b>${st.total}</b><span>${rbH(rbt('sTotal'))}</span></div><div class="rb-tile"><b>${st.days}</b><span>${rbH(rbt('sDays'))}</span></div><div class="rb-tile"><b>${st.inClass}</b><span>${rbH(rbt('sInClass'))}</span></div><div class="rb-tile"><b>${st.atHome}</b><span>${rbH(rbt('sAtHome'))}</span></div>
+      <div class="rb-tile"><b>${st.total}</b><span>${rbH(rbt('sTotal'))}</span></div><div class="rb-tile"><b>${st.days}</b><span>${rbH(rbt('sDays'))}</span></div><div class="rb-tile"><b>${st.inClass}</b><span>${rbH(rbt('sInClass'))}</span></div><div class="rb-tile"><b>${st.atHome}</b><span>${rbH(rbt('sAtHome'))}</span></div>${broughtTile}
       <div class="rb-tile is-ok"><b>${st.okPct}%</b><span>${rbH(rbt('sOk'))}</span></div><div class="rb-tile"><b>${st.helpPct}%</b><span>${rbH(rbt('sHelp'))}</span></div><div class="rb-tile is-bad"><b>${st.wrongPct}%</b><span>${rbH(rbt('sWrong'))}</span></div></div>
-      <p class="rb-meta rb-stats-note">${rbH(rbt('sNote'))}</p>
+      <p class="rb-meta rb-stats-note">${rbH(rbt('sNote'))}</p>${broughtNote}
       <div class="rb-grid">
         <div><h5>${rbH(rbt('sByClass'))}</h5><div class="rb-cols">${st.byDay.map(d => `<div class="c" title="${rbH(rbt('sTip', { d: rbDateFmt(d.date), a: d.ok, h: d.help, e: d.wrong }))}"><em>${d.pct}%</em><i style="height:${Math.max(2, d.pct)}%"></i></div>`).join('')}</div><div class="rb-cols-x">${st.byDay.map(d => `<span>${rbDateFmt(d.date)}</span>`).join('')}</div></div>
         <div><h5>${rbH(rbt('sByType'))}</h5>${typeList.length ? hb(typeList, k => rbt('type.' + k)) : `<p class="rb-meta">${rbH(rbt('sNoMiss'))}</p>`}</div>
