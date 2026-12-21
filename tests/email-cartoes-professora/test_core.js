@@ -57,6 +57,17 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   check('e-mail semanal pt: assunto, UTM semanal, domingo no texto', wp.subject === 'Seu resumo da semana: 3 cartões novos' && wp.html.includes('utm_campaign=cartoes_semanal') && wp.text.includes('utm_campaign=cartoes_semanal') && /domingo/.test(wp.html));
   check('e-mail semanal en: sem português', we.subject === 'Your weekly summary: 1 new card' && !/você|cartão|Revisão|semana|domingo/i.test(we.html.replace(/<style[\s\S]*?<\/style>/, '').replace(/utm_campaign=\w+/g, '')) && /Sunday/.test(we.html));
   check('allowsWeekly: só com cartoes_professora_semanal ligado no e-mail', core.allowsWeekly({ cartoes_professora_semanal: ['email'] }) && !core.allowsWeekly({ cartoes_professora_semanal: [] }) && !core.allowsWeekly({}) && !core.allowsWeekly(null) && !core.allowsWeekly({ cartoes_professora_semanal: ['in_app'] }));
+  // Botão abre o curso já nos cartões da professora (pedido da autora, 2026-12-21: antes ia para a página inicial)
+  check('botão: curso do francês, direto na sessão dos cartões da professora, com UTM', core.buttonUrl('novos', 'frances') === 'https://app.profbrune.com.br/fr/?utm_source=email&utm_medium=email&utm_campaign=cartoes_novos#/review/class');
+  check('botão: semanal do mandarim e do português', core.buttonUrl('semanal', 'mandarim') === 'https://app.profbrune.com.br/zh/?utm_source=email&utm_medium=email&utm_campaign=cartoes_semanal#/review/class' && core.buttonUrl('novos', 'portugues').startsWith('https://app.profbrune.com.br/pt/?'));
+  check('botão: curso desconhecido ou sem curso volta para a página inicial (como antes)', core.buttonUrl('novos', 'xx') === core.BUTTON_URL && core.buttonUrl('semanal', undefined) === core.BUTTON_URL_WEEKLY);
+  const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'languages/registry.json'), 'utf8'));
+  const regList = Array.isArray(reg) ? reg : (reg.languages || Object.values(reg));
+  const regPaths = {}; regList.forEach(l => { if (l && l.appKey) regPaths[l.appKey] = l.path; });
+  check('botão: pastas dos cursos iguais às do registro de idiomas (languages/registry.json)', Object.keys(regPaths).length >= 3 && Object.entries(regPaths).every(([k, v]) => core.COURSE_PATHS[k] === v) && Object.keys(core.COURSE_PATHS).every(k => regPaths[k]), { regPaths, mine: core.COURSE_PATHS });
+  check('curso do e-mail: o que tem mais cartões novos; empate fica com o primeiro; nada = null', core.pickCourse([{ language_app_key: 'mandarim' }, { language_app_key: 'frances' }, { language_app_key: 'frances' }]) === 'frances' && core.pickCourse([{ language_app_key: 'portugues' }, { language_app_key: 'frances' }]) === 'portugues' && core.pickCourse([]) === null && core.pickCourse([{ language_app_key: 'xx' }]) === null);
+  const comCurso = E({ lang: 'pt', kind: 'novos', appKey: 'frances' });
+  check('e-mail com curso: o botão do html e o link do texto puro levam ao curso, na sessão dos cartões', comCurso.html.includes('href="https://app.profbrune.com.br/fr/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=cartoes_novos#/review/class"') && comCurso.text.includes('https://app.profbrune.com.br/fr/?utm_source=email&utm_medium=email&utm_campaign=cartoes_novos#/review/class'));
   console.log(`E-mail de cartões da professora: ${passed}/${passed + failed} verificações${failed ? ' — ' + failed + ' FALHAS' : ' — OK'}`);
   process.exit(failed ? 1 : 0);
 })();

@@ -159,6 +159,9 @@ function goToNeutralGate(){
   // index.html: esta tela nunca tem nada útil pra mostrar por si só (é só
   // "sem sessão, redirecionando pro portão"), então não deveria ficar
   // empilhada no histórico pra criar um loop de Voltar com o portão.
+  // Link do e-mail dos cartões da professora (#/review/class) sem login: guarda a rota e o curso para voltar depois de
+  // entrar (shared/router.js; o portão lê o curso, o site lê a rota). Outras rotas continuam sem volta, como sempre.
+  if (typeof rememberRouteForLogin === 'function' && /^#\/review\/class$/.test(window.location.hash)) rememberRouteForLogin();
   window.location.replace('../');
 }
 

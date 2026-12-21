@@ -33,7 +33,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     // sem cartões da professora: nenhuma faixa
     await ev(() => { switchTab('review'); });
     await page.waitForTimeout(300);
-    L('Revisão sem cartões da professora: nenhuma faixa', await ev(() => !document.getElementById('class-review-banner')));
+    L('Revisão sem cartões da professora: nenhuma faixa nem a linha "nada para hoje"', await ev(() => !document.getElementById('class-review-banner') && !document.getElementById('class-review-quiet')));
     await ev(() => { switchTab('path'); });
     await page.waitForTimeout(300);
     L('Estudo sem cartões da professora: sem linha dupla e sem caixa extra', await ev(() => !document.querySelector('.trail-continue-row') && !document.querySelector('.tc-teacher')));
@@ -91,6 +91,19 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     await page.click('.trail-continue-row .tc-teacher .tc-cta');
     await page.waitForFunction(() => STATE.reviewSessionClassReview === true, null, { timeout: 5000 });
     L('Estudo: "Revisar agora" abre a sessão da professora', await ev(() => STATE.reviewQueue.length > 0 && STATE.reviewQueue.every(c => c.origin === 'teacher')));
+    // Volta certa (opção B, 2026-12-21): a sessão volta para onde foi aberta, e o botão diz para onde.
+    const voltaEstudo = await ev(() => { const label = classReviewBackLabel() === t('review.backToStudy'); backToClassReviewTab(); return { label, tab: document.getElementById('app').dataset.activeTab }; });
+    L('Volta certa: aberta do Estudo, o botão diz "Voltar ao Estudo" e volta ao Estudo', voltaEstudo.label && voltaEstudo.tab === 'path', voltaEstudo);
+    await ev(() => { switchTab('review'); });
+    await page.waitForTimeout(200);
+    await page.click('#class-review-banner .crb-cta');
+    await page.waitForFunction(() => STATE.reviewSessionClassReview === true, null, { timeout: 5000 });
+    const voltaRev = await ev(() => { const label = classReviewBackLabel() === t('review.backToReview'); backToClassReviewTab(); return { label, tab: document.getElementById('app').dataset.activeTab, modes: getComputedStyle(document.getElementById('review-mode-select-wrap')).display !== 'none' }; });
+    L('Volta certa: aberta da Revisão, volta à Revisão (tela de escolha) com "Voltar à Revisão"', voltaRev.label && voltaRev.tab === 'review' && voltaRev.modes, voltaRev);
+    const voltaAluno = await ev(() => { switchTab('student-panel'); STUDENT_PANEL_STATE.section = 'mural'; startClassReviewSession(); const label = classReviewBackLabel() === t('review.backToStudent'); backToClassReviewTab(); return { label, tab: document.getElementById('app').dataset.activeTab, sec: STUDENT_PANEL_STATE.section }; });
+    L('Volta certa: aberta do Aluno (Mural), volta ao Aluno na mesma seção, com "Voltar ao Aluno"', voltaAluno.label && voltaAluno.tab === 'student-panel' && voltaAluno.sec === 'mural', voltaAluno);
+    const voltaLink = await ev(() => { switchTab('path'); startClassReviewSession('student-panel'); backToClassReviewTab(); return { tab: document.getElementById('app').dataset.activeTab, sec: STUDENT_PANEL_STATE.section }; });
+    L('Volta certa: aberta pelo link direto (e-mail), volta ao Aluno > Revisão', voltaLink.tab === 'student-panel' && voltaLink.sec === 'revisao', voltaLink);
     // "Trazer meu progresso" (2026-12-02): link sob a faixa, janela de 3 passos, semente nos cartões sem histórico
     await ev(() => { STATE.reviewSessionClassReview = false; switchTab('path'); switchTab('review'); });
     await page.waitForTimeout(300);
@@ -129,7 +142,14 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     await ev(() => { STATE.cards.filter(c => c.origin === 'teacher').forEach(c => { c.due = Date.now() + 30 * 86400000; if (c.state === 'new') { c.state = 'review'; c.reps = 1; c.fsrsReps = 1; c.stability = 6; c.difficulty = 5; c.lastReview = Date.now(); c.interval = 6; } }); switchTab('path'); switchTab('review'); });
     await page.waitForTimeout(300);
     L('P-077: sem cartão para hoje a faixa some', await ev(() => !document.getElementById('class-review-banner') && classReviewTodayCount() === 0));
-    L('P-077: o link "Trazer meu progresso" continua na Revisão, acima do resumo de hoje', await ev(() => { const l = document.getElementById('class-import-link'), w = document.getElementById('review-today-widget'); return !!l && !!w && l.nextSibling === w; }));
+    L('P-077: o link "Trazer meu progresso" continua na Revisão, logo abaixo da linha "nada para hoje" e acima do resumo', await ev(() => { const q = document.getElementById('class-review-quiet'), l = document.getElementById('class-import-link'), w = document.getElementById('review-today-widget'); return !!q && !!l && !!w && q.nextSibling === l && l.nextSibling === w; }));
+    // Opção B (2026-12-21): com cartões da professora e nada para hoje, uma linha discreta leva ao Aluno > Revisão.
+    const quiet = await ev(() => { const q = document.getElementById('class-review-quiet'); if (!q) return null; const b = q.querySelector('.crq-link'); return { txtOk: q.textContent.includes(t('classBanner.quiet')) && q.textContent.includes(t('classBanner.quietLink')), txt: q.textContent, h: b.offsetHeight, one: document.querySelectorAll('#class-review-quiet, #class-review-banner').length, ov: document.documentElement.scrollWidth <= window.innerWidth + 1, h2: q.offsetHeight }; });
+    L('Opção B: linha "nada para hoje" com "Ver os cartões" (44px), uma só, sem rolagem lateral', quiet && quiet.txtOk && quiet.h >= 44 && quiet.one === 1 && quiet.ov, quiet);
+    await shot('nada-para-hoje');
+    await page.click('#class-review-quiet .crq-link');
+    await page.waitForTimeout(300);
+    L('Opção B: "Ver os cartões" abre Aluno > Revisão', await ev(() => document.getElementById('app').dataset.activeTab === 'student-panel' && STUDENT_PANEL_STATE.section === 'revisao'));
     await ctx.close();
   }
   await browser.close(); server.close();

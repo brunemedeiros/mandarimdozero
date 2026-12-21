@@ -81,6 +81,16 @@ const TEACHER_ROWS = [
     await ev(() => switchTab('review'));
     await page.waitForTimeout(350);
     L('Revisão: faixa da professora', await ev(() => !!document.getElementById('class-review-banner')));
+    // 2026-12-21: o /pt não tem trilha; com a faixa e um cartão próprio para hoje, o botão geral diz "Study my decks"
+    // (antes dizia "Study the path").
+    const geral = await ev(() => {
+      buildCardFromSelfFlashcard({ id: 7001, owner_id: 'S1', language_app_key: APP_KEY, status: 'active', revision: 0, front: 'casa', back_trans: 'house', front_is_target_language: true, tags: [], deck_id: null })
+        .forEach(c => STATE.cards.push(c));
+      renderReviewModeSelect();
+      const b = document.getElementById('review-study-all-btn');
+      return { txt: b ? b.textContent.trim() : null, want: t('review.today.studyMyDecks', { n: 0 }).replace(/\s*\(0\)$/, ''), path: t('review.today.studyPath', { n: 0 }).replace(/\s*\(0\)$/, '') };
+    });
+    L('Revisão: sem trilha, o botão geral diz "Study my decks" (nunca "Study the path")', !!geral.txt && geral.txt.startsWith(geral.want) && !geral.txt.startsWith(geral.path), geral);
     await shot('revisao');
     await page.click('#class-review-banner .crb-cta');
     await page.waitForFunction(() => STATE.reviewSessionClassReview === true, null, { timeout: 5000 });

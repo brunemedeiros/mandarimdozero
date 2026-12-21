@@ -72,7 +72,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     DB.profiles = [{ user_id: 'ativa', display_name: 'Ana Silva' }, { user_id: 'parada', display_name: 'Carol' }, { user_id: 'outra', display_name: 'Bia' }, { user_id: 'semmail', display_name: 'Duda' }];
     DB.progress = [{ user_id: 'outra', data: { _meta: { uiLanguage: 'en' } } }];
     Object.assign(EMAILS, { ativa: 'ana@x.test', parada: 'carol@x.test', outra: 'bia@x.test' });
-    const card = (s, d) => ({ student_id: s, teacher_id: T, status: 'active', bank_item_id: 'b', created_at: iso(d) });
+    const card = (s, d) => ({ student_id: s, teacher_id: T, status: 'active', bank_item_id: 'b', created_at: iso(d), language_app_key: s === 'outra' ? 'portugues' : 'frances' });
     DB.teacher_flashcards = [card('ativa', 0), card('ativa', 0), card('ativa', 9), card('parada', 20), card('parada', 20), card('outra', 1), card('semmail', 0), card('saiu', 0)];
     DB.usage_events = [{ user_id: 'ativa', created_at: iso(0) }, { user_id: 'parada', created_at: iso(15) }, { user_id: 'outra', created_at: iso(0) }];
   };
@@ -98,7 +98,8 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   const mAtiva = sent.find(m => m.to === 'ana@x.test');
   check('e-mail: o link "Parar de receber" (html e texto) aponta para a página do SITE; o cabeçalho de 1 clique continua na função', mAtiva.html.includes('https://app.profbrune.com.br/sair-cartoes/?u=ativa&amp;t=') || mAtiva.html.includes('https://app.profbrune.com.br/sair-cartoes/?u=ativa&t='), mAtiva.html.match(/href="[^"]*sair[^"]*"/));
   check('e-mail: texto puro também leva o link do site', /app\.profbrune\.com\.br\/sair-cartoes\/\?u=ativa&t=[0-9a-f]{64}&l=pt/.test(mAtiva.text));
-  check('e-mail: botão "abrir o site" com UTM cartoes_novos (html e texto)', mAtiva.html.includes('href="https://app.profbrune.com.br/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=cartoes_novos"') && mAtiva.text.includes('?utm_source=email&utm_medium=email&utm_campaign=cartoes_novos'));
+  // 2026-12-21: o botão abre o curso dos cartões já na sessão dos cartões da professora (antes, a página inicial)
+  check('e-mail: botão abre o curso (francês) direto nos cartões da professora, com UTM cartoes_novos (html e texto)', mAtiva.html.includes('href="https://app.profbrune.com.br/fr/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=cartoes_novos#/review/class"') && mAtiva.text.includes('https://app.profbrune.com.br/fr/?utm_source=email&utm_medium=email&utm_campaign=cartoes_novos#/review/class'));
   const tokAtiva = (/[?&]t=([0-9a-f]{64})/.exec(mAtiva.headers['List-Unsubscribe']) || [])[1];
   const corex = await import(coreSrc);
   check('link de sair do e-mail é assinado com a chave PRÓPRIA (não com a senha do agendamento)', !!tokAtiva && await corex.verifyUnsubscribe(SIGKEY, 'ativa', tokAtiva) === true && await corex.verifyUnsubscribe(SECRET, 'ativa', tokAtiva) === false);
@@ -123,6 +124,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   check('modo todos: quem desligou não recebe; sem e-mail e vínculo removido ficam de fora', by(r, 'ativa').skipped === 'desligou' && by(r, 'semmail').skipped === 'sem_email' && !by(r, 'saiu').student, r);
   const bia = sent.find(m => m.to === 'bia@x.test');
   check('site em inglês: e-mail em inglês, sem português', bia && bia.subject === 'You have 1 new card from your teacher' && !/você|cartão|Revisão/i.test(bia.html.replace(/<style[\s\S]*?<\/style>/, '')) && /&l=en/.test(bia.headers['List-Unsubscribe']), bia && bia.subject);
+  check('e-mail da Bia (cartões do português): botão abre o /pt nos cartões da professora', !!bia && bia.html.includes('https://app.profbrune.com.br/pt/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=cartoes_novos#/review/class') && by(r, 'outra').course === 'portugues', bia && (bia.html.match(/href="[^"]*utm[^"]*"/) || [])[0]);
   check('modo todos: só recebe quem tem cartão novo e não desligou (a desligou e a parada sem cartões novos ficam de fora)', sent.length === 1 && sent[0].to === 'bia@x.test');
 
   // sair: GET só confirma, POST grava; chave própria; link antigo (senha do agendamento) continua valendo

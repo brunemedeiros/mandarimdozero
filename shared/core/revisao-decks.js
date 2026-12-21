@@ -234,6 +234,24 @@ function buildClassReviewBanner(variant){
   return el;
 }
 
+// Opção B (autora, 2026-12-21): aluna que TEM cartões da professora, mas nenhum para hoje, vê na Revisão uma linha discreta
+// "Cartões da sua professora: nada para hoje · Ver os cartões", que leva ao Aluno > Revisão. Antes a faixa sumia e nada na
+// Revisão lembrava que esses cartões existem. Sem cartão da professora (ou com cartões para hoje, quando a faixa aparece): null.
+function buildClassReviewQuietLine(){
+  let has = false;
+  try { has = classReviewPool().length > 0 && classReviewTodayCount() === 0; } catch (e) { has = false; }
+  if (!has) return null;
+  const el = document.createElement('div');
+  el.className = 'class-review-quiet';
+  el.innerHTML = `<div class="crb-ico" aria-hidden="true">👩‍🏫</div><span class="crq-txt">${escapeHTML(t('classBanner.quiet'))}</span>
+    <button type="button" class="crq-link">${escapeHTML(t('classBanner.quietLink'))} →</button>`;
+  el.querySelector('.crq-link').addEventListener('click', () => {
+    if (typeof STUDENT_PANEL_STATE !== 'undefined') STUDENT_PANEL_STATE.section = 'revisao';
+    if (typeof switchTab === 'function') switchTab('student-panel');
+  });
+  return el;
+}
+
 // Fase 2 da trilha: cartão "Continuar" no topo. Fonte única = nextTrailItem
 // (shared/trail-state-model.js); aqui só desenha. A métrica mostrada é a
 // oficial: lições concluídas.
@@ -425,7 +443,18 @@ function clearAppIconCount(){
 
 // Abre a sessão de Flashcard com o escopo "cartões da professora". Mesmo motor
 // (startReviewSession/renderReviewView, modos de resposta do Banco), só o pool muda.
-function startClassReviewSession(){
+// "Volta certa" (opção B, autora 2026-12-21): ao sair, a aluna volta para onde estava ao abrir (Revisão, Estudo
+// ou Aluno), não sempre para Aluno > Revisão. `from` força a origem (o link do e-mail abre direto aqui: Aluno).
+function classReviewOriginNow(){
+  const app = typeof document !== 'undefined' ? document.getElementById('app') : null;
+  const tab = app && app.dataset ? app.dataset.activeTab : '';
+  return tab === 'review' || tab === 'path' ? tab : 'student-panel';
+}
+function startClassReviewSession(from){
+  STATE.classReviewOrigin = (from === 'review' || from === 'path' || from === 'student-panel') ? from : classReviewOriginNow();
+  // No Aluno, volta para a seção em que estava (Mural, Revisão...); aberto de fora (link do e-mail), para Aluno > Revisão.
+  STATE.classReviewOriginSection = (!from && STATE.classReviewOrigin === 'student-panel' && typeof STUDENT_PANEL_STATE !== 'undefined' && STUDENT_PANEL_STATE.section)
+    ? STUDENT_PANEL_STATE.section : 'revisao';
   if (typeof switchTab === 'function') switchTab('review'); // zera escopos e mostra a Revisão
   STATE.reviewSessionUnitFilter = null;
   STATE.reviewSessionDeckId = null;
@@ -444,12 +473,25 @@ function startClassReviewSession(){
   if (typeof routerNavigate === 'function') routerNavigate({ type: 'reviewSession', mode: 'class' });
 }
 
-// Sai da sessão de cartões da professora e volta ao Aluno > Revisão.
+// Sai da sessão de cartões da professora e volta para onde ela foi aberta (classReviewOrigin):
+// Revisão, Estudo ou Aluno (no Aluno, a seção em que estava: Revisão, Mural...).
 function backToClassReviewTab(){
   STATE.reviewSessionClassReview = false;
   renderClassReviewCats();
-  if (typeof STUDENT_PANEL_STATE !== 'undefined') STUDENT_PANEL_STATE.section = 'revisao';
+  const origin = STATE.classReviewOrigin || 'student-panel';
+  STATE.classReviewOrigin = null;
+  if (origin === 'review' || origin === 'path'){
+    if (typeof switchTab === 'function') switchTab(origin); // a Revisão volta para a tela de escolha (switchTab zera a sessão)
+    return;
+  }
+  if (typeof STUDENT_PANEL_STATE !== 'undefined') STUDENT_PANEL_STATE.section = STATE.classReviewOriginSection || 'revisao';
+  STATE.classReviewOriginSection = null;
   if (typeof switchTab === 'function') switchTab('student-panel');
+}
+// Texto do botão de volta da sessão dos cartões da professora, conforme a origem.
+function classReviewBackLabel(){
+  const origin = STATE.classReviewOrigin || 'student-panel';
+  return t(origin === 'review' ? 'review.backToReview' : origin === 'path' ? 'review.backToStudy' : 'review.backToStudent');
 }
 
 // Fase I (Tags): filtro de Review por Tag -- estado PRÓPRIO
@@ -600,6 +642,11 @@ function reviewSessionFilterSummary(){
 // quando um filtro de sessão (origem/tag, em "Configurar") está ativo.
 // Com a faixa dos cartões da professora na tela, "Estudar tudo" vira "Estudar a trilha": esse botão não inclui os cartões dela.
 // Sem nada para estudar fora dela, o resumo diz que faltam só os cartões da professora (antes dizia "tudo em dia"; 2026-12-03).
+// Com a faixa visível, o botão geral diz o que ele estuda: "Estudar a trilha" só se há cartão da trilha na fila; sem trilha
+// (o /pt, ou quem só tem cartões próprios), "Estudar meus decks" (2026-12-21: o /pt dizia "Study the path" sem ter trilha).
+function reviewPoolHasStudyCards(pool){
+  return (pool || []).some(c => c && c.origin === 'study');
+}
 function classBannerVisible(){
   try { return classReviewTodayCount() > 0; } catch (e) { return false; }
 }
@@ -624,7 +671,7 @@ function renderReviewTodayWidget(){
       </div>
       <div class="review-today-go">
         ${trueCount ? `<button class="btn btn-secondary review-short-btn" id="review-short-btn" title="${escapeHTML(t('review.today.shortTitle'))}">${escapeHTML(t('review.today.short'))}</button>
-        <button class="btn btn-primary review-study-all-btn" id="review-study-all-btn">${escapeHTML(t(classBannerVisible() ? 'review.today.studyPath' : 'review.today.studyAll', { n: trueCount }))}</button>`
+        <button class="btn btn-primary review-study-all-btn" id="review-study-all-btn">${escapeHTML(t(classBannerVisible() ? (reviewPoolHasStudyCards(pool) ? 'review.today.studyPath' : 'review.today.studyMyDecks') : 'review.today.studyAll', { n: trueCount }))}</button>`
         : `<span class="review-today-done">${escapeHTML(t(classBannerVisible() ? 'review.today.onlyTeacher' : 'review.today.upToDate'))}</span>`}
       </div>
     </div>
@@ -669,10 +716,15 @@ function renderReviewModeSelect(){
     if (old) old.remove();
     const oldLink = document.getElementById('class-import-link');
     if (oldLink) oldLink.remove();
-    const banner = buildClassReviewBanner('review');
-    if (banner){ banner.id = 'class-review-banner'; widgetEl.parentNode.insertBefore(banner, widgetEl); }
-    // "Trazer meu progresso" (shared/progresso-trazer.js): link pequeno sob a faixa. P-077: aparece também quando a faixa some
-    // (0 cartões da professora hoje); nesse caso fica logo acima do resumo de hoje.
+    // Faixa com cartões para hoje; sem nada para hoje, a linha discreta (opção B, 2026-12-21). Uma só, nunca as duas.
+    document.getElementById('class-review-quiet')?.remove();
+    const full = buildClassReviewBanner('review');
+    if (full) full.id = 'class-review-banner';
+    const banner = full || buildClassReviewQuietLine();
+    if (banner && !full) banner.id = 'class-review-quiet';
+    if (banner) widgetEl.parentNode.insertBefore(banner, widgetEl);
+    // "Trazer meu progresso" (shared/progresso-trazer.js): link pequeno sob a faixa ou sob a linha. P-077: aparece também
+    // quando as duas somem; nesse caso fica logo acima do resumo de hoje.
     const imp = typeof buildBankProgressLink === 'function' ? buildBankProgressLink() : null;
     if (imp) widgetEl.parentNode.insertBefore(imp, banner ? banner.nextSibling : widgetEl);
   }

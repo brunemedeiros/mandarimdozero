@@ -62,3 +62,33 @@ trilha (os números são dos Meus Decks). Nas opções, vira "Study my decks" ("
 Conserto do e-mail (para qualquer opção): o botão leva ao curso dos cartões (`language_app_key` do cartão) já na sessão dos cartões
 da professora (`#/review/class`). Hoje quem não está logada é mandada para a página de entrada (`shared/auth.js`, `location.replace('../')`)
 e o destino se perde: o conserto precisa guardar o destino durante a entrada. Muda `teacher-cards-digest` (deploy só com autorização).
+
+## Decisão e entrega: opção B (2026-12-21)
+
+A dona escolheu a **opção B**, **sem janela de novidades**, e pediu junto: "não deixe aparecer unidades com 0 0 0" na tabela de Decks.
+Pergunta de confirmação: unidade já estudada mas sem nada para hoje **continua** na tabela (some só a unidade sem nenhum cartão liberado).
+
+O que mudou (tudo em `shared/`, vale para fr, zh e pt):
+
+- **Linha "nada para hoje"** (`buildClassReviewQuietLine`, `shared/core/revisao-decks.js`; CSS `.class-review-quiet` em `shared/review-bank.css`):
+  com cartões da professora e 0 para hoje, a Revisão mostra "Cartões da sua professora: nada para hoje · Ver os cartões →" ("Your teacher's
+  cards: nothing due today · See them"), que abre Aluno > Revisão. Com cartões para hoje, a faixa de sempre (nunca as duas). Link em `--ink`
+  com sublinhado na cor da marca (a cor da marca como texto ficava sem contraste no escuro).
+- **"Trazer meu progresso"** continua embaixo da faixa ou da linha (já aparecia sem a faixa desde o P-077).
+- **Volta certa** (`startClassReviewSession(from)`, `backToClassReviewTab`, `classReviewBackLabel`): a sessão volta para onde foi aberta (Revisão,
+  Estudo ou Aluno, na mesma seção, por exemplo Mural), com o botão dizendo para onde ("← Voltar à Revisão", "← Voltar ao Estudo", "← Voltar ao Aluno").
+  O link direto (e-mail, recarregar a página) volta para Aluno > Revisão, como antes. Nada novo no progresso salvo (campos só na memória).
+- **/pt**: com a faixa e sem cartão da trilha, o botão geral diz "Study my decks" / "Estudar meus decks" (`review.today.studyMyDecks`).
+- **Tabela de Decks** (`deckBrowserUnitVisible`, `shared/deck-browser.js`): unidade da Trilha de Estudo só aparece com ao menos 1 cartão liberado
+  (lição concluída), mesmo sem nada para hoje. Antes bastava a unidade estar "começada", e a aberta sem lição feita aparecia com 0 0 0.
+- **E-mail "cartões novos"** (`supabase/functions/teacher-cards-digest/`): o botão abre o curso dos cartões novos (o que tiver mais; `pickCourse`) direto
+  na sessão dos cartões da professora (`/fr/?utm...#/review/class`). Sem login, o site guarda a rota e o curso (`rememberRouteForLogin` em
+  `shared/router.js`, chamado por `goToNeutralGate` em `shared/auth.js`) e o portão (`pendingSiteAfterLogin` em `index.html`, vale 1 hora, lido uma vez)
+  devolve a pessoa ao curso, onde a rota abre os cartões. E-mails já enviados continuam abrindo a página inicial. **Precisa de deploy** da função
+  (só com autorização da dona; voltar atrás = a versão atual, v8, shim no commit `338ad284`).
+
+Grátis x Premium: tudo grátis. Proteções criadas (para não voltar): verificações novas em `tests/banco-revisao/test_banner_professora.js`
+(linha "nada para hoje", volta certa nos 4 caminhos), `tests/deck-browser/test_playwright.js` (unidade começada sem cartão fica fora),
+`tests/pt-sem-trilha/test_playwright.js` ("Study my decks"), `tests/email-cartoes-professora/` (link por curso; pastas iguais às de
+`languages/registry.json`, então curso novo no registro sem pasta no e-mail faz o teste falhar) e `tests/login-obrigatorio/test_playwright.js`
+(e-mail sem login guarda rota e curso).

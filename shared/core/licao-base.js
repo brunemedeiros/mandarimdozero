@@ -177,7 +177,7 @@ function renderReviewViewInner(){
         <h3>${STATE.reviewSessionClassReview ? t('review.session.classEmptyTitle') : activeReviewTagFilter().length ? t('review.session.tagsEmptyTitle') : STATE.reviewSessionDeckId ? t('review.session.deckEmptyTitle') : (STATE.reviewSessionUnitFilter ? t('review.session.unitEmptyTitle') : t('review.session.allDoneTitle'))}</h3>
         <p>${allDue > 0 ? tp('review.session.pendingOverall', allDue === 1 ? 1 : 2, { n: allDue }) : t('review.session.comeBackLater')}</p>
         ${allDue > 0 ? `<button class="btn btn-primary" id="review-start-all">${t('review.session.reviewAllAvailable')}</button>` : ''}
-        ${STATE.reviewSessionClassReview ? `<button class="btn btn-secondary" id="review-class-back">${t('review.backToStudent')}</button>` : ''}
+        ${STATE.reviewSessionClassReview ? `<button class="btn btn-secondary" id="review-class-back">${classReviewBackLabel()}</button>` : ''}
       </div>
     `;
     document.getElementById('review-class-back')?.addEventListener('click', backToClassReviewTab);
@@ -225,7 +225,7 @@ function renderReviewViewInner(){
       sub: tp('review.complete.reviewed', (STATE.reviewQueue.length + (STATE.reviewSessionCarry || 0)) === 1 ? 1 : 2, { n: STATE.reviewQueue.length + (STATE.reviewSessionCarry || 0) }), cls: 'review-complete-actions',
       stats: reviewXp > 0 ? [{ label: t('zh.path.lessonDone.xpEarned'), value: `+${reviewXp} ⭐` }] : [],
       actions: STATE.reviewSessionClassReview
-        ? [{ id: 'review-class-back', label: t('review.backToStudent') }]
+        ? [{ id: 'review-class-back', label: classReviewBackLabel() }]
         : [{ id: 'review-again', label: t('review.back'), secondary: true }, { id: 'review-go-practice', label: t('review.practiceMore') }] });
     checkUnitCompletion();
     // Convite dos lembretes embaixo do botão principal (decisão da autora, 2026-12-12); a regra fica em shared/push-convite.js.

@@ -91,6 +91,9 @@ async function setup(page){
     const unit = UNITS.find(u => (u.vocab || []).length);
     STATE.unitProgress = STATE.unitProgress || {};
     STATE.unitProgress[unit.id] = { started: true, completed: true, lessonIdx: 99, lessonMisses: {} };
+    const startedUnit = UNITS.filter(u => u.id !== unit.id && (u.vocab || []).length)[1] || {};
+    STATE.unitProgress[startedUnit.id] = { started: true, completed: false, lessonIdx: 0, lessonMisses: {} };
+    STATE.cards.forEach(c => { if (c.origin === 'study' && String(c.unitId) === String(startedUnit.id)) c.released = false; });
     STATE.decks = [
       { id: 9000, kind: 'root', name: A === 'frances' ? 'Francês' : 'Mandarim', owner_id: U, language_app_key: A, parent_deck_id: null },
       { id: 9001, kind: 'personal_root', name: 'Meus Decks', owner_id: U, language_app_key: A, parent_deck_id: 9000 },
@@ -102,6 +105,9 @@ async function setup(page){
       { id: 9201, kind: 'course', name: unit.title, owner_id: null, language_app_key: A, parent_deck_id: 9200, course_unit_id: String(unit.id) },
       // Unidade que o aluno nunca abriu: não pode aparecer como Deck.
       { id: 9202, kind: 'course', name: 'Unidade bloqueada', owner_id: null, language_app_key: A, parent_deck_id: 9200, course_unit_id: String((UNITS.find(u => u.id !== unit.id && (u.vocab || []).length) || {}).id) },
+      // Unidade começada sem nenhuma lição concluída (0 cartão liberado): também não aparece (autora, 2026-12-21;
+      // antes aparecia com 0 0 0).
+      { id: 9203, kind: 'course', name: 'Unidade começada', owner_id: null, language_app_key: A, parent_deck_id: 9200, course_unit_id: String(startedUnit.id) },
     ];
     STATE.courseDecksLoaded = true;
     assignCourseDeckIds(STATE.cards, buildCourseDeckIndex(STATE.decks, A));
@@ -121,7 +127,8 @@ async function setup(page){
     buildCardFromTeacherFlashcard({ id: 601, teacher_id: 't', student_id: U, language_app_key: A, status: 'active', revision: 0, front: 'prof', back_trans: 'p', front_is_target_language: true, tags: ['aula'], deck_id: 9100 }).forEach(c => STATE.cards.push(c));
     try { localStorage.removeItem('deckBrowserCollapsed:' + A); } catch (e) {}
     const kidsIds = deckBrowserChildren(STATE.decks, 9200).map(d => d.id);
-    return { lockedHidden: !kidsIds.includes(9202) && kidsIds.includes(9201), unitTitle: unit.title, courseCards: STATE.cards.filter(c => c.deckId === 9201).length };
+    return { lockedHidden: !kidsIds.includes(9202) && !kidsIds.includes(9203) && kidsIds.includes(9201),
+      startedUnitCards: STATE.cards.filter(c => c.deckId === 9203).length, unitTitle: unit.title, courseCards: STATE.cards.filter(c => c.deckId === 9201).length };
   });
 }
 
@@ -168,7 +175,7 @@ const listRows = page => page.evaluate(() => Array.from(document.querySelectorAl
     console.log('== ' + lang);
     const { page, errors, ctx } = await bootPage(browser, lang, port);
     const s = await setup(page);
-    check('unidade bloqueada/não vista fica oculta, a em andamento aparece (' + lang + ')', s.lockedHidden, s);
+    check('unidade bloqueada e unidade começada sem cartão liberado (0 0 0) ficam ocultas; a com cartão aparece (' + lang + ')', s.lockedHidden && s.startedUnitCards > 0, s);
     await stubOwn(page);
     check(lang + ' setup: cartões da trilha no Course Deck da unidade', s.courseCards > 0, s);
 

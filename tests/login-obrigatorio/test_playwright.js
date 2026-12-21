@@ -246,6 +246,30 @@ const GATE_STUB = `window.supabase = { createClient: () => {
     check(`${lang} depois do login volta ao perfil`, back[0] === '#/user/ana' && back[1] === null, back);
     const evil = await page.evaluate(() => { history.replaceState(null, '', location.pathname); localStorage.setItem('pendingRouteAfterLogin', '#/x"><img src=x>'); consumePendingRouteAfterLogin(); return location.hash; });
     check(`${lang} rota estranha ignorada`, evil === '', evil);
+    // e-mail dos cartões da professora (2026-12-21): a rota #/review/class também volta depois do login
+    const cls = await page.evaluate(() => { history.replaceState(null, '', location.pathname); localStorage.setItem('pendingRouteAfterLogin', '#/review/class'); consumePendingRouteAfterLogin(); return location.hash; });
+    check(`${lang} depois do login volta aos cartões da professora (#/review/class)`, cls === '#/review/class', cls);
+    await ctx.close();
+  }
+
+  // ---- botão do e-mail "cartões novos" sem login (2026-12-21): o site guarda a rota e o curso, o portão devolve ao curso ----
+  for (const lang of ['fr', 'zh']){
+    const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1200, height: 860 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
+    await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase|\/shared\/vendor\/supabase-js/, r => r.fulfill({ contentType: 'text/javascript', body: GATE_STUB }));
+    await page.goto(`http://127.0.0.1:${port}/${lang}/index.html?utm_source=email&utm_medium=email&utm_campaign=cartoes_novos#/review/class`);
+    await page.waitForURL(u => !new URL(u).pathname.includes(`/${lang}/`), { timeout: 15000 });
+    await page.waitForFunction(() => typeof pendingSiteAfterLogin === 'function', null, { timeout: 15000 });
+    const kept = await page.evaluate(() => ({ route: localStorage.getItem('pendingRouteAfterLogin'), site: JSON.parse(localStorage.getItem('pendingSiteAfterLogin') || 'null') }));
+    check(`${lang} e-mail sem login: vai ao portão guardando a rota e o curso`, kept.route === '#/review/class' && kept.site && kept.site.id === lang, kept);
+    const pick = await page.evaluate(() => [pendingSiteAfterLogin(), pendingSiteAfterLogin(), localStorage.getItem('pendingSiteAfterLogin')]);
+    check(`${lang} portão: depois de entrar, manda para o curso do e-mail (lido uma vez só)`, pick[0] === lang && pick[1] === null && pick[2] === null, pick);
+    const old = await page.evaluate(() => { localStorage.setItem('pendingSiteAfterLogin', JSON.stringify({ id: 'fr', t: Date.now() - 2 * 3600000 })); const a = pendingSiteAfterLogin(); localStorage.setItem('pendingSiteAfterLogin', JSON.stringify({ id: 'xx', t: Date.now() })); const b = pendingSiteAfterLogin(); localStorage.setItem('pendingSiteAfterLogin', '{oops'); return [a, b, pendingSiteAfterLogin()]; });
+    check(`${lang} portão: curso guardado há mais de 1 hora, desconhecido ou estragado é ignorado`, old.every(x => x === null), old);
+    check(`${lang} e-mail sem login: sem erros de página`, errors.length === 0, errors);
     await ctx.close();
   }
   await browser.close(); server.close();

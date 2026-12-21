@@ -136,17 +136,28 @@ function deckBrowserLangLabel(){
   return DECK_BROWSER_LANG_LABELS[APP_KEY] || t('review.deck.lang.fallback');
 }
 
-// Unidades da Trilha de Estudo que o aluno ainda não começou (bloqueadas ou
-// nunca abertas) não aparecem na lista de Decks; só as em andamento e as
-// concluídas. Decks que não são unidade da Trilha passam sempre.
+// Unidades da Trilha de Estudo só aparecem na lista de Decks quando o aluno já
+// tem AO MENOS 1 cartão liberado delas (lição concluída), mesmo que nada vença
+// hoje (decisão da autora, 2026-12-21: antes bastava a unidade estar "começada",
+// e a unidade aberta sem lição feita aparecia com 0 0 0). Unidade bloqueada,
+// nunca aberta ou só começada fica fora. Decks que não são unidade da Trilha
+// passam sempre. `unlockedDeckIds` (opcional) = Decks com cartão liberado, já
+// calculado por quem chama (deckBrowserChildren), para não refazer o pool.
 // Etapa 0b do currículo (docs/i18n/curriculo/04-lacunas-e-propostas-fr.md 2.5): o Course Deck de uma unidade que não
 // existe mais no conteúdo (excluída ou fundida) fica no banco, vazio (os cartões seguem a unidade atual do item), e
 // some da tela, mesmo que o save ainda tenha progresso dela. Nada é apagado.
-function deckBrowserUnitVisible(deck){
+function deckBrowserUnitVisible(deck, unlockedDeckIds){
   if (!deck || deck.kind !== 'course' || deck.course_unit_id == null) return true;
   if (typeof UNITS !== 'undefined' && Array.isArray(UNITS) && !UNITS.some(u => u && String(u.id) === String(deck.course_unit_id))) return false;
-  const prog = (typeof STATE !== 'undefined' && STATE.unitProgress) ? STATE.unitProgress[deck.course_unit_id] : null;
-  return !!(prog && (prog.started || prog.completed));
+  const ids = unlockedDeckIds || deckBrowserUnlockedDeckIds();
+  const decks = deckBrowserDecks();
+  return getDeckSubtreeIds(decks, deck.id).some(id => ids.has(id));
+}
+// Ids dos Decks que têm ao menos 1 cartão liberado (o pool da tabela, sem os cartões da professora).
+function deckBrowserUnlockedDeckIds(){
+  const ids = new Set();
+  deckBrowserPool().forEach(c => { if (c && c.deckId != null) ids.add(c.deckId); });
+  return ids;
 }
 
 // Filhos exibidos. 'lang' é a raiz virtual (todos os Decks do idioma): a
@@ -166,7 +177,13 @@ function deckBrowserChildren(decks, nodeId){
       .forEach(d => out.push(d));
     return out.sort((a, b) => (kindOrder[a.kind] ?? 9) - (kindOrder[b.kind] ?? 9) || a.id - b.id);
   }
-  return getDeckChildren(decks, nodeId).filter(deckBrowserUnitVisible).sort((a, b) => {
+  let unlocked = null; // calculado uma vez, só se houver unidade da Trilha entre os filhos
+  const visible = d => {
+    if (!d || d.kind !== 'course' || d.course_unit_id == null) return true;
+    if (!unlocked) unlocked = deckBrowserUnlockedDeckIds();
+    return deckBrowserUnitVisible(d, unlocked);
+  };
+  return getDeckChildren(decks, nodeId).filter(visible).sort((a, b) => {
     // Unidades da Trilha seguem a ordem do currículo (UNITS); o resto por id.
     if (a.kind === 'course' && b.kind === 'course' && typeof UNITS !== 'undefined'){
       const ia = UNITS.findIndex(u => String(u.id) === String(a.course_unit_id));

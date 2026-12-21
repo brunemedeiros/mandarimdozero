@@ -1157,10 +1157,13 @@ window.I18N_CATALOG['en'] = {
   'review.today.short': '⏱ 5 minutes', // ALTA -- Revisão nova
   'review.today.studyAll': 'Study all ({n})', // ALTA -- Revisão nova
   'review.today.studyPath': 'Study the path ({n})', // ALTA
+  'review.today.studyMyDecks': 'Study my decks ({n})', // ALTA -- 2026-12-21, /pt sem trilha
   'review.today.upToDate': 'You\'re all caught up for today.', // ALTA -- Revisão nova
   'review.today.onlyTeacher': 'Only your teacher\'s cards are left for today.', // ALTA -- 2026-12-03
   'review.backToDeck': '← Back to Deck', // ALTA -- Revisão nova
   'review.backToStudent': '← Back to Student', // ALTA
+  'review.backToReview': '← Back to Review', // ALTA -- 2026-12-21
+  'review.backToStudy': '← Back to Study', // ALTA -- 2026-12-21
   'review.exitSession': '← Exit', // ALTA
   'review.prev': 'Back', // ALTA
   'review.prev.aria': 'Back to the previous card', // ALTA
@@ -3208,6 +3211,8 @@ window.I18N_CATALOG['en'] = {
   'classBanner.sub': 'From your latest classes', // ALTA
   'classBanner.subReview': 'From your latest classes. A few minutes keeps everything fresh.', // ALTA
   'classBanner.cta': 'Review now ({n})', // ALTA
+  'classBanner.quiet': "Your teacher's cards: nothing due today", // ALTA -- 2026-12-21
+  'classBanner.quietLink': 'See them', // ALTA -- 2026-12-21
   'progImp.link': 'Bring my progress from the old study page', // ALTA
   'progImp.linkDone': 'Progress brought on {d}. Bring it again', // ALTA
   'progImp.title': 'Bring my progress', // ALTA

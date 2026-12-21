@@ -10,6 +10,29 @@ export const APP_URL = 'https://app.profbrune.com.br/';
 // Link do botão com UTM (padrão do site; o GA4 só guarda depois do "Aceitar").
 export const BUTTON_URL = APP_URL + '?utm_source=email&utm_medium=email&utm_campaign=cartoes_novos';
 export const BUTTON_URL_WEEKLY = APP_URL + '?utm_source=email&utm_medium=email&utm_campaign=cartoes_semanal';
+// O botão abre o curso dos cartões direto na sessão dos cartões da professora (pedido da autora, 2026-12-21: antes abria a
+// página inicial). Pasta de cada curso = `path` de languages/registry.json (guarda: tests/email-cartoes-professora/test_core.js).
+// Sem login, o site guarda o curso e a rota e volta para eles depois de entrar (shared/auth.js goToNeutralGate + index.html).
+export const COURSE_PATHS = { frances: 'fr/', mandarim: 'zh/', portugues: 'pt/' };
+export const CLASS_REVIEW_HASH = '#/review/class';
+export function buttonUrl(kind, appKey) {
+  const campaign = kind === 'semanal' ? 'cartoes_semanal' : 'cartoes_novos';
+  const path = COURSE_PATHS[appKey];
+  const utm = `?utm_source=email&utm_medium=email&utm_campaign=${campaign}`;
+  return path ? APP_URL + path + utm + CLASS_REVIEW_HASH : APP_URL + utm;
+}
+// Curso do e-mail: o que tem mais cartões novos (empate: o primeiro da lista); sem nenhum, null (botão vai à página inicial).
+export function pickCourse(cards) {
+  const count = {};
+  let best = null;
+  (cards || []).forEach(c => {
+    const k = c && c.language_app_key;
+    if (!k || !COURSE_PATHS[k]) return;
+    count[k] = (count[k] || 0) + 1;
+    if (!best || count[k] > count[best]) best = k;
+  });
+  return best;
+}
 
 // Resumo semanal (escolha de quem sai do aviso diário): sempre aos domingos, no mesmo agendamento das 11h UTC (8h de Brasília).
 export const isSunday = ymd => new Date(String(ymd) + 'T12:00:00Z').getUTCDay() === 0;
@@ -163,13 +186,13 @@ ${boxHtml}<table role="presentation" cellpadding="0" cellspacing="0" border="0" 
 </td></tr></table></body></html>`;
 }
 
-export function renderEmail({ lang, kind, nome, n, unsubscribeUrl, test }) {
+export function renderEmail({ lang, kind, nome, n, unsubscribeUrl, test, appKey }) {
   const L = T[lang === 'en' ? 'en' : 'pt'], K = L[kind];
   const count = Math.max(1, Number(n) || 1);
   const subject = (test ? L.test : '') + K.subject(count, nome);
   const body = K.body(count, nome), box = K.box(count);
   const stop = unsubscribeUrl ? `<a href="${esc(unsubscribeUrl)}" style="color:#5E5868">${esc(L.stop)}</a>` : '';
-  const html = brandEmailHtml({ langCode: L.lang, brand: L.brand, subject, pre: K.pre, label: K.label, titleA: K.titleA(count), titleB: K.titleB, body, box, button: K.button, buttonUrl: kind === 'semanal' ? BUTTON_URL_WEEKLY : BUTTON_URL, bye: K.bye, sig: L.sig, tag: L.tag, footerHtml: `${esc(L.footer)}${stop ? ' ' + stop : ''}` });
-  const text = [body, '', ...box.map(x => '- ' + x), '', `${K.button}: ${kind === 'semanal' ? BUTTON_URL_WEEKLY : BUTTON_URL}`, '', `${K.bye} ${L.sig}`, '', L.footer + (unsubscribeUrl ? ` ${L.stop}: ${unsubscribeUrl}` : '')].join('\n');
+  const html = brandEmailHtml({ langCode: L.lang, brand: L.brand, subject, pre: K.pre, label: K.label, titleA: K.titleA(count), titleB: K.titleB, body, box, button: K.button, buttonUrl: buttonUrl(kind, appKey), bye: K.bye, sig: L.sig, tag: L.tag, footerHtml: `${esc(L.footer)}${stop ? ' ' + stop : ''}` });
+  const text = [body, '', ...box.map(x => '- ' + x), '', `${K.button}: ${buttonUrl(kind, appKey)}`, '', `${K.bye} ${L.sig}`, '', L.footer + (unsubscribeUrl ? ` ${L.stop}: ${unsubscribeUrl}` : '')].join('\n');
   return { subject, html, text };
 }

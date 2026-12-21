@@ -166,7 +166,7 @@ function renderRoute(route){
           break;
         }
         if (route.mode === 'class' && typeof startClassReviewSession === 'function'){
-          startClassReviewSession(); // Aluno > Revisão (cartões da professora)
+          startClassReviewSession('student-panel'); // link direto (e-mail, recarregar): ao sair, Aluno > Revisão
           break;
         }
         if (typeof switchTab === 'function') switchTab('review');
@@ -272,9 +272,18 @@ function applyInitialRoute(){
 // sessão vê só um cartão de apresentação com "Entrar". O botão (data-login-cta)
 // guarda a rota no aparelho; depois do login, shared/auth.js devolve a pessoa a ela.
 const PENDING_ROUTE_KEY = 'pendingRouteAfterLogin';
-const PENDING_ROUTE_RE = /^#\/(user|deck)\/[^\s<>"']{1,80}$/;
+// #/review/class (2026-12-21): o botão do e-mail "cartões novos da professora" abre a sessão dos cartões; sem login, a rota
+// e o curso ficam guardados (PENDING_SITE_KEY, lido pelo portão index.html) e a pessoa volta para eles depois de entrar.
+const PENDING_ROUTE_RE = /^#\/((user|deck)\/[^\s<>"']{1,80}|review\/class)$/;
+const PENDING_SITE_KEY = 'pendingSiteAfterLogin';
 function rememberRouteForLogin(){
-  try { if (PENDING_ROUTE_RE.test(window.location.hash)) window.localStorage.setItem(PENDING_ROUTE_KEY, window.location.hash); } catch (e) { /* sem storage: só não volta */ }
+  try {
+    if (!PENDING_ROUTE_RE.test(window.location.hash)) return;
+    window.localStorage.setItem(PENDING_ROUTE_KEY, window.location.hash);
+    // Pasta do curso (fr, zh, pt...): o portão manda de volta para ESTE curso, não para o último usado.
+    const site = (window.location.pathname.match(/\/([a-z]{2,3})\/(?:index\.html)?$/) || [])[1];
+    if (site) window.localStorage.setItem(PENDING_SITE_KEY, JSON.stringify({ id: site, t: Date.now() }));
+  } catch (e) { /* sem storage: só não volta */ }
 }
 function consumePendingRouteAfterLogin(){
   let h = null;
