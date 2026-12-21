@@ -1230,6 +1230,11 @@ async function saveFriendsPref(key, value, input){
 }
 
 async function friendsInviteAction(kind){
+  // Gaveta de compartilhar comum (shared/compartilhar.js, 2026-12-19): WhatsApp, Copiar link, QR code e Mais opções.
+  if (window.Compartilhar){
+    await window.Compartilhar.abrir({ url: friendsMyInviteLink, texto: t('friends.shareText'), titulo: t('friends.shareTitle') });
+    return;
+  }
   const link = await friendsMyInviteLink();
   if (!link){ showToast(t('friends.toast.linkError')); return; }
   const text = t('friends.shareText');
