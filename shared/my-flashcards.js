@@ -1079,6 +1079,7 @@ function openMyFlashcardsExportModal(cardsToExport){
         <div class="export-choices">
           <button type="button" class="btn btn-secondary" id="my-flashcards-export-download" style="flex:1;">${t('myFlashcards.export.download')}</button>
           <button type="button" class="btn btn-secondary" id="my-flashcards-export-copy-link" style="flex:1;">${t('myFlashcards.export.copyLink')}</button>
+          <button type="button" class="btn btn-secondary" id="my-flashcards-export-share" style="flex:1;">${t('share.button')}</button>
         </div>
         <p class="profile-edit-error" id="my-flashcards-export-feedback" style="color:var(--jade);"></p>
       </div>
@@ -1097,6 +1098,10 @@ function openMyFlashcardsExportModal(cardsToExport){
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  };
+  // Gaveta de compartilhar comum (shared/compartilhar.js, 2026-12-19); o link leva os cartões, então o QR code some se não couber.
+  document.getElementById('my-flashcards-export-share').onclick = () => {
+    window.Compartilhar?.abrir({ url: shareUrl, texto: '', titulo: t('myFlashcards.export.modalTitle', { n: payload.cards.length }).replace(/^[^\p{L}]+/u, '') });
   };
   document.getElementById('my-flashcards-export-copy-link').onclick = async () => {
     try {

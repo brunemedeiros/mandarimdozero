@@ -308,13 +308,17 @@ async function loadTinvLink(reset){
     <input id="tinv-link-input" readonly value="${escapeHTML(url)}" style="margin-bottom:.5rem">
     <div class="p-acoes" style="justify-content:flex-start">
       <button type="button" class="outline" id="tinv-copy-btn">${t('tinvite.link.copy')}</button>
-      <a role="button" class="outline" id="tinv-whats-btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${t('tinvite.link.whatsapp')}</a>
+      <button type="button" class="outline" id="tinv-share-btn">${t('share.button')}</button>
       <button type="button" class="outline secondary" id="tinv-reset-btn">${t('tinvite.link.reset')}</button>
     </div>`;
   document.getElementById('tinv-link-input').addEventListener('focus', (e) => e.target.select());
   document.getElementById('tinv-copy-btn').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(url); showToast(t('tinvite.link.copied')); }
     catch (e) { const el = document.getElementById('tinv-link-input'); el.focus(); el.select(); }
+  });
+  // Gaveta de compartilhar comum (shared/compartilhar.js, 2026-12-19): WhatsApp com a mensagem pronta, Copiar, QR code e Mais opções.
+  document.getElementById('tinv-share-btn').addEventListener('click', () => {
+    window.Compartilhar?.abrir({ url, texto: msg, titulo: t('tinvite.link.title') });
   });
   document.getElementById('tinv-reset-btn').addEventListener('click', async () => {
     if (!(await tinviteConfirm(t('tinvite.link.resetConfirm'), t('tinvite.link.reset')))) return;
