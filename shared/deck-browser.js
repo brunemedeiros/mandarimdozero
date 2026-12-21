@@ -282,7 +282,7 @@ function wireDeckTopbar(container, nodeId){
   // Menu "⋯" (Importar / Exportar), ao lado de Configurar.
   wireDeckMoreMenuGlobal();
   const fileInput = container.querySelector('[data-deck-import-file]');
-  const closeMore = () => { const m = container.querySelector('.deck-more-menu'); if (m) m.open = false; };
+  const closeMore = () => { const m = container.querySelector('.deck-more-menu'); if (m) fecharDeckMoreMenu(m); };
   container.querySelector('[data-deck-import]')?.addEventListener('click', () => { closeMore(); if (fileInput) fileInput.click(); });
   fileInput?.addEventListener('change', () => {
     const file = fileInput.files && fileInput.files[0];
@@ -438,14 +438,17 @@ function wireDeckMoreMenuGlobal(){
   if (DECK_MORE_MENU_WIRED) return;
   DECK_MORE_MENU_WIRED = true;
   document.addEventListener('click', (e) => {
-    document.querySelectorAll('.deck-more-menu[open]').forEach(m => { if (!m.contains(e.target)) m.open = false; });
+    document.querySelectorAll('.deck-more-menu[open]').forEach(m => { if (!m.contains(e.target)) fecharDeckMoreMenu(m); });
+    // Tocar no botão com o menu aberto: fecha animado (a abertura continua nativa).
+    const sum = e.target.closest && e.target.closest('.deck-more-menu > summary');
+    if (sum && sum.parentElement.open){ e.preventDefault(); fecharDeckMoreMenu(sum.parentElement); }
   });
   // Teclado e "abre para cima" (regras 2 e 3 de .claude/rules/menus-suspensos.md).
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape'){
       document.querySelectorAll('.deck-more-menu[open]').forEach(m => {
         const tinhaFoco = m.contains(document.activeElement);
-        m.open = false;
+        fecharDeckMoreMenu(m);
         if (tinhaFoco) m.querySelector(':scope > summary')?.focus();
       });
       return;
@@ -462,6 +465,10 @@ function wireDeckMoreMenuGlobal(){
     const m = e.target; if (!m.matches || !m.matches('.deck-more-menu')) return;
     if (m.open) deckMoreMenuPosition(m); else m.removeAttribute('data-abre');
   }, true);
+}
+// Fecha o ⋯ voltando ao botão em 150 ms (MenusSuspensos.fechar); sem o módulo de menus, fecha na hora.
+function fecharDeckMoreMenu(m){
+  if (window.MenusSuspensos?.fechar) window.MenusSuspensos.fechar(m); else m.open = false;
 }
 function deckMoreMenuPosition(m){
   window.MenusSuspensos?.abrirAcima(m, m.querySelector(':scope > summary'), m.querySelector('.deck-more-menu-list'));

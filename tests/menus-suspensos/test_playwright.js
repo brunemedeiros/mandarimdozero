@@ -1,6 +1,6 @@
 // Menus suspensos, Etapa 1 (2026-11-29; regras em .claude/rules/menus-suspensos.md, auditoria em docs/auditoria-menus-suspensos.md).
 // fr e zh, no navegador real: teclado do "Mais" (celular e barra lateral), aria-expanded, letra de 16 px e 44 px nos menus
-// da Revisão e do idioma no celular (computador sem mudança) e menus pequenos abrindo em 150 ms.
+// da Revisão e do idioma no celular (computador sem mudança) e menus pequenos abrindo em 200 ms (150 ms até 2026-12-16; Design System, Movimento e resposta).
 // Rodar: node tests/menus-suspensos/test_playwright.js
 const { abrir } = require('../painel-alunos/harness.js');
 let ok = 0, bad = 0;
@@ -61,7 +61,7 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
     // (a pílula da conta fica escondida no computador: a barra lateral faz o papel dela)
     await p.hover('#sidebar-mais-btn'); await sleep(250);
     const durLat = await p.evaluate(() => getComputedStyle(document.getElementById('sidebar-mais-menu')).animationDuration);
-    L(`${lang} computador: "Mais" lateral abre em 150 ms`, durLat === '0.15s', durLat);
+    L(`${lang} computador: "Mais" lateral abre em 200 ms`, durLat === '0.2s', durLat);
     await p.mouse.move(700, 400); await sleep(300);
     await p.evaluate(() => openReviewSettingsModal()); await sleep(400);
     const fsPc = await p.evaluate(() => [...document.querySelectorAll('.review-settings-modal select')].filter(s => s.getClientRects().length).map(s => getComputedStyle(s).fontSize));

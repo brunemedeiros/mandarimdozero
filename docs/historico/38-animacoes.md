@@ -353,3 +353,8 @@ Perfil 2,10 s x 1,15 s). Decisão da autora: "Encurte a luz para 1,2 s e mantenh
 - Guia do Design System: a luz saiu da lista de exceções e a peça "Luz na borda" diz que dura uma cena; `luz.gif` regravado (1,25 s).
 - Guarda: `tests/animacoes/test_duracoes.js` confere que a luz termina junto com `--mov-cena` e que `MOV_LUZ_MS` fica entre 1200 e 1500
   (9/9); `tests/animacoes/test_luz_cascata_numeros.js` confere no navegador 0,15 s + 1,05 s em fr, zh e pt (63/63).
+
+## 2026-12-17: o ⋯ fecha animado (150 ms, voltando ao botão)
+
+Conferido no Design System ("Movimento e resposta", regra 8 e tabela): menu e balãozinho nascem do botão a 95%, entram em ease-out (`--motion-duration-md`, 200 ms), saem em ease-in em `--motion-duration-md-out` (150 ms) e "ao fechar, voltam para ele".
+O ⋯ (`details`) fechava na hora porque o navegador esconde o conteúdo no mesmo instante. Agora `MenusSuspensos.fechar` (`shared/menus.js`) põe `.mov-fechando` (animação `mov-menu-out`, `shared/movimento.css`) e só tira o `open` depois de `--mov-menu-fecha`; vale para toque no botão, fora, Esc e item escolhido (`shared/deck-browser.js`). Testes: `tests/animacoes/test_movimento_banco_revisao.js` (40/40); `tests/deck-browser` (esperam o fim da saída) e `tests/menus-suspensos` (o "Mais" lateral abre em 200 ms desde o PR 704; o teste ainda esperava 150) atualizados.
