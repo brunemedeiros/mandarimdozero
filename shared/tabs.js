@@ -72,6 +72,8 @@ function createTabSwitcher({ onBeforeSwitch, tabHandlers }){
     }
 
     if (tabHandlers && tabHandlers[tab]) tabHandlers[tab]();
+    // 1ª abertura da página nesta visita: os blocos entram em cascata (shared/movimento.js; autora, 2026-12-12).
+    if (typeof movCascataAba === 'function') movCascataAba(tab, document.getElementById(`view-${tab}`));
     if (toBadges && typeof focusProgressBadges === 'function') focusProgressBadges();
 
     // Marca esta troca de aba como uma tela de navegação real (ver

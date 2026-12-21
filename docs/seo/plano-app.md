@@ -38,15 +38,19 @@ Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Pre
 - Chamadas (não só links) no rodapé da página inicial e da Sobre, no idioma da página: em português, "Descubra seu nível de
   francês" e "Buscando aulas particulares de francês?" (a /aulas/ é só de francês); em inglês, "Find your Portuguese level".
   Sem janela de novidades: quem está logado não vê a página inicial (a confirmar com a dona).
-- **Feito na branch local `seo-etapas-b-e` (2026-12-12, não publicado)**: `<nav class="gate-ctas">` no fim da entrada do `index.html`,
+- **Publicado pelo PR #678 (2026-12-12, conferido no ar)**: `<nav class="gate-ctas">` no fim da entrada do `index.html`,
   cada chamada com `data-cta-lang` (pt-BR ou en), mostrada por `paintGateCtas()` conforme o idioma do site; no celular ficam uma
   embaixo da outra, com a mesma largura. Na Sobre, as mesmas chamadas no fim de cada metade (pt e en).
+- **P-171 (revisão diária, 2026-12-17)**: as chamadas nasciam visíveis em português e ficam no HTML DEPOIS do script que as pinta;
+  no site em inglês, as de português apareciam até o catálogo do inglês carregar. Agora todas nascem com `hidden` e `paintGateCtas()`
+  roda no `DOMContentLoaded`. Guardas: `tests/seo/` (nascem escondidas) e `tests/login-obrigatorio/test_entrada_idioma.js`
+  (catálogo do inglês atrasado de propósito: nenhuma chamada em português visível).
 
 ### Etapa C: endereço oficial (canonical)
 - Cada página do sitemap ganha `<link rel="canonical" href="https://app.profbrune.com.br/...">` apontando para ela mesma,
   sem `?utm_...`. No `/pt/`, a mudança entra por `scripts/gerar-pt-index.py` (o `pt/index.html` é gerado do fr).
 - Não mexe no CSP (é um `<link>`, não um script).
-- **Feito na branch local** nas 8 páginas do sitemap (início, /fr/, /zh/, /pt/, Sobre, /aulas/ e os 2 testes).
+- **Publicado (PR #678)** nas 8 páginas do sitemap (início, /fr/, /zh/, /pt/, Sobre, /aulas/ e os 2 testes).
 
 ### Etapa D: títulos e descrições
 - Muda só o `<title>`, a `description` e o `og:title`/`og:description` (prévia do WhatsApp).
@@ -54,14 +58,14 @@ Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Pre
 - `/pt/`: mudar também as trocas de texto em `scripts/gerar-pt-index.py` (senão o próximo `pt/index.html` gerado volta ao antigo).
 - Efeito colateral: o GA4 mostra as páginas pelo título; depois da troca, os relatórios passam a usar o nome novo.
 - Textos propostos: decisão D3.
-- **Feito na branch local**: títulos e `og:title`/`twitter:title` das 4 páginas principais; descrição nova da página inicial; o título
+- **Publicado (PR #678)**: títulos e `og:title`/`twitter:title` das 4 páginas principais; descrição nova da página inicial; o título
   que o JavaScript põe na página inicial vem da chave `gate.pageTitle` (pt-BR e en); a marca (`gate.brand`) não mudou.
   Teste mudado de propósito: `tests/login-obrigatorio/test_entrada_idioma.js` espera o título novo.
 
 ### Etapa E: página Sobre atualizada
 - Tirar "francês e mandarim, com o português a caminho": hoje são francês, chinês (mandarim) e português para quem fala inglês (beta).
   Texto novo em pt-BR e en com prévia para a dona.
-- **Feito na branch local**: texto de abertura e descrição novos, "(no português, em breve)" na trilha, canonical, `og:*`
+- **Publicado (PR #678)**: texto de abertura e descrição novos, "(no português, em breve)" na trilha, canonical, `og:*`
   (a página não tinha) e as chamadas da etapa B. Continua sendo a página pública do app do Google Agenda (verificação do Google).
 
 ### Etapa F (ideia da dona, 2026-12-12): página inicial no estilo dos apps de idiomas
@@ -71,10 +75,27 @@ Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Pre
   www.profbrune.com.br: decidido (dona, 2026-12-12) = o app apresenta o APP; o www vende as AULAS (planos, pacotes, depoimentos das aulas).
 - Depoimentos só reais e com autorização; no repositório (público), só primeiro nome ou iniciais.
 
+### Etapa G (pedido da dona, 2026-12-16; escolhas de 2026-12-17): favicon por idioma e prévia de link
+- **Favicon C** (ícone da aba e do resultado do Google): fundo na cor do site com o "B" branco, só em `fr/`, `zh/` e `pt/` (azul #3498D6,
+  vermelho #C0231F, verde #009C3B, lidas de `themeColor` em `shared/app-identity.json`); página inicial, Sobre, Aulas e testes ficam com o "B"
+  no creme. Tamanhos 16, 32 e 48 (o 48 é o que o Google usa na busca) e `favicon.ico` na raiz (antes dava 404). Ícone da tela inicial do
+  celular (`apple-touch-icon` e `manifest.json`) NÃO muda. Gerados por `python3 scripts/generate_pwa_assets.py`.
+- **Imagem de prévia A** (WhatsApp, Instagram, LinkedIn, iMessage): 1200x630 com a foto da Prof. Brune, título e endereço, uma por página
+  do sitemap em `shared/brand/og/og-<pagina>.jpg` (~75 KB). Molde `scripts/og/molde.html`, gerador `node scripts/gerar-og.js` (Playwright).
+- Etiquetas padronizadas nas 8 páginas do sitemap: `og:description` e `twitter:description` iguais à `description`; `og:image:width/height/alt`;
+  `twitter:card=summary_large_image`. Descrições novas de fr, zh e pt (também no `manifest.json`, pela fonte única `shared/app-identity.json`);
+  o /pt muda pelo `scripts/gerar-pt-index.py`. Roxo antigo saiu do `theme-color` e do link do teste de francês.
+- Tudo grátis; nada muda dentro do app, então sem janela de novidades (mudança só visual). A gaveta de compartilhar (PR seguinte) é outra entrega.
+- Prévia aprovada pela dona: página privada "Prévia favicon e compartilhar" no Claude.
+- Depois de publicar: `curl` nas etiquetas e em `/favicon.ico`; renovar a prévia no WhatsApp pelo depurador de compartilhamento do Facebook
+  (developers.facebook.com/tools/debug), que guarda a imagem antiga por alguns dias; a dona manda um link real no WhatsApp para conferir.
+
 ### Guarda (teste)
 - `tests/seo/test_robots_sitemap.js` (feito na etapa A, 63/63; com C e D, 92/92): robots.txt, sitemap.xml, páginas com noindex fora do sitemap e
   legíveis. Nas etapas C e D, acrescentar: confere que `robots.txt` aponta o sitemap; que cada endereço do sitemap existe no repositório, não tem `noindex`
   e tem canonical apontando para ele mesmo; e que os títulos têm entre 30 e 65 caracteres.
+- Etapa G (2026-12-17, 254/254): favicon 16/32/48 existindo e do tamanho certo em toda página do sitemap, `favicon.ico`, favicon de cada idioma
+  diferente do da raiz, og = description = twitter, `og:image` 1200x630 com menos de 300 KB, sem roxo nas etiquetas.
 
 ### Depois de publicar
 - Conferir no ar (`curl` em app.profbrune.com.br/robots.txt e /sitemap.xml) e rodar de novo a Claude SEO para comparar.
@@ -96,7 +117,7 @@ Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Pre
 - **D4. Chamadas**: ver etapa B.
 - **D5. Search Console**: feito pela dona em 2026-12-12. Propriedade "Prefixo do URL" `https://app.profbrune.com.br/`, verificada
   AUTOMATICAMENTE pelo provedor do nome de domínio (registro no DNS de profbrune.com.br): não remover esse registro. Sem arquivo
-  HTML no site. Falta enviar o `sitemap.xml` em Sitemaps, depois que a etapa A for publicada.
+  HTML no site. `sitemap.xml` enviado em Sitemaps em 2026-12-12; status "Processado", 8 páginas encontradas (última leitura 2026-12-15, conferido pela dona).
 
 ## 4. Descobertas durante as etapas B a E (2026-12-12)
 
@@ -107,9 +128,38 @@ Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Pre
 - **Os testes de nivelamento quase não têm texto para o Google ler**: a página é só uma moldura (iframe) do Google Apps Script.
   Para ajudarem na busca, precisariam de um texto de apresentação na própria página (o que o teste avalia, quanto tempo leva).
 
+- **/fr/, /zh/ e /pt/ sem login mandam para a página inicial** (achado de 2026-12-17): sem sessão, `goToNeutralGate()`
+  (`shared/auth.js`) faz `location.replace('../')`. O Google lê o título e o canonical do HTML de partida, mas, ao rodar o
+  JavaScript, cai na página inicial. Essas 3 páginas hoje não têm conteúdo próprio para quem não está logado.
+
 ## 5. Pergunta de fundo (para depois das etapas A a D)
 
 Com login obrigatório, o Google só vê as telas de entrada. As etapas A a D fazem o app aparecer bem para quem procura
 "Prof. Brune" e ajudam os testes de nivelamento a aparecer. Para aparecer em buscas como "aprender francês online", que têm muita
 concorrência, o app precisaria de **conteúdo público** (por exemplo, uma página aberta por curso com o que ele ensina e uma lição
 de amostra). Isso é uma decisão de produto, não de SEO técnico.
+
+## 6. Etapa F, parte 1: o Google ver a página em inglês (diagnóstico e opções, 2026-12-17; opção A escolhida)
+
+**Decisão da dona (2026-12-17): opção A** (`/` em português e `/en/` em inglês, uma apontando para a outra com hreflang).
+**Confirmado pelo Search Console (Inspeção de URL > Testar URL publicado > Captura de tela, 2026-12-17):** o Google
+renderiza `https://app.profbrune.com.br/` em inglês ("Languages with Prof. Brune", "Continue with Google"), com o
+celular do robô. Próximo passo: plano e prévia da página inicial nova nas duas versões, antes de qualquer código.
+
+**Como o site escolhe o idioma hoje** (`index.html`, script antes do `i18n.js`): na primeira visita, sem escolha guardada, português se o
+navegador estiver em português e inglês em qualquer outro caso; a escolha fica guardada no aparelho. O `i18n.js` também aceita
+`?ui=en` / `?ui=pt-BR` no endereço. O HTML de partida é sempre em português (`<html lang="pt-BR">`).
+
+**Por que importa**: o robô do Google abre a página como um navegador em inglês. Ele provavelmente guarda a versão em inglês da página
+inicial, e quem procura em português pode receber o título e o resumo em inglês (ou o Google fica em dúvida entre os dois).
+Ainda não confirmado: a dona pode ver no Search Console, de graça (Inspeção de URL > Testar URL publicado > Ver página testada >
+Captura de tela), como o Google enxergou a `/`.
+
+**Opções** (a escolher pela dona):
+- **A. Um endereço para cada idioma** (recomendada): `/` em português e `/en/` em inglês, as duas avisando o Google uma da outra
+  (`hreflang`). O robô vê cada uma no seu idioma; quem chega pelo Google em inglês cai direto na inglesa. O menu de idioma da
+  entrada passa a levar de uma para a outra. Encaixa na página inicial nova (etapa F), que vai ter as duas versões de qualquer forma.
+- **B. A página inicial sempre abre em português** (sem olhar o navegador) e quem fala inglês troca no menu. Simples, mas piora a
+  chegada de quem estuda português (o público do /pt/, que fala inglês).
+- **C. Deixar como está** e só acompanhar no Search Console.
+- Descartado: mostrar uma versão para o robô e outra para as pessoas (o Google pune isso).

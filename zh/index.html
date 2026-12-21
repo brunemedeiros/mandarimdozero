@@ -105,7 +105,9 @@
 <link rel="preload" as="script" href="../shared/toast.js">
 <link rel="preload" as="script" href="../shared/modal-a11y.js">
 <link rel="preload" as="script" href="../shared/janelas-movimento.js">
+<link rel="preload" as="script" href="../shared/movimento.js">
 <link rel="preload" as="script" href="../shared/novidades.js">
+<link rel="preload" as="script" href="../shared/compartilhar.js">
 <link rel="preload" as="script" href="../shared/supabase-client.js">
 <link rel="preload" as="script" href="../shared/language-pref.js">
 <link rel="preload" as="script" href="../shared/auth.js">
@@ -150,9 +152,9 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#C0231F">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="icon" href="icons/favicon-16.png" sizes="16x16">
-<link rel="icon" href="icons/icon-192.png">
 <!-- iOS não lê manifest.json pra "Adicionar à Tela de Início" -- precisa
      destas 3 tags próprias (ver Fase 2 da tarefa PWA: instalável também em
      dispositivos Apple). apple-mobile-web-app-title usa o nome curto
@@ -161,7 +163,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Chinês">
-<meta name="description" content="Aprenda chinês (mandarim) com Prof. Brune">
+<meta name="description" content="Aprenda chinês (mandarim) com hanzi, pinyin, áudio e revisão na hora certa. Crie sua conta grátis.">
 <!-- Open Graph / Twitter Card -- precisam ser HTML estático (crawlers de
      redes sociais não executam JS), por isso os valores são digitados aqui
      em vez de vir de shared/app-identity.js como o manifest.json (ver Fase
@@ -170,14 +172,19 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Idiomas com Prof. Brune">
 <meta property="og:title" content="Aprenda chinês (mandarim) online · Prof. Brune">
-<meta property="og:description" content="Aprenda chinês (mandarim) com Prof. Brune">
+<meta property="og:description" content="Aprenda chinês (mandarim) com hanzi, pinyin, áudio e revisão na hora certa. Crie sua conta grátis.">
 <meta property="og:url" content="https://app.profbrune.com.br/zh/">
-<meta property="og:image" content="https://app.profbrune.com.br/zh/icons/icon-512.png">
+<meta property="og:image" content="https://app.profbrune.com.br/shared/brand/og/og-zh.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Foto da Prof. Brune em Paris, com o título: Aprenda chinês online">
 <meta property="og:locale" content="pt_BR">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Aprenda chinês (mandarim) online · Prof. Brune">
-<meta name="twitter:description" content="Aprenda chinês (mandarim) com Prof. Brune">
-<meta name="twitter:image" content="https://app.profbrune.com.br/zh/icons/icon-512.png">
+<meta name="twitter:description" content="Aprenda chinês (mandarim) com hanzi, pinyin, áudio e revisão na hora certa. Crie sua conta grátis.">
+<meta name="twitter:image" content="https://app.profbrune.com.br/shared/brand/og/og-zh.jpg">
+<meta name="twitter:image:alt" content="Foto da Prof. Brune em Paris, com o título: Aprenda chinês online">
 <script>
 // Aplica o tema salvo antes do primeiro paint, pra não piscar claro->escuro.
 // Chave compartilhada com todos os idiomas -- ver shared/theme.js.
@@ -205,6 +212,7 @@ try{
 <link rel="stylesheet" href="../shared/gramatica-cenario.css">
 <link rel="stylesheet" href="../shared/age-ack.css">
 <link rel="stylesheet" href="../shared/novidades.css">
+<link rel="stylesheet" href="../shared/compartilhar.css">
 <link rel="stylesheet" href="../shared/consent.css">
 <style>
 :root{
@@ -530,7 +538,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
 .flag-badge-lg{ width:30px; height:30px; }
 .sister-app-link .flag-badge{ vertical-align:middle; margin-right:4px; }
 .topbar-flag-link{
-  display:inline-flex; align-items:center; padding:2px; border-radius:50%; transition: transform .12s ease;
+  display:inline-flex; align-items:center; padding:2px; border-radius:50%; transition: transform var(--mov-toque, 160ms) ease;
 }
 .topbar-flag-link:hover{ transform: scale(1.08); }
 
@@ -552,7 +560,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
   flex:1; display:flex; align-items:center; justify-content:center; gap:6px;
   padding:10px 8px; border:none; background:transparent; cursor:pointer;
   font-family: var(--font-body); font-weight:700; font-size: 14px; color: var(--ink-soft);
-  border-radius: 9px; transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, opacity .15s ease; white-space:nowrap; min-width:fit-content;
+  border-radius: 9px; transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease; white-space:nowrap; min-width:fit-content;
 }
 .tab-btn.active{ background: var(--paper); color: var(--seal-red-dark); box-shadow: var(--shadow-card); }
 .tab-btn:hover:not(.active){ color: var(--ink); }
@@ -662,7 +670,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
   }
   .sidebar-toggle-btn:hover{ color:var(--ink); background:var(--paper-warm); }
   #app.sidebar-collapsed .sidebar-toggle-btn{ align-self:center; }
-  .sidebar-toggle-icon{ transition:transform .2s ease; }
+  .sidebar-toggle-icon{ transition:transform var(--mov-toque, 160ms) ease; }
   #app.sidebar-collapsed .sidebar-toggle-icon{ transform:rotate(180deg); }
   @media (prefers-reduced-motion: reduce){ .sidebar-toggle-icon{ transition:none; } }
   .sidebar-nav{ display:flex; flex-direction:column; gap:2px; }
@@ -779,7 +787,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
 .radical-card{
   background: var(--paper); border:1px solid var(--paper-line); border-radius: var(--radius);
   padding:14px 8px; text-align:center; cursor:pointer; box-shadow: var(--shadow-card);
-  transition: transform .15s ease, box-shadow .15s ease; display:flex; flex-direction:column; gap:4px; align-items:center;
+  transition: transform var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease; display:flex; flex-direction:column; gap:4px; align-items:center;
 }
 .radical-card:hover{ transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 .radical-card .r{ font-family: var(--font-hanzi); font-size:26px; font-weight:700; color: var(--seal-red-dark); }
@@ -804,7 +812,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
 .hanzi-lesson-card{
   position:relative; background: var(--paper); border:1px solid var(--paper-line); border-radius: var(--radius);
   padding:12px 10px; cursor:pointer; text-align:center; box-shadow: var(--shadow-card);
-  transition: transform .15s ease, box-shadow .15s ease; display:flex; flex-direction:column; gap:6px; align-items:center;
+  transition: transform var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease; display:flex; flex-direction:column; gap:6px; align-items:center;
 }
 .hanzi-lesson-card:hover{ transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 .hanzi-lesson-card.locked{ opacity:.5; cursor:not-allowed; }
@@ -885,7 +893,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
   display:flex; align-items:center; gap:16px;
   background: linear-gradient(120deg, rgba(212,160,23,0.14), var(--paper-warm));
   border:1.5px dashed var(--imperial-gold); border-radius: var(--radius); padding:16px 20px;
-  cursor:pointer; text-align:left; transition: transform .15s ease;
+  cursor:pointer; text-align:left; transition: transform var(--mov-toque, 160ms) ease;
 }
 .story-checkpoint-card:hover{ transform: translateY(-1px); }
 .story-checkpoint-card.locked{ opacity:.5; cursor:not-allowed; border-style:solid; border-color: var(--paper-line); background: var(--paper-warm); }
@@ -959,7 +967,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
 .ub-icon{
   width:44px; height:44px; border-radius:12px; background:var(--paper-warm); flex-shrink:0;
   display:flex; align-items:center; justify-content:center; font-size:22px;
-  transition: background .15s ease;
+  transition: background var(--mov-toque, 160ms) ease;
 }
 .unit-block.done .ub-icon{ background: rgba(58,115,89,0.14); }
 .unit-block.current .ub-icon{ background: color-mix(in srgb, var(--seal-red) 12%, var(--paper)); }
@@ -984,7 +992,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
 .ub-chevron{
   flex-shrink:0; width:26px; height:26px; border-radius:50%; border:none; background:var(--paper-warm);
   display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--ink-soft);
-  cursor:pointer; transition: transform .15s ease;
+  cursor:pointer; transition: transform var(--mov-toque, 160ms) ease;
 }
 .unit-block.expanded .ub-chevron{ transform: rotate(180deg); }
 
@@ -1040,7 +1048,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
   position:relative; min-height:128px; min-width:0; padding:12px 12px 10px; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:8px; text-align:left;
   background: var(--paper); border:1.5px solid var(--paper-line); border-radius:18px; cursor:pointer;
   font-family: var(--font-body); color: var(--ink);
-  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  transition: transform var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease;
 }
 .tm-node:hover{ transform: translateY(-2px); box-shadow: var(--shadow-lift, 0 6px 16px rgba(0,0,0,.08)); }
 .tm-node:active{ transform: scale(.98); }
@@ -1147,7 +1155,7 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 .lesson-close-btn{
   flex-shrink:0; width:36px; height:36px; border-radius:50%; border:1px solid var(--paper-line);
   background: var(--paper); color: var(--ink-soft); font-size:16px; cursor:pointer;
-  display:flex; align-items:center; justify-content:center; transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, opacity .15s ease; font-family: var(--font-body);
+  display:flex; align-items:center; justify-content:center; transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease; font-family: var(--font-body);
 }
 .lesson-close-btn:hover{ border-color: var(--imperial-gold); color: var(--ink); }
 /* Mesmo toggle de pinyin da topbar (ver .pinyin-toggle-btn), só que redesenhado
@@ -1268,92 +1276,10 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 .dialogue-content .pinyin{ font-size:12.5px; color:var(--seal-red-dark); font-weight:700; }
 .dialogue-content .trans{ font-size:12.5px; color:var(--ink-soft); }
 
-/* ---------- Diálogo em balões (estilo conversa) ---------- */
-.dlg-title{ font-weight:800; font-size:17px; margin:2px 0 8px; color: var(--ink); }
-.dlg-scene{ font-size:13.5px; line-height:1.45; color: var(--ink-soft); background: var(--paper-warm); border:1px solid var(--paper-line); border-radius:12px; padding:10px 12px; margin-bottom:12px; }
-.dlg-tools{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
-.dlg-play-btn{ padding:10px 16px; }
-.dlg-chip{
-  border:1.5px solid var(--paper-line); background: var(--paper); color: var(--ink-soft);
-  font-family: var(--font-body); font-weight:700; font-size:12.5px; border-radius:999px; padding:8px 12px; cursor:pointer;
-}
-.dlg-chip[aria-pressed="true"]{ border-color: var(--seal-red); color: var(--seal-red-dark); background: color-mix(in srgb, var(--seal-red) 10%, var(--paper)); }
-.dlg-legend{ font-size:12px; line-height:1.4; color: var(--ink-soft); margin:12px 2px 0; }
-.dlg-chat{ display:flex; flex-direction:column; gap:14px; padding:4px 0 6px; }
-.dlg-row{ display:flex; gap:8px; align-items:flex-end; max-width:92%; cursor:pointer; }
-.dlg-row.static{ cursor:default; }
-.dlg-row.a{ align-self:flex-start; }
-.dlg-row.b{ align-self:flex-end; flex-direction:row-reverse; }
-.dlg-avatar{ flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:2px; width:46px; }
-.dlg-emoji{ width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; background: var(--brand-fill); color: var(--on-brand-fill); font-weight:800; }
-.dlg-row.b .dlg-emoji{ background: var(--imperial-gold); color: var(--ink); }
-.dlg-name{ font-size:10.5px; font-weight:800; color: var(--ink-soft); max-width:64px; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.dlg-bubble{
-  border-radius:16px; padding:10px 13px; border:2px solid transparent; min-width:0;
-  transition: transform .2s ease, box-shadow .2s ease;
-}
-.dlg-row.a .dlg-bubble{ background: color-mix(in srgb, var(--seal-red) 13%, var(--paper)); border-color: color-mix(in srgb, var(--seal-red) 45%, transparent); border-bottom-left-radius:4px; }
-.dlg-row.b .dlg-bubble{ background: color-mix(in srgb, var(--imperial-gold) 14%, var(--paper)); border-color: color-mix(in srgb, var(--imperial-gold) 50%, transparent); border-bottom-right-radius:4px; }
-.dlg-fr{ font-size:15.5px; font-weight:700; line-height:1.45; color: var(--ink); }
-.dlg-tr{ display:none; font-size:12.5px; line-height:1.4; color: var(--ink-soft); margin-top:6px; padding-top:6px; border-top:1px dashed var(--paper-line); }
-.dlg-chat.show-trans .dlg-tr, .dlg-row.show-tr .dlg-tr{ display:block; }
-.dlg-trbtn{ display:block; margin:6px 0 0 auto; border:0; background:transparent; font-size:15px; line-height:1; padding:4px 6px; border-radius:8px; cursor:pointer; opacity:.7; }
-.dlg-trbtn:hover, .dlg-trbtn[aria-pressed="true"]{ opacity:1; background: color-mix(in srgb, var(--ink) 8%, transparent); }
-.dlg-row.show-tr .dlg-trbtn, .dlg-chat.show-trans .dlg-trbtn{ display:none; }
-.dlg-float{ position:sticky; bottom:14px; display:flex; justify-content:flex-end; margin-top:8px; z-index:5; pointer-events:none; }
-.dlg-chip-float{ pointer-events:auto; background: var(--paper); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
-.dlg-new{ font-weight:800; color: var(--seal-red-dark); cursor:help; }
-.dlg-new-py{ font-weight:800; color: var(--seal-red-dark); }
-.dlg-blank{ letter-spacing:.15em; color: var(--ink-soft); }
-
-/* Quem está falando: bolha cresce e ganha halo, o resto esmaece, ondinhas no fim da fala */
-.dlg-chat.playing .dlg-row{ opacity:.5; transition: opacity .2s ease; }
-.dlg-chat.playing .dlg-row.speaking{ opacity:1; }
-.dlg-row.speaking .dlg-bubble{ transform: scale(1.03); box-shadow: 0 0 0 4px color-mix(in srgb, var(--seal-red) 28%, transparent); }
-.dlg-row.b.speaking .dlg-bubble{ box-shadow: 0 0 0 4px color-mix(in srgb, var(--imperial-gold) 32%, transparent); }
-.dlg-row.speaking .dlg-emoji{ animation: dlgPulse 1s ease-in-out infinite; }
-.dlg-wave{ display:none; align-items:flex-end; gap:2px; height:14px; vertical-align:middle; margin-left:8px; }
-.dlg-row.speaking .dlg-wave{ display:inline-flex; }
-.dlg-wave i{ width:3px; height:100%; background: var(--seal-red-dark); border-radius:2px; transform-origin:bottom; animation: dlgWave .8s ease-in-out infinite; }
-.dlg-wave i:nth-child(2){ animation-delay:.15s; }
-.dlg-wave i:nth-child(3){ animation-delay:.3s; }
-@keyframes dlgWave{ 0%,100%{ transform: scaleY(.3); } 50%{ transform: scaleY(1); } }
-@keyframes dlgPulse{ 0%,100%{ transform: scale(1); } 50%{ transform: scale(1.12); } }
-.dlg-row.flash .dlg-bubble{ box-shadow: 0 0 0 4px color-mix(in srgb, var(--jade) 45%, transparent); }
-@media (prefers-reduced-motion: reduce){
-  .dlg-row.speaking .dlg-emoji, .dlg-wave i{ animation:none; }
-  .dlg-wave i{ transform:none; }
-  .dlg-bubble, .dlg-chat.playing .dlg-row{ transition:none; }
-  .dlg-row.speaking .dlg-bubble{ transform:none; }
-}
-
-/* Micro-checagem "Você entendeu?" */
-.dlg-check{ margin-top:20px; background: var(--paper); border:1px solid var(--paper-line); border-radius: var(--radius); padding:16px 14px; text-align:center; }
-.dlg-check-head{ display:flex; align-items:center; justify-content:space-between; font-weight:800; font-size:15px; margin-bottom:12px; text-align:left; }
-.dlg-dots{ display:flex; gap:5px; }
-.dlg-dot{ width:8px; height:8px; border-radius:50%; background: var(--paper-line); }
-.dlg-dot.on{ background: var(--seal-red); }
-.dlg-dot.done{ background: var(--jade); }
-.dlg-q-ctx{ display:flex; flex-direction:column; gap:10px; margin-bottom:14px; text-align:left; }
-.dlg-q-text{ font-size:17px; font-weight:800; line-height:1.4; margin-bottom:14px; }
-.dlg-q-listen{ display:flex; flex-direction:column; align-items:center; gap:4px; margin-bottom:14px; }
-.dlg-q-listen .prompt-audio-hint{ font-size:12.5px; color: var(--ink-soft); }
-.dlg-opts{ display:flex; flex-direction:column; gap:8px; }
-.dlg-opt{
-  background: var(--paper); border:2px solid var(--paper-line); border-radius:12px; padding:13px 14px; min-height:48px;
-  font-family: var(--font-body); font-weight:700; font-size:14.5px; color: var(--ink); text-align:left; cursor:pointer; transition: border-color .12s ease, transform .12s ease;
-}
-.dlg-opt:hover:not(.locked){ border-color: var(--imperial-gold); transform: translateY(-1px); }
-.dlg-opt.correct{ border-color: var(--jade); background: rgba(58,115,89,0.12); }
-.dlg-opt.incorrect{ border-color: var(--error-red); background: rgba(214,38,25,0.10); animation: shakeWrong .4s ease; }
-.dlg-opt.locked:not(.correct):not(.incorrect){ opacity:.55; }
-.dlg-fb{ margin-top:14px; border:2px solid var(--paper-line); border-radius:12px; padding:12px; text-align:left; }
-.dlg-fb.ok{ border-color: var(--jade); background: rgba(58,115,89,0.12); }
-.dlg-fb.no{ border-color: var(--error-red); background: rgba(214,38,25,0.10); }
-.dlg-fb-title{ font-weight:800; margin-bottom:4px; }
-.dlg-fb-right{ font-weight:700; margin-bottom:10px; }
-.dlg-fb .btn{ margin-top:10px; }
-.dlg-sum{ font-size:15px; font-weight:700; margin:4px 0 12px; }
+</style>
+<!-- Diálogo em balões da lição: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6a do CSS comum) -->
+<link rel="stylesheet" href="../shared/licao-dialogo.css">
+<style>
 
 /* zh: hanzi + pinyin dentro do balão e das opções */
 .dlg-hz{ font-family: var(--font-hanzi); font-size:19px; font-weight:700; line-height:1.4; color: var(--ink); }
@@ -1451,46 +1377,10 @@ body.lesson-focus #pwa-update-banner{ display:none !important; }
 .correct-feedback-header{ color: var(--jade); }
 .correct-feedback-header + .correct-feedback-continue{ margin-top:0; }
 .correct-feedback-trans{ font-size:14.5px; color: var(--ink); line-height:1.6; margin:0; }
-/* Badge de combo (respostas certas seguidas, ver STEP_STATE.comboCount em
-   app.js) -- só o raio amarelo + "Combo xN", sem caixa/pílula de fundo
-   (decisão explícita da autora -- versão anterior tinha um fundo roxo que
-   ela pediu pra tirar). Ainda entra com um popzinho pra chamar atenção sem
-   depender de confete de tela cheia (reservado pra fim de lição/unidade). */
-.correct-feedback-combo-badge{
-  display:inline-flex; align-items:center; gap:3px;
-  font-weight:800; font-size:13.5px; margin-right:7px; animation: comboBadgeIn .35s cubic-bezier(.34,1.56,.64,1);
-}
-@keyframes comboBadgeIn{ 0%{ transform:scale(0) rotate(-8deg); opacity:0; } 60%{ transform:scale(1.18) rotate(3deg); opacity:1; } 100%{ transform:scale(1) rotate(0); } }
-.wrong-feedback-header{ color: var(--error-red-text); }
-
-/* Explicação ("por que não foi essa" / a resposta) -- SEMPRE visível,
-   automática, sem depender de o aluno clicar em nada. Inclui tanto o erro
-   específico da questão quanto a retomada de conteúdo (frase de origem,
-   nota gramatical), num único bloco -- sem um "Rever conteúdo" à parte, e
-   sem uma segunda caixa dentro da primeira: mesma superfície do painel pai. */
-.wrong-feedback-why{ margin-bottom:0; }
-.wrong-feedback-why-label{ font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); font-weight:800; margin-bottom:8px; }
-.wrong-feedback-why .usage-note-body{ font-size:14.5px; margin:0; text-align:left; }
-.wrong-feedback-why .usage-note-title{ text-align:left; font-size:13.5px; font-weight:800; margin:12px 0 6px; }
-.wrong-feedback-why .usage-note-title:first-child{ margin-top:0; }
-
-/* Botão "Continuar" é só mais um filho de .feedback-card-body -- herda o
-   padding do cartão nos 4 lados (mesma margem que a caixa de conteúdo
-   acima dele em relação à borda), em vez de esticar até a borda externa.
-   Cor acompanha o estado: vermelho (herda o gradiente padrão de
-   .btn-primary) no erro, verde sólido no acerto. */
-.wrong-feedback-continue, .correct-feedback-continue{
-  display:block; width:100%; margin-top:18px;
-}
-/* Continuar dos painéis de acerto e erro (decisão da autora, 2026-11-15, igual em todos os sites): fundo verde ou
-   vermelho fixo com texto branco nos dois temas, e o "degrau" embaixo num tom MAIS ESCURO da cor do próprio botão
-   (mesma receita do .btn-primary), nunca a cor da marca embaixo de um botão verde ou vermelho. */
-button.correct-feedback-continue{ background: var(--success-fill); color: var(--on-success-fill);
-  box-shadow: 0 var(--btn-depth) 0 color-mix(in srgb, var(--success-fill) 62%, #000); }
-button.wrong-feedback-continue{ background: var(--error-fill); color: var(--on-error-fill);
-  box-shadow: 0 var(--btn-depth) 0 color-mix(in srgb, var(--error-fill) 62%, #000); }
-button.correct-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-mix(in srgb, var(--success-fill) 62%, #000); }
-button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-mix(in srgb, var(--error-fill) 62%, #000); }
+</style>
+<!-- Selo de acertos seguidos e botões Continuar do acerto e do erro: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6a do CSS comum) -->
+<link rel="stylesheet" href="../shared/licao-acerto-erro.css">
+<style>
 .wrong-feedback .feedback-inner-box .pinyin,
 .wrong-feedback .feedback-inner-box .audio-btn,
 .wrong-feedback .feedback-inner-box .custom-audio-btn,
@@ -1503,50 +1393,15 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 <!-- Convite e ajuda dos alertas no celular (shared/push-convite.js): peça comum. -->
 <link rel="stylesheet" href="../shared/push-convite.css">
 <link rel="stylesheet" href="../shared/sem-internet.css">
+<!-- Imagem no cartão e editor de lacunas: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6a do CSS comum) -->
+<link rel="stylesheet" href="../shared/cartao-imagem-lacunas.css">
 <style>
-
-/* ---------- Fase 8a: imagem/múltipla escolha no flashcard (ver CLAUDE.md) ---------- */
-.flashcard-image{ max-width:100%; max-height:180px; border-radius:12px; margin:10px auto; display:block; object-fit:contain; }
-.mc-options{ display:flex; flex-direction:column; gap:10px; margin-top:16px; }
-@media (min-width:600px){ .mc-options, .scenario-options{ display:grid; grid-template-columns:1fr 1fr; } }
-.mc-option{
-  border:2px solid var(--paper-line); background: var(--paper-warm); color: var(--ink);
-  border-radius:12px; padding:12px 16px; font-size:15px; text-align:left; cursor:pointer;
-  transition: border-color .12s ease, background .12s ease;
-}
-@media (hover:hover){ .mc-option:hover:not(.disabled){ border-color: var(--hover-gold); background: color-mix(in srgb, var(--hover-gold) 14%, transparent); } }
-.mc-option.disabled{ cursor:default; }
-.mc-option.correct{ border-color: var(--jade); background: rgba(58,115,89,0.12); color: var(--ink); }
-.mc-option.incorrect{ border-color: var(--error-red); background: rgba(214,38,25,0.1); color: var(--ink); }
-.mc-continue-btn{ margin-top:14px; }
-
-/* ---------- Fase 6D.5: editor visual de Cloze nativo (ver CLAUDE.md) ----------
-   Zero cor nova -- reaproveita .mc-option/.cloze-blank (já calibrados) pras
-   marcas inline e .admin-select-link/.profile-edit-field-error pro resto. */
-.cloze-editor-toolbar{ margin:6px 0 8px; }
-.cloze-editor-text{
-  border:2px solid var(--paper-line); background: var(--paper-warm); color: var(--ink);
-  border-radius:12px; padding:12px 14px; font-size:15px; line-height:1.6;
-  min-height:64px; white-space:pre-wrap;
-}
-.cloze-editor-text:focus{ outline:none; border-color: var(--seal-red); }
-.cloze-editor-mark{
-  display:inline-block; border:2px solid var(--jade); background: rgba(58,115,89,0.12);
-  color: var(--ink); border-radius:8px; padding:0 6px; margin:0 1px; cursor:pointer;
-  font-weight:700;
-}
-.cloze-editor-mark:hover{ border-color: var(--seal-red); }
-.cloze-editor-mark-panel{
-  border:2px solid var(--paper-line); border-radius:12px; padding:12px 14px;
-  margin-top:10px; background: var(--paper);
-}
-.cloze-editor-mark-panel-actions{ display:flex; gap:14px; align-items:center; margin-top:8px; flex-wrap:wrap; }
 
 .stroke-btn{
   border:none; background: var(--paper-warm); color: var(--imperial-gold);
   width:26px; height:26px; border-radius:50%; cursor:pointer; font-size:13px;
   display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
-  transition: transform .12s ease, background .15s ease; padding:0; line-height:1;
+  transition: transform var(--mov-toque, 160ms) ease, background var(--mov-toque, 160ms) ease; padding:0; line-height:1;
 }
 .stroke-btn:hover{ background: var(--paper-line); transform: scale(1.08); }
 .stroke-btn:active{ transform: scale(.94); }
@@ -1563,7 +1418,7 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 .know-btn{
   background: var(--paper-warm); border:1px solid var(--paper-line); border-radius:999px;
   padding:6px 12px; font-family: var(--font-body); font-weight:700; font-size:11.5px;
-  color: var(--ink-soft); cursor:pointer; white-space:nowrap; transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, opacity .15s ease;
+  color: var(--ink-soft); cursor:pointer; white-space:nowrap; transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease;
 }
 .know-btn:hover{ border-color: var(--imperial-gold); color: var(--seal-red-dark); }
 .know-btn.known{ background: rgba(58,115,89,0.14); border-color: var(--jade); color: var(--jade); }
@@ -1593,65 +1448,10 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 .exercise-prompt .prompt-pinyin{ font-size:20px; color: var(--seal-red-dark); font-weight:800; }
 .exercise-prompt .prompt-trans{ font-size:17px; color: var(--ink); }
 .exercise-prompt .prompt-audio-hint{ font-size:12.5px; color: var(--ink-soft); margin-top:4px; }
-.exercise-dontknow{
-  background:none; border:none; color: var(--ink-soft); font-family: var(--font-body); font-weight:700;
-  font-size:13px; cursor:pointer; margin-top:16px; padding:8px 12px; text-decoration: underline;
-  text-decoration-color: var(--paper-line); text-underline-offset:3px;
-}
-.exercise-dontknow:hover{ color: var(--seal-red-dark); text-decoration-color: var(--seal-red-dark); }
-.exercise-dontknow.disabled{ display:none; }
-
-/* Bloco da dica: substitui o próprio botão "Não sei" (não fica ao lado
-   dele) e aparece no MESMO lugar em que o aluno pediu ajuda -- relação
-   espacial direta entre "Não sei" e a dica, sem pular pro topo da tela nem
-   duplicar controle nenhum.
-   Reformulado junto com o painel de resultado (auditoria de UX/UI
-   mobile-first, 2026-09): usava uma caixa com fundo âmbar e borda própria,
-   com dois botões num terceiro estilo (nem "Tentar novamente" nem "Ver
-   resposta" pareciam parte do sistema de botões do app, mesmo o primeiro
-   já carregando as classes .btn.btn-secondary) -- lia como um cartão
-   flutuante colado na tela, igual ao problema já corrigido no painel de
-   resultado. Agora usa a MESMA gramática visual (divisor no topo, sem
-   fundo/borda própria) e os dois botões reais do sistema (.btn-secondary),
-   lado a lado com peso igual. A cor do rótulo continua a mesma dos outros
-   rótulos "eyebrow" do app (seal-red-dark) -- a distinção de "isto é uma
-   dica, não um veredito" vem do ícone/texto (💡 Dica), não de uma cor
-   nova, evitando inventar um terceiro estado de cor sem contraste seguro. */
-.inline-hint-block{
-  margin-top:22px; padding-top:18px; border-top:1px solid var(--paper-line);
-  text-align:left; animation: wrongFeedbackIn .25s ease;
-}
-.inline-hint-label{ display:flex; align-items:center; gap:8px; font-weight:800; font-size:16px; color: var(--seal-red-dark); margin-bottom:14px; }
-.inline-hint-text{ margin:0 0 16px; color: var(--ink); font-size:14.5px; line-height:1.6; }
-.inline-hint-actions{ display:flex; gap:10px; flex-wrap:wrap; }
-.inline-hint-actions .btn{ flex:1; min-width:140px; }
-.exercise-reveal-btn.disabled{ pointer-events:none; opacity:.4; }
-
-.exercise-options{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
-.exercise-option{
-  position:relative;
-  background: var(--paper); border:2px solid var(--paper-line); border-radius:12px; padding:32px 12px 16px;
-  cursor:pointer; font-family: var(--font-body); text-align:center; transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease;
-  display:flex; flex-direction:column; gap:4px; align-items:center;
-}
-/* Atalho de teclado 1-4 -- discreto, canto superior esquerdo, só aparece
-   quando a correspondência tecla<->opção é inequívoca (ver wireKeyboardOptions
-   em app.js). Nunca no caminho de quem usa toque -- só mais uma pista pra
-   quem já está de mãos no teclado.
-   padding-top:32px acima (em vez de 16px) reserva espaço de verdade pra ele
-   -- antes o texto centralizado começava logo depois do padding antigo
-   (16px), entrando bem na faixa vertical do badge (8-26px) sempre que o
-   texto era largo o bastante pra ficar com a borda esquerda perto da
-   borda esquerda da opção (texto curto escapava por coincidência, um texto
-   mais largo ficava embaixo do número -- reproduzido e confirmado via
-   Playwright antes deste fix). */
-.kbd-hint{
-  position:absolute; top:8px; left:8px; width:18px; height:18px; border-radius:5px;
-  background:var(--ink); color:var(--paper);
-  font-size:10px; font-weight:800; font-family: var(--font-body);
-  display:flex; align-items:center; justify-content:center; pointer-events:none;
-}
-@media (hover:hover) and (pointer:fine){ .exercise-option:hover{ border-color: var(--imperial-gold); transform: translateY(-1px); } }
+</style>
+<!-- Exercícios da lição (pergunta, Não sei, opções numeradas): comum aos sites, no mesmo ponto onde as regras estavam (etapa 6a do CSS comum) -->
+<link rel="stylesheet" href="../shared/licao-exercicios.css">
+<style>
 .exercise-option .opt-hanzi{ font-family: var(--font-hanzi); font-size:22px; font-weight:700; }
 .exercise-option .opt-text{ font-size:14px; font-weight:700; color: var(--ink); }
 .exercise-option.correct{ border-color: var(--jade); background: rgba(58,115,89,0.12); }
@@ -1689,7 +1489,7 @@ button.wrong-feedback-continue:active:not(:disabled){ box-shadow: 0 2px 0 color-
 .tf-option{
   flex:1; background: var(--paper); border:2px solid var(--paper-line); border-radius:12px;
   padding:16px 12px; cursor:pointer; font-family: var(--font-body); font-size:15px; font-weight:800;
-  color: var(--ink); text-align:center; transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease;
+  color: var(--ink); text-align:center; transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease;
 }
 @media (hover:hover) and (pointer:fine){ .tf-option:hover{ border-color: var(--imperial-gold); transform: translateY(-1px); } }
 .tf-option.correct{ border-color: var(--jade); background: rgba(58,115,89,0.12); }
@@ -1719,7 +1519,7 @@ body.hide-pinyin .cloze-pinyin{ display:none; }
   /* pinyin em cima do hanzi, como nas opções de "Selecione a frase correta" (2026-10-07) */
   display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; background: var(--paper); border:2px solid var(--paper-line);
   border-radius:12px; padding:10px 16px 10px 40px; cursor:pointer; font-family: var(--font-body); font-size:15px;
-  font-weight:700; color: var(--ink); text-align:left; transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease;
+  font-weight:700; color: var(--ink); text-align:left; transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease;
 }
 @media (hover:hover) and (pointer:fine){ .cloze-option:hover{ border-color: var(--imperial-gold); transform: translateY(-1px); } }
 .cloze-option-pinyin{ font-size:12.5px; color: var(--seal-red-dark); font-weight:700; line-height:1.2; }
@@ -1783,41 +1583,10 @@ body.hide-pinyin .cloze-option-pinyin{ display:none; }
   display:inline-block; margin: 0 0 8px; padding:8px 16px; border-radius:999px;
   background: rgba(192,35,31,0.08); color: var(--seal-red-dark); font-weight:700; font-size:13.5px;
 }
-/* Chip contextual dos Desafios de hoje -- só aparece quando a lição que
-   acabou de terminar fez algum desafio avançar (ver renderChallengeChipHTML). */
-.lesson-boundary-challenge-chip{
-  display:inline-flex; align-items:center; gap:8px; margin: 4px 0 0; padding:8px 14px;
-  border-radius:999px; background: rgba(52,152,110,0.12); color: var(--jade); font-weight:700; font-size:13px;
-  max-width: 100%;
-}
-.lesson-boundary-challenge-chip .lbc-chip-label{ text-align:left; }
-.lesson-boundary-challenge-chip.done{ background: rgba(227,179,65,0.18); color: var(--seal-red-dark); }
-.lbc-chip-count{ font-weight:800; opacity:.75; flex-shrink:0; }
-.lbc-chip-check{ font-weight:800; flex-shrink:0; }
-
-/* Tela "Unidade concluída!" (Fase 4) -- lista de competências/objetivo
-   comunicacional, mesmo padrão visual de .module-skills (Tier 4/6, FR-only)
-   mas em classe própria porque esta tela roda pros dois idiomas. */
-.unit-skills{ text-align:left; background: var(--paper); border:1px solid var(--paper-line); border-radius: var(--radius); padding:6px 0; margin-bottom:14px; }
-.unit-skills-label{
-  padding:10px 16px; font-weight:800; font-size:11px; text-transform:uppercase; letter-spacing:.05em;
-  color: var(--seal-red-dark);
-}
-.unit-skill-item{
-  display:flex; align-items:flex-start; gap:10px; padding:10px 16px; font-size:14px; font-weight:600;
-  line-height:1.4; color: var(--ink);
-}
-.unit-skill-item + .unit-skill-item{ border-top:1px solid var(--paper-line); }
-.unit-skill-check{
-  flex-shrink:0; width:20px; height:20px; border-radius:50%; background: var(--success-fill); color:var(--on-success-fill);
-  font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; margin-top:1px;
-}
-
-.lesson-recap{ text-align:left; background: var(--paper); border:1px solid var(--paper-line); border-radius: var(--radius); overflow:hidden; }
-.lesson-recap-label{ background: var(--brand-fill); color: var(--on-brand-fill); font-weight:800; font-size:11px; text-transform:uppercase; letter-spacing:.05em; padding:10px 16px; }
-.lesson-recap-item{ padding:12px 16px; }
-.lesson-recap-item + .lesson-recap-item{ border-top:1px solid var(--paper-line); }
-.lesson-recap-french{ font-size:15px; font-weight:700; display:flex; align-items:center; gap:8px; }
+</style>
+<!-- Fim da lição e da unidade: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6c do CSS comum) -->
+<link rel="stylesheet" href="../shared/licao-fim.css">
+<style>
 .lesson-recap-pinyin{ font-weight:600; color: var(--ink-soft); font-size:13px; }
 .lesson-recap-trans{ font-size:12.5px; color:var(--ink-soft); margin-top:2px; }
 
@@ -1850,7 +1619,7 @@ body.hide-pinyin .cloze-option-pinyin{ display:none; }
 .reorder-blocks ~ .exercise-dontknow.disabled{ display:none; }
 .reorder-block{
   background: var(--paper); border:2px solid var(--paper-line); border-radius:12px; padding:10px 14px;
-  cursor:pointer; font-family: var(--font-body); transition: color .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .12s ease, opacity .12s ease; display:flex; flex-direction:column; gap:2px; align-items:center;
+  cursor:pointer; font-family: var(--font-body); transition: color var(--mov-toque, 160ms) ease, background-color var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, transform var(--mov-toque, 160ms) ease, opacity var(--mov-toque, 160ms) ease; display:flex; flex-direction:column; gap:2px; align-items:center;
 }
 @media (hover:hover) and (pointer:fine){ .reorder-block:hover:not(.used):not(.disabled){ border-color: var(--imperial-gold); transform: translateY(-1px); } }
 .reorder-block .pinyin{ font-size:12.5px; font-weight:700; color: var(--seal-red-dark); }
@@ -1865,7 +1634,7 @@ body.hide-pinyin .cloze-option-pinyin{ display:none; }
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
   background: var(--paper); border:2px solid var(--imperial-gold); border-radius:12px;
   font-family: var(--font-body);
-  transition: transform .25s cubic-bezier(.2,.7,.3,1), width .25s ease, height .25s ease, opacity .15s ease;
+  transition: transform .25s cubic-bezier(.2,.7,.3,1), width .25s ease, height .25s ease, opacity var(--mov-toque, 160ms) ease;
 }
 .reorder-fly-clone .pinyin{ font-size:12.5px; font-weight:700; color: var(--seal-red-dark); }
 .reorder-fly-clone .hanzi{ font-family: var(--font-hanzi); font-size:16px; }
@@ -1878,7 +1647,7 @@ body.hide-pinyin .cloze-option-pinyin{ display:none; }
    O fallback rgba vem antes para navegador sem color-mix. */
 .btn{
   font-family: var(--font-body); font-weight:800; font-size:14.5px; border:none; border-radius:14px;
-  padding: 12px 20px; cursor:pointer; transition: transform .08s ease, box-shadow .08s ease, filter .15s ease; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding: 12px 20px; cursor:pointer; transition: transform .08s ease, box-shadow .08s ease, filter var(--mov-toque, 160ms) ease; display:inline-flex; align-items:center; justify-content:center; gap:8px;
   position:relative;
 }
 .btn:active:not(:disabled){ transform: translateY(2px); }
@@ -1923,87 +1692,10 @@ body.hide-pinyin .cloze-option-pinyin{ display:none; }
 
 .review-progress{ display:flex; align-items:center; gap:10px; margin-bottom:18px; }
 
-/* ---------- Desafios de hoje (estilo Busuu/Duolingo) ---------- */
-/* Nome próprio (.daily-challenge-*, não .challenge-*) de propósito -- evita
-   qualquer colisão futura com outra funcionalidade que venha a usar
-   ".challenge-card" só por coincidência de nome (ver CLAUDE.md, coerência
-   pedagógica -- mesmo nome não implica mesma origem). */
-.challenges-screen h2{ text-align:center; margin:0 0 20px; font-size:22px; }
-.daily-challenge-card{
-  display:flex; align-items:center; gap:14px; background: var(--paper); border:1px solid var(--paper-line);
-  border-radius: var(--radius); padding:16px; margin-bottom:12px; box-shadow: var(--shadow-card);
-}
-.daily-challenge-icon-sq{
-  flex-shrink:0; width:52px; height:52px; border-radius:15px;
-  display:flex; align-items:center; justify-content:center; font-size:26px;
-}
-.daily-challenge-icon-sq.slot-0{ background: var(--dc-slot-0); }
-.daily-challenge-icon-sq.slot-1{ background: var(--dc-slot-1); }
-.daily-challenge-icon-sq.slot-2{ background: var(--dc-slot-2); }
-.daily-challenge-body{ flex:1; min-width:0; }
-.daily-challenge-label{ font-weight:800; font-size:15px; color: var(--ink); margin-bottom:9px; }
-.daily-challenge-progress-row{ display:flex; align-items:center; gap:10px; }
-.daily-challenge-progress-track{ flex:1; height:8px; border-radius:4px; background: var(--paper-warm); overflow:hidden; }
-.daily-challenge-progress-fill{ height:100%; border-radius:4px; background: var(--jade); transition: width .3s ease; }
-.daily-challenge-fraction{ flex-shrink:0; font-size:14px; font-weight:800; color: var(--ink); font-variant-numeric: tabular-nums; }
-
-/* Chip de meta diária (plano de estudo) na Trilha -- ver artefato "A
-   Gramática da Recompensa", §6: "hábito" precisa aparecer na Home, hoje só
-   vive escondido na aba "Seu progresso". Clique leva pro card completo, sem
-   duplicar a lógica do wizard (renderDailyGoalChip, shared/wizard.js). */
-.daily-goal-chip{
-  display:flex; align-items:center; gap:12px; background: var(--paper); border:1px solid var(--paper-line);
-  border-radius: var(--radius); padding:12px 16px; margin: 2px 0 12px; cursor:pointer;
-}
-.daily-goal-chip:hover{ border-color: var(--imperial-gold); }
-.daily-goal-chip.done{ border-color: var(--jade); background: rgba(58,115,89,0.06); }
-.daily-goal-chip-icon{ font-size:20px; flex-shrink:0; }
-.daily-goal-chip-body{ flex:1; min-width:0; }
-.daily-goal-chip-label{ font-size:12.5px; font-weight:800; color: var(--ink); }
-.daily-goal-chip-track{ height:5px; border-radius:999px; background: var(--paper-warm); overflow:hidden; margin-top:6px; }
-.daily-goal-chip-fill{ height:100%; border-radius:999px; background: var(--jade); transition: width .3s ease; }
-.daily-goal-chip-check{ font-size:16px; color: var(--jade); flex-shrink:0; font-weight:800; }
-
-/* Faixa compacta e sempre visível na Trilha (opção que NÃO exige terminar
-   uma lição pra ver o progresso do dia -- ver artefato "A Gramática da
-   Recompensa", tier 2.4/2.5): os mesmos 3 desafios de todaysChallenges(),
-   com a MESMA linguagem visual da tela cheia "Desafios de hoje" (selo
-   colorido + barra + fração) só que em escala reduzida -- fica
-   deliberadamente mais discreta que o chip de Meta diária logo acima
-   (auditoria "O problema dos 100%", §6: hierarquia clara, não elementos do
-   mesmo peso competindo pela mesma atenção). Título funciona como toggle --
-   clicar nele recolhe/expande os cards (estado lembrado em localStorage);
-   pra ver o texto completo de cada desafio o aluno ainda usa a aba/tela
-   "Desafios de hoje" (renderDailyChallengesScreen), que já existe. */
-.daily-challenges-strip{ margin: 2px 0 18px; }
-.dcs-caption-btn{
-  display:flex; align-items:center; justify-content:space-between; width:100%;
-  background:none; border:none; padding:2px 2px 8px; margin:0; cursor:pointer; font-family: var(--font-body);
-}
-.dcs-caption-btn:hover .dcs-caption{ color: var(--ink); }
-.dcs-caption{ font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color: var(--ink-soft); }
-.dcs-caption-chevron{ font-size:14px; color: var(--ink-soft); transition: transform .15s ease; }
-.dcs-caption-btn[aria-expanded="false"] .dcs-caption-chevron{ transform: rotate(-90deg); }
-.dcs-cards{ display:flex; flex-direction:column; gap:7px; }
-.dcs-card{
-  display:flex; align-items:center; gap:11px; background: var(--paper); border:1px solid var(--paper-line);
-  border-radius: 12px; padding:10px 12px;
-}
-.dcs-card.done{ border-color: var(--jade); background: rgba(58,115,89,0.06); }
-.dcs-card:disabled{ cursor:default; } /* missão de Revisão sem nada para hoje: não leva a tela vazia (2026-12-04) */
-.dcs-icon-sq{
-  flex-shrink:0; width:34px; height:34px; border-radius:10px; font-size:17px;
-  display:flex; align-items:center; justify-content:center;
-}
-.dcs-icon-sq.slot-0{ background: var(--dc-slot-0); }
-.dcs-icon-sq.slot-1{ background: var(--dc-slot-1); }
-.dcs-icon-sq.slot-2{ background: var(--dc-slot-2); }
-.dcs-body{ flex:1; min-width:0; }
-.dcs-card-label{ font-size:12px; font-weight:700; color: var(--ink); margin-bottom:5px; line-height:1.3; }
-.dcs-progress-row{ display:flex; align-items:center; gap:7px; }
-.dcs-track{ flex:1; height:6px; border-radius:999px; background: var(--paper-warm); overflow:hidden; }
-.dcs-fill{ height:100%; border-radius:999px; background: var(--jade); transition: width .3s ease; }
-.dcs-fraction{ flex-shrink:0; font-size:11px; font-weight:800; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+</style>
+<!-- Missões do dia: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6c do CSS comum) -->
+<link rel="stylesheet" href="../shared/missoes-do-dia.css">
+<style>
 
 /* ---------- Combinar: jogo de pares ---------- */
 .match-size-picker{ text-align:center; padding:8px 0; }
@@ -2059,134 +1751,10 @@ body.hide-pinyin .cloze-option-pinyin{ display:none; }
 
 /* ---------- Speed Review (estilo Memrise) ---------- */
 /* ---------- Cards de modo de revisão (estilo Memrise) ---------- */
-/* Projeto "Reorganização da experiência de revisão e prática": a tela de
-   Revisão separa REVISAR (Flashcard/Speed Review, mesma fila devida) de
-   PRATICAR (Combinar/Palavras difíceis, sempre disponíveis) -- dois grids
-   .review-mode-cards distintos, cada um sob sua própria .section-label. */
-.review-section-hint{ font-size:12px; color:var(--ink-soft); margin:0 0 12px; line-height:1.5; }
-.review-mode-cards{ display:grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap:12px; margin-bottom:22px; }
-.review-mode-card{
-  background: var(--paper); border:1px solid var(--paper-line); border-radius: var(--radius);
-  padding: 20px 16px; text-align:center; cursor:pointer; box-shadow: var(--shadow-card);
-  transition: transform .15s ease, box-shadow .15s ease; display:flex; flex-direction:column; align-items:center; gap:8px;
-}
-.review-mode-card:hover{ transform: translateY(-2px); box-shadow: var(--shadow-lift); }
-/* Desativado: o cartão continua apagado (escolha da autora, 2026-11-27: sem cinza), mas o motivo escrito no lugar da descrição fica legível. */
-.review-mode-card:disabled{ cursor:not-allowed; box-shadow:none; border-color:transparent; background:rgba(127,110,80,.08); } /* opção C (autora, 2026-12-04): sem sombra e sem borda, fundo suave */
-.review-mode-card:disabled > :not(.desc){ opacity:.5; }
-.review-mode-card:disabled .desc{ color:var(--ink-soft); font-weight:700; }
-.review-mode-card:disabled:hover{ transform:none; box-shadow:none; }
-.review-mode-card .icon{ font-size:32px; }
-.review-mode-card .count{ font-size:26px; font-weight:800; color: var(--seal-red-dark); }
-.review-mode-card .name{ font-size:14px; font-weight:700; color: var(--ink); }
-.review-mode-card .desc{ font-size:11.5px; color: var(--ink-soft); }
-
-/* ---------- Bloco hero + filtro de fila (Fase 12, reformulado 4x após
-   feedback da autora -- ver sessões de grilling registradas em app.js):
-   1ª rodada trocou o número grande por texto escondido no rótulo "Revisar"
-   pra cortar a repetição 4x (número + legenda + 2 cards idênticos). Ficou
-   discreto demais -- 2ª rodada trouxe o número grande de volta como
-   trueCount (total real, nunca cortado pela sessão), agora ÚNICO em vez de
-   repetido, mais um <select> explícito pra escolher COMO consumir a fila.
-   3ª rodada: a legenda "N palavras prontas pra revisar" ainda repetia o
-   mesmo trueCount em forma de frase -- vira um rótulo estático (sem
-   número) acima do número, mesmo estilo de .section-label.
-   4ª rodada: o <select> de filtro saiu daqui e foi pro painel ⚙️ (autora
-   achou estranho ter 2 lugares de config na mesma tela) -- no lugar dele
-   sobra .review-active-filter, um indicador discreto (não clicável) do
-   filtro ativo, pra não perder visibilidade total com o painel fechado
-   por padrão. */
-#review-today-widget:empty{ display:none; }
-.review-study-all-btn{ margin-top:12px; min-width:200px; }
-/* Speed Review, Palavras difíceis e Combinar numa fileira só (3 colunas
-   inclusive no celular). */
-.review-mode-cards-row{ grid-template-columns: repeat(3, minmax(0,1fr)); gap:10px; }
-.review-mode-cards-row .review-mode-card{ padding-left:8px; padding-right:8px; min-width:0; }
-@media (max-width:480px){
-  .review-mode-cards-row .review-mode-card .icon{ font-size:26px; }
-  .review-mode-cards-row .review-mode-card .count{ font-size:22px; }
-  .review-mode-cards-row .review-mode-card .name{ font-size:12.5px; }
-  .review-mode-cards-row .review-mode-card .desc{ font-size:10.5px; }
-}
-#review-today-widget{ text-align:center; margin:12px 0 14px; }
-.review-today-label{ font-size:12px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-soft); font-weight:800; margin-bottom:4px; }
-.review-today-count{ font-size:38px; font-weight:800; line-height:1; color:var(--seal-red-dark); font-variant-numeric:tabular-nums; }
-.review-today-split{ display:flex; justify-content:center; gap:22px; margin:2px 0 10px; }
-.review-today-col-label{ font-size:11px; color:var(--ink-soft); font-weight:700; margin-top:2px; }
-.review-today-count.is-new{ color:var(--count-new); }
-.review-today-count.is-learning{ color:var(--count-learning); }
-.review-today-count.is-review{ color:var(--count-review); }
-.review-today-count.is-zero{ color:var(--ink-soft); opacity:.55; }
-.review-today-filter{ font-size:12px; color:var(--ink-soft); margin:0 0 10px; }
-.review-today-filter-clear{ font-size:12px; }
-.review-today-split .review-today-count{ font-size:30px; }
-.review-active-filter{ margin-top:6px; font-size:13px; color:var(--ink-soft); }
-.review-settings-select{
-  font-size:13px; font-weight:700; color:var(--ink); background:var(--paper);
-  border:1px solid var(--paper-line); border-radius:10px; padding:8px 12px; cursor:pointer; max-width:280px; width:100%;
-}
-
-/* ---------- Acesso a "Configurar sessão" (5ª rodada de grilling): saiu
-   do ícone circular ao lado do título (3ª/4ª rodada) e virou um pill
-   #review-header-settings-btn dentro do MESMO .leaderboard-tabs que
-   "📇 Meus Cartões" já usava -- logo abaixo de título+subtítulo,
-   centralizado, exatamente como as sub-abas do Painel de Admin/Perfil
-   (.leaderboard-tabs/.leaderboard-tab, zero CSS novo pro botão em si). */
-
-/* Painel movido de Configurações > Revisões (2ª rodada) -- recolhido por
-   padrão, [hidden] nativo, sem JS extra pra esconder. 4ª rodada: o filtro
-   de fila entrou como 1º controle do painel (antes vivia solto no hero),
-   por ser a decisão mais "de conteúdo" (o que entra na sessão) das 4,
-   ficando à frente das 3 que ajustam o motor por trás dos panos. */
-.review-settings-panel{ margin-bottom:22px; }
-.review-settings-modal .review-settings-panel{ margin-bottom:0; }
-
-/* ---------- "Suas palavras" (resumo fracas/medianas/fortes) ----------
-   SÓ uma contagem visual do vocabulário já revisável -- não é SRS novo, não
-   abre carta nenhuma, não é modo de revisão (ver vocabStrengthBuckets() em
-   app.js). Pote que enche de baixo pra cima, proporcional à MAIOR das 3
-   categorias -- dá pra ver de relance qual predomina na coleção. Mora em
-   Progresso (view-progress), não mais na tela de Revisão -- projeto
-   "Reorganização da experiência de revisão e prática": esse dado responde
-   "como está meu vocabulário", não "o que eu devo estudar agora", então
-   não deve competir por atenção com REVISAR/PRATICAR. */
-#vocab-strength-widget:empty{ display:none; }
-#vocab-strength-widget{ text-align:center; margin-bottom:22px; }
-.vocab-strength-row{ display:flex; justify-content:center; gap:28px; }
-.vs-item{ display:flex; align-items:flex-end; gap:9px; flex:0 0 auto; }
-.vs-jar{
-  position:relative; width:34px; height:88px; flex-shrink:0; border-radius:8px;
-  background: var(--paper-warm); border:1px solid var(--paper-line); overflow:hidden;
-}
-.vs-fill{ position:absolute; left:0; right:0; bottom:0; }
-.vs-fill[data-tier="none"]{ background: var(--ink-soft); opacity:.45; }
-.vs-fill[data-tier="weak"]{ background: var(--error-red); }
-.vs-fill[data-tier="mid"]{ background: var(--dc-slot-0); }
-.vs-fill[data-tier="strong"]{ background: var(--jade); }
-.vs-text{ padding-bottom:1px; min-width:0; }
-.vs-count{ font-size:22px; font-weight:800; line-height:1; color:var(--ink); font-variant-numeric:tabular-nums; }
-.vs-label{ font-size:11.5px; color:var(--ink-soft); margin-top:3px; }
-@media (max-width:480px){
-  .vocab-strength-row{ gap:10px; }
-  .vs-item{ gap:6px; }
-  .vs-jar{ width:26px; height:70px; }
-  .vs-count{ font-size:18px; }
-  .vs-label{ font-size:10.5px; }
-}
-
-.speed-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
-.speed-hearts{ display:flex; gap:4px; font-size:22px; }
-.speed-hearts .heart-lost{ opacity:.25; filter:grayscale(1); }
-.speed-score{ font-size:15px; font-weight:800; color: var(--seal-red-dark); }
-
-.speed-timer-track{ height:8px; background: var(--paper-warm); border-radius:5px; overflow:hidden; margin-bottom:20px; }
-.speed-timer-fill{ height:100%; background: linear-gradient(90deg, var(--jade), var(--imperial-gold), var(--error-red)); border-radius:5px; transition: width .1s linear; }
-.speed-timer-fill.urgent{ background: var(--error-red); }
-
-.speed-prompt{
-  background: var(--paper-warm); border:1px solid var(--paper-line); border-radius: var(--radius);
-  padding: 26px 20px; text-align:center; margin-bottom:18px;
-}
+</style>
+<!-- Revisão: resumo e modos: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6c do CSS comum) -->
+<link rel="stylesheet" href="../shared/revisao-modos.css">
+<style>
 .speed-prompt .hanzi{ font-family: var(--font-hanzi); font-size:44px; font-weight:700; margin-bottom:6px; }
 .speed-prompt .pinyin{ font-size:18px; color: var(--seal-red-dark); font-weight:800; }
 
@@ -2218,40 +1786,9 @@ body.hide-pinyin .cloze-option-pinyin{ display:none; }
 .flashcard-tag{ position:absolute; top:16px; left:18px; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color: var(--ink-soft); background:var(--paper-warm); padding:4px 9px; border-radius:999px; }
 .flashcard-hanzi{ font-family: var(--font-hanzi); font-size: 52px; font-weight:700; margin-bottom: 14px; line-height:1.2; display:flex; align-items:center; justify-content:center; gap:14px; }
 .flashcard-pinyin{ font-size:19px; color: var(--seal-red-dark); font-weight:800; margin-bottom: 6px; }
-.flashcard-trans{ font-size:16px; color: var(--ink-soft); }
-.flashcard-hint{ position:absolute; bottom:16px; font-size:12px; color: var(--ink-soft); opacity:.7; }
-.flashcard .divider-line{ width:40px; height:3px; background:var(--paper-line); border-radius:2px; margin: 16px 0; }
-
-/* Observação da professora (depois de responder) e "Quase lá" (digitar) -- Banco de Revisão */
-.review-observation{ display:flex; flex-direction:column; gap:2px; margin:12px 0; padding:10px 14px; background:var(--paper-warm); border:1px solid var(--paper-line); border-radius:var(--radius); color:var(--ink); font-size:14px; line-height:1.45; text-align:left; white-space:pre-line; }
-.review-observation strong{ font-size:12px; font-weight:800; color:var(--ink-soft); }
-#delete-account-yes{ background:var(--error-red, var(--grade-again-bg)); border-color:var(--error-red, var(--grade-again-bg)); color:var(--on-vivid); }
-#delete-account-yes:disabled{ background:var(--disabled-fill); color:var(--on-disabled-fill); border-color:var(--disabled-fill); box-shadow:none; opacity:1; transform:none; cursor:not-allowed; }
-.privacy-draft{ max-width:760px; margin:0 auto; padding:4px 0 24px; line-height:1.55; }
-.privacy-draft-h{ margin:22px 0 6px; font-size:17px; }
-.privacy-draft-p{ margin:0 0 10px; }
-.privacy-draft-list{ margin:0 0 10px; padding-left:20px; }
-.privacy-draft-list li{ margin-bottom:6px; }
-.privacy-draft-scroll{ overflow-x:auto; margin:8px 0 14px; }
-.privacy-draft-table{ border-collapse:collapse; font-size:13px; min-width:640px; }
-.privacy-draft-table th, .privacy-draft-table td{ border:1px solid var(--paper-line); padding:6px 8px; text-align:left; vertical-align:top; }
-.privacy-draft-table th{ background:var(--paper-warm); font-weight:800; }
-.review-almost{ margin:10px 0 0; text-align:center; font-weight:800; font-size:14px; color:var(--ink); }
-.grade-buttons{ display:grid; grid-template-columns: repeat(4,1fr); gap:8px; margin-top:18px; }
-.grade-btn{
-  padding: 12px 6px; border-radius:12px; border:none; cursor:pointer; font-family:var(--font-body);
-  font-weight:800; font-size:13px; display:flex; flex-direction:column; gap:3px; align-items:center;
-  transition: transform .1s ease, filter .15s;
-}
-.typed-grade{ grid-template-columns: repeat(2,1fr); }
-.grade-btn:active{ transform: scale(.96); }
-.grade-btn small{ font-weight:600; font-size:10.5px; opacity:.85; }
-.grade-again{ background: var(--grade-fill-again); color: var(--on-grade-fill); }
-.grade-hard{ background: var(--grade-fill-hard); color: var(--on-grade-fill); }
-.grade-good{ background: var(--grade-fill-good); color: var(--on-grade-fill); }
-.grade-easy{ background: var(--grade-fill-easy); color: var(--on-grade-fill); }
-
 </style>
+<!-- Cartão da Revisão e botões de nota: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6c do CSS comum) -->
+<link rel="stylesheet" href="../shared/revisao-cartao-notas.css">
 <!-- Progresso, Meu Perfil, Amigos e Ranking: comuns aos sites, no mesmo ponto onde as regras estavam (etapa 3 do CSS comum) -->
 <link rel="stylesheet" href="../shared/progresso-ranking.css">
 <!-- Perfil, conta e Admin antigo: comuns aos sites, no mesmo ponto onde as regras estavam (etapa 4 do CSS comum) -->
@@ -2389,7 +1926,7 @@ body.hide-pinyin .cloze-option-pinyin{ display:none; }
   width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
   background: var(--paper); border:1.5px solid var(--paper-line); border-radius:11px;
   padding:13px 20px; font-family: var(--font-body); font-weight:800; font-size:14px; color: var(--ink);
-  cursor:pointer; transition: background .15s ease, transform .1s ease;
+  cursor:pointer; transition: background var(--mov-toque, 160ms) ease, transform .1s ease;
 }
 .login-oauth-btn:hover{ background: var(--paper-warm); }
 .login-oauth-btn:active{ transform: scale(.97); }
@@ -3049,7 +2586,7 @@ body.hide-pinyin .prompt-pinyin{
         <article id="settings-cookies-box">
           <header><h3 data-i18n="consent.settings.title">Privacidade e cookies</h3></header>
           <p class="pref-row-sub" data-i18n="consent.settings.sub">Escolha se o site pode medir as visitas com o Google Analytics. Dá para mudar quando quiser.</p>
-          <footer><button type="button" class="outline" data-consent-open data-i18n="consent.footer.prefs">Preferências de cookies</button> <a href="../privacidade-cookies.html" data-i18n="consent.footer.policy">Política de cookies</a></footer>
+          <footer><button type="button" class="outline" data-consent-open data-i18n="consent.footer.prefs">Preferências de cookies</button> <a href="../privacidade-cookies.html" data-i18n="consent.footer.policy" target="_blank" rel="noopener">Política de cookies</a></footer>
         </article>
         <article id="settings-delete-box" hidden>
           <header><h3 data-i18n="accountDelete.title">Excluir minha conta</h3></header>
@@ -3834,7 +3371,9 @@ body.hide-pinyin .prompt-pinyin{
 <script src="../shared/toast.js"></script>
 <script src="../shared/modal-a11y.js"></script>
 <script src="../shared/janelas-movimento.js"></script>
+<script src="../shared/movimento.js"></script>
 <script src="../shared/novidades.js"></script>
+<script src="../shared/compartilhar.js"></script>
 <script src="../shared/supabase-client.js"></script>
 <script src="../shared/language-pref.js"></script>
 <script src="../shared/auth.js"></script>

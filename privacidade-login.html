@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <script src="shared/anti-moldura.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Tema escolhido no app (Configurações, chave 'app_theme' de shared/theme.js) vale também aqui; sem escolha, segue o aparelho.
+(function () { try { var t = localStorage.getItem('app_theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+</script>
 <title>Privacidade: Entrar com Google · Idiomas com Prof. Brune</title>
 <meta name="description" content="Que dados o site Idiomas com Prof. Brune recebe quando você entra com a sua conta Google.">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
@@ -16,8 +20,9 @@
   --link: #2678AC;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --ink: #EEE9F5; --ink-soft: #ADA5BE; --paper: #17141F; --paper-warm: #201C2B; --paper-line: #362F44; --link: #6CB8E6; }
+  :root:not([data-theme="light"]) { --seal-red-dark: #7FC4F5; --ink: #EEE9F5; --ink-soft: #ADA5BE; --paper: #17141F; --paper-warm: #201C2B; --paper-line: #362F44; --link: #6CB8E6; }
 }
+:root[data-theme="dark"] { --seal-red-dark: #7FC4F5; --ink: #EEE9F5; --ink-soft: #ADA5BE; --paper: #17141F; --paper-warm: #201C2B; --paper-line: #362F44; --link: #6CB8E6; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
   line-height: 1.6; font-size: 17px; }
@@ -128,7 +133,7 @@ including the Limited Use requirements.</p>
 
 <footer>
   <a href="sobre.html">Sobre / About</a> ·
-  <a href="privacidade-cookies.html">Cookies e medição de visitas / Cookies and visit measurement</a> ·
+  <a href="privacidade-cookies.html" target="_blank" rel="noopener">Cookies e medição de visitas / Cookies and visit measurement</a> ·
   <a href="#" data-consent-open>Preferências de cookies / Cookie preferences</a>
 </footer>
 </main>

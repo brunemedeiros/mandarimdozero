@@ -278,8 +278,8 @@ Aprovados pela autora como na prévia (antes x depois), sem janela de novidades;
   196/196, faixa da professora 121/121, Alunos 292/292 e cadastro 67/67, chaves do Banco 5/5, missões do dia 33/33, missões animadas
   61/61, i18n 2335/2341 (as 6 falhas, `review.panel.tag*` e "bloco CSS de Amigos", são iguais na `main`), CSP 12/12, gerador do pt
   1/1, pacote 39/39, cadastro 71/71, paridade do CSS dos Desafios 25/25. Paridade dos Desafios (cenas) 1686/2333 depois de mesclar a
-  `main` de 2026-12-10: a `main` sozinha dá 1684/2333 (o estado salvo ganhou `dailyLessonsGoal`/`dailyLessonsLog` em outra
-  conversa e o teste ainda não conhece); as 2 a menos são o "Copiar e-mail" que este PR resolveu. Não rodados: `run.sh` (Postgres local).
+  `main` de 2026-12-10: a `main` sozinha dá 1684/2333 (o estado salvo ganhou o campo `studyGoal.blocker` do Plano de estudo
+  na entrada e o teste ainda não conhecia; corrigido pelo commit d6269d6d, ver a seção abaixo); as 2 a menos são o "Copiar e-mail" que este PR resolveu. Não rodados: `run.sh` (Postgres local).
 
 ## Paridade "antes x depois" vermelha na `main` 20b1ce0 (2026-12-12)
 Quatro testes de `tests/paridade-sites/` falhavam na `main` sem nenhuma mudança local: Desafios 1686/2333, Ditados 784/807,
@@ -287,8 +287,9 @@ Conjugação 332/344, Módulos e níveis 86/91.
 - **Causa única (mudança de propósito, não defeito):** o "Plano de estudo na entrada" (commit 3a001404, decisões da autora em
   2026-11-28 e 2026-12-04, `docs/onboarding-plano-entrada.md`, na `main` desde 2026-12-10) pôs no estado da aluna o campo novo
   `studyGoal.blocker` ("o que mais te trava", `null` para quem pulou ou já tinha conta). O estado salvo entra em quase toda cena dos
-  quatro testes, então uma linha nova virou centenas de falhas. Correção do registro acima ("o estado salvo ganhou
-  `dailyLessonsGoal`/`dailyLessonsLog`"): esses dois campos já existiam no commit de referência; a diferença era só o `blocker`.
+  quatro testes, então uma linha nova virou centenas de falhas. O registro acima chegou a culpar
+  `dailyLessonsGoal`/`dailyLessonsLog` (frase corrigida em 2026-12-19): esses dois campos já existiam no commit de referência; a
+  diferença era só o `blocker`.
 - **Neutralização** (regra dos Desafios em `.claude/rules/frontend-fr-zh.md`): `tests/paridade-sites/plano-entrada-neutro.js`
   (`semBlocker`, com data e motivo) tira o campo dos dois lados no `norm` de cada um dos quatro testes; a comparação continua inteira.
 - **Resultado:** Desafios 2333/2333, Ditados 807/807, Conjugação 344/344, Módulos e níveis 91/91; os outros 17 testes da pasta
@@ -297,3 +298,18 @@ Conjugação 332/344, Módulos e níveis 86/91.
   completo, e a rodada de 06/12 fez um clone completo e rodou estes testes (o de Ditados falhou no lote e passou sozinho). As falhas
   não apareceram porque o plano entrou na `main` em 10/12, depois dessa rodada; a próxima é domingo 13/12. A lista de falhas
   conhecidas (T8 e T9) não precisa mudar.
+- **Guarda (2026-12-15, pedido da autora):** `tests/paridade-sites/test_campos_estado.js` abre o fr no commit de referência de cada um
+  dos quatro testes e no código de agora e compara os campos do progresso salvo (`serializeState`). Campo novo ou removido que não
+  esteja em `tests/paridade-sites/campos-novos-do-estado.js` (com data, motivo e a marca da neutralização em cada teste) faz o teste
+  falhar com o nome do campo. Hoje a lista tem `conjGames` (Jogos da Conjugação, 2026-11-06) e `studyGoal.blocker`. Resultado: 29/29
+  em ~5 s. Provas: um campo inventado em `studyGoal` deu 4 falhas, uma em cada teste; tirar a neutralização do `blocker` do
+  `test_ditados` deu 1 falha. As duas mudanças de prova foram desfeitas. Limite: só vê os campos que existem logo ao abrir o site; os
+  que nascem depois de uma ação continuam cobertos pelos quatro testes.
+- **No GitHub (2026-12-15, pedido da autora):** `.github/workflows/guarda-campos-estado.yml` ("Guarda do progresso salvo") roda esse teste
+  em todo PR, com o histórico completo e o Playwright 1.63.0 instalado numa pasta temporária (`NODE_PATH`). Se o teste falhar, o PR fica
+  vermelho. Só lê o repositório (sem segredo, sem Supabase, nada publicado). A pasta `.github/` não vai para o site.
+- **Trava na `main` (2026-12-15, ligada pela autora no GitHub):** a regra "proteger main" (Settings > Rules > Rulesets), que já
+  impedia apagar a `main`, gravar por cima à força e mudar sem PR (0 aprovações), passou a exigir a verificação `campos-estado`
+  (só do GitHub Actions; sem exigir o branch atualizado). Conferido pela API no mesmo dia. PR criado antes da verificação fica
+  "blocked" até um novo envio ou "Update branch" (era o caso do PR 674). Se a verificação não terminar por problema do GitHub, só a
+  autora desliga a regra (Enforcement status); regra para as conversas no `CLAUDE.md` (Processo).

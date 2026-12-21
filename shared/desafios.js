@@ -27,7 +27,7 @@
 // Configuração (registerChallenges). Obrigatórios: lang, familia. O resto tem padrão.
 //   lang                   código do idioma estudado (fr: 'fr'): o sentido da Expressão em meaning[lang]
 //   familia()              a instância da família do idioma (fr: latinaFr()): a correção da Acentuação
-//                          (resultadoAcentuacao: acento exigido, "oe" por "œ" = quase)
+//                          (resultadoAcentuacao: acento exigido; "oe" por "œ" = certo, 2026-12-04)
 //   texts                  { 'pt-BR': {...}, en: {...} } textos que citam o idioma estudado: ch.sub,
 //                          ch.knowMore, ch.goFurther (consultados antes dos textos comuns de CHALLENGE_I18N)
 //   table, publishedRpc    tabela e RPC do Supabase (padrão 'challenges' e 'get_published_challenges')
@@ -95,8 +95,34 @@ function wireChallengesScreen(){
       backToChallengesListOrCategories();
     }
   });
-  // barra do admin e importação (shared/desafios-admin.js), logo depois, como no fr/app.js
-  if (typeof wireChallengesAdminScreen === 'function') wireChallengesAdminScreen();
+  // barra do admin e importação (shared/desafios-admin.js): o arquivo só vem quando a admin abre os Desafios
+  // (garantirDesafiosAdmin, abaixo); se já estiver na página, liga agora, como antes.
+  if (typeof wireChallengesAdminScreen === 'function') garantirDesafiosAdmin();
+}
+
+// shared/desafios-admin.js fora da abertura (a aluna nunca usa; 2026-12-14, docs/historico/41-abertura-mais-leve.md):
+// baixa o arquivo uma vez (shared/painel-carregador.js), põe a janela de importação na página se o site não a tem e liga
+// os botões da barra do admin. Devolve uma promessa: true quando a barra está pronta para uso.
+let desafiosAdminLigado = false, desafiosAdminPedido = null;
+function garantirDesafiosAdmin(){
+  if (desafiosAdminLigado) return Promise.resolve(true);
+  if (desafiosAdminPedido) return desafiosAdminPedido;
+  const vem = typeof wireChallengesAdminScreen === 'function' ? Promise.resolve(true)
+    : (typeof carregarArquivoAvulso === 'function' ? carregarArquivoAvulso('desafios-admin') : Promise.resolve(false));
+  desafiosAdminPedido = vem.then((ok) => {
+    desafiosAdminPedido = null;
+    if (desafiosAdminLigado) return true;
+    if (!ok || typeof wireChallengesAdminScreen !== 'function') return false;
+    if (typeof challengesImportModalHTML === 'function' && !document.getElementById('challenges-import-modal')){
+      document.body.insertAdjacentHTML('beforeend', challengesImportModalHTML());
+      if (typeof applyDomI18n === 'function') applyDomI18n(document.getElementById('challenges-import-modal'));
+      if (typeof applyChallengeI18n === 'function') applyChallengeI18n();
+    }
+    wireChallengesAdminScreen();
+    desafiosAdminLigado = true;
+    return true;
+  });
+  return desafiosAdminPedido;
 }
 
 // Plural com contagem zero: em pt-BR o Intl.PluralRules trata 0 como 'one',
@@ -1159,8 +1185,8 @@ function stripDiacriticsForAccentCompare(s){
   return FamiliaLatina.semAcentoParaAcentuacao(s);
 }
 
-// 'ok' = igual; 'partial' = só o acento/cedilha/trema difere, ou "oe" no lugar
-// de "œ" (decisão da dona, 2026-10-15) -- erro leve, conclui; 'fail' = palavra
+// 'ok' = igual, ou "oe" no lugar de "œ" (certo desde 2026-12-04: teclado brasileiro não tem a ligadura; era 'partial');
+// 'partial' = só o acento/cedilha/trema difere -- erro leve, conclui; 'fail' = palavra
 // diferente ou vazio (erro total, não conclui).
 function accentAnswerOutcome(studentAnswer, targetText){
   return chFamilia().resultadoAcentuacao(studentAnswer, targetText);

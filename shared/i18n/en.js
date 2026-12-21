@@ -1307,6 +1307,7 @@ window.I18N_CATALOG['en'] = {
   'profile.loading': 'Loading profile...', // ALTA
   'profile.guestNote': '⚠️ Guest mode — create an account to have a saved profile (username, bio) that stays visible across sessions.', // ALTA
   'profile.guestLogin': 'Sign in with Google to save', // ALTA
+  'profile.badgeNew': 'New!', // ALTA: etiqueta da conquista nova no Perfil (movPerfilAbrir, shared/movimento.js)
   'profile.noBadges': 'No achievements yet — your first lesson unlocks one.', // ALTA
   'profile.avatarAlt': 'Profile photo', // ALTA
   'profile.subnavAria': 'Profile section', // ALTA
@@ -2379,6 +2380,20 @@ window.I18N_CATALOG['en'] = {
   'friends.qr.close': 'Close', // ALTA
   'friends.qr.noLink': 'Couldn\'t create your link right now.', // ALTA
   'friends.qr.error': 'Couldn\'t show the QR code right now.', // ALTA
+  // Share panel (shared/compartilhar.js, 2026-12-19)
+  'share.title': 'Share', // ALTA
+  'share.button': 'Share', // ALTA
+  'share.whatsapp': 'WhatsApp', // ALTA
+  'share.copy': 'Copy link', // ALTA
+  'share.qr': 'QR code', // ALTA
+  'share.more': 'More options', // ALTA
+  'share.cancel': 'Cancel', // ALTA
+  'share.copied': 'Link copied!', // ALTA
+  'share.copyPrompt': 'Copy the link:', // ALTA
+  'share.qrAlt': 'QR code for the link', // ALTA
+  'share.qrHint': 'Point your camera at the code', // ALTA
+  'share.qrError': 'Couldn\'t show the QR code right now.', // ALTA
+  'share.noLink': 'Couldn\'t create the link right now.', // ALTA
   'friends.suggest.title': 'Friend suggestions', // ALTA
   'friends.suggest.add': 'Add', // ALTA
   'friends.suggest.dismissAria': 'Don\'t suggest {name}', // ALTA
@@ -3138,6 +3153,7 @@ window.I18N_CATALOG['en'] = {
   'ageAck.required': 'Tick the box to continue.', // ALTA
   'novidades.btn.more': 'Learn more', // ALTA
   'novidades.btn.ok': 'Got it', // ALTA
+  'novidades.btn.goTo': 'Go to {menu}', // ALTA
   'novidades.cena.revisao': 'Review', // ALTA
   'novidades.cena.caderno': 'Notebook', // ALTA
   'novidades.cena.aula': 'Class', // ALTA
@@ -3145,6 +3161,8 @@ window.I18N_CATALOG['en'] = {
   'novidades.muralProfessora.text': 'The Board now opens on a home screen with all your classes and students. Each class\'s students are in the People box.', // ALTA
   'novidades.alunosCadastro.title': 'Adding students now happens in the Students tab', // ALTA
   'novidades.alunosCadastro.text': 'Use "+ New student" to create a record for someone who has no account yet and send them a link of their own. When they accept, their account is linked to the record automatically. The Review Bank is now just for cards.', // ALTA
+  'novidades.apagarAula.title': 'Lesson canceled in Google? Now you can delete it', // ALTA
+  'novidades.apagarAula.text': 'When an event is canceled in Google Calendar, it shows up in "To check". Besides keeping the lesson, you can now delete it from the site. If it already has something recorded, the site asks first.', // ALTA
   'novidades.engajamento4w.title': 'Engagement over 7 days or 4 weeks', // ALTA
   'novidades.engajamento4w.text': 'In the Engagement block of the Overview, choose "4 weeks" to see who studied little or a lot over the last month, in 4 bands: none, low, medium and high.', // ALTA
   'novidades.metaRevisao.title': 'Your goal now includes review', // ALTA
@@ -3546,4 +3564,7 @@ window.I18N_CATALOG['en'] = {
   'rb.tabStudents': 'Students', // ALTA
   'rb.tabOverview': 'Overview', // ALTA
   'rb.tabManual': 'Notes manual', // ALTA
+  'panel.gcal.keep': 'Keep the lesson', // ALTA
+  'panel.gcal.deleteLesson': 'Delete the lesson', // ALTA
+  'panel.gcal.unlink': 'Unlink from Google', // ALTA
 };

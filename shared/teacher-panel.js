@@ -30,10 +30,14 @@ function switchTeacherPanelSection(section){
     // a aba clicada já fica marcada enquanto os textos chegam (o clique não parece perdido)
     document.querySelectorAll('[data-teacher-section]').forEach(btn => { const on = btn.dataset.teacherSection === section; btn.classList.toggle('is-active', on); btn.setAttribute('aria-selected', on ? 'true' : 'false'); });
     if (typeof quandoPainelPronto !== 'function'){ showToast(t('painel.loadFailed')); return; } // nem o carregador chegou
+    const aviso = (e) => { if (typeof indicadorPainel === 'function') indicadorPainel('teacher-panel', e); };
+    aviso('carregando'); // "Carregando..." no lugar do painel enquanto o código chega (P-167)
     if (!TEACHER_PANEL_STATE.waitingI18n){
       TEACHER_PANEL_STATE.waitingI18n = true;
-      quandoPainelPronto(() => { TEACHER_PANEL_STATE.waitingI18n = false; switchTeacherPanelSection(TEACHER_PANEL_STATE.section); },
-        () => { TEACHER_PANEL_STATE.waitingI18n = false; }); // sem internet: aviso; o próximo clique tenta de novo
+      const abrir = () => { TEACHER_PANEL_STATE.waitingI18n = false; aviso(null); switchTeacherPanelSection(TEACHER_PANEL_STATE.section); };
+      quandoPainelPronto(abrir,
+        () => { TEACHER_PANEL_STATE.waitingI18n = false; aviso('falhou'); }, // sem internet: aviso; o próximo clique tenta de novo
+        () => { const app = document.getElementById('app'); if (!app || app.dataset.activeTab === 'teacher-panel') abrir(); else aviso(null); }); // chegou depois dos 20 s
     }
     return;
   }
@@ -499,7 +503,16 @@ async function renderMyClassLogsView(){
   if (!logs.length){ renderMyClassLogsBody(wrap); return; }
   wrap.innerHTML = `${calendarFeedBoxHTML()}<div data-my-class-logs-body></div>`;
   wireCalendarFeedBox(wrap);
-  renderMyClassLogsBody(wrap.querySelector('[data-my-class-logs-body]'));
+  const body = wrap.querySelector('[data-my-class-logs-body]');
+  renderMyClassLogsBody(body);
+  // As aulas chegam depois do "Carregando": sobem em cascata, como os cartões (1ª vez da visita; autora, 2026-12-19).
+  if (typeof movCascataPrimeiraVez === 'function') movCascataPrimeiraVez('aulas-aluna', wrap, w => movCascataItens([
+    ...[...w.children].filter(c => c !== body), ...body.querySelectorAll(':scope > .my-upcoming, :scope > .class-log-views, .class-log-entry')]));
+}
+// Aluno > Aulas: o que vem depois das abas Lista | Calendário (é o que desliza na troca).
+function myClassLogsDepoisDasAbas(wrap){
+  const kids = [...wrap.children], i = kids.findIndex(c => c.classList.contains('class-log-views'));
+  return i < 0 ? [] : kids.slice(i + 1);
 }
 
 // Aluno > Aulas (101): próximas aulas no topo + Lista | Calendário.
@@ -531,14 +544,26 @@ function renderMyClassLogsBody(wrap){
       ? `${classCalendarHTML(cal.y, cal.m, entries, { selected: sel })}
          ${sel ? `<ol class="class-log-list">${withSlot.filter(x => x.slot.date === sel).map(x => classLogEntryHTML(x.log)).join('') || `<li class="profile-empty-note">${t('panel.classLog.cal.empty')}</li>`}</ol>` : ''}`
       : (past.length ? `<ol class="class-log-list">${past.map(classLogEntryHTML).join('')}</ol>` : `<p class="profile-empty-note">${t('myClassLogs.empty')}</p>`)}`;
-  wrap.querySelectorAll('[data-my-classlog-view]').forEach(b => b.addEventListener('click', () => { MY_CLASS_LOGS_STATE.view = b.dataset.myClasslogView; renderMyClassLogsBody(wrap); }));
+  // Movimento (autora, 2026-12-19): Lista | Calendário desliza na ordem das abas (Calendário, à direita, entra pela direita);
+  // o mês entra do lado da seta; o dia tocado dá um pulinho e as aulas dele descem. Sem movimento.js, troca seca como antes.
+  const mov = typeof movDeslizar === 'function';
+  wrap.querySelectorAll('[data-my-classlog-view]').forEach(b => b.addEventListener('click', () => {
+    const de = MY_CLASS_LOGS_STATE.view, para = b.dataset.myClasslogView;
+    MY_CLASS_LOGS_STATE.view = para; renderMyClassLogsBody(wrap);
+    if (mov && de !== para) movDeslizar(myClassLogsDepoisDasAbas(wrap), para === 'calendar' ? 'dir' : 'esq', 'aba');
+  }));
   wrap.querySelectorAll('[data-cal-nav]').forEach(b => b.addEventListener('click', () => {
-    const step = Number(b.dataset.calNav);
+    const step = Number(b.dataset.calNav), antes = cal.y * 12 + cal.m;
     if (step === 0){ const n = new Date(); cal.y = n.getFullYear(); cal.m = n.getMonth(); }
     else { const d = new Date(cal.y, cal.m + step, 1); cal.y = d.getFullYear(); cal.m = d.getMonth(); }
+    const depois = cal.y * 12 + cal.m;
     MY_CLASS_LOGS_STATE.selected = null; renderMyClassLogsBody(wrap);
+    if (mov && depois !== antes) movDeslizar([wrap.querySelector('.cal-grid'), wrap.querySelector('.cal-title')], depois > antes ? 'dir' : 'esq');
   }));
-  wrap.querySelectorAll('[data-cal-day]').forEach(b => b.addEventListener('click', () => { MY_CLASS_LOGS_STATE.selected = b.dataset.calDay; renderMyClassLogsBody(wrap); }));
+  wrap.querySelectorAll('[data-cal-day]').forEach(b => b.addEventListener('click', () => {
+    MY_CLASS_LOGS_STATE.selected = b.dataset.calDay; renderMyClassLogsBody(wrap);
+    if (mov){ movClasseUmaVez(wrap.querySelector('.cal-cell.is-selected'), 'mov-dia-tocado'); movClasseUmaVez(wrap.querySelector('.class-log-list'), 'mov-desce'); }
+  }));
 }
 
 document.getElementById('teacher-panel-btn')?.addEventListener('click', () => {

@@ -23,7 +23,8 @@ async function loadMyPermissions(force){
       // Sem o RPC (rede fora, banco antigo): só a admin por e-mail continua
       // vendo o painel; ninguém ganha permissão por engano.
       const admin = typeof isAdminUser === 'function' && isAdminUser();
-      MY_PERMISSIONS = { roles: admin ? ['user', 'teacher'] : ['user'], admin, permissions: {} };
+      // provisorio: leitura falhou (não sabemos o papel de verdade); a marca do aparelho não é apagada por isso (P-168).
+      MY_PERMISSIONS = { roles: admin ? ['user', 'teacher'] : ['user'], admin, permissions: {}, provisorio: true };
     } finally {
       MY_PERMISSIONS_PROMISE = null;
     }
@@ -139,7 +140,8 @@ async function applyRoleNavUI(){
   document.querySelectorAll('.teacher-only-nav').forEach(el => { el.style.display = teacher ? '' : 'none'; });
   // Professora/admin: já baixa os textos do painel (shared/i18n/pt-BR-painel.js), sem esperar; a aluna nunca baixa.
   // Marca do aparelho (shared/painel-carregador.js): liga para professora/admin, desliga para quem não é (celular emprestado).
-  if (CURRENT_USER && typeof marcarAparelhoPainel === 'function') marcarAparelhoPainel(teacher);
+  // Só apaga a marca quando a leitura das permissões deu certo: uma falha passageira não diz que a conta deixou de ser professora (P-168).
+  if (CURRENT_USER && typeof marcarAparelhoPainel === 'function' && (teacher || !(MY_PERMISSIONS && MY_PERMISSIONS.provisorio))) marcarAparelhoPainel(teacher);
   if (teacher && typeof garantirPainel === 'function') garantirPainel(); // código e textos do painel (shared/painel-carregador.js)
   if (typeof refreshStudentTeacherNav === 'function') refreshStudentTeacherNav();
   if (typeof refreshTeacherBell === 'function') refreshTeacherBell(); // sino da professora (105)

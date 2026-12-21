@@ -5,7 +5,7 @@
 // sem utm ou valor desconhecido = nada marcado; nada mais do link vai ao Google; página e aviso sempre em português (até com
 // o navegador em inglês); aceitar mede a página (/aulas/ + utm_*) e não a moldura de nada.
 // Rodar: node tests/aulas/test_playwright.js
-const { chromium } = require(require.resolve('playwright', { paths: [process.env.NODE_PATH || '/opt/node22/lib/node_modules'] }));
+const { chromium, devices } = require(require.resolve('playwright', { paths: [process.env.NODE_PATH || '/opt/node22/lib/node_modules'] }));
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
@@ -139,6 +139,86 @@ function parse(u){ const x = new URL(u); return { base: x.origin + x.pathname, q
       const box = await page.$eval('#form-link', a => { const r = a.getBoundingClientRect(); return { h: Math.round(r.height), w: Math.round(r.width) }; });
       check('celular: botão com 44 px ou mais de altura', box.h >= 44, box);
       check('celular: sem rolagem para o lado', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+      await ctx.close();
+    }
+    // cartão-postal (decisão da dona, 2026-12-14): cores da logo, foto no selo, aviso de cookies sem cobrir o botão
+    {
+      const { ctx, page, errors } = await open(browser, port, '');
+      const html = await page.content();
+      check('postal: nada do roxo antigo (#3D167B)', !/3D167B/i.test(html));
+      check('postal: endereço canônico mantido', /<link rel="canonical" href="https:\/\/app\.profbrune\.com\.br\/aulas\/">/.test(html));
+      const cores = await page.evaluate(() => ({
+        cta: getComputedStyle(document.querySelector('#form-link')).backgroundColor,
+        fill: getComputedStyle(document.documentElement).getPropertyValue('--brand-fill').trim()
+      }));
+      check('postal: botão no azul da marca', cores.cta === 'rgb(40, 121, 179)', cores);
+      check('postal: aviso de cookies lê o azul da marca (--brand-fill)', cores.fill.toUpperCase() === '#2879B3', cores);
+      await page.waitForFunction(() => { const i = document.querySelector('.selo img'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 5000 });
+      check('postal: foto do selo carregou e tem descrição', await page.$eval('.selo img', i => i.naturalWidth > 0 && i.alt.length > 20));
+      const texto = await page.$eval('main', e => e.innerText);
+      check('postal: diz que as aulas são online', /Online, individual ou em turma/.test(texto), texto);
+      check('postal: aviso por WhatsApp e por e-mail', /por WhatsApp e por e-mail/.test(texto), texto);
+      check('postal: sem a promessa antiga de "2 minutos"', !/2 minutos/.test(texto), texto);
+      check('postal: sem erro de página', errors.length === 0, errors);
+      await ctx.close();
+    }
+    // iPhone SE: o aviso de cookies não cobre o botão (era o defeito da versão anterior)
+    for (const nome of ['iPhone SE (3rd gen)', 'iPhone 16 Pro Max']){
+      const ctx = await browser.newContext({ ...devices[nome], serviceWorkers: 'block', locale: 'pt-BR' });
+      const page = await ctx.newPage();
+      await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
+      await page.addInitScript(() => { window.__CONSENT_TEST__ = true; });
+      await page.goto(`http://127.0.0.1:${port}/aulas/`);
+      await page.waitForSelector('#cc-banner', { timeout: 8000 });
+      await page.waitForTimeout(300);
+      const m = await page.evaluate(() => ({ botao: document.querySelector('#form-link').getBoundingClientRect().bottom,
+        aviso: document.querySelector('#cc-banner').getBoundingClientRect().top }));
+      check(`${nome}: o aviso de cookies não cobre o botão`, m.botao <= m.aviso, m);
+      check(`${nome}: sem rolagem para o lado`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+      await ctx.close();
+    }
+    // Link aberto dentro do Instagram/WhatsApp (as barras do app comem a altura da tela): o botão continua acima do aviso,
+    // nos dois temas, e o "Aceitar todos" do aviso fica legível no escuro (prévia aprovada pela dona, 2026-12-15).
+    for (const [nome, w, h] of [['iPhone SE no Instagram', 375, 560], ['Android comum no Instagram', 360, 640], ['iPhone 13 no Instagram', 390, 700]]){
+      for (const tema of ['light', 'dark']){
+        const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, colorScheme: tema, serviceWorkers: 'block', locale: 'pt-BR' });
+        const page = await ctx.newPage();
+        await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
+        await page.addInitScript(() => { window.__CONSENT_TEST__ = true; });
+        await page.goto(`http://127.0.0.1:${port}/aulas/`);
+        await page.waitForSelector('#cc-banner', { timeout: 8000 });
+        await page.waitForTimeout(300);
+        const m = await page.evaluate(() => {
+          const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+          const a = document.querySelector('#cc-banner .cc-main'); let e = a, bg = 'rgb(255, 255, 255)';
+          while (e){ const c = getComputedStyle(e).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)'){ bg = c; break; } e = e.parentElement; }
+          const A = lum(getComputedStyle(a).color), B = lum(bg);
+          return { botao: document.querySelector('#form-link').getBoundingClientRect().bottom,
+            aviso: document.querySelector('#cc-banner').getBoundingClientRect().top,
+            contraste: (Math.max(A, B) + .05) / (Math.min(A, B) + .05) };
+        });
+        check(`${nome} (${tema}): o aviso de cookies não cobre o botão`, m.botao <= m.aviso, m);
+        check(`${nome} (${tema}): "Aceitar todos" com contraste de pelo menos 4,5`, m.contraste >= 4.5, m);
+        check(`${nome} (${tema}): sem rolagem para o lado`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+        await ctx.close();
+      }
+    }
+    // computador: selo dentro do cartão, botão e título centralizados na coluna da mensagem
+    {
+      const { ctx, page } = await open(browser, port, '', { viewport: { width: 1366, height: 860 } });
+      const r = await page.evaluate(() => {
+        const b = e => document.querySelector(e).getBoundingClientRect();
+        const p = b('.postal'), s = b('.selo-area'), m = b('.mensagem'), c = b('#form-link'), h = b('h1');
+        return { dentro: s.left >= p.left && s.right <= p.right && s.top >= p.top,
+          cta: (() => { const cs = getComputedStyle(document.querySelector('.mensagem'));
+            const l = m.left + parseFloat(cs.paddingLeft), d = m.right - parseFloat(cs.paddingRight);
+            return Math.abs((c.left + c.right) / 2 - (l + d) / 2); })(), h1: getComputedStyle(document.querySelector('h1')).textAlign };
+      });
+      check('computador: selo dentro do cartão', r.dentro, r);
+      check('computador: botão centralizado na coluna', r.cta <= 2, r);
+      check('computador: título centralizado', r.h1 === 'center', r);
+      check('computador: botão livre do aviso de cookies', await page.evaluate(() =>
+        document.querySelector('#form-link').getBoundingClientRect().bottom <= document.querySelector('#cc-banner').getBoundingClientRect().top));
       await ctx.close();
     }
   } finally {

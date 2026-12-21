@@ -760,7 +760,15 @@ function wireMuralSide(side, ctx){
   }
 }
 
-function muralOpenFicha(id){
+// Atalhos do Mural que mexem em peças do painel (RB, ADMIN_CLASS_LOGS_STATE, STUDENT_VIEW): esperam o código do painel
+// chegar (shared/painel-carregador.js) antes de mexer nelas (P-166). Sem o carregador (versão antiga), roda na hora.
+function muralComPainel(fn){
+  if (typeof painelPronto !== 'function' || painelPronto() || typeof garantirPainel !== 'function') return fn();
+  garantirPainel().then((ok) => { if (ok) fn(); });
+}
+
+function muralOpenFicha(id){ muralComPainel(() => muralOpenFichaJa(id)); }
+function muralOpenFichaJa(id){
   switchTeacherPanelSection('students');
   // A ficha abre pelo vínculo; espera a lista de alunos carregar (até ~3 s).
   let tries = 0;
@@ -901,13 +909,17 @@ function wireMuralLinkBox(host, c){
         <input id="mural-link-${c.id}" class="profile-edit-input" readonly value="${escapeHTML(url)}"></div>
       <div class="tinv-link-actions">
         <button type="button" class="btn btn-primary tinv-small-btn" data-mural-link-copy>${t('tinvite.link.copy')}</button>
-        <a class="btn btn-secondary tinv-small-btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${t('tinvite.link.whatsapp')}</a>
+        <button type="button" class="btn btn-secondary tinv-small-btn" data-mural-link-share>${t('share.button')}</button>
         <button type="button" class="btn tinv-ghost tinv-small-btn" data-mural-link-reset>${t('tinvite.link.reset')}</button>
       </div>`;
     linkBox.querySelector('input').addEventListener('focus', (e) => e.target.select());
     linkBox.querySelector('[data-mural-link-copy]').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(url); showToast(t('tinvite.link.copied')); }
       catch (e) { const el = linkBox.querySelector('input'); el.focus(); el.select(); }
+    });
+    // Gaveta de compartilhar comum (shared/compartilhar.js, 2026-12-19).
+    linkBox.querySelector('[data-mural-link-share]').addEventListener('click', () => {
+      window.Compartilhar?.abrir({ url, texto: msg, titulo: t('mural.manage.link') + ': ' + c.name });
     });
     linkBox.querySelector('[data-mural-link-reset]').addEventListener('click', async () => {
       if (!confirm(t('tinvite.link.resetConfirm'))) return;
@@ -1133,19 +1145,19 @@ async function renderMuralHome(wrap, classrooms, roster){
     </div>`;
   wrap.querySelectorAll('[data-mural-sel-go]').forEach(b => b.addEventListener('click', () => { st.sel = b.dataset.muralSelGo; renderTeacherMuralSection(); }));
   wrap.querySelectorAll('[data-mural-card-people]').forEach(b => b.addEventListener('click', () => { st.sel = b.dataset.muralCardPeople; st.focusPeople = true; renderTeacherMuralSection(); }));
-  wrap.querySelectorAll('[data-mural-card-lessons]').forEach(b => b.addEventListener('click', () => {
+  wrap.querySelectorAll('[data-mural-card-lessons]').forEach(b => b.addEventListener('click', () => muralComPainel(() => {
     const k = b.dataset.muralCardLessons;
     // Aluno: abre Aulas só com as aulas dele (o mesmo atalho da ficha). Turma: Aulas com todas.
     if (k.startsWith('s:') && typeof ADMIN_CLASS_LOGS_STATE !== 'undefined'){ ADMIN_CLASS_LOGS_STATE.studentIds = new Set([k.slice(2)]); ADMIN_CLASS_LOGS_STATE.fromFicha = true; }
     switchTeacherPanelSection('classlogs');
-  }));
-  wrap.querySelectorAll('[data-mural-card-review]').forEach(b => b.addEventListener('click', () => {
+  })));
+  wrap.querySelectorAll('[data-mural-card-review]').forEach(b => b.addEventListener('click', () => muralComPainel(() => {
     const k = b.dataset.muralCardReview;
     // Banco de Revisão já aberto no aluno do Banco ligado a esta conta/turma (review-bank.js lê RB.openFor).
     if (typeof RB !== 'undefined') RB.openFor = { lang: APP_KEY, ...(k.startsWith('c:') ? { classroomId: Number(k.slice(2)) } : { studentId: k.slice(2) }) };
     TEACHER_PANEL_STATE.cardsSub = 'bank';
     switchTeacherPanelSection('flashcards');
-  }));
+  })));
 }
 
 // ---------- Aluno ----------

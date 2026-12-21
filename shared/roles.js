@@ -108,8 +108,9 @@ async function assignStudentToTeacher(studentUsername, languageAppKey){
 async function removeStudentLink(linkId){
   // 2026-12-06: a admin também só marca 'removed' (antes apagava a linha e o histórico do ex-aluno sumia, como no caso da
   // Carmen); apagar só se a marcação falhar.
-  const { error } = await supabaseClient.from('teacher_students').update({ status: 'removed' }).eq('id', linkId);
-  if (!error) return { ok: true };
+  // P-150: a regra de acesso pode filtrar a linha sem dar erro (0 linhas alteradas); só vale como feito se 1 linha mudou.
+  const { data, error } = await supabaseClient.from('teacher_students').update({ status: 'removed' }).eq('id', linkId).select('id');
+  if (!error) return { ok: Array.isArray(data) && data.length === 1 };
   const admin = typeof isAdminUser === 'function' && isAdminUser();
   if (!admin) return { ok: false };
   const del = await supabaseClient.from('teacher_students').delete().eq('id', linkId);

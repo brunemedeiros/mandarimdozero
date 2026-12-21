@@ -246,7 +246,7 @@ const PANEL_STUB = (who) => {
       await page.waitForSelector('#tinv-link-input');
       const dir = lang, code0 = lang === 'fr' ? 'abc123def4' : 'mmm111nnn2';
       L('convite: link do idioma atual', (await ev(() => document.getElementById('tinv-link-input').value)).endsWith(`/${dir}/?convite=${code0}`), await ev(() => document.getElementById('tinv-link-input').value));
-      L('convite: WhatsApp leva o link', await ev((c) => { const h = document.getElementById('tinv-whats-btn').href; return h.startsWith('https://wa.me/?text=') && decodeURIComponent(h).includes(c); }, code0));
+      L('convite: Compartilhar abre a gaveta com o link no WhatsApp (2026-12-19, gaveta comum)', await ev(async (c) => { document.getElementById('tinv-share-btn').click(); for (let i = 0; i < 40 && !document.querySelector('dialog.cmp-gaveta[open]'); i++) await new Promise(r => setTimeout(r, 50)); const a = document.querySelector('dialog.cmp-gaveta [data-cmp="whats"]'); const h = a ? a.href : ''; const d = document.querySelector('dialog.cmp-gaveta'); if (d){ d.close(); d.remove(); } return h.startsWith('https://wa.me/?text=') && decodeURIComponent(h).includes(c); }, code0));
       await ev(() => document.querySelector(`[data-tinv-lang="${window.__appKey === 'frances' ? 'mandarim' : 'frances'}"]`).click());
       await page.waitForFunction((d) => document.getElementById('tinv-link-input')?.value.includes(d), lang === 'fr' ? '/zh/?convite=mmm111nnn2' : '/fr/?convite=abc123def4');
       L('convite: trocar idioma troca o link', true);
@@ -454,6 +454,33 @@ const PANEL_STUB = (who) => {
       await ev(() => { delete window.__gcalResolved; document.querySelector('#admin-gcal-box [data-gcal-do="restore"]').click(); });
       await page.waitForFunction(() => !!window.__gcalResolved);
       L('google (120): trazer de volta manda p_action restore', await ev(() => window.__gcalResolved.p_action === 'restore'));
+      // 182: evento cancelado no Google ganha "Apagar a aula"; com algo registrado, pergunta antes.
+      L('google (182): cancelado mostra Manter, Soltar e Apagar a aula', await ev(() => { const h = gcalReviewItemHTML({ id: 501, title: 'Rachel', start_at: '2026-11-20T21:00:00Z', time_zone: 'America/Sao_Paulo', match_state: 'cancelled', attendees: [] });
+        return h.includes('data-gcal-do="keep"') && h.includes('data-gcal-do="unlink"') && h.includes('data-gcal-do="delete-lesson"'); }));
+      const delOk = await ev(async () => {
+        const calls = []; const rpc0 = supabaseClient.rpc.bind(supabaseClient);
+        supabaseClient.rpc = async (n, a) => { if (n === 'google_calendar_delete_lesson'){ calls.push(a.p_confirm); return { data: a.p_confirm ? { ok: true, deleted: true } : { needs_confirm: true }, error: null }; } return rpc0(n, a); };
+        const pc = PainelUI.confirmar; PainelUI.confirmar = async () => true;
+        await gcalDeleteLesson(501, null);
+        PainelUI.confirmar = pc; supabaseClient.rpc = rpc0;
+        return calls.join(',');
+      });
+      L('google (182): pede confirmação e só então apaga (p_confirm false, depois true)', delOk === 'false,true', delOk);
+      // 184 (P-161, P-162): evento ainda ativo em outra agenda = aviso e nada apagado; comentários no Mural entram na pergunta.
+      const del184 = await ev(async () => {
+        const rpc0 = supabaseClient.rpc.bind(supabaseClient), st0 = window.showToast, toasts = [], perguntas = [], calls = [];
+        window.showToast = (m) => toasts.push(m);
+        const pc = PainelUI.confirmar; PainelUI.confirmar = async (o) => { perguntas.push(o.descricao); return false; };
+        supabaseClient.rpc = async (n, a) => { if (n === 'google_calendar_delete_lesson'){ calls.push(a.p_event_id + ':' + a.p_confirm);
+          return { data: a.p_event_id === 601 ? { error: 'other_copy_active' } : { needs_confirm: true, comments: 2 }, error: null }; } return rpc0(n, a); };
+        await gcalDeleteLesson(601, null);
+        await gcalDeleteLesson(602, null);
+        PainelUI.confirmar = pc; supabaseClient.rpc = rpc0; window.showToast = st0;
+        return { toasts, perguntas, calls };
+      });
+      L('google (184/P-161): outra cópia ativa: avisa e não pergunta nem apaga', del184.toasts[0] === await ev(() => t('panel.gcal.otherCopyActive')) && del184.calls.join() === '601:false,602:false', del184);
+      L('google (184/P-162): a pergunta diz quantos comentários do Mural somem; cancelar não apaga',
+        (del184.perguntas[0] || '').includes(await ev(() => t('panel.gcal.deleteLessonComments', { n: 2 }))) && !del184.calls.some(c => c.endsWith(':true')), del184);
       await ev(() => document.querySelector('[data-gcal-tab="open"]').click());
       await ev(() => { delete window.__gcalResolved; document.querySelector('#admin-gcal-box .gcal-review-item [data-gcal-do="skip"]').click(); });
       await page.waitForFunction(() => !!window.__gcalResolved);

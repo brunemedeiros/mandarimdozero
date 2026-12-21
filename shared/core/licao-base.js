@@ -439,6 +439,8 @@ function renderSpeedReview(){
     </div>
   `;
 
+  if (typeof movPlacarRapido === 'function') movPlacarRapido(el, SPEED_STATE); // placar pula, coração perdido apaga (movimento.js)
+
   el.querySelectorAll('.speed-option').forEach(btn => {
     btn.addEventListener('click', () => {
       const chosenIdx = parseInt(btn.dataset.idx);

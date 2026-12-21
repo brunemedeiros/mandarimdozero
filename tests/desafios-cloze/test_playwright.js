@@ -155,6 +155,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
 
   // ---- importação e admin (funções puras, sem rede real) ----
   const imp = await ev(async () => {
+    await garantirDesafiosAdmin(); // o arquivo da admin só vem quando é pedido (2026-12-14)
     const r = await importChallengesFromJSON(JSON.stringify([{ id: 'cloze-new-1', type: 'cloze_grammar', level: 'A1', sentenceFr: 'Il ___ mangé.', blanks: [{ options: ['a', 'est'], answer: 'a' }], explanation: 'x' }]));
     return r;
   });

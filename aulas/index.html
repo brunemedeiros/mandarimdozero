@@ -3,15 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Tema escolhido no app (Configurações, chave 'app_theme' de shared/theme.js) vale também aqui; sem escolha, segue o aparelho.
+(function () { try { var t = localStorage.getItem('app_theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+</script>
 <title>Aulas de francês · Prof. Brune</title>
-<link rel="canonical" href="https://app.profbrune.com.br/aulas/">
 <meta name="description" content="Quer ter aulas de francês com a Prof. Brune? Conte um pouco sobre você e o seu objetivo com o francês.">
-<meta name="theme-color" content="#3D167B">
-<meta property="og:title" content="Aulas de francês · Prof. Brune">
-<meta property="og:description" content="Conte um pouco sobre você e o seu objetivo com o francês.">
-<meta property="og:url" content="https://app.profbrune.com.br/aulas/">
+<link rel="canonical" href="https://app.profbrune.com.br/aulas/">
+<meta name="theme-color" content="#2879B3">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Idiomas com Prof. Brune">
+<meta property="og:title" content="Aulas de francês · Prof. Brune">
+<meta property="og:description" content="Quer ter aulas de francês com a Prof. Brune? Conte um pouco sobre você e o seu objetivo com o francês.">
+<meta property="og:url" content="https://app.profbrune.com.br/aulas/">
+<meta property="og:image" content="https://app.profbrune.com.br/shared/brand/og/og-aulas.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Foto da Prof. Brune em Paris, com o título: Aulas de francês com a Prof. Brune">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Aulas de francês · Prof. Brune">
+<meta name="twitter:description" content="Quer ter aulas de francês com a Prof. Brune? Conte um pouco sobre você e o seu objetivo com o francês.">
+<meta name="twitter:image" content="https://app.profbrune.com.br/shared/brand/og/og-aulas.jpg">
+<meta name="twitter:image:alt" content="Foto da Prof. Brune em Paris, com o título: Aulas de francês com a Prof. Brune">
+<link rel="icon" href="../icons/favicon-48.png" sizes="48x48">
 <link rel="icon" href="../icons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="../icons/favicon-16.png" sizes="16x16">
 <link rel="stylesheet" href="../shared/fonts/nunito.css">
 <!-- Fase 6 do projeto GA4 (docs/historico/35-google-analytics-consentimento.md), refeita pelo P-007 da revisão diária
      (decisão da dona, 2026-12-03): NADA do Google Forms carrega nesta página. Ela mostra o aviso de cookies e um botão que
@@ -21,49 +39,185 @@
      Só em português, inclusive o aviso (decisão da dona, 2026-12-03): as aulas e o formulário são para brasileiros; esta
      página não faz parte do site em inglês. Por isso o <html> NÃO tem data-consent-lang="auto". -->
 <style>
+/* /aulas/ como cartão-postal (decisão da dona, 2026-12-14): cores da logo, nada de roxo.
+   Azul #2879B3 (o mesmo botão da página inicial, 4,7:1 com branco) no botão e no aviso de cookies;
+   rosa da logo #E36BCA no carimbo e na serrilha do selo; rosa escuro #B83A94 (5,2:1) nos números dos passos.
+   Foto em retrato (Torre Eiffel e a Brune de corpo inteiro) dentro do selo; no computador o selo fica no alto da coluna direita. */
 :root {
-  --ink: #201A2C; --ink-soft: #6B6478; --paper: #FAF7F2; --paper-warm: #F1ECE2; --paper-line: #E3DCCE;
-  --link: #2678AC; --brand: #3D167B; --on-brand: #FFFFFF; --brand-shadow: #26084F;
+  --page: #F7F4EF; --card: #FFFFFF; --ink: #211B2B; --ink-soft: #5E5868; --rule: #E4DDD2; --shadow-card: #E9E2D6;
+  --brand: #2879B3; --on-brand: #FFFFFF; --brand-shadow: #17496B; --accent: #B83A94;
+  --link: #2678AC; --postmark: #E36BCA; --pink: #E36BCA;
+  --selo-w: 96px;
+  /* o aviso de cookies (shared/consent.css) lê estas: */
+  --paper: #FFFFFF; --paper-line: #E4DDD2; --brand-fill: #2879B3; --on-brand-fill: #FFFFFF;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --ink: #EEE9F5; --ink-soft: #ADA5BE; --paper: #17141F; --paper-warm: #201C2B; --paper-line: #362F44; --link: #6CB8E6;
-    --brand: #6A3FB5; --on-brand: #FFFFFF; --brand-shadow: #2A1252; }
+  :root:not([data-theme="light"]) { --seal-red-dark: #7FC4F5; --page: #17141F; --card: #211D2B; --ink: #EEE9F5; --ink-soft: #B3ABC2; --rule: #3A3347; --shadow-card: #2B2537;
+    --brand: #2879B3; --on-brand: #FFFFFF; --brand-shadow: #0F3550; --accent: #F08ADB;
+    --link: #8CC4EC; --postmark: #F08ADB; --pink: #E36BCA;
+    --paper: #211D2B; --paper-line: #3A3347; --brand-fill: #2879B3; --on-brand-fill: #FFFFFF; }
 }
+:root[data-theme="dark"] { --seal-red-dark: #7FC4F5; --page: #17141F; --card: #211D2B; --ink: #EEE9F5; --ink-soft: #B3ABC2; --rule: #3A3347; --shadow-card: #2B2537;
+    --brand: #2879B3; --on-brand: #FFFFFF; --brand-shadow: #0F3550; --accent: #F08ADB;
+    --link: #8CC4EC; --postmark: #F08ADB; --pink: #E36BCA;
+    --paper: #211D2B; --paper-line: #3A3347; --brand-fill: #2879B3; --on-brand-fill: #FFFFFF; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { min-height: 100vh; min-height: 100dvh; background: var(--paper); color: var(--ink);
+body { min-height: 100vh; min-height: 100dvh; background: var(--page); color: var(--ink);
   font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif; line-height: 1.55; font-size: 17px;
-  display: flex; flex-direction: column; }
-main { flex: 1 0 auto; width: 100%; max-width: 560px; margin: 0 auto; padding: 40px 16px 24px; }
-.card { background: var(--paper-warm); border: 1px solid var(--paper-line); border-radius: 20px; padding: 28px 22px 24px; text-align: center; }
-.photo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 14px; border: 3px solid var(--paper); }
-h1 { font-size: clamp(25px, 6vw, 31px); line-height: 1.2; margin: 0 0 10px; }
-.lead { margin: 0 0 22px; color: var(--ink); }
-.cta { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; width: 100%; max-width: 360px;
-  padding: 12px 22px; border-radius: 999px; background: var(--brand); color: var(--on-brand); text-decoration: none;
-  font-weight: 800; font-size: 18px; box-shadow: 0 4px 0 var(--brand-shadow); }
-.cta:hover { filter: brightness(1.08); }
-.cta:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--brand-shadow); }
-.cta:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
-.note { margin: 14px 0 0; font-size: 14.5px; color: var(--ink-soft); }
-footer { padding: 16px 16px calc(120px + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 14.5px; color: var(--ink-soft); }
+  display: flex; flex-direction: column; overflow-x: hidden; }
+main { flex: 1 0 auto; width: 100%; max-width: 560px; margin: 0 auto; padding: 16px 14px 20px; }
+
+/* O cartão-postal */
+.postal { position: relative; background: var(--card); color: var(--ink); border: 1px solid var(--rule);
+  border-radius: 10px; padding: 24px 20px 26px; }
+.mensagem { min-width: 0; text-align: center; }
+
+/* O selo: foto da Brune com a borda serrilhada de selo de correio */
+.selo-area { position: relative; width: var(--selo-w); margin: 0 auto 16px; }
+.selo-sombra { filter: drop-shadow(0 2px 3px rgba(33, 27, 43, .18)); transform: rotate(3deg); }
+.selo { display: block; background: var(--pink); padding: 7px;
+  -webkit-mask: radial-gradient(4px, #0000 94%, #000) -5px -5px / 10px 10px round,
+                linear-gradient(#000 0 0) 5px 5px / calc(100% - 10px) calc(100% - 10px) no-repeat;
+          mask: radial-gradient(4px, #0000 94%, #000) -5px -5px / 10px 10px round,
+                linear-gradient(#000 0 0) 5px 5px / calc(100% - 10px) calc(100% - 10px) no-repeat; }
+.selo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border: 3px solid #FFFFFF; }
+.carimbo { position: absolute; left: -40px; bottom: -8px; width: 80px; height: auto; color: var(--postmark);
+  opacity: .5; transform: rotate(-12deg); pointer-events: none; }
+
+h1 { font-weight: 800; font-size: clamp(26px, 7vw, 31px); line-height: 1.15; letter-spacing: -0.01em;
+  color: var(--ink); margin: 0 0 10px; text-wrap: balance; }
+.lead { margin: 0 auto 20px; max-width: 36ch; text-wrap: pretty; }
+.cta { display: flex; align-items: center; justify-content: center; min-height: 54px; width: 100%; max-width: 360px;
+  margin: 0 auto; padding: 12px 22px; border-radius: 999px; background: var(--brand); color: var(--on-brand);
+  text-decoration: none; font-weight: 800; font-size: 18px; line-height: 1.2; text-align: center;
+  box-shadow: 0 4px 0 var(--brand-shadow); transition: transform .08s ease, box-shadow .08s ease, filter .15s ease; }
+.cta:hover { filter: brightness(1.1); }
+.cta:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--brand-shadow); }
+.cta:focus-visible { outline: 3px solid var(--link); outline-offset: 4px; }
+.note { margin: 12px 0 0; font-size: 14.5px; color: var(--ink-soft); }
+
+/* Verso: o que vem depois do botão (no celular, abaixo; no computador, a metade direita do postal) */
+.verso { margin-top: 24px; padding-top: 6px; border-top: 1px solid var(--rule); }
+.verso h2, .formatos-bloco h2 { font-size: 18px; font-weight: 800; margin: 18px 0 4px; color: var(--ink); }
+.formatos-bloco { margin-top: 26px; border-top: 1px solid var(--rule); padding-top: 6px; align-self: stretch; text-align: left; }
+.passos { list-style: none; counter-reset: passo; margin: 0; padding: 0; }
+.passos li { counter-increment: passo; position: relative; padding: 11px 0 11px 36px; border-bottom: 1px solid var(--rule);
+  font-size: 16px; line-height: 1.45; }
+.passos li:last-child { border-bottom: 0; }
+.passos li::before { content: counter(passo); position: absolute; left: 2px; top: 8px; font-weight: 900; font-size: 24px;
+  line-height: 1; color: var(--accent); }
+.formatos { margin: 6px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.formatos div:first-child { padding-right: 14px; }
+.formatos div { padding: 8px 0 0; }
+.formatos div + div { border-left: 1px solid var(--rule); padding-left: 14px; }
+.formatos dt { font-weight: 800; font-size: 16px; }
+.formatos dd { margin: 2px 0 0; font-size: 15.5px; line-height: 1.45; color: var(--ink-soft); }
+.sobre { margin: 22px 0 0; font-size: 16px; line-height: 1.5; }
+.assinatura { margin: 10px 0 0; font-weight: 800; font-size: 19px; line-height: 1.3; }
+.assinatura span { display: block; }
+.assinatura .nome { font-weight: 700; font-size: 16px; color: var(--ink-soft); }
+
+footer { padding: 18px 16px calc(120px + env(safe-area-inset-bottom, 0px)); font-size: 14.5px; color: var(--ink-soft);
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; }
 footer a { color: var(--link); font-weight: 700; }
+footer a:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; border-radius: 3px; }
+
+/* Um único momento de movimento: o selo pousa no cartão e o carimbo aparece por cima. */
+@media (prefers-reduced-motion: no-preference) {
+  .selo-sombra { animation: pousa .55s cubic-bezier(.2, .9, .25, 1.15) .1s both; }
+  .carimbo { animation: carimba .25s ease-out .6s both; }
+  @keyframes pousa { from { opacity: 0; transform: translateY(-12px) rotate(-8deg) scale(1.15); } to { opacity: 1; transform: rotate(3deg); } }
+  @keyframes carimba { from { opacity: 0; transform: rotate(-12deg) scale(1.3); } to { opacity: .5; transform: rotate(-12deg); } }
+}
+
+@media (min-width: 400px) {
+  main { padding-top: 28px; }
+  .postal { padding: 28px 24px 28px; }
+  :root { --selo-w: 128px; }
+}
+/* Tela baixa no celular (link aberto dentro do Instagram/WhatsApp, que ocupam o alto e o pé da tela): selo, título e
+   texto um pouco menores para o botão aparecer acima do aviso de cookies (prévia da dona, 2026-12-15). */
+@media (max-width: 819px) and (max-height: 650px) {
+  :root { --selo-w: 66px; }
+  main { padding-top: 8px; }
+  .postal { padding-top: 12px; }
+  .selo-area { margin-bottom: 8px; }
+  .carimbo { width: 56px; left: -28px; bottom: -6px; }
+  h1 { font-size: 23px; margin-bottom: 6px; }
+  .lead { font-size: 16px; line-height: 1.42; margin-bottom: 12px; }
+}
+/* Computador: o postal se abre em dois, como o verso de um cartão de verdade */
+@media (min-width: 820px) {
+  :root { --selo-w: 172px; }
+  main { max-width: 940px; padding: 44px 24px 20px; }
+  .postal { display: grid; grid-template-columns: 1.1fr 1fr; padding: 40px 0 38px; border-radius: 8px;
+    box-shadow: 10px 12px 0 -1px var(--shadow-card); }
+  .mensagem { text-align: left; padding: 0 34px 0 44px; border-right: 1px solid var(--rule); align-self: stretch;
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+  /* rodada 3d: selo centralizado no alto da coluna da direita */
+  .selo-area { position: absolute; top: 34px; right: calc(100% / 4.2 - var(--selo-w) / 2); margin: 0; }
+  .carimbo { width: 108px; left: -54px; bottom: -16px; }
+  h1 { font-size: 46px; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 16px; }
+  .lead { margin-left: 0; max-width: 32ch; font-size: 18px; }
+  .cta { width: auto; display: inline-flex; margin: 0; padding: 14px 34px; }
+  .verso { margin: 0; padding: 290px 44px 0; border-top: 0; }
+  .verso h2:first-child { margin-top: 0; }
+  .formatos-bloco { margin-top: 30px; padding-top: 4px; }
+  .formatos { grid-template-columns: 0.86fr 1.14fr; }
+  /* rodada 3f: botão e a frase de baixo centralizados na coluna (pedido da dona) */
+  .cta { align-self: center; }
+  .note { align-self: stretch; text-align: center; }
+  /* rodada 3g: título e texto de cima também centralizados, como no celular */
+  .mensagem h1, .mensagem .lead { align-self: center; text-align: center; }
+  .mensagem .lead { margin-left: auto; margin-right: auto; }
+  .formatos dd { text-wrap: pretty; }
+}
 </style>
 <link rel="stylesheet" href="../shared/consent.css">
 <script src="../shared/consent.js" data-page="public" defer></script>
 </head>
 <body>
 <main>
-  <section class="card">
-    <img class="photo" src="../icons/brune-email.jpg" alt="Foto da Prof. Brune" width="96" height="96">
-    <h1>Aulas de francês com a Prof. Brune</h1>
-    <p class="lead">Conte um pouco sobre você e o seu objetivo com o francês. O formulário leva menos de 2 minutos, e quem preenche fica sabendo das próximas vagas em primeira mão.</p>
-    <a id="form-link" class="cta" href="https://forms.gle/9994D2GHdwDj4RyT7">Preencher o formulário</a>
-    <p class="note">O formulário abre no Google Forms.</p>
-  </section>
+  <article class="postal">
+    <div class="mensagem">
+      <div class="selo-area">
+        <div class="selo-sombra">
+          <span class="selo"><img src="../icons/brune-paris-480.jpg" srcset="../icons/brune-paris-240.jpg 240w, ../icons/brune-paris-480.jpg 480w" sizes="(min-width: 820px) 172px, (min-width: 400px) 128px, 96px" alt="A Prof. Brune de vestido branco na escadaria do Trocadéro, em Paris, com a Torre Eiffel ao fundo" width="240" height="320"></span>
+        </div>
+        <svg class="carimbo" viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <circle cx="35" cy="35" r="27"/>
+          <circle cx="35" cy="35" r="21" stroke-width="1.4"/>
+          <path d="M66 22c8-6 14 6 22 0s14 6 22 0M66 35c8-6 14 6 22 0s14 6 22 0M66 48c8-6 14 6 22 0s14 6 22 0"/>
+        </svg>
+      </div>
+      <h1>Aulas de francês com a Prof. Brune</h1>
+      <p class="lead">Me conta um pouco sobre você e o seu objetivo com o francês. Quem preenche entra na minha lista e fica sabendo das próximas vagas em primeira mão.</p>
+      <a id="form-link" class="cta" href="https://forms.gle/9994D2GHdwDj4RyT7">Preencher o formulário</a>
+      <p class="note">Leva poucos minutos, no Google Forms.</p>
+      <div class="formatos-bloco">
+        <h2 id="formatos">Online, individual ou em turma</h2>
+        <dl class="formatos" aria-labelledby="formatos">
+          <div><dt>Individual</dt><dd>A aula toda é sua, do jeito que você precisa.</dd></div>
+          <div><dt>Em turma</dt><dd>Com colegas do mesmo nível, e sai mais em conta.</dd></div>
+        </dl>
+      </div>
+    </div>
+    <section class="verso" aria-labelledby="como-funciona">
+      <h2 id="como-funciona">Como funciona</h2>
+      <ol class="passos">
+        <li>Você me conta quem é e o que quer com o francês, e deixa o seu WhatsApp e o seu e-mail.</li>
+        <li>Seu nome entra na lista. Antes de divulgar as próximas vagas para todo mundo, eu aviso quem está nela por WhatsApp e por e-mail.</li>
+        <li>Eu te chamo no WhatsApp e, se você quiser, a gente marca uma conversa sobre métodos, materiais e horários.</li>
+      </ol>
+      <p class="sobre">Sou professora de francês formada pela UFRJ e falo bastante da vida na França nas aulas: a pronúncia do dia a dia, as gírias, o francês que não está no livro.</p>
+      <p class="assinatura"><span lang="fr">À bientôt !</span> <span class="nome">Brune</span></p>
+    </section>
+  </article>
 </main>
 <footer>
-  <a href="../privacidade-cookies.html">Política de cookies</a> · <a href="#" data-consent-open>Preferências de cookies</a>
+  <a href="../privacidade-cookies.html" target="_blank" rel="noopener">Política de cookies</a>
+  <a href="#" data-consent-open>Preferências de cookies</a>
 </footer>
 <script>
   // Formulário "Aulas de Francês com a Prof. Brune" (link curto https://forms.gle/9994D2GHdwDj4RyT7, que fica no botão

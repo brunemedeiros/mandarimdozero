@@ -80,7 +80,9 @@ async function scenes(page, visit){
   await visit('foco');
   await ev(() => { const a = document.getElementById('app'); if (a) a.classList.remove('lesson-focus'); CURRENT_USER = { id: 'a', email: 'brunemed1310@gmail.com' }; challengesLoadedAt = 0; renderChallengeCategories(); });
   await page.waitForFunction(() => document.querySelector('#challenges-categories .challenge-category-card'));
-  await ev(() => renderChallengesAdmin()); await page.waitForFunction(() => document.querySelector('#challenges-admin-content .challenges-admin-filters'));
+  // O código do painel (shared/desafios-admin.js e outros) passou a ser baixado só quando é preciso (shared/painel-carregador.js);
+  // no commit de REF ele vinha junto com a página. Sem isto o teste parava com "renderChallengesAdmin is not defined" (2026-12-17).
+  await ev(async () => { if (typeof garantirPainel === 'function') await garantirPainel(); renderChallengesAdmin(); }); await page.waitForFunction(() => document.querySelector('#challenges-admin-content .challenges-admin-filters'));
   await visit('admin');
   await ev(() => { const c = pendingChallenges()[0]; challengesAdminEditingId = c.id; renderChallengesAdminList(); }); await visit('admin-edit');
   await ev(() => { const cbs = document.querySelectorAll('.challenges-admin-select-checkbox'); cbs[0].checked = true; cbs[0].dispatchEvent(new Event('change')); }); await visit('admin-sel');
@@ -102,7 +104,11 @@ async function scenes(page, visit){
       const A = await H.boot(browser, wt, { theme, viewport: { width, height: 844 } });
       const B = await H.boot(browser, ROOT, { theme, viewport: { width, height: 844 } });
       const ra = await A.page.evaluate(COLLECT), rb = await B.page.evaluate(COLLECT);
-      const key = (r) => r.sel + '|' + r.media + '|' + JSON.stringify(r.props);
+      // Durações com nome (decisão da autora, 2026-12-15; docs/historico/38-animacoes.md): as transições de toque viraram
+      // var(--mov-toque, 160ms), e com var() o navegador escreve as longhands transition-* de outro jeito. Os tempos são guardados por
+      // tests/animacoes/test_duracoes.js; aqui as propriedades transition* ficam fora da comparação das regras.
+      const semTransicao = (props) => Object.fromEntries(Object.entries(props).filter(([p]) => !p.startsWith('transition')));
+      const key = (r) => r.sel + '|' + r.media + '|' + JSON.stringify(semTransicao(r.props));
       // 2. mesmas regras
       const cnt = (list) => { const m = new Map(); list.forEach(r => m.set(key(r), (m.get(key(r)) || 0) + 1)); return m; };
       const ca = cnt(ra), cb = cnt(rb);

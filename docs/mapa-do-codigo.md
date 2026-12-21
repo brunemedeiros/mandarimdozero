@@ -257,7 +257,7 @@ Telas da professora e da administradora: alunos, aulas, avisos, planos, relatór
 ### Cartões da professora
 
 - `shared/admin-flashcards.js`: Tela da professora para criar, editar, mover e apagar cartões de estudo dos alunos, escolhendo decks e destinos. (10 funções no mapa)
-- `shared/desafios-admin.js`: Parte da professora nos Desafios: conferência de qualidade, aprovar e publicar, editar cada tipo, prévia, filtros e importação de lote em JSON. (31 funções no mapa)
+- `shared/desafios-admin.js`: (fora do index.html: só chega quando a admin abre os Desafios, por `garantirDesafiosAdmin`) Parte da professora nos Desafios: conferência de qualidade, aprovar e publicar, editar cada tipo, prévia, filtros e importação de lote em JSON. (31 funções no mapa)
 - `shared/teacher-cards-ui.js`: Peças de tela (texto HTML) da aba Cartões da professora: escolha de alunos, destino, criação, filtros, linhas e paginação. (7 funções no mapa)
 - `shared/teacher-flashcards.js`: Cartões feitos pela professora para as alunas: buscar, criar, editar, enviar mídia e pedir áudio gerado por voz. (8 funções no mapa)
 
@@ -445,6 +445,7 @@ Login, perfil, amigos, ranking, XP, selos, notificações, push, consentimento, 
 
 ### Amigos e ranking
 
+- `shared/compartilhar.js` (+ `.css`): Gaveta comum de compartilhar link (WhatsApp, Copiar link, QR code, Mais opções), `Compartilhar.abrir({url, texto, titulo})`; usada no convite de Amigos, convite e ficha da professora, link da turma, deck público e exportar cartões (2026-12-19).
 - `shared/friends.js`: Tela e lógica de Amigos: pedidos, lista, sugestões, QR code, ranking da semana, missão em dupla, cutucar, avisos por push e preferências. (42 funções no mapa)
 - `shared/leaderboard.js`: Telas de Ranking: geral, de amigos e da turma, com pódio, duelo, selos ganhos e animação quando a posição muda. (9 funções no mapa)
 

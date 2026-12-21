@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <script src="shared/anti-moldura.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Tema escolhido no app (Configurações, chave 'app_theme' de shared/theme.js) vale também aqui; sem escolha, segue o aparelho.
+(function () { try { var t = localStorage.getItem('app_theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+</script>
 <title>Sobre · Idiomas com Prof. Brune</title>
 <meta name="description" content="Idiomas com Prof. Brune: estude francês, chinês (mandarim) e português do Brasil com lições, revisão na hora certa e painel para professoras.">
 <link rel="canonical" href="https://app.profbrune.com.br/sobre.html">
@@ -12,9 +16,20 @@
 <meta property="og:title" content="Sobre · Idiomas com Prof. Brune">
 <meta property="og:description" content="Idiomas com Prof. Brune: estude francês, chinês (mandarim) e português do Brasil com lições, revisão na hora certa e painel para professoras.">
 <meta property="og:url" content="https://app.profbrune.com.br/sobre.html">
-<meta property="og:image" content="https://app.profbrune.com.br/shared/brand/icon-512.png">
+<meta property="og:image" content="https://app.profbrune.com.br/shared/brand/og/og-sobre.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Foto da Prof. Brune em Paris, com o título: Sobre o site da Prof. Brune">
 <meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sobre · Idiomas com Prof. Brune">
+<meta name="twitter:description" content="Idiomas com Prof. Brune: estude francês, chinês (mandarim) e português do Brasil com lições, revisão na hora certa e painel para professoras.">
+<meta name="twitter:image" content="https://app.profbrune.com.br/shared/brand/og/og-sobre.jpg">
+<meta name="twitter:image:alt" content="Foto da Prof. Brune em Paris, com o título: Sobre o site da Prof. Brune">
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="icons/favicon-16.png" sizes="16x16">
 <link rel="stylesheet" href="shared/fonts/nunito.css">
 <!-- Página pública (sem login) do site. É a "página inicial" informada ao Google no app do Google Agenda (migration 117),
      que exige uma página aberta, no domínio da Prof. Brune, que explique o app e leve à política de privacidade. -->
@@ -24,8 +39,9 @@
   --link: #2678AC;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --ink: #EEE9F5; --ink-soft: #ADA5BE; --paper: #17141F; --paper-warm: #201C2B; --paper-line: #362F44; --link: #6CB8E6; }
+  :root:not([data-theme="light"]) { --seal-red-dark: #7FC4F5; --ink: #EEE9F5; --ink-soft: #ADA5BE; --paper: #17141F; --paper-warm: #201C2B; --paper-line: #362F44; --link: #6CB8E6; }
 }
+:root[data-theme="dark"] { --seal-red-dark: #7FC4F5; --ink: #EEE9F5; --ink-soft: #ADA5BE; --paper: #17141F; --paper-warm: #201C2B; --paper-line: #362F44; --link: #6CB8E6; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
   line-height: 1.6; font-size: 17px; }
@@ -118,7 +134,7 @@ Questions: <a href="mailto:contato@profbrune.com.br">contato@profbrune.com.br</a
 </nav>
 </section>
 
-<footer>Idiomas com Prof. Brune · <a href="privacidade-login.html">Privacidade (Entrar com Google)</a> · <a href="privacidade-google-agenda.html">Privacidade (Google Agenda)</a> · <a href="privacidade-cookies.html">Cookies</a> · <a href="#" data-consent-open>Preferências de cookies / Cookie preferences</a></footer>
+<footer>Idiomas com Prof. Brune · <a href="privacidade-login.html">Privacidade (Entrar com Google)</a> · <a href="privacidade-google-agenda.html">Privacidade (Google Agenda)</a> · <a href="privacidade-cookies.html" target="_blank" rel="noopener">Cookies</a> · <a href="#" data-consent-open>Preferências de cookies / Cookie preferences</a></footer>
 </main>
 </body>
 </html>

@@ -630,6 +630,8 @@ function renderProfileBody(wrap, { profile, langs, earnedBadges, specialBadges, 
       if (b) showBadgeInfo(el, b.name, b.desc);
     });
   });
+  // Passaporte que se monta ao abrir e conquista nova em carimbo (shared/movimento.js; autora, 2026-12-12).
+  if (typeof movPerfilAbrir === 'function') movPerfilAbrir(wrap);
   document.getElementById('profile-guest-login-prompt')?.addEventListener('click', () => {
     localStorageSafeRemove(LAST_LANGUAGE_KEY);
     sessionStorageSafeSet(GUEST_MODE_FLAG, '0');

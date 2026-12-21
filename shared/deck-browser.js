@@ -1099,13 +1099,14 @@ function deckBrowserPanelNotes(){
   return deckBrowserNotes(scoped).filter(n => !n.locked);
 }
 
-function deckBrowserFilterNotes(notes){
+function deckBrowserFilterNotes(notes, opts){
   const p = DECK_BROWSER.panel;
+  const ignoreTags = !!(opts && opts.ignoreTags);
   const q = (p.query || '').trim().toLowerCase();
   return notes.filter(n => {
     if (p.archived ? !n.archived : n.archived) return false;
     if (p.state !== 'all' && deckBrowserNoteState(n) !== p.state) return false;
-    if (p.tags.length && !p.tags.some(t => n.tags.includes(t))) return false;
+    if (!ignoreTags && p.tags.length && !p.tags.some(t => n.tags.includes(t))) return false;
     if (!q) return true;
     const hay = (n.front + ' ' + n.back + ' ' + n.tags.join(' ')).toLowerCase();
     return hay.includes(q);
@@ -1172,8 +1173,12 @@ function renderDeckPanelSide(){
   });
   const tagHost = body.querySelector('[data-panel-tagmenu]');
   if (tagHost){
-    const notes = deckBrowserPanelNotes();
-    renderDeckTagMenu(tagHost, tags.map(tag => ({ tag, n: notes.filter(n => n.tags.includes(tag)).length })));
+    // O número de cada tag segue os outros filtros ativos (Deck, Estado, Arquivados e a busca), sem o próprio filtro
+    // de tags: é quantos cartões a lista mostra só com aquela tag marcada (P-156). Recontado a cada vez que o menu redesenha.
+    renderDeckTagMenu(tagHost, () => {
+      const notes = deckBrowserFilterNotes(deckBrowserPanelNotes(), { ignoreTags: true });
+      return tags.map(tag => ({ tag, n: notes.filter(n => n.tags.includes(tag)).length }));
+    });
   }
   body.querySelector('[data-panel-manage-tags]')?.addEventListener('click', () => {
     p.mode = 'tags'; p.activeKey = null;
@@ -1186,8 +1191,9 @@ function renderDeckPanelSide(){
 // caixinhas, quantos cartões cada tag tem, busca só com 10 tags ou mais e "Pronto". Abre para cima quando não cabe.
 // Só redesenha o próprio menu e a lista de cartões (a busca não perde o que foi digitado).
 const DECK_TAG_MENU_SEARCH_MIN = 10;
-function renderDeckTagMenu(host, items){
+function renderDeckTagMenu(host, getItems){
   const p = DECK_BROWSER.panel;
+  const items = typeof getItems === 'function' ? getItems() : getItems;
   const ui = host.__tagMenu || (host.__tagMenu = { open: false, q: '' });
   const label = (tag) => friendlyTagLabel(tag);
   const searchOn = items.length >= DECK_TAG_MENU_SEARCH_MIN;
@@ -1211,7 +1217,7 @@ function renderDeckTagMenu(host, items){
   const redraw = (focusSel) => {
     const list = host.querySelector('.deck-tagmenu-list');
     const top = list ? list.scrollTop : 0;
-    renderDeckTagMenu(host, items);
+    renderDeckTagMenu(host, getItems);
     const nl = host.querySelector('.deck-tagmenu-list'); if (nl) nl.scrollTop = top;
     if (focusSel){ const el = host.querySelector(focusSel); if (el) el.focus({ preventScroll: true }); }
   };
