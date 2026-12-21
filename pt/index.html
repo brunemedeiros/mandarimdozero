@@ -304,6 +304,8 @@ try{
      -- são contexto de empilhamento interno do próprio componente, não
      fazem parte desta escala global. */
   --z-footer-credit: 50;
+  /* Sidebar do computador: sticky vira camada própria; sem nível, o conteúdo da tela cobria o menu "Mais" (2026-12-15). Abaixo da topbar. */
+  --z-sidebar: 90;
   --z-topbar: 100;
   --z-bottom-nav: 300;
   --z-fullscreen-screen: 500;
@@ -712,7 +714,7 @@ a.pill:hover{ border-color: var(--imperial-gold); }
        (que também é sticky agora, ver .topbar) -- o topo dela ficava
        coberto/cortado ao rolar. 97px = 73 + 24, mesmo respiro visual de
        antes de rolar. */
-    position:sticky; top:97px;
+    position:sticky; top:97px; z-index:var(--z-sidebar);
     /* Linha de separação da sidebar, estilo Duolingo. */
     border-right:1px solid var(--paper-line); padding-right:20px;
   }
