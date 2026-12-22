@@ -123,6 +123,14 @@ paths:
 - **Fim da lição, Missões do dia e Revisão** (chip dos Desafios, competências da unidade, vocabulário da lição; caixa "Missões do dia";
   resumo e modos da Revisão; cartão da Revisão, Observação e botões de nota): CSS em `shared/licao-fim.css`, `shared/missoes-do-dia.css`,
   `shared/revisao-modos.css` e `shared/revisao-cartao-notas.css`, cada um ligado no ponto exato onde o trecho estava (3º `<style>`, etapa 6c).
+- **Topo, menu e lateral** (barra do topo, contadores da sequência e do XP, bandeiras e abas, barra de baixo do celular, menu lateral com as caixas
+  da direita, tela de Entrar, botão e menu do usuário, sino, Reportar): CSS em `shared/topo.css`, `shared/abas-bandeiras.css`, `shared/menu-lateral-barra.css`,
+  `shared/entrar-botao-usuario.css` e `shared/menu-sino-reportar.css`, ligados no ponto exato onde cada trecho estava (1º `<style>`, etapa 6b-1).
+- **Trilha em lista e mapa** (bloco da unidade, alternador Trilha/Mapa, quadrinhos do mapa e bordas da Revisão, Ponto de verificação e história, janelinha do quadrinho,
+  linhas das lições da unidade): CSS em `shared/trilha-unidade.css` e `shared/trilha-mapa.css`, ligados no ponto exato onde estavam (4º `<style>`, etapa 6b-2).
+- **Botões e Revisão vazia** (`.btn` principal/secundário/dourado/pequeno, botão de contato do Premium, barra de progresso e "nada para revisar" da Revisão)
+  e **jogo Combinar** (cartas que viram, escolha de tamanho): CSS em `shared/botoes-revisao.css` e `shared/jogo-combinar.css`, ligados no ponto exato
+  onde estavam (etapa 7). Guarda `tests/css-comum/test_sem_repeticao.js`: trecho de CSS igual de 30+ linhas no fr e no zh não pode voltar (vai para `shared/`).
 - **Meta de estudo e comemorações** (tela da sequência, Plano de estudo, assistente da meta, lembrete de revisão, aviso de nova versão; toast de XP,
   conquista nova, confete, chama da sequência): CSS em `shared/meta-de-estudo.css` e `shared/comemoracoes.css`, ligados no meio do 4º `<style>` (etapa 5).
 - **Perfil, conta e Admin antigo** (perfil público, janelas Editar perfil e Reportar, Preferências, Configurações, preferências de notificação,
