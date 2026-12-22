@@ -66,3 +66,12 @@ plano no cadastro do chinês e na volta do Google.
 - Contar no banco (só leitura): `progress.data -> <curso> -> 'studyGoal' ->> 'blocker'`: `start`, `forget`, `speak`, `time`, `skip`;
   vazio = conta antiga, cadastro de antes de 2026-12-12 que pulou, ou quem ainda não abriu o curso.
 - Teste: `tests/onboarding-plano/test_playwright.js` (seção 2 e 5b).
+
+## Revisão diária de 2026-12-17 (P-136 e P-143, 2026-12-22)
+
+- P-136: a linha "Progresso de estudo" da Política (`shared/privacy-draft.js`) e da Ajuda (`ajuda/textos/politica.html`) passou a citar a
+  meta do dia e as respostas do plano de estudo (tempo por dia e o que mais atrapalha). Decisão da autora: citar o dado (não parar de guardar).
+  Só em pt-BR, porque a Política e a Ajuda só existem em pt-BR até o advogado fechar; levar para a versão em inglês quando ela voltar.
+  Falta levar ao documento do advogado.
+- P-143: a janela "Sua meta agora inclui a revisão" passou a exigir conta criada antes de 2026-12-10 (`GOAL_NOVIDADE_CONTAS_ANTES_DE` em
+  `shared/wizard.js`), além do `blocker` vazio. Teste: `tests/novidades/test_playwright.js`, seção 4b.

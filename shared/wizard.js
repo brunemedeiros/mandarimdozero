@@ -454,11 +454,18 @@ function renderDailyGoalChip(){
 }
 
 // Janela de novidades "Sua meta agora inclui a revisão" (regra .claude/rules/novidades.md; pedido da autora, 2026-12-09).
-// Só para quem já tinha meta antes do plano da entrada (studyGoal.blocker vazio), com a Meta de hoje na tela, fora da lição e
-// sem outra janela aberta (confirmação de idade, boas-vindas...). Uma vez por pessoa: quem guarda é shared/novidades.js.
+// Só para quem já tinha meta antes do plano da entrada: conta criada antes de 10/12/2026 (dia em que o plano entrou no ar) e
+// studyGoal.blocker vazio (P-143: blocker vazio sozinho pegava conta nova que pulou o plano). Com a Meta de hoje na tela, fora
+// da lição e sem outra janela aberta (confirmação de idade, boas-vindas...). Uma vez por pessoa: quem guarda é shared/novidades.js.
+const GOAL_NOVIDADE_CONTAS_ANTES_DE = '2026-12-10';
 let goalNovidadeAgendada = false;
+function goalNovidadeContaAntiga(){
+  const u = (typeof CURRENT_USER !== 'undefined') ? CURRENT_USER : null;
+  const criada = u && u.created_at ? String(u.created_at).slice(0, 10) : '';
+  return !!criada && criada < GOAL_NOVIDADE_CONTAS_ANTES_DE;
+}
 function maybeShowGoalNovidade(){
-  if (goalNovidadeAgendada || !window.Novidades || STATE.studyGoal.blocker) return;
+  if (goalNovidadeAgendada || !window.Novidades || STATE.studyGoal.blocker || !goalNovidadeContaAntiga()) return;
   if (typeof progressLoadedOk !== 'undefined' && !progressLoadedOk) return;
   goalNovidadeAgendada = true;
   setTimeout(() => {

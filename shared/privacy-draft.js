@@ -243,8 +243,8 @@ const PRIVACY_DRAFT = {
      "Enquanto a conta existir; a foto não some sozinha"
     ],
     [
-     "Progresso de estudo (lições, cartões, memória, XP)",
-     "Enquanto você estuda",
+     "Progresso de estudo (lições, cartões, memória, XP, meta do dia e respostas do plano de estudo: tempo por dia e o que mais atrapalha)",
+     "Enquanto você estuda; o plano de estudo, nas telas da entrada (pode pular)",
      "Tabela de progresso no Supabase",
      "Você; a professora vinculada vê o resumo e os cartões dela",
      "Enquanto a conta existir"

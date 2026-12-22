@@ -246,8 +246,16 @@ const aberta = page => page.evaluate(() => { const o = document.getElementById('
     L(`meta ${lang}: sem meta, a janela não abre`, !(await aberta(page)));
     await tentar(2, 'forget');
     L(`meta ${lang}: meta vinda do plano da entrada, a janela não abre`, !(await aberta(page)));
+    // P-143 (2026-12-22): conta criada a partir de 10/12 (plano da entrada no ar) não recebe, mesmo com blocker vazio
+    await page.evaluate(() => { CURRENT_USER.created_at = '2026-12-15T10:00:00Z'; });
     await tentar(1, null);
-    L(`meta ${lang}: meta antiga, a janela abre`, await aberta(page));
+    L(`meta ${lang}: conta nova (depois de 10/12) com blocker vazio, a janela não abre`, !(await aberta(page)));
+    await page.evaluate(() => { delete CURRENT_USER.created_at; });
+    await tentar(1, null);
+    L(`meta ${lang}: conta sem data de criação, a janela não abre`, !(await aberta(page)));
+    await page.evaluate(() => { CURRENT_USER.created_at = '2026-11-01T10:00:00Z'; });
+    await tentar(1, null);
+    L(`meta ${lang}: meta antiga (conta de antes de 10/12), a janela abre`, await aberta(page));
     const txt = await page.evaluate(() => document.getElementById('novidades-overlay').textContent);
     L(`meta ${lang}: título e desenho no idioma do site`, ui === 'en' ? /Your goal now includes review/.test(txt) && /Today's goal/.test(txt) && !/Revisão|Lição|meta/.test(txt) : /Sua meta agora inclui a revisão/.test(txt) && /Meta de hoje/.test(txt), txt);
     L(`meta ${lang}: Saiba mais leva ao artigo na língua do site`, (await page.getAttribute('.nvd-mais', 'href')) === '../ajuda/?lang=' + (ui === 'en' ? 'en' : 'pt') + '#/a/meta-licao-revisao');
