@@ -123,6 +123,7 @@ async function bootPage(browser, lang, port){
   await page.addInitScript(() => { try { sessionStorage.setItem('guest_mode', '1'); } catch (e) {} });
   await page.goto(`http://127.0.0.1:${port}/${lang}/index.html`);
   await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false, null, { timeout: 15000 });
+  await page.evaluate(() => { if (window.Novidades) window.Novidades.mostrar = async () => false; });   // janela de novidades: testada em tests/novidades/
   return { page, errors };
 }
 
