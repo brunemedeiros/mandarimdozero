@@ -2915,7 +2915,6 @@ window.I18N_CATALOG['pt-BR'] = {
   'tinvite.link.hint': 'Quem abrir este link e aceitar vira seu aluno na hora. Serve para mandar no WhatsApp ou no grupo da turma.',
   'tinvite.link.copy': 'Copiar link',
   'tinvite.link.copied': 'Link copiado!',
-  'tinvite.link.whatsapp': 'Mandar no WhatsApp',
   'tinvite.link.reset': 'Gerar outro link',
   'tinvite.link.resetConfirm': 'Gerar um link novo? O link antigo para de funcionar na hora.',
   'tinvite.link.whatsText': 'Oi! Este é o meu convite para as aulas de {lang}. É só abrir e aceitar: {url}',

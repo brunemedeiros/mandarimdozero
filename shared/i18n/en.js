@@ -2896,7 +2896,6 @@ window.I18N_CATALOG['en'] = {
   'tinvite.link.hint': 'Anyone who opens this link and accepts becomes your student right away. Good for WhatsApp or your class group.', // ALTA
   'tinvite.link.copy': 'Copy link', // ALTA
   'tinvite.link.copied': 'Link copied!', // ALTA
-  'tinvite.link.whatsapp': 'Send on WhatsApp', // ALTA
   'tinvite.link.reset': 'Make a new link', // ALTA
   'tinvite.link.resetConfirm': 'Make a new link? The old link stops working right away.', // ALTA
   'tinvite.link.whatsText': 'Hi! Here is my invite to the {lang} classes. Just open it and accept: {url}', // ALTA

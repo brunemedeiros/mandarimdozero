@@ -67,7 +67,7 @@ for (const arq of ['index.html', 'fr/index.html', 'zh/index.html', 'pt/index.htm
 check('index.html: título neutro, sem citar só francês e chinês', !/franc|chin|mandarim/i.test((ler('index.html').match(/<title>([^<]*)<\/title>/) || [])[1] || ''));
 
 // ---------- etapa G (2026-12-17): favicon e prévia de link (WhatsApp, Instagram, LinkedIn...) ----------
-// Escolhas da dona: favicon C (fundo na cor do site com o "B" branco) em fr, zh e pt; "B" no creme no resto;
+// Escolhas da dona: favicon B (o "B" no creme com faixa na cor do site embaixo; trocou a C em 2026-12-22) em fr, zh e pt; "B" no creme no resto;
 // imagem de prévia A (foto da Prof. Brune) 1200x630 em todas; nada de roxo (#3D167B, cor antiga).
 const meta = (html, attr, nome) => {
   const m = html.match(new RegExp(`<meta ${attr}="${nome.replace(/[.:]/g, '\\$&')}" content="([^"]*)">`));

@@ -76,7 +76,8 @@ Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Pre
 - Depoimentos só reais e com autorização; no repositório (público), só primeiro nome ou iniciais.
 
 ### Etapa G (pedido da dona, 2026-12-16; escolhas de 2026-12-17): favicon por idioma e prévia de link
-- **Favicon C** (ícone da aba e do resultado do Google): fundo na cor do site com o "B" branco, só em `fr/`, `zh/` e `pt/` (azul #3498D6,
+- **Favicon B** (ícone da aba e do resultado do Google; a dona trocou a C, fundo colorido com o "B" branco, pela B em 2026-12-22, por não
+  ter se adaptado): o "B" no creme com uma faixa na cor do site embaixo, só em `fr/`, `zh/` e `pt/` (azul #3498D6,
   vermelho #C0231F, verde #009C3B, lidas de `themeColor` em `shared/app-identity.json`); página inicial, Sobre, Aulas e testes ficam com o "B"
   no creme. Tamanhos 16, 32 e 48 (o 48 é o que o Google usa na busca) e `favicon.ico` na raiz (antes dava 404). Ícone da tela inicial do
   celular (`apple-touch-icon` e `manifest.json`) NÃO muda. Gerados por `python3 scripts/generate_pwa_assets.py`.

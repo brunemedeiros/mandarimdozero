@@ -28,9 +28,10 @@ são sempre reescritos do zero:
     desenho novo -- ver "Fase 3: não faça redesign")
   - shared/brand/favicon-{48,32,16}.png, a cópia em icons/ (raiz) e o
     favicon.ico da raiz -- o "B" no creme, reduzido do ícone-mestre de 192px
-  - fr/icons/favicon-{16,32,48}.png, zh/..., pt/... -- o "B" branco sobre a
-    cor do site (themeColor), para as abas dos idiomas não ficarem iguais
-    (Etapa G de docs/seo/plano-app.md, escolha da dona em 2026-12-17)
+  - fr/icons/favicon-{16,32,48}.png, zh/..., pt/... -- o "B" no creme com uma
+    faixa na cor do site (themeColor) embaixo, para as abas dos idiomas não
+    ficarem iguais (Etapa G de docs/seo/plano-app.md; opção B, escolhida pela
+    dona em 2026-12-22 no lugar da C, fundo colorido)
 
 Depende só de Pillow (`pip install Pillow`) -- não faz parte do deploy (não
 há build step no GitHub Pages), é rodado manualmente sempre que a
@@ -227,26 +228,17 @@ def make_favicons():
     print(f'  escrito {os.path.relpath(ico, ROOT)}')
 
 
-def brand_mark_mask(size=512):
-    """Máscara (tons de cinza) do desenho do "B": tudo que difere do fundo do ícone-mestre."""
-    from PIL import ImageChops
-    src = Image.open(os.path.join(BRAND_DIR, 'icon-512.png')).convert('RGB')
-    bg = src.getpixel((5, 5))
-    diff = ImageChops.difference(src, Image.new('RGB', src.size, bg)).convert('L')
-    mask = diff.point(lambda v: 255 if v > 40 else (v * 6 if v > 8 else 0))
-    return mask if size == 512 else mask.resize((size, size), Image.LANCZOS)
-
-
 def make_lang_favicons(lang_id, theme_color):
-    """Favicon do site de idioma: quadrado de cantos arredondados na cor do site com o "B" branco (opção C)."""
+    """Favicon do site de idioma: o "B" no creme, um pouco menor e no alto, com uma faixa na cor do site embaixo (opção B;
+    a dona trocou a C, fundo colorido, pela B em 2026-12-22). Mesmo desenho da prévia aprovada."""
     from PIL import ImageDraw
     W = 512
-    canvas = Image.new('RGBA', (W, W), (0, 0, 0, 0))
-    round_mask = Image.new('L', (W, W), 0)
-    ImageDraw.Draw(round_mask).rounded_rectangle((0, 0, W - 1, W - 1), radius=110, fill=255)
-    canvas.paste(Image.new('RGBA', (W, W), theme_color), (0, 0), round_mask)
-    mark = brand_mark_mask(int(W * 0.92))
-    canvas.paste(Image.new('RGBA', mark.size, '#FFFFFF'), ((W - mark.width) // 2, (W - mark.height) // 2), mark)
+    src = Image.open(os.path.join(BRAND_DIR, 'icon-512.png')).convert('RGB')
+    bg = src.getpixel((5, 5))
+    b = src.resize((int(W * 0.86),) * 2, Image.LANCZOS)
+    canvas = Image.new('RGB', (W, W), bg)
+    canvas.paste(b, ((W - b.width) // 2, 0))
+    ImageDraw.Draw(canvas).rectangle((0, W - 92, W, W), fill=theme_color)
     icons_dir = os.path.join(ROOT, lang_id, 'icons')
     for size in LANG_FAVICON_SIZES:
         dst = os.path.join(icons_dir, f'favicon-{size}.png')

@@ -16,7 +16,7 @@
 .cmp-gaveta[open]{ animation:cmp-subir var(--mov-janela, 300ms) var(--mov-curva-entrar, cubic-bezier(.2,.8,.2,1)) both; }
 .cmp-gaveta::backdrop{ background:rgba(20,14,30,.5); animation:cmp-fundo var(--mov-janela, 300ms) ease-out both; }
 .cmp-gaveta[open].cmp-saindo{ animation:cmp-descer 150ms var(--mov-curva-sair, cubic-bezier(.4,0,1,1)) both; }
-.cmp-gaveta.cmp-saindo::backdrop{ opacity:0; transition:opacity 150ms ease; }
+.cmp-gaveta.cmp-saindo::backdrop{ opacity:0; transition:opacity var(--mov-toque, 160ms) ease; }
 @keyframes cmp-subir{ from{ transform:translateY(100%); } }
 @keyframes cmp-descer{ to{ transform:translateY(100%); } }
 @keyframes cmp-fundo{ from{ opacity:0; } }
