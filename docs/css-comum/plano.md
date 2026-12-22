@@ -1,6 +1,7 @@
 # Plano: CSS repetido dos `index.html` para `shared/`
 
-Situação: **etapas 0, 1, 2a, 2b, 3, 4, 5, 6a, 6b-1, 6b-2 e 6c feitas (2026-11-24 a 2026-12-21).** Cada etapa só começa com a autorização da autora.
+Situação: **plano CONCLUÍDO: etapas 0 a 7 feitas (2026-11-24 a 2026-12-22).** Resumo final: `docs/historico/49-css-comum-concluido.md`.
+Daqui para frente vale a guarda `tests/css-comum/test_sem_repeticao.js` (nenhum trecho igual de 30+ linhas no fr e no zh).
 Lista das diferenças fr x zh que vieram antes deste plano, e o que já foi decidido sobre elas: `docs/css-comum/diferencas-fr-zh.md`.
 
 ## Por que
@@ -75,14 +76,14 @@ mapa com as linhas do dia.
 | 6c (FEITA, 2026-12-14) | Revisão e laterais: fim da lição e da unidade (chip dos Desafios, competências da unidade, vocabulário da lição), caixa "Missões do dia" (no mapa: "Desafios de hoje"), resumo e modos da Revisão, cartão da Revisão com Observação e botões de nota (o mesmo trecho igual leva o botão de excluir a conta e o rascunho da Política); 287 linhas em 4 trechos do 3º `<style>`, agora em `shared/licao-fim.css`, `shared/missoes-do-dia.css`, `shared/revisao-modos.css` e `shared/revisao-cartao-notas.css`, cada um ligado no ponto exato do seu trecho (fr, zh e pt) | médio |
 | 6b-1 (FEITA, 2026-12-21) | Topo da página (espaço do app e barra do topo), contadores da sequência e do XP, bandeiras e abas, barra de baixo do celular e menu lateral com as caixas da direita, tela de Entrar e botão do usuário, menu do usuário, sino, botão Reportar e alvos de toque de 44 px: 404 linhas em 5 trechos do 1º `<style>`, agora em `shared/topo.css`, `shared/abas-bandeiras.css`, `shared/menu-lateral-barra.css`, `shared/entrar-botao-usuario.css` e `shared/menu-sino-reportar.css` (fr, zh e pt) | médio (é a 1ª coisa que toda tela mostra) |
 | 6b-2 (FEITA, 2026-12-21) | Trilha em lista e mapa: bloco da unidade (55 linhas) em `shared/trilha-unidade.css`; alternador Trilha/Mapa, quadrinhos do mapa, janelinha do quadrinho e linhas das lições da unidade (84 linhas) em `shared/trilha-mapa.css` (fr, zh e pt). As bordas dos quadrinhos especiais do mapa eram diferentes (fr: Revisão cinza e Ponto de verificação dourado; zh: tudo dourado, que só aparecia nas histórias) e viraram uma regra só, opção A da autora (2026-12-21, prévia com fotos): nada muda na tela, e a Revisão do zh, quando existir, nasce igual à do fr. As regras roxas da unidade de gramática (iguais nos dois, em lugares diferentes) ficaram em cada página | médio |
-| 7 | Arremate: juntar arquivos vizinhos quando provado seguro, atualizar `.claude/rules/frontend-fr-zh.md`, registro em `docs/historico/` | baixo |
+| 7 (FEITA, 2026-12-22) | Arremate: os 2 últimos trechos iguais grandes saem, botões/Revisão vazia/progresso (52 linhas) em `shared/botoes-revisao.css` e jogo Combinar (37 linhas) em `shared/jogo-combinar.css` (fr, zh e pt). Arquivos vizinhos NÃO foram juntados (assuntos diferentes; juntar dificultaria achar onde mexer, ganho desprezível). Sobram ~30 trechos iguais curtos (5 a 28 linhas, ~375 linhas) entre regras de um site só: ficam nas páginas, com a guarda `tests/css-comum/test_sem_repeticao.js` (falha se aparecer trecho igual de 30+ linhas). Registro: `docs/historico/49-css-comum-concluido.md` | baixo |
 
 Cores que são de propósito diferentes (azul/rosa no fr, vermelho/dourado no zh) não impedem a mudança: a regra vira uma só
 em `shared/` e cada site informa só a sua cor por uma variável (`--brand-fill`, `--seal-red-dark`...), como já se faz com os botões.
 
 **Grátis x Premium:** nada muda; é só organização dos arquivos.
 
-## Regras enquanto o plano não termina
+## Regras depois do plano (valem sempre)
 
 - CSS novo de peça usada por mais de um site vai num `.css` de `shared/`, nunca colado nos dois `index.html`
   (`.claude/rules/onde-fica-cada-coisa.md`).

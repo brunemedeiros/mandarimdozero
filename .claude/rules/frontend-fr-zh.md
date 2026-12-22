@@ -128,6 +128,9 @@ paths:
   `shared/entrar-botao-usuario.css` e `shared/menu-sino-reportar.css`, ligados no ponto exato onde cada trecho estava (1º `<style>`, etapa 6b-1).
 - **Trilha em lista e mapa** (bloco da unidade, alternador Trilha/Mapa, quadrinhos do mapa e bordas da Revisão, Ponto de verificação e história, janelinha do quadrinho,
   linhas das lições da unidade): CSS em `shared/trilha-unidade.css` e `shared/trilha-mapa.css`, ligados no ponto exato onde estavam (4º `<style>`, etapa 6b-2).
+- **Botões e Revisão vazia** (`.btn` principal/secundário/dourado/pequeno, botão de contato do Premium, barra de progresso e "nada para revisar" da Revisão)
+  e **jogo Combinar** (cartas que viram, escolha de tamanho): CSS em `shared/botoes-revisao.css` e `shared/jogo-combinar.css`, ligados no ponto exato
+  onde estavam (etapa 7). Guarda `tests/css-comum/test_sem_repeticao.js`: trecho de CSS igual de 30+ linhas no fr e no zh não pode voltar (vai para `shared/`).
 - **Meta de estudo e comemorações** (tela da sequência, Plano de estudo, assistente da meta, lembrete de revisão, aviso de nova versão; toast de XP,
   conquista nova, confete, chama da sequência): CSS em `shared/meta-de-estudo.css` e `shared/comemoracoes.css`, ligados no meio do 4º `<style>` (etapa 5).
 - **Perfil, conta e Admin antigo** (perfil público, janelas Editar perfil e Reportar, Preferências, Configurações, preferências de notificação,
