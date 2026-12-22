@@ -126,6 +126,8 @@ paths:
 - **Topo, menu e lateral** (barra do topo, contadores da sequência e do XP, bandeiras e abas, barra de baixo do celular, menu lateral com as caixas
   da direita, tela de Entrar, botão e menu do usuário, sino, Reportar): CSS em `shared/topo.css`, `shared/abas-bandeiras.css`, `shared/menu-lateral-barra.css`,
   `shared/entrar-botao-usuario.css` e `shared/menu-sino-reportar.css`, ligados no ponto exato onde cada trecho estava (1º `<style>`, etapa 6b-1).
+- **Trilha em lista e mapa** (bloco da unidade, alternador Trilha/Mapa, quadrinhos do mapa e bordas da Revisão, Ponto de verificação e história, janelinha do quadrinho,
+  linhas das lições da unidade): CSS em `shared/trilha-unidade.css` e `shared/trilha-mapa.css`, ligados no ponto exato onde estavam (4º `<style>`, etapa 6b-2).
 - **Meta de estudo e comemorações** (tela da sequência, Plano de estudo, assistente da meta, lembrete de revisão, aviso de nova versão; toast de XP,
   conquista nova, confete, chama da sequência): CSS em `shared/meta-de-estudo.css` e `shared/comemoracoes.css`, ligados no meio do 4º `<style>` (etapa 5).
 - **Perfil, conta e Admin antigo** (perfil público, janelas Editar perfil e Reportar, Preferências, Configurações, preferências de notificação,
