@@ -79,6 +79,10 @@ const PRIVACY_DRAFT = {
  ],
  [
   "li",
+  "Estudo anterior trazido de fora do site: se você usava a área de revisão antiga da professora e escolhe 'Trazer meu progresso', o site guarda, para cada item que você já tinha estudado, quantas vezes você o viu. A professora vê esse número no acompanhamento dela. Não ficam guardadas datas nem as respostas que você deu. Esse número é apagado se você excluir a conta."
+ ],
+ [
+  "li",
   "Materiais de apoio que ela envia e mensagens no Mural dela."
  ],
  [
@@ -127,7 +131,7 @@ const PRIVACY_DRAFT = {
  ],
  [
   "p",
-  "Quando você tem um vínculo ativo com uma professora, ela vê o seu progresso de estudo no site, os cartões que ela preparou para você e as suas respostas a esses cartões: quais você acertou ou errou, quando estudou e se estudou em aula ou em casa. Quando você erra um cartão de digitar dela estudando em casa, ela também vê o que você digitou, para entender o erro e consertar o cartão se ele estiver confuso. Esse texto é apagado depois de 180 dias. Ela não vê a sua senha nem os seus outros dados privados. Notas privadas que a professora escreve sobre as aulas não aparecem para você."
+  "Quando você tem um vínculo ativo com uma professora, ela vê o seu progresso de estudo no site, os cartões que ela preparou para você e as suas respostas a esses cartões: quais você acertou ou errou, quando estudou e se estudou em aula ou em casa. Quando você erra um cartão de digitar dela estudando em casa, ela também vê o que você digitou, para entender o erro e consertar o cartão se ele estiver confuso. Esse texto é apagado depois de 180 dias. Se você trouxer o seu estudo anterior, ela também vê quantas vezes você viu cada item antes de vir para o site, separado do que você estudou no site. Ela não vê a sua senha nem os seus outros dados privados. Notas privadas que a professora escreve sobre as aulas não aparecem para você."
  ],
  [
   "p",
@@ -278,7 +282,7 @@ const PRIVACY_DRAFT = {
      "A professora (digitação, importação, rotina da madrugada) e você (estudo)",
      "Tabelas do Banco e dos cartões",
      "Professora; a aluna vê os cartões dela",
-     "Sem prazo; inclui pessoas sem conta. O que a aluna digitou ao errar: 180 dias"
+     "Sem prazo; inclui pessoas sem conta. O que a aluna digitou ao errar: 180 dias. Número de vezes visto no estudo trazido: sem prazo automático, apagado com a conta"
     ],
     [
      "Cadernos das aulas (Google Docs)",
