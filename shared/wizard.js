@@ -106,13 +106,33 @@ function estimateCompletionDate(minutesRemaining, days, dailyMinutes){
   return null; // nenhum dia da semana selecionado — nunca chega lá
 }
 
+// Meta do dia = lições + revisão em todo lugar (P-138, decisão da autora 2026-12-22; a "Meta de hoje" já era assim desde 2026-12-04):
+// bolinhas da semana, cartão "hoje" e meta semanal da aba Metas. A SEQUÊNCIA de dias não muda (vem de activityLog/lastStudyDay).
+// A revisão de cada dia fica em STATE.dailyReviewLog; dias anteriores ao 1º registro (antes de existir o registro) contam só as lições.
+function markDailyReviewForGoal(){
+  if (!STATE.dailyReviewLog || typeof STATE.dailyReviewLog !== 'object') STATE.dailyReviewLog = {};
+  const hoje = todayStr();
+  if (STATE.dailyReviewLog[hoje]) return false;
+  STATE.dailyReviewLog[hoje] = 1;
+  return true;
+}
+function dailyReviewOkOnDay(key, isToday){
+  if (isToday) return dailyReviewDoneForGoal();
+  const log = STATE.dailyReviewLog || {};
+  if (log[key]) return true;
+  const primeiro = Object.keys(log).sort()[0];
+  return !primeiro || key < primeiro; // sem registro daquela época: vale a regra antiga (só lições)
+}
 function buildLessonsWeekData(){
   const days = [];
+  const goal = STATE.studyGoal.dailyLessonsGoal;
   for (let i = 6; i >= 0; i--){
     const d = new Date(Date.now() - i*86400000);
     const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     const lessons = STATE.dailyLessonsLog[key] || 0;
-    days.push({ label: STREAK_DAY_LABELS[d.getDay()], lessons, done: lessons >= STATE.studyGoal.dailyLessonsGoal && STATE.studyGoal.dailyLessonsGoal > 0, isToday: i === 0 });
+    const lessonsOk = lessons >= goal && goal > 0;
+    const reviewOk = dailyReviewOkOnDay(key, i === 0);
+    days.push({ label: STREAK_DAY_LABELS[d.getDay()], lessons, lessonsOk, reviewOk, done: lessonsOk && reviewOk, isToday: i === 0 });
   }
   return days;
 }
@@ -367,10 +387,12 @@ function renderStudyPlanCard(){
   const goalText = LEVEL_DESCRIPTIONS[goal.levels[goal.levels.length - 1]]?.text || objLabel;
 
   const week = buildLessonsWeekData();
-  const weekTotal = week.reduce((sum, d) => sum + d.lessons, 0);
-  const weekGoal = goal.dailyLessonsGoal * 7;
-  const pct = weekGoal ? Math.min(100, Math.round((weekTotal / weekGoal) * 100)) : 0;
+  // Meta semanal (P-138): dias com a meta cumprida (lições + revisão) nos últimos 7 dias.
+  const weekTotal = week.filter(d => d.done).length;
+  const weekGoal = 7;
+  const pct = Math.min(100, Math.round((weekTotal / weekGoal) * 100));
   const todayLessons = week[6].lessons;
+  const todayReviewOk = week[6].reviewOk;
 
   subEl.textContent = dateLabel ? t('wizard.card.subUntil', { date: dateLabel }) : t('wizard.card.subSet');
   bodyEl.innerHTML = `
@@ -385,12 +407,13 @@ function renderStudyPlanCard(){
       <div class="study-ring" style="--pct:${pct}">
         <div class="study-ring-inner">
           <div class="study-ring-num">${weekTotal}/${weekGoal}</div>
-          <div class="study-ring-label">${t('wizard.card.lessonsThisWeek')}</div>
+          <div class="study-ring-label">${t('wizard.card.daysThisWeek')}</div>
         </div>
       </div>
       <div class="study-plan-today">
         <div class="study-plan-today-label">${t('wizard.card.dailyGoal')}</div>
         <div class="study-plan-today-num">${tp('wizard.card.todayLessons', goal.dailyLessonsGoal, { done: todayLessons, goal: goal.dailyLessonsGoal })}</div>
+        <div class="study-plan-today-review${todayReviewOk ? ' ok' : ''}">🔁 ${t('wizard.chip.review')}: ${todayReviewOk ? '✓' : t('wizard.chip.reviewTodo')}</div>
         <div class="study-plan-estimate">${
           dateLabel ? t('wizard.card.estimate', { date: dateLabel }) : t('wizard.card.estimateNone')
         }</div>
@@ -429,6 +452,7 @@ function renderDailyGoalChip(){
   // tamanho hoje, ou quando não há nada para revisar hoje (dailyReviewDoneForGoal).
   const reviewOk = dailyReviewDoneForGoal();
   const reached = lessonsOk && reviewOk;
+  if (reviewOk && markDailyReviewForGoal() && typeof saveState === 'function') saveState(); // registro do dia para as bolinhas (P-138)
   chip.style.display = 'flex';
   chip.classList.toggle('done', reached);
   chip.setAttribute('aria-label', tp('wizard.chip.aria', goal, { done, goal, review: t(reviewOk ? 'wizard.chip.reviewDoneWord' : 'wizard.chip.reviewTodo') }));

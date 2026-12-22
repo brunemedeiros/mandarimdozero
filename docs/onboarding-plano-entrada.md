@@ -75,3 +75,12 @@ plano no cadastro do chinês e na volta do Google.
   Falta levar ao documento do advogado.
 - P-143: a janela "Sua meta agora inclui a revisão" passou a exigir conta criada antes de 2026-12-10 (`GOAL_NOVIDADE_CONTAS_ANTES_DE` em
   `shared/wizard.js`), além do `blocker` vazio. Teste: `tests/novidades/test_playwright.js`, seção 4b.
+- P-138 (decisão da autora, 2026-12-22: "se não esbarra na sequência, pode fazer"): bolinhas da semana, cartão "hoje" e meta semanal da
+  aba Metas passaram a pedir lição + revisão, como a "Meta de hoje". O círculo agora mostra "dias com a meta cumprida" (de 7). A revisão de
+  cada dia fica no campo novo `dailyReviewLog` (por curso); dias anteriores ao 1º registro contam só as lições. A sequência (🔥) não muda
+  (vem de `activityLog`/`lastStudyDay`). O lembrete (`zh.reminder.body`, usado por todos os sites) cita a revisão. Artigo da Ajuda
+  `meta-licao-revisao` ganhou "Na aba Metas" e "E a sequência de dias?" (pt-BR e en). Prévia para a autora antes do PR.
+- P-144 (aceito pela autora, 2026-12-22): o plano da entrada fica no aparelho (`localStorage`, 3 dias) só entre as telas e a abertura
+  do curso, no mesmo aparelho, logo depois do login. Só se perde se o curso falhar ao abrir e a pessoa voltar por outro aparelho; aí ela
+  entra sem meta, como quem pulou, sem perder estudo. Fica como está.
+- Documento do advogado (aba Política de Privacidade) atualizado com o dado do plano de estudo em 2026-12-22.

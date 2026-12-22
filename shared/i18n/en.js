@@ -725,7 +725,7 @@ window.I18N_CATALOG['en'] = {
   'zh.mission.hanzi2': 'Study 2 Hanzi lessons', // ALTA
   'zh.mission.matchGame1': 'Play the Match game once', // ALTA
   'zh.reminder.title': 'Time to study Mandarin! 🇨🇳', // ALTA
-  'zh.reminder.body': { one: 'Today\'s goal: {n} lesson.', other: 'Today\'s goal: {n} lessons.' }, // ALTA
+  'zh.reminder.body': { one: 'Today\'s goal: {n} lesson and your review.', other: 'Today\'s goal: {n} lessons and your review.' }, // ALTA
   'zh.story.doneTitle': 'Story complete!', // ALTA
   'zh.story.doneBody': 'You reviewed the vocabulary of Units {from}–{to} in a new situation.', // ALTA
   'zh.story.backToPath': 'Back to the path', // ALTA
@@ -1260,6 +1260,7 @@ window.I18N_CATALOG['en'] = {
   'wizard.card.subUntil': 'Goal by {date}', // ALTA
   'wizard.card.subSet': 'Goal set', // ALTA
   'wizard.card.lessonsThisWeek': 'lessons this week', // ALTA
+  'wizard.card.daysThisWeek': 'days with the goal met', // ALTA
   'wizard.card.dailyGoal': 'Daily goal', // ALTA
   'wizard.card.todayLessons': { one: '{done} / {goal} lesson', other: '{done} / {goal} lessons' }, // ALTA
   'wizard.card.estimate': 'At this pace, you will reach your goal by <strong>{date}</strong>.', // ALTA

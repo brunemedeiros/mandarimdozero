@@ -159,6 +159,7 @@ window.addEventListener('focus', () => { maybeShowReviewReminder(); updateAppIco
 function registerDailyReviewCard(){
   ensureDailyBucket();
   STATE.daily.reviewsDone += 1;
+  if (typeof markDailyReviewForGoal === 'function') markDailyReviewForGoal(); // P-138: bolinhas da semana e meta semanal
 }
 
 // Cartas que já estavam atrasadas (venceram antes de hoje, não só "due

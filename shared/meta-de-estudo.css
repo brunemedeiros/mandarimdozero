@@ -58,6 +58,9 @@
 .study-plan-today{ flex:1; min-width:160px; }
 .study-plan-today-label{ font-size:11px; text-transform:uppercase; letter-spacing:.05em; color: var(--ink-soft); font-weight:800; }
 .study-plan-today-num{ font-size:19px; font-weight:800; color: var(--ink); margin:3px 0 8px; }
+/* Revisão do dia no cartão "hoje" da aba Metas (P-138, 2026-12-22): mesmas cores da parte Revisão da "Meta de hoje" */
+.study-plan-today-review{ font-size:14px; font-weight:700; color: var(--ink-soft); margin:-4px 0 8px; }
+.study-plan-today-review.ok{ color: var(--jade); }
 .study-plan-estimate{ font-size:12.5px; color: var(--ink-soft); line-height:1.5; }
 .study-plan-estimate strong{ color: var(--seal-red-dark); }
 .study-week-row{ margin-bottom:0; }

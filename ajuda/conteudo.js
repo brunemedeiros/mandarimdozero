@@ -107,10 +107,10 @@ const AJUDA = {
       relacionados: ['ficha-do-aluno', 'novo-mural'],
       en: { titulo: 'Adding students in the Students tab', arquivo: 'textos/cadastrar-alunos.en.html', atualizado: 'December 9, 2026',
         simples: ['To add a student, go to Teacher > Students and tap "+ New student". The Review Bank is now just for cards.', 'Someone without an account gets a link of their own. When they accept, their account is linked to the record automatically and the saved classes from Google Calendar and Notion come in.'] } },
-    { slug: 'meta-licao-revisao', cat: 'novidades', titulo: 'A Meta de hoje: lição + revisão', arquivo: 'textos/meta-licao-revisao.html', estado: 'publicado', atualizado: '9 de dezembro de 2026',
+    { slug: 'meta-licao-revisao', cat: 'novidades', titulo: 'A Meta de hoje: lição + revisão', arquivo: 'textos/meta-licao-revisao.html', estado: 'publicado', atualizado: '22 de dezembro de 2026',
       simples: ['A Meta de hoje, na aba Estudo, tem duas partes: as lições novas do dia e a revisão.', 'Ela só fica completa quando as duas estão feitas. Uma sessão de revisão de qualquer tamanho já conta.'],
       relacionados: [], // nenhum artigo de agora fala da meta (coerência: só relacionar o que responde à mesma pergunta)
-      en: { titulo: 'Today\'s goal: lesson + review', arquivo: 'textos/meta-licao-revisao.en.html', atualizado: 'December 9, 2026',
+      en: { titulo: 'Today\'s goal: lesson + review', arquivo: 'textos/meta-licao-revisao.en.html', atualizado: 'December 22, 2026',
         simples: ['Today\'s goal, on the Study tab, has two parts: the day\'s new lessons and the review.', 'It is only complete when both are done. A review session of any size counts.'] } },
     { slug: 'engajamento-4-semanas', cat: 'novidades', titulo: 'Engajamento em 7 dias ou 4 semanas', arquivo: 'textos/engajamento-4-semanas.html', estado: 'publicado', atualizado: '7 de dezembro de 2026',
       simples: ['Na Visão Geral, o bloco Engajamento tem dois botões: "7 dias" mostra a última semana e "4 semanas" mostra o último mês.', 'Em "4 semanas", cada aluno entra numa de 4 faixas pelos dias em que estudou de verdade.'],

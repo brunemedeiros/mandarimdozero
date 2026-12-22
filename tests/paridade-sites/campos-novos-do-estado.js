@@ -30,6 +30,17 @@ const CAMPOS_NOVOS = [
       test_modulos_niveis: 'semBlocker(JSON.stringify(v))',
     },
   },
+  {
+    campo: 'dailyReviewLog',
+    data: '2026-12-22',
+    motivo: 'Meta do dia com lições + revisão também nas bolinhas da semana e na meta semanal (P-138, decisão da autora 2026-12-22); tirado na mesma semBlocker de plano-entrada-neutro.js',
+    marcas: {
+      test_desafios: 'semBlocker(JSON.stringify(v))',
+      test_ditados: 'semBlocker(JSON.stringify(v))',
+      test_conjugacao: 'semBlocker(JSON.stringify(v))',
+      test_modulos_niveis: 'semBlocker(JSON.stringify(v))',
+    },
+  },
 ];
 
 // Campos que SAÍRAM do progresso salvo desde o commit de referência (mesmo formato, mesma obrigação). Hoje nenhum.
