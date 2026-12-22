@@ -2205,6 +2205,19 @@ function renderHanziWriteCard(char, contentEl, nextBtn){
     highlightColor: '#D4A017'
   });
   HANZI_STUDY_STATE.writerInstance = writer;
+  // O quadro muda de tamanho sem recriar a tela (girar o celular, janela do computador cruzando os 560px; P-209, 2026-12-22):
+  // updateDimensions do Hanzi Writer redesenha no tamanho novo SEM perder os traços já feitos no quiz.
+  if (writeTarget && typeof ResizeObserver === 'function' && typeof writer.updateDimensions === 'function'){
+    let lastSize = writeSize;
+    const resizeObs = new ResizeObserver(() => {
+      if (!writeTarget.isConnected || HANZI_STUDY_STATE.writerInstance !== writer){ resizeObs.disconnect(); return; }
+      const size = writeTarget.clientWidth;
+      if (!size || size === lastSize) return;
+      lastSize = size;
+      writer.updateDimensions({ width: size, height: size, padding: Math.round(size * 14 / 220) });
+    });
+    resizeObs.observe(writeTarget);
+  }
 
   // showHintAfterMisses: comportamento NATIVO do Hanzi Writer — depois de
   // errar o mesmo traço esse número de vezes, ele mesmo destaca o traço

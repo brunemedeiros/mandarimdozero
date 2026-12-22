@@ -1,6 +1,7 @@
 // Quadro de escrever o hanzi (zh): o desenho do Hanzi Writer tem de caber no quadro em qualquer tela.
 // Erro de 2026-12-19: o desenho era criado com 220px fixos e, no celular, o quadro tem 180px (`.hanzi-write-target`
 // em zh/index.html), então o guia passava da borda. Agora o tamanho vem do próprio quadro (renderHanziWriteCard, zh/app.js).
+// P-209 (2026-12-22): girar o celular com o exercício aberto também ajusta o desenho (updateDimensions, sem recriar).
 // O Hanzi Writer de verdade vem de um CDN (sem rede no teste): um substituto registra o tamanho pedido e desenha um <svg> dele.
 // Rodar: node tests/hanzi-escrever/test_quadro_playwright.js
 const { chromium } = require(require.resolve('playwright', { paths: [process.env.NODE_PATH || '/opt/node22/lib/node_modules'] }));
@@ -39,7 +40,13 @@ const TELAS = [
         window.__hwOpts = opts;
         const el = document.getElementById(id);
         el.insertAdjacentHTML('beforeend', `<svg width="${opts.width}" height="${opts.height}"></svg>`);
-        return noop();
+        window.__hwCriados = (window.__hwCriados || 0) + 1;
+        const svg = el.querySelector('svg');
+        const w = noop();
+        // Mesma assinatura do Hanzi Writer 3.5: redesenha no tamanho novo sem recriar (o quiz continua).
+        return new Proxy(w, { get: (alvo, p) => p === 'updateDimensions'
+          ? (o) => { window.__hwOpts = Object.assign({}, window.__hwOpts, o); svg.setAttribute('width', o.width); svg.setAttribute('height', o.height); window.__hwRedim = (window.__hwRedim || 0) + 1; }
+          : alvo[p] });
       } };
     });
     await page.goto(`http://127.0.0.1:${port}/zh/index.html`);
@@ -58,6 +65,18 @@ const TELAS = [
     check(`${tela.nome}: margem do guia proporcional`, m.padding >= 10 && m.padding <= 14, m);
     if (tela.width <= 560) check(`${tela.nome}: quadro menor no celular`, m.quadro === 180, m);
     else check(`${tela.nome}: quadro de 220px no computador`, m.quadro === 220, m);
+    // Girar o celular / mudar a largura da janela com o exercício aberto (P-209): o desenho acompanha o quadro, sem recriar.
+    const outra = tela.width <= 560 ? { width: 900, height: 600 } : { width: 375, height: 667 };
+    await page.setViewportSize(outra);
+    await page.waitForFunction(() => (window.__hwRedim || 0) > 0, null, { timeout: 3000 }).catch(() => {});
+    const g = await page.evaluate(() => {
+      const box = document.getElementById('hanzi-write-target'), svg = box.querySelector('svg');
+      const b = box.getBoundingClientRect(), s = svg.getBoundingClientRect();
+      return { interno: box.clientWidth, desenho: window.__hwOpts.width, criados: window.__hwCriados, redim: window.__hwRedim || 0,
+        cabe: s.left >= b.left - 0.5 && s.top >= b.top - 0.5 && s.right <= b.right + 0.5 && s.bottom <= b.bottom + 0.5 };
+    });
+    check(`${tela.nome}: ao mudar a largura, o desenho acompanha o quadro (${g.desenho} x ${g.interno})`, g.desenho === g.interno && g.cabe && g.redim >= 1, g);
+    check(`${tela.nome}: ao mudar a largura, o exercício não é recriado (traços feitos ficam)`, g.criados === 1, g);
     check(`${tela.nome}: sem erros`, errors.length === 0, errors);
     await ctx.close();
   }
