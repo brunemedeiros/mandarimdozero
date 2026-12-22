@@ -1266,102 +1266,18 @@ body.hide-pinyin .cloze-option-pinyin{ display:none; }
 .reorder-fly-clone .pinyin{ font-size:12.5px; font-weight:700; color: var(--seal-red-dark); }
 .reorder-fly-clone .hanzi{ font-family: var(--font-hanzi); font-size:16px; }
 .reorder-block.used{ visibility:hidden; pointer-events:none; }
-.reorder-block.disabled{ opacity:.4; pointer-events:none; }
-
-/* ---------- Buttons ---------- */
-/* Botões com volume (estilo app de jogo): uma "borda" sólida embaixo, mais
-   escura que o botão, que some quando a pessoa aperta (o botão desce).
-   O fallback rgba vem antes para navegador sem color-mix. */
-.btn{
-  font-family: var(--font-body); font-weight:800; font-size:14.5px; border:none; border-radius:14px;
-  padding: 12px 20px; cursor:pointer; transition: transform .08s ease, box-shadow .08s ease, filter var(--mov-toque, 160ms) ease; display:inline-flex; align-items:center; justify-content:center; gap:8px;
-  position:relative;
-}
-.btn:active:not(:disabled){ transform: translateY(2px); }
-/* Etapa 5: botão "Fale com a Prof. Brune" (link mailto com cara de botão) nos avisos Premium/Limite. */
-.premium-contact-btn{ display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; text-decoration:none; }
-.premium-contact-btn:hover, .premium-contact-btn:focus{ text-decoration:none; }
-.premium-contact-wrap{ margin-top:12px; }
-.btn-primary{ background: var(--brand-fill); color: var(--on-brand-fill);
-  box-shadow: 0 var(--btn-depth) 0 rgba(0,0,0,0.22);
-  box-shadow: 0 var(--btn-depth) 0 color-mix(in srgb, var(--brand-fill) 62%, #000); }
-.btn-primary:active:not(:disabled){ box-shadow: 0 2px 0 color-mix(in srgb, var(--brand-fill) 62%, #000); }
-.btn-primary:hover{ filter:brightness(1.06); }
-.btn-secondary{ background: var(--paper-warm); color: var(--ink); border:2px solid var(--paper-line); box-shadow: 0 var(--btn-depth-sm) 0 var(--paper-line); }
-.btn-secondary:active:not(:disabled){ box-shadow: 0 1px 0 var(--paper-line); }
-.btn-secondary:hover{ background: var(--paper-line); }
-.btn-gold{ background: linear-gradient(135deg, var(--gold-bright), var(--imperial-gold)); color: var(--ink);
-  box-shadow: 0 var(--btn-depth) 0 rgba(0,0,0,0.18);
-  box-shadow: 0 var(--btn-depth) 0 color-mix(in srgb, var(--imperial-gold) 65%, #000); }
-.btn-gold:active:not(:disabled){ box-shadow: 0 2px 0 color-mix(in srgb, var(--imperial-gold) 65%, #000); }
-/* Desativado = cinza sólido + texto cinza legível, nos dois temas (decisão da autora, 2026-11-27; antes era 45% de transparência). */
-.btn:disabled, .btn:disabled:hover{ background:var(--disabled-fill); color:var(--on-disabled-fill); border-color:var(--disabled-fill); box-shadow:none; opacity:1; transform:none; cursor:not-allowed; }
-.btn-block{ width:100%; }
-.btn-sm{ padding:8px 14px; font-size:13px; border-radius:11px; text-decoration:none; --btn-depth:3px; --btn-depth-sm:2px; } /* usado por shared/ (deck-browser, friends); faltava no zh (2026-10-23) */
-
-/* ---------- Review / SRS flashcard ---------- */
-.review-empty{ text-align:center; padding: 60px 20px; }
-.review-empty .big-emoji{ font-size:52px; margin-bottom:12px; }
-.review-empty h3{ margin:0 0 6px; font-size:19px; }
-.review-empty p{ color:var(--ink-soft); margin:0 0 20px; font-size:14px; }
-
-/* "Você está em dia" / "Ainda não há revisões" -- substitui os tiles de
-   Flashcard/Speed Review quando não há nada devido (projeto "Reorganização
-   da experiência de revisão e prática"), no mesmo espaço, sem parecer 2
-   botões desabilitados. */
-.review-mode-empty{
-  text-align:center; padding:28px 20px; background: var(--paper); border:1px solid var(--paper-line);
-  border-radius: var(--radius); box-shadow: var(--shadow-card);
-}
-.review-mode-empty .icon{ font-size:38px; margin-bottom:8px; }
-.review-mode-empty-title{ font-size:16px; font-weight:800; color:var(--ink); margin-bottom:4px; }
-.review-mode-empty-desc{ font-size:13px; color:var(--ink-soft); }
-
-.review-progress{ display:flex; align-items:center; gap:10px; margin-bottom:18px; }
-
 </style>
+<!-- Botões e topo da Revisão: comum aos sites, no mesmo ponto onde as regras estavam (etapa 7 do CSS comum) -->
+<link rel="stylesheet" href="../shared/botoes-revisao.css">
 <!-- Missões do dia: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6c do CSS comum) -->
 <link rel="stylesheet" href="../shared/missoes-do-dia.css">
 <style>
 
 /* ---------- Combinar: jogo de pares ---------- */
-.match-size-picker{ text-align:center; padding:8px 0; }
-.match-size-picker h3{ margin:8px 0 18px; }
-.match-size-options{ display:flex; gap:10px; justify-content:center; margin-bottom:20px; flex-wrap:wrap; }
-.match-size-btn{
-  display:flex; flex-direction:column; align-items:center; gap:2px;
-  min-width:84px; padding:12px 10px; border-radius:12px; border:2px solid var(--paper-line);
-  background: var(--paper-warm); cursor:pointer; font-family:inherit;
-}
-.match-size-btn:disabled{ background:var(--disabled-fill); color:var(--on-disabled-fill); border-color:var(--disabled-fill); box-shadow:none; opacity:1; transform:none; cursor:not-allowed; }
-.match-size-btn.selected{ border-color: var(--seal-red); background: color-mix(in srgb, var(--seal-red) 10%, var(--paper-warm)); }
-.match-size-num{ font-size:22px; font-weight:800; color:var(--ink); }
-.match-size-label{ font-size:11.5px; color:var(--ink-soft); line-height:1.3; }
-.match-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; font-size:13px; font-weight:800; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em; }
-.match-header .match-attempts{ color: var(--seal-red-dark); }
-.match-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; }
-@media (min-width: 560px){ .match-grid{ grid-template-columns: repeat(4, 1fr); } }
-
-.match-tile{
-  background:none; border:none; padding:0; cursor:pointer; font-family: var(--font-body);
-  aspect-ratio: 1 / 1; perspective: 700px;
-}
-.match-tile.matched{ visibility:hidden; pointer-events:none; }
-.match-tile.disabled{ pointer-events:none; }
-
-.match-tile-inner{
-  position:relative; width:100%; height:100%;
-  transition: transform .4s cubic-bezier(.2,.7,.3,1);
-  transform-style: preserve-3d;
-}
-.match-tile.flipped .match-tile-inner{ transform: rotateY(180deg); }
-.match-tile.wrong .match-tile-inner{ animation: matchShake .35s ease; }
-
-.match-tile-face{
-  position:absolute; inset:0; backface-visibility:hidden; border-radius:12px; border:2px solid var(--paper-line);
-  display:flex; align-items:center; justify-content:center; text-align:center; padding:6px;
-}
-.match-tile-back{ background: var(--seal-red); }
+</style>
+<!-- Jogo Combinar: comum aos sites, no mesmo ponto onde as regras estavam (etapa 7 do CSS comum) -->
+<link rel="stylesheet" href="../shared/jogo-combinar.css">
+<style>
 .match-tile-back span{ font-size:clamp(22px, 6vw, 34px); font-weight:800; color: var(--paper); }
 .match-tile-front{
   background: var(--paper); color:var(--ink); font-weight:700; font-size:12.5px; line-height:1.25;
