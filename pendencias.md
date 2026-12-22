@@ -6,7 +6,7 @@ quais foram resolvidas, move essas para "Resolvidas" e acrescenta as novas.
 
 Formato de cada linha: `- [P-NNN] [desde DD/MM] [Severo já no ar | Severo corrigir antes de ligar | Médio | Leve] #PR · o problema · onde (arquivo:linha) · como conferir que foi resolvido`
 
-Atualizado em: 20/12
+Atualizado em: 22/12
 
 ## Conversa "Banco de Revisão" · https://claude.ai/code/session_01MbTyCoU1yEuwCeRkWS9maB
 - [P-033] [desde 28/11] [Leve] #546 · a 155 copia os motivos antigos mas não passa `teacher_cards_digest_prefs.frequency='semanal'` para `channels.cartoes_professora_semanal`: quem escolheu o semanal entre 26 e 27/11 pode ter perdido a escolha; não conferido na produção (CLAUDE.md diz que as tabelas antigas estão vazias) · `shared/supabase_migrations/155_cards_digest_anonymous_answers.sql:152-155` · resolvido quando a produção confirmar 0 linhas semanais
@@ -35,6 +35,17 @@ Atualizado em: 20/12
 
 ## Conversa "SEO etapa G" · https://claude.ai/code/session_01W7mkF4VxMp4kNexKeTRoHC
 - [P-202] [desde 20/12] [Leve] #719 · o "Estado atual" do CLAUDE.md ainda diz que a etapa G está "no PR #719 (aberto em 2026-12-19, ainda não mesclado)", mas ele foi mesclado e publicado em 19/12 · `CLAUDE.md` (linha "SEO do próprio app") · resolvido quando disser "publicada pelo PR #719"
+- [P-203] [desde 22/12] [Médio] #728 · `tests/animacoes/test_duracoes.js` falha (8/9): a gaveta nova tem transição com número solto, `.cmp-gaveta.cmp-saindo::backdrop` com `opacity 150ms ease` · `shared/compartilhar.css:19` · resolvido quando usar `var(--mov-toque, 160ms)` e o teste voltar a 9/9
+- [P-204] [desde 22/12] [Leve] #728 · o "Estado atual" do CLAUDE.md diz que a gaveta de compartilhar está "no PR #728 (aberto em 2026-12-21, ainda não mesclado)", mas ele foi mesclado em 21/12 · `CLAUDE.md` (linha "SEO do próprio app") · resolvido quando disser "publicada pelo PR #728"
+- [P-206] [desde 22/12] [Leve] #728 · o botão antigo "📱 QR code" de Amigos continua ao lado de "Convidar amigos", com janela e CSS próprios: agora há dois QR na mesma tela · `shared/friends.js:265` e `:1299` · perguntar à Brune se remove o botão antigo
+- [P-207] [desde 22/12] [Leve] #728 · a chave `tinvite.link.whatsapp` ficou sem uso nos catálogos; link longo no `wa.me/?text=` pode ser cortado pelo WhatsApp e, sem permissão de área de transferência, cai num `window.prompt` · `shared/i18n/pt-BR.js`, `shared/i18n/en.js`, `shared/compartilhar.js:~76` e `:~127` · resolvido quando a chave for apagada (o resto, a autora aceitar)
+
+## Conversa "CSS comum" · https://claude.ai/code/session_01W7mkF8MHL2Ssp2Vm5zqi4N
+- [P-205] [desde 22/12] [Leve] #733 (mesclado) · o comentário de `shared/trilha-mapa.css` (linhas 4-5 e ~39) diz "nada muda na tela", mas no zh a Revisão do módulo do mapa passa de borda dourada para cinza (e pontilhada sem cartões); foi a opção A da autora, só o texto está impreciso · `shared/trilha-mapa.css:4-5,39-43` · resolvido quando o comentário disser isso
+- [P-208] [desde 22/12] [Leve] #734 (aberto) · a guarda `test_sem_repeticao.js` só roda à mão (a `main` só exige `campos-estado`) e só compara fr x zh; o `.btn-sm` do zh perdeu o comentário histórico ao ir para `shared/botoes-revisao.css` · `tests/css-comum/test_sem_repeticao.js:6-19` · resolvido quando a autora aceitar ou o teste entrar numa verificação obrigatória; conferir depois de mesclar
+
+## Conversa "Revisão: cartão da trilha e hanzi" · https://claude.ai/code/session_01W7mkF7gHZTk8Z3zV6kcpcL
+- [P-209] [desde 22/12] [Leve] #727 (aberto) · o desenho do Hanzi Writer mede o quadro uma só vez; girar o celular com a escrita aberta deixa o desenho do tamanho antigo até o próximo caractere; no zh o Field de tradução segue marcado `lang:'pt-BR'` mesmo com texto em inglês (sem efeito visível) · `zh/app.js:2192`, `shared/core/revisao-cartoes.js` (`studyNoteRowForWord`) · resolvido quando medir de novo ao girar ou a autora aceitar; conferir depois de mesclar
 
 ## Conversa "Avaliação de Nielsen" · https://claude.ai/code/session_01W7mkF7g3vC2EzQzjY2by94
 
@@ -49,9 +60,6 @@ Atualizado em: 20/12
 ## Conversa "Cadastro de alunos e Google Agenda" (#689) · https://claude.ai/code/session_01KTCF2mBzG2M8vbE4BSoP42
 - [P-163] [desde 15/12] [Leve] #689 · a limpeza da Parte 3 apagou a aula 731 (Rachel, 10/12) conferindo só assunto e presença (não `homework`/`notes`/`observations`/`skills`) e descartou a linha do Notion 643 por id fixo; não conferido na produção que a 643 era da "Aula 11 -" e que a aula 1222 manteve o vínculo do Notion · `docs/rollout-sql/2026-12-14-182-e-limpeza-aulas.sql:56-66` · resolvido quando a produção confirmar
 
-## Conversa "Número no ícone" (#693, #709) · https://claude.ai/code/session_01W7mkF6qLk2BJnJdxUzrfS4
-- [P-181] [desde 17/12] [Leve] #693 · `updateAppIconCount` não confere `CURRENT_USER`: um focus entre o SIGNED_OUT e o redirecionamento poderia regravar o número de quem saiu · `shared/core/revisao-decks.js:~401` · resolvido com `if (!CURRENT_USER) return;`
-
 ## Conversa "Animações" (#714) · https://claude.ai/code/session_01W7mkF89QiFNr38n6yPKbfj
 - [P-188] [desde 18/12] [Leve] #714 · a luz do acerto pode tocar de novo se uma questão já respondida certa for reaberta (DOM novo com `.disabled .correct`) e a aluna tocar numa opção errada; não confirmado que alguma tela reabre assim · `shared/movimento.js:462-465` · resolvido quando ignorar clique em opção com `.disabled`
 
@@ -65,6 +73,8 @@ Atualizado em: 20/12
 
 
 ## Resolvidas (ficam 7 dias e saem)
+- [P-181] resolvida em 22/12 · #729 · `updateAppIconCount` sai sem conta (`shared/core/revisao-decks.js:403`); `test_numero_no_icone` 43/43
+- (22/12) `tests/conquistas/test_playwright.js` falha 29/30 na `main` (já falhava antes); o #731 (aberto) conserta; `tests/menus-suspensos` voltou a 113/113 pelo #732
 - [P-107] [P-111] resolvidas em 21/12 · #670 · decisão da autora em 10/12: manter como está (registrado em `docs/historico/45-engajamento-4-semanas.md`, seção "177 e pendências P-107 a P-113"); não reabrir pelo código
 - [P-108] resolvida em 21/12 · #670 · `ptNote` virou `noSiteNote` em `shared/admin-overview-ui.js` e o comentário do teste diz "nota do idioma sem site"
 - [P-109] [P-110] resolvidas em 21/12 · #670 · `178_ficha_aulas_banco_e_feitas` na produção (`20261212052449`): aulas da ficha do Banco ligada entram na ficha e no lembrete; "Aulas feitas" só Presente ou sem presença; Ajuda atualizada; `tests/ficha-aluno/test_178.sql` 10/10
