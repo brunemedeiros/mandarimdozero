@@ -250,6 +250,13 @@ sem janela de novidades. Vale para fr, zh e pt (o cadastro fica na página de en
   `sugestoes-amigos` em `shared/painel/movimento-gifs/`).
 - Guarda: `tests/animacoes/test_tres_telas.js` (cadastro em 375, 430 e 1280 px; Aulas e sugestões em fr, zh e pt; "menos movimento";
   sem rolagem de lado): 180/180.
+- **Publicado pelo PR #726** (2026-12-21): a publicação terminou verde e o site ao vivo foi conferido (cadastro no tamanho de celular: a barra
+  anda e o passo 2 entra pela direita, sem erro; `movimento.js` publicado com as peças novas; GIFs no ar).
+- **P-188** (revisão diária, 2026-12-21): tocar numa opção já desativada (questão reaberta) acendia de novo a luz do acerto. O vigia de cliques
+  de `shared/movimento.js` agora ignora opção com `.disabled`, `disabled` ou `aria-disabled="true"`; o acerto normal continua animando (a lição
+  só desativa as opções depois do clique). Guarda: 2 verificações novas em `tests/animacoes/test_sete_lugares.js` (151/151).
+- Gaveta de compartilhar (`shared/compartilhar.css`, de outra conversa): o fechamento usava `150ms` solto e deixava `tests/animacoes/test_duracoes.js`
+  vermelho na `main`; passou a `var(--mov-menu-fecha, 150ms)` (mesmo tempo). 9/9; `tests/compartilhar/` 104/104.
 
 ## Nona leva: mais sete lugares (2026-12-17)
 
