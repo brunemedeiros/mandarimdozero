@@ -36,6 +36,12 @@ const DEMOS = [
   { nome: 'acertou', alvo: '#mov-acertou-demo', dur: 1650, antes: 300, depois: 1000, acao: () => document.getElementById('mov-acertou-de-novo').click() },
   { nome: 'revisao-rapida', alvo: '#mov-rapida-demo', dur: 1350, antes: 300, depois: 1200, acao: () => document.getElementById('mov-rapida-de-novo').click() },
   { nome: 'quase-la', alvo: '#mov-quase-demo', dur: 550, antes: 400, depois: 1200, acao: () => document.getElementById('mov-quase-de-novo').click() },
+  // Cadastro, Aulas e sugestões de amigos (2026-12-19)
+  { nome: 'cadastro-passo', alvo: '#mov-passo-demo', dur: 1700, antes: 300, depois: 1000, acao: () => document.getElementById('mov-passo-de-novo').click() },
+  { nome: 'cadastro-arroba', alvo: '#mov-arroba-demo', dur: 3000, antes: 300, depois: 1000, acao: () => document.getElementById('mov-arroba-de-novo').click() },
+  { nome: 'cadastro-idade', alvo: '#mov-idade-demo', dur: 1650, antes: 300, depois: 1000, acao: () => document.getElementById('mov-idade-de-novo').click() },
+  { nome: 'aulas', alvo: '#mov-aulas-demo', dur: 3500, antes: 300, depois: 1000, acao: () => document.getElementById('mov-aulas-de-novo').click() },
+  { nome: 'sugestoes-amigos', alvo: '#mov-amigos-demo', dur: 3500, antes: 300, depois: 1000, acao: () => document.getElementById('mov-amigos-de-novo').click() },
 ];
 // Só alguns: SO=ranking,sino node scripts/movimento-gifs.js
 const SO = (process.env.SO || '').split(',').filter(Boolean);

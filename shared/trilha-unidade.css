@@ -1,0 +1,59 @@
+/* Bloco de cada unidade na trilha em lista (estados atual, disponível, pulada, selos e "Continuar"), comuns a todos os sites (plano do CSS comum, etapa 6b-2, 2026-12-21; docs/css-comum/plano.md).
+   Veio IGUAL de fr/index.html, zh/index.html e pt/index.html e é ligado no mesmo ponto (o <style> foi fechado antes e
+   reaberto depois): a ordem da cascata não mudou. Regra nova destas telas entra aqui, nunca de volta num index.html. */
+
+.unit-block{
+  background: var(--paper); border:1px solid var(--paper-line); border-radius: var(--radius);
+  box-shadow: var(--shadow-card); overflow:hidden;
+}
+.unit-block.locked{ opacity:.5; }
+.ub-header{
+  display:flex; align-items:center; gap:12px; padding:13px 14px; cursor:pointer;
+}
+.unit-block.locked .ub-header{ cursor:default; }
+/* Opção D (ver "A Linguagem do Concluído"): o mesmo tom que já tingia só o
+   ícone passa a cobrir a linha/cabeçalho inteiro -- mais área de leitura
+   periférica, mesma cor de sempre, nada novo na paleta. */
+.unit-block.done .ub-header{ background: rgba(58,115,89,0.14); }
+.ub-icon{
+  width:44px; height:44px; border-radius:12px; background:var(--paper-warm); flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:22px;
+  transition: background var(--mov-toque, 160ms) ease;
+}
+.unit-block.done .ub-icon{ background: rgba(58,115,89,0.14); }
+.unit-block.current .ub-icon{ background: color-mix(in srgb, var(--seal-red) 12%, var(--paper)); }
+.ub-info{ flex:1; min-width:0; }
+.ub-title-row{ display:flex; align-items:center; gap:7px; }
+.ub-title{ font-weight:800; font-size:14.5px; line-height:1.25; }
+.ub-badge{ font-size:13px; color: var(--jade); flex-shrink:0; }
+.ub-goal{
+  color:var(--ink-soft); font-size:12px; margin-top:2px; line-height:1.35;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+/* No mobile a linha de meta/subtítulo da unidade cortava no meio de uma
+   palavra (nowrap+ellipsis numa coluna estreita) -- aqui há espaço vertical
+   sobrando, então libera pra 2 linhas em vez de truncar tão cedo. */
+@media (max-width: 899px){
+  .ub-goal{
+    white-space:normal; display:-webkit-box; -webkit-line-clamp:2;
+    -webkit-box-orient:vertical; overflow:hidden; text-overflow:ellipsis;
+  }
+}
+.ub-frac{ font-weight:700; font-size:11.5px; color:var(--ink-soft); white-space:nowrap; flex-shrink:0; }
+.ub-chevron{
+  flex-shrink:0; width:26px; height:26px; border-radius:50%; border:none; background:var(--paper-warm);
+  display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--ink-soft);
+  cursor:pointer; transition: transform var(--mov-toque, 160ms) ease;
+}
+.unit-block.expanded .ub-chevron{ transform: rotate(180deg); }
+
+/* ---------- Fase 2 da trilha: estados (atual/disponível/pulada), selos e "Continuar" ---------- */
+.unit-block.current{ border-color: var(--seal-red); border-width:2px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--seal-red) 16%, transparent), var(--shadow-card); }
+.unit-block.skipped{ border-style:dashed; border-color: var(--jade); }
+.unit-block.skipped .ub-header{ background: rgba(58,115,89,0.06); }
+.unit-block.skipped .ub-icon{ background: rgba(58,115,89,0.10); }
+.ub-badge-skipped{ font-size:11px; font-weight:700; color: var(--ink-soft); white-space:nowrap; }
+.ub-type-chip{
+  font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.04em;
+  padding:1px 7px; border-radius:999px; border:1px solid var(--paper-line); color: var(--ink-soft); flex-shrink:0;
+}

@@ -148,6 +148,51 @@
   .g-mov7 .lesson-complete-icon{ font-size: 2.6rem; line-height: 1; }
   .g-mov7 .lesson-complete h4{ margin: .5rem 0 .2rem; }
   .g-mov7 .g-nota{ font-size: 1.4rem; font-weight: 900; color: var(--brand-fill); }
+  /* Cadastro, Aulas e sugestões de amigos (2026-12-19): versões simples das telas, só para mostrar o movimento */
+  .g-mov8{ --success: var(--p-ok); --danger: var(--p-erro); max-width: 24rem; }
+  .g-mov8 .gate-card{ padding: 1rem 1.1rem; border: 1px solid var(--p-linha); border-radius: 16px; background: var(--p-elevado); display: grid; gap: .6rem; }
+  .g-mov8 .cad-topo{ display: flex; justify-content: space-between; font-size: .8rem; font-weight: 800; color: var(--p-tinta-suave); }
+  .g-mov8 .cad-progress{ height: 8px; border-radius: 999px; background: var(--p-linha); overflow: hidden; }
+  .g-mov8 .cad-progress > span{ display: block; height: 100%; border-radius: 999px; background: var(--success); }
+  .g-mov8 h4{ margin: .2rem 0 0; }
+  .g-mov8 .g-opcoes{ display: grid; gap: .4rem; }
+  .g-mov8 .g-opcoes span{ padding: .55rem .8rem; border: 1.5px solid var(--p-linha); border-radius: 12px; font-weight: 700; }
+  .g-mov8 .cad-campo{ display: grid; gap: .4rem; }
+  .g-mov8 .cad-arroba{ position: relative; display: flex; align-items: center; }
+  .g-mov8 .cad-arroba .pre{ position: absolute; left: .75rem; font-weight: 800; color: var(--p-tinta-suave); }
+  .g-mov8 .cad-arroba .gate-input{ margin: 0; width: 100%; padding: .6rem 2.4rem .6rem 1.8rem; border: 1.5px solid var(--p-linha); border-radius: 12px; background: var(--p-elevado); font-weight: 700; }
+  .g-mov8 .cad-arroba.ok .gate-input{ border-color: var(--success); }
+  .g-mov8 .cad-arroba.ruim .gate-input{ border-color: var(--danger); }
+  .g-mov8 .cad-arroba .st{ position: absolute; right: .7rem; }
+  .g-mov8 .cad-msg{ margin: 0; min-height: 1.2em; font-size: .85rem; font-weight: 700; }
+  .g-mov8 .cad-msg.ok{ color: var(--success); } .g-mov8 .cad-msg.ruim{ color: var(--danger); }
+  .g-mov8 .cad-sugestoes{ display: flex; flex-wrap: wrap; gap: .4rem; min-height: 2rem; }
+  .g-mov8 .cad-sugestoes button{ margin: 0; padding: .3rem .7rem; border-radius: 999px; font-size: .8rem; border: 1px solid color-mix(in srgb, var(--success) 45%, var(--p-linha)); background: color-mix(in srgb, var(--success) 10%, var(--p-elevado)); color: var(--p-tinta); }
+  .g-mov8 .cad-idade{ display: flex; gap: .6rem; align-items: flex-start; padding: .7rem .8rem; border: 1px solid var(--p-linha); border-radius: 12px; font-size: .9rem; }
+  .g-mov8 .cad-idade input{ margin: .15rem 0 0; }
+  .g-mov8 .cad-idade.is-invalid{ box-shadow: 0 0 0 1px var(--danger); border-color: var(--danger); }
+  .g-mov8 .gate-note{ margin: .5rem 0 0; min-height: 1.2em; font-size: .85rem; font-weight: 700; color: var(--danger); }
+  .g-mov8 .g-abas{ display: flex; gap: .3rem; margin-bottom: .6rem; }
+  .g-mov8 .g-abas button{ margin: 0; padding: .35rem .9rem; border-radius: 999px; font-size: .85rem; background: var(--p-elevado); color: var(--p-tinta); border: 1px solid var(--p-linha); }
+  .g-mov8 .g-abas button.is-active{ background: var(--brand-fill); color: var(--on-brand-fill); border-color: transparent; }
+  .g-mov8 .g-aulas-corpo{ overflow-x: clip; min-height: 15.5rem; }
+  .g-mov8 .class-log-list{ list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+  .g-mov8 .class-log-list li{ list-style: none; margin: 0; padding: .55rem .8rem; border: 1px solid var(--p-linha); border-radius: 12px; background: var(--p-elevado); font-size: .9rem; }
+  .g-mov8 .cal-head{ display: flex; justify-content: space-between; align-items: center; font-weight: 800; margin-bottom: .4rem; }
+  .g-mov8 .cal-grid{ display: grid; grid-template-columns: repeat(7, 1fr); gap: .25rem; }
+  .g-mov8 .cal-cell{ margin: 0; padding: 0; height: 1.9rem; border-radius: 8px; font-size: .8rem; font-weight: 700; background: var(--p-elevado); color: var(--p-tinta); border: 1px solid var(--p-linha); }
+  .g-mov8 .cal-cell.has-items{ border-color: var(--brand-fill); }
+  .g-mov8 .cal-cell.is-selected{ background: var(--brand-fill); color: var(--on-brand-fill); }
+  .g-mov8 .cal-cell.is-pad{ visibility: hidden; }
+  .g-mov8 .cal-head + .cal-grid + .class-log-list{ margin-top: .5rem; }
+  .g-mov8 .friends-suggest-row{ display: flex; gap: 12px; }
+  .g-mov8 .friend-suggest-card{ position: relative; flex: 0 0 116px; display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .8rem .5rem .6rem; border: 1px solid var(--p-linha); border-radius: 14px; background: var(--p-elevado); }
+  .g-mov8 .friend-suggest-x{ position: absolute; top: .25rem; right: .3rem; margin: 0; padding: 0 .3rem; border: 0; background: none; color: var(--p-tinta-suave); font-size: .8rem; }
+  .g-mov8 .g-ava{ width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; background: #2E4A6B; }
+  .g-mov8 .friend-card-name{ font-weight: 800; font-size: .85rem; }
+  .g-mov8 .friend-suggest-add{ margin: 0; width: 100%; padding: .35rem .3rem; font-size: .8rem; border-radius: 10px; }
+  .g-mov8 .g-aviso{ margin: 0 0 .6rem; padding: .4rem .8rem; border-radius: 999px; background: var(--p-tinta); color: var(--p-bg); font-size: .8rem; font-weight: 800; display: inline-block; visibility: hidden; }
+  .g-mov8 .g-aviso.is-on{ visibility: visible; }
   .g-gif{ margin: .75rem 0 0; }
   .g-gif img{ display: block; max-width: 100%; height: auto; border: 1px solid var(--p-linha); border-radius: var(--p-raio-controle); }
   .g-gif figcaption{ margin-top: .35rem; color: var(--p-tinta-suave); font-size: .8rem; }
@@ -317,6 +362,9 @@ var SECOES = [
  {id:'menu-suspenso', titulo:'Menu suspenso: as 5 regras', texto:'Vale para todo menu que abre de um botão ou campo: select, menu de ações, busca com lista, menu Mais. São as regras do projeto inteiro (.claude/rules/menus-suspensos.md), decididas em 29/11/2026.', ex:[
   {t:'Checklist antes de publicar um menu', pico:true, uso:'Use como lista de conferência ao criar ou mudar um menu. O que ainda falta nas peças que já existem está em docs/auditoria-menus-suspensos.md.', html:'<ol>\n  <li><strong>Parece clicável.</strong> No celular, 44 px de altura e letra de 16 px (com menos, o iPhone dá zoom). Seta ou ícone visível, e o botão muda ao passar o mouse e ao receber o foco.</li>\n  <li><strong>Vira na borda.</strong> Sem espaço embaixo, abre para cima. Nunca corta o último item.</li>\n  <li><strong>Funciona no teclado.</strong> Setas andam, Enter escolhe, Esc fecha e devolve o foco ao botão.</li>\n  <li><strong>Lista que cresce ganha busca.</strong> Acima de uns 10 itens (alunos, cartões, decks), use a busca com lista. Lista curta e fixa não precisa.</li>\n  <li><strong>Abre rápido.</strong> Menu pequeno em 150 ms; gaveta e janela em 300 ms (revelar janela). Quem pediu menos movimento no aparelho não vê animação.</li>\n</ol>'}
  ]},
+ {id:'gaveta-compartilhar', titulo:'Gaveta de compartilhar', texto:'A mesma gaveta em todo botão de compartilhar link (convite, ficha, turma, deck público, exportar cartões, Amigos), nos 3 sites. Sobe do rodapé no celular e vira janelinha no centro no computador. Peça comum: shared/compartilhar.js e .css, aberta por Compartilhar.abrir({url, texto, titulo}). Decidida em 19/12/2026.', ex:[
+  {t:'Regras da gaveta', pico:true, uso:'Não monte outra gaveta nem link solto de WhatsApp: chame Compartilhar.abrir. O link da agenda fica de fora (é pessoal) e só tem Copiar link.', html:'<ol>\n  <li><strong>Quatro opções, nesta ordem:</strong> WhatsApp, Copiar link, QR code e Mais opções (esta só onde o aparelho tem a gaveta do sistema). Link longo demais esconde o QR code.</li>\n  <li><strong>Cores:</strong> só o WhatsApp tem bola verde com ícone branco. Copiar link, QR code e Mais opções têm bola clara com o ícone na cor do site (azul no francês, vermelho no chinês, verde no português; no escuro, um tom mais claro da mesma cor).</li>\n  <li><strong>Nada sai antes do clique:</strong> o WhatsApp abre com a mensagem e o link; o QR code é desenhado no próprio aparelho, sobre fundo branco.</li>\n  <li><strong>Fecha</strong> pelo Cancelar, pelo Esc, tocando fora ou puxando a alça para baixo, e devolve o foco ao botão que abriu.</li>\n  <li><strong>Regras dos menus:</strong> alvos de 44 px, setas andam entre as opções, abre em var(--mov-janela).</li>\n</ol>'}
+ ]},
  {id:'menu-acoes', titulo:'Menu de ações', texto:'Uma lista de ações que abre sob um botão, com título de grupo, atalhos, itens desabilitados e item de risco. Do shadcn (Dropdown Menu). Usa details e o painel-ui.js.', ex:[
   {t:'Menu com grupos e atalhos', pico:false, livre:true, uso:'Itens são botões com role="menuitem". Esc, clique fora e as setas do teclado funcionam. p-menu-item--perigo deixa o item em vermelho. data-alinhar="fim" abre para a esquerda. Perto do fim da tela ele abre para cima sozinho. A lista flutua por cima do conteúdo e nunca estica o quadro onde o menu está: use este menu para o "⋯" de mais ações de um item (na área da aluna, a peça .deck-more-menu).', html:'<details class="p-menu">\n  <summary role="button" class="outline">Abrir</summary>\n  <div class="p-menu-lista" role="menu">\n    <span class="p-menu-rotulo">Minha conta</span>\n    <button type="button" class="p-menu-item" role="menuitem">Perfil <span class="p-menu-atalho">Ctrl P</span></button>\n    <button type="button" class="p-menu-item" role="menuitem">Assinatura <span class="p-menu-atalho">Ctrl B</span></button>\n    <button type="button" class="p-menu-item" role="menuitem">Configurações <span class="p-menu-atalho">Ctrl S</span></button>\n    <div class="p-menu-sep" role="separator"></div>\n    <button type="button" class="p-menu-item" role="menuitem">Convidar alunos</button>\n    <button type="button" class="p-menu-item" role="menuitem" aria-disabled="true">API</button>\n    <div class="p-menu-sep" role="separator"></div>\n    <button type="button" class="p-menu-item p-menu-item--perigo" role="menuitem">Sair <span class="p-menu-atalho">Ctrl Q</span></button>\n  </div>\n</details>\n<div style="height:16rem"></div>'}
  ]},
@@ -446,6 +494,12 @@ var SECOES = [
   {t:'Lição: acertou a alternativa', pico:false, uso:'TOQUE de festa pequena (0,3 s): a alternativa certa pula e solta uma luz verde, só quando a aluna ACERTOU. Errou ou pediu a resposta ("Não sei"): a certa só fica verde, como antes. Só na hora do clique que acertou (movAcertouAgora, movimento.js, põe a classe mov-acertou e tira no fim): reabrir ou voltar a uma tela já respondida não anima. Vale para .exercise-option, .tf-option e .cloze-option. Toque numa opção errada para ver que nada pula.', gif:'acertou', html:'<div class="g-mov7" id="mov-acertou-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-acertou-de-novo">Ver de novo</button>'},
   {t:'Revisão rápida: placar e coração', pico:false, uso:'Na questão seguinte: o placar pula quando somou pontos (REVELAR) e o coração que acabou de se perder incha e apaga (0,3 s). A 1ª questão da sessão fica parada. Pelo código: movPlacarRapido(tela, SPEED_STATE), chamado por renderSpeedReview.', gif:'revisao-rapida', html:'<div class="g-mov7" id="mov-rapida-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-rapida-de-novo">Ver de novo</button>'},
   {t:'Ponto de verificação: "Quase lá!"', pico:false, uso:'A tela de quem não passou entra com o mesmo quique das outras telas de fim (tier-bounce, 0,5 s) e o 💪 estoura (tier-pop, 0,45 s). Sem confete: não é comemoração, só não parece mais uma tela parada.', gif:'quase-la', html:'<div class="g-mov7" id="mov-quase-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-quase-de-novo">Ver de novo</button>'},
+  // Cadastro, Aulas e sugestões de amigos (autora, 2026-12-19)
+  {t:'Cadastro: troca de passo', pico:false, uso:'Ao seguir para o próximo passo do cadastro (ou do "Seu plano"), a barra verde anda do passo de antes até o novo (0,3 s) e o conteúdo entra pela direita; no Voltar, pela esquerda (REVELAR, 0,25 s, 28 px). O topo ("Voltar", "Passo 2 de 3") fica parado. Pelo código: gateAnimaPasso no index.html da raiz, com as classes mov-passo-ida e mov-passo-volta no .gate-card e --mov-de na barra.', gif:'cadastro-passo', html:'<div class="g-mov8" id="mov-passo-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-passo-de-novo">Ver de novo</button>'},
+  {t:'Cadastro: o @ conferido', pico:false, uso:'Quando o resultado do @ MUDA (livre ou ocupado), o ✅/❌ carimba, a frase desce e as sugestões sobem uma depois da outra (60 ms entre elas); livre, uma luz verde curta passa pelo campo (CENA). Sem tremidinha. A cada letra digitada nada anima. Classe mov-arroba-novo no .cad-campo (movClassePorUmTempo).', gif:'cadastro-arroba', html:'<div class="g-mov8" id="mov-arroba-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-arroba-de-novo">Ver de novo</button>'},
+  {t:'Cadastro: faltou marcar a idade', pico:false, uso:'Tocar em "Continuar com e-mail" sem marcar a caixinha da idade: uma luz vermelha curta sai da caixinha (CENA) e o aviso desce (REVELAR). Sem tremidinha. Pelo código: movClasseUmaVez(caixinha, "mov-faltou") e movClasseUmaVez(aviso, "mov-desce").', gif:'cadastro-idade', html:'<div class="g-mov8" id="mov-idade-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-idade-de-novo">Ver de novo</button>'},
+  {t:'Aulas da aluna: Lista | Calendário, mês e dia', pico:false, uso:'Trocar de aba DESLIZA na ordem das abas: Calendário (à direita) entra pela direita e a Lista volta pela esquerda, 64 px em 0,3 s (pedido da autora). As abas e as próximas aulas ficam paradas. O mês entra do lado da seta (28 px, 0,25 s); o dia tocado pula e as aulas dele descem. Na chegada, as aulas sobem em cascata (1ª vez da visita). Pelo código: movDeslizar(elementos, "dir" ou "esq", "aba") e movClasseUmaVez.', gif:'aulas', html:'<div class="g-mov8" id="mov-aulas-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-aulas-de-novo">Ver de novo</button>'},
+  {t:'Sugestões de amigos: adicionar e dispensar', pico:false, uso:'Na chegada, os cartões sobem em cascata (1ª vez da visita). "Adicionar" vira "✓ Pedido enviado!" verde (o ✓ carimba), fica 0,8 s à vista (--mov-mostrar-enviado) e o cartão sai da fileira: some (0,15 s) e o vão fecha (0,3 s), com os vizinhos deslizando para o lugar. O aviso de cima continua (decisão da autora). O ✕ faz o cartão sair do mesmo jeito. Pelo código: movSairDaFila(cartao, depois).', gif:'sugestoes-amigos', html:'<div class="g-mov8" id="mov-amigos-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-amigos-de-novo">Ver de novo</button>'},
  ]},
  {id:'padroes', titulo:'Padrões de página', texto:'A mesma estrutura em toda tela: cabeçalho, alerta se houver, faixa de resumo, ferramentas e blocos. Isso é o que dá o ar de uma família só.', ex:[
   {t:'Tela de lista: Alunos', pico:false, uso:'Quadro geral da turma.', html:
@@ -694,6 +748,89 @@ montar();
     var desenhaQuase = function(anima){ quase.innerHTML = '<div class="lesson-complete' + (anima ? ' tier-bounce' : '') + '"><div class="lesson-complete-icon' + (anima ? ' tier-pop' : '') + '">' + emo('1f4aa') + '</div><h4>Quase lá!</h4><div class="g-nota">50%</div><small>Você precisa de pelo menos 70% para ser aprovado.</small></div>'; };
     desenhaQuase(false);
     $('mov-quase-de-novo').addEventListener('click', function(){ desenhaQuase(true); });
+  }
+  // Cadastro, Aulas e sugestões de amigos (2026-12-19)
+  var passo = $('mov-passo-demo');
+  if(passo){
+    var desenhaPasso = function(n){
+      var t = n === 1 ? ['Qual idioma você quer estudar?', ['Francês', 'Mandarim', 'Português']] : ['Como você quer criar a conta?', ['Continuar com e-mail', 'Continuar com o Google']];
+      passo.innerHTML = '<div class="gate-card"><div class="cad-topo"><span>' + (n > 1 ? '‹ Voltar' : '') + '</span><span>Passo ' + n + ' de 3</span></div><div class="cad-progress"><span style="width:' + (n === 1 ? '33.4%' : '66.7%') + '"></span></div><h4>' + t[0] + '</h4><div class="g-opcoes">' + t[1].map(function(o){ return '<span>' + o + '</span>'; }).join('') + '</div></div>';
+      return passo.firstChild;
+    };
+    var irPasso = function(n, de){ var c = desenhaPasso(n); c.querySelector('.cad-progress > span').style.setProperty('--mov-de', de); movClassePorUmTempo(c, n > 1 ? 'mov-passo-ida' : 'mov-passo-volta', 450); };
+    desenhaPasso(2);
+    $('mov-passo-de-novo').addEventListener('click', function(){ desenhaPasso(1); setTimeout(function(){ irPasso(2, '33.4%'); }, 400); setTimeout(function(){ irPasso(1, '66.7%'); }, 1300); });
+  }
+  var arroba = $('mov-arroba-demo');
+  if(arroba){
+    var pintaArroba = function(st, u, sugs){
+      var ruim = st === 'taken';
+      arroba.innerHTML = '<div class="cad-campo"><b>Nome de usuário</b><div class="cad-arroba' + (st === 'ok' ? ' ok' : ruim ? ' ruim' : '') + '"><span class="pre">@</span><input class="gate-input" value="' + u + '" readonly><span class="st">' + (st === 'ok' ? emo('2705') : ruim ? emo('274c') : '') + '</span></div>'
+        + '<p class="cad-msg' + (st === 'ok' ? ' ok' : ruim ? ' ruim' : '') + '">' + (st === 'ok' ? '@' + u + ' está livre!' : ruim ? '@' + u + ' já é de alguém. Que tal um destes?' : '') + '</p>'
+        + '<div class="cad-sugestoes">' + (sugs || []).map(function(x, i){ return '<button type="button" style="--mov-i:' + i + '">@' + x + '</button>'; }).join('') + '</div></div>';
+      if(st) movClassePorUmTempo(arroba.firstChild, 'mov-arroba-novo', 1300);
+    };
+    pintaArroba('ok', 'juliasouza');
+    $('mov-arroba-de-novo').addEventListener('click', function(){ pintaArroba('', 'julia.souza'); setTimeout(function(){ pintaArroba('taken', 'julia.souza', ['juliasouza', 'julia.souza2', 'julia.souza3']); }, 400); setTimeout(function(){ pintaArroba('ok', 'juliasouza'); }, 1700); });
+  }
+  var idade = $('mov-idade-demo');
+  if(idade){
+    var desenhaIdade = function(){ idade.innerHTML = '<label class="cad-idade"><input type="checkbox"><span>Tenho 18 anos ou mais, ou tenho autorização do meu responsável para usar o site.</span></label><p class="gate-note"></p>'; };
+    desenhaIdade();
+    $('mov-idade-de-novo').addEventListener('click', function(){
+      desenhaIdade();
+      setTimeout(function(){ var c = idade.querySelector('.cad-idade'), n = idade.querySelector('.gate-note'); c.classList.add('is-invalid'); n.textContent = 'Marque a caixinha para continuar.'; movClasseUmaVez(c, 'mov-faltou'); movClasseUmaVez(n, 'mov-desce'); }, 400);
+    });
+  }
+  var aulasD = $('mov-aulas-demo');
+  if(aulasD){
+    var AULAS = { 3: 'Os números', 10: 'Apresentações', 17: 'Saudações' };
+    var estAulas = { vista: 'lista', mes: 0, dia: null };
+    var MESES = ['Dezembro de 2026', 'Janeiro de 2027'];
+    var corpoAulas = function(){
+      if(estAulas.vista === 'lista') return '<ol class="class-log-list">' + [17, 10, 3].map(function(d){ return '<li><b>' + d + ' de dez.</b> · ' + AULAS[d] + '</li>'; }).join('') + '</ol>';
+      var cel = ''; for(var i = 0; i < 2; i++) cel += '<button type="button" class="cal-cell is-pad"></button>';
+      for(var d = 1; d <= 31; d++) cel += '<button type="button" class="cal-cell' + (estAulas.mes === 0 && AULAS[d] ? ' has-items' : '') + (estAulas.mes === 0 && estAulas.dia === d ? ' is-selected' : '') + '">' + d + '</button>';
+      return '<div class="cal-head"><span>‹</span><span class="cal-title">' + MESES[estAulas.mes] + '</span><span>›</span></div><div class="cal-grid">' + cel + '</div>'
+        + (estAulas.dia ? '<ol class="class-log-list"><li><b>' + estAulas.dia + ' de dez.</b> · ' + AULAS[estAulas.dia] + '</li></ol>' : '');
+    };
+    var desenhaAulas = function(){
+      aulasD.innerHTML = '<div class="g-abas"><button type="button" class="' + (estAulas.vista === 'lista' ? 'is-active' : '') + '">Lista</button><button type="button" class="' + (estAulas.vista === 'cal' ? 'is-active' : '') + '">Calendário</button></div><div class="g-aulas-corpo">' + corpoAulas() + '</div>';
+      return aulasD.querySelector('.g-aulas-corpo');
+    };
+    var vista = function(v){ var de = estAulas.vista; estAulas.vista = v; var c = desenhaAulas(); if(de !== v) movDeslizar(c.children, v === 'cal' ? 'dir' : 'esq', 'aba'); };
+    var mes = function(m){ var de = estAulas.mes; estAulas.mes = m; estAulas.dia = null; var c = desenhaAulas(); movDeslizar([c.querySelector('.cal-grid'), c.querySelector('.cal-title')], m > de ? 'dir' : 'esq'); };
+    var dia = function(d){ estAulas.dia = d; var c = desenhaAulas(); movClasseUmaVez(c.querySelector('.cal-cell.is-selected'), 'mov-dia-tocado'); movClasseUmaVez(c.querySelector('.class-log-list'), 'mov-desce'); };
+    desenhaAulas();
+    $('mov-aulas-de-novo').addEventListener('click', function(){
+      estAulas = { vista: 'lista', mes: 0, dia: null }; desenhaAulas();
+      setTimeout(function(){ vista('cal'); }, 400);
+      setTimeout(function(){ mes(1); }, 1200);
+      setTimeout(function(){ mes(0); }, 1800);
+      setTimeout(function(){ dia(10); }, 2400);
+      setTimeout(function(){ vista('lista'); }, 3100);
+    });
+  }
+  var amigosD = $('mov-amigos-demo');
+  if(amigosD){
+    var GENTE = [['AL', 'Ana', '#2E4A6B'], ['BR', 'Bia', '#7A4B8C'], ['CD', 'Caio', '#2F7A5B']];
+    var desenhaAmigos = function(){
+      amigosD.innerHTML = '<span class="g-aviso">Pedido enviado!</span><div class="friends-suggest-row">' + GENTE.map(function(g){ return '<div class="friend-suggest-card"><button type="button" class="friend-suggest-x">✕</button><span class="g-ava" style="background:' + g[2] + '">' + g[0] + '</span><span class="friend-card-name">' + g[1] + '</span><button type="button" class="friend-suggest-add">Adicionar</button></div>'; }).join('') + '</div>';
+      return amigosD.querySelector('.friends-suggest-row');
+    };
+    desenhaAmigos();
+    $('mov-amigos-de-novo').addEventListener('click', function(){
+      var fila = desenhaAmigos(); fila.style.visibility = 'hidden';
+      setTimeout(function(){ fila.style.visibility = ''; movCascataItens(fila.children); }, 300);
+      setTimeout(function(){
+        var b = fila.children[1].querySelector('.friend-suggest-add'); movAperto(b);
+        amigosD.querySelector('.g-aviso').classList.add('is-on');
+        b.classList.add('mov-enviado'); b.innerHTML = '<span class="mov-check" aria-hidden="true">✓</span> Pedido enviado!';
+        setTimeout(function(){ movSairDaFila(b.closest('.friend-suggest-card')); }, movMs('--mov-mostrar-enviado', 800));
+      }, 1100);
+      setTimeout(function(){ amigosD.querySelector('.g-aviso').classList.remove('is-on'); }, 2600);
+      setTimeout(function(){ movSairDaFila(fila.children[0]); }, 2900);
+    });
   }
   var perfil = $('mov-perfil-demo');
   if(perfil){

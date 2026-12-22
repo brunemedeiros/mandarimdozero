@@ -64,9 +64,13 @@ async function bootPage(browser, lang, port, theme, viewport){
 // Aluna no meio do caminho: 8 dias de estudo (com um fim de semana), 120 revisões, 2.100 XP, metade das unidades
 // (uma pulada pelo ponto de verificação), 2 amigos. Conquistas antigas: 'streak_7' e 'multitasker' (fr), 'unit_1' (zh).
 async function setup(page, lang){
-  await page.evaluate((lang) => {
+  await page.evaluate(async (lang) => {
     CURRENT_USER = { id: 'me' };
     window.__DB.profiles = [{ user_id: 'me', username: 'eu', display_name: 'Eu Mesma' }];
+    // Perfil carregado já na montagem, como no site de verdade. Sem isto, a janela de novidades (Novidades.aoEntrar,
+    // 1,5 s depois de carregar o progresso) carregava o perfil no meio do teste e apagava o gênero posto à mão em
+    // PROFILE_PRIVATE_CACHE (a comemoração do Pódio saía "Quem Manda na Semana" em vez de "Dona da Semana"; 2026-12-21).
+    await ensureProfileLoaded();
     window.__DB.friendships = [
       { id: 4, requester_id: 'me', addressee_id: 'bia', status: 'accepted' },
       { id: 5, requester_id: 'caio', addressee_id: 'me', status: 'accepted' },
@@ -263,7 +267,7 @@ async function runVisual(browser, port){
     await runFr(browser, port);
     await runZh(browser, port);
     await runVisual(browser, port);
-  } catch (e) { failed++; console.log('  ERRO:', e.message); }
+  } catch (e) { failed++; console.log('  ERRO:', e.stack); }
   await browser.close(); server.close();
   console.log(`Conquistas (navegador): ${passed} ok, ${failed} falhas`);
   process.exit(failed ? 1 : 0);

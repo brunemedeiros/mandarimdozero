@@ -1,0 +1,65 @@
+/* Gaveta de compartilhar (shared/compartilhar.js; decisão da autora, 2026-12-17/19). Peça comum a todos os sites.
+   Visual aprovado (desenho da prévia, 2026-12-19): só o WhatsApp tem fundo cheio verde; Copiar link, QR code e Mais opções
+   têm fundo claro e ícone na cor do site (--brand-fill: azul no fr, vermelho no zh, verde no pt). No escuro o ícone clareia um
+   pouco (--cmp-icone) para continuar legível, sem virar rosa. Celular: sobe do rodapé (alça, alvos de 44 px). Computador: janelinha
+   no meio. Tempos: var(--mov-janela) e var(--mov-curva-entrar) de shared/movimento.css; "menos movimento" zera tudo lá. */
+:root{ --cmp-whats:#1FA855; --cmp-on-whats:#FFFFFF; --cmp-icone:var(--brand-fill); }
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --cmp-icone:color-mix(in srgb, var(--brand-fill) 85%, #fff); }
+}
+:root[data-theme="dark"]{ --cmp-icone:color-mix(in srgb, var(--brand-fill) 85%, #fff); }
+
+.cmp-gaveta{ position:fixed; inset:auto 0 0 0; margin:0; width:100%; max-width:none; max-height:calc(100dvh - 24px); overflow:auto;
+  box-sizing:border-box; border:0; border-radius:22px 22px 0 0; padding:6px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  background:var(--paper); color:var(--ink); font-family:var(--font-body, inherit); box-shadow:0 -10px 30px rgba(0,0,0,.22); }
+/* [open] para vencer a regra geral dialog[open] de shared/movimento.css (carregado depois). */
+.cmp-gaveta[open]{ animation:cmp-subir var(--mov-janela, 300ms) var(--mov-curva-entrar, cubic-bezier(.2,.8,.2,1)) both; }
+.cmp-gaveta::backdrop{ background:rgba(20,14,30,.5); animation:cmp-fundo var(--mov-janela, 300ms) ease-out both; }
+.cmp-gaveta[open].cmp-saindo{ animation:cmp-descer var(--mov-menu-fecha, 150ms) var(--mov-curva-sair, cubic-bezier(.4,0,1,1)) both; }
+.cmp-gaveta.cmp-saindo::backdrop{ opacity:0; transition:opacity var(--mov-menu-fecha, 150ms) ease; }
+@keyframes cmp-subir{ from{ transform:translateY(100%); } }
+@keyframes cmp-descer{ to{ transform:translateY(100%); } }
+@keyframes cmp-fundo{ from{ opacity:0; } }
+
+.cmp-alca{ display:flex; justify-content:center; padding:6px 0 10px; cursor:grab; touch-action:none; }
+.cmp-alca i{ display:block; width:40px; height:5px; border-radius:9px; background:var(--paper-line); }
+.cmp-titulo{ margin:0 0 10px; font-size:17px; font-weight:900; color:var(--ink); text-align:center; }
+.cmp-link{ display:flex; gap:10px; align-items:center; border:1px solid var(--paper-line); border-radius:14px; padding:8px; margin-bottom:14px; }
+.cmp-link img{ width:44px; height:44px; border-radius:10px; object-fit:cover; flex:none; }
+.cmp-link div{ min-width:0; display:flex; flex-direction:column; }
+.cmp-link b{ font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cmp-link span{ font-size:12.5px; color:var(--seal-red-dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+.cmp-opcoes{ display:grid; grid-template-columns:repeat(auto-fit, minmax(0, 1fr)); gap:6px; }
+.cmp-op{ display:flex; flex-direction:column; align-items:center; gap:6px; min-height:44px; padding:4px 2px; border:0; background:none; border-radius:14px;
+  color:var(--ink); font:inherit; font-size:13px; font-weight:800; line-height:1.2; text-align:center; text-decoration:none; cursor:pointer; }
+.cmp-bola{ display:grid; place-items:center; width:52px; height:52px; border-radius:50%; background:var(--paper-warm); border:1.5px solid var(--paper-line);
+  color:var(--cmp-icone); transition:transform var(--mov-menu-abre, 200ms) var(--mov-curva-entrar, ease); }
+.cmp-bola svg{ width:24px; height:24px; }
+.cmp-op-whats .cmp-bola{ background:var(--cmp-whats); border-color:var(--cmp-whats); color:var(--cmp-on-whats); }
+.cmp-op:hover .cmp-bola{ transform:scale(1.06); }
+.cmp-op:active .cmp-bola{ transform:scale(.96); }
+.cmp-op:focus-visible{ outline:2px solid var(--seal-red-dark); outline-offset:2px; }
+.cmp-op[aria-expanded="true"] .cmp-bola{ border-color:var(--cmp-icone); }
+
+/* QR code: sempre em fundo branco (as câmeras leem melhor), também no tema escuro. */
+.cmp-qr{ display:grid; place-items:center; gap:8px; margin-top:14px; padding:14px; border-radius:16px; background:#fff; }
+.cmp-qr[hidden]{ display:none; }
+.cmp-qr svg{ width:min(200px, 60vw); height:auto; display:block; }
+.cmp-qr small{ color:#1F2433; font-size:12.5px; font-weight:700; text-align:center; }
+
+.cmp-cancelar{ display:block; width:100%; min-height:48px; margin-top:14px; border:0; border-radius:14px; background:var(--paper-warm); color:var(--ink);
+  font:inherit; font-size:15px; font-weight:800; cursor:pointer; }
+.cmp-cancelar:hover{ filter:brightness(.97); }
+.cmp-cancelar:focus-visible{ outline:2px solid var(--seal-red-dark); outline-offset:2px; }
+
+/* Computador: janelinha no meio, sem alça. */
+@media (min-width: 641px){
+  .cmp-gaveta{ inset:0; margin:auto; width:min(400px, calc(100vw - 32px)); height:fit-content; border-radius:22px; padding:18px 18px 16px;
+    box-shadow:0 20px 50px rgba(0,0,0,.28); }
+  .cmp-gaveta[open]{ animation-name:cmp-aparecer; }
+  .cmp-gaveta[open].cmp-saindo{ animation-name:cmp-sumir; }
+  .cmp-alca{ display:none; }
+  @keyframes cmp-aparecer{ from{ opacity:0; transform:scale(.96); } }
+  @keyframes cmp-sumir{ to{ opacity:0; transform:scale(.97); } }
+}
