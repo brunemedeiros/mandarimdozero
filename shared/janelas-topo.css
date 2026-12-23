@@ -25,7 +25,7 @@
   content:""; position:absolute; top:-7px; left:calc(var(--caret-x, 50%) - 8px);
   width:16px; height:16px; background: var(--brand-fill); transform:rotate(45deg); border-radius:3px 0 0 0;
 }
-.tpop-clip{ border-radius:17px; overflow:hidden; position:relative; }
+.tpop-clip{ border-radius:17px; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; max-height: var(--tpop-max, none); position:relative; }
 
 /* ---- Cabeçalho: caixa da marca com texto (fundo --brand-fill, texto --on-brand-fill) ---- */
 .tpop-head{
@@ -81,7 +81,7 @@
   border:2px solid var(--paper-line); background: var(--paper); font-size:15px; font-weight:900;
 }
 .tpop-day.is-done .tpop-dot{ background: var(--success-fill); border-color: var(--success-fill); color: var(--on-success-fill); }
-.tpop-day.is-future .tpop-dot{ border-style:dashed; background:transparent; }
+.tpop-day.is-future .tpop-dot{ border-style:dashed; background:transparent; border-color: color-mix(in srgb, var(--ink-soft) 55%, transparent); }
 .tpop-day.is-today .tpop-dot{ box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--brand-fill); }
 .tpop-dlabel{ font-size:11.5px; font-weight:700; color: var(--ink-soft); }
 .tpop-day.is-today .tpop-dlabel{ color: var(--seal-red-dark); font-weight:900; }

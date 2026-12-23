@@ -42,6 +42,8 @@
   font-size:14px; flex-shrink:0;
 }
 .study-plan-edit-btn:hover{ background: var(--paper-line); }
+/* Toque: alvo de 44 px (auditoria visual da aba Metas, 2026-12-23) */
+@media (pointer: coarse){ .study-plan-edit-btn{ width:44px; height:44px; } }
 .study-plan-body{ margin-top:14px; }
 /* ---------- "Minha jornada de aprendizado" (aba Metas, plano docs/metas-jornada-plano.md, aprovado em 2026-12-23) ----------
    Cores só por token: verde de "completo" = --success-fill/--on-success-fill; amarelo de "parcial" = --grade-fill-hard (o amarelo
@@ -66,8 +68,10 @@
 .mj-etapa-valor{ font-weight:800; color: var(--ink); }
 .mj-etapa.ok .mj-etapa-valor{ color: var(--jade); }
 .mj-cta{ margin-top:4px; }
-.mj-feito{ display:flex; align-items:center; justify-content:center; gap:8px; margin:4px 0 0; padding:12px; border-radius:12px;
-  background: var(--success-fill); color: var(--on-success-fill); font-weight:800; font-size:14.5px; }
+.mj-feito{ display:flex; align-items:center; justify-content:center; gap:8px; margin:4px 0 0; padding:10px 12px; border-radius:12px;
+  background: color-mix(in srgb, var(--success-fill) 12%, transparent); border:1px dashed var(--jade); color: var(--ink); font-weight:800; font-size:14.5px; }
+.mj-feito > span[aria-hidden]{ display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%;
+  background: var(--success-fill); color: var(--on-success-fill); font-size:13px; flex-shrink:0; }
 .mj-anel-linha{ display:flex; align-items:center; gap:16px; margin:12px 0 14px; }
 .mj-anel{ width:84px; height:84px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center;
   background: conic-gradient(var(--success-fill) calc(var(--pct) * 1%), var(--paper-line) 0); }
@@ -89,7 +93,8 @@ button.mj-dia-btn:focus-visible{ outline:2px solid var(--brand-fill); outline-of
   display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color: var(--ink-soft); }
 .is-completo .mj-dot, .is-estudo .mj-dot{ background: var(--success-fill); border-color: var(--success-fill); color: var(--on-success-fill); }
 .is-parcial .mj-dot{ background: var(--grade-fill-hard); border-color: var(--grade-fill-hard); color: var(--on-grade-fill); font-size:12px; }
-.is-futuro .mj-dot{ border-style:dashed; background:transparent; }
+.is-futuro .mj-dot{ border-style:dashed; background:transparent; border-color: color-mix(in srgb, var(--ink-soft) 55%, transparent); }
+.is-vazio .mj-dot{ border-color: color-mix(in srgb, var(--ink-soft) 55%, transparent); }
 .mj-dlabel{ font-size:11.5px; font-weight:700; color: var(--ink-soft); }
 .mj-dia.is-today .mj-dlabel{ color: var(--ink); font-weight:900; text-decoration:underline; text-underline-offset:3px; }
 .mj-dia.is-today .mj-dot{ box-shadow:0 0 0 2px var(--paper-warm), 0 0 0 4px var(--ink-soft); }

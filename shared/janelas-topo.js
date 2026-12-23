@@ -112,6 +112,9 @@
     left = Math.max(16, Math.min(left, vw - w - 16));
     pop.style.left = left + 'px';
     pop.style.top = Math.round(r.bottom + 10) + 'px';
+    // Tela baixa (iPhone SE, notebook): a janela nunca passa do fim da tela; o resto rola dentro dela (auditoria visual, 2026-12-23).
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    pop.style.setProperty('--tpop-max', Math.max(160, Math.round(vh - r.bottom - 10 - 16)) + 'px');
     pop.style.setProperty('--caret-x', Math.round(r.left + r.width / 2 - left) + 'px');
   }
 

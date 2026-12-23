@@ -223,9 +223,9 @@ async function estados(browser, base, app, lang){
   // não iniciada
   await hoje(page, 0, false); await abrirMetas(page); s = await info(page);
   check(`${tag}: não iniciada: "${E.etapas03}" e botão da lição`, s.etapas === E.etapas03 && s.cta && s.cta.acao === 'licao' && !/is-em-andamento|is-concluida/.test(s.status.cls) && s.dias[2].estado === 'vazio', [s.etapas, s.status, s.dias[2]]);
+  if (lang === 'pt-BR') await shot(page, `${app}-nao-iniciada`);
   await page.click('#study-plan-card [data-mj-acao="licao"]'); await page.waitForTimeout(400);
   check(`${tag}: botão da lição leva à trilha`, await page.evaluate(() => document.getElementById('app').dataset.activeTab) === 'path');
-  if (lang === 'pt-BR') await shot(page, `${app}-nao-iniciada`);
   check(`${tag}: sem erro de página`, errs.length === 0, errs);
   const estrutura = s.estrutura;
   await ctx.close();
@@ -265,7 +265,7 @@ async function seteDias(browser, base, app){
     await abrirMetas(page); await page.waitForTimeout(400);
     let s = await info(page);
     const conf = await page.evaluate(() => window.__confetes);
-    check(`${tag}: 7 de 7: "Semana perfeita!", comemoração na hora`, s.anel === '7' && s.perfeita && s.perfeitaAgora && (s.frase || '').includes('Semana perfeita'), [s.anel, s.frase, s.perfeitaAgora]);
+    check(`${tag}: 7 de 7: faixa "Semana perfeita!" uma vez só, comemoração na hora`, s.anel === '7' && s.perfeita && s.perfeitaAgora && s.frase === null && (s.texto.match(/Semana perfeita/g) || []).length === 1, [s.anel, s.frase, s.perfeitaAgora]);
     check(`${tag}: pediu a reserva da semana 1 vez`, (await page.evaluate(() => window.__rpc.filter(n => n === 'claim_goal_week').length)) === 1);
     check(`${tag}: confete ${reduced ? 'NÃO desenhado (movimento reduzido)' : 'desenhado'}`, conf === 1 && (reduced ? s.confete === 0 : s.confete > 0), [conf, s.confete]);
     if (!reduced) await shot(page, `${app}-semana-perfeita`);
@@ -301,6 +301,17 @@ async function novidade(browser, base, app){
   await abrirMetas(nova.page); await nova.page.waitForTimeout(1500);
   check(`${app}: conta nova não vê a janela de novidades`, !(await nova.page.$('#novidades-overlay')));
   await nova.ctx.close();
+}
+
+async function telaBaixa(browser, base, app){
+  const { ctx, page } = await abrir(browser, base, app, { width: 375 });
+  await page.setViewportSize({ width: 375, height: 600 });
+  await page.tap('#streak-btn'); await page.waitForTimeout(450);
+  const r = await page.evaluate(() => { const p = document.getElementById('streak-pop'), c = p.querySelector('.tpop-clip'); const b = p.getBoundingClientRect();
+    c.scrollTop = c.scrollHeight; const a = p.querySelector('[data-tpop-action]'); const ar = a ? a.getBoundingClientRect() : null;
+    return { bottom: b.bottom, vh: innerHeight, rola: c.scrollHeight > c.clientHeight, acao: ar ? ar.bottom <= innerHeight && ar.top >= 0 : false }; });
+  check(`${app}/375x600: janela do 🔥 não passa do fim da tela e rola por dentro até "Chamar amigos"`, r.bottom <= r.vh && r.rola && r.acao, r);
+  await ctx.close();
 }
 
 async function telas(browser, base, app){
@@ -347,6 +358,7 @@ async function telas(browser, base, app){
       await semMeta(browser, base, app);
       await seteDias(browser, base, app);
       await novidade(browser, base, app);
+      await telaBaixa(browser, base, app);
       await telas(browser, base, app);
       console.log(`${app}: ok até aqui (${pass} ok, ${fail} falhas)`);
     }

@@ -417,7 +417,8 @@ function metasSemanaBlocoHTML(r){
   const n = r.semMeta ? r.semana.comEstudo : r.semana.completos;
   const pct = Math.round((n / 7) * 100);
   const rotulo = r.semMeta ? t('metas.week.studyDays') : t('metas.week.goalDays');
-  const frase = r.semMeta ? '' : `<p class="mj-frase">${metasEsc(t('metas.week.phrase.' + r.frase))}</p>`;
+  // Com a faixa "Semana perfeita!" (7/7) a frase repetiria o mesmo texto: some.
+  const frase = r.semMeta || r.semana.completos === 7 ? '' : `<p class="mj-frase">${metasEsc(t('metas.week.phrase.' + r.frase))}</p>`;
   const perfeita = !r.semMeta && r.semana.completos === 7
     ? `<div class="mj-perfeita" data-mj-perfeita><span class="mj-perfeita-icone" aria-hidden="true">🎉</span><div><p class="mj-perfeita-titulo">${metasEsc(t('metas.perfect.title'))}</p><p class="mj-perfeita-texto">${metasEsc(t('metas.perfect.text'))}</p></div></div>` : '';
   return `<section class="mj-bloco mj-semana-bloco" aria-labelledby="mj-semana-titulo">
