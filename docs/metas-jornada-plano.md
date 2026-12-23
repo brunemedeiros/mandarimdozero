@@ -64,6 +64,22 @@ dailyGoalLog: {
 - `m` é gravado a cada lição ou revisão do dia, com a meta daquele momento. Dia passado é julgado pelo seu `m`.
   Trocar a meta hoje muda só hoje (e os próximos dias).
 
+### 3.1b Chave da lição (conferido em 2026-12-23)
+
+- Chave = id **publicado** da lição, `"<id da unidade>/<id da lição>"` (ex.: `A1-1/ola-e-tchau`, `A1-1/checkpoint`): o
+  campo `id` de cada lição em `fr/content.js` e `zh/content.js`, no mesmo formato de `<site>/published_ids.json`
+  (`scripts/ids_publicados.js`, linha `lessons: UNITS.flatMap(u => (u.lessons || []).map(l => u.id + '/' + l.id))`).
+- Não muda com tradução nem com título (é um campo próprio, sem texto de tela). Não muda se as lições forem reordenadas
+  dentro da unidade. Sumir/renomear é barrado pelo `tests/curriculo-ids/test_ids_publicados.js` (bloqueia o merge) e só
+  acontece pelo `curriculum-changes.js` (`UNIT_MERGES`, `RETIRED_LESSON_IDS`).
+- **NÃO** é a chave que o site usa hoje para não contar a mesma lição 2x no dia (`goalCountedLessonKeys`, em
+  `shared/core/licao-base.js`: `${u.id}:${currentLessonIdx(u.id)}`, a POSIÇÃO da lição). A posição muda se uma lição for
+  inserida antes; por isso o registro novo usa o id publicado. A trava de replay do dia passa a usar o mesmo id.
+- Unidade fundida depois (`UNIT_MERGES`): a união passa as chaves antigas pelo mapa antes de comparar.
+- Unidade de gramática sem lista de lições: o ponto de verificação vira `<id da unidade>/checkpoint` (id de unidade
+  também é publicado).
+- Hoje: fr 82 lições e zh 74, todas com id, nenhuma repetida, todas no livro-razão (`tests/metas-jornada/test_identificador_licao.js`).
+
 ### 3.2 Dias antes do registro existir (limitação documentada)
 
 O registro novo começa no dia da publicação. Para os dias anteriores que ainda aparecem na semana (no máximo 6):
@@ -212,12 +228,21 @@ comemoração), `supabase/`.
 - Documento do advogado e Política: a linha "Progresso de estudo (... meta do dia ...)" já cobre os dois (progresso
   de estudo, sem dado pessoal; os identificadores são de lições, não da aluna). **Sem mudança**; releio a aba antes do PR.
 
-## 10. Riscos entre aparelhos
+## 10. Riscos entre aparelhos (medido em `tests/metas-jornada/test_concorrencia_prototipo.js`, 2026-12-23)
 
-- Mesmo dia em dois aparelhos: resolvido pela união no salvamento e no carregamento (4.2). Lições diferentes somam,
-  a mesma lição nos dois conta uma vez, revisão feita num só fica feita.
-- Janela que sobra: entre a leitura fresca e a gravação (frações de segundo), outro aparelho pode gravar. Se acontecer,
-  o próximo salvamento de qualquer um dos dois junta de novo, então o dado volta na próxima lição ou revisão.
+- Salvamentos um depois do outro (o caso comum): a união não perde nada (T4c, T5, T7, U1 a U3).
+- **Janela que sobra (NÃO fechada pelo desenho só no navegador):** se os dois aparelhos LEEM o servidor antes de
+  qualquer um GRAVAR, o segundo a gravar apaga do servidor a lição do primeiro (T4). A lição continua no aparelho que a
+  fez e volta ao servidor no próximo salvamento dele (T4b). Só se perde de vez se aquele aparelho nunca mais salvar
+  naquela sessão (ex.: fechou o site no mesmo segundo). O `upsert` do Supabase troca a linha inteira; não há trava.
+- **Aparelho recusado pelo guarda que já existe** (campo que nunca diminui, ex.: `totalReviews` menor): hoje ele não
+  grava, recarrega do servidor e só grava de novo na próxima ação. Proposta: depois dessa recarga, se o registro local
+  tinha dia ou lição que o servidor não tem, salvar uma vez sozinho (T6b e T8b medem esse passo).
+- **Alternativa que fecha a janela (precisa de aprovação, muda o escopo):** uma função no banco (migration, Staging
+  antes) que junta o `dailyGoalLog` dentro de um único `UPDATE`, com a linha travada pelo Postgres. É a única forma de
+  a união ser atômica de verdade. Impacto: 1 migration nova, o `saveState` passa a chamar essa função para os dois
+  campos, teste SQL no Postgres local; nada da sequência, conquistas ou avisos muda. Sem ela, a garantia é "não perde
+  enquanto o aparelho que fez a lição salvar de novo".
 - Aparelho aberto há dias sem recarregar: com a união, ele não apaga dias que não conhece; só acrescenta os seus.
 - Recomeçar o curso (migration 123): recomeço zera a meta e o histórico do curso. O passo de união não pode trazer de
   volta o registro antigo: segue a mesma trava de época do recomeço que já protege o resto do bloco. Teste próprio.
