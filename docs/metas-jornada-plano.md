@@ -1,20 +1,21 @@
 # Aba Metas nova ("Minha jornada de aprendizado") e janela do 🔥: plano técnico
 
-Status: **PLANO v2 para a autora revisar. Nada implementado.** (v1 em 2026-12-22; v2 em 2026-12-23 com os 5 ajustes da
-autora; branch `claude/amazing-mayer-ftkxhn`)
+Status: **PLANO v3 (final) para a autora revisar. Nada implementado.** v1 em 2026-12-22; v2 em 2026-12-23 (5 ajustes);
+v3 em 2026-12-23 com a decisão da autora: **função no banco, Staging primeiro, para fechar a janela do teste 4**.
+Branch `claude/amazing-mayer-ftkxhn`. Já existe na branch a P-138 (commit `37846e3d`, sem PR).
 
-Decisões de origem: proposta de redesenho colada pela autora e duas rodadas de perguntas (Q1 a Q14), aprovadas em
-2026-12-22. Já existe na branch a P-138 (commit `37846e3d`, sem PR).
+## 0. O que mudou
 
-## 0. O que mudou da v1 para a v2
+| Versão | Mudança |
+|---|---|
+| v2 | Meta gravada por dia; dias antigos pela cópia do próprio curso; lições pelo id; testes de dois aparelhos |
+| v2 (teste) | `tests/metas-jornada/test_concorrencia_prototipo.js`: juntar dentro do `saveState` deixa uma janela (teste 4) |
+| **v3** | O registro do dia sai da linha `progress` e vai para uma **tabela própria**, gravada só por **funções do banco** que juntam numa única instrução SQL, com a linha travada pelo Postgres. O `saveState` **não muda**. A comemoração 7/7 vira "reservar a semana" no banco: só um aparelho ganha, então ela **não repete nem com dois aparelhos ao mesmo tempo** |
 
-| Ajuste da autora | O que o plano faz agora | Seção |
-|---|---|---|
-| 1. Meta histórica | Cada dia guarda a meta que valia nele (`m`); trocar a meta não muda dias passados | 3, 5 |
-| 2. Histórico antigo | **Corrigido**: a v1 usava o registro da CONTA para dias antigos (misturava idiomas). A v2 usa a cópia **do próprio curso** que o site já guarda no progresso desde 2026-10-13. Nenhuma lição de um idioma conta no outro | 3.2 |
-| 3. Sincronização | O salvamento passa a **juntar** o registro do dia com o que já está no servidor (antes, o bloco do curso era trocado inteiro). Lições guardadas pelo **nome**, não só pela quantidade, para duas lições diferentes em dois aparelhos virarem 2. Testes com dois aparelhos | 4.2, 10, 12 |
-| 4. Estimativa sem dados | A linha simplesmente não existe até ter dados: sem buraco, sem aviso | 6 |
-| 5. Comemoração | `goalWeekCelebrated` também é juntado no salvamento (fica a semana mais nova), fora dos campos "que nunca diminuem", e passa pela verificação `campos-estado` | 7, 9 |
+**Por que uma tabela separada, e não a função juntando dentro da linha `progress`:** o `saveState` grava a linha
+`progress` inteira a cada salvamento (`upsert`). Se a junção feita pelo banco morasse nessa linha, o próximo `saveState`
+de um aparelho atrasado gravaria por cima dela e a janela voltaria. Numa tabela própria, que o `saveState` nunca toca,
+quem junta é sempre o banco, com o valor que está lá naquele instante.
 
 ## 1. O que muda para a aluna (resumo)
 
@@ -38,33 +39,44 @@ Grátis x Premium: **tudo grátis**. Vale para fr e zh já; no pt a aba Metas se
 |---|---|---|---|---|
 | **Dias de estudo** (dias ativos) | dia com qualquer resposta de lição ou revisão | `activityLog` (já existe) | conta | janela do 🔥 |
 | **Sequência** 🔥 | dias seguidos com qualquer estudo | `streak` / `lastStudyDay` (já existe) | conta | janela do 🔥 |
-| **Dias com a meta completa** | lições do dia ≥ meta do dia **e** revisão feita | `dailyGoalLog` (novo) | **curso** | aba Metas |
+| **Dias com a meta completa** | lições do dia ≥ meta do dia **e** revisão feita | tabela nova `daily_goal_days` (seção 3) | **curso** | aba Metas |
 
 Rótulo sempre junto do número. Nenhuma função calcula um a partir do outro.
 
 **Não muda nada** (restrição da autora): regra da sequência (`registerStudyToday`), conquistas (`shared/badge-tracks.js`),
-amigos (`shared/friends.js`), avisos do servidor (`notification-cron`), push. Nenhuma migration, Edge Function ou deploy
-de servidor. O `dailyLessonsLog` e o `activityLog` continuam sendo gravados exatamente como hoje.
+amigos (`shared/friends.js`), avisos do servidor (`notification-cron`), push. Nenhuma Edge Function nem deploy
+de servidor, além da migration desta feature (seção 13). O `dailyLessonsLog`, o `activityLog` e a linha `progress` continuam sendo gravados exatamente como hoje.
 
-## 3. Registro por curso
+## 3. Registro do dia, por curso, no banco
 
-### 3.1 O registro novo
+### 3.1 Tabela `public.daily_goal_days` (uma linha por aluna, curso e dia)
 
-```
-dailyGoalLog: {
-  "2026-12-23": { k: ["A1-2:3", "A1-2:4"], r: 1, m: 2 }
-}
-// k = lições que contaram para a meta naquele dia (pelo identificador; o total é k.length)
-// r = revisão feita (0 ou 1)        m = meta de lições que valia naquele dia
-```
+| Coluna | Tipo | O que é | Regra de união (ver 13.3) |
+|---|---|---|---|
+| `user_id` | uuid, FK `auth.users` com `on delete cascade` | dona da linha; vem SEMPRE do login (`auth.uid()`), nunca do navegador | parte da chave |
+| `course_key` | text | o bloco do curso (`frances`, `frances@en`, `mandarim`...), o mesmo `blockKey` do progresso | parte da chave |
+| `day` | date | dia local da aluna (`todayStr()`) | parte da chave |
+| `lesson_keys` | text[] | lições que contaram para a meta, pelo id publicado (3.2); é o antigo `l` (o total é o tamanho da lista) | união sem repetir |
+| `review_done` | boolean | é o antigo `r` | OU |
+| `goal` | smallint | meta de lições que valia no dia; é o antigo `m` | a maior |
+| `updated_at` | timestamptz | última junção | `now()` |
 
-- Fica no bloco do curso (NÃO entra em `ACCOUNT_FIELDS`): cada curso tem o seu. Substitui o `dailyReviewLog` da P-138,
-  que nunca foi publicado.
-- Guarda só os **últimos 60 dias** (a semana usa 7 e a estimativa 14); o resto é apagado ao salvar, para não crescer.
-- `m` é gravado a cada lição ou revisão do dia, com a meta daquele momento. Dia passado é julgado pelo seu `m`.
-  Trocar a meta hoje muda só hoje (e os próximos dias).
+Chave primária `(user_id, course_key, day)`: impossível ter duas linhas do mesmo dia.
 
-### 3.1b Chave da lição (conferido em 2026-12-23)
+### 3.1a Tabela `public.goal_week_celebrations` (uma linha por aluna e curso)
+
+`user_id`, `course_key`, `week_start date` (segunda-feira da última semana comemorada), `updated_at`. É o antigo
+`goalWeekCelebrated`, agora fora do progresso. Chave `(user_id, course_key)`.
+
+Nenhuma das duas entra na linha `progress`: **nenhum campo novo no progresso salvo** (a verificação `campos-estado`
+continua igual à `main`; o `dailyReviewLog` que a P-138 pôs no progresso sai, porque nunca foi publicado).
+
+**Guardar por quanto tempo:** sem poda automática. Uma linha por dia estudado (poucas dezenas de bytes); fica enquanto a
+conta existir, como o resto do progresso, e some ao excluir a conta (cascade). Motivo extra: uma poda dentro da função
+teria `DELETE`, que o MCP não aplica (skill `migration-supabase`). A tela lê só os últimos 60 dias.
+
+
+### 3.2 Chave da lição (conferido em 2026-12-23)
 
 - Chave = id **publicado** da lição, `"<id da unidade>/<id da lição>"` (ex.: `A1-1/ola-e-tchau`, `A1-1/checkpoint`): o
   campo `id` de cada lição em `fr/content.js` e `zh/content.js`, no mesmo formato de `<site>/published_ids.json`
@@ -80,9 +92,9 @@ dailyGoalLog: {
   também é publicado).
 - Hoje: fr 82 lições e zh 74, todas com id, nenhuma repetida, todas no livro-razão (`tests/metas-jornada/test_identificador_licao.js`).
 
-### 3.2 Dias antes do registro existir (limitação documentada)
+### 3.3 Dias antes do registro existir (limitação documentada)
 
-O registro novo começa no dia da publicação. Para os dias anteriores que ainda aparecem na semana (no máximo 6):
+O registro no banco começa no dia da publicação. Para os dias anteriores que ainda aparecem na semana (no máximo 6):
 
 - **Lições:** o site já guarda no bloco de cada curso uma cópia **só com os dias daquele curso** (`dailyLessonsLog` do
   bloco, chamado de "espelho", desde 2026-10-13; `shared/account-progress.js`, `mirrorForBlock`). A v2 usa essa cópia,
@@ -96,72 +108,66 @@ O registro novo começa no dia da publicação. Para os dias anteriores que aind
 - **Some sozinha:** só os dias de antes da publicação usam essa regra; como a semana vai de seg a dom, no máximo na
   segunda semana depois da publicação nenhum dia da tela usa mais a aproximação. A estimativa (seção 6) nunca usa dia antigo.
 
-## 4. Fluxo dos dados
+## 4. Fluxo completo: navegador, `saveState` e Supabase
 
-### 4.1 Gravação no aparelho
-
-```
-Lição concluída ──> registerDailyLessonForGoal (exercicios-licao.js)
-                       ├─ STATE.daily.lessonsForGoal / goalCountedLessonKeys   (já existe)
-                       ├─ STATE.dailyLessonsLog[hoje]                          (conta; já existe, intocado)
-                       └─ STATE.dailyGoalLog[hoje] += chave da lição, m = meta  (NOVO, curso)
-Cartão revisado  ──> registerDailyReviewCard (revisao-decks.js)
-                       └─ STATE.dailyGoalLog[hoje].r = 1, m = meta             (NOVO, curso)
-Qualquer resposta ─> registerStudyToday -> activityLog / streak               (INTOCADO)
-```
-
-### 4.2 Salvamento e carregamento (sincronização)
-
-Como o site salva hoje (`saveState`, `shared/auth.js`): lê a linha fresca do servidor, confere os campos "que nunca
-diminuem" e **troca o bloco do curso inteiro** pelo do aparelho. Para os dois campos novos, isso perderia dado: o
-aparelho que salvou por último apagaria o dia do outro.
-
-v2: um passo a mais no `saveState`, igual ao que já se faz com `_account` e com a memória dos cartões (P1):
-antes de gravar, junta `dailyGoalLog` e `goalWeekCelebrated` do aparelho com os do servidor.
-
-Regras de união (função pura `MetaDiaria.juntar`, testada sozinha):
-- `k` = união das lições dos dois lados (sem repetir) → duas lições diferentes em dois aparelhos viram 2.
-- `r` = 1 se qualquer lado tem 1.
-- `m` = a maior das duas (caso raro: meta trocada no mesmo dia em dois aparelhos; fica a mais exigente, para nunca
-  marcar Completo um dia que não bateu a meta maior).
-- Dia que só um lado tem = entra como está. Dias fora dos 60 = saem.
-- `goalWeekCelebrated` = a semana mais nova dos dois lados.
-
-No carregamento (`estado-salvar.js`): a mesma união entre o que está no aparelho e o que veio do servidor; e as lições
-de hoje (`STATE.daily.goalCountedLessonKeys` e `lessonsForGoal`) passam a ser a união com `dailyGoalLog[hoje].k`, para o
-"2 de 3 etapas" mostrar o que foi feito nos dois aparelhos.
-
-Nada disso mexe no guarda-corpo dos campos que nunca diminuem nem no `_account` (sequência e afins).
-
-### 4.3 Regra central
-
-`shared/core/meta-diaria.js` (novo, funções puras, sem tela), usado pela aba Metas e pelos testes:
+### 4.1 Gravação
 
 ```
-estadoDoDia(dia, registro, espelhoDoCurso, metaAtual) -> 'completo' | 'parcial' | 'vazio' | 'sem-meta'
-semanaSegDom(hoje, ...)                     -> 7 dias com estado, rótulo e marca de hoje
-etapasDeHoje(meta, licoesHoje, revisaoOk)   -> { feitas, total, status, proximaAcao }
-previsaoRitmo(licoesFaltando, registro, hoje, prazoDoPlano) -> { data, noPrazo } | null
-juntar(a, b)                                -> registro unido (seção 4.2)
-podar(registro, hoje)                       -> só os últimos 60 dias
-semanaParaComemorar(registro, meta, hoje, jaComemorada) -> segunda-feira da semana ou null
+Lição concluída ─> registerDailyLessonForGoal (exercicios-licao.js)
+   ├─ STATE.daily.lessonsForGoal / goalCountedLessonKeys      (já existe; a trava do dia passa a usar o id publicado)
+   ├─ STATE.dailyLessonsLog[hoje]                             (conta; já existe, intocado)
+   ├─ saveState()  ── linha `progress` ──────────────────────> igual a hoje, NADA muda
+   └─ MetaDiaria.enviar({ dia, licao: "A1-2/pedir-a-conta", meta: 2 })
+          ├─ guarda o pedido na fila local (memória + localStorage do aparelho, por conta e curso)
+          └─ supabase.rpc('record_daily_goal', ...) ─────────> Postgres: INSERT ... ON CONFLICT DO UPDATE (1 instrução)
+                 ├─ ok: devolve a linha do dia JÁ UNIDA; o aparelho troca o seu cache por ela e tira o pedido da fila
+                 └─ erro (rede, banco fora): o pedido fica na fila; reenvia no próximo salvamento, ao voltar para a aba
+                    ou ao abrir o site. Reenviar é seguro (13.4).
+Cartão revisado ─> registerDailyReviewCard (revisao-decks.js)
+   └─ MetaDiaria.enviar({ dia, revisao: true, meta })        (só a 1ª revisão do dia vai ao banco: 1 chamada por dia)
+Qualquer resposta ─> registerStudyToday -> activityLog / streak   (INTOCADO)
 ```
 
-A janela do 🔥 **não** lê o `dailyGoalLog`: ela conta estudo, não meta (Q11).
+### 4.2 Leitura
+
+```
+loadState() (igual a hoje) ─> depois dele: select em daily_goal_days (curso atual, últimos 60 dias) e goal_week_celebrations
+   └─ cache = linhas do banco + pedidos ainda na fila (unidos no aparelho só para mostrar; quem manda é o banco)
+Aba Metas ─> regra central (shared/core/meta-diaria.js) lê: cache, espelho do curso (dias antigos, 3.3), meta atual
+Hoje ─> lições de hoje = união de STATE.daily (aparelho) com a linha de hoje do banco (inclui o outro aparelho)
+```
+
+- Se o `select` falhar: a aba mostra o que o aparelho tem (hoje e espelho do curso) e tenta de novo depois, sem aviso.
+- Recomeçar o curso (migration 123, `restart_course`): as linhas NÃO são apagadas (as funções de recomeço não mudam).
+  A tela ignora linhas com dia anterior ao `restartedAt` do bloco. Desfazer o recomeço devolve o bloco antigo (sem esse
+  `restartedAt`) e as linhas voltam a aparecer. Limitação: no próprio dia do recomeço, a linha do dia junta o antes e o
+  depois.
+
+### 4.3 Regra central (`shared/core/meta-diaria.js`, funções puras, sem tela)
+
+```
+estadoDoDia(linhaDoDia, espelhoDoCurso, metaAtual)  -> 'completo' | 'parcial' | 'vazio' | 'sem-meta'
+semanaSegDom(hoje, ...)                    -> 7 dias com estado, rótulo e marca de hoje
+etapasDeHoje(meta, licoesHoje, revisaoOk)  -> { feitas, total, status, proximaAcao }
+previsaoRitmo(licoesFaltando, linhas, hoje, prazoDoPlano) -> { data, noPrazo } | null
+juntarParaMostrar(linhasDoBanco, fila)     -> mesmas regras do banco (só para a tela, nunca gravado assim)
+```
+
+A janela do 🔥 não lê nada disso: conta estudo, não meta (Q11).
 
 ## 5. Contas antigas e casos de borda
 
 - **Sem meta (`dailyLessonsGoal = 0`, inclui quem pulou o plano):** estado `sem-meta`: semana com verde para dia com
   estudo e neutro sem estudo (sem "parcial"), círculo "N de 7 dias com estudo", sem previsão, botão "Defina sua meta
-  diária →". Nunca aparece "incompleta". Dia que tem `m = 0` gravado também é `sem-meta`.
-- **Meta trocada:** dias passados pelo seu `m` (3.1). Hoje pela meta atual.
-- **Fila de revisão vazia hoje:** revisão conta como feita (regra que já existe em `dailyReviewDoneForGoal`); grava `r = 1`.
+  diária →". Nunca aparece "incompleta". Dia gravado com meta 0 também é `sem-meta`.
+- **Meta trocada:** dias passados pela meta gravada no dia (`goal`, seção 3.1). Hoje pela meta atual.
+- **Fila de revisão vazia hoje:** revisão conta como feita (regra que já existe em `dailyReviewDoneForGoal`); grava a revisão do dia.
 - **Virada do dia com a aba aberta:** recalcula ao reabrir a aba Metas.
 - **Fuso:** `todayStr()` (dia local), igual ao resto do site.
 
 ## 6. Previsão pelo ritmo real
 
-- Média diária = lições do **curso** nos últimos 14 dias (`dailyGoalLog`, hoje incluso) ÷ 14.
+- Média diária = lições do **curso** nos últimos 14 dias (tabela `daily_goal_days`, hoje incluso) ÷ 14.
 - Dias estimados = lições que faltam (`estimateLessonsRemainingForLevels`, já existe) ÷ média.
 - Só aparece com: pelo menos 5 dias com estudo do curso nos 14, média > 0 e lições faltando.
 - **Sem dados suficientes: a linha não é criada.** O cartão fica igual ao de hoje (topo com o prazo do plano), sem
@@ -174,156 +180,308 @@ A janela do 🔥 **não** lê o `dailyGoalLog`: ela conta estudo, não meta (Q11
 
 ## 7. Comemoração 7/7
 
-- Campo novo por curso `goalWeekCelebrated: "2026-12-21"` (a segunda-feira da semana comemorada).
-- Dispara quando o 7º dia completo da semana é registrado, ou ao abrir a aba com 7/7 e o campo de outra semana.
-  Grava o campo **antes** de mostrar, e salva.
-- União no salvamento (4.2): fica a semana mais nova. Um aparelho atrasado não volta o campo para uma semana velha.
-- Repetição possível só no caso já documentado: dois aparelhos fechando a mesma semana antes de qualquer um salvar.
-  Depois do primeiro salvamento, nenhum dos dois repete.
-- É um texto curto: não entra nos campos que nunca diminuem (`MONOTONIC_PROGRESS_FIELDS`), então nunca faz o site
-  recusar um salvamento; não mexe em XP, sequência, conquistas nem missões.
-- Comemoração que já existe (`shared/comemoracoes.css`); com "reduzir movimento" ligado, sem animação.
-- A conquista nova "Semana completa" NÃO entra agora.
+- Quando a semana chega a 7/7 (ou ao abrir a aba com 7/7), o aparelho chama `claim_goal_week(curso, segunda-feira)`.
+- O banco grava a semana **só se ela for mais nova** que a guardada, numa única instrução, e responde `true` só para
+  quem gravou. Só quem recebe `true` comemora.
+- Resultado: **uma comemoração por semana por curso, mesmo com dois aparelhos fechando a semana no mesmo segundo**
+  (melhor que a v2, que aceitava uma repetição nesse caso). Uma semana mais velha nunca volta.
+- Sem internet ou erro: não comemora agora; tenta de novo na próxima abertura da aba.
+- Comemoração que já existe (`shared/comemoracoes.css`); com "reduzir movimento", sem animação. Não mexe em XP,
+  sequência, conquistas nem missões. A conquista "Semana completa" não entra agora.
 
 ## 8. Arquivos
 
 **Novos**
-- `shared/core/meta-diaria.js`: regra central e união (4.3).
-- `tests/metas-jornada/test_calculo.js`: testes de unidade (Node, sem navegador).
-- `tests/metas-jornada/test_sincronizacao.js`: dois aparelhos salvando no mesmo servidor de mentira (seção 12.2).
-- `tests/metas-jornada/test_playwright.js`: cartão e janela no navegador (fr e zh, claro e escuro, 390 e 1200).
+- `shared/supabase_migrations/NNN_daily_goal_days.sql`: tabelas, regras de acesso (RLS) e as 2 funções (seção 13).
+  Número: o próximo livre no dia de aplicar, conferido no `list_migrations` do Staging e da produção (hoje a última é 185;
+  outras conversas criam migrations em paralelo).
+- `shared/supabase_migrations/NNN_daily_goal_days_rollback.sql`: desfaz tudo (tem `DROP`: vai pelo SQL Editor da autora).
+- `shared/core/meta-diaria.js`: regra central (4.3) e o envio com fila (4.1).
+- `tests/metas-jornada/test_calculo.js`: regra, sem navegador.
+- `tests/metas-jornada/test_daily_goal.sql`: funções e regras de acesso no Postgres local, termina com `ROLLBACK`.
+- `tests/metas-jornada/test_trava_local.sh`: duas conexões ao Postgres local ao mesmo tempo (13.7).
+- `tests/metas-jornada/staging_concorrencia.js`: dois aparelhos no **Staging real**, pela internet (seção 12.3).
+- `tests/metas-jornada/test_playwright.js`: telas (fr e zh, claro e escuro, 390 e 1200), com o banco de mentira.
 
 **Modificados**
-- `shared/wizard.js`: cartão novo, botão, semana, previsão, sem-meta, 7/7; troca `dailyReviewLog` por `dailyGoalLog`.
-- `shared/meta-de-estudo.css`: visual (tokens; verde com texto = `--success-fill`/`--on-success-fill`; botão =
-  `--brand-fill`/`--on-brand-fill`; nada fixo).
+- `shared/wizard.js`: cartão novo, botão, semana, previsão, sem-meta, 7/7; tira o `dailyReviewLog` da P-138.
+- `shared/meta-de-estudo.css`: visual (tokens; verde com texto `--success-fill`/`--on-success-fill`; botão
+  `--brand-fill`/`--on-brand-fill`).
 - `shared/janelas-topo.js` e `.css`: nova ordem da janela do 🔥.
-- `shared/core/exercicios-licao.js`: grava a lição no `dailyGoalLog` (2 linhas; o resto intocado).
-- `shared/core/revisao-decks.js`: grava `r` (troca a chamada da P-138).
-- `shared/core/estado-salvar.js`: serializar e carregar os dois campos (carregar com união).
-- `shared/auth.js` (`saveState`): passo de união dos dois campos com a leitura fresca, ao lado do `_account` e do P1.
-  Nada mais da função muda.
-- `shared/account-progress.js`: **só leitura**: expor o espelho do curso (`ownDailyLessonsLog`, `ownActivityLog`) para
-  a regra de dias antigos, se ainda não houver jeito de ler. Nenhuma regra de união dele muda.
-- `fr/app.js`, `zh/app.js`, `pt/app.js`: valores iniciais; carregar `meta-diaria.js` nos 3 `index.html`;
-  `pt/index.html` regerado; `node scripts/csp-atualizar.js` se algum script em linha mudar.
-- `shared/i18n/pt-BR.js` e `shared/i18n/en.js`: textos novos.
-- `shared/novidades.js`: janela "Sua aba Metas ficou mais clara" (contas criadas antes da publicação).
-- `ajuda/textos/meta-licao-revisao.html` e `.en.html`, `ajuda/conteudo.js`.
-- Testes que mudam **de propósito**: `tests/janelas-topo/*`, `tests/metas-wizard/`, `tests/paridade-sites/`
-  (campos novos), `tests/i18n/test_i18n_unit.js`.
-- Ícone ⏳ (`shared/icons/fluent/23f3.svg`) já existe.
+- `shared/core/exercicios-licao.js` e `shared/core/licao-base.js`: chave da lição pelo id publicado e envio ao banco
+  (poucas linhas; XP, sequência e missões intocados).
+- `shared/core/revisao-decks.js`: envio da 1ª revisão do dia (troca a chamada da P-138).
+- `shared/core/estado-salvar.js`, `fr/app.js`, `zh/app.js`, `pt/app.js`: **desfazem** o `dailyReviewLog` da P-138.
+- `fr/index.html`, `zh/index.html` (e `pt/index.html` regerado): carregar `meta-diaria.js`; `node scripts/csp-atualizar.js`
+  se algum script em linha mudar.
+- `shared/i18n/pt-BR.js` e `shared/i18n/en.js`; `shared/novidades.js`; `ajuda/textos/meta-licao-revisao.html` e
+  `.en.html`; `ajuda/conteudo.js`.
+- Testes que mudam de propósito: `tests/janelas-topo/*`, `tests/metas-wizard/`, `tests/i18n/test_i18n_unit.js`;
+  `tests/paridade-sites/` volta a não ter o `dailyReviewLog` (desfaz a entrada da P-138).
+- `tests/seguranca-idor/idor_staging.sql`: as 2 tabelas e as 2 funções entram no teste "aluna A x aluna B".
+- Depois de aplicar no Staging: `docs/historico/08-*` (registro da migration) e a linha de "Estado atual" do `CLAUDE.md`.
 
-**Não tocados** (o subagente da etapa 1 confirma): `estado-trilha-desafios.js` (sequência), regras de união do
-`account-progress.js`, `badge-tracks.js`, `friends.js`, `gamificacao.js` (no máximo um gancho de leitura para a
-comemoração), `supabase/`.
+**Saem:** `tests/metas-jornada/prototipo-meta-diaria.js` e `test_concorrencia_prototipo.js` (desenho superado;
+o resultado deles fica registrado na seção 0: código de hoje 6/12, protótipo 14/15, falha só o teste 4).
 
-## 9. Campos salvos e documento do advogado
+**Não tocados:** `shared/auth.js` (`saveState`, `loadState`), `shared/account-progress.js`, `estado-trilha-desafios.js`
+(sequência), `badge-tracks.js`, `friends.js`, `gamificacao.js` (no máximo um gancho de leitura para a comemoração),
+`restart_course`/`undo_restart_course`, Edge Functions.
 
-- Campos novos no bloco do curso: `dailyGoalLog` (troca `dailyReviewLog`) e `goalWeekCelebrated`. Passam pela
-  verificação `campos-estado` (neutralização antes x depois e `tests/paridade-sites/campos-novos-do-estado.js`).
-- Validação de que não interferem no resto do progresso (testes 12.3): o bloco salvo com os campos novos tem
-  exatamente os mesmos outros campos e valores que sem eles; um bloco antigo sem os campos carrega sem erro.
-- Tamanho: 60 dias × poucas chaves curtas, em torno de 2 a 4 KB por curso no pior caso.
-- Documento do advogado e Política: a linha "Progresso de estudo (... meta do dia ...)" já cobre os dois (progresso
-  de estudo, sem dado pessoal; os identificadores são de lições, não da aluna). **Sem mudança**; releio a aba antes do PR.
+## 9. Campos salvos, privacidade e documento do advogado
 
-## 10. Riscos entre aparelhos (medido em `tests/metas-jornada/test_concorrencia_prototipo.js`, 2026-12-23)
+- Nenhum campo novo na linha `progress`. A verificação `campos-estado` fica igual à da `main`.
+- As tabelas novas guardam progresso de estudo (lições feitas, revisão feita, meta do dia), sem dado pessoal além do
+  `user_id`. A linha "Progresso de estudo (... meta do dia ...)" da Política e do documento do advogado cobre o conteúdo.
+  Antes do PR: reler a Política e a aba do advogado; se elas listarem onde ou por quanto tempo cada dado fica, proponho
+  a frase antes de mexer.
+- Excluir a conta (`delete-my-account`, que usa `auth.admin.deleteUser`) apaga as linhas pelo cascade. Teste próprio no
+  Staging.
 
-- Salvamentos um depois do outro (o caso comum): a união não perde nada (T4c, T5, T7, U1 a U3).
-- **Janela que sobra (NÃO fechada pelo desenho só no navegador):** se os dois aparelhos LEEM o servidor antes de
-  qualquer um GRAVAR, o segundo a gravar apaga do servidor a lição do primeiro (T4). A lição continua no aparelho que a
-  fez e volta ao servidor no próximo salvamento dele (T4b). Só se perde de vez se aquele aparelho nunca mais salvar
-  naquela sessão (ex.: fechou o site no mesmo segundo). O `upsert` do Supabase troca a linha inteira; não há trava.
-- **Aparelho recusado pelo guarda que já existe** (campo que nunca diminui, ex.: `totalReviews` menor): hoje ele não
-  grava, recarrega do servidor e só grava de novo na próxima ação. Proposta: depois dessa recarga, se o registro local
-  tinha dia ou lição que o servidor não tem, salvar uma vez sozinho (T6b e T8b medem esse passo).
-- **Alternativa que fecha a janela (precisa de aprovação, muda o escopo):** uma função no banco (migration, Staging
-  antes) que junta o `dailyGoalLog` dentro de um único `UPDATE`, com a linha travada pelo Postgres. É a única forma de
-  a união ser atômica de verdade. Impacto: 1 migration nova, o `saveState` passa a chamar essa função para os dois
-  campos, teste SQL no Postgres local; nada da sequência, conquistas ou avisos muda. Sem ela, a garantia é "não perde
-  enquanto o aparelho que fez a lição salvar de novo".
-- Aparelho aberto há dias sem recarregar: com a união, ele não apaga dias que não conhece; só acrescenta os seus.
-- Recomeçar o curso (migration 123): recomeço zera a meta e o histórico do curso. O passo de união não pode trazer de
-  volta o registro antigo: segue a mesma trava de época do recomeço que já protege o resto do bloco. Teste próprio.
+## 10. Riscos
 
-## 11. Etapas de trabalho
+| Risco | Tratamento |
+|---|---|
+| A janela do teste 4 | Fechada: quem junta é o Postgres, com a linha travada, numa instrução só (13.3). Medido em 13.7 e 12.3 |
+| Chamada ao banco falha (rede) | Fila local com reenvio; reenviar não duplica (13.4); a tela mostra o que o aparelho tem |
+| Fila local apagada (navegação privada, limpeza do navegador) antes de reenviar | Perde-se só o registro da meta daquele pedido. Sequência, XP e progresso continuam no `progress` como hoje. Risco pequeno, documentado |
+| Função com mais poder que a aluna (SECURITY DEFINER) | `user_id` sempre do login; validação de cada entrada; sem acesso a outra conta; `search_path` fixo; teste IDOR; `get_advisors` |
+| Número de migration repetido (outras conversas) | Confere `list_migrations` nos dois projetos no dia de aplicar |
+| Desfazer a migration | Arquivo de rollback; o site tolera a função ausente (13.6), então nada quebra; perde-se só o histórico da meta |
+| Dia do recomeço do curso | A linha daquele dia mistura antes e depois (4.2) |
+| Fuso / relógio errado do aparelho | O banco só aceita dias entre hoje −2 e hoje +2 (data do servidor) |
+| Mais chamadas de rede | 1 por lição que conta para a meta + 1 por dia na revisão + 1 leitura ao abrir |
+| Site publicado antes da migration na produção | Ordem obrigatória: produção recebe a migration **antes** do merge (com autorização própria); mesmo assim, o site funciona sem ela (13.6) |
 
-1. **Subagente A (auditoria, só lê; Sonnet):** todo lugar que lê ou grava `streak`, `activityLog`, `dailyLessonsLog`,
-   `bestStreak`, as trilhas de conquista e o `saveState`; confirmar que o plano não muda nenhum comportamento deles.
-2. `meta-diaria.js` + `test_calculo.js` + `test_sincronizacao.js` primeiro (regra e união testadas antes da tela).
-3. Passo de união no `saveState` e no carregamento.
-4. Cartão da aba Metas, depois a janela do 🔥.
-5. Textos pt-BR/en, Ajuda, janela de novidades.
-6. **Prévia para a autora**: capturas fr e zh, claro e escuro, iPhone SE, iPhone 16 Pro Max e computador; janela de
-   novidades; estados Não iniciada, Em andamento, Concluída, sem meta, sem dados de estimativa, 7/7.
-7. **Subagente B (regressão; Haiku, agente `regressao`):** tudo da seção 12, separando falha nova de antiga.
-8. Eu integro, confiro e relato números reais. **Sem push, PR, merge ou publicação** até a autora pedir.
+## 11. Etapas de trabalho (só depois da aprovação deste plano)
 
-## 12. Testes
+1. **Subagente A (auditoria, só lê; Sonnet):** confirmar que nada do plano encosta em sequência, conquistas, amigos,
+   avisos, `saveState` e recomeço. Eu confiro as conclusões.
+2. Migration + rollback + `test_daily_goal.sql` + `test_trava_local.sh` no **Postgres local**.
+3. `meta-diaria.js` + `test_calculo.js`.
+4. Telas, textos, Ajuda, novidades.
+5. **Prévia para a autora** (capturas fr e zh, claro e escuro, iPhone SE, iPhone 16 Pro Max e computador; todos os estados).
+6. **Pedir autorização** para aplicar a migration no **Staging**. Com ela: aplicar e seguir 13.7 (passos 3 a 9).
+7. **Subagente B (regressão; Haiku, agente `regressao`):** tudo da seção 12.
+8. Eu integro, confiro e relato números reais. Produção, push, PR, merge e deploy só com autorização explícita, nessa
+   ordem: migration na produção, depois o merge.
 
-### 12.1 Regra (unidade, `test_calculo.js`)
+## 12. Testes e critérios objetivos de aprovação
 
-| # | Caso | Esperado |
+Regra geral: um teste só "passa" com **todos** os itens dele certos; relato sempre `N/N` real. Simulação local e Staging
+real são relatados separados (o local prova a regra e a trava do Postgres; o Staging prova o mesmo pela internet, com
+o login de verdade).
+
+### 12.1 Regra (`test_calculo.js`, Node) — critério: 100% dos casos
+
+Os 25 casos da v2 (estados do dia pela tabela da autora, meta do dia, sem-meta, semana seg → dom com viradas de mês e
+ano, dias antigos pelo espelho do curso e nunca pelo da conta, botão, etapas, estimativa ausente sem buraco, poda da
+leitura em 60 dias, 7/7) + união para mostrar igual à do banco (500 casos aleatórios: nunca perde, ordem não importa,
+repetir dá o mesmo).
+
+### 12.2 Banco no Postgres local (`test_daily_goal.sql` e `test_trava_local.sh`) — critério: 100% e tempos medidos
+
+| # | Caso | Aprovado se |
 |---|---|---|
-| 1 | meta 2: 2 lições + revisão | Completo |
-| 2 | meta 2: 2 lições, sem revisão | Parcial |
-| 3 | meta 2: 1 lição, sem revisão | Parcial |
-| 4 | meta 2: 0 lições, revisão feita | Parcial |
-| 5 | nada | Não iniciado |
-| 6 | meta 0 (não definida), dia com estudo / sem estudo | sem-meta verde / neutro, nunca Parcial |
-| 7 | dia passado com `m: 2` e 1 lição, meta atual 1 | continua Parcial |
-| 8 | dia passado com `m: 1` e 1 lição + revisão, meta atual 3 | continua Completo |
-| 9 | meta trocada hoje de 2 para 1, 1 lição + revisão | hoje Completo |
-| 10 | semana seg → dom num domingo, numa segunda, na virada de mês e de ano | 7 dias certos, hoje marcado |
-| 11 | dia antigo (sem registro): 3 lições no espelho do zh, 0 no do fr, aba do fr | fr Não iniciado |
-| 12 | dia antigo: 2 lições no espelho do fr, meta 2 | Completo (regra P-138) |
-| 13 | dia antigo: atividade no espelho do fr, 0 lições | Parcial |
-| 14 | dia antigo sem espelho do curso | Não iniciado (nunca usa o registro da conta) |
-| 15 | semana seguinte à publicação | nenhum dia usa a regra antiga |
-| 16 | botão: falta lição e revisão / só revisão / nada | Continuar a lição / Fazer minha revisão / sem botão |
-| 17 | etapas: meta 2, 1 lição | "1 de 3 etapas", Em andamento |
-| 18 | estimativa: 4 dias com estudo nos 14 | null (linha não existe) |
-| 19 | estimativa: média 0 ou nenhuma lição faltando | null |
-| 20 | estimativa: diferença de 5 dias para o prazo | "no prazo do plano" |
-| 21 | estimativa: mais lenta 30 dias | a data real, mais tarde |
-| 22 | estimativa ignora dias de antes da publicação e lições de outro curso | conta só o `dailyGoalLog` do curso |
-| 23 | poda: registro com 90 dias | ficam 60 |
-| 24 | 7/7 na semana já comemorada | não comemora |
-| 25 | 7/7 com campo de semana anterior | comemora uma vez e grava a semana |
+| B1 | lição nova num dia vazio | 1 linha, `lesson_keys` = [a], `review_done` falso, `goal` = o enviado |
+| B2 | outra lição no mesmo dia | [a, b], em ordem, sem repetir |
+| B3 | a mesma lição de novo (10 vezes) | continua [a, b] e `updated_at` muda; nada mais |
+| B4 | revisão | `review_done` verdadeiro; depois, chamada com revisão falsa não desliga |
+| B5 | meta 2 e depois meta 1 no mesmo dia | `goal` = 2 |
+| B6 | dia fora de hoje −2 a hoje +2, meta 11, chave de lição malformada, 11 lições numa chamada, curso com formato errado | erro com o código esperado e **nenhuma** linha mudada |
+| B7 | sem login (anônimo) | erro `not_authenticated`; sem permissão de executar para `anon` |
+| B8 | aluna B lê, grava ou apaga linhas da aluna A (tabela e funções) | 0 linhas lidas; impossível gravar em nome da A (o dono vem do login) |
+| B9 | gravação direta na tabela (sem função) por `authenticated` | recusada |
+| B10 | **trava**: conexão A abre transação, grava lição a e espera 3 s; conexão B grava lição b no mesmo dia durante a espera | B espera A terminar (tempo de B ≥ 2,5 s) e o final é [a, b] |
+| B11 | **trava da semana**: A reserva a semana e espera; B reserva a mesma semana | A `true`, B `false` |
+| B12 | 200 chamadas em paralelo (20 conexões), 2 dias, 40 lições diferentes, cada uma repetida 5 vezes | exatamente 40 chaves ao todo, nenhuma faltando ou repetida |
+| B13 | semana mais velha depois de uma mais nova | `false` e a guardada não muda |
+| B14 | excluir a conta | linhas das 2 tabelas somem |
+| B15 | `restart_course` e `undo_restart_course` | não mexem nas linhas (as funções não mudaram) |
 
-### 12.2 Sincronização (`test_sincronizacao.js`, dois aparelhos, um servidor de mentira na memória, `saveState` real)
+### 12.3 Staging real (`staging_concorrencia.js`) — só depois da autorização para aplicar no Staging
 
-| # | Caso | Esperado no servidor e nos dois aparelhos depois de recarregar |
-|---|---|---|
-| S1 | celular faz lição A, computador faz lição B, mesmo dia, salvam nessa ordem | `k = [A, B]`, 2 lições |
-| S2 | os dois fazem a mesma lição A | `k = [A]`, 1 lição |
-| S3 | celular só revisa, computador só faz lição | `r = 1` e a lição, dia Completo se bateu a meta |
-| S4 | computador estava aberto desde ontem (sem recarregar) e salva hoje | dias de ontem do celular continuam lá |
-| S5 | celular trocou a meta para 1, computador ainda com 2, mesmo dia | `m = 2` (a maior), documentado |
-| S6 | dias diferentes em cada aparelho | todos os dias presentes |
-| S7 | celular grava `goalWeekCelebrated` desta semana; computador atrasado salva com a semana passada | fica a desta semana; o computador não comemora de novo |
-| S8 | os dois fecham 7/7 antes de qualquer salvamento | comemoração no máximo 1 vez em cada; depois, nunca mais |
-| S9 | recomeço do curso num aparelho, o outro atrasado salva o registro antigo | registro antigo não volta (trava de época) |
-| S10 | salvamento recusado por campo que nunca diminui (aparelho desatualizado) | nada do `dailyGoalLog` se perde; recarrega e junta |
-| S11 | 3 salvamentos alternados com lições novas em cada um | nenhuma lição nem revisão some |
+Montagem: 2 contas fictícias (`zz-metas-a@example.invalid` e `zz-metas-b@example.invalid`), criadas por SQL no Staging
+(mesmo método do teste IDOR), senha gerada na hora e guardada só na memória do teste. O "celular" e o "computador" são
+**dois logins separados da conta A** (dois tokens, duas conexões), disparando ao mesmo tempo pela internet. A conta B
+serve para os testes de autorização. No fim, as contas de teste são apagadas.
 
-### 12.3 Campos salvos sem interferência
+Cada rodada abaixo roda **10 vezes**; aprovado só com as 10 certas.
 
-| # | Caso | Esperado |
-|---|---|---|
-| C1 | bloco salvo com e sem os campos novos | todos os outros campos idênticos |
-| C2 | bloco antigo, sem `dailyGoalLog`, `dailyReviewLog` nem `goalWeekCelebrated` | carrega, aba Metas funciona (dias antigos pelo espelho) |
-| C3 | `goalWeekCelebrated` presente | não entra nos campos que nunca diminuem; salvamento nunca é recusado por ele |
-| C4 | `campos-estado` (paridade antes x depois) | verde |
-| C5 | sequência, `activityLog`, `dailyLessonsLog`, `_account`, XP e conquistas antes x depois de uma lição | iguais ao comportamento de hoje |
+| # | Teste obrigatório da autora | Cenário e operações | Aprovado se |
+|---|---|---|---|
+| R1 | Dois aparelhos leem o mesmo estado inicial | os dois leem o dia (vazio, depois com 2 lições) | as duas leituras iguais |
+| R2 + R3 + R4 | Lições diferentes, quase ao mesmo tempo, servidor com as duas | celular e computador mandam 20 lições diferentes cada, todas disparadas juntas (`Promise.all`) | servidor e as duas leituras finais com as 40 |
+| R5 | A mesma lição nos dois conta uma vez | os dois mandam as mesmas 10 lições, 5 vezes cada, juntas | exatamente 10 |
+| R6 | Revisão não some | celular manda revisão enquanto o computador manda 10 lições sem revisão, juntas | `review_done` verdadeiro e as 10 lições |
+| R7 | Meta histórica não é sobrescrita | ontem com meta 2; o computador (meta nova 1) manda uma lição atrasada de ontem e uma de hoje | ontem continua 2, hoje 1 |
+| R8 | Aparelho desatualizado não apaga | o computador fica "parado" com uma fila de 5 pedidos velhos (de ontem e de hoje) enquanto o celular grava 15; depois o computador esvazia a fila | as 20 lições e a revisão no servidor; nada sumiu |
+| R9 | Repetição | a mesma chamada reenviada 50 vezes, em paralelo | linha igual à de 1 envio |
+| R10 | 7/7 | 2 aparelhos × 10 reservas da mesma semana, juntas | exatamente 1 `true` |
+| R11 | Dias diferentes | cada aparelho grava dias diferentes ao mesmo tempo | todos os dias presentes |
+| R12 | Autorização | conta B tenta ler as linhas da A; visitante sem login chama as funções | 0 linhas; recusado |
+| R13 | Entradas inválidas | os casos do B6 pela internet | recusados, nada gravado |
 
-### 12.4 Navegador e regressão
+Também no Staging: `tests/seguranca-idor/idor_staging.sql` atualizado → `IDOR_OK`; `get_advisors` (segurança e
+desempenho) sem aviso novo para os objetos desta migration.
 
-- Navegador: `tests/metas-jornada/test_playwright.js` (inclui: sem dados de estimativa = elemento inexistente e
-  sem espaço vazio; "reduzir movimento"), `tests/janelas-topo/`, `tests/metas-wizard/`, `tests/onboarding-plano/`,
-  `tests/novidades/`.
-- Regressão: conquistas (`tests/conquistas/`), progresso da conta (`tests/curso-progresso/`), quase-iguais,
-  paridade/campos-estado, i18n, ajuda, CSS compartilhado, cores da marca, desafios, ditados, conjugação,
-  módulos/níveis, banco de revisão (a revisão grava o `r`).
-- Falha conhecida: 1 em `tests/novidades` ("pt: tem Em palavras simples...") que também falha na `main`.
+### 12.4 Navegador e regressão — critério: nenhuma falha nova
+
+- `tests/metas-jornada/test_playwright.js`: estados Não iniciada, Em andamento, Concluída, sem meta, sem dados de
+  estimativa (elemento inexistente, sem espaço vazio), 7/7 uma vez, banco fora do ar (tela sem erro, fila guardada),
+  "reduzir movimento"; fr e zh, claro e escuro, iPhone SE, iPhone 16 Pro Max e computador.
+- `tests/janelas-topo/`, `tests/metas-wizard/`, `tests/onboarding-plano/`, `tests/novidades/`, `tests/conquistas/`,
+  `tests/curso-progresso/`, `tests/paridade-sites/` (`test_campos_estado` igual à `main`), quase-iguais, i18n, ajuda,
+  CSS compartilhado, cores da marca, desafios, ditados, conjugação, módulos/níveis, banco de revisão.
+- Falha conhecida que não conta: 1 em `tests/novidades` ("pt: tem Em palavras simples...") que também falha na `main`.
+
+## 13. Função no banco
+
+### 13.1 Arquitetura
+
+```
+Navegador (aluna logada) ──token do login──> PostgREST (Supabase) ──> função SECURITY DEFINER
+                                                                         ├─ dono = auth.uid() (do token)
+                                                                         ├─ valida tudo
+                                                                         └─ 1 instrução: INSERT ... ON CONFLICT DO UPDATE
+Leitura: select direto na tabela, filtrado pela regra de acesso (só as linhas da própria aluna)
+```
+
+### 13.2 Esboço do SQL (a versão final nasce na implementação; não aplicar este texto)
+
+```sql
+create table public.daily_goal_days (
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  course_key  text not null check (course_key ~ '^[a-z]{2,20}(@[A-Za-z-]{2,10})?$'),
+  day         date not null,
+  lesson_keys text[] not null default '{}' check (cardinality(lesson_keys) <= 60),
+  review_done boolean not null default false,
+  goal        smallint not null default 0 check (goal between 0 and 10),
+  updated_at  timestamptz not null default now(),
+  primary key (user_id, course_key, day)
+);
+create table public.goal_week_celebrations (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  course_key text not null check (course_key ~ '^[a-z]{2,20}(@[A-Za-z-]{2,10})?$'),
+  week_start date not null, updated_at timestamptz not null default now(),
+  primary key (user_id, course_key)
+);
+alter table public.daily_goal_days enable row level security;
+alter table public.goal_week_celebrations enable row level security;
+create policy daily_goal_days_select_own on public.daily_goal_days
+  for select to authenticated using (user_id = (select auth.uid()));
+create policy goal_week_celebrations_select_own on public.goal_week_celebrations
+  for select to authenticated using (user_id = (select auth.uid()));
+revoke all on public.daily_goal_days, public.goal_week_celebrations from anon;
+revoke insert, update, delete on public.daily_goal_days, public.goal_week_celebrations from authenticated;
+grant select on public.daily_goal_days, public.goal_week_celebrations to authenticated;
+
+create function public.record_daily_goal(p_course_key text, p_day date, p_lesson_keys text[],
+                                         p_review boolean, p_goal smallint)
+returns public.daily_goal_days language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_me uuid := auth.uid(); v_keys text[]; v_row public.daily_goal_days;
+begin
+  if v_me is null then raise exception 'not_authenticated' using errcode = '28000'; end if;
+  if p_course_key is null or p_course_key !~ '^[a-z]{2,20}(@[A-Za-z-]{2,10})?$' then raise exception 'invalid_course' using errcode = '22023'; end if;
+  if p_day is null or p_day < current_date - 2 or p_day > current_date + 2 then raise exception 'invalid_day' using errcode = '22023'; end if;
+  if p_goal is null or p_goal < 0 or p_goal > 10 then raise exception 'invalid_goal' using errcode = '22023'; end if;
+  if cardinality(coalesce(p_lesson_keys, '{}')) > 10 then raise exception 'too_many_lessons' using errcode = '22023'; end if;
+  if exists (select 1 from unnest(coalesce(p_lesson_keys, '{}')) k
+             where k is null or k !~ '^[A-Za-z0-9_-]{1,40}/[A-Za-z0-9_-]{1,60}$') then
+    raise exception 'invalid_lesson_key' using errcode = '22023'; end if;
+  select coalesce(array_agg(distinct k order by k), '{}') into v_keys from unnest(coalesce(p_lesson_keys, '{}')) k;
+  insert into public.daily_goal_days as d (user_id, course_key, day, lesson_keys, review_done, goal)
+  values (v_me, p_course_key, p_day, v_keys, coalesce(p_review, false), p_goal)
+  on conflict (user_id, course_key, day) do update set
+    lesson_keys = (select coalesce(array_agg(distinct k order by k), '{}') from unnest(d.lesson_keys || excluded.lesson_keys) k),
+    review_done = d.review_done or excluded.review_done,
+    goal        = greatest(d.goal, excluded.goal),
+    updated_at  = now()
+  returning * into v_row;
+  return v_row;
+end $$;
+
+create function public.claim_goal_week(p_course_key text, p_week_start date)
+returns boolean language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_me uuid := auth.uid(); v_ok boolean;
+begin
+  if v_me is null then raise exception 'not_authenticated' using errcode = '28000'; end if;
+  if p_course_key is null or p_course_key !~ '^[a-z]{2,20}(@[A-Za-z-]{2,10})?$' then raise exception 'invalid_course' using errcode = '22023'; end if;
+  if p_week_start is null or extract(isodow from p_week_start) <> 1
+     or p_week_start < current_date - 13 or p_week_start > current_date + 2 then
+    raise exception 'invalid_week' using errcode = '22023'; end if;
+  insert into public.goal_week_celebrations as c (user_id, course_key, week_start)
+  values (v_me, p_course_key, p_week_start)
+  on conflict (user_id, course_key) do update set week_start = excluded.week_start, updated_at = now()
+    where c.week_start < excluded.week_start
+  returning true into v_ok;
+  return coalesce(v_ok, false);
+end $$;
+
+revoke all on function public.record_daily_goal(text, date, text[], boolean, smallint) from public, anon;
+revoke all on function public.claim_goal_week(text, date) from public, anon;
+grant execute on function public.record_daily_goal(text, date, text[], boolean, smallint) to authenticated;
+grant execute on function public.claim_goal_week(text, date) to authenticated;
+```
+
+O arquivo não tem `DROP` nem `DELETE`: pode ser aplicado pelo MCP (`apply_migration`), primeiro no Staging.
+
+### 13.3 Por que a união é atômica (resolve a janela, não só diminui)
+
+- Cada chamada pela internet é **uma transação** com **uma instrução** (`INSERT ... ON CONFLICT DO UPDATE`).
+- Nessa instrução, o "valor antigo" (`d.lesson_keys`, `d.review_done`, `d.goal`) **não vem do aparelho**: é o que está na
+  linha naquele instante. O Postgres trava a linha; uma segunda chamada para o mesmo dia **espera** a primeira terminar
+  e então junta com o valor já atualizado. Quando a linha ainda não existe e duas chamadas chegam juntas, a chave
+  primária garante que uma cria e a outra cai na junção.
+- A documentação do Postgres garante que `ON CONFLICT DO UPDATE` termina sempre em inserir ou atualizar, de forma
+  atômica, mesmo com muita concorrência.
+- O aparelho não faz mais "ler, juntar e gravar por cima". Não sobra intervalo entre ler e gravar em que outro aparelho
+  possa entrar.
+- O teste B10 mede a espera de verdade; o R2 a R4 refaz o teste 4 pela internet.
+
+### 13.4 Idempotência e duplicação
+
+- Lições: união de conjunto (`distinct`). Mandar a mesma lição 1 ou 50 vezes dá o mesmo resultado (B3, R5, R9).
+- Revisão: OU. Meta: a maior. Repetir nunca muda o resultado.
+- Semana: só grava se for mais nova; repetir devolve `false` e nada muda (B13, R10).
+- Por isso a fila do aparelho pode reenviar sem medo depois de uma queda de rede, inclusive quando a resposta se perdeu.
+
+### 13.5 Autenticação e autorização
+
+- O dono da linha é sempre `auth.uid()`, lido do token do login. A função **não recebe** `user_id`: não há como mirar
+  outra aluna.
+- Visitante sem login: a função recusa (`not_authenticated`), e o papel `anon` nem tem permissão de executá-la.
+- Leitura: regra de acesso (RLS) devolve só as linhas da própria aluna. Escrita direta na tabela: proibida para todos;
+  só as funções gravam.
+- `security definer` com `search_path` fixo (proteção contra objetos falsos com o mesmo nome) e validação de cada
+  entrada antes de gravar. A professora e a admin **não** leem essas tabelas (nada foi pedido; se um dia o Painel
+  precisar, vira outra decisão).
+- Conferência: teste IDOR (B8, R12) e `get_advisors`.
+
+### 13.6 Escopo mínimo
+
+- A migration cria só 2 tabelas, 2 regras de leitura e 2 funções. Não altera nenhuma tabela, função ou regra que já
+  existe (`progress`, `restart_course`, `undo_restart_course`, `weekly_xp`, conquistas, amigos, avisos).
+- O `saveState` e o `loadState` não mudam. A linha `progress` não ganha campo.
+- O site tolera a função ausente: se o banco responder "função não encontrada", o site para de chamar naquela
+  sessão, guarda a fila e mostra a aba com o que o aparelho tem, sem mensagem de erro.
+
+### 13.7 Migration, rollback e validação no Staging
+
+1. Postgres local primeiro: aplicar o arquivo, rodar `test_daily_goal.sql` e `test_trava_local.sh` (12.2), aplicar o
+   rollback, conferir que sumiu tudo, aplicar de novo.
+2. **Pedir autorização à autora** para o Staging (depois da prévia aprovada).
+3. `list_migrations` no Staging e na produção: confirmar o número livre.
+4. Conferir que as regras de acesso do Staging são iguais às da produção (hash do README do teste IDOR).
+5. `apply_migration` no Staging.
+6. Conferir: `list_migrations`; tabelas, regras e funções existem; `has_function_privilege('anon', ...)` falso;
+   `security definer` e `search_path` certos.
+7. `test_daily_goal.sql` no Staging (termina desfazendo tudo, como o IDOR); `idor_staging.sql` → `IDOR_OK`;
+   `get_advisors`.
+8. `staging_concorrencia.js` (12.3), 10 rodadas; apagar as contas de teste.
+9. Registrar em `docs/historico/08-*` e no "Estado atual" do `CLAUDE.md` (versão do Staging).
+10. Produção: só com nova autorização, antes do merge do site.
+
+**Rollback** (arquivo próprio, com `DROP`, aplicado pela autora no SQL Editor; o MCP não aplica `DROP`): apaga as 2
+funções e as 2 tabelas. Efeito: o site continua funcionando (13.6) e perde só o histórico da meta (a sequência, XP e
+progresso estão na linha `progress`, intocada). Voltar para frente = aplicar a migration de novo.
