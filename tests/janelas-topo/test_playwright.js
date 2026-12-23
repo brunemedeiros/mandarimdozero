@@ -2,7 +2,7 @@
 // Playwright/Chromium real, fr e zh, arquivos de PRODUÇÃO; só o Supabase é trocado por um stub (linha de progresso,
 // weekly_xp, friends_duo_state, profile_cards e friendships). Data fixa: quarta-feira 28/10/2026, 11h (Brasília).
 // Cobre:
-//  - sequência nos 3 estados (viva e feita hoje / viva, hoje ainda não / zerada "Hoje pode ser o dia 1", sem número);
+//  - sequência nos 3 estados (viva e feita hoje / viva, hoje ainda não / zerada "0 dias"; desde 2026-12-23 o "Hoje pode ser o dia 1" não pode voltar);
 //  - semana de segunda a domingo na janela do topo E na janela que aparece depois da lição;
 //  - recorde: nasce do histórico, recorde guardado na conta (_account.bestStreak) aparece, e é gravado/atualizado no save;
 //  - cartão de amigos com sequências ativas, com amigos sem sequência e sem amigos ("Chamar amigos" -> aba Amigos com o
@@ -165,15 +165,15 @@ async function shotPop(page, name, id){
 
 const EXPECT = {
   'pt-BR': { days: 'seg,ter,qua,qui,sex,sáb,dom', ativa: '5 dias', ativaSub: 'Hoje já contou. Amanhã vem o dia 6!', pendSub: 'Uma lição ou revisão hoje e são 5 dias.',
-    zero: 'Hoje pode ser o dia 1', zeroSub: 'Uma lição ou revisão já começa uma sequência nova.', count3: '3 de 7 dias com estudo', best9: '9 dias', total14: '14 dias de estudo', next20: '14 de 20 dias', nextName: 'Pé na Estrada',
+    zero: '0 dias', velho: /pode ser o dia 1/i, zeroSub: 'Uma lição ou revisão já começa uma sequência nova.', count3: '3 de 7 dias com estudo', best9: '9 dias', total14: '14 dias de estudo', next20: '14 de 20 dias', nextName: 'Pé na Estrada',
     many: '2 ativas. A maior: 12 dias com Bia', one: '1 ativa: 11 dias com Bia', none: 'Estudem no mesmo dia e a sequência de vocês começa.',
     noFriends: 'Estudar junto com alguém ajuda a manter o ritmo.', see: 'Ver amigos', invite: 'Chamar amigos', better: '+25 XP a mais que na semana passada', ranking: 'Ver ranking',
-    aria5: 'Sequência: 5 dias seguidos. Ver detalhes', ariaZero: 'Sequência: hoje pode ser o dia 1. Ver detalhes' },
+    aria5: 'Sequência: 5 dias seguidos. Ver detalhes', ariaZero: 'Sequência: 0 dias. Ver detalhes' },
   en: { days: 'Mon,Tue,Wed,Thu,Fri,Sat,Sun', ativa: '5 days', ativaSub: 'Today counts. Day 6 is tomorrow!', pendSub: 'One lesson or review today makes it 5 days.',
-    zero: 'Today can be day 1', zeroSub: 'One lesson or review starts a new streak.', count3: '3 of 7 days with study', best9: '9 days', total14: '14 study days', next20: '14 of 20 days', nextName: 'Hitting the Road',
+    zero: '0 days', velho: /can be day 1/i, zeroSub: 'One lesson or review starts a new streak.', count3: '3 of 7 days with study', best9: '9 days', total14: '14 study days', next20: '14 of 20 days', nextName: 'Hitting the Road',
     many: '2 active. Longest: 12 days with Bia', one: '1 active: 11 days with Bia', none: 'Study on the same day and your streak together begins.',
     noFriends: 'Studying with someone helps you keep the rhythm.', see: 'See friends', invite: 'Invite friends', better: '+25 XP more than last week', ranking: 'See leaderboard',
-    aria5: 'Streak: 5 days in a row. See details', ariaZero: 'Streak: today can be day 1. See details' },
+    aria5: 'Streak: 5 days in a row. See details', ariaZero: 'Streak: 0 days. See details' },
 };
 
 async function openStreak(page, mobile){
@@ -281,7 +281,8 @@ async function behaviour(browser, base, app, o){
   await openStreak(page, mobile);
   await page.waitForFunction(() => { const x = document.querySelector('#streak-pop [data-friends-state]'); return x && !/\.\.\./.test(x.innerText); }, null, { timeout: 4000 }).catch(() => {});
   s = await popInfo(page, 'streak-pop');
-  check(`${tag}: zerada: "${E.zero}" (sem número) + "${E.zeroSub}"`, s.streakVal === E.zero && !/^\d/.test(s.streakVal) && s.streakSub === E.zeroSub && s.statOff, [s.streakVal, s.streakSub]);
+  check(`${tag}: zerada: "${E.zero}" + "${E.zeroSub}", chama apagada`, s.streakVal === E.zero && s.streakSub === E.zeroSub && s.statOff, [s.streakVal, s.streakSub]);
+  check(`${tag}: zerada: o texto antigo ("dia 1") não aparece em lugar nenhum da janela`, !E.velho.test(s.text), s.text.match(E.velho));
   check(`${tag}: zerada: o total de dias de estudo não diminui ("${E.total14}")`, s.title === E.total14, s.title);
   check(`${tag}: zerada: amigos sem sequência juntos: "${E.none}" e "${E.see}"`, s.friendsSub === E.none && s.action.a === 'friends', [s.friendsSub, s.action]);
   check(`${tag}: zerada: recorde 9 continua`, s.best === '9');

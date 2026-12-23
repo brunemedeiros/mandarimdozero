@@ -356,11 +356,10 @@ window.I18N_CATALOG['en'] = {
   'xpWeek.better': { one: '+{n} XP more than last week', other: '+{n} XP more than last week' }, // ALTA
   'xpWeek.seeRanking': 'See leaderboard', // ALTA
   'streakPop.buttonAria': { one: 'Streak: {n} day in a row. See details', other: 'Streak: {n} days in a row. See details' }, // ALTA
-  'streakPop.buttonAriaZero': 'Streak: today can be day 1. See details', // ALTA
+  'streakPop.buttonAriaZero': 'Streak: 0 days. See details', // ALTA
   'streakPop.unit': { one: 'day streak', other: 'day streak' }, // ALTA
   'streakPop.sub.done': 'Today counts. Day {next} is tomorrow!', // ALTA
   'streakPop.sub.pending': 'One lesson or review today makes it {next} days.', // ALTA
-  'streakPop.zero.headline': 'Today can be day 1', // ALTA
   'streakPop.zero.sub': 'One lesson or review starts a new streak.', // ALTA
   'streakPop.studyDays.unit': { one: 'study day', other: 'study days' }, // ALTA
   'streakPop.studyDays.sub': 'Every day with a lesson or review counts, and this number never goes down.', // ALTA

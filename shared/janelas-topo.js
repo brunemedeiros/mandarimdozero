@@ -3,7 +3,7 @@
 //  - as duas janelas têm o mesmo desenho (cabeçalho na cor da marca, corpo com seções, cartão com botão);
 //  - abrem ao passar o mouse, no clique, no toque e pelo teclado (Enter/Espaço); Esc e clique/toque fora fecham;
 //    só uma aberta por vez; nunca abrem durante a lição (lesson-focus);
-//  - sequência zerada = "Hoje pode ser o dia 1" (sem número); semana de segunda a domingo, igual ao Ranking;
+//  - sequência zerada = "0 dias" (o "Hoje pode ser o dia 1" saiu com a janela nova, plano aprovado em 2026-12-23); semana de segunda a domingo, igual ao Ranking;
 //  - "Maior sequência" = recorde guardado na conta (bestStreak, shared/account-progress.js), nunca menor que o histórico;
 //  - cartão de amigos: com amigos "Ver amigos" (aba Amigos); sem amigos "Chamar amigos" (aba Amigos com o convite em foco).
 //
@@ -307,6 +307,9 @@
       '<button type="button" class="tpop-link" data-tpop-action="' + action + '">' + esc(t(hasFriends ? 'streakPop.friends.see' : 'streakPop.friends.invite')) + '</button></div>';
   }
 
+  // Plural com zero: o Intl.PluralRules do português põe o 0 junto com o 1 ("0 dia"); aqui o 0 vai sempre para o plural ("0 dias", "0 days").
+  function tpz(key, n, vars){ return n === 0 ? tp(key, 2, Object.assign({}, vars, { n: 0 })) : tp(key, n, vars); }
+
   // Trilha de conquista "Dias de estudo" (a que já existe, shared/badge-tracks.js): mesmo número e mesma próxima meta do Perfil.
   function daysTrack(S){
     try {
@@ -329,7 +332,7 @@
     var track = daysTrack(S);
     var total = Number(track.value) || 0;
     var head = '<div class="tpop-total"><p class="tpop-big" id="streak-pop-title"><span class="tpop-num">' + total + '</span><span class="tpop-unit">' +
-      esc(tp('streakPop.studyDays.unit', total, { n: total })) + '</span></p><p class="tpop-sub">' + esc(t(total ? 'streakPop.studyDays.sub' : 'streakPop.studyDays.zero')) + '</p></div>' +
+      esc(tpz('streakPop.studyDays.unit', total, { n: total })) + '</span></p><p class="tpop-sub">' + esc(t(total ? 'streakPop.studyDays.sub' : 'streakPop.studyDays.zero')) + '</p></div>' +
       '<span class="tpop-art is-total" aria-hidden="true">📅</span>';
     var days = weekDays(new Date(), S.activityLog);
     var k = days.filter(function(d){ return d.done; }).length;
@@ -346,13 +349,13 @@
     var streakSub = view.state === 'zero' ? '' : t(view.state === 'done' ? 'streakPop.sub.done' : 'streakPop.sub.pending', { next: view.n + 1 });
     var stats = '<div class="tpop-stats">' +
       '<div class="tpop-stat" data-streak="' + view.n + '" data-streak-state="' + view.state + '"><span class="tpop-stat-icon' + (view.state === 'zero' ? ' is-off' : view.state === 'pending' ? ' is-wait' : '') + '" aria-hidden="true">🔥</span>' +
-        // Zerada: "Hoje pode ser o dia 1", sem número (decisão da dona de 2026-10-30, mantida).
-        '<p class="tpop-stat-label">' + esc(t('streakPop.current')) + '</p><p class="tpop-stat-value' + (view.state === 'zero' ? ' is-zero' : '') + '">' +
-        esc(view.state === 'zero' ? t('streakPop.zero.headline') : tp('streakPop.days', view.n, { n: view.n })) + '</p>' +
+        // Zerada: "0 dias" + convite. O antigo "Hoje pode ser o dia 1" saiu (plano aprovado em 2026-12-23, docs/metas-jornada-plano.md).
+        '<p class="tpop-stat-label">' + esc(t('streakPop.current')) + '</p><p class="tpop-stat-value">' +
+        esc(tpz('streakPop.days', view.n, { n: view.n })) + '</p>' +
         '<p class="tpop-stat-sub">' + esc(view.state === 'zero' ? t('streakPop.zero.sub') : streakSub) + '</p></div>' +
       '<div class="tpop-stat tpop-best" data-best="' + best + '"><span class="tpop-stat-icon" aria-hidden="true">🏆</span>' +
         '<p class="tpop-stat-label">' + esc(t('streakPop.best')) + (best >= 2 && best === view.n ? '<span class="tpop-chip">' + esc(t('streakPop.bestNow')) + '</span>' : '') + '</p>' +
-        '<p class="tpop-stat-value">' + esc(tp('streakPop.days', best, { n: best })) + '</p></div>' +
+        '<p class="tpop-stat-value">' + esc(tpz('streakPop.days', best, { n: best })) + '</p></div>' +
       '</div>';
     var next = '';
     if (!track.maxed && track.nextGoal != null){

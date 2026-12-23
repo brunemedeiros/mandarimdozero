@@ -164,9 +164,10 @@ const info = (page) => page.evaluate(() => {
 });
 async function shot(page, nome){
   if (!SHOTS) return;
-  // Cartão inteiro (página toda), sem a barra de baixo fixa por cima.
+  // Cartão inteiro (página toda), sem as peças fixas da tela por cima: a barra de baixo e a marca @prof.brune. Esconder só a barra
+  // deixava a marca, que no celular fica ATRÁS da barra, aparecendo em cima do calendário na foto (não na tela real; ver marcaNaoCobre).
   const r = await page.evaluate(() => {
-    document.querySelectorAll('.bottom-nav, #bottom-nav, .mobile-bottom-nav').forEach(e => { e.dataset.mjOculto = e.style.visibility; e.style.visibility = 'hidden'; });
+    document.querySelectorAll('.bottom-nav, footer.app-footer').forEach(e => { e.dataset.mjOculto = e.style.visibility; e.style.visibility = 'hidden'; });
     const c = document.getElementById('study-plan-card'); const b = c.getBoundingClientRect();
     return { x: 0, y: Math.max(0, b.top + window.scrollY - 16), h: b.height + 32 };
   });
@@ -191,6 +192,7 @@ async function estados(browser, base, app, lang){
   let s = await info(page);
   check(`${tag}: título "${E.titulo}"`, s.titulo === E.titulo, s.titulo);
   check(`${tag}: prazo do plano com o rótulo junto da data`, s.sub && s.sub.startsWith(E.prazo), s.sub);
+  check(`${tag}: data no formato natural (${lang === 'en' ? '"February 7, 2027"' : '"7 de fevereiro de 2027"'})`, lang === 'en' ? /[A-Z][a-z]+ \d{1,2}, \d{4}/.test(s.sub) : /\d{1,2} de [a-zç]+ de \d{4}/.test(s.sub), s.sub);
   check(`${tag}: semana de segunda a domingo`, s.dias.map(d => d.label).join() === E.dias && s.dias[0].dia === '2026-12-21', s.dias.map(d => d.label));
   check(`${tag}: seg completo, ter parcial, qua = hoje parcial, qui a dom futuros sem botão`, s.dias.map(d => d.estado).join() === 'completo,parcial,parcial,futuro,futuro,futuro,futuro'
     && s.dias[2].hoje && s.dias.slice(3).every(d => !d.btn) && s.dias.slice(0, 3).every(d => d.btn), s.dias);
@@ -314,6 +316,36 @@ async function telaBaixa(browser, base, app){
   await ctx.close();
 }
 
+// Marca @prof.brune (rodapé fixo, canto de baixo à direita): onde ela APARECE (é a peça de cima no seu ponto), não pode cobrir nada do
+// cartão. No celular fica atrás da barra de baixo; em tablet e computador fica livre. Rola a página inteira em cada tamanho.
+async function marcaNaoCobre(browser, base, app){
+  for (const [w, h] of [[375, 667], [440, 956], [768, 1024], [1024, 768], [1280, 800]]){
+    const { ctx, page } = await abrir(browser, base, app, { width: w });
+    await page.setViewportSize({ width: w, height: h });
+    await hoje(page, 1, false); await abrirMetas(page);
+    const r = await page.evaluate(async () => {
+      const img = document.querySelector('footer.app-footer img'); const cobre = new Set(); let vezesVisivel = 0;
+      // A marca deixa o toque passar (pointer-events:none) e o elementFromPoint ignora peças assim: só durante a conferência ela fica "tocável".
+      const rodape = document.querySelector('footer.app-footer'); rodape.style.pointerEvents = 'auto'; img.style.pointerEvents = 'auto';
+      const alvos = [...document.querySelectorAll('#study-plan-card .mj-dia, #study-plan-card button, #study-plan-card .mj-legenda, #study-plan-card .mj-dia-resumo, #study-plan-card .mj-etapa, #study-plan-card .mj-anel-texto, #study-plan-card .mj-estimativa, #study-plan-card .mj-status')];
+      for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight; y += 16){
+        window.scrollTo(0, y); await new Promise(res => requestAnimationFrame(res));
+        const f = img.getBoundingClientRect(); if (!f.width) continue;
+        const pontos = [[f.left + 4, f.top + 4], [f.right - 4, f.top + 4], [f.left + f.width / 2, f.top + f.height / 2], [f.left + 4, f.bottom - 4], [f.right - 4, f.bottom - 4]];
+        if (!pontos.some(([x, yy]) => { const e = document.elementFromPoint(x, yy); return e && e.closest('footer.app-footer'); })) continue; // escondida atrás de outra peça
+        vezesVisivel++;
+        alvos.forEach(a => { const b = a.getBoundingClientRect(); if (b.width && !(b.right <= f.left || b.left >= f.right || b.bottom <= f.top || b.top >= f.bottom)) cobre.add(a.className.split(' ')[0] || a.tagName); });
+      }
+      rodape.style.pointerEvents = ''; img.style.pointerEvents = '';
+      const nav = document.querySelector('.bottom-nav');
+      return { cobre: [...cobre], vezesVisivel, comBarra: !!(nav && nav.getBoundingClientRect().height && getComputedStyle(nav).display !== 'none') };
+    });
+    check(`${app}/${w}x${h}: a marca @prof.brune nunca cobre nada do cartão`, r.cobre.length === 0, r);
+    if (!r.comBarra) check(`${app}/${w}x${h}: a conferência enxergou a marca (sem barra de baixo ela aparece)`, r.vezesVisivel > 0, r);
+    await ctx.close();
+  }
+}
+
 async function telas(browser, base, app){
   for (const width of [320, 375, 390, 440, 1280]) for (const theme of ['light', 'dark']){
     const tag = `${app}/${width}/${theme}`;
@@ -359,6 +391,7 @@ async function telas(browser, base, app){
       await seteDias(browser, base, app);
       await novidade(browser, base, app);
       await telaBaixa(browser, base, app);
+      await marcaNaoCobre(browser, base, app);
       await telas(browser, base, app);
       console.log(`${app}: ok até aqui (${pass} ok, ${fail} falhas)`);
     }

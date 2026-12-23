@@ -360,7 +360,8 @@ function metasResumo(){
 
 // Resumo de um dia ao tocar na bolinha: "2 lições · revisão ✓". Dia de antes do registro: só as lições (plano, 3.3).
 function metasResumoDoDia(d, semMeta){
-  const licoes = tp('metas.day.lessons', d.licoes, { n: d.licoes });
+  // 0 vai para o plural ("0 lições"): o Intl.PluralRules do português põe o 0 junto com o 1.
+  const licoes = d.licoes === 0 ? tp('metas.day.lessons', 2, { n: 0 }) : tp('metas.day.lessons', d.licoes, { n: d.licoes });
   if (semMeta) return d.estado === 'estudo' ? t('metas.day.studied') : t('metas.day.notStudied');
   if (d.antigo) return licoes;
   return licoes + ' · ' + t(d.revisao ? 'metas.day.reviewDone' : (d.hoje ? 'metas.day.reviewTodo' : 'metas.day.reviewNone'));
