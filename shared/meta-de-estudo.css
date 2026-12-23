@@ -43,27 +43,74 @@
 }
 .study-plan-edit-btn:hover{ background: var(--paper-line); }
 .study-plan-body{ margin-top:14px; }
-.study-plan-ring-row{ display:flex; align-items:center; gap:22px; flex-wrap:wrap; margin-bottom:14px; }
-.study-ring{
-  width:110px; height:110px; border-radius:50%; flex-shrink:0;
-  background: conic-gradient(var(--seal-red) calc(var(--pct) * 1%), var(--paper-line) 0);
-  display:flex; align-items:center; justify-content:center;
+/* ---------- "Minha jornada de aprendizado" (aba Metas, plano docs/metas-jornada-plano.md, aprovado em 2026-12-23) ----------
+   Cores só por token: verde de "completo" = --success-fill/--on-success-fill; amarelo de "parcial" = --grade-fill-hard (o amarelo
+   escolhido pela autora para o Difícil) com --on-grade-fill; botão = .btn-primary (--brand-fill/--on-brand-fill). */
+.study-plan-sub strong{ color: var(--ink); }
+.mj-estimativa{ font-size:13px; line-height:1.6; color: var(--ink-soft); margin:-4px 0 16px; }
+.mj-estimativa strong{ color: var(--ink); }
+.mj-estimativa-tag{ display:inline-block; margin-right:6px; vertical-align:1px; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color: var(--ink-soft);
+  border:1px solid var(--paper-line); border-radius:999px; padding:1px 8px; }
+.mj-bloco{ border:1px solid var(--paper-line); border-radius: var(--radius); padding:16px; margin-bottom:14px; background: var(--paper); }
+.mj-bloco-topo{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.mj-bloco-titulo{ font-size:15px; font-weight:800; color: var(--ink); margin:0; }
+.mj-status{ font-size:12px; font-weight:800; border-radius:999px; padding:3px 10px; background: var(--paper-warm); color: var(--ink-soft); }
+.mj-status.is-em-andamento{ background: var(--grade-fill-hard); color: var(--on-grade-fill); }
+.mj-status.is-concluida{ background: var(--success-fill); color: var(--on-success-fill); }
+.mj-etapas-num{ font-size:19px; font-weight:800; color: var(--ink); margin:10px 0 6px; }
+.mj-barra{ height:10px; border-radius:999px; background: var(--paper-line); overflow:hidden; }
+.mj-barra-fill{ height:100%; border-radius:999px; background: var(--success-fill); transition: width var(--mov-janela, 300ms) var(--mov-ease-out, ease-out); }
+.mj-etapas{ list-style:none; margin:12px 0 14px; padding:0; display:flex; flex-direction:column; gap:6px; }
+.mj-etapa{ display:flex; align-items:center; gap:8px; font-size:14px; font-weight:700; color: var(--ink-soft); }
+.mj-etapa-rotulo{ flex:1; }
+.mj-etapa-valor{ font-weight:800; color: var(--ink); }
+.mj-etapa.ok .mj-etapa-valor{ color: var(--jade); }
+.mj-cta{ margin-top:4px; }
+.mj-feito{ display:flex; align-items:center; justify-content:center; gap:8px; margin:4px 0 0; padding:12px; border-radius:12px;
+  background: var(--success-fill); color: var(--on-success-fill); font-weight:800; font-size:14.5px; }
+.mj-anel-linha{ display:flex; align-items:center; gap:16px; margin:12px 0 14px; }
+.mj-anel{ width:84px; height:84px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+  background: conic-gradient(var(--success-fill) calc(var(--pct) * 1%), var(--paper-line) 0); }
+.mj-anel-dentro{ width:64px; height:64px; border-radius:50%; background: var(--paper); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.05; }
+.mj-anel-num{ font-size:22px; font-weight:900; color: var(--ink); }
+.mj-anel-de{ font-size:11px; font-weight:700; color: var(--ink-soft); }
+.mj-anel-texto{ min-width:0; }
+.mj-anel-rotulo{ font-size:14px; color: var(--ink); margin:0; line-height:1.4; }
+.mj-frase{ font-size:13px; color: var(--ink-soft); margin:4px 0 0; font-weight:700; }
+.mj-semana{ list-style:none; display:flex; justify-content:space-between; gap:4px; margin:0; padding:12px 6px; background: var(--paper-warm);
+  border:1px solid var(--paper-line); border-radius: var(--radius); }
+.mj-dia{ flex:1; display:flex; justify-content:center; min-width:0; }
+.mj-dia-btn{ display:flex; flex-direction:column; align-items:center; gap:6px; background:none; border:none; padding:4px 2px; min-width:40px; min-height:44px;
+  border-radius:10px; cursor:pointer; font-family: var(--font-body); color: inherit; }
+span.mj-dia-btn{ cursor:default; }
+button.mj-dia-btn:hover, .mj-dia.is-open button.mj-dia-btn{ background: var(--paper); }
+button.mj-dia-btn:focus-visible{ outline:2px solid var(--brand-fill); outline-offset:2px; }
+.mj-dot{ width:30px; height:30px; border-radius:50%; border:2px solid var(--paper-line); background: var(--paper); box-sizing:border-box;
+  display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color: var(--ink-soft); }
+.is-completo .mj-dot, .is-estudo .mj-dot{ background: var(--success-fill); border-color: var(--success-fill); color: var(--on-success-fill); }
+.is-parcial .mj-dot{ background: var(--grade-fill-hard); border-color: var(--grade-fill-hard); color: var(--on-grade-fill); font-size:12px; }
+.is-futuro .mj-dot{ border-style:dashed; background:transparent; }
+.mj-dlabel{ font-size:11.5px; font-weight:700; color: var(--ink-soft); }
+.mj-dia.is-today .mj-dlabel{ color: var(--ink); font-weight:900; text-decoration:underline; text-underline-offset:3px; }
+.mj-dia.is-today .mj-dot{ box-shadow:0 0 0 2px var(--paper-warm), 0 0 0 4px var(--ink-soft); }
+.mj-legenda{ list-style:none; display:flex; flex-wrap:wrap; gap:6px 14px; margin:10px 0 0; padding:0; font-size:12px; color: var(--ink-soft); font-weight:700; }
+.mj-legenda li{ display:flex; align-items:center; gap:6px; }
+.mj-legenda .mj-dot{ width:16px; height:16px; font-size:9px; border-width:2px; }
+.mj-dia-resumo{ font-size:13.5px; color: var(--ink); margin:10px 0 0; line-height:1.45; }
+.mj-dia-dica{ color: var(--ink-soft); font-size:12.5px; }
+.mj-perfeita{ display:flex; align-items:center; gap:12px; margin:12px 0 0; padding:12px 14px; border-radius:12px; background: var(--success-fill); color: var(--on-success-fill); }
+.mj-perfeita-icone{ font-size:28px; line-height:1; }
+.mj-perfeita-titulo{ font-weight:900; font-size:15px; margin:0; }
+.mj-perfeita-texto{ font-size:13px; margin:2px 0 0; }
+.mj-perfeita-agora .mj-perfeita-icone{ animation: mj-pulo var(--mov-janela, 300ms) var(--mov-ease-out, ease-out) 3; }
+@keyframes mj-pulo{ 50%{ transform: scale(1.25) rotate(-8deg); } }
+@media (prefers-reduced-motion: reduce){ .mj-perfeita-agora .mj-perfeita-icone{ animation:none; } }
+@media (max-width: 400px){
+  .mj-bloco{ padding:14px 12px; }
+  .mj-semana{ padding:10px 2px; gap:0; }
+  .mj-dia-btn{ min-width:36px; }
+  .mj-dot{ width:28px; height:28px; }
 }
-.study-ring-inner{
-  width:84px; height:84px; border-radius:50%; background: var(--paper);
-  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
-}
-.study-ring-num{ font-size:16px; font-weight:800; color: var(--ink); }
-.study-ring-label{ font-size:10px; color: var(--ink-soft); font-weight:700; margin-top:2px; }
-.study-plan-today{ flex:1; min-width:160px; }
-.study-plan-today-label{ font-size:11px; text-transform:uppercase; letter-spacing:.05em; color: var(--ink-soft); font-weight:800; }
-.study-plan-today-num{ font-size:19px; font-weight:800; color: var(--ink); margin:3px 0 8px; }
-/* Revisão do dia no cartão "hoje" da aba Metas (P-138, 2026-12-22): mesmas cores da parte Revisão da "Meta de hoje" */
-.study-plan-today-review{ font-size:14px; font-weight:700; color: var(--ink-soft); margin:-4px 0 8px; }
-.study-plan-today-review.ok{ color: var(--jade); }
-.study-plan-estimate{ font-size:12.5px; color: var(--ink-soft); line-height:1.5; }
-.study-plan-estimate strong{ color: var(--seal-red-dark); }
-.study-week-row{ margin-bottom:0; }
 .wizard-summary-goal-box{
   display:flex; align-items:center; gap:12px; background: var(--paper-warm); border:1px solid var(--paper-line);
   border-radius: var(--radius); padding:14px 16px; margin-bottom:16px;

@@ -69,6 +69,14 @@
       + '<div class="nvd-meta-parte nvd-meta-rev"><span>🔁 ' + esc(tr('wizard.chip.review')) + '</span><i></i></div></div>';
   }
 
+  // "Minha jornada de aprendizado" (aba Metas, 2026-12-23): semana de segunda a domingo com os 3 estados e a barra das etapas de hoje.
+  function cenaMinhaJornada(){
+    var dias = ['ok', 'ok', 'meio', 'ok', 'hoje', '', ''];
+    return '<div class="nvd-tela nvd-jornada"><div class="nvd-meta-topo"><span>🎯</span>' + esc(tr('metas.title')) + '</div>'
+      + '<div class="nvd-jor-semana">' + dias.map(function(d){ return '<i class="' + d + '"></i>'; }).join('') + '</div>'
+      + '<div class="nvd-meta-parte"><span>' + esc(tr('metas.today.title')) + '</span><i class="nvd-jor-barra"><b></b></i></div></div>';
+  }
+
   // "Apagar a aula" para evento cancelado no Google (182, 2026-12-10): item de "Para conferir" riscado e três botões.
   function cenaApagarAula(){
     return '<div class="nvd-tela nvd-cancel"><div class="nvd-cancel-item"><i class="nvd-cancel-tit"></i><i class="nvd-cancel-sub"></i></div>'
@@ -126,6 +134,10 @@
     // na tela e só para meta antiga (quem montou a meta pelo plano da entrada já nasceu com a versão nova).
     { id: 'meta-licao-revisao-2026-12', para: 'todos', cena: cenaMetaLicaoRevisao, artigo: 'meta-licao-revisao',
       titulo: 'novidades.metaRevisao.title', texto: 'novidades.metaRevisao.text' },
+    // Aba Metas nova (2026-12-23, docs/metas-jornada-plano.md). Chamada em shared/wizard.js (maybeShowJornadaNovidade): só com a aba
+    // Metas na tela e só para conta criada antes da mudança (quem chega depois já nasce com a tela nova).
+    { id: 'minha-jornada-2026-12', para: 'todos', cena: cenaMinhaJornada, artigo: 'meta-licao-revisao',
+      titulo: 'novidades.jornada.title', texto: 'novidades.jornada.text' },
     { id: 'apagar-aula-cancelada-2026-12', para: 'professora', ir: 'aulasConferir', cena: cenaApagarAula, artigo: 'aula-cancelada-no-google',
       titulo: 'novidades.apagarAula.title', texto: 'novidades.apagarAula.text' },
   ];

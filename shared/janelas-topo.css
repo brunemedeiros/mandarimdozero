@@ -44,6 +44,29 @@
 /* "Hoje ainda não": a chama fica um pouco apagada (sem cinza), sinal de que falta o dia de hoje. */
 .tpop-art.is-wait{ opacity:.7; }
 
+/* Janela do 🔥 sem o cabeçalho vermelho (aprovado pela autora em 2026-12-23, docs/metas-jornada-plano.md, seção 1): o destaque é o
+   total de dias de estudo, num fundo neutro. A janela do XP continua com o cabeçalho na cor da marca. */
+.tpop-head.tpop-head-neutra{ background: var(--paper-warm); color: var(--ink); border-bottom:1px solid var(--paper-line); min-height:0; }
+.tpop-head-neutra .tpop-sub{ color: var(--ink-soft); }
+.streak-pop::before{ background: var(--paper-warm); }
+.tpop-art.is-total{ font-size:52px; }
+/* Sequência atual e maior sequência lado a lado */
+.tpop-stats{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.tpop-stat{ position:relative; background: var(--paper-warm); border:1px solid var(--paper-line); border-radius:14px; padding:12px 12px 12px 12px; min-width:0; }
+.tpop-stat-icon{ font-size:22px; line-height:1; display:block; margin-bottom:6px; }
+.tpop-stat-icon.is-off{ filter: grayscale(1); opacity:.45; }
+.tpop-stat-icon.is-wait{ opacity:.7; }
+.tpop-stat-label{ font-size:12.5px; font-weight:700; color: var(--ink-soft); margin:0; }
+.tpop-stat-value{ font-size:18px; font-weight:900; margin:2px 0 0; white-space:nowrap; }
+.tpop-stat-value.is-zero{ font-size:15px; white-space:normal; line-height:1.25; }
+.tpop-stat-sub{ font-size:12px; color: var(--ink-soft); margin:4px 0 0; line-height:1.35; }
+.tpop-stat .tpop-chip{ margin-left:4px; }
+/* Próxima conquista "Dias de estudo" */
+.tpop-next-name{ font-size:14px; font-weight:800; margin:0 0 8px; }
+.tpop-nbar{ height:8px; border-radius:999px; background: var(--paper-line); overflow:hidden; }
+.tpop-nbar-fill{ height:100%; border-radius:999px; background: var(--success-fill); }
+.tpop-next-goal{ font-size:12.5px; color: var(--ink-soft); margin:6px 0 0; }
+
 /* ---- Corpo ---- */
 .tpop-body{ padding:16px 18px 18px; display:flex; flex-direction:column; gap:14px; }
 .tpop-sec-head{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin:0 0 10px; }

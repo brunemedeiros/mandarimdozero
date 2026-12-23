@@ -133,7 +133,14 @@ const popInfo = (page, id) => page.evaluate((id) => {
     sub: q('.tpop-sub') ? q('.tpop-sub').innerText.trim() : '',
     days: pop ? [...pop.querySelectorAll('.tpop-day')].map(d => ({ key: d.dataset.day, label: d.querySelector('.tpop-dlabel').innerText, done: d.classList.contains('is-done'), today: d.classList.contains('is-today'), future: d.classList.contains('is-future'), cur: d.getAttribute('aria-current') })) : [],
     weekCount: q('.tpop-sec-aside') ? q('.tpop-sec-aside').innerText : '',
-    best: q('.tpop-line') ? q('.tpop-line').dataset.best : null, bestText: q('.tpop-line') ? q('.tpop-line').innerText.replace(/\s+/g, ' ') : '',
+    // Janela do 🔥 nova (2026-12-23, plano docs/metas-jornada-plano.md): recorde na caixa .tpop-best (antes .tpop-line), sequência na caixa
+    // .tpop-stat[data-streak], total de dias de estudo no título e a próxima conquista "Dias de estudo" em .tpop-next.
+    best: q('.tpop-best') ? q('.tpop-best').dataset.best : null, bestText: q('.tpop-best') ? q('.tpop-best').innerText.replace(/\s+/g, ' ') : '',
+    streakVal: q('.tpop-stat[data-streak] .tpop-stat-value') ? q('.tpop-stat[data-streak] .tpop-stat-value').innerText.trim() : '',
+    streakSub: q('.tpop-stat[data-streak] .tpop-stat-sub') ? q('.tpop-stat[data-streak] .tpop-stat-sub').innerText.trim() : '',
+    statOff: !!q('.tpop-stat-icon.is-off'), statWait: !!q('.tpop-stat-icon.is-wait'),
+    next: q('.tpop-next') ? { goal: q('.tpop-next').dataset.nextGoal, text: q('.tpop-next').innerText.replace(/\s+/g, ' ').trim() } : null,
+    order: pop ? [...pop.querySelectorAll('.tpop-head, .tpop-body > *')].map(e => e.classList.contains('tpop-head') ? 'total' : e.classList.contains('tpop-stats') ? 'sequencia' : e.classList.contains('tpop-next') ? 'conquista' : e.classList.contains('tpop-card') ? 'amigos' : e.querySelector('.tpop-week') ? 'semana' : '?') : [],
     chip: !!q('.tpop-chip'),
     friendsSub: q('.tpop-card-sub') ? q('.tpop-card-sub').innerText : '', friendsState: q('[data-friends-state]') ? q('[data-friends-state]').dataset.friendsState : '',
     action: q('[data-tpop-action]') ? { a: q('[data-tpop-action]').dataset.tpopAction, text: q('[data-tpop-action]').innerText, h: Math.round(q('[data-tpop-action]').getBoundingClientRect().height) } : null,
@@ -157,13 +164,13 @@ async function shotPop(page, name, id){
 }
 
 const EXPECT = {
-  'pt-BR': { days: 'seg,ter,qua,qui,sex,sáb,dom', ativa: '5 dias seguidos', ativaSub: 'Hoje já contou. Amanhã vem o dia 6!', pendSub: 'Uma lição ou revisão hoje e são 5 dias.',
-    zero: 'Hoje pode ser o dia 1', zeroSub: 'Uma lição ou revisão já começa uma sequência nova.', count3: '3 de 7 dias', best9: '9 dias',
+  'pt-BR': { days: 'seg,ter,qua,qui,sex,sáb,dom', ativa: '5 dias', ativaSub: 'Hoje já contou. Amanhã vem o dia 6!', pendSub: 'Uma lição ou revisão hoje e são 5 dias.',
+    zero: 'Hoje pode ser o dia 1', zeroSub: 'Uma lição ou revisão já começa uma sequência nova.', count3: '3 de 7 dias com estudo', best9: '9 dias', total14: '14 dias de estudo', next20: '14 de 20 dias', nextName: 'Pé na Estrada',
     many: '2 ativas. A maior: 12 dias com Bia', one: '1 ativa: 11 dias com Bia', none: 'Estudem no mesmo dia e a sequência de vocês começa.',
     noFriends: 'Estudar junto com alguém ajuda a manter o ritmo.', see: 'Ver amigos', invite: 'Chamar amigos', better: '+25 XP a mais que na semana passada', ranking: 'Ver ranking',
     aria5: 'Sequência: 5 dias seguidos. Ver detalhes', ariaZero: 'Sequência: hoje pode ser o dia 1. Ver detalhes' },
-  en: { days: 'Mon,Tue,Wed,Thu,Fri,Sat,Sun', ativa: '5 day streak', ativaSub: 'Today counts. Day 6 is tomorrow!', pendSub: 'One lesson or review today makes it 5 days.',
-    zero: 'Today can be day 1', zeroSub: 'One lesson or review starts a new streak.', count3: '3 of 7 days', best9: '9 days',
+  en: { days: 'Mon,Tue,Wed,Thu,Fri,Sat,Sun', ativa: '5 days', ativaSub: 'Today counts. Day 6 is tomorrow!', pendSub: 'One lesson or review today makes it 5 days.',
+    zero: 'Today can be day 1', zeroSub: 'One lesson or review starts a new streak.', count3: '3 of 7 days with study', best9: '9 days', total14: '14 study days', next20: '14 of 20 days', nextName: 'Hitting the Road',
     many: '2 active. Longest: 12 days with Bia', one: '1 active: 11 days with Bia', none: 'Study on the same day and your streak together begins.',
     noFriends: 'Studying with someone helps you keep the rhythm.', see: 'See friends', invite: 'Invite friends', better: '+25 XP more than last week', ranking: 'See leaderboard',
     aria5: 'Streak: 5 days in a row. See details', ariaZero: 'Streak: today can be day 1. See details' },
@@ -194,8 +201,11 @@ async function behaviour(browser, base, app, o){
   await openStreak(page, mobile);
   let s = await popInfo(page, 'streak-pop');
   check(`${tag}: ${mobile ? 'toque' : 'clique'} abre a janela da sequência`, s.open && s.expanded === 'true' && s.role === 'dialog' && s.labelled, s);
-  check(`${tag}: ativa: "${E.ativa}" + "${E.ativaSub}"`, s.title === E.ativa && s.sub === E.ativaSub, [s.title, s.sub]);
-  check(`${tag}: ativa: chama acesa`, !s.artOff && !s.artWait);
+  check(`${tag}: ativa: sequência "${E.ativa}" + "${E.ativaSub}"`, s.streakVal === E.ativa && s.streakSub === E.ativaSub, [s.streakVal, s.streakSub]);
+  check(`${tag}: ativa: chama acesa`, !s.statOff && !s.statWait);
+  check(`${tag}: destaque = total de dias de estudo "${E.total14}"`, s.title === E.total14, s.title);
+  check(`${tag}: 5 partes na ordem aprovada (total, semana, sequência, conquista, amigos)`, s.order.join() === 'total,semana,sequencia,conquista,amigos', s.order);
+  check(`${tag}: próxima conquista "Dias de estudo": ${E.nextName}, "${E.next20}"`, s.next && s.next.goal === '20' && s.next.text.includes(E.nextName) && s.next.text.includes(E.next20), s.next);
   check(`${tag}: semana seg a dom`, s.days.map(d => d.label).join() === E.days && s.days[0].key === '2026-10-26' && s.days[6].key === '2026-11-01', s.days.map(d => d.label + d.key));
   check(`${tag}: semana: seg/ter/qua estudados, quarta = hoje (aria-current), qui a dom futuros`, s.days.map(d => d.done ? 1 : 0).join('') === '1110000' && s.days[2].today && s.days[2].cur === 'date' && s.days.filter(d => d.future).length === 4, s.days);
   check(`${tag}: "${E.count3}"`, s.weekCount === E.count3, s.weekCount);
@@ -204,7 +214,8 @@ async function behaviour(browser, base, app, o){
   s = await popInfo(page, 'streak-pop');
   check(`${tag}: amigos: "${E.many}" e "${E.see}"`, s.friendsSub === E.many && s.action && s.action.a === 'friends' && s.action.text === E.see, [s.friendsSub, s.action]);
   if (mobile) check(`${tag}: "${E.see}" com 44px no celular`, s.action && s.action.h >= 44, s.action);
-  check(`${tag}: cabeçalho na cor da marca com texto branco`, s.headBg !== 'rgba(0, 0, 0, 0)' && /255, 255, 255/.test(s.headColor), [s.headBg, s.headColor]);
+  // 2026-12-23: o cabeçalho vermelho saiu (decisão da autora); fundo neutro (--paper-warm) com texto escuro, nunca branco.
+  check(`${tag}: cabeçalho neutro (sem a cor da marca, texto escuro)`, s.headBg !== 'rgba(0, 0, 0, 0)' && !/255, 255, 255/.test(s.headColor) && s.headBg === await page.evaluate(() => { const d = document.createElement('div'); d.style.background = 'var(--paper-warm)'; document.body.appendChild(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; }), [s.headBg, s.headColor]);
   check(`${tag}: janela dentro da tela`, s.inView, s.rect);
   if (mobile) check(`${tag}: janela com 16px de margem no celular`, s.rect && s.rect.l === 16 && s.rect.w === o.width - 32, s.rect);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -254,7 +265,10 @@ async function behaviour(browser, base, app, o){
   await openStreak(page, mobile);
   await page.waitForFunction(() => { const x = document.querySelector('#streak-pop .tpop-card-sub'); return x && /Bia/.test(x.innerText); }, null, { timeout: 4000 }).catch(() => {});
   s = await popInfo(page, 'streak-pop');
-  check(`${tag}: pendente: "4" + "${E.pendSub}", chama meio apagada`, /^4\b/.test(s.title) && s.sub === E.pendSub && s.artWait, [s.title, s.sub]);
+  check(`${tag}: pendente: "4" + "${E.pendSub}", chama meio apagada`, /^4\b/.test(s.streakVal) && s.streakSub === E.pendSub && s.statWait, [s.streakVal, s.streakSub]);
+  // O total vem da MESMA conta da conquista "Dias de estudo" (escopo da conta), para a janela nunca discordar do Perfil. Aqui o teste
+  // troca só a cópia do curso (STATE.activityLog); a conta continua com o histórico do estado anterior.
+  check(`${tag}: pendente: total = o da conquista "Dias de estudo"`, await page.evaluate((title) => { const v = badgeTrackViews(STATE).find(x => x.id === 'days'); return !!v && new RegExp('^' + v.value + '\\b').test(title); }, s.title), s.title);
   check(`${tag}: pendente: hoje sem ✓ e com aria-current`, !s.days[2].done && s.days[2].today && s.days[2].cur === 'date');
   check(`${tag}: pendente: "${E.one}"`, s.friendsSub === E.one, s.friendsSub);
   if (mobile){ await page.touchscreen.tap(30, 820); } else { await page.keyboard.press('Escape'); }
@@ -267,7 +281,8 @@ async function behaviour(browser, base, app, o){
   await openStreak(page, mobile);
   await page.waitForFunction(() => { const x = document.querySelector('#streak-pop [data-friends-state]'); return x && !/\.\.\./.test(x.innerText); }, null, { timeout: 4000 }).catch(() => {});
   s = await popInfo(page, 'streak-pop');
-  check(`${tag}: zerada: "${E.zero}" (sem número) + "${E.zeroSub}"`, s.title === E.zero && !/^\d/.test(s.title) && s.sub === E.zeroSub && s.artOff, [s.title, s.sub]);
+  check(`${tag}: zerada: "${E.zero}" (sem número) + "${E.zeroSub}"`, s.streakVal === E.zero && !/^\d/.test(s.streakVal) && s.streakSub === E.zeroSub && s.statOff, [s.streakVal, s.streakSub]);
+  check(`${tag}: zerada: o total de dias de estudo não diminui ("${E.total14}")`, s.title === E.total14, s.title);
   check(`${tag}: zerada: amigos sem sequência juntos: "${E.none}" e "${E.see}"`, s.friendsSub === E.none && s.action.a === 'friends', [s.friendsSub, s.action]);
   check(`${tag}: zerada: recorde 9 continua`, s.best === '9');
   await page.keyboard.press('Escape');
@@ -386,7 +401,7 @@ async function record(browser, base, app){
   await page.click('#streak-btn');
   await page.waitForTimeout(300);
   s = await popInfo(page, 'streak-pop');
-  check(`${tag}: sequência 31 passa o recorde: "31 dias" com o selo "é agora!"`, /^31\b/.test(s.title) && s.best === '31' && s.chip, [s.title, s.bestText]);
+  check(`${tag}: sequência 31 passa o recorde: "31 dias" com o selo "é agora!"`, /^31\b/.test(s.streakVal) && s.best === '31' && s.chip, [s.streakVal, s.bestText]);
   if (SHOTS) await shotPop(page, `sequencia-recorde-${app}-claro-1280`, 'streak-pop');
   await page.keyboard.press('Escape');
   await page.evaluate(() => { window.__upserts.length = 0; return saveState(); });

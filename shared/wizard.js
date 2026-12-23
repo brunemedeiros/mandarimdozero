@@ -106,27 +106,6 @@ function estimateCompletionDate(minutesRemaining, days, dailyMinutes){
   return null; // nenhum dia da semana selecionado — nunca chega lá
 }
 
-// Meta do dia = lições + revisão (P-138, decisão da autora 2026-12-22). A revisão de cada dia mora no registro do curso no banco
-// (daily_goal_days, migration 186, shared/core/meta-diaria.js), não no progresso salvo. Interino até a fase 2 (cartão novo):
-// dia passado sem registro conta só as lições (regra antiga).
-function dailyReviewOkOnDay(key, isToday){
-  if (isToday) return dailyReviewDoneForGoal();
-  return true;
-}
-function buildLessonsWeekData(){
-  const days = [];
-  const goal = STATE.studyGoal.dailyLessonsGoal;
-  for (let i = 6; i >= 0; i--){
-    const d = new Date(Date.now() - i*86400000);
-    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    const lessons = STATE.dailyLessonsLog[key] || 0;
-    const lessonsOk = lessons >= goal && goal > 0;
-    const reviewOk = dailyReviewOkOnDay(key, i === 0);
-    days.push({ label: STREAK_DAY_LABELS[d.getDay()], lessons, lessonsOk, reviewOk, done: lessonsOk && reviewOk, isToday: i === 0 });
-  }
-  return days;
-}
-
 // ---------- Assistente (wizard) de configuração da meta ----------
 const STUDY_WIZARD_STEPS = ['objective', 'level', 'schedule', 'lessons', 'summary'];
 let STUDY_WIZARD = null;
@@ -356,68 +335,184 @@ function saveStudyWizard(){
   renderStudyPlanCard();
 }
 
-// ---------- Card de progresso do plano (tela Estudo) ----------
+// ---------- Cartão "Minha jornada de aprendizado" (aba Metas; plano docs/metas-jornada-plano.md, aprovado em 2026-12-23) ----------
+// Lê só o contrato MetaDiaria.resumo() (shared/core/meta-diaria.js, plano 4.4) e redesenha quando o banco responde
+// (MetaDiaria.aoMudar). Mostra um número só: "dias com a meta completa" do CURSO; dias de estudo e sequência ficam na janela do 🔥.
+// Meta do dia = N lições + revisão (P-138). Sem meta: semana com "dias com estudo", sem nada de incompleto (plano, seção 5).
+// Grátis x Premium: tudo grátis.
+const METAS_UI = { diaAberto: null, ouvindo: false, comemorando: null };
+
+function metasEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+function metasDiaDate(dia){ const p = String(dia).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12); }
+function metasDiaLabel(dia){ return STREAK_DAY_LABELS[metasDiaDate(dia).getDay()]; }
+
+// Prazo do plano (o mesmo de sempre: dias marcados e lições por dia) e o resumo do dia para a tela.
+function metasResumo(){
+  const goal = STATE.studyGoal;
+  const temMeta = !!(goal.dailyLessonsGoal && goal.objective);
+  const faltando = temMeta && goal.levels && goal.levels.length ? estimateLessonsRemainingForLevels(goal.levels) : 0;
+  const prazo = temMeta ? estimateCompletionDate(faltando, goal.days || {}, goal.dailyLessonsGoal) : null;
+  const r = window.MetaDiaria
+    ? window.MetaDiaria.resumo({ revisaoHoje: dailyReviewDoneForGoal(), licoesFaltando: faltando, prazo: prazo ? window.MetaDiaria.diaDe(prazo) : null })
+    : null;
+  return { r, prazo, temMeta };
+}
+
+// Resumo de um dia ao tocar na bolinha: "2 lições · revisão ✓". Dia de antes do registro: só as lições (plano, 3.3).
+function metasResumoDoDia(d, semMeta){
+  const licoes = tp('metas.day.lessons', d.licoes, { n: d.licoes });
+  if (semMeta) return d.estado === 'estudo' ? t('metas.day.studied') : t('metas.day.notStudied');
+  if (d.antigo) return licoes;
+  return licoes + ' · ' + t(d.revisao ? 'metas.day.reviewDone' : (d.hoje ? 'metas.day.reviewTodo' : 'metas.day.reviewNone'));
+}
+
+function metasSemanaHTML(r){
+  const semMeta = r.semMeta;
+  const aberto = r.semana.dias.find(d => d.dia === METAS_UI.diaAberto && !d.futuro);
+  const icone = { completo: '✓', parcial: '⏳', estudo: '✓' };
+  const nomeEstado = (e) => semMeta ? t(e === 'estudo' ? 'metas.state.studied' : 'metas.state.notStudied')
+    : t({ completo: 'metas.state.complete', parcial: 'metas.state.partial' }[e] || 'metas.state.notStarted');
+  const dias = r.semana.dias.map(d => {
+    const label = metasDiaLabel(d.dia);
+    const cls = `mj-dia is-${d.estado}${d.hoje ? ' is-today' : ''}${aberto && aberto.dia === d.dia ? ' is-open' : ''}`;
+    const marca = `<span class="mj-dot" aria-hidden="true">${icone[d.estado] || ''}</span><span class="mj-dlabel" aria-hidden="true">${metasEsc(label)}</span>`;
+    if (d.futuro) return `<li class="${cls}"><span class="mj-dia-btn" aria-hidden="true">${marca}</span><span class="sr-only">${metasEsc(label)}</span></li>`;
+    const aria = `${label}${d.hoje ? ' (' + t('metas.day.today') + ')' : ''}: ${nomeEstado(d.estado)}. ${metasResumoDoDia(d, semMeta)}`;
+    return `<li class="${cls}"${d.hoje ? ' aria-current="date"' : ''}><button type="button" class="mj-dia-btn" data-mj-dia="${d.dia}" aria-pressed="${aberto && aberto.dia === d.dia ? 'true' : 'false'}" aria-label="${metasEsc(aria)}">${marca}</button></li>`;
+  }).join('');
+  const legenda = semMeta
+    ? [['estudo', 'metas.state.studied'], ['vazio', 'metas.state.notStudied']]
+    : [['completo', 'metas.state.complete'], ['parcial', 'metas.state.partial'], ['vazio', 'metas.state.notStarted']];
+  const resumoDia = aberto
+    ? `<p class="mj-dia-resumo"><strong>${metasEsc(aberto.hoje ? t('metas.day.today') : metasDiaLabel(aberto.dia))}:</strong> ${metasEsc(metasResumoDoDia(aberto, semMeta))}</p>`
+    : `<p class="mj-dia-resumo mj-dia-dica">${metasEsc(t('metas.week.tapHint'))}</p>`;
+  return `<ol class="mj-semana" aria-label="${metasEsc(t('metas.week.title'))}">${dias}</ol>
+    <ul class="mj-legenda" aria-hidden="true">${legenda.map(([e, k]) => `<li class="is-${e}"><span class="mj-dot">${icone[e] || ''}</span>${metasEsc(t(k))}</li>`).join('')}</ul>
+    <div aria-live="polite">${resumoDia}</div>`;
+}
+
+function metasHojeHTML(r){
+  const e = r.hoje.etapas;
+  const pct = e.total ? Math.round((e.feitas / e.total) * 100) : 0;
+  const statusKey = { 'nao-iniciada': 'metas.today.status.notStarted', 'em-andamento': 'metas.today.status.inProgress', concluida: 'metas.today.status.done' }[e.status];
+  const licoesOk = r.hoje.licoes >= r.meta;
+  const linha = (ok, icone, rotulo, valor) => `<li class="mj-etapa${ok ? ' ok' : ''}"><span aria-hidden="true">${icone}</span><span class="mj-etapa-rotulo">${metasEsc(rotulo)}</span><span class="mj-etapa-valor">${metasEsc(valor)}</span></li>`;
+  const acao = e.proximaAcao === 'licao' ? `<button type="button" class="btn btn-primary btn-block mj-cta" data-mj-acao="licao">${metasEsc(t('metas.today.ctaLesson'))}</button>`
+    : e.proximaAcao === 'revisao' ? `<button type="button" class="btn btn-primary btn-block mj-cta" data-mj-acao="revisao">${metasEsc(t('metas.today.ctaReview'))}</button>`
+    : `<p class="mj-feito"><span aria-hidden="true">✓</span> ${metasEsc(t('metas.today.allDone'))}</p>`;
+  return `<section class="mj-bloco mj-hoje" aria-labelledby="mj-hoje-titulo">
+      <div class="mj-bloco-topo"><h3 class="mj-bloco-titulo" id="mj-hoje-titulo">${metasEsc(t('metas.today.title'))}</h3>
+        <span class="mj-status is-${e.status}">${metasEsc(t(statusKey))}</span></div>
+      <p class="mj-etapas-num">${metasEsc(tp('metas.today.steps', e.total, { done: e.feitas, total: e.total }))}</p>
+      <div class="mj-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${e.total}" aria-valuenow="${e.feitas}" aria-label="${metasEsc(tp('metas.today.steps', e.total, { done: e.feitas, total: e.total }))}"><div class="mj-barra-fill" style="width:${pct}%"></div></div>
+      <ul class="mj-etapas">
+        ${linha(licoesOk, '📘', t(r.meta === 1 ? 'wizard.chip.lesson' : 'wizard.chip.lessons'), `${Math.min(r.hoje.licoes, r.meta)}/${r.meta}${licoesOk ? ' ✓' : ''}`)}
+        ${linha(r.hoje.revisao, '🔁', t('wizard.chip.review'), r.hoje.revisao ? '✓' : t('wizard.chip.reviewTodo'))}
+      </ul>
+      ${acao}
+    </section>`;
+}
+
+function metasSemanaBlocoHTML(r){
+  const n = r.semMeta ? r.semana.comEstudo : r.semana.completos;
+  const pct = Math.round((n / 7) * 100);
+  const rotulo = r.semMeta ? t('metas.week.studyDays') : t('metas.week.goalDays');
+  const frase = r.semMeta ? '' : `<p class="mj-frase">${metasEsc(t('metas.week.phrase.' + r.frase))}</p>`;
+  const perfeita = !r.semMeta && r.semana.completos === 7
+    ? `<div class="mj-perfeita" data-mj-perfeita><span class="mj-perfeita-icone" aria-hidden="true">🎉</span><div><p class="mj-perfeita-titulo">${metasEsc(t('metas.perfect.title'))}</p><p class="mj-perfeita-texto">${metasEsc(t('metas.perfect.text'))}</p></div></div>` : '';
+  return `<section class="mj-bloco mj-semana-bloco" aria-labelledby="mj-semana-titulo">
+      <h3 class="mj-bloco-titulo" id="mj-semana-titulo">${metasEsc(t('metas.week.title'))}</h3>
+      ${perfeita}
+      <div class="mj-anel-linha">
+        <div class="mj-anel" style="--pct:${pct}" aria-hidden="true"><div class="mj-anel-dentro"><span class="mj-anel-num">${n}</span><span class="mj-anel-de">${metasEsc(t('metas.week.ofSeven'))}</span></div></div>
+        <div class="mj-anel-texto"><p class="mj-anel-rotulo"><strong>${metasEsc(t('metas.week.count', { n }))}</strong> ${metasEsc(rotulo)}</p>${frase}</div>
+      </div>
+      ${metasSemanaHTML(r)}
+    </section>`;
+}
+
 function renderStudyPlanCard(){
   const subEl = document.getElementById('study-plan-sub');
   const bodyEl = document.getElementById('study-plan-body');
+  if (!subEl || !bodyEl) return;
   const goal = STATE.studyGoal;
+  const { r, prazo, temMeta } = metasResumo();
+  if (window.MetaDiaria && !METAS_UI.ouvindo){
+    METAS_UI.ouvindo = true;
+    // O banco respondeu ou a fila mudou: redesenha só se a aba Metas estiver aberta.
+    window.MetaDiaria.aoMudar(() => { const v = document.getElementById('view-goals'); if (v && v.classList.contains('active')) renderStudyPlanCard(); });
+  }
 
-  if (!goal.dailyLessonsGoal || !goal.objective){
+  if (!temMeta || !r || r.semMeta){
+    // Sem meta: convite + a semana com os dias de estudo. Nada amarelo, nada de "incompleta" (plano, seção 5).
     subEl.textContent = t('wizard.card.setSub');
-    bodyEl.innerHTML = `<div class="study-plan-empty-art" aria-hidden="true"><span>🎯</span></div>
-      <button class="btn btn-primary btn-block" id="study-plan-cta-btn">${t('wizard.card.setCta')}</button>`;
+    bodyEl.innerHTML = `${r ? metasSemanaBlocoHTML(r) : ''}
+      <button class="btn btn-primary btn-block mj-cta" id="study-plan-cta-btn">${metasEsc(t('metas.noGoal.cta'))}</button>`;
     document.getElementById('study-plan-cta-btn').addEventListener('click', openStudyPlanModal);
+    metasLigarDias(bodyEl);
+    maybeShowJornadaNovidade();
     return;
   }
 
-  const lessonsRemaining = estimateLessonsRemainingForLevels(goal.levels);
-  const completionDate = estimateCompletionDate(lessonsRemaining, goal.days, goal.dailyLessonsGoal);
-  const dateLabel = completionDate ? formatDatePt(completionDate) : null;
+  const dateLabel = prazo ? formatDatePt(prazo) : null;
   const objLabel = objectiveOptions().find(o => o.id === goal.objective)?.label || '';
   const goalText = LEVEL_DESCRIPTIONS[goal.levels[goal.levels.length - 1]]?.text || objLabel;
+  // Estimativa pelo ritmo real (plano, seção 6): sem dados, a linha nem é criada.
+  let estimativa = '';
+  if (r.previsao){
+    const frase = r.previsao.noPrazo ? t('metas.estimate.onTime') : t('metas.estimate.date', { date: '<strong>' + metasEsc(formatDatePt(metasDiaDate(r.previsao.data))) + '</strong>' });
+    estimativa = `<p class="mj-estimativa" data-mj-estimativa><span class="mj-estimativa-tag">${metasEsc(t('metas.estimate.label'))}</span>${frase}</p>`;
+  }
 
-  const week = buildLessonsWeekData();
-  // Meta semanal (P-138): dias com a meta cumprida (lições + revisão) nos últimos 7 dias.
-  const weekTotal = week.filter(d => d.done).length;
-  const weekGoal = 7;
-  const pct = Math.min(100, Math.round((weekTotal / weekGoal) * 100));
-  const todayLessons = week[6].lessons;
-  const todayReviewOk = week[6].reviewOk;
-
-  subEl.textContent = dateLabel ? t('wizard.card.subUntil', { date: dateLabel }) : t('wizard.card.subSet');
+  subEl.innerHTML = dateLabel ? t('metas.deadline', { date: '<strong>' + metasEsc(dateLabel) + '</strong>' }) : metasEsc(t('metas.deadlineNone'));
   bodyEl.innerHTML = `
     <div class="wizard-summary-goal-box">
-      <span class="wizard-summary-goal-icon">🎯</span>
+      <span class="wizard-summary-goal-icon" aria-hidden="true">🎯</span>
       <div>
         <div class="wizard-summary-goal-label">${t('wizard.summary.goalLabel')}</div>
         <div class="wizard-summary-goal-text">${goalText}</div>
       </div>
     </div>
-    <div class="study-plan-ring-row">
-      <div class="study-ring" style="--pct:${pct}">
-        <div class="study-ring-inner">
-          <div class="study-ring-num">${weekTotal}/${weekGoal}</div>
-          <div class="study-ring-label">${t('wizard.card.daysThisWeek')}</div>
-        </div>
-      </div>
-      <div class="study-plan-today">
-        <div class="study-plan-today-label">${t('wizard.card.dailyGoal')}</div>
-        <div class="study-plan-today-num">${tp('wizard.card.todayLessons', goal.dailyLessonsGoal, { done: todayLessons, goal: goal.dailyLessonsGoal })}</div>
-        <div class="study-plan-today-review${todayReviewOk ? ' ok' : ''}">🔁 ${t('wizard.chip.review')}: ${todayReviewOk ? '✓' : t('wizard.chip.reviewTodo')}</div>
-        <div class="study-plan-estimate">${
-          dateLabel ? t('wizard.card.estimate', { date: dateLabel }) : t('wizard.card.estimateNone')
-        }</div>
-      </div>
-    </div>
-    <div class="streak-week-row study-week-row">
-      ${week.map(d => `
-        <div class="streak-day-item ${d.done ? 'done' : ''} ${d.isToday ? 'today' : ''}">
-          <div class="streak-day-circle">${d.done ? '✓' : ''}</div>
-          <div class="streak-day-label">${d.label}</div>
-        </div>
-      `).join('')}
-    </div>
-  `;
+    ${estimativa}
+    ${metasHojeHTML(r)}
+    ${metasSemanaBlocoHTML(r)}`;
+  bodyEl.querySelectorAll('[data-mj-acao]').forEach(b => b.addEventListener('click', () => metasAcao(b.getAttribute('data-mj-acao'))));
+  metasLigarDias(bodyEl);
+  metasTalvezComemorar(r, bodyEl);
+  maybeShowJornadaNovidade();
+}
+
+function metasLigarDias(bodyEl){
+  bodyEl.querySelectorAll('[data-mj-dia]').forEach(b => b.addEventListener('click', () => {
+    const dia = b.getAttribute('data-mj-dia');
+    METAS_UI.diaAberto = METAS_UI.diaAberto === dia ? null : dia;
+    renderStudyPlanCard();
+    const again = document.querySelector(`[data-mj-dia="${dia}"]`);
+    if (again) again.focus({ preventScroll: true });
+  }));
+}
+
+// Botão da próxima etapa: lição antes da revisão (Q6).
+function metasAcao(acao){
+  if (acao === 'revisao'){ if (typeof switchTab === 'function') switchTab('review'); return; }
+  if (typeof switchTab === 'function') switchTab('path');
+  try {
+    const next = nextTrailItem(trailGroups(), STATE.unitProgress);
+    if (next && typeof openUnitDetail === 'function') openUnitDetail(next.unitId);
+  } catch (e) { /* fica na trilha */ }
+}
+
+// 7/7: só comemora o aparelho que reservou a semana no banco (claim_goal_week, uma vez por semana por curso).
+// Com "reduzir movimento", o aviso aparece sem confete (spawnConfetti já não anima).
+function metasTalvezComemorar(r, bodyEl){
+  if (!r.precisaReservar || !window.MetaDiaria || METAS_UI.comemorando === r.semana.segunda) return;
+  METAS_UI.comemorando = r.semana.segunda;
+  window.MetaDiaria.reservarSemana(r.semana.segunda).then(ganhou => {
+    if (!ganhou){ METAS_UI.comemorando = null; return; }
+    const caixa = document.querySelector('#study-plan-body [data-mj-perfeita]');
+    if (caixa) caixa.classList.add('mj-perfeita-agora');
+    if (typeof spawnConfetti === 'function') spawnConfetti(40, 1600);
+  });
 }
 
 // ---------- Chip de meta diária persistente (Home/Trilha) ----------
@@ -490,6 +585,25 @@ function maybeShowGoalNovidade(){
     if (!visivel || ocupado){ goalNovidadeAgendada = false; return; } // tenta de novo no próximo desenho da meta
     window.Novidades.mostrar('meta-licao-revisao-2026-12');
   }, 1200);
+}
+
+// Janela de novidades da aba Metas nova (2026-12-23): uma vez por pessoa (Novidades guarda quem já viu), só com a aba Metas na
+// tela, só para conta criada antes da mudança e nunca por cima de outra janela ou da lição.
+const JORNADA_NOVIDADE_CONTAS_ANTES_DE = '2026-12-24';
+let jornadaNovidadeAgendada = false;
+function maybeShowJornadaNovidade(){
+  if (jornadaNovidadeAgendada || !window.Novidades) return;
+  const u = (typeof CURRENT_USER !== 'undefined') ? CURRENT_USER : null;
+  const criada = u && u.created_at ? String(u.created_at).slice(0, 10) : '';
+  if (!criada || criada >= JORNADA_NOVIDADE_CONTAS_ANTES_DE) return;
+  if (typeof progressLoadedOk !== 'undefined' && !progressLoadedOk) return;
+  jornadaNovidadeAgendada = true;
+  setTimeout(() => {
+    const aba = document.getElementById('view-goals');
+    const ocupado = [...document.querySelectorAll('[aria-modal="true"]')].some(e => e.getClientRects().length > 0) || document.body.classList.contains('lesson-focus');
+    if (!aba || !aba.classList.contains('active') || ocupado){ jornadaNovidadeAgendada = false; return; }
+    window.Novidades.mostrar('minha-jornada-2026-12');
+  }, 900);
 }
 
 // Revisão do dia feita para a meta: pelo menos um cartão revisado hoje (registerDailyReviewCard), ou nenhum cartão para

@@ -304,17 +304,30 @@
       '<button type="button" class="tpop-link" data-tpop-action="' + action + '">' + esc(t(hasFriends ? 'streakPop.friends.see' : 'streakPop.friends.invite')) + '</button></div>';
   }
 
+  // Trilha de conquista "Dias de estudo" (a que já existe, shared/badge-tracks.js): mesmo número e mesma próxima meta do Perfil.
+  function daysTrack(S){
+    try {
+      if (typeof badgeTrackViews === 'function'){
+        var v = badgeTrackViews(S).filter(function(x){ return x.id === 'days'; })[0];
+        if (v) return v;
+      }
+    } catch (e) { /* cai na conta simples */ }
+    var log = S.activityLog || {};
+    var n = Object.keys(log).filter(function(k){ return Number(log[k]) > 0; }).length;
+    return { id: 'days', value: n, maxed: false, nextGoal: null };
+  }
+
+  // Ordem aprovada pela autora (2026-12-23, plano docs/metas-jornada-plano.md, seção 1): 1) dias de estudo (total, nunca diminui);
+  // 2) semana com dias de estudo; 3) sequência atual e maior sequência lado a lado; 4) próxima conquista "Dias de estudo"; 5) amigos.
+  // Sem o cabeçalho vermelho. A sequência e as conquistas continuam com as regras de sempre: aqui só se mostra.
   function streakHTML(){
     var S = st(), today = todayKey();
     var view = streakState(currentStreak(), S.lastStudyDay, today);
-    var head;
-    if (view.state === 'zero'){
-      head = '<p class="tpop-headline" id="streak-pop-title">' + esc(t('streakPop.zero.headline')) + '</p><p class="tpop-sub">' + esc(t('streakPop.zero.sub')) + '</p>';
-    } else {
-      head = '<p class="tpop-big" id="streak-pop-title"><span class="tpop-num">' + view.n + '</span><span class="tpop-unit">' + esc(tp('streakPop.unit', view.n, { n: view.n })) + '</span></p>' +
-        '<p class="tpop-sub">' + esc(t(view.state === 'done' ? 'streakPop.sub.done' : 'streakPop.sub.pending', { next: view.n + 1 })) + '</p>';
-    }
-    var art = '<span class="tpop-art' + (view.state === 'zero' ? ' is-off' : view.state === 'pending' ? ' is-wait' : '') + '" aria-hidden="true">🔥</span>';
+    var track = daysTrack(S);
+    var total = Number(track.value) || 0;
+    var head = '<div class="tpop-total"><p class="tpop-big" id="streak-pop-title"><span class="tpop-num">' + total + '</span><span class="tpop-unit">' +
+      esc(tp('streakPop.studyDays.unit', total, { n: total })) + '</span></p><p class="tpop-sub">' + esc(t(total ? 'streakPop.studyDays.sub' : 'streakPop.studyDays.zero')) + '</p></div>' +
+      '<span class="tpop-art is-total" aria-hidden="true">📅</span>';
     var days = weekDays(new Date(), S.activityLog);
     var k = days.filter(function(d){ return d.done; }).length;
     var week = '<div class="tpop-sec"><div class="tpop-sec-head"><p class="tpop-sec-title" id="streak-pop-week">' + esc(t('streakPop.week')) + '</p>' +
@@ -327,13 +340,28 @@
           '<span class="tpop-dlabel" aria-hidden="true">' + esc(label) + '</span><span class="sr-only">' + esc(aria) + '</span></li>';
       }).join('') + '</ol></div>';
     var best = bestStreak(S.bestStreak, S.streak, S.activityLog, view.n);
-    var rec = '';
-    if (best >= 2){
-      rec = '<div class="tpop-line" data-best="' + best + '"><span aria-hidden="true">🏆</span><span class="tpop-line-label">' + esc(t('streakPop.best')) +
-        (best === view.n ? '<span class="tpop-chip">' + esc(t('streakPop.bestNow')) + '</span>' : '') + '</span>' +
-        '<span class="tpop-line-value">' + esc(tp('streakPop.days', best, { n: best })) + '</span></div>';
+    var streakSub = view.state === 'zero' ? '' : t(view.state === 'done' ? 'streakPop.sub.done' : 'streakPop.sub.pending', { next: view.n + 1 });
+    var stats = '<div class="tpop-stats">' +
+      '<div class="tpop-stat" data-streak="' + view.n + '" data-streak-state="' + view.state + '"><span class="tpop-stat-icon' + (view.state === 'zero' ? ' is-off' : view.state === 'pending' ? ' is-wait' : '') + '" aria-hidden="true">🔥</span>' +
+        // Zerada: "Hoje pode ser o dia 1", sem número (decisão da dona de 2026-10-30, mantida).
+        '<p class="tpop-stat-label">' + esc(t('streakPop.current')) + '</p><p class="tpop-stat-value' + (view.state === 'zero' ? ' is-zero' : '') + '">' +
+        esc(view.state === 'zero' ? t('streakPop.zero.headline') : tp('streakPop.days', view.n, { n: view.n })) + '</p>' +
+        '<p class="tpop-stat-sub">' + esc(view.state === 'zero' ? t('streakPop.zero.sub') : streakSub) + '</p></div>' +
+      '<div class="tpop-stat tpop-best" data-best="' + best + '"><span class="tpop-stat-icon" aria-hidden="true">🏆</span>' +
+        '<p class="tpop-stat-label">' + esc(t('streakPop.best')) + (best >= 2 && best === view.n ? '<span class="tpop-chip">' + esc(t('streakPop.bestNow')) + '</span>' : '') + '</p>' +
+        '<p class="tpop-stat-value">' + esc(tp('streakPop.days', best, { n: best })) + '</p></div>' +
+      '</div>';
+    var next = '';
+    if (!track.maxed && track.nextGoal != null){
+      var de = Number(track.barFrom) || 0, ate = Number(track.barTo) || Number(track.nextGoal), val = Number(track.barValue != null ? track.barValue : total);
+      var pct = ate > de ? Math.max(0, Math.min(100, Math.round(((val - de) / (ate - de)) * 100))) : 0;
+      next = '<div class="tpop-sec tpop-next" data-next-goal="' + track.nextGoal + '"><div class="tpop-sec-head"><p class="tpop-sec-title" id="streak-pop-next">' + esc(t('streakPop.nextBadge')) + '</p>' +
+        '<span class="tpop-sec-aside">' + esc(t('streakPop.nextBadgeCount', { n: total, goal: track.nextGoal })) + '</span></div>' +
+        '<p class="tpop-next-name"><span aria-hidden="true">🌱</span> ' + esc(track.nameNext || '') + '</p>' +
+        '<div class="tpop-nbar" role="progressbar" aria-labelledby="streak-pop-next" aria-valuemin="0" aria-valuemax="' + track.nextGoal + '" aria-valuenow="' + total + '"><div class="tpop-nbar-fill" style="width:' + pct + '%"></div></div>' +
+        (track.goalText ? '<p class="tpop-next-goal">' + esc(track.goalText) + '</p>' : '') + '</div>';
     }
-    return '<div class="tpop-clip"><div class="tpop-head">' + head + art + '</div><div class="tpop-body">' + week + rec + friendsCardHTML() + '</div></div>';
+    return '<div class="tpop-clip"><div class="tpop-head tpop-head-neutra">' + head + '</div><div class="tpop-body">' + week + stats + next + friendsCardHTML() + '</div></div>';
   }
 
   // Rótulo do botão 🔥 (leitor de tela). Chamado por renderTopbarStats() (shared/topbar-stats.js).

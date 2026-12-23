@@ -362,8 +362,14 @@ window.I18N_CATALOG['en'] = {
   'streakPop.sub.pending': 'One lesson or review today makes it {next} days.', // ALTA
   'streakPop.zero.headline': 'Today can be day 1', // ALTA
   'streakPop.zero.sub': 'One lesson or review starts a new streak.', // ALTA
+  'streakPop.studyDays.unit': { one: 'study day', other: 'study days' }, // ALTA
+  'streakPop.studyDays.sub': 'Every day with a lesson or review counts, and this number never goes down.', // ALTA
+  'streakPop.studyDays.zero': 'Do a lesson or review today and you get your first study day.', // ALTA
+  'streakPop.current': 'Current streak', // ALTA
+  'streakPop.nextBadge': 'Next achievement', // ALTA
+  'streakPop.nextBadgeCount': '{n} of {goal} days', // ALTA
   'streakPop.week': 'This week', // ALTA
-  'streakPop.weekCount': '{n} of 7 days', // ALTA
+  'streakPop.weekCount': '{n} of 7 days with study', // ALTA
   'streakPop.dayStudied': '{day}: studied', // ALTA
   'streakPop.best': 'Longest streak', // ALTA
   'streakPop.bestNow': 'that’s now!', // ALTA
@@ -1257,14 +1263,46 @@ window.I18N_CATALOG['en'] = {
   'wizard.summary.save': 'Save Study Plan', // ALTA
   'wizard.card.setSub': 'Set how many lessons per day you want to do', // ALTA
   'wizard.card.setCta': 'Set my goal', // ALTA
-  'wizard.card.subUntil': 'Goal by {date}', // ALTA
-  'wizard.card.subSet': 'Goal set', // ALTA
-  'wizard.card.lessonsThisWeek': 'lessons this week', // ALTA
-  'wizard.card.daysThisWeek': 'days with the goal met', // ALTA
-  'wizard.card.dailyGoal': 'Daily goal', // ALTA
-  'wizard.card.todayLessons': { one: '{done} / {goal} lesson', other: '{done} / {goal} lessons' }, // ALTA
-  'wizard.card.estimate': 'At this pace, you will reach your goal by <strong>{date}</strong>.', // ALTA
-  'wizard.card.estimateNone': 'Select at least one day of the week so we can calculate your goal.', // ALTA
+  // My learning journey (Goals tab; docs/metas-jornada-plano.md, approved by the author on 2026-12-23)
+  'metas.title': 'My learning journey', // ALTA -- nome aprovado pela autora (Q1)
+  'metas.deadline': 'Plan deadline: by {date}', // ALTA
+  'metas.deadlineNone': 'Goal set', // ALTA
+  'metas.estimate.label': 'Estimate', // ALTA
+  'metas.estimate.date': 'At your current pace, you should finish your plan by {date}.', // ALTA
+  'metas.estimate.onTime': 'At your current pace, you\'ll finish within your plan deadline.', // ALTA
+  'metas.today.title': 'Today\'s goal', // ALTA
+  'metas.today.status.notStarted': 'Not started', // ALTA
+  'metas.today.status.inProgress': 'In progress', // ALTA
+  'metas.today.status.done': 'Done', // ALTA
+  'metas.today.steps': { one: '{done} of {total} step', other: '{done} of {total} steps' }, // ALTA
+  'metas.today.ctaLesson': 'Continue the lesson →', // ALTA
+  'metas.today.ctaReview': 'Do my review →', // ALTA
+  'metas.today.allDone': 'Today\'s goal complete', // ALTA
+  'metas.week.title': 'This week', // ALTA
+  'metas.week.count': '{n} of 7', // ALTA
+  'metas.week.ofSeven': 'of 7', // ALTA
+  'metas.week.goalDays': 'days with the goal complete', // ALTA
+  'metas.week.studyDays': 'days with study', // ALTA
+  'metas.week.phrase.perfeita': 'Perfect week!', // ALTA
+  'metas.week.phrase.boa': 'Great consistency!', // ALTA
+  'metas.week.phrase.cadaDia': 'Every day counts.', // ALTA
+  'metas.week.phrase.comecar': 'How about starting today?', // ALTA
+  'metas.week.tapHint': 'Tap a day to see what you did.', // ALTA
+  'metas.state.complete': 'Complete', // ALTA
+  'metas.state.partial': 'Partial', // ALTA
+  'metas.state.notStarted': 'Not started', // ALTA
+  'metas.state.studied': 'Studied', // ALTA
+  'metas.state.notStudied': 'No study', // ALTA
+  'metas.day.today': 'Today', // ALTA
+  'metas.day.lessons': { one: '{n} lesson', other: '{n} lessons' }, // ALTA
+  'metas.day.reviewDone': 'review ✓', // ALTA
+  'metas.day.reviewTodo': 'review to do', // ALTA
+  'metas.day.reviewNone': 'no review', // ALTA
+  'metas.day.studied': 'you studied', // ALTA
+  'metas.day.notStudied': 'no study', // ALTA
+  'metas.perfect.title': 'Perfect week!', // ALTA
+  'metas.perfect.text': 'You completed your goal on all 7 days this week.', // ALTA
+  'metas.noGoal.cta': 'Set your daily goal →', // ALTA
   'wizard.chip.title': "Today's goal", // ALTA
   'wizard.chip.lesson': 'Lesson', // ALTA
   'wizard.chip.lessons': 'Lessons', // ALTA
@@ -3168,6 +3206,8 @@ window.I18N_CATALOG['en'] = {
   'novidades.engajamento4w.text': 'In the Engagement block of the Overview, choose "4 weeks" to see who studied little or a lot over the last month, in 4 bands: none, low, medium and high.', // ALTA
   'novidades.metaRevisao.title': 'Your goal now includes review', // ALTA
   'novidades.metaRevisao.text': 'Today\'s goal has two parts: the new lesson and the review. It is complete when both are done, because review is what makes words stick.', // ALTA
+  'novidades.jornada.title': 'Your Goals tab has a new look', // ALTA
+  'novidades.jornada.text': 'Now you see the week from Monday to Sunday, what is left for today\'s goal and when you should finish your plan at your current pace. Tap a day to see what you did.', // ALTA
   'novidades.fichaAulas.title': 'The student profile is now complete', // ALTA
   'novidades.fichaAulas.text': 'The profile now shows the classes taken, attendance, the homework from the last class, the next class and buttons for Meet and the notebook.', // ALTA
   'novidades.muralAluna.title': 'Your board has new shortcuts', // ALTA
