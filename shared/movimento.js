@@ -459,7 +459,9 @@ function movAcertouAgora(wrap){
 }
 document.addEventListener('click', (e) => {
   const op = e.target && e.target.closest ? e.target.closest(MOV_OPCOES) : null;
-  const wrap = op && op.closest('.exercise-wrap');
+  // Opção desativada = questão já respondida (ou reaberta): o clique não responde nada, então a luz não toca (P-188, 2026-12-21).
+  if (!op || op.disabled || op.classList.contains('disabled') || op.getAttribute('aria-disabled') === 'true') return;
+  const wrap = op.closest('.exercise-wrap');
   if (wrap && !op.classList.contains('correct')) setTimeout(() => movAcertouAgora(wrap), 0);
 }, true);
 
