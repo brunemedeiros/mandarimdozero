@@ -328,6 +328,15 @@ function navegador(opts) {
     caso('F12 hoje junta o que o outro aparelho fez (sem repetir)', r.hoje.licoes === 2 && r.hoje.etapas.feitas === 2 && r.hoje.etapas.proximaAcao === 'revisao', r.hoje);
   }
 
+  {
+    // F13 (defeito achado no teste de integração, 2026-12-23): esvaziar a fila VAZIA não pode deixar o envio "preso" (a próxima
+    // lição precisa ir ao banco). Antes, a marca "enviando" ficava gravada para sempre e nada mais saía naquela página.
+    const srv = servidorFalso(); const b = navegador({ srv });
+    await b.MD.esvaziarFila(); await b.MD.esvaziarFila();
+    b.MD.enviar({ licoes: ['A1-1/a'] }); await new Promise(r => setTimeout(r, 5)); await b.MD.esvaziarFila();
+    caso('F13 fila vazia não trava os envios seguintes', srv.linhas['u-a|frances|' + HOJE] && igual(srv.linhas['u-a|frances|' + HOJE].lesson_keys, ['A1-1/a']));
+  }
+
   // ---------- U: união igual à do banco ----------
   {
     let semPerda = true, ordem = true, repete = true;

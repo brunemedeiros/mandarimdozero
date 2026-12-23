@@ -244,8 +244,9 @@
     if (!u || !curso || !sb || typeof sb.rpc !== 'function' || rpcAusente) return Promise.resolve(false);
     var k = chaveFila(u.id, curso);
     if (enviando[k]) return enviando[k];
-    enviando[k] = (async function () {
-      try {
+    // A marca "enviando" é limpa DEPOIS de gravada (com a fila vazia a função termina na hora, antes da atribuição).
+    var envio = (async function () {
+      {
         for (var guarda = 0; guarda < 40; guarda++) {
           var fila = filaAtual(u.id, curso);
           if (!fila.length) return true;
@@ -264,9 +265,11 @@
           avisar();
         }
         return true;
-      } finally { delete enviando[k]; }
+      }
     })();
-    return enviando[k];
+    enviando[k] = envio;
+    envio.then(function () { if (enviando[k] === envio) delete enviando[k]; }, function () { if (enviando[k] === envio) delete enviando[k]; });
+    return envio;
   }
   function guardarLinha(curso, linha) {
     var c = cache[curso] || (cache[curso] = { linhas: [], semana: null, carregado: false });
