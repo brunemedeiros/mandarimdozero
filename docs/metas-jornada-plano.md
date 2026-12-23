@@ -1,6 +1,6 @@
 # Aba Metas nova ("Minha jornada de aprendizado") e janela do 🔥: plano técnico
 
-Status: **PLANO v3 (final) para a autora revisar. Nada implementado.** v1 em 2026-12-22; v2 em 2026-12-23 (5 ajustes);
+Status: **PLANO v3 aprovado em 2026-12-23. Fase 1 (banco local, regra, fila) implementada; fase 2 (tela) a seguir.** v1 em 2026-12-22; v2 em 2026-12-23 (5 ajustes);
 v3 em 2026-12-23 com a decisão da autora: **função no banco, Staging primeiro, para fechar a janela do teste 4**.
 Branch `claude/amazing-mayer-ftkxhn`. Já existe na branch a P-138 (commit `37846e3d`, sem PR).
 
@@ -155,6 +155,29 @@ juntarParaMostrar(linhasDoBanco, fila)     -> mesmas regras do banco (só para a
 
 A janela do 🔥 não lê nada disso: conta estudo, não meta (Q11).
 
+### 4.4 Contrato de dados da tela (implementado na fase 1, 2026-12-23)
+
+A fase 2 (tela) lê **só** `MetaDiaria.resumo({ revisaoHoje, licoesFaltando, prazo })` (`shared/core/meta-diaria.js`) e reage a
+`MetaDiaria.aoMudar(fn)` (chamado quando o banco responde ou a fila muda). Formato:
+
+```
+{ curso: 'frances', carregado: bool, semMeta: bool, meta: 2, pendentes: N (pedidos na fila),
+  hoje:   { dia, licoes, revisao, etapas: { semMeta, feitas, total, status: 'nao-iniciada'|'em-andamento'|'concluida'|'sem-meta',
+                                            proximaAcao: 'licao'|'revisao'|'definir-meta'|null } },
+  semana: { segunda, semMeta, completos, comEstudo,
+            dias: [7 x { dia, estado: 'completo'|'parcial'|'vazio'|'estudo'|'futuro', licoes, revisao, meta, hoje, antigo, futuro }] },
+  frase:  'perfeita'|'boa'|'cadaDia'|'comecar',
+  previsao: null | { data: 'AAAA-MM-DD', noPrazo: bool },
+  precisaReservar: bool }   // true -> a tela chama MetaDiaria.reservarSemana(semana.segunda) e comemora só se vier true
+```
+
+- `estado 'estudo'` só existe sem meta (verde de "dia com estudo"); com meta, nunca aparece.
+- `previsao: null` = a linha da estimativa não é criada (seção 6).
+- Envio: `MetaDiaria.enviar({ licoes: [chave] })` (em `registerDailyLessonForGoal`) e `MetaDiaria.enviar({ revisao: true })` (1ª revisão do dia em
+  `registerDailyReviewCard` e no chip "Meta de hoje" quando a revisão do dia conta como feita). Leitura: `MetaDiaria.carregar()` no fim de
+  `loadStateAndRender`. Reenvio: ao reabrir o site, ao voltar para a aba e quando a internet volta.
+- Limitação conhecida: no dia da publicação, uma lição feita ANTES da atualização (chave antiga "A1-1:2") e refeita depois conta 2 vezes só naquele dia.
+
 ## 5. Contas antigas e casos de borda
 
 - **Sem meta (`dailyLessonsGoal = 0`, inclui quem pulou o plano):** estado `sem-meta`: semana com verde para dia com
@@ -278,6 +301,40 @@ Os 25 casos da v2 (estados do dia pela tabela da autora, meta do dia, sem-meta, 
 ano, dias antigos pelo espelho do curso e nunca pelo da conta, botão, etapas, estimativa ausente sem buraco, poda da
 leitura em 60 dias, 7/7) + união para mostrar igual à do banco (500 casos aleatórios: nunca perde, ordem não importa,
 repetir dá o mesmo).
+
+Tabela dos 25 casos (da v2; o 23 virou "a leitura pede só os últimos 60 dias", porque o banco não poda):
+
+| # | Caso | Esperado |
+|---|---|---|
+| 1 | meta 2: 2 lições + revisão | Completo |
+| 2 | meta 2: 2 lições, sem revisão | Parcial |
+| 3 | meta 2: 1 lição, sem revisão | Parcial |
+| 4 | meta 2: 0 lições, revisão feita | Parcial |
+| 5 | nada | Não iniciado |
+| 6 | meta 0 (não definida), dia com estudo / sem estudo | sem-meta verde / neutro, nunca Parcial |
+| 7 | dia passado com meta 2 e 1 lição, meta atual 1 | continua Parcial |
+| 8 | dia passado com meta 1 e 1 lição + revisão, meta atual 3 | continua Completo |
+| 9 | meta trocada hoje de 2 para 1, 1 lição + revisão | hoje Completo |
+| 10 | semana seg → dom num domingo, numa segunda, na virada de mês e de ano | 7 dias certos, hoje marcado |
+| 11 | dia antigo: 3 lições de chinês, 0 no francês, aba do fr | fr Não iniciado |
+| 12 | dia antigo: 2 lições no espelho do fr, meta 2 | Completo (regra P-138) |
+| 13 | dia antigo: atividade no espelho do fr, 0 lições | Parcial |
+| 14 | dia antigo sem espelho do curso | Não iniciado |
+| 15 | semana seguinte ao 1º registro | nenhum dia usa a regra antiga |
+| 16 | botão: falta lição / só revisão / nada / sem meta | Continuar a lição / Fazer minha revisão / sem botão / Defina sua meta |
+| 17 | etapas: meta 2, 1 lição | "1 de 3 etapas", Em andamento |
+| 18 | estimativa: 4 dias com estudo nos 14 | nada (linha não existe) |
+| 19 | estimativa: média 0 ou nenhuma lição faltando | nada |
+| 20 | estimativa: diferença de 5 dias para o prazo | "no prazo do plano" |
+| 21 | estimativa: mais lenta | a data real, mais tarde |
+| 22 | estimativa ignora dias de antes do registro e lições de outro curso | só o registro do curso |
+| 23 | leitura | só os últimos 60 dias do curso |
+| 24 | 7/7 na semana já comemorada | não comemora |
+| 25 | 7/7 com semana anterior guardada, dois aparelhos juntos | comemora uma vez (um aparelho) e grava a semana |
+
+Fila (F1 a F12): rede cai e o pedido fica; reabrir reenvia; reenvio não duplica; fila por conta e curso; função ausente;
+recusa definitiva; nada quebra sem cliente/login/armazenamento; revisão repetida não chama o banco; pedido durante o envio
+não se perde; pedaços de 10; recomeço do curso; dois aparelhos no mesmo dia.
 
 ### 12.2 Banco no Postgres local (`test_daily_goal.sql` e `test_trava_local.sh`) — critério: 100% e tempos medidos
 

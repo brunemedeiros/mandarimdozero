@@ -106,22 +106,12 @@ function estimateCompletionDate(minutesRemaining, days, dailyMinutes){
   return null; // nenhum dia da semana selecionado — nunca chega lá
 }
 
-// Meta do dia = lições + revisão em todo lugar (P-138, decisão da autora 2026-12-22; a "Meta de hoje" já era assim desde 2026-12-04):
-// bolinhas da semana, cartão "hoje" e meta semanal da aba Metas. A SEQUÊNCIA de dias não muda (vem de activityLog/lastStudyDay).
-// A revisão de cada dia fica em STATE.dailyReviewLog; dias anteriores ao 1º registro (antes de existir o registro) contam só as lições.
-function markDailyReviewForGoal(){
-  if (!STATE.dailyReviewLog || typeof STATE.dailyReviewLog !== 'object') STATE.dailyReviewLog = {};
-  const hoje = todayStr();
-  if (STATE.dailyReviewLog[hoje]) return false;
-  STATE.dailyReviewLog[hoje] = 1;
-  return true;
-}
+// Meta do dia = lições + revisão (P-138, decisão da autora 2026-12-22). A revisão de cada dia mora no registro do curso no banco
+// (daily_goal_days, migration 186, shared/core/meta-diaria.js), não no progresso salvo. Interino até a fase 2 (cartão novo):
+// dia passado sem registro conta só as lições (regra antiga).
 function dailyReviewOkOnDay(key, isToday){
   if (isToday) return dailyReviewDoneForGoal();
-  const log = STATE.dailyReviewLog || {};
-  if (log[key]) return true;
-  const primeiro = Object.keys(log).sort()[0];
-  return !primeiro || key < primeiro; // sem registro daquela época: vale a regra antiga (só lições)
+  return true;
 }
 function buildLessonsWeekData(){
   const days = [];
@@ -452,7 +442,8 @@ function renderDailyGoalChip(){
   // tamanho hoje, ou quando não há nada para revisar hoje (dailyReviewDoneForGoal).
   const reviewOk = dailyReviewDoneForGoal();
   const reached = lessonsOk && reviewOk;
-  if (reviewOk && markDailyReviewForGoal() && typeof saveState === 'function') saveState(); // registro do dia para as bolinhas (P-138)
+  // Revisão do dia feita (também quando não há nada para revisar hoje): vai para o registro do curso no banco (repetir não duplica).
+  if (reviewOk && window.MetaDiaria) window.MetaDiaria.enviar({ revisao: true });
   chip.style.display = 'flex';
   chip.classList.toggle('done', reached);
   chip.setAttribute('aria-label', tp('wizard.chip.aria', goal, { done, goal, review: t(reviewOk ? 'wizard.chip.reviewDoneWord' : 'wizard.chip.reviewTodo') }));

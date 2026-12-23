@@ -26,7 +26,6 @@ function serializeState(){
     studySettings: STATE.studySettings,
     dailyMinutesLog: STATE.dailyMinutesLog,
     dailyLessonsLog: STATE.dailyLessonsLog,
-    dailyReviewLog: STATE.dailyReviewLog,
     ...se('hanziLessonProgress'),
     totalReviews: STATE.totalReviews,
     hadStreakComeback: STATE.hadStreakComeback,
@@ -96,7 +95,6 @@ function applySerializedState(data){
   if (data.studySettings) Object.assign(STATE.studySettings, data.studySettings);
   if (data.dailyMinutesLog) Object.assign(STATE.dailyMinutesLog, data.dailyMinutesLog);
   if (data.dailyLessonsLog) Object.assign(STATE.dailyLessonsLog, data.dailyLessonsLog);
-  if (data.dailyReviewLog && typeof data.dailyReviewLog === 'object') STATE.dailyReviewLog = Object.assign(STATE.dailyReviewLog || {}, data.dailyReviewLog);
   if (data.activityLog) Object.assign(STATE.activityLog, data.activityLog);
   if (data.reviewRecords && typeof data.reviewRecords === 'object'){
     STATE.reviewRecords = Object.assign({ speedBestScore: 0, speedBestStreak: 0, matchBestMs: null, hardSeenIds: [] }, data.reviewRecords);

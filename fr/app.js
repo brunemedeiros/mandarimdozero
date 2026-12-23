@@ -145,7 +145,6 @@ const STATE = {
   },
   dailyMinutesLog: {}, // legado -- não lido mais pra nada, só continua sendo escrito (addStudyMinutes) pra não perder histórico já salvo
   dailyLessonsLog: {}, // 'YYYY-MM-DD' -> lições (que contam pra meta) concluídas naquele dia
-  dailyReviewLog: {}, // 'YYYY-MM-DD' -> 1 quando a revisão do dia contou para a meta (P-138, 2026-12-22)
   totalReviews: 0,
   currentUnitId: null,
   reviewQueue: [],

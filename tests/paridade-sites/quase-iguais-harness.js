@@ -38,8 +38,7 @@ const PAGE_LIB = () => {
   window.__estado = () => {
     // conjGames (Jogos da Conjugação, etapa 1, 2026-11-06): campo novo do save, fora do hash nas duas árvores (mudança de propósito).
     // studyGoal.blocker (plano de estudo na entrada, 2026-12-04, docs/onboarding-plano-entrada.md): idem.
-    // dailyReviewLog (meta do dia com lições + revisão nas bolinhas e na meta semanal, P-138, 2026-12-22): idem.
-    let ser = ''; try { const o = serializeState(); delete o.conjGames; delete o.dailyReviewLog; if (o.studyGoal) delete o.studyGoal.blocker; ser = JSON.stringify(o); } catch (e) { ser = 'ERRO ' + e.message; }
+    let ser = ''; try { const o = serializeState(); delete o.conjGames; if (o.studyGoal) delete o.studyGoal.blocker; ser = JSON.stringify(o); } catch (e) { ser = 'ERRO ' + e.message; }
     // 2026-11-11 (defeito 1 da varredura de testes): o cartão que troca de palavra pelo idioma do site grava no save a palavra
     // dona do progresso (`variantWord`, shared/card-variants.js). A árvore antiga não tem o campo; sem ele, o resto do save
     // continua comparado igual.
@@ -278,7 +277,7 @@ async function sequencia(browser, root, site, lang, opts = {}){
     await cena('config_' + s, { h: await html('#view-settings') });
   }
   await cena('conquistas', { m: await page.evaluate(() => { try { return JSON.stringify(collectBadgeMetrics()); } catch (e) { return 'ERRO ' + e.message; } }) });
-  await cena('resumo', { s: await page.evaluate(() => JSON.stringify(computeProgressSummary())), sv: await page.evaluate(() => { const o = serializeState(); delete o.conjGames; delete o.dailyReviewLog; if (o.studyGoal) delete o.studyGoal.blocker; return JSON.stringify(o); }) }); // conjGames: ver o comentário do hash acima
+  await cena('resumo', { s: await page.evaluate(() => JSON.stringify(computeProgressSummary())), sv: await page.evaluate(() => { const o = serializeState(); delete o.conjGames; if (o.studyGoal) delete o.studyGoal.blocker; return JSON.stringify(o); }) }); // conjGames: ver o comentário do hash acima
   await ctx.close(); server.close();
   return { cenas, errors };
 }

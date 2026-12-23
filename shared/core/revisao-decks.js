@@ -159,7 +159,8 @@ window.addEventListener('focus', () => { maybeShowReviewReminder(); updateAppIco
 function registerDailyReviewCard(){
   ensureDailyBucket();
   STATE.daily.reviewsDone += 1;
-  if (typeof markDailyReviewForGoal === 'function') markDailyReviewForGoal(); // P-138: bolinhas da semana e meta semanal
+  // Meta do dia (aba Metas): a revisão do dia vai para o registro do curso no banco (migration 186, shared/core/meta-diaria.js).
+  if (STATE.daily.reviewsDone === 1 && window.MetaDiaria) window.MetaDiaria.enviar({ revisao: true });
 }
 
 // Cartas que já estavam atrasadas (venceram antes de hoje, não só "due

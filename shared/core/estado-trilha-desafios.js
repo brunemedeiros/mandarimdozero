@@ -268,6 +268,8 @@ async function loadStateAndRender(){
   if (window.Novidades && typeof window.Novidades.aoEntrar === 'function') window.Novidades.aoEntrar();
   // +N da aba Aluno > Revisão (cartões da professora) já com o progresso carregado.
   if (typeof muralApplyBadges === 'function') muralApplyBadges();
+  // Aba Metas: registro do dia do curso (banco, migration 186) e reenvio da fila do aparelho. Sem esperar: nunca atrasa a tela.
+  if (window.MetaDiaria && CURRENT_USER && typeof progressLoadedOk !== 'undefined' && progressLoadedOk) window.MetaDiaria.carregar();
 }
 
 function registerStudyToday(){
