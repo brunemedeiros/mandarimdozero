@@ -6,11 +6,10 @@ quais foram resolvidas, move essas para "Resolvidas" e acrescenta as novas.
 
 Formato de cada linha: `- [P-NNN] [desde DD/MM] [Severo já no ar | Severo corrigir antes de ligar | Médio | Leve] #PR · o problema · onde (arquivo:linha) · como conferir que foi resolvido`
 
-Atualizado em: 22/12
+Atualizado em: 23/12
 
 ## Conversa "Banco de Revisão" · https://claude.ai/code/session_01MbTyCoU1yEuwCeRkWS9maB
 - [P-033] [desde 28/11] [Leve] #546 · a 155 copia os motivos antigos mas não passa `teacher_cards_digest_prefs.frequency='semanal'` para `channels.cartoes_professora_semanal`: quem escolheu o semanal entre 26 e 27/11 pode ter perdido a escolha; não conferido na produção (CLAUDE.md diz que as tabelas antigas estão vazias) · `shared/supabase_migrations/155_cards_digest_anonymous_answers.sql:152-155` · resolvido quando a produção confirmar 0 linhas semanais
-- [P-189] [desde 19/12] [Severo já no ar] #718 (mesclado 19/12, site publicado) · a 185 (`review_bank_brought`, na produção) guarda quantas vezes a aluna viu cada item no estudo antigo e mostra à professora; nem a Política nem a Ajuda citam o "Trazer meu progresso" nem esse dado (grep por "trazer", "artifact", "estudo antigo": zero) · `shared/privacy-draft.js`, `ajuda/textos/politica.html` · resolvido quando a tabela de dados citar a contagem (e o documento do advogado for avisado) (o #718 já está no ar)
 - [P-190] [desde 19/12] [Médio] #718 · a contagem é enviada à professora sem a aluna confirmar: em "Conferir", se nenhum item entra no agendamento, `bankProgressSendSeen` já grava (só o "Cancelar" com itens não envia) e a janela não avisa que a professora vê isso · `shared/progresso-trazer.js` (`bankProgressStep2`, `if (!plan.enter.length) bankProgressSendSeen(plan)`), `progImp.safe`/`progImp.intro` em pt-BR e en · resolvido quando o envio só sair no clique dela e a janela disser que a professora vê
 - [P-191] [desde 19/12] [Médio] #718 · "Juntar fichas" (184) e "Mover item" (137) atualizam `bank_student_id` nas outras tabelas mas não em `review_bank_brought`: a caixa "Antes de trazer" e as etiquetas somem da ficha que ficou (dado não se perde) · `shared/review-bank.js:94-96` (leitura por `.eq('bank_student_id')`), `shared/supabase_migrations/184_*.sql:101-103`, `137_*.sql:102-104,147-148` · resolvido quando ler pelos `item_id` ou uma migration nova acompanhar o Juntar/Mover; conferir na produção se há linhas com `bank_student_id` diferente do item (o PR diz 0 linhas em 18/12)
 - [P-192] [desde 19/12] [Médio] #718 · na turma o mesmo item tem uma linha por membro (chave `item_id, student_id`) e o mapa `Object.fromEntries(br.data.map(r => [r.item_id, r.seen_before]))` fica só com uma delas: etiqueta e soma da caixa saem erradas (ex.: 5 e 3 viram 5 ou 3) · `shared/review-bank.js:356` · resolvido quando somar por item e houver teste com turma
@@ -22,6 +21,9 @@ Atualizado em: 22/12
 - [P-198] [desde 20/12] [Leve] #718 · o plano ainda diz que a mudança ganha janela de novidades, mas a decisão foi "sem janela" · `docs/banco-revisao-estudo-trazido-plano.md` (seção Site) · resolvido quando o texto for corrigido
 - [P-199] [desde 20/12] [Leve] #718 · a linha do "Estado atual" diz "no PR da branch `claude/revisao-diaria-p172-p173`", mas já é o PR #718 mesclado e publicado · `CLAUDE.md` (linha "Estudo antes de trazer") · resolvido quando disser "publicado pelo PR #718 (2026-12-19)"
 - [P-200] [desde 20/12] [Leve] #718 · o painel diz sempre "a aluna" em pt-BR e o inglês diz "her progress", mesmo para alunos homens · `shared/i18n/pt-BR-painel.js` e `shared/i18n/en-painel.js:1210-1214` · resolvido quando o texto usar forma neutra ("quem estudou", "their")
+- [P-210] [desde 23/12] [Severo já no ar] #735 · o texto novo da Política e da Ajuda diz "Não ficam guardadas datas", mas a 185 guarda `brought_at` (data em que a aluna trouxe, atualizada quando o número sobe); promessa de privacidade que o dado não cumpre · `shared/privacy-draft.js` (item "Estudo anterior trazido de fora do site"), `ajuda/textos/politica.html:20`, `shared/supabase_migrations/185_bank_brought_progress.sql:17,65` · resolvido quando o texto disser que guarda a data em que a aluna trouxe (não as datas em que estudou) ou a coluna deixar de existir; avisar o advogado
+- [P-211] [desde 23/12] [Médio] #735 · o texto liga a visão da professora ao "acompanhamento" e ao vínculo ativo, mas a regra de leitura de `review_bank_brought` só pede ser a professora dona (sem `teacher_link_is_active`): fim do vínculo não corta a leitura · `shared/supabase_migrations/185_bank_brought_progress.sql` (policy `review_bank_brought_teacher_select`), `shared/review-bank.js:94` · perguntar à Brune se a professora deve deixar de ver ao fim do vínculo (migration nova) ou se o texto basta
+- [P-212] [desde 23/12] [Leve] #735 · a linha "sem prazo automático, apagado com a conta" do mapa de fluxo não cita que o dado também some se a professora exclui o item do Banco (`on delete cascade` em `item_id`) · `shared/privacy-draft.js` (mapa de fluxo, linha das tabelas do Banco) · resolvido quando a frase citar isso ou a autora aceitar
 
 ## Conversa "Cadastro de alunos e Google Agenda" · https://claude.ai/code/session_01KTCF2mBzG2M8vbE4BSoP42
 - [P-183] [desde 18/12] [Médio] #713 · "Juntar" leva as aulas guardadas (`bank_student_id`) da ficha sem conta para a ficha que tem conta: essas aulas ficam sem `student_id`/`classroom_id` e a regra de acesso (138) só deixa editar aula de ficha arquivada sem conta; a professora não consegue mais editar assunto, presença ou competências delas (erro genérico) e `fetchTeacherFormerLogs` ainda as lista como "ex-alunos"; nenhum dado se perde · `shared/supabase_migrations/184_gcal_ordem_juntar_aulas_apagar.sql:136`, `shared/teacher-class-logs.js:86-95` · perguntar à Brune/conversa: no Juntar, quando a ficha que fica tem conta, passar `student_id` e zerar `bank_student_id` (migration nova); precisa conferir na produção quantas aulas já estão nesse estado
@@ -34,8 +36,6 @@ Atualizado em: 22/12
 - [P-177] [desde 16/12] [Leve] #696 · os links da política de cookies agora abrem em nova aba (`target=_blank rel=noopener`) sem avisar quem usa leitor de tela (WCAG G201); decisão pedida pela dona · `shared/consent.js:240`, `:256` e as 10 páginas · perguntar à Brune se quer um aviso (precisa de chave em pt-BR e en)
 
 ## Conversa "SEO etapa G" · https://claude.ai/code/session_01W7mkF4VxMp4kNexKeTRoHC
-- [P-202] [desde 20/12] [Leve] #719 · o "Estado atual" do CLAUDE.md ainda diz que a etapa G está "no PR #719 (aberto em 2026-12-19, ainda não mesclado)", mas ele foi mesclado e publicado em 19/12 · `CLAUDE.md` (linha "SEO do próprio app") · resolvido quando disser "publicada pelo PR #719"
-- [P-203] [desde 22/12] [Médio] #728 · `tests/animacoes/test_duracoes.js` falha (8/9): a gaveta nova tem transição com número solto, `.cmp-gaveta.cmp-saindo::backdrop` com `opacity 150ms ease` · `shared/compartilhar.css:19` · resolvido quando usar `var(--mov-toque, 160ms)` e o teste voltar a 9/9
 - [P-204] [desde 22/12] [Leve] #728 · o "Estado atual" do CLAUDE.md diz que a gaveta de compartilhar está "no PR #728 (aberto em 2026-12-21, ainda não mesclado)", mas ele foi mesclado em 21/12 · `CLAUDE.md` (linha "SEO do próprio app") · resolvido quando disser "publicada pelo PR #728"
 - [P-206] [desde 22/12] [Leve] #728 · o botão antigo "📱 QR code" de Amigos continua ao lado de "Convidar amigos", com janela e CSS próprios: agora há dois QR na mesma tela · `shared/friends.js:265` e `:1299` · perguntar à Brune se remove o botão antigo
 - [P-207] [desde 22/12] [Leve] #728 · a chave `tinvite.link.whatsapp` ficou sem uso nos catálogos; link longo no `wa.me/?text=` pode ser cortado pelo WhatsApp e, sem permissão de área de transferência, cai num `window.prompt` · `shared/i18n/pt-BR.js`, `shared/i18n/en.js`, `shared/compartilhar.js:~76` e `:~127` · resolvido quando a chave for apagada (o resto, a autora aceitar)
@@ -45,7 +45,6 @@ Atualizado em: 22/12
 - [P-208] [desde 22/12] [Leve] #734 (aberto) · a guarda `test_sem_repeticao.js` só roda à mão (a `main` só exige `campos-estado`) e só compara fr x zh; o `.btn-sm` do zh perdeu o comentário histórico ao ir para `shared/botoes-revisao.css` · `tests/css-comum/test_sem_repeticao.js:6-19` · resolvido quando a autora aceitar ou o teste entrar numa verificação obrigatória; conferir depois de mesclar
 
 ## Conversa "Revisão: cartão da trilha e hanzi" · https://claude.ai/code/session_01W7mkF7gHZTk8Z3zV6kcpcL
-- [P-209] [desde 22/12] [Leve] #727 (aberto) · o desenho do Hanzi Writer mede o quadro uma só vez; girar o celular com a escrita aberta deixa o desenho do tamanho antigo até o próximo caractere; no zh o Field de tradução segue marcado `lang:'pt-BR'` mesmo com texto em inglês (sem efeito visível) · `zh/app.js:2192`, `shared/core/revisao-cartoes.js` (`studyNoteRowForWord`) · resolvido quando medir de novo ao girar ou a autora aceitar; conferir depois de mesclar
 
 ## Conversa "Avaliação de Nielsen" · https://claude.ai/code/session_01W7mkF7g3vC2EzQzjY2by94
 
@@ -61,7 +60,6 @@ Atualizado em: 22/12
 - [P-163] [desde 15/12] [Leve] #689 · a limpeza da Parte 3 apagou a aula 731 (Rachel, 10/12) conferindo só assunto e presença (não `homework`/`notes`/`observations`/`skills`) e descartou a linha do Notion 643 por id fixo; não conferido na produção que a 643 era da "Aula 11 -" e que a aula 1222 manteve o vínculo do Notion · `docs/rollout-sql/2026-12-14-182-e-limpeza-aulas.sql:56-66` · resolvido quando a produção confirmar
 
 ## Conversa "Animações" (#714) · https://claude.ai/code/session_01W7mkF89QiFNr38n6yPKbfj
-- [P-188] [desde 18/12] [Leve] #714 · a luz do acerto pode tocar de novo se uma questão já respondida certa for reaberta (DOM novo com `.disabled .correct`) e a aluna tocar numa opção errada; não confirmado que alguma tela reabre assim · `shared/movimento.js:462-465` · resolvido quando ignorar clique em opção com `.disabled`
 
 ## Perguntas para a autora (não são de nenhuma conversa)
 - (03/12) #599: conferir no artifact (versão 83) se a chave de cada item do código `PBP1.` é igual a `review_bank_items.import_key` e se o artifact usa a mesma normalização e o mesmo carimbo (FNV-1a) de `bankProgressNorm`/`bankProgressHash`; senão o casamento pelo texto nunca casa. Também: quando o site `pt` nascer, `pt/index.html` precisa carregar `shared/progresso-trazer.js`.
@@ -73,6 +71,11 @@ Atualizado em: 22/12
 
 
 ## Resolvidas (ficam 7 dias e saem)
+- [P-189] resolvida em 23/12 · #735 · Política e Ajuda passaram a citar o Trazer meu progresso (restou a imprecisão das datas: P-210)
+- [P-188] resolvida em 23/12 · #737 · `shared/movimento.js` ignora clique em opção desativada
+- [P-202] resolvida em 23/12 · #719 · CLAUDE.md já diz "publicada pelo PR #719"
+- [P-203] resolvida em 23/12 · #728/#737 · `compartilhar.css` usa `var(--mov-menu-fecha, 150ms)`; `test_duracoes` 9/9
+- [P-209] resolvida em 23/12 · #727 · ResizeObserver + `updateDimensions` no quadro do hanzi; `test_quadro_playwright` 21/21
 - [P-181] resolvida em 22/12 · #729 · `updateAppIconCount` sai sem conta (`shared/core/revisao-decks.js:403`); `test_numero_no_icone` 43/43
 - (22/12) `tests/conquistas/test_playwright.js` falha 29/30 na `main` (já falhava antes); o #731 (aberto) conserta; `tests/menus-suspensos` voltou a 113/113 pelo #732
 - [P-107] [P-111] resolvidas em 21/12 · #670 · decisão da autora em 10/12: manter como está (registrado em `docs/historico/45-engajamento-4-semanas.md`, seção "177 e pendências P-107 a P-113"); não reabrir pelo código
