@@ -811,7 +811,7 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
   apagar uma aula leva o aviso junto.
 
 
-## 187_juntar_aula_da_conta_reler_erro (revisão diária de 2026-12-18: P-183, P-184, P-185, P-186; P-163 conferido de novo)
+## 188_juntar_aula_da_conta_reler_erro (revisão diária de 2026-12-18: P-183, P-184, P-185, P-186; P-163 conferido de novo)
 
 Número 187 porque outras conversas já gravaram `185_bank_brought_progress` (main) e `186_daily_goal_days` (Staging).
 - P-183: no "Juntar fichas", se a ficha que fica tem conta (ou ganha a da que sai), as aulas guardadas (`bank_student_id`, 138) das duas
@@ -824,7 +824,7 @@ Número 187 porque outras conversas já gravaram `185_bank_brought_progress` (ma
   (`_teacher_reread_waiting_report`); `_teacher_reread_waiting` continua sem retorno (aceite do convite). Tela: "Salvar" da ficha avisa
   `students.roster.err.refreshSave`; Juntar e Ligar já mostravam o aviso.
 - P-186: `tests/aulas-presenca/test_184.sql` ganhou a ordem real da releitura e "apagar não mexe no aviso de outra aula";
-  `test_187.sql` traz "aula levada pelo Juntar continua editável" (como professora logada, com a regra de acesso).
+  `test_188.sql` traz "aula levada pelo Juntar continua editável" (como professora logada, com a regra de acesso).
 - P-163 (2026-12-24, só leitura): linha 643 do Notion = "Aula 11 -", descartada, sem aula; aula 1222 ("Aula 11 - Leçon 3", 10/12)
   ligada à linha 644 e ao evento 3325; a 731 não existe.
 - Bases conferidas por hash (local = Staging = produção) em 2026-12-24: `merge_review_bank_students` e55f159f…,

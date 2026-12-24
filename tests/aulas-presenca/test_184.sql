@@ -68,7 +68,7 @@ select pg_temp.as_user('18400000-0000-0000-0000-0000000000a1'); set local role a
 insert into v values ('P162', (select google_calendar_delete_lesson(pg_temp.g('c@x:b2')::bigint)::text));
 reset role;
 insert into r select (pg_temp.g('P162')::jsonb ->> 'needs_confirm')::boolean and (pg_temp.g('P162')::jsonb ->> 'comments')::int = 1
-  and coalesce(pg_temp.g('P162')::jsonb ->> 'has_content', 'false') = 'false'   -- 187 (P-184): só o comentário, nada registrado
+  and coalesce(pg_temp.g('P162')::jsonb ->> 'has_content', 'false') = 'false'   -- 188 (P-184): só o comentário, nada registrado
   and exists (select 1 from teacher_class_logs where id = pg_temp.g('L2')::bigint), 'P-162: aula vazia com comentário no Mural pede confirmação';
 select pg_temp.as_user('18400000-0000-0000-0000-0000000000a1'); set local role authenticated;
 insert into v values ('P162B', (select google_calendar_delete_lesson(pg_temp.g('c@x:b2')::bigint, true)::text));
@@ -93,10 +93,10 @@ reset role;
 insert into r select (pg_temp.g('M0')::jsonb ->> 'lessons_moved')::int = 1, 'P-175: o ensaio do Juntar conta a aula guardada';
 insert into r select (pg_temp.g('M1')::jsonb ->> 'blocked') is null
   and not exists (select 1 from review_bank_students where id = pg_temp.g('SRC')::uuid)
-  -- a partir da 187 (P-183) a ficha que fica tem conta, então a aula passa a ser da conta; até a 184, da ficha que fica
+  -- a partir da 188 (P-183) a ficha que fica tem conta, então a aula passa a ser da conta; até a 184, da ficha que fica
   and exists (select 1 from teacher_class_logs where topic = 'Aula guardada' and teacher_id = '18400000-0000-0000-0000-0000000000a1'
                and (bank_student_id = pg_temp.g('DST')::uuid or (student_id = (select linked_student_id from review_bank_students where id = pg_temp.g('DST')::uuid) and bank_student_id is null))),
-  'P-175: juntar funciona e a aula passa para a ficha que fica (ou para a conta dela, desde a 187)';
+  'P-175: juntar funciona e a aula passa para a ficha que fica (ou para a conta dela, desde a 188)';
 
 -- P-174
 insert into r select pg_get_functiondef('public.gcal_retry_waiting(uuid)'::regprocedure) like '%order by event_id, id%', 'P-174: gcal_retry_waiting em ordem do id do evento';

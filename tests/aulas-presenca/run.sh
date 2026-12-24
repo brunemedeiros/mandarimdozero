@@ -119,10 +119,10 @@ $P aulas94 -f "$MIG/184_gcal_ordem_juntar_aulas_apagar.sql" >/dev/null
 psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_184.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
 for t in 117 133 134 138 173 176 181 182 183; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
 bash "$HERE/concorrencia_181/run.sh"
-# 187: Juntar com conta leva a aula para a conta (P-183), pergunta só com comentário (P-184), releitura devolve o erro (P-185).
-$P aulas94 -f "$MIG/187_juntar_aula_da_conta_reler_erro.sql" >/dev/null
-$P aulas94 -f "$MIG/187_juntar_aula_da_conta_reler_erro.sql" >/dev/null
-psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_187.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+# 188: Juntar com conta leva a aula para a conta (P-183), pergunta só com comentário (P-184), releitura devolve o erro (P-185).
+$P aulas94 -f "$MIG/188_juntar_aula_da_conta_reler_erro.sql" >/dev/null
+$P aulas94 -f "$MIG/188_juntar_aula_da_conta_reler_erro.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_188.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
 for t in 117 133 134 138 173 176 181 182 183 184; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
 # P-153: o resultado do script vale pelo texto inteiro, não pelo último comando.
 sleep 0.2

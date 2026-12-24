@@ -1,4 +1,9 @@
--- 187 (revisão diária de 2026-12-18): P-183, P-184 e P-185. Nenhum dado muda ao aplicar (na produção, 0 aulas no estado do P-183, conferido
+-- Rodar no SQL Editor: primeiro no Staging (ilfjzizjfcmhibkhwber), depois na produção (eigjocalzwamisgqilhg).
+-- É a migration shared/supabase_migrations/188_juntar_aula_da_conta_reler_erro.sql inteira; não muda nenhum dado.
+-- A última consulta mostra os códigos esperados: _teacher_reread_waiting 13cdf14b..., _teacher_reread_waiting_report 9f676f51...,
+-- google_calendar_delete_lesson aaa9fbb8..., merge_review_bank_students 3e7f4f87..., teacher_refresh_waiting d3a05786...
+begin;
+-- 188 (revisão diária de 2026-12-18): P-183, P-184 e P-185. Nenhum dado muda ao aplicar (na produção, 0 aulas no estado do P-183, conferido
 -- em 2026-12-24).
 -- P-183: "Juntar fichas" (merge_review_bank_students, base: 184): com conta na ficha que fica, a aula guardada vira aula da conta.
 -- P-184: "Apagar a aula" (google_calendar_delete_lesson, base: 184) devolve has_content: a pergunta muda quando só há comentário no Mural.
@@ -152,7 +157,7 @@ begin
   update public.notion_pages set manual_bank = dst.id where manual_bank = src.id;
   -- 184 (P-175): aulas guardadas da ficha que sai (aula de quem ainda não tinha conta, 138) passam para a ficha que fica.
   -- Antes, a ligação "restrict" da 138 impedia apagar a ficha e o "Juntar" falhava inteiro.
-  -- 187 (P-183): se a ficha que fica tem conta (ou vai ganhar a da que sai), a aula passa a ser da CONTA (student_id) e deixa de ser
+  -- 188 (P-183): se a ficha que fica tem conta (ou vai ganhar a da que sai), a aula passa a ser da CONTA (student_id) e deixa de ser
   -- "aula guardada" (bank_student_id nulo). A regra de acesso da 138 só deixa editar aula guardada de ficha arquivada e sem conta:
   -- sem isso, a aula levada pelo Juntar ficava travada. O aviso do Mural não nasce aqui (o gatilho só reage a assunto/dever novos).
   if eff_link is not null then
@@ -211,7 +216,7 @@ begin
   -- 184 (P-162): comentário de aluna no aviso da aula no Mural também pede confirmação (e sai junto com o aviso).
   select count(*) into v_comments from public.mural_comments c join public.mural_posts p on p.id = c.post_id
    where p.kind = 'lesson' and p.ref_id = l.id;
-  -- 187 (P-184): has_content diz se há algo além dos comentários, para a pergunta não falar em "assunto, presença..." à toa.
+  -- 188 (P-184): has_content diz se há algo além dos comentários, para a pergunta não falar em "assunto, presença..." à toa.
   if (v_has or v_comments > 0) and not p_confirm then
     return jsonb_build_object('needs_confirm', true, 'class_date', l.class_date, 'comments', v_comments, 'has_content', v_has);
   end if;
@@ -225,3 +230,8 @@ begin
 end $$;
 revoke execute on function public.google_calendar_delete_lesson(bigint, boolean) from public, anon;
 grant execute on function public.google_calendar_delete_lesson(bigint, boolean) to authenticated;
+commit;
+
+select p.proname, md5(regexp_replace(regexp_replace(pg_get_functiondef(p.oid), '--[^\n]*', '', 'g'), '\s+', '', 'g'))
+from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname in
+('merge_review_bank_students','google_calendar_delete_lesson','teacher_refresh_waiting','_teacher_reread_waiting','_teacher_reread_waiting_report') order by 1;

@@ -261,7 +261,7 @@ async function rosterSave(d, thenInvite){
       return;
     }
   }
-  // P-185: a releitura agora devolve o erro (187); a ficha já foi salva, então avisa só que as aulas guardadas não foram relidas.
+  // P-185: a releitura agora devolve o erro (188); a ficha já foi salva, então avisa só que as aulas guardadas não foram relidas.
   const rw = await supabaseClient.rpc('teacher_refresh_waiting');
   const rwErr = rw.error || (rw.data && rw.data.error);
   if (rwErr) console.error('Erro ao reler as aulas guardadas:', rwErr);

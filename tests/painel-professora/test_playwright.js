@@ -481,7 +481,7 @@ const PANEL_STUB = (who) => {
         return { toasts, perguntas, calls };
       });
       L('google (184/P-161): outra cópia ativa: avisa e não pergunta nem apaga', del184.toasts[0] === await ev(() => t('panel.gcal.otherCopyActive')) && del184.calls.join() === '601:false,602:false,603:false', del184);
-      L('google (187/P-184): só comentário no Mural: a pergunta não fala em "coisas registradas"',
+      L('google (188/P-184): só comentário no Mural: a pergunta não fala em "coisas registradas"',
         del184.perguntas[1] === await ev(() => t('panel.gcal.deleteLessonOnlyComments', { n: 1 }))
         && !del184.perguntas[1].includes(await ev(() => t('panel.gcal.deleteLessonText'))), del184);
       L('google (184/P-162): a pergunta diz quantos comentários do Mural somem; cancelar não apaga',

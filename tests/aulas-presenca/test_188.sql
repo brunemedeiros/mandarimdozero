@@ -1,4 +1,4 @@
--- 187 (P-183, P-185 e P-186 "aula levada pelo Juntar continua editável", revisão diária de 2026-12-18). Transação + ROLLBACK. Nomes inventados.
+-- 188 (P-183, P-185 e P-186 "aula levada pelo Juntar continua editável", revisão diária de 2026-12-18). Transação + ROLLBACK. Nomes inventados.
 begin;
 create temp table r(ok boolean, name text) on commit drop;
 grant all on r to public;
@@ -11,7 +11,7 @@ grant execute on function pg_temp.as_user(text) to public;
 create or replace function pg_temp.g(key text) returns text language sql as $$ select val from v where k = key $$;
 grant execute on function pg_temp.g(text) to public;
 
-insert into auth.users(id, email) values ('18500000-0000-0000-0000-0000000000a1','t187@x.invalid'), ('18500000-0000-0000-0000-0000000000c1','ivo187@x.invalid');
+insert into auth.users(id, email) values ('18500000-0000-0000-0000-0000000000a1','t188@x.invalid'), ('18500000-0000-0000-0000-0000000000c1','ivo188@x.invalid');
 insert into profiles(user_id, display_name) values ('18500000-0000-0000-0000-0000000000a1','Prof'), ('18500000-0000-0000-0000-0000000000c1','Ivo Lins') on conflict (user_id) do nothing;
 insert into account_roles(user_id, role) values ('18500000-0000-0000-0000-0000000000a1','teacher');
 insert into permission_catalog(key, kind, label_pt) values ('review_bank', 'bool', 'Banco') on conflict do nothing;
@@ -56,10 +56,10 @@ reset role;
 insert into r select pg_temp.g('ER')::jsonb ->> 'error' = 'reread_failed' and pg_temp.g('ER')::jsonb -> 'parts' = '["google"]'::jsonb,
   'P-185: falha no Google volta como reread_failed (parte google)';
 
--- P-184: o caso de verdade (aula vazia com comentário = has_content false) roda no test_184 depois da 187; aqui, que a função devolve o campo
+-- P-184: o caso de verdade (aula vazia com comentário = has_content false) roda no test_184 depois da 188; aqui, que a função devolve o campo
 insert into r select pg_get_functiondef('public.google_calendar_delete_lesson(bigint, boolean)'::regprocedure) like '%''has_content'', v_has%',
   'P-184: a pergunta de apagar diz se há algo além dos comentários';
 
 select case when ok then 'ok   ' else 'FALHOU ' end || name from r;
-select (select count(*) from r where ok) || '/' || (select count(*) from r) || ' verificações (187)';
+select (select count(*) from r where ok) || '/' || (select count(*) from r) || ' verificações (188)';
 rollback;
