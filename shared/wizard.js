@@ -380,7 +380,7 @@ function metasSemanaHTML(r){
     const label = metasDiaLabel(d.dia);
     const cls = `mj-dia is-${d.estado}${d.hoje ? ' is-today' : ''}${aberto && aberto.dia === d.dia ? ' is-open' : ''}`;
     const marca = `<span class="mj-dot" aria-hidden="true">${icone[d.estado] || ''}</span><span class="mj-dlabel" aria-hidden="true">${metasEsc(label)}</span>`;
-    if (d.futuro) return `<li class="${cls}"><span class="mj-dia-btn" aria-hidden="true">${marca}</span><span class="sr-only">${metasEsc(label)}</span></li>`;
+    if (d.futuro) return `<li class="${cls}"><span class="mj-dia-btn" aria-hidden="true">${marca}</span><span class="sr-only">${metasEsc(t('streakPop.dayFuture', { day: label }))}</span></li>`;
     const aria = `${label}${d.hoje ? ' (' + t('metas.day.today') + ')' : ''}: ${nomeEstado(d.estado)}. ${metasResumoDoDia(d, semMeta)}`;
     return `<li class="${cls}"${d.hoje ? ' aria-current="date"' : ''}><button type="button" class="mj-dia-btn" data-mj-dia="${d.dia}" aria-pressed="${aberto && aberto.dia === d.dia ? 'true' : 'false'}" aria-label="${metasEsc(aria)}">${marca}</button></li>`;
   }).join('');
@@ -392,7 +392,7 @@ function metasSemanaHTML(r){
     : `<p class="mj-dia-resumo mj-dia-dica">${metasEsc(t('metas.week.tapHint'))}</p>`;
   return `<ol class="mj-semana" aria-label="${metasEsc(t('metas.week.title'))}">${dias}</ol>
     <ul class="mj-legenda" aria-hidden="true">${legenda.map(([e, k]) => `<li class="is-${e}"><span class="mj-dot">${icone[e] || ''}</span>${metasEsc(t(k))}</li>`).join('')}</ul>
-    <div aria-live="polite">${resumoDia}</div>`;
+    <div class="mj-dia-resumo-caixa">${resumoDia}</div>`;
 }
 
 function metasHojeHTML(r){
@@ -442,6 +442,10 @@ function renderStudyPlanCard(){
   if (!subEl || !bodyEl) return;
   const goal = STATE.studyGoal;
   const { r, prazo, temMeta } = metasResumo();
+  // L1 (auditoria de acessibilidade, 2026-12-24): o cartão é redesenhado quando o banco responde; o foco do teclado volta para
+  // o mesmo botão (dia ou ação) em vez de cair no começo da página.
+  const focoAntes = metasFocoAtual(bodyEl);
+  if (focoAntes) setTimeout(() => metasDevolverFoco(bodyEl, focoAntes), 0);
   if (window.MetaDiaria && !METAS_UI.ouvindo){
     METAS_UI.ouvindo = true;
     // O banco respondeu ou a fila mudou: redesenha só se a aba Metas estiver aberta.
@@ -487,6 +491,27 @@ function renderStudyPlanCard(){
   maybeShowJornadaNovidade();
 }
 
+function metasFocoAtual(bodyEl){
+  const a = document.activeElement;
+  if (!a || !bodyEl.contains(a)) return null;
+  for (const attr of ['data-mj-dia', 'data-mj-acao']) if (a.hasAttribute(attr)) return { attr, valor: a.getAttribute(attr) };
+  if (a.id) return { attr: 'id', valor: a.id };
+  return null;
+}
+function metasDevolverFoco(bodyEl, f){
+  if (document.activeElement && document.activeElement !== document.body) return; // o foco não se perdeu, ou a pessoa já foi para outro lugar
+  const el = [...bodyEl.querySelectorAll('[' + f.attr + ']')].find(e => e.getAttribute(f.attr) === f.valor);
+  if (el) el.focus({ preventScroll: true });
+}
+// L2 (2026-12-24): uma região de aviso só, criada uma vez fora do corpo redesenhado; o resumo do dia tocado é escrito nela.
+function metasAnunciar(texto){
+  const card = document.getElementById('study-plan-card');
+  if (!card) return;
+  let el = document.getElementById('mj-anuncio');
+  if (!el){ el = document.createElement('div'); el.id = 'mj-anuncio'; el.className = 'sr-only'; el.setAttribute('aria-live', 'polite'); card.appendChild(el); }
+  el.textContent = '';
+  setTimeout(() => { el.textContent = texto; }, 60);
+}
 function metasLigarDias(bodyEl){
   bodyEl.querySelectorAll('[data-mj-dia]').forEach(b => b.addEventListener('click', () => {
     const dia = b.getAttribute('data-mj-dia');
@@ -494,6 +519,8 @@ function metasLigarDias(bodyEl){
     renderStudyPlanCard();
     const again = document.querySelector(`[data-mj-dia="${dia}"]`);
     if (again) again.focus({ preventScroll: true });
+    const resumo = document.querySelector('#study-plan-body .mj-dia-resumo');
+    if (resumo) metasAnunciar(resumo.textContent.trim());
   }));
 }
 

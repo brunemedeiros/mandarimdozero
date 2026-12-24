@@ -73,8 +73,8 @@
 .tpop-sec-aside{ font-size:12.5px; color: var(--ink-soft); font-weight:700; }
 
 /* Semana (seg a dom) */
-.tpop-week{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; }
-.tpop-day{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+.tpop-week{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px; }
+.tpop-day{ display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; }
 .tpop-dot{
   width:32px; height:32px; border-radius:50%; box-sizing:border-box; display:flex; align-items:center; justify-content:center;
   border:2px solid var(--paper-line); background: var(--paper); font-size:15px; font-weight:900;
@@ -86,7 +86,7 @@
 .tpop-day.is-vazio:not(.is-future) .tpop-dot{ border-style:dashed; background:transparent; border-color: color-mix(in srgb, var(--ink-soft) 80%, transparent); }
 .tpop-day.is-future .tpop-dot{ border-style:dashed; background:transparent; border-color: color-mix(in srgb, var(--ink-soft) 80%, transparent); }
 .tpop-day.is-today .tpop-dot{ box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--brand-fill); }
-.tpop-dlabel{ font-size:11.5px; font-weight:700; color: var(--ink-soft); }
+.tpop-dlabel{ font-size:11.5px; font-weight:700; color: var(--ink-soft); max-width:100%; overflow-wrap:anywhere; text-align:center; }
 .tpop-day.is-today .tpop-dlabel{ color: var(--seal-red-dark); font-weight:900; }
 .tpop-day.is-future .tpop-dlabel{ opacity:.75; }
 

@@ -101,7 +101,7 @@ function showStreakCelebration(){
     <div class="streak-day-item is-${d.kind} ${d.done ? 'done' : ''} ${d.isToday ? 'today' : ''} ${d.isFuture ? 'future' : ''}" data-kind="${d.kind}">
       <div class="streak-day-circle" aria-hidden="true">${d.kind === 'fogo' ? '🔥' : (d.kind === 'check' ? '✓' : '')}</div>
       <div class="streak-day-label" aria-hidden="true">${d.label}</div>
-      <span class="sr-only">${escapeHtmlSafe(d.kind === 'fogo' ? t('streakPop.dayInStreak', { day: d.label }) : (d.kind === 'check' ? t('streakPop.dayStudied', { day: d.label }) : d.label))}</span>
+      <span class="sr-only">${escapeHtmlSafe(d.kind === 'fogo' ? t('streakPop.dayInStreak', { day: d.label }) : (d.kind === 'check' ? t('streakPop.dayStudied', { day: d.label }) : t(d.isFuture ? 'streakPop.dayFuture' : 'streakPop.dayNoStudy', { day: d.label })))}</span>
     </div>
   `).join('');
   // Avisos "+N XP" que ainda estavam na tela não ficam empilhados por cima da janela (Etapa 6).

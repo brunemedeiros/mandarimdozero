@@ -362,7 +362,7 @@
       '<span class="tpop-sec-aside">' + esc(t('streakPop.weekCount', { n: k })) + '</span></div><ol class="tpop-week" aria-labelledby="streak-pop-week">' +
       days.map(function(d){
         var label = dayLabel(d.jsDay);
-        var aria = d.kind === 'fogo' ? t('streakPop.dayInStreak', { day: label }) : (d.kind === 'check' ? t('streakPop.dayStudied', { day: label }) : label);
+        var aria = d.kind === 'fogo' ? t('streakPop.dayInStreak', { day: label }) : (d.kind === 'check' ? t('streakPop.dayStudied', { day: label }) : t(d.future ? 'streakPop.dayFuture' : 'streakPop.dayNoStudy', { day: label }));
         return '<li class="tpop-day is-' + d.kind + (d.done ? ' is-done' : '') + (d.today ? ' is-today' : '') + (d.future ? ' is-future' : '') + '"' +
           (d.today ? ' aria-current="date"' : '') + ' data-day="' + d.key + '" data-kind="' + d.kind + '"><span class="tpop-dot" aria-hidden="true">' + (d.kind === 'fogo' ? '🔥' : (d.kind === 'check' ? '✓' : '')) + '</span>' +
           '<span class="tpop-dlabel" aria-hidden="true">' + esc(label) + '</span><span class="sr-only">' + esc(aria) + '</span></li>';

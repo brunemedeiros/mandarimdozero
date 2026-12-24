@@ -389,6 +389,8 @@ window.I18N_CATALOG['pt-BR'] = {
   'streakPop.weekCount': '{n} de 7 dias com estudo',
   'streakPop.dayStudied': '{day}: dia estudado',
   'streakPop.dayInStreak': '{day}: na sequência atual',
+  'streakPop.dayNoStudy': '{day}: sem estudo',
+  'streakPop.dayFuture': '{day}: ainda não chegou',
   'streakPop.best': 'Maior sequência',
   'streakPop.bestNow': 'é agora!',
   'streakPop.days': { one: '{n} dia', other: '{n} dias' },

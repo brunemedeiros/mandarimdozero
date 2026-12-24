@@ -371,6 +371,8 @@ window.I18N_CATALOG['en'] = {
   'streakPop.weekCount': '{n} of 7 days with study', // ALTA
   'streakPop.dayStudied': '{day}: studied', // ALTA
   'streakPop.dayInStreak': '{day}: part of your current streak', // ALTA
+  'streakPop.dayNoStudy': '{day}: no study', // ALTA
+  'streakPop.dayFuture': '{day}: not here yet', // ALTA
   'streakPop.best': 'Longest streak', // ALTA
   'streakPop.bestNow': 'that’s now!', // ALTA
   'streakPop.days': { one: '{n} day', other: '{n} days' }, // ALTA
