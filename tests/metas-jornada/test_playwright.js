@@ -6,8 +6,9 @@
 // 7/7 comemora uma vez só (e sem confete com movimento reduzido); janela de novidades uma vez; fr e zh iguais; inglês sem português;
 // sem rolagem lateral nem texto cortado em 320 a 1280 px; todo dia sem estudo tracejado e etiqueta "Em andamento" com 4,5:1 (2026-12-24). Com SHOTS=<pasta> grava as capturas da prévia (claro e escuro,
 // iPhone SE 375, iPhone 16 Pro Max 440 e computador 1280).
-// Stub de lógica (o único): dailyReviewDoneForGoal é trocada por window.__revisao, para o teste escolher se a revisão de hoje
-// está feita (sem cartões, o site conta a revisão como feita; essa regra tem teste próprio em tests/metas-wizard/).
+// Stub de lógica (o único): dailyReviewDoneForGoal e dailyReviewEffective são trocadas por window.__revisao (e a fila nunca está
+// vazia), para o teste escolher se a revisão de hoje está feita. A regra da fila vazia (opção A, 2026-12-24) tem teste próprio em
+// tests/metas-jornada/test_revisao_automatica_playwright.js.
 // Rodar: node tests/metas-jornada/test_playwright.js   (ou SHOTS=/caminho node ...)
 const { chromium } = require(require.resolve('playwright', { paths: [process.env.NODE_PATH || '/opt/node22/lib/node_modules'] }));
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -111,6 +112,8 @@ async function abrir(browser, base, app, o){
   // escolher o estado de hoje, troca a regra e apaga só o registro de HOJE (banco imitado, memória e fila do aparelho).
   await page.evaluate(({ theme, hojeDia }) => {
     document.documentElement.setAttribute('data-theme', theme); dailyReviewDoneForGoal = () => !!window.__revisao;
+    // Opção A (2026-12-24): a tela lê a revisão efetiva e a fila vazia separadas; o teste escolhe a revisão por __revisao e a fila nunca está vazia aqui.
+    dailyReviewEffective = () => !!window.__revisao; dailyNothingToReview = () => false;
     const T = MetaDiaria._teste, c = T.cursoAtual();
     delete window.__BANCO[c + '|' + hojeDia]; localStorage.setItem('__banco_teste', JSON.stringify(window.__BANCO));
     localStorage.removeItem(T.chaveFila(CURRENT_USER.id, c));

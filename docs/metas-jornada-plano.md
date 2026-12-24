@@ -184,7 +184,7 @@ A fase 2 (tela) lê **só** `MetaDiaria.resumo({ revisaoHoje, licoesFaltando, pr
   estudo e neutro sem estudo (sem "parcial"), círculo "N de 7 dias com estudo", sem previsão, botão "Defina sua meta
   diária →". Nunca aparece "incompleta". Dia gravado com meta 0 também é `sem-meta`.
 - **Meta trocada:** dias passados pela meta gravada no dia (`goal`, seção 3.1). Hoje pela meta atual.
-- **Fila de revisão vazia hoje:** revisão conta como feita (regra que já existe em `dailyReviewDoneForGoal`); grava a revisão do dia.
+- **Fila de revisão vazia hoje** (opção A da dona, 2026-12-24; antes: "conta como feita e grava"): a linha Revisão mostra "nada para revisar hoje" (no chip, "nada hoje"); ela completa a meta e vai ao banco só quando o dia já tem pelo menos 1 lição. Sozinha não é estudo: abrir o site sem fazer nada deixa o dia tracejado e "0 de N+1". Regra em `MetaDiaria.revisaoDoDia`; testes em `tests/metas-jornada/test_calculo.js` (MI) e `test_revisao_automatica_playwright.js`.
 - **Virada do dia com a aba aberta:** recalcula ao reabrir a aba Metas.
 - **Fuso:** `todayStr()` (dia local), igual ao resto do site.
 

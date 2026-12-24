@@ -337,6 +337,88 @@ function navegador(opts) {
     caso('F13 fila vazia não trava os envios seguintes', srv.linhas['u-a|frances|' + HOJE] && igual(srv.linhas['u-a|frances|' + HOJE].lesson_keys, ['A1-1/a']));
   }
 
+  // ---------- MI: meta individual (1, 2 ou 3 lições) e revisão automática (opção A da dona, 2026-12-24) ----------
+  // Revisão automática = fila de hoje vazia e nenhum cartão revisado: completa a meta, mas sozinha não é estudo.
+  {
+    caso('MI0 revisaoDoDia: efetiva conta; fila vazia só conta com lição; nada = não conta',
+      M.revisaoDoDia({ efetiva: true, nadaParaRevisar: false, licoes: 0 }).conta === true
+      && M.revisaoDoDia({ efetiva: false, nadaParaRevisar: true, licoes: 0 }).conta === false
+      && M.revisaoDoDia({ efetiva: false, nadaParaRevisar: true, licoes: 1 }).conta === true
+      && M.revisaoDoDia({ efetiva: false, nadaParaRevisar: false, licoes: 3 }).conta === false
+      && M.revisaoDoDia({ efetiva: true, nadaParaRevisar: true, licoes: 0 }).automatica === false
+      && M.revisaoDoDia({ efetiva: false, nadaParaRevisar: true, licoes: 0 }).automatica === true);
+    const hojeCom = (meta, licoes, o) => {
+      const chaves = Array.from({ length: licoes }, (_, i) => 'A1-1/l' + i);
+      const b = navegador({ state: { studyGoal: { dailyLessonsGoal: meta }, daily: { lessonsForGoal: licoes, goalCountedLessonKeys: chaves }, activityLog: licoes ? { [HOJE]: 5 } : {}, dailyLessonsLog: {} } });
+      return b.MD.resumo(o);
+    };
+    const dHoje = (r) => r.semana.dias.find(d => d.hoje);
+    for (const meta of [1, 2, 3]) {
+      const T = meta + 1;
+      // ausência total de atividade, fila vazia: nada pinta, 0 etapas, "nada para revisar hoje"
+      let r = hojeCom(meta, 0, { revisaoHoje: false, nadaParaRevisar: true });
+      caso(`MI meta ${meta}: só abriu o site (fila vazia) = não iniciado, 0 de ${T}, nada para revisar`,
+        r.meta === meta && dHoje(r).estado === 'vazio' && r.hoje.revisao === false && r.hoje.nadaParaRevisar === true
+        && r.hoje.etapas.feitas === 0 && r.hoje.etapas.total === T && r.hoje.etapas.status === 'nao-iniciada' && r.semana.comEstudo === 0, { e: r.hoje.etapas, d: dHoje(r).estado });
+      // ausência total de atividade, com cartões para revisar: não iniciado, "a fazer"
+      r = hojeCom(meta, 0, { revisaoHoje: false, nadaParaRevisar: false });
+      caso(`MI meta ${meta}: nada feito com cartões para revisar = não iniciado, revisão a fazer`,
+        dHoje(r).estado === 'vazio' && r.hoje.revisao === false && r.hoje.nadaParaRevisar === false && r.hoje.etapas.feitas === 0);
+      // revisão efetiva sem lição: parcial, 1 de T
+      r = hojeCom(meta, 0, { revisaoHoje: true, nadaParaRevisar: true });
+      caso(`MI meta ${meta}: revisão efetiva sem lição = parcial, 1 de ${T}`,
+        dHoje(r).estado === 'parcial' && r.hoje.revisao === true && r.hoje.nadaParaRevisar === false && r.hoje.etapas.feitas === 1 && r.hoje.etapas.status === 'em-andamento');
+      // revisão efetiva + lições da meta: completo
+      r = hojeCom(meta, meta, { revisaoHoje: true, nadaParaRevisar: false });
+      caso(`MI meta ${meta}: ${meta} lição(ões) + revisão efetiva = completo, ${T} de ${T}`,
+        dHoje(r).estado === 'completo' && r.hoje.etapas.feitas === T && r.hoje.etapas.status === 'concluida');
+      for (let k = 1; k <= meta; k++) {
+        // k lições, fila vazia (revisão automática conta porque há lição)
+        r = hojeCom(meta, k, { revisaoHoje: false, nadaParaRevisar: true });
+        const esperado = k >= meta ? 'completo' : 'parcial';
+        caso(`MI meta ${meta}: ${k} lição(ões) + fila vazia = ${esperado}, ${k + 1} de ${T}`,
+          dHoje(r).estado === esperado && r.hoje.revisao === true && r.hoje.nadaParaRevisar === true && r.hoje.etapas.feitas === k + 1
+          && r.hoje.etapas.status === (k >= meta ? 'concluida' : 'em-andamento'), { e: r.hoje.etapas, d: dHoje(r).estado });
+        // k lições, com cartões e sem revisar: parcial (nunca completo), k de T
+        r = hojeCom(meta, k, { revisaoHoje: false, nadaParaRevisar: false });
+        caso(`MI meta ${meta}: ${k} lição(ões) sem revisar (com cartões) = parcial, ${k} de ${T}`,
+          dHoje(r).estado === 'parcial' && r.hoje.revisao === false && r.hoje.etapas.feitas === k && r.hoje.etapas.proximaAcao === (k < meta ? 'licao' : 'revisao'));
+      }
+      // mais lições que a meta: conta só até a meta nas etapas
+      r = hojeCom(meta, meta + 2, { revisaoHoje: false, nadaParaRevisar: true });
+      caso(`MI meta ${meta}: lições além da meta não passam de ${T} de ${T}`, r.hoje.etapas.feitas === T && dHoje(r).estado === 'completo');
+    }
+    caso('MI sem meta: só abriu o site (fila vazia) não vira "estudo" hoje', (() => {
+      const r = hojeCom(0, 0, { revisaoHoje: false, nadaParaRevisar: true }); return r.semMeta && dHoje(r).estado === 'vazio' && r.semana.comEstudo === 0;
+    })());
+    caso('MI sem meta: revisão efetiva vira "estudo" hoje', (() => {
+      const r = hojeCom(0, 0, { revisaoHoje: true, nadaParaRevisar: false }); return r.semMeta && dHoje(r).estado === 'estudo';
+    })());
+  }
+  // MI-goal: o campo goal do dia guarda a meta que valia NAQUELE dia; trocar a meta depois não repinta os dias passados.
+  {
+    const srv = servidorFalso();
+    const ontem = M.somaDias(HOJE, -1), anteontem = M.somaDias(HOJE, -2);  // terça e segunda
+    srv.rpc('u-a', 'record_daily_goal', { p_course_key: 'frances', p_day: anteontem, p_lesson_keys: ['A1-1/a'], p_review: true, p_goal: 1 }); // meta 1 cumprida
+    srv.rpc('u-a', 'record_daily_goal', { p_course_key: 'frances', p_day: ontem, p_lesson_keys: ['A1-1/a', 'A1-1/b'], p_review: true, p_goal: 3 }); // meta 3: 2 de 3
+    for (const atual of [1, 2, 3]) {
+      const b = navegador({ srv, state: { studyGoal: { dailyLessonsGoal: atual }, daily: { lessonsForGoal: 0, goalCountedLessonKeys: [] }, activityLog: {}, dailyLessonsLog: {} } });
+      await b.MD.carregar();
+      const r = b.MD.resumo({ revisaoHoje: false, nadaParaRevisar: true });
+      const seg = r.semana.dias.find(d => d.dia === anteontem), ter = r.semana.dias.find(d => d.dia === ontem);
+      caso(`MI-goal meta atual ${atual}: segunda (meta 1 gravada) completo e terça (meta 3 gravada, 2 lições) parcial`,
+        seg.meta === 1 && seg.estado === 'completo' && ter.meta === 3 && ter.estado === 'parcial' && r.meta === atual, { seg, ter });
+    }
+    // Meta trocada no MESMO dia: o banco guarda a maior (decisão B5 do plano). Fica registrado aqui como está hoje.
+    const b = navegador({ srv: servidorFalso(), state: { studyGoal: { dailyLessonsGoal: 2 }, daily: { lessonsForGoal: 0, goalCountedLessonKeys: [] }, activityLog: {}, dailyLessonsLog: {} } });
+    b.MD.enviar({ licoes: ['A1-1/a'] }); await b.MD.esvaziarFila();
+    b.ctx.STATE.studyGoal.dailyLessonsGoal = 1; b.ctx.STATE.daily = { lessonsForGoal: 1, goalCountedLessonKeys: ['A1-1/a'] };
+    b.MD.enviar({ revisao: true }); await b.MD.esvaziarFila();
+    const linha = b.srv.linhas['u-a|frances|' + HOJE];
+    const r = b.MD.resumo({ revisaoHoje: false, nadaParaRevisar: true });
+    caso('MI-goal mesmo dia (meta 2 -> 1): banco guarda 2 (a maior), hoje a tela usa a meta atual 1', linha.goal === 2 && r.meta === 1 && r.hoje.etapas.total === 2, { linha, meta: r.meta });
+  }
+
   // ---------- U: união igual à do banco ----------
   {
     let semPerda = true, ordem = true, repete = true;

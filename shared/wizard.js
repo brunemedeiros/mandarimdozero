@@ -353,7 +353,7 @@ function metasResumo(){
   const faltando = temMeta && goal.levels && goal.levels.length ? estimateLessonsRemainingForLevels(goal.levels) : 0;
   const prazo = temMeta ? estimateCompletionDate(faltando, goal.days || {}, goal.dailyLessonsGoal) : null;
   const r = window.MetaDiaria
-    ? window.MetaDiaria.resumo({ revisaoHoje: dailyReviewDoneForGoal(), licoesFaltando: faltando, prazo: prazo ? window.MetaDiaria.diaDe(prazo) : null })
+    ? window.MetaDiaria.resumo({ revisaoHoje: dailyReviewEffective(), nadaParaRevisar: dailyNothingToReview(), licoesFaltando: faltando, prazo: prazo ? window.MetaDiaria.diaDe(prazo) : null })
     : null;
   return { r, prazo, temMeta };
 }
@@ -408,7 +408,7 @@ function metasHojeHTML(r){
       <div class="mj-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${e.total}" aria-valuenow="${e.feitas}" aria-label="${metasEsc(tp('metas.today.steps', e.total, { done: e.feitas, total: e.total }))}"><div class="mj-barra-fill" style="width:${pct}%"></div></div>
       <ul class="mj-etapas">
         ${linha(licoesOk, '📘', t(r.meta === 1 ? 'wizard.chip.lesson' : 'wizard.chip.lessons'), `${Math.min(r.hoje.licoes, r.meta)}/${r.meta}${licoesOk ? ' ✓' : ''}`)}
-        ${linha(r.hoje.revisao, '🔁', t('wizard.chip.review'), r.hoje.revisao ? '✓' : t('wizard.chip.reviewTodo'))}
+        ${linha(r.hoje.revisao, '🔁', t('wizard.chip.review'), r.hoje.nadaParaRevisar ? t('metas.today.nothingToReview') : (r.hoje.revisao ? '✓' : t('wizard.chip.reviewTodo')))}
       </ul>
       ${acao}
     </section>`;
@@ -536,14 +536,17 @@ function renderDailyGoalChip(){
   const pct = Math.min(100, Math.round((done / goal) * 100));
   const lessonsOk = done >= goal;
   // Meta = lições + revisão (decisão da autora, 2026-12-04): a revisão do dia conta feita com uma sessão de qualquer
-  // tamanho hoje, ou quando não há nada para revisar hoje (dailyReviewDoneForGoal).
+  // tamanho hoje, ou quando não há nada para revisar hoje E já tem lição no dia (opção A, 2026-12-24: só abrir o site não é estudo).
+  const nothingToReview = dailyNothingToReviewOnly();
   const reviewOk = dailyReviewDoneForGoal();
   const reached = lessonsOk && reviewOk;
-  // Revisão do dia feita (também quando não há nada para revisar hoje): vai para o registro do curso no banco (repetir não duplica).
+  // Revisão do dia que conta: vai para o registro do curso no banco (repetir não duplica). Fila vazia sem lição não vai.
   if (reviewOk && window.MetaDiaria) window.MetaDiaria.enviar({ revisao: true });
+  // No chip o espaço é curto (no celular "nada para revisar hoje" cortava): texto curto na tela, completo no leitor de tela.
+  const reviewValue = nothingToReview ? t('wizard.chip.reviewNothing') : (reviewOk ? '✓' : t('wizard.chip.reviewTodo'));
   chip.style.display = 'flex';
   chip.classList.toggle('done', reached);
-  chip.setAttribute('aria-label', tp('wizard.chip.aria', goal, { done, goal, review: t(reviewOk ? 'wizard.chip.reviewDoneWord' : 'wizard.chip.reviewTodo') }));
+  chip.setAttribute('aria-label', tp('wizard.chip.aria', goal, { done, goal, review: nothingToReview ? t('metas.today.nothingToReview') : t(reviewOk ? 'wizard.chip.reviewDoneWord' : 'wizard.chip.reviewTodo') }));
   chip.innerHTML = `
     <span class="daily-goal-chip-icon" aria-hidden="true">🎯</span>
     <div class="daily-goal-chip-body" aria-hidden="true">
@@ -554,7 +557,7 @@ function renderDailyGoalChip(){
           <div class="daily-goal-chip-track"><div class="daily-goal-chip-fill" style="width:${pct}%"></div></div>
         </div>
         <div class="daily-goal-chip-part${reviewOk ? ' ok' : ''}" data-part="review">
-          <div class="daily-goal-chip-part-label">🔁 ${t('wizard.chip.review')} <span class="daily-goal-chip-part-value">${reviewOk ? '✓' : t('wizard.chip.reviewTodo')}</span></div>
+          <div class="daily-goal-chip-part-label">🔁 ${t('wizard.chip.review')} <span class="daily-goal-chip-part-value">${reviewValue}</span></div>
           <div class="daily-goal-chip-track"><div class="daily-goal-chip-fill" style="width:${reviewOk ? 100 : 0}%"></div></div>
         </div>
       </div>
@@ -608,15 +611,30 @@ function maybeShowJornadaNovidade(){
   }, 900);
 }
 
-// Revisão do dia feita para a meta: pelo menos um cartão revisado hoje (registerDailyReviewCard), ou nenhum cartão para
-// hoje na Revisão (mesma fila do "Estudar tudo (N)"). Sem cartão nenhum ainda (conta nova antes da 1ª lição) também conta.
-function dailyReviewDoneForGoal(){
+// Revisão do dia para a meta (opção A da dona, 2026-12-24; regra em MetaDiaria.revisaoDoDia):
+// - efetiva: pelo menos um cartão revisado hoje (registerDailyReviewCard);
+// - nada para revisar: nenhum cartão para hoje na Revisão (mesma fila do "Estudar tudo (N)"; conta nova sem cartão também);
+// - conta para a meta: efetiva, ou nada para revisar COM pelo menos uma lição hoje. Sozinha, a fila vazia não é estudo.
+function dailyReviewEffective(){
   ensureDailyBucket();
-  if ((Number(STATE.daily.reviewsDone) || 0) > 0) return true;
+  return (Number(STATE.daily.reviewsDone) || 0) > 0;
+}
+function dailyNothingToReview(){
   try {
     if (typeof getStudyQueue !== 'function' || typeof eligibleReviewPool !== 'function') return false;
     return getStudyQueue(eligibleReviewPool(), { scope: 'due', newCardsLimit: STATE.studySettings.newCardsPerDay }).length === 0;
   } catch (e) { return false; }
+}
+// Fila vazia e nenhum cartão revisado hoje: a linha "Revisão" mostra "nada para revisar hoje".
+function dailyNothingToReviewOnly(){ return !dailyReviewEffective() && dailyNothingToReview(); }
+function dailyReviewDoneForGoal(){
+  ensureDailyBucket();
+  const efetiva = dailyReviewEffective();
+  const licoes = Number(STATE.daily.lessonsForGoal) || 0;
+  if (window.MetaDiaria && typeof window.MetaDiaria.revisaoDoDia === 'function'){
+    return window.MetaDiaria.revisaoDoDia({ efetiva, nadaParaRevisar: !efetiva && dailyNothingToReview(), licoes }).conta;
+  }
+  return efetiva || (licoes > 0 && dailyNothingToReview());
 }
 
 // Plano escolhido na entrada (index.html, askStudyPlanThenProceed): grava a meta e a trava neste curso, uma vez só e

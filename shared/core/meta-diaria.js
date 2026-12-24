@@ -134,6 +134,15 @@
   // Frase da semana (tabela aprovada pela autora): 7 perfeita, 4 a 6 boa, 1 a 3 cada dia conta, 0 começar hoje.
   function fraseDaSemana(completos) { return completos >= 7 ? 'perfeita' : completos >= 4 ? 'boa' : completos >= 1 ? 'cadaDia' : 'comecar'; }
 
+  // Revisão do dia para a meta (opção A da dona, 2026-12-24). efetiva = revisou pelo menos um cartão hoje; nadaParaRevisar = a fila
+  // de hoje está vazia. A revisão vazia ("automática") completa a meta, mas sozinha NÃO é estudo: só conta quando há pelo menos
+  // uma lição no dia. Assim abrir o site sem fazer nada não pinta o dia nem vai para o banco. Vale para meta de 1, 2 ou 3 lições.
+  function revisaoDoDia(o) {
+    o = o || {};
+    var efetiva = !!o.efetiva, automatica = !efetiva && !!o.nadaParaRevisar;
+    return { conta: efetiva || (automatica && (Number(o.licoes) || 0) > 0), automatica: automatica, efetiva: efetiva };
+  }
+
   // Etapas de hoje: meta N lições + 1 revisão = N+1 etapas (Q7). Próxima ação: lição antes da revisão (Q6).
   function etapasDeHoje(meta, licoes, revisao) {
     meta = Number(meta) || 0; licoes = Number(licoes) || 0;
@@ -173,7 +182,7 @@
     CHAVE_LICAO: CHAVE_LICAO, CHAVE_CURSO: CHAVE_CURSO, DIAS_LIDOS: DIAS_LIDOS, MAX_POR_ENVIO: MAX_POR_ENVIO,
     diaDe: diaDe, somaDias: somaDias, diferencaDias: diferencaDias, segundaDe: segundaDe, semanaSegDom: semanaSegDom,
     chavesValidas: chavesValidas, juntarLinha: juntarLinha, mapaDeLinhas: mapaDeLinhas, filaComPedido: filaComPedido, filaSemEnviado: filaSemEnviado,
-    estadoDoDia: estadoDoDia, infoDoDia: infoDoDia, montarSemana: montarSemana, fraseDaSemana: fraseDaSemana,
+    estadoDoDia: estadoDoDia, infoDoDia: infoDoDia, revisaoDoDia: revisaoDoDia, montarSemana: montarSemana, fraseDaSemana: fraseDaSemana,
     etapasDeHoje: etapasDeHoje, previsaoRitmo: previsaoRitmo, precisaReservar: precisaReservar
   };
 
@@ -320,7 +329,8 @@
   }
 
   // CONTRATO DA TELA (fase 2 lê só isto; documentado em docs/metas-jornada-plano.md, seção 4.4).
-  // opts: { revisaoHoje: bool (dailyReviewDoneForGoal()), licoesFaltando, prazo: 'AAAA-MM-DD'|null }
+  // opts: { revisaoHoje: bool (revisou cartão hoje, ou revisão já contada), nadaParaRevisar: bool (fila de hoje vazia),
+  //         licoesFaltando, prazo: 'AAAA-MM-DD'|null }. A fila vazia só conta como revisão com lição no dia (revisaoDoDia).
   function resumo(opts) {
     opts = opts || {};
     var S = g('STATE') || {}, hoje = hojeStr(), curso = cursoAtual(), u = usuario();
@@ -334,6 +344,9 @@
     var registrados = (c.linhas || []).map(function (r) { return String(r.day).slice(0, 10); }).filter(function (d) { return !desde || d >= desde; }).sort();
     var hojeLocal = { licoes: Number(daily.lessonsForGoal) || 0, chaves: chavesHoje, revisao: !!opts.revisaoHoje };
     var ctx = { hoje: hoje, linhas: linhas, espelho: espelhoDoCurso(), metaAtual: meta, hojeLocal: hojeLocal, primeiroRegistro: registrados[0] || (fila.length ? fila[0].dia : null) };
+    // Lições de hoje (aparelho + banco) decidem se a fila vazia conta como revisão (opção A).
+    var revHoje = revisaoDoDia({ efetiva: !!opts.revisaoHoje, nadaParaRevisar: !!opts.nadaParaRevisar, licoes: infoDoDia(hoje, ctx).licoes });
+    hojeLocal.revisao = revHoje.conta;
     var semana = montarSemana(ctx);
     var hojeInfo = semana.dias.filter(function (d) { return d.hoje; })[0];
     return {
@@ -341,7 +354,7 @@
       carregado: !!c.carregado,
       semMeta: semana.semMeta,
       meta: meta,
-      hoje: { dia: hoje, licoes: hojeInfo.licoes, revisao: hojeInfo.revisao, etapas: etapasDeHoje(meta, hojeInfo.licoes, hojeInfo.revisao) },
+      hoje: { dia: hoje, licoes: hojeInfo.licoes, revisao: hojeInfo.revisao, nadaParaRevisar: revHoje.automatica, etapas: etapasDeHoje(meta, hojeInfo.licoes, hojeInfo.revisao) },
       semana: semana,
       frase: fraseDaSemana(semana.completos),
       previsao: semana.semMeta ? null : previsaoRitmo({ hoje: hoje, linhas: linhas, hojeLocal: hojeLocal, licoesFaltando: opts.licoesFaltando, prazo: opts.prazo || null }),

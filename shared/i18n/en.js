@@ -1277,6 +1277,7 @@ window.I18N_CATALOG['en'] = {
   'metas.today.steps': { one: '{done} of {total} step', other: '{done} of {total} steps' }, // ALTA
   'metas.today.ctaLesson': 'Continue the lesson →', // ALTA
   'metas.today.ctaReview': 'Do my review →', // ALTA
+  'metas.today.nothingToReview': 'nothing to review today', // ALTA
   'metas.today.allDone': 'Today\'s goal complete', // ALTA
   'metas.week.title': 'This week', // ALTA
   'metas.week.count': '{n} of 7', // ALTA
@@ -1309,6 +1310,7 @@ window.I18N_CATALOG['en'] = {
   'wizard.chip.review': 'Review', // ALTA
   'wizard.chip.reviewTodo': 'to do', // ALTA
   'wizard.chip.aria': { one: "Today's goal: {done} of {goal} lesson, review {review}", other: "Today's goal: {done} of {goal} lessons, review {review}" }, // ALTA
+  'wizard.chip.reviewNothing': 'none today', // ALTA
   'wizard.chip.reviewDoneWord': 'done', // ALTA
   'auth.levelTestHint': '🎓 You said you already know the basics — check out "{title}" below to skip ahead to the next level.', // ALTA
   'auth.guestLabel': 'Guest', // ALTA
