@@ -362,9 +362,6 @@ async function renderNotionBox(opts){
   const on = host.querySelector('[data-notion-on]');
   if (on) on.hidden = !(NOTION_STATE.status && NOTION_STATE.status.connected && NOTION_STATE.status.source && NOTION_STATE.status.source.enabled);
   host.open = NOTION_STATE.open === null ? !!n : NOTION_STATE.open;
-  // Janela de novidades (só professora, uma vez): nomes ligados e trocar de quem é a aula (187). Só com a caixa à vista.
-  if (NOTION_STATE.names && NOTION_STATE.names.length && host.getClientRects().length && window.Novidades && window.Novidades.mostrar)
-    window.Novidades.mostrar('aula-pessoa-certa-2026-12');
 }
 
 // Depois de um botão: a tela fica onde estava (mesma regra da caixa do Google).

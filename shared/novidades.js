@@ -76,12 +76,6 @@
       + '<u class="on">' + esc(tr('panel.gcal.deleteLesson')) + '</u></div></div>';
   }
 
-  // Nomes ligados do Notion: nome -> pessoa, com a etiqueta e os dois botões (2026-12-24).
-  function cenaNomesLigados(){
-    return '<div class="nvd-tela nvd-cancel"><div class="nvd-cancel-item"><i class="nvd-cancel-tit"></i><i class="nvd-cancel-sub"></i></div>'
-      + '<div class="nvd-cancel-bts"><b>' + esc(tr('panel.notion.nameChange')) + '</b><u>' + esc(tr('panel.notion.nameUndo')) + '</u></div></div>';
-  }
-
   // ---------- "Ir para [menu]" (opção B da autora, 2026-12-15) ----------
   // Cada destino diz o nome do menu (chave de texto que o próprio menu usa), se a pessoa já está lá e como chegar.
   // O botão só aparece quando a janela abre FORA da tela da novidade (ex.: na entrada do site).
@@ -134,8 +128,6 @@
       titulo: 'novidades.metaRevisao.title', texto: 'novidades.metaRevisao.text' },
     { id: 'apagar-aula-cancelada-2026-12', para: 'professora', ir: 'aulasConferir', cena: cenaApagarAula, artigo: 'aula-cancelada-no-google',
       titulo: 'novidades.apagarAula.title', texto: 'novidades.apagarAula.text' },
-    { id: 'aula-pessoa-certa-2026-12', para: 'professora', ir: 'aulasConferir', cena: cenaNomesLigados, artigo: 'aula-na-pessoa-errada',
-      titulo: 'novidades.aulaPessoa.title', texto: 'novidades.aulaPessoa.text' },
   ];
 
   // ---------- Quem já viu ----------

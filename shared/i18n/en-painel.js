@@ -1610,4 +1610,6 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'panel.gcal.confirmFailed': "We couldn't confirm the Google Calendar connection. Start again in the same browser where you're signed in to the site.", // ALTA
   'panel.gcal.timeFromGoogle': 'Time comes from Google Calendar: to change it, change it there.', // ALTA
   'rb.sub.cards': 'Cards', // ALTA
+  'panel.notion.nameChange': 'Change', // ALTA
+  'panel.notion.nameUndo': 'Undo', // ALTA
 };

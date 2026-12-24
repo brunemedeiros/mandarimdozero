@@ -1610,4 +1610,6 @@ window.I18N_CATALOG_PAINEL['pt-BR'] = {
   'panel.gcal.confirmFailed': 'Não deu para confirmar a ligação com o Google Agenda. Comece de novo pelo mesmo navegador em que você está logada no site.',
   'panel.gcal.timeFromGoogle': 'Horário vem do Google Agenda: para mudar, mude lá.',
   'rb.sub.cards': 'Cartões',
+  'panel.notion.nameChange': 'Trocar',
+  'panel.notion.nameUndo': 'Desfazer',
 };
