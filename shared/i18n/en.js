@@ -3164,6 +3164,8 @@ window.I18N_CATALOG['en'] = {
   'novidades.alunosCadastro.text': 'Use "+ New student" to create a record for someone who has no account yet and send them a link of their own. When they accept, their account is linked to the record automatically. The Review Bank is now just for cards.', // ALTA
   'novidades.apagarAula.title': 'Lesson canceled in Google? Now you can delete it', // ALTA
   'novidades.apagarAula.text': 'When an event is canceled in Google Calendar, it shows up in "To check". Besides keeping the lesson, you can now delete it from the site. If it already has something recorded, the site asks first.', // ALTA
+  'novidades.aulaPessoa.title': 'Lesson on the wrong student? Now you can fix it', // ALTA
+  'novidades.aulaPessoa.text': 'Use the pencil on a lesson to change the student or class. And in the Notion box, the "Linked names" list shows who gets the lessons for each name.', // ALTA
   'novidades.engajamento4w.title': 'Engagement over 7 days or 4 weeks', // ALTA
   'novidades.engajamento4w.text': 'In the Engagement block of the Overview, choose "4 weeks" to see who studied little or a lot over the last month, in 4 bands: none, low, medium and high.', // ALTA
   'novidades.metaRevisao.title': 'Your goal now includes review', // ALTA
@@ -3568,4 +3570,6 @@ window.I18N_CATALOG['en'] = {
   'panel.gcal.keep': 'Keep the lesson', // ALTA
   'panel.gcal.deleteLesson': 'Delete the lesson', // ALTA
   'panel.gcal.unlink': 'Unlink from Google', // ALTA
+  'panel.notion.nameChange': 'Change', // ALTA
+  'panel.notion.nameUndo': 'Undo', // ALTA
 };

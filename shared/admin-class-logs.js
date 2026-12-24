@@ -255,9 +255,46 @@ function classLogTimeLabel(log){
   return log && log.start_time ? ` · ${String(log.start_time).slice(0, 5)}` : '';
 }
 
+// 187: muda a aula de aluno/turma (class_log_set_target) ou um nome ligado do Notion (notion_relink_name). O banco leva junto o
+// aviso do Mural; se houver comentário nesse aviso, ele pede confirmação antes (os comentários são apagados na mudança).
+// target: "student|<id>|<idioma>" ou "classroom|<id>|<idioma>". Devolve { ok, moved } | { ok:false, cancelled } | { ok:false }.
+async function setClassTarget(rpc, args, target){
+  const [kind, id, lang] = String(target || '').split('|');
+  const full = Object.assign({}, args, { p_student: kind === 'student' ? id : null, p_classroom: kind === 'classroom' ? Number(id) : null, p_lang: lang || null });
+  let { data, error } = await supabaseClient.rpc(rpc, full);
+  if (!error && data && data.needs_confirm){
+    const ok = await PainelUI.confirmar({ titulo: t('admin.classLogs.moveCommentsTitle'), descricao: tp('admin.classLogs.moveCommentsText', data.comments),
+      confirmar: t('admin.classLogs.moveConfirm'), cancelar: t('myFlashcards.edit.cancel'), perigo: true });
+    if (!ok) return { ok: false, cancelled: true };
+    ({ data, error } = await supabaseClient.rpc(rpc, Object.assign({}, full, { p_confirm: true })));
+  }
+  if (error || !data || data.error || !data.ok){ console.error('Erro ao trocar de quem é a aula:', error || (data && data.error)); return { ok: false }; }
+  return { ok: true, moved: data.moved };
+}
+
+// 187: de quem é a aula (aluno com vínculo ativo ou turma), para consertar aula gravada na pessoa errada.
+function classLogTargetValue(log){
+  return log.classroom_id ? `classroom|${log.classroom_id}|${log.language_app_key}` : log.student_id ? `student|${log.student_id}|${log.language_app_key}` : '';
+}
+function classTargetOptionsHTML(current, currentName){
+  const lang = k => STUDENT_LANGUAGE_LABELS[k] || k;
+  const students = ADMIN_CLASS_LOGS_STATE._studentsCache || [], rooms = ADMIN_CLASS_LOGS_STATE._classroomsCache || [];
+  const op = (v, txt) => `<option value="${escapeHTML(v)}"${v === current ? ' selected' : ''}>${txt}</option>`;
+  const sv = students.map(s => [`student|${s.student_id}|${s.language_app_key}`, `${escapeHTML(s.display_name || s.username || '?')} · ${escapeHTML(lang(s.language_app_key))}`]);
+  const rv = rooms.map(c => [`classroom|${c.id}|${c.language_app_key}`, `👥 ${escapeHTML(c.name)} · ${escapeHTML(lang(c.language_app_key))}`]);
+  // Ex-aluno (fora das listas) ou nada escolhido ainda: uma opção vazia mostra quem é hoje.
+  const known = sv.concat(rv).some(([v]) => v === current);
+  return `${known ? '' : `<option value="" selected>${escapeHTML(currentName || t('panel.notion.pick'))}</option>`}
+    ${sv.length ? `<optgroup label="${escapeHTML(t('admin.common.students'))}">${sv.map(x => op(...x)).join('')}</optgroup>` : ''}
+    ${rv.length ? `<optgroup label="${escapeHTML(t('panel.classLog.classrooms'))}">${rv.map(x => op(...x)).join('')}</optgroup>` : ''}`;
+}
+function selectedOptionText(sel){ const o = sel && sel.options[sel.selectedIndex]; return o ? o.textContent.trim() : ''; }
+
 function classLogEditFormHTML(log){
   return `
     <form class="profile-edit-form" data-edit-class-log-form="${log.id}" style="margin-top:8px;">
+      <label class="profile-edit-label" for="edit-class-log-target-${log.id}">${t('admin.classLogs.targetLabel')}</label>
+      <select id="edit-class-log-target-${log.id}" class="profile-edit-input" data-class-log-target data-p-busca data-antes="${escapeHTML(classLogTargetValue(log))}">${classTargetOptionsHTML(classLogTargetValue(log), log.__formerName || log.__studentUsername)}</select>
       <label class="profile-edit-label" for="edit-class-log-date-${log.id}">${t('admin.common.date')}</label>
       <input type="date" id="edit-class-log-date-${log.id}" class="profile-edit-input" value="${log.class_date}">
       ${classLogWhenFieldsHTML(`edit-class-log-time-${log.id}`, `edit-class-log-duration-${log.id}`, log)}
@@ -424,6 +461,18 @@ function wireClassLogsListBox(listBox){
       const id = form.dataset.editClassLogForm;
       const errorEl = listBox.querySelector(`[data-edit-class-log-error="${id}"]`);
       errorEl.textContent = '';
+      // De quem é a aula: troca primeiro (o aviso do Mural vai junto), depois salva o resto.
+      const alvo = form.querySelector('[data-class-log-target]');
+      if (alvo.value && alvo.value !== alvo.dataset.antes){
+        const de = Array.from(alvo.options).find(o => o.value === alvo.dataset.antes) || alvo.querySelector('option[value=""]');
+        const ok = await PainelUI.confirmar({ titulo: t('admin.classLogs.moveTitle'), confirmar: t('admin.classLogs.moveConfirm'), cancelar: t('myFlashcards.edit.cancel'),
+          descricao: t('admin.classLogs.moveText', { from: de ? de.textContent.trim() : '?', to: selectedOptionText(alvo) }) });
+        if (!ok) return;
+        const moved = await setClassTarget('class_log_set_target', { p_log: Number(id) }, alvo.value);
+        if (moved.cancelled) return;
+        if (!moved.ok){ errorEl.textContent = t('admin.classLogs.moveFailed'); return; }
+        alvo.dataset.antes = alvo.value;
+      }
       const result = await updateClassLog(id, {
         classDate: document.getElementById(`edit-class-log-date-${id}`).value,
         // Aula ligada ao Google Agenda (117): o horário vem de lá; não manda (undefined = não mexe).

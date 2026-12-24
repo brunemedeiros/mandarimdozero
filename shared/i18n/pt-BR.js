@@ -3184,6 +3184,8 @@ window.I18N_CATALOG['pt-BR'] = {
   'novidades.alunosCadastro.text': 'Use "+ Novo aluno" para criar a ficha de quem ainda não tem conta e mande um link só dele. Quando ele aceitar, a conta se liga à ficha sozinha. O Banco de Revisão fica só com os cartões.',
   'novidades.apagarAula.title': 'Aula cancelada no Google? Agora dá para apagar',
   'novidades.apagarAula.text': 'Quando um evento é cancelado no Google Agenda, ele aparece em "Para conferir". Além de manter a aula, agora você pode apagá-la do site. Se ela já tiver algo registrado, o site pergunta antes.',
+  'novidades.aulaPessoa.title': 'Aula na pessoa errada? Agora dá para consertar',
+  'novidades.aulaPessoa.text': 'No lápis da aula, você troca o aluno ou a turma. E, na caixa do Notion, a lista "Nomes ligados" mostra para quem vão as aulas de cada nome.',
   'novidades.engajamento4w.title': 'Engajamento em 7 dias ou 4 semanas',
   'novidades.engajamento4w.text': 'No bloco Engajamento da Visão Geral, escolha "4 semanas" para ver quem estudou pouco ou muito no último mês, em 4 faixas: nenhum, baixo, médio e alto.',
   'novidades.metaRevisao.title': 'Sua meta agora inclui a revisão',
@@ -3587,4 +3589,6 @@ window.I18N_CATALOG['pt-BR'] = {
   'panel.gcal.keep': 'Manter a aula',
   'panel.gcal.deleteLesson': 'Apagar a aula',
   'panel.gcal.unlink': 'Soltar do Google',
+  'panel.notion.nameChange': 'Trocar',
+  'panel.notion.nameUndo': 'Desfazer',
 };
