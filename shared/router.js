@@ -46,13 +46,20 @@ const ROUTER = {
   }
 })();
 
+// Endereços em inglês (decisão da dona, 2026-12-24): o nome que aparece depois do # é em inglês, em todos os sites,
+// mesmo quando o nome interno da aba (usado no progresso, no Analytics e nos relatórios) não é. Só muda o endereço:
+// o nome interno continua o mesmo. Os nomes antigos seguem funcionando (link salvo, favorito, atalho): a trilha sem
+// nada depois do # e "#/conjugaison" abrem a mesma tela. Guarda: tests/rotas-ingles/.
+const ROUTE_URL_NAMES = { path: 'timeline', conjugaison: 'conjugation' };       // aba interna -> nome no endereço
+const ROUTE_URL_TABS = Object.keys(ROUTE_URL_NAMES).reduce((m, tab) => { m[ROUTE_URL_NAMES[tab]] = tab; return m; }, {}); // e a volta
+function tabFromUrlName(name){ return Object.prototype.hasOwnProperty.call(ROUTE_URL_TABS, name) ? ROUTE_URL_TABS[name] : name; }
+
 function routeToHash(route){
   if (!route) return '';
   switch (route.type){
     case 'tab':
-      if (route.tab === 'path') return '';
       if (route.tab === 'review' && route.unitFilter != null) return `#/review/unit/${route.unitFilter}`;
-      return `#/${route.tab}`;
+      return `#/${ROUTE_URL_NAMES[route.tab] || route.tab}`;
     case 'reviewSession':
       return route.deckId != null ? `#/review/deck/${route.deckId}` : `#/review/${route.mode}`;
     case 'deckBrowser':
@@ -118,7 +125,7 @@ function hashToRoute(hash){
   // "Meus Cartões" saiu do app (tudo mora na Revisão agora); endereços
   // antigos e links de cartões compartilhados (#import=...) abrem a Revisão.
   if (parts[0] === 'my-flashcards' || parts[0].startsWith('import=')) return { type: 'tab', tab: 'review' };
-  return { type: 'tab', tab: parts[0] };
+  return { type: 'tab', tab: tabFromUrlName(parts[0]) };
 }
 
 function routesEqual(a, b){
