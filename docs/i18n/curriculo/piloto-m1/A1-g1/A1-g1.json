@@ -8,7 +8,7 @@
   "posicao": "M1.6",
   "tipo": "gramatica",
   "titulo": {
-   "pt-BR": "Gramática: être e avoir",
+   "pt-BR": "Gramática: {être} e {avoir}",
    "en": null
   },
   "funcao": "conjugar être e avoir no presente: je suis, tu es, il / elle est, nous sommes, vous êtes, ils / elles sont; j'ai, tu as, il / elle a, nous avons, vous avez, ils / elles ont"
@@ -21,7 +21,7 @@
    "id": "etre-singular",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "Être no singular: eu, você, ele e ela",
+    "pt-BR": "{Être} no singular: eu, você, ele e ela",
     "en": null
    },
    "tipo": "Gram",
@@ -62,7 +62,7 @@
    "id": "etre-plural",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "Être no plural: nós, vocês, eles e elas",
+    "pt-BR": "{Être} no plural: nós, vocês, eles e elas",
     "en": null
    },
    "tipo": "Gram",
@@ -103,7 +103,7 @@
    "id": "avoir-singular",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "Avoir no singular: eu, você, ele e ela",
+    "pt-BR": "{Avoir} no singular: eu, você, ele e ela",
     "en": null
    },
    "tipo": "Gram",
@@ -144,7 +144,7 @@
    "id": "avoir-plural",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "Avoir no plural: nós, vocês, eles e elas",
+    "pt-BR": "{Avoir} no plural: nós, vocês, eles e elas",
     "en": null
    },
    "tipo": "Gram",
@@ -185,7 +185,7 @@
    "id": "etre-avoir-lado-a-lado",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "Être e avoir, lado a lado",
+    "pt-BR": "{Être} e {avoir}, lado a lado",
     "en": null
    },
    "tipo": "Gram",
@@ -231,7 +231,7 @@
    "id_novo": true,
    "titulo": {
     "publicado": "Verbos avoir e être",
-    "pt-BR": "Être e avoir no presente",
+    "pt-BR": "{Être} e {avoir} no presente",
     "en": null,
     "a_confirmar": false
    },

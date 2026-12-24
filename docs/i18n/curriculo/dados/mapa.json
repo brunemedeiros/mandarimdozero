@@ -186,7 +186,7 @@
               ],
               "notas": [
                 {
-                  "titulo": "\"Bonjour\" ou \"Bonsoir\"?",
+                  "titulo": "\"{Bonjour}\" ou \"{Bonsoir}\"?",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "id": "N01",
@@ -214,7 +214,7 @@
                   ]
                 },
                 {
-                  "titulo": "\"Madame\", \"monsieur\" e \"mademoiselle\"",
+                  "titulo": "\"{Madame}\", \"{monsieur}\" e \"{mademoiselle}\"",
                   "tipo": "Real",
                   "confianca": "alta",
                   "nova": true,
@@ -239,7 +239,7 @@
                   ]
                 },
                 {
-                  "titulo": "\"Ça va\" pode ser pergunta ou resposta",
+                  "titulo": "\"{Ça va}\" pode ser pergunta ou resposta",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -256,7 +256,7 @@
                   ]
                 },
                 {
-                  "titulo": "Como perguntar 'tudo bem?'",
+                  "titulo": "Como perguntar \"tudo bem?\"",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -314,7 +314,7 @@
                   ]
                 },
                 {
-                  "titulo": "\"S'il vous plaît\" no dia a dia",
+                  "titulo": "\"{S'il vous plaît}\" no dia a dia",
                   "tipo": "Real",
                   "confianca": "alta",
                   "id": "N02",
@@ -334,7 +334,7 @@
                   ]
                 },
                 {
-                  "titulo": "\"Pardon\", \"excuse-moi\" ou \"excusez-moi\"?",
+                  "titulo": "\"{Pardon}\", \"{excuse-moi}\" ou \"{excusez-moi}\"?",
                   "tipo": "Real",
                   "confianca": "alta",
                   "nova": true,
@@ -363,7 +363,7 @@
                   ]
                 },
                 {
-                  "titulo": "À plus: a despedida entre amigos",
+                  "titulo": "{À plus}: a despedida entre amigos",
                   "tipo": "Real",
                   "confianca": "alta",
                   "id": "N03",
@@ -383,7 +383,7 @@
                   ]
                 },
                 {
-                  "titulo": "\"Salut\" também pode ser tchau, de modo informal",
+                  "titulo": "\"{Salut}\" também pode ser tchau, de modo informal",
                   "tipo": "Real",
                   "confianca": "alta",
                   "nova": true,
@@ -535,7 +535,7 @@
               ],
               "notas": [
                 {
-                  "titulo": "\"Tu\" ou \"vous\"?",
+                  "titulo": "\"{Tu}\" ou \"{vous}\"?",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "id": "N05",
@@ -555,7 +555,7 @@
                   ]
                 },
                 {
-                  "titulo": "Tu t'appelles comment ?",
+                  "titulo": "{Tu t'appelles comment ?}",
                   "tipo": "Real",
                   "confianca": "alta",
                   "id": "N06",
@@ -577,7 +577,7 @@
                   "correcao": "os exercícios aceitam as duas ordens (Comment tu t'appelles ? e Tu t'appelles comment ?); a nota não manda escrever uma só (decisão 330)"
                 },
                 {
-                  "titulo": "Moi, toi, vous: para dar destaque",
+                  "titulo": "{Moi, toi, vous}: para dar destaque",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -657,7 +657,7 @@
                   ]
                 },
                 {
-                  "titulo": "Tu es, t'es: o jeito da fala corrida",
+                  "titulo": "{Tu es, t'es}: o jeito da fala corrida",
                   "tipo": "Real",
                   "confianca": "alta",
                   "id": "N07",
@@ -677,7 +677,7 @@
                   ]
                 },
                 {
-                  "titulo": "Français, française: o feminino que se ouve",
+                  "titulo": "{Français, française}: o feminino que se ouve",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -701,7 +701,7 @@
                   ]
                 },
                 {
-                  "titulo": "Ne… pas: o não em volta do verbo",
+                  "titulo": "{Ne… pas}: o \"não\" em volta do verbo",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -923,7 +923,7 @@
                   "decisao": 359
                 },
                 {
-                  "titulo": "Je suis brésilienne, je suis de Rio: a nacionalidade e a cidade",
+                  "titulo": "{Je suis brésilienne, je suis de Rio}: a nacionalidade e a cidade",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "id": "N17",
@@ -953,7 +953,7 @@
                   }
                 },
                 {
-                  "titulo": "où vai para o fim",
+                  "titulo": "{Tu habites où ?}: a palavra da pergunta no fim",
                   "tipo": "Real",
                   "confianca": "alta",
                   "id": "N18",
@@ -1007,7 +1007,7 @@
                   }
                 },
                 {
-                  "titulo": "A mesma pergunta, com \"est-ce que\" na frente",
+                  "titulo": "A mesma pergunta, com \"{est-ce que}\" na frente",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -1265,7 +1265,7 @@
               ],
               "notas": [
                 {
-                  "titulo": "J'ai vingt ans: por que \"ai\"?",
+                  "titulo": "{J'ai vingt ans}: por que \"{ai}\"?",
                   "tipo": "Exp",
                   "confianca": "n/r",
                   "id": "N08",
@@ -1283,7 +1283,7 @@
                   "decisao": 368
                 },
                 {
-                  "titulo": "T'as quel âge ?",
+                  "titulo": "{T'as quel âge ?}",
                   "tipo": "Real",
                   "confianca": "alta",
                   "id": "N10",
@@ -1309,7 +1309,7 @@
                   "decisao": 368
                 },
                 {
-                  "titulo": "Deux‿ans, trois‿ans: a letra muda acorda",
+                  "titulo": "{Deux‿ans, trois‿ans}: a letra muda acorda",
                   "tipo": "Pron",
                   "confianca": "alta",
                   "nova": true,
@@ -1334,7 +1334,7 @@
                   "decisao": 368
                 },
                 {
-                  "titulo": "De 17 a 19: \"dix\" e o número",
+                  "titulo": "De 17 a 19: \"{dix}\" e o número",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -1360,7 +1360,7 @@
                   "observacao": "a parte de 17 a 19 da nota \"17, 18, 19 e as dezenas\" de \"Perguntar a idade dos outros\" (decisão 371)"
                 },
                 {
-                  "titulo": "De 21 a 29: vingt et un, vingt-deux",
+                  "titulo": "De 21 a 29: {vingt et un, vingt-deux}",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -1456,7 +1456,7 @@
             },
             {
               "id": "A1-g1",
-              "nome": "Gramática: être e avoir",
+              "nome": "Gramática: {être} e {avoir}",
               "ordem": 6,
               "tipo": "gramatica",
               "id_funcao": "gramatica-etre-e-avoir",
@@ -1547,7 +1547,7 @@
               ],
               "notas": [
                 {
-                  "titulo": "Je suis professeure: sem artigo",
+                  "titulo": "{Je suis professeure}: sem artigo",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -1568,7 +1568,7 @@
                   ]
                 },
                 {
-                  "titulo": "Tu fais quoi dans la vie ?",
+                  "titulo": "{Tu fais quoi dans la vie ?}",
                   "tipo": "Real",
                   "confianca": "alta",
                   "nova": true,
@@ -1594,7 +1594,7 @@
                   ]
                 },
                 {
-                  "titulo": "Professeure, ingénieure: o feminino das profissões",
+                  "titulo": "{Professeure, ingénieure}: o feminino das profissões",
                   "tipo": "Cult",
                   "confianca": "média",
                   "nova": true,
@@ -1798,7 +1798,7 @@
               ],
               "notas": [
                 {
-                  "titulo": "Mon père, ma famille: como dizer \"meu\" e \"minha\"",
+                  "titulo": "{Mon père, ma famille}: como dizer \"meu\" e \"minha\"",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "id": "N12",
@@ -1827,7 +1827,7 @@
                   ]
                 },
                 {
-                  "titulo": "Papa, maman",
+                  "titulo": "{Papa, maman}",
                   "tipo": "Real",
                   "confianca": "alta",
                   "id": "N11",
@@ -1852,7 +1852,7 @@
                   ]
                 },
                 {
-                  "titulo": "Les parents, mes parents: o plural se ouve na palavra da frente",
+                  "titulo": "{Les parents, mes parents}: o plural se ouve na palavra da frente",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -1902,7 +1902,7 @@
                   ]
                 },
                 {
-                  "titulo": "Je n'ai pas de frère: o \"de\" da negação",
+                  "titulo": "{Je n'ai pas de frère}: o \"{de}\" da negação",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -1931,7 +1931,7 @@
                   ]
                 },
                 {
-                  "titulo": "Julie et son mari: o \"seu\" combina com a palavra, não com a pessoa",
+                  "titulo": "{Julie et son mari}: o \"seu\" combina com a palavra, não com a pessoa",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -1956,7 +1956,7 @@
                   ]
                 },
                 {
-                  "titulo": "C'est mon père, il est ingénieur: \"c'est\" ou \"il est\"?",
+                  "titulo": "{C'est mon père, il est ingénieur}: \"{c'est}\" ou \"{il est}\"?",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,

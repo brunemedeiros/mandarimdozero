@@ -141,7 +141,7 @@
    "id": "profissao-sem-artigo",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "Je suis professeure: sem artigo",
+    "pt-BR": "{Je suis professeure}: sem artigo",
     "en": null
    },
    "tipo": "Exp",
@@ -186,7 +186,7 @@
    "id": "tu-fais-quoi",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "Tu fais quoi dans la vie ?",
+    "pt-BR": "{Tu fais quoi dans la vie ?}",
     "en": null
    },
    "tipo": "Real",
@@ -236,7 +236,7 @@
    "id": "feminino-das-profissoes",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "Professeure, ingénieure: o feminino das profissões",
+    "pt-BR": "{Professeure, ingénieure}: o feminino das profissões",
     "en": null
    },
    "tipo": "Cult",

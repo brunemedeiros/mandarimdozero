@@ -2106,7 +2106,7 @@
    "id_mapa": "N05",
    "nova": false,
    "titulo": {
-    "pt-BR": "\"Tu\" ou \"vous\"?",
+    "pt-BR": "\"{Tu}\" ou \"{vous}\"?",
     "en": null
    },
    "tipo": "Exp",
@@ -2162,7 +2162,7 @@
    "id_mapa": "N06",
    "nova": false,
    "titulo": {
-    "pt-BR": "Tu t'appelles comment ?",
+    "pt-BR": "{Tu t'appelles comment ?}",
     "en": null
    },
    "tipo": "Real",
@@ -2220,7 +2220,7 @@
    "id_mapa": null,
    "nova": true,
    "titulo": {
-    "pt-BR": "Moi, toi, vous: para dar destaque",
+    "pt-BR": "{Moi, toi, vous}: para dar destaque",
     "en": null
    },
    "tipo": "Exp",
@@ -2507,7 +2507,7 @@
    "id_mapa": "N07",
    "nova": false,
    "titulo": {
-    "pt-BR": "Tu es, t'es: o jeito da fala corrida",
+    "pt-BR": "{Tu es, t'es}: o jeito da fala corrida",
     "en": null
    },
    "tipo": "Real",
@@ -2563,7 +2563,7 @@
    "id_mapa": null,
    "nova": true,
    "titulo": {
-    "pt-BR": "Français, française: o feminino que se ouve",
+    "pt-BR": "{Français, française}: o feminino que se ouve",
     "en": null
    },
    "tipo": "Exp",
@@ -2619,7 +2619,7 @@
    "id_mapa": null,
    "nova": true,
    "titulo": {
-    "pt-BR": "Ne… pas: o não em volta do verbo",
+    "pt-BR": "{Ne… pas}: o \"não\" em volta do verbo",
     "en": null
    },
    "tipo": "Exp",

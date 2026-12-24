@@ -300,6 +300,8 @@ function tocarFalas(d, idxs, aCada, noFim){
 function pararFalas(){ fila++; try{ speechSynthesis.cancel(); }catch(e){} }
 const PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Títulos: o francês vem entre {chaves} no dado e aparece em itálico (decisão 391, ficha V7; mesma convenção do painel único).
+const rico=s=>esc(s).replace(/\{([^{}]+)\}/g,'<i lang="fr">$1</i>');
 // Tipografia francesa: o espaço antes de ? ! : ; não quebra a linha (o "?" nunca cai sozinho embaixo). Só no texto visível:
 // os atributos (data-o, comparados com a resposta) ficam como estão. Um lugar só, para todo texto que entra na página.
 const SEM_QUEBRA=/ ([?!:;])/g;
@@ -844,7 +846,7 @@ function render(){
   if(s.type==='intro'){
     h=`<div class="grow">
       <span class="tag">Lição ${s.n} de ${s.total}</span>
-      <div class="fr-mid" style="text-align:left">${esc(s.title)}</div>
+      <div class="fr-mid" style="text-align:left">${rico(s.title)}</div>
       <div class="prof intro-fala"><img src="${FOTO}" alt="Prof. Brune"><div class="fala"><span class="nome">Prof. Brune</span><span>${esc(s.goal)}</span></div></div>
     </div><button class="btn" id="go">Começar</button>`;
   }
@@ -879,7 +881,7 @@ function render(){
   }
   if(s.type==='nota'){
     h=`<span class="tag note">${s.kind}</span><div class="grow" style="justify-content:flex-start">
-      <div class="notebox"><div class="prof" style="align-items:center;margin-bottom:8px"><img src="${FOTO}" alt="Prof. Brune"><span class="nome">Prof. Brune explica</span></div><h3>${esc(s.title)}</h3><div class="nota-texto">${s.text}</div></div>
+      <div class="notebox"><div class="prof" style="align-items:center;margin-bottom:8px"><img src="${FOTO}" alt="Prof. Brune"><span class="nome">Prof. Brune explica</span></div><h3>${rico(s.title)}</h3><div class="nota-texto">${s.text}</div></div>
       ${s.grade?`<div class="grade">${s.grade.map(([L,nome])=>`<button class="letra" data-say="${esc(nome)}" aria-label="Ouvir ${esc(L)}"><b>${esc(L)}</b><span>${esc(nome)}</span></button>`).join('')}</div>`:''}
       <div class="ex-list">${s.ex.map(([f,t,l,mudo])=>`<div class="ex-row">${mudo?'<span class="aud round" style="visibility:hidden">'+SPK+'</span>':audBtn(f,'')}<div class="t"><b>${esc(f)}${l?`<span class="lbl">${esc(l)}</span>`:''}</b><span>${esc(t)}</span></div></div>`).join('')}</div>
     </div><button class="btn" id="go">Entendi</button>`;
@@ -903,10 +905,10 @@ function render(){
     h=u.gramatica
       // Gramática (decisão 365): na trilha, uma lição só, sem a setinha das lições e sem Revisão da unidade.
       ? `<span class="tag">Unidade ${u.n} · Gramática</span>
-    <div class="lessons"><button class="lesson" data-to="${u.licoes[0].primeira}"><span class="n">G</span><span class="t">${esc(u.titulo)}</span></button></div>
+    <div class="lessons"><button class="lesson" data-to="${u.licoes[0].primeira}"><span class="n">G</span><span class="t">${rico(u.titulo)}</span></button></div>
     <p class="small" style="margin:0">Lição única: abre direto, sem lista de lições e sem Revisão da unidade.</p>`
-      : `<span class="tag">Unidade ${u.n} · ${esc(u.titulo)}</span>
-    <div class="lessons">${u.licoes.map(l=>`<button class="lesson" data-to="${l.primeira}"><span class="n">${l.n}</span><span class="t">${esc(l.titulo)}</span></button>`).join('')}
+      : `<span class="tag">Unidade ${u.n} · ${rico(u.titulo)}</span>
+    <div class="lessons">${u.licoes.map(l=>`<button class="lesson" data-to="${l.primeira}"><span class="n">${l.n}</span><span class="t">${rico(l.titulo)}</span></button>`).join('')}
       <div class="lesson"><span class="n">★</span><span class="t">Revisão da unidade</span></div></div>`;
   }
   if(s.type==='relacionar'){
@@ -927,8 +929,8 @@ function render(){
   }
   const d=s.dlg;
   if(s.type==='d_cena'){
-    h=`<div class="tags"><span class="tag">Lição ${s.n} de ${s.total}</span><span class="tag pink">${esc(s.licao)}</span></div><div class="grow">
-      <div class="fr-mid" style="text-align:left">${esc(d.title)}</div>${elenco(d)}
+    h=`<div class="tags"><span class="tag">Lição ${s.n} de ${s.total}</span><span class="tag pink">${rico(s.licao)}</span></div><div class="grow">
+      <div class="fr-mid" style="text-align:left">${rico(d.title)}</div>${elenco(d)}
       <div class="prof intro-fala"><img src="${FOTO}" alt="Prof. Brune"><div class="fala"><span class="nome">Prof. Brune</span><span>${esc(s.foco)}</span></div></div>
     </div><button class="btn" id="go">Ouvir a conversa</button>`;
   }

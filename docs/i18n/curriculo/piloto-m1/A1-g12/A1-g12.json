@@ -52,7 +52,7 @@
    "id": "est-ce-que",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "Perguntas com \"est-ce que\"",
+    "pt-BR": "Perguntas com \"{est-ce que}\"",
     "en": null
    },
    "tipo": "Gram",

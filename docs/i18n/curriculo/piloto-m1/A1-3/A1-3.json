@@ -324,7 +324,7 @@
    "id": "avoir-idade",
    "id_mapa": "N08",
    "titulo": {
-    "pt-BR": "J'ai vingt ans: por que \"ai\"?",
+    "pt-BR": "{J'ai vingt ans}: por que \"{ai}\"?",
     "en": null
    },
    "tipo": "Exp",
@@ -354,7 +354,7 @@
    "id": "tas-quel-age",
    "id_mapa": "N10",
    "titulo": {
-    "pt-BR": "T'as quel âge ?",
+    "pt-BR": "{T'as quel âge ?}",
     "en": null
    },
    "tipo": "Real",
@@ -404,7 +404,7 @@
    "id": "ligacao-ans",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "Deux‿ans, trois‿ans: a letra muda acorda",
+    "pt-BR": "{Deux‿ans, trois‿ans}: a letra muda acorda",
     "en": null
    },
    "tipo": "Pron",
@@ -454,7 +454,7 @@
    "id": "de-17-a-19",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "De 17 a 19: \"dix\" e o número",
+    "pt-BR": "De 17 a 19: \"{dix}\" e o número",
     "en": null
    },
    "tipo": "Exp",
@@ -504,7 +504,7 @@
    "id": "de-21-a-29",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "De 21 a 29: vingt et un, vingt-deux",
+    "pt-BR": "De 21 a 29: {vingt et un, vingt-deux}",
     "en": null
    },
    "tipo": "Exp",

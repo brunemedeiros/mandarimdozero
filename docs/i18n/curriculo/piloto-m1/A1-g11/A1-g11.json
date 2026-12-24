@@ -21,7 +21,7 @@
    "id": "feminino-com-e",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "Allemand, allemande: o feminino com -e",
+    "pt-BR": "{Allemand, allemande}: o feminino com {-e}",
     "en": null
    },
    "tipo": "Gram",
@@ -115,7 +115,7 @@
    "id": "feminino-ien-ain",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "Brésilien, brésilienne: o som fica menos nasal no feminino",
+    "pt-BR": "{Brésilien, brésilienne}: o som fica menos nasal no feminino",
     "en": null
    },
    "tipo": "Gram",
@@ -160,7 +160,7 @@
    "id": "feminino-eur-ier",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "Vendeur, vendeuse; infirmier, infirmière: o feminino com -euse e -ière",
+    "pt-BR": "{Vendeur, vendeuse; infirmier, infirmière}: o feminino com {-euse} e {-ière}",
     "en": null
    },
    "tipo": "Gram",

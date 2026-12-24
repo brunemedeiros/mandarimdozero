@@ -818,7 +818,7 @@
      "frase_completa": "Tu habites où ?",
      "distrator": "grafia",
      "explicacao": {
-      "pt-BR": "Na fala, a palavra da pergunta vai para o fim: <b>tu habites où ?</b> Sem acento, <b>ou</b> é \"ou\".",
+      "pt-BR": "Na conversa, é comum a palavra da pergunta ficar no fim: <b>tu habites où ?</b>",
       "en": null
      },
      "explicacao_erro": {
@@ -2461,7 +2461,7 @@
    "id": "nacionalidade-e-cidade",
    "id_mapa": "N17",
    "titulo": {
-    "pt-BR": "Je suis brésilienne, je suis de Rio: a nacionalidade e a cidade",
+    "pt-BR": "{Je suis brésilienne, je suis de Rio}: a nacionalidade e a cidade",
     "en": null
    },
    "tipo": "Exp",
@@ -2516,7 +2516,7 @@
    "id": "ou-no-fim",
    "id_mapa": "N18",
    "titulo": {
-    "pt-BR": "où vai para o fim",
+    "pt-BR": "{Tu habites où ?}: a palavra da pergunta no fim",
     "en": null
    },
    "tipo": "Real",
@@ -2528,7 +2528,7 @@
    },
    "destino": "painel",
    "texto": {
-    "pt-BR": "Na fala, a palavra da pergunta vai para o fim: <strong>Tu habites où ?</strong>",
+    "pt-BR": "Na conversa, é comum a palavra da pergunta ficar no fim: <strong>Tu habites où ?</strong>",
     "en": null
    },
    "exemplos": [
@@ -2602,7 +2602,7 @@
    "id": "est-ce-que",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "A mesma pergunta, com \"est-ce que\" na frente",
+    "pt-BR": "A mesma pergunta, com \"{est-ce que}\" na frente",
     "en": null
    },
    "tipo": "Exp",

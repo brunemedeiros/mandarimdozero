@@ -294,7 +294,7 @@
    "id": "mon-ma",
    "id_mapa": "N12",
    "titulo": {
-    "pt-BR": "Mon père, ma famille: como dizer \"meu\" e \"minha\"",
+    "pt-BR": "{Mon père, ma famille}: como dizer \"meu\" e \"minha\"",
     "en": null
    },
    "tipo": "Exp",
@@ -348,7 +348,7 @@
    "id": "papa-maman",
    "id_mapa": "N11",
    "titulo": {
-    "pt-BR": "Papa, maman",
+    "pt-BR": "{Papa, maman}",
     "en": null
    },
    "tipo": "Real",
@@ -398,7 +398,7 @@
    "id": "plural-no-artigo",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "Les parents, mes parents: o plural se ouve na palavra da frente",
+    "pt-BR": "{Les parents, mes parents}: o plural se ouve na palavra da frente",
     "en": null
    },
    "tipo": "Exp",
@@ -496,7 +496,7 @@
    "id": "pas-de",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "Je n'ai pas de frère: o \"de\" da negação",
+    "pt-BR": "{Je n'ai pas de frère}: o \"{de}\" da negação",
     "en": null
    },
    "tipo": "Exp",
@@ -550,7 +550,7 @@
    "id": "son-sa",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "Julie et son mari: o \"seu\" combina com a palavra, não com a pessoa",
+    "pt-BR": "{Julie et son mari}: o \"seu\" combina com a palavra, não com a pessoa",
     "en": null
    },
    "tipo": "Exp",
@@ -598,7 +598,7 @@
    "id": "cest-il-est",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "C'est mon père, il est ingénieur: \"c'est\" ou \"il est\"?",
+    "pt-BR": "{C'est mon père, il est ingénieur}: \"{c'est}\" ou \"{il est}\"?",
     "en": null
    },
    "tipo": "Exp",

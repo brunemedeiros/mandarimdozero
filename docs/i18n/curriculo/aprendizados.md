@@ -485,6 +485,9 @@ idioma que ela não fala, **quem pega é o revisor**, e o que ele não consegue 
   da frase em português (*Perguntas com "est-ce que"*; *J'ai vingt ans: por que "ai"?*). O que não pode é palavra do idioma estudado solta
   no meio da frase em português, como se fosse do português. Não precisa ser sempre o molde (a) (a dona, 2026-12-11). Título que é uma
   pergunta termina com **?** (*por que "ai"?*).
+- Depois (391): **todo francês do título fica em itálico** (no dado, entre {chaves}: `{Être} no singular: eu, você, ele e ela`; a tela
+  mostra *Être*). A dona: o itálico, que no chat marca o francês, não aparecia no site, e sem ele o reconhecimento não é instantâneo. As
+  aspas continuam quando o francês fica no meio da frase em português: `Perguntas com "{est-ce que}"`.
 - Cuidado com a explicação do título: ela tem de ser verdadeira. "o som nasal some no feminino" estava errado (*-ienne*, *-aine* ainda
   têm o *n*): ficou "o som fica menos nasal no feminino". E a explicação não pode repetir o problema que está corrigindo ("o e no fim
   acorda a letra muda" tinha o mesmo "e" solto do "O feminino com -e").
