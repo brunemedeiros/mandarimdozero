@@ -460,6 +460,33 @@ Agentes disponíveis no projeto e como são usados:
 - Um idioma fictício é gerado e passa nos testes de contrato (V-11).
 - A skill existe e está listada em `CLAUDE.md` (índice).
 
+#### Site de origem e sites gerados (registrado em 2026-12-24, conversa com a autora)
+
+Como é hoje: o `pt/index.html` (a casca: abas, menus, telas, lista de CSS e scripts) é **gerado** do `fr/index.html` por
+`scripts/gerar-pt-index.py` (cortes: Conjugação, Desafios, Ditados, Metas; trocas: só inglês, cor verde `pt/tema.css`, títulos,
+regras do português). O que é do /pt (conteúdo, `pt/app.js`, `pt/lang-hooks.js`, `pt/tema.css`) não é gerado. O `zh/index.html`
+não é gerado de ninguém: é mantido à mão em paridade com o fr. Ou seja, hoje há duas fontes: fr (com o /pt como filho) e zh.
+
+Consequências que valem já:
+1. Conserto no fr chega ao /pt de graça ao gerar de novo (foi assim no plano do CSS comum).
+2. Quem muda o `fr/index.html` gera o pt no mesmo PR (`python3 scripts/gerar-pt-index.py` e `node scripts/csp-atualizar.js`). Desde
+   2026-12-24 a verificação obrigatória `campos-estado` fica vermelha se esquecer (`tests/pt-sem-trilha/test_gerador.js`).
+3. Nunca editar o `pt/index.html` à mão: a próxima geração apaga. O que é só do /pt vai nos arquivos dele ou vira troca no gerador.
+4. Tela nova só do francês aparece no /pt até alguém pôr o corte no gerador. Ao criar tela no fr, perguntar: vale para os filhos?
+5. Erro no fr vai junto; mudança num pedaço que o gerador procura faz o gerador parar com erro (falha visível, de propósito).
+
+Preocupação da autora (2026-12-24): cada site gerado aumenta o peso da origem (mexer no fr afeta fr, /pt e qualquer filho futuro), e
+isso "não parece bom". Diretrizes para o gabarito da E8 por causa disso:
+- **Sem corrente**: idioma novo nasce da fonte da família (latina: fr; escrita como a do chinês: zh), nunca de outro filho
+  (espanhol do fr, não do /pt).
+- **Origem cada vez mais vazia**: o objetivo é a casca virar quase toda comum (`shared/`, como o plano do CSS comum e a extração E4
+  fizeram), com cada idioma informando só o que é dele por variáveis, ganchos (`LANG_HOOKS`) e uma lista curta de cortes. Quanto
+  menos a casca do fr tiver de próprio, menos um conserto nela pode quebrar um filho.
+- **Meta de longo prazo** a propor à autora antes da E8: uma casca única gerada para TODOS os sites (fr, zh, pt e futuros) a partir de
+  um molde neutro, em vez de "fr é a fonte e os outros são cópias". Aí nenhum site é a origem dos outros. Precisa de auditoria e
+  aprovação antes (fase grande).
+- Toda geração tem guarda na verificação obrigatória dos PRs, como a do /pt.
+
 ---
 
 ### E9. Autoria das camadas dos cursos (GG, projeto contínuo)
