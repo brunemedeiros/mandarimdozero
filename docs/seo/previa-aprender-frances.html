@@ -478,63 +478,74 @@ var T = {
     ]
   }
 };
-var L = EN ? T.en : T.pt;
-var ATUAL = EN ? IDIOMAS_DO_SITE[1] : IDIOMAS_DO_SITE[0];
-document.documentElement.lang = EN ? 'en' : 'pt-BR';
-document.title = L.titulo;
-document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = L[el.dataset.t]; });
 var IT = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#CE2B37"/></svg>');
 function tela(n) { return 'previa-imagens/' + n + (EN ? '-en' : '') + '.png'; }
 function flag(c) { return c === 'it' ? IT : I + 'flags/' + c + '.svg'; }
-if (EN) { document.getElementById('beta').hidden = false; var nb = document.getElementById('nota-beta'); nb.hidden = false; nb.textContent = L.beta; }
-document.getElementById('celular-topo').src = tela('licao');
-document.getElementById('celular-final').src = tela('revisao');
+var L, ATUAL, sel;
+/* A página inteira é montada por render(); trocar o idioma no seletor remonta sem recarregar (funciona também
+   quando a prévia é aberta fora do repositório, sem poder mudar o endereço). */
+function render() {
+  L = EN ? T.en : T.pt;
+  ATUAL = EN ? IDIOMAS_DO_SITE[1] : IDIOMAS_DO_SITE[0];
+  document.documentElement.lang = EN ? 'en' : 'pt-BR';
+  document.title = L.titulo;
+  document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = L[el.dataset.t]; });
+  document.getElementById('beta').hidden = !EN; var nb = document.getElementById('nota-beta'); nb.hidden = !EN; nb.textContent = EN ? L.beta : '';
+  document.getElementById('celular-topo').src = tela('licao');
+  document.getElementById('celular-final').src = tela('revisao');
 
-/* Seletor do topo */
-document.getElementById('bandeira-atual').src = flag(ATUAL.flag);
-document.getElementById('sigla-atual').textContent = ATUAL.sigla;
-document.getElementById('botao-idioma').setAttribute('aria-label', L.idiomaDoSite + ': ' + ATUAL.nome);
-document.getElementById('opcoes-idioma').innerHTML = IDIOMAS_DO_SITE.map(function (o) {
-  var sel = o.cod === ATUAL.cod;
-  return '<a href="' + o.href + (DARK ? (o.href === '?' ? 'theme=dark' : '&theme=dark') : '') + '" lang="' + (o.cod === 'en' ? 'en' : 'pt-BR') + '"' + (sel ? ' aria-current="true"' : '') + '>' +
-    '<img src="' + flag(o.flag) + '" alt="">' + o.nome + (sel ? '<span class="marcado" aria-hidden="true"></span>' : '') + '</a>';
-}).join('');
+  /* Seletor do topo */
+  document.getElementById('bandeira-atual').src = flag(ATUAL.flag);
+  document.getElementById('sigla-atual').textContent = ATUAL.sigla;
+  document.getElementById('botao-idioma').setAttribute('aria-label', L.idiomaDoSite + ': ' + ATUAL.nome);
+  document.getElementById('opcoes-idioma').innerHTML = IDIOMAS_DO_SITE.map(function (o) {
+    var sel = o.cod === ATUAL.cod;
+    return '<a href="' + o.href + (DARK ? (o.href === '?' ? 'theme=dark' : '&theme=dark') : '') + '" lang="' + (o.cod === 'en' ? 'en' : 'pt-BR') + '"' + (sel ? ' aria-current="true"' : '') + '>' +
+      '<img src="' + flag(o.flag) + '" alt="">' + o.nome + (sel ? '<span class="marcado" aria-hidden="true"></span>' : '') + '</a>';
+  }).join('');
+
+  document.getElementById('numeros').innerHTML = L.numeros.map(function (n) { return '<div class="numero"><b>' + n[0] + '</b><span>' + n[1] + '</span></div>'; }).join('');
+  document.getElementById('frases').innerHTML = L.frases.map(function (f) {
+    return '<div class="frase" lang="fr"><span class="emoji" aria-hidden="true">' + f[0] + '</span><span><b>' + f[1] + '</b><span class="trad" lang="' + (EN ? 'en' : 'pt-BR') + '">' + f[2] + '</span></span>' +
+      '<button class="ouvir" type="button" aria-label="' + (EN ? 'Listen' : 'Ouvir') + '">' + ALTO + '</button></div>';
+  }).join('');
+  document.getElementById('passos').innerHTML = L.passos.map(function (p) {
+    return '<div class="passo"><img class="tela" src="' + tela(p.img) + '" alt=""><h3>' + p.t + '</h3><p>' + p.d + '</p></div>';
+  }).join('');
+  document.getElementById('recursos').innerHTML = L.recursos.map(function (r) {
+    return '<div class="recurso"><span class="conta">' + r.conta + '</span><h3>' + r.t + '</h3><p>' + r.d + '</p><img class="tela-corte" src="' + tela(r.img) + '" alt=""></div>';
+  }).join('');
+  document.getElementById('niveis').innerHTML = L.niveis.map(function (n) { return '<li' + (n[2] ? ' class="pronto"' : '') + '><b>' + n[0] + '</b>' + n[1] + '</li>'; }).join('');
+  document.getElementById('historia').innerHTML =
+    '<div class="cab"><img src="../../icons/brune-paris-480.jpg" alt=""><span><b>Brune Medeiros</b><small>' + L.papel + '</small></span></div>' +
+    L.quem.map(function (q) { return '<p>' + q + '</p>'; }).join('') +
+    '<p style="margin:14px 0 4px;font-weight:900">' + L.falo + ':</p><ul class="fala">' + L.linguas.map(function (x) { return '<li><img src="' + flag(x.flag) + '" alt="">' + x.n + '</li>'; }).join('') + '</ul>';
+  document.getElementById('mais').innerHTML = L.mais.map(function (m) {
+    return '<a href="#"><img src="' + I + m.ic + '" alt=""' + (m.redondo ? ' style="border-radius:50%;object-fit:cover"' : '') + '><span><b>' + m.t + '</b><small>' + m.d + '</small></span><span class="seta" aria-hidden="true">›</span></a>';
+  }).join('');
+  document.getElementById('faq').innerHTML = L.faq.map(function (f, i) {
+    return '<details' + (i === 0 ? ' open' : '') + '><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>';
+  }).join('');
+  document.getElementById('colunas').innerHTML = L.colunas.map(function (c) {
+    return '<div><h3>' + c.t + '</h3>' + c.l.map(function (x) { return '<a href="#"' + (x[1] ? ' aria-current="page"' : '') + '>' + x[0] + '</a>'; }).join('') + '</div>';
+  }).join('');
+  sel = document.getElementById('select-idioma');
+  sel.setAttribute('aria-label', L.idiomaDoSite);
+  sel.innerHTML = IDIOMAS_DO_SITE.map(function (o) { return '<option value="' + o.href + '"' + (o.cod === ATUAL.cod ? ' selected' : '') + '>' + o.nome + '</option>'; }).join('');
+}
+render();
 var botao = document.getElementById('botao-idioma'), menu = document.getElementById('menu-idioma');
 function abrir(sim) { menu.hidden = !sim; botao.setAttribute('aria-expanded', sim ? 'true' : 'false'); }
 botao.addEventListener('click', function (e) { e.stopPropagation(); abrir(menu.hidden); });
 document.addEventListener('click', function (e) { if (!menu.contains(e.target)) abrir(false); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { abrir(false); botao.focus(); } });
 if (/[?&]menu=1\b/.test(location.search)) abrir(true);
-
-document.getElementById('numeros').innerHTML = L.numeros.map(function (n) { return '<div class="numero"><b>' + n[0] + '</b><span>' + n[1] + '</span></div>'; }).join('');
-document.getElementById('frases').innerHTML = L.frases.map(function (f) {
-  return '<div class="frase" lang="fr"><span class="emoji" aria-hidden="true">' + f[0] + '</span><span><b>' + f[1] + '</b><span class="trad" lang="' + (EN ? 'en' : 'pt-BR') + '">' + f[2] + '</span></span>' +
-    '<button class="ouvir" type="button" aria-label="' + (EN ? 'Listen' : 'Ouvir') + '">' + ALTO + '</button></div>';
-}).join('');
-document.getElementById('passos').innerHTML = L.passos.map(function (p) {
-  return '<div class="passo"><img class="tela" src="' + tela(p.img) + '" alt=""><h3>' + p.t + '</h3><p>' + p.d + '</p></div>';
-}).join('');
-document.getElementById('recursos').innerHTML = L.recursos.map(function (r) {
-  return '<div class="recurso"><span class="conta">' + r.conta + '</span><h3>' + r.t + '</h3><p>' + r.d + '</p><img class="tela-corte" src="' + tela(r.img) + '" alt=""></div>';
-}).join('');
-document.getElementById('niveis').innerHTML = L.niveis.map(function (n) { return '<li' + (n[2] ? ' class="pronto"' : '') + '><b>' + n[0] + '</b>' + n[1] + '</li>'; }).join('');
-document.getElementById('historia').innerHTML =
-  '<div class="cab"><img src="../../icons/brune-paris-480.jpg" alt=""><span><b>Brune Medeiros</b><small>' + L.papel + '</small></span></div>' +
-  L.quem.map(function (q) { return '<p>' + q + '</p>'; }).join('') +
-  '<p style="margin:14px 0 4px;font-weight:900">' + L.falo + ':</p><ul class="fala">' + L.linguas.map(function (x) { return '<li><img src="' + flag(x.flag) + '" alt="">' + x.n + '</li>'; }).join('') + '</ul>';
-document.getElementById('mais').innerHTML = L.mais.map(function (m) {
-  return '<a href="#"><img src="' + I + m.ic + '" alt=""' + (m.redondo ? ' style="border-radius:50%;object-fit:cover"' : '') + '><span><b>' + m.t + '</b><small>' + m.d + '</small></span><span class="seta" aria-hidden="true">›</span></a>';
-}).join('');
-document.getElementById('faq').innerHTML = L.faq.map(function (f, i) {
-  return '<details' + (i === 0 ? ' open' : '') + '><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>';
-}).join('');
-document.getElementById('colunas').innerHTML = L.colunas.map(function (c) {
-  return '<div><h3>' + c.t + '</h3>' + c.l.map(function (x) { return '<a href="#"' + (x[1] ? ' aria-current="page"' : '') + '>' + x[0] + '</a>'; }).join('') + '</div>';
-}).join('');
-var sel = document.getElementById('select-idioma');
-sel.setAttribute('aria-label', L.idiomaDoSite);
-sel.innerHTML = IDIOMAS_DO_SITE.map(function (o) { return '<option value="' + o.href + '"' + (o.cod === ATUAL.cod ? ' selected' : '') + '>' + o.nome + '</option>'; }).join('');
-sel.addEventListener('change', function () { location.search = sel.value.replace(/^\?/, '') + (DARK ? '&theme=dark' : ''); });
+function trocarIdioma(href) {
+  EN = /lang=en/.test(href); render(); abrir(false);
+  try { history.replaceState(null, '', href + (DARK ? (href === '?' ? 'theme=dark' : '&theme=dark') : '')); } catch (err) {}
+}
+document.getElementById('opcoes-idioma').addEventListener('click', function (ev) { var a = ev.target.closest('a'); if (!a) return; ev.preventDefault(); trocarIdioma(a.getAttribute('href').replace(/&?theme=dark/, '') || '?'); });
+document.getElementById('select-idioma').addEventListener('change', function () { trocarIdioma(this.value); });
 </script>
 </body>
 </html>
