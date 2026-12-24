@@ -207,3 +207,12 @@ Endereços confirmados pela dona em 2026-12-24: `/aprender-frances/`, `/aprender
 `/en/learn-chinese/`, `/en/learn-portuguese/` (en). Prévia v1 do francês, nas duas línguas: `docs/seo/previa-aprender-frances.html`
 (`?lang=en` mostra a inglesa, `?theme=dark` o escuro), aguardando a dona. Os números da página vêm do código e da tabela `challenges`
 da produção (lista no comentário do topo da prévia); conferir de novo antes de publicar, porque o curso cresce.
+
+Decisões da dona sobre a prévia do francês (2026-12-24):
+- "Quem preparou o curso" reescrito com o Pedro do Marketing para trazer autoridade: poliglota (4 línguas que fala, 4 que já
+  estudou) e "mais de 600 aulas de francês no último ano e meio" (contado no registro de aulas do site: aulas de francês já
+  feitas desde maio de 2025, sem faltas e canceladas). Número e texto ainda A CONFIRMAR pela dona antes de publicar.
+- A Brune dá aula de francês só em português: a versão em inglês não oferece aulas nem o teste de francês.
+- Balão do celular do topo retirado (não conversava com a tela).
+- **Capturas sempre em dia:** depois que a página inicial e as páginas de venda forem aprovadas, toda mudança numa área do app
+  que aparece nas fotos dessas páginas atualiza a captura no mesmo PR (pt e en).
