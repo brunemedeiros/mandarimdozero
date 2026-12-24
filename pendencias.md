@@ -71,7 +71,7 @@ Atualizado em: 24/12
 
 ## Resolvidas (ficam 7 dias e saem)
 - [P-205] resolvida em 24/12 · #743 · comentário de `shared/trilha-mapa.css` diz que no zh a Revisão do módulo sai cinza quando houver módulos
-- [P-208] resolvida em 24/12 · #743 · decisão da autora (fica como está) e, além disso, a verificação `campos-estado` passou a rodar `test_sem_repeticao.js` e `test_gerador.js`
+- [P-208] resolvida em 24/12 · #743 · decisão final da autora (24/12, na conversa do CSS comum): as guardas viraram obrigatórias; a verificação `campos-estado` passou a rodar `test_sem_repeticao.js` (CSS igual de 30+ linhas no fr e no zh) e `test_gerador.js` (pt/index.html gerado de novo depois de mudar o fr). A anotação "fica como está", feita no mesmo minuto em outra conversa, ficou superada
 - [P-189] resolvida em 23/12 · #735 · Política e Ajuda passaram a citar o Trazer meu progresso (restou a imprecisão das datas: P-210)
 - [P-188] resolvida em 23/12 · #737 · `shared/movimento.js` ignora clique em opção desativada
 - [P-202] resolvida em 23/12 · #719 · CLAUDE.md já diz "publicada pelo PR #719"
