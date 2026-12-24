@@ -2374,13 +2374,6 @@ window.I18N_CATALOG['en'] = {
   'friends.error.daily_congrats_limit': 'You already sent 20 cheers today. More tomorrow!', // ALTA
   'friends.error.target_not_found': 'This milestone is no longer available.', // ALTA
   'friends.pref.notify_congrats': 'Notify me when a friend congratulates or thanks me', // ALTA
-  'friends.qr.btn': 'Show QR code', // ALTA
-  'friends.qr.title': 'Your invite QR code', // ALTA
-  'friends.qr.text': 'Show it to someone next to you: they point their phone camera at it, open the site and can add you right away.', // ALTA
-  'friends.qr.alt': 'QR code of your invite link', // ALTA
-  'friends.qr.close': 'Close', // ALTA
-  'friends.qr.noLink': 'Couldn\'t create your link right now.', // ALTA
-  'friends.qr.error': 'Couldn\'t show the QR code right now.', // ALTA
   // Share panel (shared/compartilhar.js, 2026-12-19)
   'share.title': 'Share', // ALTA
   'share.button': 'Share', // ALTA

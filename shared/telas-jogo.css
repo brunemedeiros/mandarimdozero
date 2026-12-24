@@ -183,10 +183,6 @@
 .friend-suggest-card .friend-card-name{ font-weight:800; color:var(--ink); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .friend-suggest-reason{ font-size:12px; color:var(--ink-soft); line-height:1.3; min-height:2.6em; }
 .friend-suggest-add{ width:100%; }
-.friends-qr-modal{ text-align:center; }
-.friends-qr-box{ display:inline-block; padding:12px; border-radius:16px; background:#FFFFFF; margin:8px auto; }
-.friends-qr-box svg, .friends-qr-box img{ display:block; width:220px; height:220px; }
-.friends-qr-link{ font-size:12px; color:var(--ink-soft); word-break:break-all; }
 .friends-head-actions{ display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
 .friends-empty .btn-block + .btn-block{ margin-top:8px; }
 /* ---------- Convite para ativar as notificações (102, shared/friends.js loadFriendsPushInvite) ---------- */

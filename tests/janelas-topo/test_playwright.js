@@ -287,11 +287,11 @@ async function behaviour(browser, base, app, o){
     const sec = document.getElementById('friends-invite');
     const r = sec ? sec.getBoundingClientRect() : null;
     const a = document.activeElement;
-    return { tab: document.getElementById('app').dataset.activeTab, has: !!sec, qr: !!(sec && sec.querySelector('[data-friends-qr]')), search: !!(sec && sec.querySelector('#friends-search-input')),
+    return { tab: document.getElementById('app').dataset.activeTab, has: !!sec, search: !!(sec && sec.querySelector('#friends-search-input')),
       focus: !!(a && a.matches && a.matches('#friends-invite [data-friends-invite]')), top: r ? Math.round(r.top) : null, popOpen: !document.getElementById('streak-pop').hidden,
       title: sec ? sec.querySelector('.friends-empty-title').innerText : '' };
   });
-  check(`${tag}: "${E.invite}" abre Amigos com o convite (link + QR code + busca) e o foco no botão de convite`, inv.tab === 'friends' && inv.has && inv.qr && inv.search && inv.focus && !inv.popOpen, inv);
+  check(`${tag}: "${E.invite}" abre Amigos com o convite (botão Convidar + busca) e o foco no botão de convite`, inv.tab === 'friends' && inv.has && inv.search && inv.focus && !inv.popOpen, inv);
   check(`${tag}: convite visível na tela`, inv.top !== null && inv.top >= -2 && inv.top < (mobile ? 844 : 860), inv.top);
   if (SHOTS && o.shotInvite) await page.screenshot({ path: path.join(SHOTS, `depois-chamar-amigos-${app}-${o.lang}-${o.width}.png`) });
   await page.evaluate(() => switchTab('path'));

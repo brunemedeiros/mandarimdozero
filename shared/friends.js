@@ -254,57 +254,10 @@ function friendsSubnavHTML(active){
   </div>`;
 }
 
-// Um único botão de convite: abre o compartilhar do aparelho quando existe,
-// senão copia o link (friendsInviteAction decide).
+// Um único botão de convite: abre a gaveta de compartilhar (shared/compartilhar.js: WhatsApp, Copiar link,
+// QR code e Mais opções; friendsInviteAction). O botão antigo "📱 QR code" saiu em 2026-12-24 (P-206, decisão da dona).
 function friendsInviteButtonHTML(extraClass){
   return `<button type="button" class="btn btn-primary ${extraClass || ''}" data-friends-invite="${navigator.share ? 'share' : 'copy'}">${t('friends.inviteBtn')}</button>`;
-}
-
-// QR code do mesmo link de convite (mostrar na aula). A biblioteca só carrega quando a pessoa abre.
-function friendsQrButtonHTML(extraClass){
-  return `<button type="button" class="btn btn-secondary ${extraClass || ''}" data-friends-qr="1">📱 ${t('friends.qr.btn')}</button>`;
-}
-
-function friendsLoadQrLib(){
-  if (typeof window.qrcode === 'function') return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const sc = document.createElement('script');
-    sc.src = '../shared/vendor/qrcode-generator.js'; // MIT, Kazuhiko Arase (cabeçalho do arquivo)
-    sc.onload = resolve; sc.onerror = reject;
-    document.head.appendChild(sc);
-  });
-}
-
-async function friendsShowInviteQr(){
-  const link = await friendsMyInviteLink();
-  if (!link){ showToast(t('friends.qr.noLink')); return; }
-  try { await friendsLoadQrLib(); } catch (e){ showToast(t('friends.qr.error')); return; }
-  const qr = window.qrcode(0, 'M');
-  qr.addData(link);
-  qr.make();
-  const svg = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true, alt: t('friends.qr.alt') });
-  document.getElementById('friends-qr-modal')?.remove();
-  const ov = document.createElement('div');
-  ov.id = 'friends-qr-modal';
-  ov.className = 'app-modal-overlay';
-  ov.innerHTML = `
-    <div class="app-modal friends-qr-modal" role="dialog" aria-modal="true" aria-labelledby="friends-qr-title">
-      <div class="app-modal-header">
-        <h3 id="friends-qr-title">${t('friends.qr.title')}</h3>
-        <button type="button" class="app-modal-close" data-no-emoji-icons data-qr-close="1" aria-label="${escapeAttr(t('friends.qr.close'))}">✕</button>
-      </div>
-      <div class="app-modal-body">
-        <p>${t('friends.qr.text')}</p>
-        <div class="friends-qr-box">${svg}</div>
-        <p class="friends-qr-link">${escapeHTML(link)}</p>
-      </div>
-    </div>`;
-  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); };
-  const onKey = (e) => { if (e.key === 'Escape') close(); };
-  ov.addEventListener('click', (e) => { if (e.target === ov || e.target.closest('[data-qr-close]')) close(); });
-  document.addEventListener('keydown', onKey);
-  document.body.appendChild(ov);
-  ov.querySelector('[data-qr-close]')?.focus();
 }
 
 // Campo de busca + (opcional) aviso de convite e resultados. Na lista com
@@ -413,7 +366,6 @@ function friendsEmptyHTML(keepQuery, inviteUser){
       <h3 class="friends-empty-title">${t('friends.empty.title')}</h3>
       <p class="friends-empty-text">${t('friends.empty.text')}</p>
       ${friendsInviteButtonHTML('btn-block')}
-      ${friendsQrButtonHTML('btn-block')}
       <div class="friends-empty-search">${friendsSearchFieldHTML(keepQuery, t('friends.empty.searchLabel'))}${friendsSearchExtrasHTML(inviteUser)}</div>
       <ul class="friends-empty-steps">
         <li><span aria-hidden="true">🏆</span>${t('friends.empty.step1')}</li>
@@ -466,7 +418,7 @@ async function renderFriendsView(){
   const headHTML = `
     <div class="friends-head">
       <h2 class="friends-title">${t('friends.title')}</h2>
-      ${hasFriends ? `<div class="friends-head-actions">${friendsInviteButtonHTML('friends-head-invite')}${friendsQrButtonHTML('friends-head-invite')}</div>` : ''}
+      ${hasFriends ? `<div class="friends-head-actions">${friendsInviteButtonHTML('friends-head-invite')}</div>` : ''}
     </div>`;
 
   let bodyHTML;
@@ -1296,7 +1248,6 @@ function wireFriendsView(wrap){
   if (wrap.dataset.friendsWired === '1') return;
   wrap.dataset.friendsWired = '1';
   wrap.addEventListener('click', async (e) => {
-    if (e.target.closest('[data-friends-qr]')){ friendsShowInviteQr(); return; }
     const nudge = e.target.closest('[data-friend-nudge]');
     if (nudge){ if (!nudge.disabled) friendsNudge(nudge.dataset.friendNudge, nudge); return; }
     const pushBtn = e.target.closest('#friends-push-invite [data-push-invite]');

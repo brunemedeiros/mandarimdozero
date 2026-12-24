@@ -2393,13 +2393,6 @@ window.I18N_CATALOG['pt-BR'] = {
   'friends.error.daily_congrats_limit': 'Você já mandou 20 parabéns hoje. Amanhã tem mais!',
   'friends.error.target_not_found': 'Esse marco não está mais disponível.',
   'friends.pref.notify_congrats': 'Avisar quando um amigo me parabenizar ou agradecer',
-  'friends.qr.btn': 'Mostrar QR code',
-  'friends.qr.title': 'Seu QR code de convite',
-  'friends.qr.text': 'Mostre para quem está com você: a pessoa aponta a câmera do celular, abre o site e pode te adicionar na hora.',
-  'friends.qr.alt': 'QR code do seu link de convite',
-  'friends.qr.close': 'Fechar',
-  'friends.qr.noLink': 'Não foi possível gerar o seu link agora.',
-  'friends.qr.error': 'Não foi possível mostrar o QR code agora.',
   // Gaveta de compartilhar (shared/compartilhar.js, 2026-12-19)
   'share.title': 'Compartilhar',
   'share.button': 'Compartilhar',

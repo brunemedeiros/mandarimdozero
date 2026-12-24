@@ -120,14 +120,9 @@ async function run(browser, port, lang){
   await page.waitForTimeout(400);
   const add = await page.evaluate(() => window.__rpc.filter(r => r.name === 'send_friend_request').pop());
   check(`${L}: Adicionar manda pedido`, add && add.args.p_addressee === 'caio', add);
-  // QR code
-  await page.click('[data-friends-qr]');
-  await page.waitForSelector('#friends-qr-modal .friends-qr-box svg', { timeout: 8000 });
-  const qr = await page.evaluate(() => ({ link: document.querySelector('.friends-qr-link').textContent, rects: document.querySelectorAll('.friends-qr-box svg path, .friends-qr-box svg rect').length }));
-  check(`${L}: QR com o link de convite`, /\?amigo=eu$/.test(qr.link) && qr.rects > 0, qr);
-  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `qr-${L}.png`) });
-  await page.keyboard.press('Escape');
-  check(`${L}: Esc fecha o QR`, await page.$('#friends-qr-modal') === null);
+  // QR code: o botão antigo "📱 QR code" saiu em 2026-12-24 (P-206); o QR agora fica dentro da gaveta do Convidar
+  // (testado em tests/compartilhar/). Aqui só conferimos que o botão antigo não volta.
+  check(`${L}: sem o botão antigo de QR code (o QR fica na gaveta do Convidar)`, await page.$('[data-friends-qr]') === null);
   // convite registrado
   await page.evaluate(() => { localStorage.setItem('pendingFriendInvite', 'ana'); friendsConsumePendingInvite(); });
   await page.waitForTimeout(100);
