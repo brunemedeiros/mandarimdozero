@@ -338,7 +338,11 @@ async function gcalDeleteLesson(id, li, confirmed){
   }
   if (d.needs_confirm){
     // P-162 (184): comentário de aluna no aviso do Mural também apaga; a pergunta diz quantos.
-    const texto = t('panel.gcal.deleteLessonText') + (Number(d.comments) > 0 ? ' ' + t('panel.gcal.deleteLessonComments', { n: Number(d.comments) }) : '');
+    // P-184: só comentário no Mural (nada registrado na aula) tem pergunta própria; servidor antigo sem has_content = texto de sempre.
+    const nCom = Number(d.comments) || 0;
+    const texto = (d.has_content === false && nCom > 0)
+      ? t('panel.gcal.deleteLessonOnlyComments', { n: nCom })
+      : t('panel.gcal.deleteLessonText') + (nCom > 0 ? ' ' + t('panel.gcal.deleteLessonComments', { n: nCom }) : '');
     const ok = (window.PainelUI && PainelUI.confirmar)
       ? await PainelUI.confirmar({ titulo: t('panel.gcal.deleteLessonTitle'), descricao: texto,
           confirmar: t('panel.gcal.deleteLesson'), cancelar: t('students.dialog.cancel'), perigo: true })

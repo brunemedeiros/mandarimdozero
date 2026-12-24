@@ -810,3 +810,27 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
   Sobrou o aviso 62 do Mural, da aula 731 (sem comentários, escondido porque a aula não existe); a 1222 tem o próprio aviso. Com a 184,
   apagar uma aula leva o aviso junto.
 
+
+## 187_juntar_aula_da_conta_reler_erro (revisão diária de 2026-12-18: P-183, P-184, P-185, P-186; P-163 conferido de novo)
+
+Número 187 porque outras conversas já gravaram `185_bank_brought_progress` (main) e `186_daily_goal_days` (Staging).
+- P-183: no "Juntar fichas", se a ficha que fica tem conta (ou ganha a da que sai), as aulas guardadas (`bank_student_id`, 138) das duas
+  fichas passam a ser da conta (`student_id`, `bank_student_id` nulo). Antes ficavam travadas: a regra de acesso da 138 só deixa a
+  professora editar aula guardada de ficha arquivada e sem conta. Na produção, 0 aulas já estavam nesse estado (conferido em 2026-12-24,
+  só leitura): nada a consertar nos dados. Não coberto: ficha que fica ligada só a uma TURMA continua com a aula guardada (mesma trava).
+- P-184: `google_calendar_delete_lesson` devolve `has_content`; a tela usa `panel.gcal.deleteLessonOnlyComments` quando só há comentário
+  no aviso do Mural (sem falar em "assunto, presença...").
+- P-185: `teacher_refresh_waiting` devolve `{error:'reread_failed', parts:[google|notion]}` quando a releitura falha
+  (`_teacher_reread_waiting_report`); `_teacher_reread_waiting` continua sem retorno (aceite do convite). Tela: "Salvar" da ficha avisa
+  `students.roster.err.refreshSave`; Juntar e Ligar já mostravam o aviso.
+- P-186: `tests/aulas-presenca/test_184.sql` ganhou a ordem real da releitura e "apagar não mexe no aviso de outra aula";
+  `test_187.sql` traz "aula levada pelo Juntar continua editável" (como professora logada, com a regra de acesso).
+- P-163 (2026-12-24, só leitura): linha 643 do Notion = "Aula 11 -", descartada, sem aula; aula 1222 ("Aula 11 - Leçon 3", 10/12)
+  ligada à linha 644 e ao evento 3325; a 731 não existe.
+- Bases conferidas por hash (local = Staging = produção) em 2026-12-24: `merge_review_bank_students` e55f159f…,
+  `google_calendar_delete_lesson` c7125330…, `teacher_refresh_waiting` 9fe7d81d…, `_teacher_reread_waiting` 35e7153c…;
+  depois da 187: 3e7f4f87…, aaa9fbb8…, d3a05786…, 13cdf14b… e `_teacher_reread_waiting_report` 9f676f51….
+- Testes: `tests/aulas-presenca/run.sh` tudo ok (187: 6/6; 184: 10/10 antes e depois da 187); painel-professora 949/949 (antes do
+  renúmero); painel-alunos (cadastro) 115/115; i18n-painel 185/185 e 21/21.
+- Situação: Staging PENDENTE (a aplicação pelo conector ficou esperando aprovação e não entrou; hash conferido sem mudança);
+  produção PENDENTE.

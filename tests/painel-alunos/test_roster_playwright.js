@@ -23,7 +23,7 @@ const MONTAR = (appKey) => {
   const rpc0 = supabaseClient.rpc.bind(supabaseClient);
   supabaseClient.rpc = async (n, a) => {
     if (n === 'link_review_bank_student'){ const f = window.__fichas.find(x => x.id === a.p_bank_student_id); if (f) f.linked_student_id = a.p_student_id; window.__chamadas.push('ligar:' + a.p_bank_student_id); return { data: { ok: true }, error: null }; }
-    if (n === 'teacher_refresh_waiting'){ window.__chamadas.push('refresh'); return { data: { ok: true }, error: null }; }
+    if (n === 'teacher_refresh_waiting'){ window.__chamadas.push('refresh'); return { data: window.__refreshFalha ? { error: 'reread_failed', parts: ['google'] } : { ok: true }, error: null }; }
     if (n === 'teacher_invite_conflict_dismiss'){ const f = window.__fichas.find(x => x.id === a.p_bank_student_id); if (f) delete f.invite_conflict; window.__chamadas.push('dispensar:' + a.p_bank_student_id); return { data: { ok: true, cleared: 1 }, error: null }; }
     if (n === 'merge_review_bank_students'){ window.__chamadas.push('juntar:' + a.p_from + '>' + a.p_into + (a.p_dry_run ? ':ensaio' : '')); if (!a.p_dry_run) window.__fichas = window.__fichas.filter(x => x.id !== a.p_from); return { data: { ok: true }, error: null }; }
     if (n === 'teacher_card_invite_link'){ window.__chamadas.push('link:' + a.p_bank + (a.p_reset ? ':novo' : '')); return { data: { ok: true, code: a.p_reset ? 'novo222222' : 'abcdefghij' }, error: null }; }
@@ -107,7 +107,11 @@ const MONTAR = (appKey) => {
     await p.click('[data-roster-editar="f-teo"]'); await p.waitForSelector('#dlg-ficha-aluno[open]');
     L('Editar: idioma travado e situação Ativo/Ex-aluno', await ev(() => document.querySelector('#dlg-ficha-aluno [data-rf=language_app_key]').disabled && !!document.querySelector('#dlg-ficha-aluno [data-rf=status]')));
     await p.click('#dlg-ficha-aluno [data-roster-tirar-nome="1"]');
+    await ev(() => { window.__refreshFalha = true; window.__toastsP185 = []; window.__st0 = window.showToast; window.showToast = (m) => window.__toastsP185.push(m); });
     await p.click('#dlg-ficha-aluno [type=submit]'); await p.waitForFunction(() => !document.getElementById('dlg-ficha-aluno'));
+    L('P-185: releitura falhou ao salvar: o aviso diz que a ficha foi salva mas as aulas não foram relidas',
+      await ev(() => window.__toastsP185.length === 1 && window.__toastsP185[0] === t('students.roster.err.refreshSave', { name: 'Teodoro' })), await ev(() => window.__toastsP185));
+    await ev(() => { window.__refreshFalha = false; window.showToast = window.__st0; });
     L('Editar: tirar um nome da agenda grava só a lista nova', await ev(() => window.__fichas.find(f => f.id === 'f-teo').agenda_names.join('|') === 'Teodoro'));
 
     // Com conta: "Editar ficha" cria a ficha na primeira vez (decisão A)

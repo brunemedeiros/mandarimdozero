@@ -261,10 +261,13 @@ async function rosterSave(d, thenInvite){
       return;
     }
   }
-  await supabaseClient.rpc('teacher_refresh_waiting');
+  // P-185: a releitura agora devolve o erro (187); a ficha já foi salva, então avisa só que as aulas guardadas não foram relidas.
+  const rw = await supabaseClient.rpc('teacher_refresh_waiting');
+  const rwErr = rw.error || (rw.data && rw.data.error);
+  if (rwErr) console.error('Erro ao reler as aulas guardadas:', rwErr);
   d.close();
   await rosterLoad();
-  showToast(t('students.roster.saved', { name }));
+  showToast(rwErr ? t('students.roster.err.refreshSave', { name }) : t('students.roster.saved', { name }));
   if (thenInvite) await rosterOpenInvite(r.data.id);
   rosterRerender();
 }

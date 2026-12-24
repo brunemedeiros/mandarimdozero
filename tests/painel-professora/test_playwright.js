@@ -472,13 +472,18 @@ const PANEL_STUB = (who) => {
         window.showToast = (m) => toasts.push(m);
         const pc = PainelUI.confirmar; PainelUI.confirmar = async (o) => { perguntas.push(o.descricao); return false; };
         supabaseClient.rpc = async (n, a) => { if (n === 'google_calendar_delete_lesson'){ calls.push(a.p_event_id + ':' + a.p_confirm);
-          return { data: a.p_event_id === 601 ? { error: 'other_copy_active' } : { needs_confirm: true, comments: 2 }, error: null }; } return rpc0(n, a); };
+          return { data: a.p_event_id === 601 ? { error: 'other_copy_active' } : a.p_event_id === 603 ? { needs_confirm: true, comments: 1, has_content: false }
+            : { needs_confirm: true, comments: 2, has_content: true }, error: null }; } return rpc0(n, a); };
         await gcalDeleteLesson(601, null);
         await gcalDeleteLesson(602, null);
+        await gcalDeleteLesson(603, null);
         PainelUI.confirmar = pc; supabaseClient.rpc = rpc0; window.showToast = st0;
         return { toasts, perguntas, calls };
       });
-      L('google (184/P-161): outra cópia ativa: avisa e não pergunta nem apaga', del184.toasts[0] === await ev(() => t('panel.gcal.otherCopyActive')) && del184.calls.join() === '601:false,602:false', del184);
+      L('google (184/P-161): outra cópia ativa: avisa e não pergunta nem apaga', del184.toasts[0] === await ev(() => t('panel.gcal.otherCopyActive')) && del184.calls.join() === '601:false,602:false,603:false', del184);
+      L('google (187/P-184): só comentário no Mural: a pergunta não fala em "coisas registradas"',
+        del184.perguntas[1] === await ev(() => t('panel.gcal.deleteLessonOnlyComments', { n: 1 }))
+        && !del184.perguntas[1].includes(await ev(() => t('panel.gcal.deleteLessonText'))), del184);
       L('google (184/P-162): a pergunta diz quantos comentários do Mural somem; cancelar não apaga',
         (del184.perguntas[0] || '').includes(await ev(() => t('panel.gcal.deleteLessonComments', { n: 2 }))) && !del184.calls.some(c => c.endsWith(':true')), del184);
       await ev(() => document.querySelector('[data-gcal-tab="open"]').click());
