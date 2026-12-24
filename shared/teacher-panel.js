@@ -509,11 +509,6 @@ async function renderMyClassLogsView(){
   if (typeof movCascataPrimeiraVez === 'function') movCascataPrimeiraVez('aulas-aluna', wrap, w => movCascataItens([
     ...[...w.children].filter(c => c !== body), ...body.querySelectorAll(':scope > .my-upcoming, :scope > .class-log-views, .class-log-entry')]));
 }
-// Aluno > Aulas: o que vem depois das abas Lista | Calendário (é o que desliza na troca).
-function myClassLogsDepoisDasAbas(wrap){
-  const kids = [...wrap.children], i = kids.findIndex(c => c.classList.contains('class-log-views'));
-  return i < 0 ? [] : kids.slice(i + 1);
-}
 
 // Aluno > Aulas (101): próximas aulas no topo + Lista | Calendário.
 const MY_CLASS_LOGS_STATE = { logs: [], view: 'list', cal: null, selected: null };
@@ -544,13 +539,12 @@ function renderMyClassLogsBody(wrap){
       ? `${classCalendarHTML(cal.y, cal.m, entries, { selected: sel })}
          ${sel ? `<ol class="class-log-list">${withSlot.filter(x => x.slot.date === sel).map(x => classLogEntryHTML(x.log)).join('') || `<li class="profile-empty-note">${t('panel.classLog.cal.empty')}</li>`}</ol>` : ''}`
       : (past.length ? `<ol class="class-log-list">${past.map(classLogEntryHTML).join('')}</ol>` : `<p class="profile-empty-note">${t('myClassLogs.empty')}</p>`)}`;
-  // Movimento (autora, 2026-12-19): Lista | Calendário desliza na ordem das abas (Calendário, à direita, entra pela direita);
-  // o mês entra do lado da seta; o dia tocado dá um pulinho e as aulas dele descem. Sem movimento.js, troca seca como antes.
+  // Movimento (autora, 2026-12-19): o mês entra do lado da seta; o dia tocado dá um pulinho e as aulas dele descem.
+  // A troca Lista | Calendário (destaque que desliza, conteúdo antigo sai e o novo entra) é a peça comum dos menus de abas
+  // (movimento.js, 2026-12-24), por delegação: nada a chamar aqui. Sem movimento.js, troca seca como antes.
   const mov = typeof movDeslizar === 'function';
   wrap.querySelectorAll('[data-my-classlog-view]').forEach(b => b.addEventListener('click', () => {
-    const de = MY_CLASS_LOGS_STATE.view, para = b.dataset.myClasslogView;
-    MY_CLASS_LOGS_STATE.view = para; renderMyClassLogsBody(wrap);
-    if (mov && de !== para) movDeslizar(myClassLogsDepoisDasAbas(wrap), para === 'calendar' ? 'dir' : 'esq', 'aba');
+    MY_CLASS_LOGS_STATE.view = b.dataset.myClasslogView; renderMyClassLogsBody(wrap);
   }));
   wrap.querySelectorAll('[data-cal-nav]').forEach(b => b.addEventListener('click', () => {
     const step = Number(b.dataset.calNav), antes = cal.y * 12 + cal.m;

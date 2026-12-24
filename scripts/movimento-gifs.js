@@ -42,6 +42,11 @@ const DEMOS = [
   { nome: 'cadastro-idade', alvo: '#mov-idade-demo', dur: 1650, antes: 300, depois: 1000, acao: () => document.getElementById('mov-idade-de-novo').click() },
   { nome: 'aulas', alvo: '#mov-aulas-demo', dur: 3500, antes: 300, depois: 1000, acao: () => document.getElementById('mov-aulas-de-novo').click() },
   { nome: 'sugestoes-amigos', alvo: '#mov-amigos-demo', dur: 3500, antes: 300, depois: 1000, acao: () => document.getElementById('mov-amigos-de-novo').click() },
+  // Mural, Meus cartões, barra da lição e menus de abas (2026-12-24)
+  { nome: 'abas', alvo: '#mov-abas-demo', dur: 3500, antes: 300, depois: 1000, acao: () => document.getElementById('mov-abas-de-novo').click() },
+  { nome: 'mural', alvo: '#mov-mural-demo', dur: 900, antes: 400, depois: 1200, acao: () => document.getElementById('mov-mural-de-novo').click() },
+  { nome: 'meus-cartoes', alvo: '#mov-cartoes-demo', dur: 1800, antes: 400, depois: 1000, acao: () => document.getElementById('mov-cartoes-de-novo').click() },
+  { nome: 'barra-licao', alvo: '#mov-barra-demo', dur: 2100, antes: 400, depois: 1000, acao: () => document.getElementById('mov-barra-de-novo').click() },
 ];
 // Só alguns: SO=ranking,sino node scripts/movimento-gifs.js
 const SO = (process.env.SO || '').split(',').filter(Boolean);
@@ -89,6 +94,9 @@ const SO = (process.env.SO || '').split(',').filter(Boolean);
         document.getAnimations().forEach(a => { try { if (!window.__nasc.has(a)) window.__nasc.set(a, t); a.pause(); a.currentTime = t - window.__nasc.get(a); } catch (e) {} });
       }, t);
       await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+      // o que nasceu nesses quadros (peça que espera o quadro seguinte, como a dos menus de abas) também para no zero dela,
+      // senão corre em tempo real enquanto a foto é tirada
+      await page.evaluate((t) => document.getAnimations().forEach(a => { try { if (!window.__nasc.has(a)){ window.__nasc.set(a, t); a.pause(); a.currentTime = 0; } } catch (e) {} }), t);
       await foto(t);
     }
     await page.evaluate(() => {

@@ -40,6 +40,13 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'admin.classLogs.deleteConfirm': 'Delete this class record? This action cannot be undone.', // ALTA
   'admin.classLogs.deleted': '✓ Record deleted.', // ALTA
   'admin.classLogs.updated': '✓ Class updated.', // ALTA
+  'admin.classLogs.targetLabel': 'Whose lesson is it', // ALTA
+  'admin.classLogs.moveTitle': 'Change whose lesson this is?', // ALTA
+  'admin.classLogs.moveText': 'The lesson moves from "{from}" to "{to}". Its Board notice moves too, and nobody gets a notification.', // ALTA
+  'admin.classLogs.moveConfirm': 'Change', // ALTA
+  'admin.classLogs.moveFailed': 'Could not change whose lesson this is. Try again.', // ALTA
+  'admin.classLogs.moveCommentsTitle': 'There are comments on the Board', // ALTA
+  'admin.classLogs.moveCommentsText': { one: 'The lesson notice has {n} comment. It will be deleted so it doesn\'t show up on someone else\'s Board.', other: 'The lesson notices have {n} comments. They will be deleted so they don\'t show up on someone else\'s Board.' }, // ALTA
   'admin.classLogs.register': 'Record class', // ALTA
   'admin.classLogs.pickStudentsHint': 'Select this class\'s students.', // ALTA
   'admin.classLogs.newTitle': 'New class', // ALTA
@@ -1498,6 +1505,18 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'panel.notion.ignoreName': 'Ignore this name', // ALTA
   'panel.notion.linkHint': 'Applies to every row with "{name}".', // ALTA
   'panel.notion.linked': 'Done.', // ALTA
+  'panel.notion.linkConfirmTitle': 'Link this name?', // ALTA
+  'panel.notion.linkConfirmText': 'All lessons for "{name}" in Notion will go to "{who}", current and future ones.', // ALTA
+  'panel.notion.linkConfirmDiff': 'Careful: the names are different. If the right person is not on the list, add them first in Students > "+ New student".', // ALTA
+  'panel.notion.namesTitle': 'Linked names ({n})', // ALTA
+  'panel.notion.namesHint': 'Who gets the lessons for each Notion name. "Change" also moves the lessons already recorded; "Undo" only forgets the link.', // ALTA
+  'panel.notion.nameIgnored': 'ignored name', // ALTA
+  'panel.notion.nameDiff': 'Different names', // ALTA
+  'panel.notion.nameNew': 'Who gets the lessons for this name', // ALTA
+  'panel.notion.relinkTitle': 'Change who gets the lessons?', // ALTA
+  'panel.notion.relinkMoves': { one: '{n} lesson already recorded moves too.', other: '{n} lessons already recorded move too.' }, // ALTA
+  'panel.notion.undoTitle': 'Undo this link?', // ALTA
+  'panel.notion.undoText': 'Lessons already recorded stay where they are. New lessons for "{name}" are recognized by name again or wait for you in "To check".', // ALTA
   'panel.notion.noName': 'No name', // ALTA
   'panel.notion.inNotion': 'in Notion: {name}', // ALTA
   'panel.notion.r.unknown': 'A name the site didn\'t recognize.', // ALTA
@@ -1591,4 +1610,6 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'panel.gcal.confirmFailed': "We couldn't confirm the Google Calendar connection. Start again in the same browser where you're signed in to the site.", // ALTA
   'panel.gcal.timeFromGoogle': 'Time comes from Google Calendar: to change it, change it there.', // ALTA
   'rb.sub.cards': 'Cards', // ALTA
+  'panel.notion.nameChange': 'Change', // ALTA
+  'panel.notion.nameUndo': 'Undo', // ALTA
 };
