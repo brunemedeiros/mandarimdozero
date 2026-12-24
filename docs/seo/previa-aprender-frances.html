@@ -139,7 +139,7 @@ h1{ font-weight:900; font-size:clamp(31px,8.4vw,52px); line-height:1.08; letter-
 .historia .fala.estudadas li{ background:transparent; border:1.5px dashed var(--rule); padding:4px 12px; font-weight:700; color:var(--ink-soft); }
 .historia .rotulo-fala{ margin:14px 0 4px; font-weight:900; }
 .historia .marcas{ display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 4px; padding:0; list-style:none; }
-.historia .marcas li{ flex:1 1 180px; display:flex; align-items:center; gap:10px; background:var(--panel); border-radius:14px; padding:10px 14px; }
+.historia .marcas li{ flex:1 1 160px; display:flex; align-items:center; gap:10px; background:var(--panel); border-radius:14px; padding:10px 14px; }
 .historia .marcas b{ font-size:28px; font-weight:900; color:var(--link); line-height:1; }
 .historia .marcas span{ font-size:14px; font-weight:700; color:var(--ink-soft); line-height:1.3; }
 
@@ -381,12 +381,13 @@ var T = {
     quemTitulo: 'Quem preparou o curso',
     papel: 'Professora de francês e poliglota',
     quem: [
-      'Oi! Eu sou a Brune. Falo quatro línguas e já estudei outras quatro. Então conheço bem o outro lado: a vergonha de abrir a boca, a pronúncia que não sai de jeito nenhum.',
-      'No último ano e meio, foram mais de 600 aulas de francês. Este curso nasceu delas. Tem o francês que a gente ouve na rua, com gíria e pronúncia de verdade, e a mesma revisão que meus alunos fazem entre uma aula e outra. Só que aqui é de graça.'
+      /* Versão A da dona (2026-12-24), revisada pelo Pedro. O 3º parágrafo (preço e universidade) espera a decisão dela. */
+      'Boas-vindas! Meu nome é Brune. Sou poliglota, dou aula de francês há 6 anos e já estudei outros quatro idiomas por conta própria, por hobby, por lazer ou para impressionar um namorado. Por isso, além do lado da professora, conheço bem o lado da aluna: a vergonha de abrir a boca antes de ter certeza da palavra certa, a pronúncia que não sai de jeito nenhum, o nervosismo na hora de montar uma frase depois de semanas estudando.',
+      'No último ano e meio, dei mais de 600 aulas de francês, e este curso nasceu delas. Nele você encontra o francês que a gente ouve na rua, informal, com gíria e pronúncia de verdade, e a mesma revisão que meus alunos fazem entre uma aula e outra.'
     ],
     /* Números conferidos no registro de aulas do site em 2026-12-24 (aulas de francês já feitas, sem faltas e canceladas).
        A CONFIRMAR com a dona antes de publicar. */
-    marcas: [ ['600+', 'aulas de francês no último ano e meio'], ['8', 'línguas estudadas'] ],
+    marcas: [ ['6', 'anos dando aula de francês'], ['600+', 'aulas no último ano e meio'], ['8', 'línguas estudadas'] ],
     falo: 'Eu falo',
     estudei: 'Já estudei',
     estudadas: ['Japonês', 'Turco', 'Alemão', 'Esperanto'],
@@ -417,7 +418,7 @@ var T = {
     titulo: 'Learn French online for free, from zero | Prof. Brune',
     entrar: 'Log in', ctaCurto: 'Start for free', idiomaDoSite: 'Site language', inicio: 'Home', cursoNome: 'French course',
     chip: 'French course · A1 level',
-    beta: 'This course is new for English speakers, so it is marked as beta while we polish it.',
+    beta: "Just opened to English speakers. The beta tag means you're one of the first to take it, and your feedback shapes what comes next.",
     h1: 'Learn French from zero with short lessons and reviews at the right time',
     lead: 'Explanations in English, audio in the lessons, and reviews that bring back what you are starting to forget.',
     cta: 'Start French for free', jaTenho: 'I already have an account',
@@ -454,10 +455,10 @@ var T = {
     quemTitulo: 'Who made this course',
     papel: 'French teacher and polyglot',
     quem: [
-      "Hi! I'm Brune. I speak four languages and I've studied four more. So I know the other side well: being too shy to speak, and that one sound you just can't get right.",
-      "In the last year and a half I've taught more than 600 French classes. This course grew out of them. You get the French people actually speak, slang and real pronunciation included, and the same review my students use between classes. Only here, it's free."
+      "Welcome! My name is Brune. I'm a polyglot, I've been teaching French for 6 years, and I've studied four other languages on my own: as a hobby, for fun, or to impress a boyfriend. So besides the teacher's side, I know the student's side well: being too shy to speak until you're sure it's the right word, the sound that just won't come out, the nerves of putting a sentence together after weeks of studying.",
+      "In the last year and a half, I've taught more than 600 French classes, and this course grew out of them. In it you'll find the French people actually speak on the street, informal, with slang and real pronunciation, plus the same review my students do between classes."
     ],
-    marcas: [ ['600+', 'French classes in the last year and a half'], ['8', 'languages studied'] ],
+    marcas: [ ['6', 'years teaching French'], ['600+', 'classes in the last year and a half'], ['8', 'languages studied'] ],
     falo: 'I speak',
     estudei: "I've studied",
     estudadas: ['Japanese', 'Turkish', 'German', 'Esperanto'],
@@ -472,7 +473,7 @@ var T = {
       ['Is it really free?', 'Yes. Signing up and studying is free, and you do not need a credit card.'],
       ['Is it for complete beginners?', 'Yes. The first unit starts with "bonjour", and the lessons have audio so you hear how it is said.'],
       ['How far can I get?', 'Right now, the whole A1 level. A2 is being written and shows as "Coming soon" in the course.'],
-      ['Why is it marked as beta?', 'The course is new for English speakers. You can study all of A1 now, and we are still polishing the English explanations.'],
+      ['Why is it marked as beta?', "Because it has just opened to English speakers. The A1 level is complete: the same 20 units, audio and review that Brazilian students use, with every explanation in English. Beta means you're one of the first to take it, and that your feedback shapes what comes next. Spot something odd? Tap \u201cReport a problem\u201d in the menu and it comes straight to me."],
       ['Do I need to download an app?', 'No. The site opens in the browser on your phone and computer. If you like, you can add a shortcut to your home screen and it opens like an app.'],
       ['How do the reviews work?', 'When you get a word right, it takes longer to come back. When you get it wrong, it comes back soon. That way your time goes to what you do not know yet.']
     ],
