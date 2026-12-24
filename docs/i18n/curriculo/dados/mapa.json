@@ -214,7 +214,7 @@
                   ]
                 },
                 {
-                  "titulo": "Madame, monsieur e mademoiselle",
+                  "titulo": "\"Madame\", \"monsieur\" e \"mademoiselle\"",
                   "tipo": "Real",
                   "confianca": "alta",
                   "nova": true,
@@ -239,7 +239,7 @@
                   ]
                 },
                 {
-                  "titulo": "Ça va pode ser pergunta ou resposta",
+                  "titulo": "\"Ça va\" pode ser pergunta ou resposta",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -334,7 +334,7 @@
                   ]
                 },
                 {
-                  "titulo": "Pardon, excuse-moi ou excusez-moi?",
+                  "titulo": "\"Pardon\", \"excuse-moi\" ou \"excusez-moi\"?",
                   "tipo": "Real",
                   "confianca": "alta",
                   "nova": true,
@@ -363,7 +363,7 @@
                   ]
                 },
                 {
-                  "titulo": "À plus",
+                  "titulo": "À plus: a despedida entre amigos",
                   "tipo": "Real",
                   "confianca": "alta",
                   "id": "N03",
@@ -383,7 +383,7 @@
                   ]
                 },
                 {
-                  "titulo": "Salut também pode ser tchau, de modo informal",
+                  "titulo": "\"Salut\" também pode ser tchau, de modo informal",
                   "tipo": "Real",
                   "confianca": "alta",
                   "nova": true,
@@ -657,7 +657,7 @@
                   ]
                 },
                 {
-                  "titulo": "t'es",
+                  "titulo": "Tu es, t'es: o jeito da fala corrida",
                   "tipo": "Real",
                   "confianca": "alta",
                   "id": "N07",
@@ -1007,7 +1007,7 @@
                   }
                 },
                 {
-                  "titulo": "Est-ce que tu parles anglais ?: a mesma pergunta, com est-ce que na frente",
+                  "titulo": "A mesma pergunta, com \"est-ce que\" na frente",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -1265,7 +1265,7 @@
               ],
               "notas": [
                 {
-                  "titulo": "J'ai vingt ans: por que ai",
+                  "titulo": "J'ai vingt ans: por que \"ai\"?",
                   "tipo": "Exp",
                   "confianca": "n/r",
                   "id": "N08",
@@ -1334,7 +1334,7 @@
                   "decisao": 368
                 },
                 {
-                  "titulo": "De 17 a 19: dix e o número",
+                  "titulo": "De 17 a 19: \"dix\" e o número",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,
@@ -1798,7 +1798,7 @@
               ],
               "notas": [
                 {
-                  "titulo": "Mon père, ma famille: mon e ma",
+                  "titulo": "Mon père, ma famille: como dizer \"meu\" e \"minha\"",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "id": "N12",
@@ -1956,7 +1956,7 @@
                   ]
                 },
                 {
-                  "titulo": "C'est mon père, il est ingénieur: c'est x il / elle est",
+                  "titulo": "C'est mon père, il est ingénieur: \"c'est\" ou \"il est\"?",
                   "tipo": "Exp",
                   "confianca": "alta",
                   "nova": true,

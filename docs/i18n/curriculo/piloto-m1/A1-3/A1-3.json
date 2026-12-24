@@ -324,7 +324,7 @@
    "id": "avoir-idade",
    "id_mapa": "N08",
    "titulo": {
-    "pt-BR": "J'ai vingt ans: por que ai",
+    "pt-BR": "J'ai vingt ans: por que \"ai\"?",
     "en": null
    },
    "tipo": "Exp",
@@ -454,7 +454,7 @@
    "id": "de-17-a-19",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "De 17 a 19: dix e o número",
+    "pt-BR": "De 17 a 19: \"dix\" e o número",
     "en": null
    },
    "tipo": "Exp",

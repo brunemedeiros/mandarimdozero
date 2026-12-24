@@ -60,9 +60,10 @@ console.log('== "Cumprimentar e se despedir" (A1-1), unidade polida pela dona (d
   check('um diálogo por lição: o informal na 5 ("Conversar com um amigo"), o formal na 6 (decisão 355)',
     JSON.stringify(u.dialogos.map(d => [d.registro, d.licao])) === JSON.stringify([['informal', 5], ['formal', 6]]) && C.licoesDeDialogos(u) === 2);
   const titulos = C.notasDaUnidade(u).map(n => n.titulo);
-  check('9 notas na ordem da dona', JSON.stringify(titulos) === JSON.stringify(['"Bonjour" ou "Bonsoir"?', 'Madame, monsieur e mademoiselle',
-    'Ça va pode ser pergunta ou resposta', "Como perguntar 'tudo bem?'", 'Como responder', '"S\'il vous plaît" no dia a dia',
-    'Pardon, excuse-moi ou excusez-moi?', 'À plus', 'Salut também pode ser tchau, de modo informal']), titulos);
+  // Títulos com o francês entre aspas ou antes dos dois-pontos (decisão 390, ficha V7).
+  check('9 notas na ordem da dona', JSON.stringify(titulos) === JSON.stringify(['"Bonjour" ou "Bonsoir"?', '"Madame", "monsieur" e "mademoiselle"',
+    '"Ça va" pode ser pergunta ou resposta', "Como perguntar 'tudo bem?'", 'Como responder', '"S\'il vous plaît" no dia a dia',
+    '"Pardon", "excuse-moi" ou "excusez-moi"?', 'À plus: a despedida entre amigos', '"Salut" também pode ser tchau, de modo informal']), titulos);
   check('saem bise, letras mudas e Bienvenue (decisões 291 e 311)', !titulos.some(t => /bise|mudas|Bienvenue/i.test(t)));
   check('toda nota tem momento e exemplos com tradução', C.notasDaUnidade(u).every(n => n.momento && C.palavrasDaNota(n).length > 0));
   check('conferência das lições declaradas: sem problema', C.conferirLicoesDaUnidade(mapa).length === 0, C.conferirLicoesDaUnidade(mapa));

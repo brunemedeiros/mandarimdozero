@@ -2470,7 +2470,7 @@
    "id_mapa": null,
    "nova": true,
    "titulo": {
-    "pt-BR": "Madame, monsieur e mademoiselle",
+    "pt-BR": "\"Madame\", \"monsieur\" e \"mademoiselle\"",
     "en": null
    },
    "tipo": "Real",
@@ -2532,7 +2532,7 @@
    "id_mapa": null,
    "nova": true,
    "titulo": {
-    "pt-BR": "Ça va pode ser pergunta ou resposta",
+    "pt-BR": "\"Ça va\" pode ser pergunta ou resposta",
     "en": null
    },
    "tipo": "Exp",
@@ -2785,7 +2785,7 @@
    "id_mapa": null,
    "nova": true,
    "titulo": {
-    "pt-BR": "Pardon, excuse-moi ou excusez-moi?",
+    "pt-BR": "\"Pardon\", \"excuse-moi\" ou \"excusez-moi\"?",
     "en": null
    },
    "tipo": "Real",
@@ -2853,7 +2853,7 @@
    "id_mapa": "N03",
    "nova": false,
    "titulo": {
-    "pt-BR": "À plus",
+    "pt-BR": "À plus: a despedida entre amigos",
     "en": null
    },
    "tipo": "Real",
@@ -2909,7 +2909,7 @@
    "id_mapa": null,
    "nova": true,
    "titulo": {
-    "pt-BR": "Salut também pode ser tchau, de modo informal",
+    "pt-BR": "\"Salut\" também pode ser tchau, de modo informal",
     "en": null
    },
    "tipo": "Real",

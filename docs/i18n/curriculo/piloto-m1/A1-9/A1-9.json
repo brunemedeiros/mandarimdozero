@@ -773,7 +773,7 @@
      "id": "u3-ex-habites-formal",
      "tipo": "funcao",
      "pergunta": {
-      "pt-BR": "Você preenche uma ficha com um senhor e pergunta onde ele mora.",
+      "pt-BR": "Você preenche uma ficha com um senhor e pergunta onde ele mora. O que você pergunta?",
       "en": null
      },
      "opcoes": [
@@ -1164,7 +1164,7 @@
      "id": "u3-ex-anglais-formal",
      "tipo": "funcao",
      "pergunta": {
-      "pt-BR": "Você pergunta a um cliente do hotel se ele fala inglês.",
+      "pt-BR": "Você pergunta a um cliente do hotel se ele fala inglês. O que você pergunta?",
       "en": null
      },
      "opcoes": [
@@ -2602,7 +2602,7 @@
    "id": "est-ce-que",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "Est-ce que tu parles anglais ?: a mesma pergunta, com est-ce que na frente",
+    "pt-BR": "A mesma pergunta, com \"est-ce que\" na frente",
     "en": null
    },
    "tipo": "Exp",

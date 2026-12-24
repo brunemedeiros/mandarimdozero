@@ -294,7 +294,7 @@
    "id": "mon-ma",
    "id_mapa": "N12",
    "titulo": {
-    "pt-BR": "Mon père, ma famille: mon e ma",
+    "pt-BR": "Mon père, ma famille: como dizer \"meu\" e \"minha\"",
     "en": null
    },
    "tipo": "Exp",
@@ -598,7 +598,7 @@
    "id": "cest-il-est",
    "id_mapa": null,
    "titulo": {
-    "pt-BR": "C'est mon père, il est ingénieur: c'est x il / elle est",
+    "pt-BR": "C'est mon père, il est ingénieur: \"c'est\" ou \"il est\"?",
     "en": null
    },
    "tipo": "Exp",

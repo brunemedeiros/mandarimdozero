@@ -652,7 +652,7 @@
      "tipo": "nota",
      "nota": "tu-fais-quoi",
      "rotulos": {
-      "Qu'est-ce que tu fais dans la vie ?": "com qu'est-ce que",
+      "Qu'est-ce que tu fais dans la vie ?": "com \"qu'est-ce que\"",
       "Tu fais quoi dans la vie ?": "na conversa",
       "Tu fais quoi ?": "na fala"
      }
