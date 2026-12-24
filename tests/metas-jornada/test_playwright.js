@@ -4,7 +4,7 @@
 // Cobre: meta não iniciada / em andamento / lições feitas (botão da revisão) / concluída; sem meta (nada de "incompleta"); estimativa
 // que aparece e que some sem deixar espaço; semana de segunda a domingo com os 3 estados; toque no dia; botão leva à próxima etapa;
 // 7/7 comemora uma vez só (e sem confete com movimento reduzido); janela de novidades uma vez; fr e zh iguais; inglês sem português;
-// sem rolagem lateral nem texto cortado em 320 a 1280 px. Com SHOTS=<pasta> grava as capturas da prévia (claro e escuro,
+// sem rolagem lateral nem texto cortado em 320 a 1280 px; todo dia sem estudo tracejado e etiqueta "Em andamento" com 4,5:1 (2026-12-24). Com SHOTS=<pasta> grava as capturas da prévia (claro e escuro,
 // iPhone SE 375, iPhone 16 Pro Max 440 e computador 1280).
 // Stub de lógica (o único): dailyReviewDoneForGoal é trocada por window.__revisao, para o teste escolher se a revisão de hoje
 // está feita (sem cartões, o site conta a revisão como feita; essa regra tem teste próprio em tests/metas-wizard/).
@@ -376,6 +376,51 @@ async function telas(browser, base, app){
   }
 }
 
+// ---------- dias sem estudo e contraste da etiqueta "Em andamento" (pedido da dona, 2026-12-24; achados G1 e M1 da auditoria final) ----------
+// Sábado 26/12: seg completo, ter parcial, qua/qui/sex PASSADOS sem estudo, sáb = hoje sem estudo, dom futuro. Todo dia sem estudo é
+// tracejado (passado, hoje e futuro); hoje mantém o anel extra. Etiqueta "Em andamento" com texto >= 4,5:1 nos dois temas.
+const SABADO = '2026-12-26T11:00:00-03:00';
+async function semEstudoEContraste(browser, base, app){
+  for (const theme of ['light', 'dark']){
+    const tag = `${app}/${theme}/sem-estudo`, tema = theme === 'dark' ? 'escuro' : 'claro';
+    const { ctx, page, errs } = await abrir(browser, base, app, { theme, now: SABADO });
+    await hoje(page, 0, false); await abrirMetas(page);
+    const s = await info(page);
+    check(`${tag}: seg completo, ter parcial, qua/qui/sex sem estudo, sáb (hoje) sem estudo, dom futuro`, s.dias.map(d => d.estado).join() === 'completo,parcial,vazio,vazio,vazio,vazio,futuro' && s.dias[5].hoje, s.dias.map(d => d.estado));
+    const v = await page.evaluate(() => {
+      const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+      const contraste = (a, b) => { const x = lum(a), y = lum(b); return +((Math.max(x, y) + .05) / (Math.min(x, y) + .05)).toFixed(2); };
+      const fundoDe = (el) => { el = el.parentElement; while (el){ const b = getComputedStyle(el).backgroundColor; if (b && !/rgba\(0, 0, 0, 0\)|transparent/.test(b)) return b; el = el.parentElement; } return 'rgb(255, 255, 255)'; };
+      const px = (c, fundo) => { const cv = document.createElement('canvas').getContext('2d'); cv.fillStyle = fundo; cv.fillRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const x = cv.getImageData(0, 0, 1, 1).data; return `rgb(${x[0]}, ${x[1]}, ${x[2]})`; };
+      const dots = [...document.querySelectorAll('#study-plan-card .mj-semana .mj-dot')];
+      const info = dots.map(d => { const f = px(fundoDe(d), 'rgb(255, 255, 255)'); return { estilo: getComputedStyle(d).borderTopStyle, contraste: contraste(px(getComputedStyle(d).borderTopColor, f), f), anel: getComputedStyle(d).boxShadow !== 'none' }; });
+      const leg = document.querySelector('#study-plan-card .mj-legenda li.is-vazio .mj-dot');
+      return { info, legenda: leg ? getComputedStyle(leg).borderTopStyle : null };
+    });
+    const semEstudo = v.info.filter((_, i) => i >= 2);
+    check(`${tag}: todo dia sem estudo é tracejado (passados, hoje e futuro)`, semEstudo.every(d => d.estilo === 'dashed'), v.info.map(d => d.estilo));
+    check(`${tag}: completo e parcial continuam com borda contínua`, v.info[0].estilo === 'solid' && v.info[1].estilo === 'solid', v.info.slice(0, 2));
+    check(`${tag}: tracejado se destaca do fundo (>= 3:1) nos dias passados e no futuro`, semEstudo.every(d => d.contraste >= 3), semEstudo.map(d => d.contraste));
+    check(`${tag}: hoje mantém o anel extra (e só hoje)`, v.info[5].anel && v.info.filter(d => d.anel).length === 1, v.info.map(d => d.anel));
+    check(`${tag}: legenda "Não iniciado" tracejada`, v.legenda === 'dashed', v.legenda);
+    await shot(page, `${app}-dias-sem-estudo-${tema}`);
+    // M1: etiqueta "Em andamento" (1 lição de 2) com texto >= 4,5:1
+    await hoje(page, 1, false); await abrirMetas(page);
+    const et = await page.evaluate(() => {
+      const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+      const e = document.querySelector('#study-plan-card .mj-status.is-em-andamento'); if (!e) return null;
+      const cs = getComputedStyle(e), a = lum(cs.color), b = lum(cs.backgroundColor);
+      return { cor: cs.color, fundo: cs.backgroundColor, tamanho: cs.fontSize, contraste: +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2) };
+    });
+    check(`${tag}: etiqueta "Em andamento" com contraste >= 4,5:1 (texto de 12 px)`, et && et.contraste >= 4.5, et);
+    check(`${tag}: etiqueta mantém o amarelo do parcial (#C9973A)`, et && et.fundo === 'rgb(201, 151, 58)', et);
+    console.log(`  ${tag}: etiqueta ${et && et.cor} sobre ${et && et.fundo} = ${et && et.contraste}:1; tracejado ${semEstudo.map(d => d.contraste).join('/')}:1`);
+    await shot(page, `${app}-em-andamento-${tema}`);
+    check(`${tag}: sem erro de página`, errs.length === 0, errs);
+    await ctx.close();
+  }
+}
+
 (async () => {
   await new Promise(r => server.listen(0, r));
   const base = `http://localhost:${server.address().port}`;
@@ -393,6 +438,7 @@ async function telas(browser, base, app){
       await telaBaixa(browser, base, app);
       await marcaNaoCobre(browser, base, app);
       await telas(browser, base, app);
+      await semEstudoEContraste(browser, base, app);
       console.log(`${app}: ok até aqui (${pass} ok, ${fail} falhas)`);
     }
     check('fr e zh com a mesma estrutura no cartão', estr.fr === estr.zh, [estr.fr.length, estr.zh.length]);

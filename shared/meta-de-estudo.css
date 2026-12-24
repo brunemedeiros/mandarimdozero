@@ -57,7 +57,10 @@
 .mj-bloco-topo{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
 .mj-bloco-titulo{ font-size:15px; font-weight:800; color: var(--ink); margin:0; }
 .mj-status{ font-size:12px; font-weight:800; border-radius:999px; padding:3px 10px; background: var(--paper-warm); color: var(--ink-soft); }
-.mj-status.is-em-andamento{ background: var(--grade-fill-hard); color: var(--on-grade-fill); }
+/* "Em andamento": o mesmo amarelo do parcial com texto escuro FIXO (texto de 12 px precisa de 4,5:1; o branco dava 2,6:1). Fixo nos dois
+   temas porque o fundo amarelo também é fixo; o branco do Difícil (--on-grade-fill) continua nos botões de nota (pedido da dona, 2026-12-24). */
+:root{ --on-parcial-fill: #2B1D05; }
+.mj-status.is-em-andamento{ background: var(--grade-fill-hard); color: var(--on-parcial-fill); }
 .mj-status.is-concluida{ background: var(--success-fill); color: var(--on-success-fill); }
 .mj-etapas-num{ font-size:19px; font-weight:800; color: var(--ink); margin:10px 0 6px; }
 .mj-barra{ height:10px; border-radius:999px; background: var(--paper-line); overflow:hidden; }
@@ -93,8 +96,9 @@ button.mj-dia-btn:focus-visible{ outline:2px solid var(--brand-fill); outline-of
   display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color: var(--ink-soft); }
 .is-completo .mj-dot, .is-estudo .mj-dot{ background: var(--success-fill); border-color: var(--success-fill); color: var(--on-success-fill); }
 .is-parcial .mj-dot{ background: var(--grade-fill-hard); border-color: var(--grade-fill-hard); color: var(--on-grade-fill); font-size:12px; }
-.is-futuro .mj-dot{ border-style:dashed; background:transparent; border-color: color-mix(in srgb, var(--ink-soft) 55%, transparent); }
-.is-vazio .mj-dot{ border-color: color-mix(in srgb, var(--ink-soft) 55%, transparent); }
+/* Sem estudo = círculo TRACEJADO, no passado, hoje e no futuro (pedido da dona, 2026-12-24: antes só o futuro era tracejado). Borda a 80%,
+   como nas janelas da sequência (3:1 no tema claro). Hoje mantém o anel extra de .is-today, sem mudar o significado. */
+.is-futuro .mj-dot, .is-vazio .mj-dot{ border-style:dashed; background:transparent; border-color: color-mix(in srgb, var(--ink-soft) 80%, transparent); }
 .mj-dlabel{ font-size:11.5px; font-weight:700; color: var(--ink-soft); }
 .mj-dia.is-today .mj-dlabel{ color: var(--ink); font-weight:900; text-decoration:underline; text-underline-offset:3px; }
 .mj-dia.is-today .mj-dot{ box-shadow:0 0 0 2px var(--paper-warm), 0 0 0 4px var(--ink-soft); }
