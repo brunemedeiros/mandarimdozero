@@ -6,7 +6,7 @@ Prévia visual: `docs/banco-revisao-previa-estudo-trazido.html` (aguarda aprova�
 
 ## O que o código do artifact leva
 Por item: caixa (0 a 5), próxima data e `seen` (quantas vezes ela viu). Não leva o dia de cada vez nem se acertou. Portanto o número é
-"vezes que viu cada item antes de trazer", não uma lista de respostas. (A conferir no artifact que `seen` conta toda vez que o item aparece.)
+"vezes que viu cada item antes de trazer", não uma lista de respostas. (Conferido no artifact em 2026-12-21, P-195: `rmark` soma 1 em `seen` a cada resposta, acerto ou erro, no máximo uma vez por cartão por sessão; o número vive só no `localStorage` do navegador da aluna.)
 
 ## Por que uma tabela própria e não `via = 'trazido'`
 `via` hoje só aceita 'aula' e 'casa', e várias contas (Desempenho `inClass = total - atHome`, filtros `via = 'aula'` das 096/112, Visão Geral da 146)
@@ -30,7 +30,7 @@ conta existente.
   agendamento. Falha de rede não trava o "Pronto": o envio repete na próxima vez que ela colar o código (é idempotente). O código decodificado já traz `seen`.
 - Banco da professora: caixa "Antes de trazer" no Desempenho e a etiqueta "Antes de trazer: N vezes" na linha do item (prévia aprovada antes), com a nota
   explicativa. pt-BR e en. "Na aula" e "Em casa" não mudam.
-- Janela de novidades: mudança visível na tela da professora, então ganha a janelinha e o artigo na Ajuda (pt-BR e en), com prévia, pela regra do projeto.
+- Janela de novidades: NÃO tem (decisão da autora, 2026-12-18, P-198): sem janelinha e sem artigo na Ajuda para esta mudança.
 
 ## Testes
 Banco local (`tests/banco-revisao-trazido/run.sh`, molde de `tests/banco-revisao-compartilhado/`): função grava, repete sem duplicar, mantém o maior,

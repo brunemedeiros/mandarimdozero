@@ -1207,11 +1207,11 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'rb.lessonNoDate': 'No lesson date', // ALTA
   'rb.sInClass': 'In class', // ALTA
   'rb.sAtHome': 'At home', // ALTA
-  'rb.sBrought': 'Before bringing', // ALTA
-  'rb.broughtNote': 'Before bringing: how many times the student saw these items in the old study tool, before bringing her progress to the site. It is a count only: it does not show the day or whether she got it right. It is not part of In class or At home.', // ALTA
-  'rb.broughtTag': 'Before bringing: {n} times', // ALTA
-  'rb.broughtTag1': 'Before bringing: 1 time', // ALTA
-  'rb.broughtHint': 'How many times the student saw this item in the old study tool, before bringing her progress to the site.', // ALTA
+  'rb.sBrought': 'Before moving over', // ALTA
+  'rb.broughtNote': 'Before moving over: how many times they saw these items in the old study tool, before bringing their progress to the site. For a class, it adds up every member. It is a count only: it does not show the day or whether they got it right. It is not part of In class or At home.', // ALTA
+  'rb.broughtTag': 'Before moving over: {n} times', // ALTA
+  'rb.broughtTag1': 'Before moving over: 1 time', // ALTA
+  'rb.broughtHint': 'How many times they saw this item in the old study tool, before bringing their progress to the site.', // ALTA
   'rb.sDays': 'classes reviewed', // ALTA
   'rb.sHelp': 'with help', // ALTA
   'rb.sHint': 'since tracking started', // ALTA
