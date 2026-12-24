@@ -199,3 +199,7 @@ de Premium (Desafios, Jogos da Conjugação) continuam nos mesmos sites, do mesm
 1. Aprovar o desenho A (ou pedir outro).
 2. Quando começar (recomendação: janeiro, antes do piloto da trilha do pt).
 3. Se o passo 4 (CSS próprio em arquivo separado) entra ou fica para depois.
+
+## Decisão da autora (2026-12-24)
+
+Desenho A aprovado, começando em janeiro de 2027, um PR por passo com a prova letra por letra. Passos 0 a 3; o passo 4 (CSS próprio em arquivo de cada site) fica para depois. Até lá nada muda no jeito de trabalhar.
