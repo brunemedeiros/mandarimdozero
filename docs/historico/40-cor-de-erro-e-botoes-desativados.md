@@ -313,3 +313,11 @@ Conjugação 332/344, Módulos e níveis 86/91.
   (só do GitHub Actions; sem exigir o branch atualizado). Conferido pela API no mesmo dia. PR criado antes da verificação fica
   "blocked" até um novo envio ou "Update branch" (era o caso do PR 674). Se a verificação não terminar por problema do GitHub, só a
   autora desliga a regra (Enforcement status); regra para as conversas no `CLAUDE.md` (Processo).
+
+## Bateria semanal: mais tempo para a paridade de Desafios (2026-12-24, pedido da autora)
+
+- Na rodada de 20/12, `tests/paridade-sites/test_desafios.js` (2.333 conferências) e `test_desafios_css.js` estouraram os 300 s no lote
+  (código 124, rodando 4 de cada vez) e passaram sozinhos com 600 s, aparecendo como "instáveis" sem defeito nenhum.
+- Mudança: esses dois já rodam no lote com `timeout 600` (`docs/rotina-bateria-semanal/tarefa.txt`, passo 2), e a tarefa agendada
+  `trig_01DwzMF8pwB5srrdCMQ6UQC5` recebeu o mesmo texto no mesmo dia. Custo: alguns minutos a mais na rodada. A autora pediu só o de
+  Desafios; o `test_desafios_css.js` entrou junto porque estourou pelo mesmo motivo na mesma rodada.
