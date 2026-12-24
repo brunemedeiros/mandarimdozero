@@ -36,7 +36,8 @@ caso('6 sem meta: com estudo = estudo, sem estudo = vazio, nunca parcial',
   caso('8 dia passado com meta 1 e 1 lição + revisão, meta atual 3 = continua completo', M.montarSemana(ctx8).dias[1].estado === 'completo');
   const ctx9 = { hoje: HOJE, metaAtual: 1, espelho: {}, primeiroRegistro: HOJE, hojeLocal: { licoes: 1, chaves: ['A1-1/c'], revisao: true },
     linhas: { [HOJE]: L(['A1-1/c'], false, 2) } };
-  caso('9 meta trocada hoje de 2 para 1, 1 lição + revisão = hoje completo', M.montarSemana(ctx9).dias[2].estado === 'completo');
+  // Caminho 1 da dona (2026-12-24; antes a tabela dizia "hoje completo"): a meta de hoje é a MAIOR do dia, igual à do histórico.
+  caso('9 meta trocada hoje de 2 para 1, 1 lição + revisão = hoje parcial (a meta do dia continua 2)', M.montarSemana(ctx9).dias[2].estado === 'parcial' && M.montarSemana(ctx9).dias[2].meta === 2);
 }
 // ---------- 10: semana seg -> dom ----------
 {
@@ -409,14 +410,90 @@ function navegador(opts) {
       caso(`MI-goal meta atual ${atual}: segunda (meta 1 gravada) completo e terça (meta 3 gravada, 2 lições) parcial`,
         seg.meta === 1 && seg.estado === 'completo' && ter.meta === 3 && ter.estado === 'parcial' && r.meta === atual, { seg, ter });
     }
-    // Meta trocada no MESMO dia: o banco guarda a maior (decisão B5 do plano). Fica registrado aqui como está hoje.
-    const b = navegador({ srv: servidorFalso(), state: { studyGoal: { dailyLessonsGoal: 2 }, daily: { lessonsForGoal: 0, goalCountedLessonKeys: [] }, activityLog: {}, dailyLessonsLog: {} } });
-    b.MD.enviar({ licoes: ['A1-1/a'] }); await b.MD.esvaziarFila();
-    b.ctx.STATE.studyGoal.dailyLessonsGoal = 1; b.ctx.STATE.daily = { lessonsForGoal: 1, goalCountedLessonKeys: ['A1-1/a'] };
-    b.MD.enviar({ revisao: true }); await b.MD.esvaziarFila();
-    const linha = b.srv.linhas['u-a|frances|' + HOJE];
-    const r = b.MD.resumo({ revisaoHoje: false, nadaParaRevisar: true });
-    caso('MI-goal mesmo dia (meta 2 -> 1): banco guarda 2 (a maior), hoje a tela usa a meta atual 1', linha.goal === 2 && r.meta === 1 && r.hoje.etapas.total === 2, { linha, meta: r.meta });
+  }
+
+  // ---------- MT: meta trocada no mesmo dia (caminho 1 da dona, 2026-12-24) ----------
+  // A meta do dia é a MAIOR escolhida naquele dia; a troca vai já ao banco (só a meta: não é estudo); hoje e amanhã mostram o mesmo.
+  {
+    const ST = (meta, n) => ({ studyGoal: { dailyLessonsGoal: meta }, daily: { lessonsForGoal: n, goalCountedLessonKeys: Array.from({ length: n }, (_, i) => 'A1-1/l' + i) }, activityLog: n ? { [HOJE]: 5 } : {}, dailyLessonsLog: {} });
+    const AMANHA = M.somaDias(HOJE, 1);
+    // troca a meta na página como o site faz (saveStudyWizard): grava a maior e só depois passa a valer a nova
+    const trocar = async (b, depois) => { const antes = b.ctx.STATE.studyGoal.dailyLessonsGoal; b.ctx.STATE.studyGoal.dailyLessonsGoal = depois; b.MD.registrarMeta(antes, depois); await b.MD.esvaziarFila(); };
+    const dia = (r, d) => r.semana.dias.find(x => x.dia === d);
+    // amanhã, outra página da mesma conta, lendo o mesmo banco
+    const amanha = async (srv, meta) => { const b = navegador({ srv, hoje: AMANHA, state: ST(meta, 0) }); await b.MD.carregar(); return dia(b.MD.resumo({ revisaoHoje: false, nadaParaRevisar: true }), HOJE); };
+
+    // 1) 2 -> 1 com 1 lição e a revisão feita
+    { const srv = servidorFalso(); const b = navegador({ srv, state: ST(2, 1) });
+      b.MD.enviar({ licoes: ['A1-1/l0'] }); await b.MD.esvaziarFila();
+      await trocar(b, 1);
+      const r = b.MD.resumo({ revisaoHoje: true }); const h = dia(r, HOJE); const ama = await amanha(srv, 1);
+      caso('MT1 meta 2 -> 1 no mesmo dia: o dia continua exigindo 2 (parcial, 2 de 3) e amanhã igual',
+        (srv.linhas['u-a|frances|' + HOJE] || {}).goal === 2 && r.meta === 2 && r.metaAtual === 1 && h.estado === 'parcial' && r.hoje.etapas.feitas === 2 && r.hoje.etapas.total === 3
+        && b.MD.metaDeHoje() === 2 && ama.meta === 2 && ama.estado === h.estado, { r: r.hoje.etapas, ama }); }
+    // 2) 1 -> 2 com 1 lição e a revisão feita
+    { const srv = servidorFalso(); const b = navegador({ srv, state: ST(1, 1) });
+      b.MD.enviar({ licoes: ['A1-1/l0'] }); b.MD.enviar({ revisao: true }); await b.MD.esvaziarFila();
+      const antes = dia(b.MD.resumo({ revisaoHoje: true }), HOJE).estado;
+      await trocar(b, 2);
+      const r = b.MD.resumo({ revisaoHoje: true }); const h = dia(r, HOJE); const ama = await amanha(srv, 2);
+      caso('MT2 meta 1 -> 2 no mesmo dia: passa a exigir 2 (completo vira parcial) e amanhã igual',
+        antes === 'completo' && (srv.linhas['u-a|frances|' + HOJE] || {}).goal === 2 && r.meta === 2 && h.estado === 'parcial' && ama.meta === 2 && ama.estado === 'parcial', { antes, h: h.estado, ama }); }
+    // 3) 1 -> 2 -> 3, e depois volta para 1: o dia fica com 3
+    { const srv = servidorFalso(); const b = navegador({ srv, state: ST(1, 0) });
+      await trocar(b, 2); await trocar(b, 3); await trocar(b, 1);
+      const r = b.MD.resumo({ revisaoHoje: false, nadaParaRevisar: true }); const ama = await amanha(srv, 1);
+      const metas = srv.chamadas.filter(c => c.nome === 'record_daily_goal').map(c => c.a.p_goal);
+      caso('MT3 meta 1 -> 2 -> 3 (e volta a 1) no mesmo dia: o dia fica com 3 (0 de 4) e amanhã igual',
+        (srv.linhas['u-a|frances|' + HOJE] || {}).goal === 3 && r.meta === 3 && r.hoje.etapas.total === 4 && ama.meta === 3 && igual(metas, [2, 3]), { metas, meta: r.meta, ama }); }
+    // 4) troca sem nenhuma atividade: grava só a meta, o dia continua sem estudo (hoje e amanhã), nada de "estudou"
+    { const srv = servidorFalso(); const b = navegador({ srv, state: ST(2, 0) });
+      await trocar(b, 1);
+      const l = srv.linhas['u-a|frances|' + HOJE]; const r = b.MD.resumo({ revisaoHoje: false, nadaParaRevisar: true }); const h = dia(r, HOJE); const ama = await amanha(srv, 1);
+      caso('MT4 troca sem atividade: linha só com a meta (sem lição nem revisão), dia sem estudo hoje e amanhã, 0 dias com estudo',
+        l && l.goal === 2 && l.lesson_keys.length === 0 && l.review_done === false && h.estado === 'vazio' && r.semana.comEstudo === 0 && r.hoje.etapas.feitas === 0
+        && ama.estado === 'vazio' && ama.meta === 2, { l, h: h.estado, ama }); }
+    // 4b) estimativa: dia só com a meta não entra nos 5 dias de estudo
+    { const srv = servidorFalso();
+      for (let i = 1; i <= 4; i++) srv.rpc('u-a', 'record_daily_goal', { p_course_key: 'frances', p_day: M.somaDias(HOJE, -i), p_lesson_keys: ['A1-1/x'], p_review: false, p_goal: 1 });
+      srv.rpc('u-a', 'record_daily_goal', { p_course_key: 'frances', p_day: HOJE, p_lesson_keys: [], p_review: false, p_goal: 2 });
+      const b = navegador({ srv, state: ST(2, 0) }); await b.MD.carregar();
+      caso('MT4b dia só com a meta gravada não conta como dia de estudo na estimativa', b.MD.resumo({ revisaoHoje: false, nadaParaRevisar: true, licoesFaltando: 10 }).previsao === null); }
+    // 5) troca com atividade já registrada: lições e revisão ficam, só a meta sobe
+    { const srv = servidorFalso(); const b = navegador({ srv, state: ST(1, 1) });
+      b.MD.enviar({ licoes: ['A1-1/l0'] }); b.MD.enviar({ revisao: true }); await b.MD.esvaziarFila();
+      await trocar(b, 3);
+      const l = srv.linhas['u-a|frances|' + HOJE] || { lesson_keys: [] };
+      caso('MT5 troca com atividade registrada: lição e revisão continuam, só a meta sobe para 3', igual(l.lesson_keys, ['A1-1/l0']) && l.review_done === true && l.goal === 3, l); }
+    // 6) troca sem internet e sincronização depois (sem repetir)
+    { const srv = servidorFalso(); const b = navegador({ srv, state: ST(1, 0) });
+      srv.falhar = { jogar: true };
+      b.ctx.STATE.studyGoal.dailyLessonsGoal = 2; b.MD.registrarMeta(1, 2); await b.MD.esvaziarFila();
+      const fila = b.MD._teste.filaAtual('u-a', 'frances');
+      const offline = b.MD.resumo({ revisaoHoje: false, nadaParaRevisar: true });
+      const semLinha = !srv.linhas['u-a|frances|' + HOJE];
+      srv.falhar = null; await b.MD.esvaziarFila(); await b.MD.esvaziarFila();
+      b.MD.registrarMeta(1, 2); await b.MD.esvaziarFila(); // repetir: nada novo
+      const envios = srv.chamadas.filter(c => c.nome === 'record_daily_goal' && !c.a.p_lesson_keys.length && !c.a.p_review).length;
+      const ama = await amanha(srv, 2);
+      caso('MT6 troca sem internet: fica na fila (a tela já usa 2), reenvia ao voltar, a fila esvazia e repetir não chama de novo',
+        semLinha && fila.length === 1 && fila[0].meta === 2 && fila[0].licoes.length === 0 && !fila[0].revisao && offline.meta === 2
+        && (srv.linhas['u-a|frances|' + HOJE] || {}).goal === 2 && b.MD._teste.filaAtual('u-a', 'frances').length === 0 && envios === 2 && ama.meta === 2,
+        { fila, envios, meta: offline.meta }); }
+    // 7) consistência hoje x amanhã em todas as combinações de meta antes/depois e lições feitas (com e sem revisão)
+    { let todas = true; const ruins = [];
+      for (const antes of [1, 2, 3]) for (const depois of [1, 2, 3]) for (let n = 0; n <= 3; n++) for (const rev of [false, true]) {
+        const srv = servidorFalso(); const b = navegador({ srv, state: ST(antes, n) });
+        if (n) b.MD.enviar({ licoes: Array.from({ length: n }, (_, i) => 'A1-1/l' + i) });
+        if (rev) b.MD.enviar({ revisao: true });
+        await b.MD.esvaziarFila();
+        await trocar(b, depois);
+        const h = dia(b.MD.resumo({ revisaoHoje: rev, nadaParaRevisar: false }), HOJE);
+        const ama = await amanha(srv, depois);
+        const esperada = Math.max(antes, depois);
+        if (!(h.meta === esperada && ama.meta === esperada && h.estado === ama.estado)) { todas = false; ruins.push({ antes, depois, n, rev, hoje: [h.meta, h.estado], amanha: [ama.meta, ama.estado] }); }
+      }
+      caso('MT7 hoje e amanhã com a mesma meta (a maior) e a mesma cor em 72 combinações (meta antes x depois x lições x revisão)', todas, ruins.slice(0, 3)); }
   }
 
   // ---------- U: união igual à do banco ----------

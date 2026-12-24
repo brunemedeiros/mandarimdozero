@@ -102,7 +102,9 @@
       var h = ctx.hojeLocal || {};
       var chaves = chavesValidas([].concat(h.chaves || [], l ? l.lesson_keys : []));
       var licoesHoje = Math.max(chaves.length, Number(h.licoes) || 0);
-      return { dia: dia, licoes: licoesHoje, revisao: !!h.revisao || !!(l && l.review_done), atividade: atividade, meta: Number(ctx.metaAtual) || 0, antigo: false, hoje: true };
+      // Meta de hoje = a MAIOR escolhida no dia (caminho 1 da dona, 2026-12-24): a atual ou a que já foi gravada hoje (banco ou fila).
+      // É a mesma que o histórico vai mostrar amanhã (a linha do dia guarda a maior), então a cor de hoje não muda depois.
+      return { dia: dia, licoes: licoesHoje, revisao: !!h.revisao || !!(l && l.review_done), atividade: atividade, meta: metaEfetiva(ctx.metaAtual, l), antigo: false, hoje: true };
     }
     if (l) return { dia: dia, licoes: l.lesson_keys.length, revisao: l.review_done, atividade: atividade, meta: l.goal, antigo: false, hoje: false };
     var antigo = !ctx.primeiroRegistro || dia < ctx.primeiroRegistro;
@@ -113,6 +115,12 @@
       return { dia: dia, licoes: lic, revisao: metaAtual > 0 && lic >= metaAtual, atividade: atividade, meta: metaAtual, antigo: true, hoje: false };
     }
     return { dia: dia, licoes: 0, revisao: false, atividade: atividade, meta: Number(ctx.metaAtual) || 0, antigo: false, hoje: false };
+  }
+  // Meta efetiva de um dia: a maior entre a meta atual e a gravada na linha do dia (banco + fila). Sem meta atual = sem meta.
+  function metaEfetiva(metaAtual, linha) {
+    var m = Number(metaAtual) || 0;
+    if (!(m > 0)) return 0;
+    return Math.max(m, linha ? Number(linha.goal) || 0 : 0);
   }
   function montarSemana(ctx) {
     var semMeta = !(Number(ctx.metaAtual) > 0);
@@ -182,7 +190,7 @@
     CHAVE_LICAO: CHAVE_LICAO, CHAVE_CURSO: CHAVE_CURSO, DIAS_LIDOS: DIAS_LIDOS, MAX_POR_ENVIO: MAX_POR_ENVIO,
     diaDe: diaDe, somaDias: somaDias, diferencaDias: diferencaDias, segundaDe: segundaDe, semanaSegDom: semanaSegDom,
     chavesValidas: chavesValidas, juntarLinha: juntarLinha, mapaDeLinhas: mapaDeLinhas, filaComPedido: filaComPedido, filaSemEnviado: filaSemEnviado,
-    estadoDoDia: estadoDoDia, infoDoDia: infoDoDia, revisaoDoDia: revisaoDoDia, montarSemana: montarSemana, fraseDaSemana: fraseDaSemana,
+    estadoDoDia: estadoDoDia, infoDoDia: infoDoDia, revisaoDoDia: revisaoDoDia, metaEfetiva: metaEfetiva, montarSemana: montarSemana, fraseDaSemana: fraseDaSemana,
     etapasDeHoje: etapasDeHoje, previsaoRitmo: previsaoRitmo, precisaReservar: precisaReservar
   };
 
@@ -232,19 +240,37 @@
   function ehFuncaoAusente(err) { var c = err && (err.code || ''), m = String(err && (err.message || '')); return c === 'PGRST202' || c === '42883' || /could not find the function|does not exist/i.test(m); }
   function ehRecusaDefinitiva(err) { return !!err && (err.code === '22023' || /^invalid_|too_many_lessons/.test(String(err.message || ''))); }
 
-  // Guarda o pedido na fila e tenta enviar. pedido: { licoes: [...], revisao: bool } (dia = hoje e meta = meta atual).
+  // Guarda o pedido na fila e tenta enviar. pedido: { licoes: [...], revisao: bool, meta?: n } (dia = hoje; meta = a maior entre a
+  // atual e pedido.meta). Pedido só com a meta (registrarMeta) grava a meta do dia sem lição nem revisão: não é estudo.
   function enviar(pedido) {
     var u = usuario(), curso = cursoAtual();
     if (!u || !curso) return;
     var meta = 0; try { meta = Number(g('STATE').studyGoal.dailyLessonsGoal) || 0; } catch (e) { meta = 0; }
+    if (Number(pedido.meta) > meta) meta = Number(pedido.meta);
     var p = { dia: pedido.dia || hojeStr(), licoes: chavesValidas(pedido.licoes), revisao: !!pedido.revisao, meta: Math.max(0, Math.min(10, meta)) };
     // Já registrado (no banco ou na fila) para esse dia: não chama o banco de novo.
     var ja = mapaDeLinhas((cache[curso] || {}).linhas, filaAtual(u.id, curso))[p.dia];
     if (ja) { p.licoes = p.licoes.filter(function (k) { return ja.lesson_keys.indexOf(k) < 0; }); if (ja.review_done) p.revisao = false; if (ja.goal >= p.meta && !p.licoes.length && !p.revisao) return; }
-    if (!p.licoes.length && !p.revisao && !(ja && p.meta > ja.goal)) return;
+    if (!p.licoes.length && !p.revisao && !(p.meta > (ja ? ja.goal : 0))) return;
     gravarFila(u.id, curso, filaComPedido(filaAtual(u.id, curso), p));
     avisar();
     esvaziarFila();
+  }
+
+  // A aluna trocou a meta (Minhas metas ou plano da entrada): grava JÁ a maior entre a de antes e a nova no dia de hoje, mesmo sem
+  // lição ou revisão (caminho 1 da dona, 2026-12-24). Passa pela mesma fila: sem internet fica guardada e reenvia; repetir não duplica.
+  function registrarMeta(antes, depois) {
+    var m = Math.max(Number(antes) || 0, Number(depois) || 0);
+    if (!(m > 0) || Number(antes) === Number(depois)) return;
+    enviar({ licoes: [], revisao: false, meta: Math.min(10, m) });
+  }
+  // Meta de hoje para a tela (chip e aba Metas): a maior do dia, igual à que o histórico vai mostrar.
+  function metaDeHoje() {
+    var S = g('STATE') || {}, meta = 0; try { meta = Number(S.studyGoal.dailyLessonsGoal) || 0; } catch (e) { meta = 0; }
+    var u = usuario(), curso = cursoAtual();
+    if (!u || !curso) return meta;
+    var linha = mapaDeLinhas((cache[curso] || {}).linhas, filaAtual(u.id, curso), desdeRecomeco())[hojeStr()];
+    return metaEfetiva(meta, linha);
   }
 
   // Manda a fila do curso atual, dia por dia. Erro de rede: fica para depois. Recusa definitiva (dia velho demais...): sai.
@@ -353,8 +379,9 @@
       curso: curso,
       carregado: !!c.carregado,
       semMeta: semana.semMeta,
-      meta: meta,
-      hoje: { dia: hoje, licoes: hojeInfo.licoes, revisao: hojeInfo.revisao, nadaParaRevisar: revHoje.automatica, etapas: etapasDeHoje(meta, hojeInfo.licoes, hojeInfo.revisao) },
+      meta: hojeInfo.meta,
+      metaAtual: meta,
+      hoje: { dia: hoje, licoes: hojeInfo.licoes, revisao: hojeInfo.revisao, nadaParaRevisar: revHoje.automatica, etapas: etapasDeHoje(hojeInfo.meta, hojeInfo.licoes, hojeInfo.revisao) },
       semana: semana,
       frase: fraseDaSemana(semana.completos),
       previsao: semana.semMeta ? null : previsaoRitmo({ hoje: hoje, linhas: linhas, hojeLocal: hojeLocal, licoesFaltando: opts.licoesFaltando, prazo: opts.prazo || null }),
@@ -366,7 +393,7 @@
   function aoMudar(fn) { if (typeof fn === 'function') ouvintes.push(fn); }
 
   var api = Object.assign({}, regra, {
-    regra: regra, enviar: enviar, esvaziarFila: esvaziarFila, carregar: carregar, reservarSemana: reservarSemana, resumo: resumo, aoMudar: aoMudar,
+    regra: regra, enviar: enviar, registrarMeta: registrarMeta, metaDeHoje: metaDeHoje, esvaziarFila: esvaziarFila, carregar: carregar, reservarSemana: reservarSemana, resumo: resumo, aoMudar: aoMudar,
     _teste: { cache: cache, filaAtual: filaAtual, chaveFila: chaveFila, cursoAtual: cursoAtual, zerar: function () { Object.keys(cache).forEach(function (k) { delete cache[k]; }); Object.keys(memoriaFila).forEach(function (k) { delete memoriaFila[k]; }); rpcAusente = false; }, rpcAusente: function () { return rpcAusente; } }
   });
 

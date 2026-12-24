@@ -183,7 +183,7 @@ A fase 2 (tela) lê **só** `MetaDiaria.resumo({ revisaoHoje, licoesFaltando, pr
 - **Sem meta (`dailyLessonsGoal = 0`, inclui quem pulou o plano):** estado `sem-meta`: semana com verde para dia com
   estudo e neutro sem estudo (sem "parcial"), círculo "N de 7 dias com estudo", sem previsão, botão "Defina sua meta
   diária →". Nunca aparece "incompleta". Dia gravado com meta 0 também é `sem-meta`.
-- **Meta trocada:** dias passados pela meta gravada no dia (`goal`, seção 3.1). Hoje pela meta atual.
+- **Meta trocada** (caminho 1 da dona, 2026-12-24; antes: "hoje pela meta atual"): a meta de um dia é a MAIOR escolhida naquele dia. Ao trocar, o site grava já a maior entre a de antes e a nova (`MetaDiaria.registrarMeta`, só a meta: não é estudo, passa pela fila). Hoje (chip e aba Metas) e o histórico usam a mesma meta (`metaEfetiva`), então a cor de hoje não muda amanhã.
 - **Fila de revisão vazia hoje** (opção A da dona, 2026-12-24; antes: "conta como feita e grava"): a linha Revisão mostra "nada para revisar hoje" (no chip, "nada hoje"); ela completa a meta e vai ao banco só quando o dia já tem pelo menos 1 lição. Sozinha não é estudo: abrir o site sem fazer nada deixa o dia tracejado e "0 de N+1". Regra em `MetaDiaria.revisaoDoDia`; testes em `tests/metas-jornada/test_calculo.js` (MI) e `test_revisao_automatica_playwright.js`.
 - **Virada do dia com a aba aberta:** recalcula ao reabrir a aba Metas.
 - **Fuso:** `todayStr()` (dia local), igual ao resto do site.
@@ -314,7 +314,7 @@ Tabela dos 25 casos (da v2; o 23 virou "a leitura pede só os últimos 60 dias",
 | 6 | meta 0 (não definida), dia com estudo / sem estudo | sem-meta verde / neutro, nunca Parcial |
 | 7 | dia passado com meta 2 e 1 lição, meta atual 1 | continua Parcial |
 | 8 | dia passado com meta 1 e 1 lição + revisão, meta atual 3 | continua Completo |
-| 9 | meta trocada hoje de 2 para 1, 1 lição + revisão | hoje Completo |
+| 9 | meta trocada hoje de 2 para 1, 1 lição + revisão | hoje Parcial (a meta do dia continua 2; caminho 1, 2026-12-24) |
 | 10 | semana seg → dom num domingo, numa segunda, na virada de mês e de ano | 7 dias certos, hoje marcado |
 | 11 | dia antigo: 3 lições de chinês, 0 no francês, aba do fr | fr Não iniciado |
 | 12 | dia antigo: 2 lições no espelho do fr, meta 2 | Completo (regra P-138) |

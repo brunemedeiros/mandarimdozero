@@ -329,7 +329,10 @@ function saveStudyWizard(){
   goal.hour = STUDY_WIZARD.hour;
   goal.minute = STUDY_WIZARD.minute;
   goal.notifications = STUDY_WIZARD.notifications;
+  const metaAntes = goal.dailyLessonsGoal || 0;
   goal.dailyLessonsGoal = STUDY_WIZARD.dailyLessonsGoal;
+  // Meta trocada: a maior do dia vai já para o registro do curso (caminho 1 da dona, 2026-12-24; não conta como estudo).
+  if (window.MetaDiaria) window.MetaDiaria.registrarMeta(metaAntes, goal.dailyLessonsGoal);
   saveState();
   document.getElementById('study-plan-modal').style.display = 'none';
   renderStudyPlanCard();
@@ -522,11 +525,20 @@ function metasTalvezComemorar(r, bodyEl){
 // decisão #11 -- separada de "Progresso", que é só histórico/conquistas).
 // Clique leva direto pro card completo -- não duplica nenhuma lógica do
 // wizard/card, só resume o essencial.
+let chipOuveMeta = false;
 function renderDailyGoalChip(){
   const chip = document.getElementById('daily-goal-chip');
   if (!chip) return;
-  const goal = STATE.studyGoal.dailyLessonsGoal;
-  if (!goal){ chip.style.display = 'none'; chip.innerHTML = ''; return; }
+  if (!STATE.studyGoal.dailyLessonsGoal){ chip.style.display = 'none'; chip.innerHTML = ''; return; }
+  // Meta de hoje = a maior escolhida no dia (caminho 1 da dona, 2026-12-24), a mesma da aba Metas e do histórico.
+  const goal = window.MetaDiaria && typeof window.MetaDiaria.metaDeHoje === 'function'
+    ? (window.MetaDiaria.metaDeHoje() || STATE.studyGoal.dailyLessonsGoal) : STATE.studyGoal.dailyLessonsGoal;
+  chip.dataset.meta = String(goal);
+  if (window.MetaDiaria && !chipOuveMeta){
+    chipOuveMeta = true;
+    // O registro do dia chegou do banco (ou da fila) depois do desenho: redesenha só se a meta de hoje mudou.
+    window.MetaDiaria.aoMudar(() => { const c = document.getElementById('daily-goal-chip'); if (c && c.dataset.meta && Number(c.dataset.meta) !== window.MetaDiaria.metaDeHoje()) renderDailyGoalChip(); });
+  }
   ensureDailyBucket();
   // Number(...) || 0: nunca deixa um campo ausente virar NaN silencioso (ver
   // auditoria "O problema dos 100%" -- ensureDailyBucket() já reconcilia
@@ -666,6 +678,7 @@ function applyOnboardingPlan(){
   const tier = [1, 2, 3].indexOf(Number(plan.goal)) >= 0 ? Number(plan.goal) : 0;
   if (tier && !goal.dailyLessonsGoal){
     goal.dailyLessonsGoal = tier;
+    if (window.MetaDiaria) window.MetaDiaria.registrarMeta(0, tier); // meta nova do dia no registro do curso (não é estudo)
     if (['start', 'forget', 'speak', 'time'].indexOf(plan.blocker) >= 0) goal.blocker = plan.blocker;
     saveState();
   }
