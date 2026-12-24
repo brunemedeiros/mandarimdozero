@@ -36,7 +36,8 @@ function speakControlHTML(site){
   return `<select class="review-settings-select add-course-speak" aria-label="${label}">${sites.map(x => `<option value="${x}"${x === 'en' ? ' lang="en"' : ''}${x === site ? ' selected' : ''}>${escapeHTML(t('courseMenu.speak.' + x))}</option>`).join('')}</select>`;
 }
 
-// Etiqueta "em teste" no idioma de QUEM VAI ESTUDAR: cursos para quem fala inglês sempre com "beta" (dona, 2026-12-04).
+// Etiqueta dos cursos com status beta, no idioma de QUEM VAI ESTUDAR: para quem fala inglês sempre em inglês (dona, 2026-12-04);
+// o texto é "new" ("novo" em português) desde 2026-12-24, a pedido da dona (o status no registro continua "beta").
 function courseBetaLabel(siteLang){ return siteLang === 'en' ? t('courses.betaEn') : t('courses.beta'); }
 function courseLangAttr(siteLang){ return siteLang === 'en' ? ' lang="en"' : ''; }
 

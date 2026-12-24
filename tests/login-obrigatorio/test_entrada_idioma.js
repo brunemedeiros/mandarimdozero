@@ -301,7 +301,7 @@ const nb = (x) => String(x).replace(/\u00a0/g, ' ');
     const cards = await page.evaluate(() => [...document.querySelectorAll('#signup-grid .lang-card')].map(c => c.querySelector('.lang-name').textContent + '/' + ((c.querySelector('.lang-beta') || {}).textContent || '')));
     let txt = await screenText(page, 'gate-signup-course');
     const top = await page.evaluate(() => ({ cur: document.getElementById('site-lang-current').textContent, ui: getUiLang(), pressed: (document.querySelector('#gate-signup-course .gate-speak button[aria-pressed="true"]') || {}).dataset }));
-    check('"I speak English" troca a página inteira para o inglês (cursos com "beta", passo e título em inglês, menu do alto em English)', cards.join('|') === 'French/beta|Chinese/beta|Portuguese/beta'
+    check('"I speak English" troca a página inteira para o inglês (cursos com "new", passo e título em inglês, menu do alto em English)', cards.join('|') === 'French/new|Chinese/new|Portuguese/new' /* "new" no lugar de "beta" (dona, 2026-12-24) */
       && top.ui === 'en' && top.cur === 'English' && top.pressed && top.pressed.site === 'en' && /Which language do you want to learn\?/.test(txt) && /Step 1 of 3/.test(txt), { cards, top, txt });
     check('"I speak English": nada em português no passo 1', !PT_WORDS.test(txt.replace('Eu falo português', '')), (txt.match(PT_WORDS) || [])[0]);
     await page.click('#gate-signup-course .gate-speak button[data-site="pt-BR"]');

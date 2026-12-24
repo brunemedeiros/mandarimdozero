@@ -116,8 +116,8 @@ window.I18N_CATALOG['pt-BR'] = {
   'courseMenu.speakLabel': 'Idioma que você fala',
   'courseMenu.speak.pt-BR': 'Eu falo português',
   'courseMenu.speak.en': 'I speak English', // em inglês de propósito, também na página em português: quem fala inglês reconhece (dona, 2026-12-04)
-  'courses.beta': 'em teste',
-  'courses.betaEn': 'beta', // etiqueta dos cursos para quem fala inglês, sempre em inglês (dona, 2026-12-04)
+  'courses.beta': 'novo', // "novo" no lugar de "em teste" (dona, 2026-12-24: "new" em vez de "beta"); hoje nenhum curso para quem fala português está em beta
+  'courses.betaEn': 'new', // etiqueta dos cursos para quem fala inglês, sempre em inglês (dona, 2026-12-04); "new" no lugar de "beta" (dona, 2026-12-24)
   'courses.confirm.title': 'Trocar de curso?',
   'courses.confirm.intro': 'Você vai trocar para o curso',
   'courses.confirm.p1': 'É um curso novo, com progresso próprio: se você nunca estudou nele, começa do zero.',
