@@ -41,6 +41,12 @@ const CORRECOES = [
     [arq, '    c.back_trans = u.vocab[c.vocabIdx].t;\n    c.unitTitle = u.title;\n',
       '    c.back_trans = u.vocab[c.vocabIdx].t;\n    c.unitTitle = u.title;\n    setStudyNoteFieldTexts(c, u.vocab[c.vocabIdx]);\n'],
   ]),
+  // Nome nos cartões da trilha (2026-12-24, pedido da dona; tests/placeholders/test_playwright.js): o cartão "Na frase" da Revisão mostrava
+  // "Je m'appelle {nome}." cru, porque applyProfilePlaceholders só trocava o nome em UNITS e a Revisão lê a cópia nos Fields da Note.
+  // Mudança de propósito nas cenas desse cartão (pt-BR e en): o mesmo trecho, lido do arquivo de produção, entra na REF.
+  ['shared/profile-placeholders.js', '  walkProfilePlaceholders(UNITS, ctx, 0);\n  return ctx;\n',
+    (() => { const t = fs.readFileSync(path.join(ROOT, 'shared/profile-placeholders.js'), 'utf8'); const i = t.indexOf('  walkProfilePlaceholders(UNITS, ctx, 0);\n');
+      const f = t.indexOf('  return ctx;\n', i); if (i < 0 || f < 0) throw new Error('trecho do nome nos cartões não encontrado'); return t.slice(i, f) + '  return ctx;\n'; })()],
 ];
 let passed = 0, failed = 0;
 const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FALHOU:', n, x !== undefined ? String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 900) : ''); } };

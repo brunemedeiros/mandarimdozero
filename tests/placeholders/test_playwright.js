@@ -48,6 +48,21 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     L('perfil: nome com aspas/acento, sem tag', /José "Zé" bÂngelo/.test(q0.f) && !/[<>]/.test(q0.f + q0.t), q0);
     L('perfil: nacionalidade US', lang === 'fr' ? (q1.f === 'Je suis américain·e.' && /americano·a/.test(q1.t)) : (q1.f === '我是美国人。' && /americano·a/.test(q1.t)), q1);
 
+    // Revisão (2026-12-24): o cartão "Na frase" mostra o nome, nunca o {nome} cru (o texto da Revisão é cópia, nos Fields)
+    const naRevisao = () => ev(() => STATE.cards.filter(c => c.origin === 'study')
+      .map(c => JSON.stringify(resolveCardContentView(c))).filter(t => /Je m'appelle|我叫/.test(t)));
+    const rv1 = await naRevisao();
+    L('Revisão: cartão "Na frase" com o nome do perfil', rv1.length > 0 && rv1.every(t => /José/.test(t) && !/\{(nome|primeiro_nome|nacionalidade)/.test(t)), rv1);
+    const crus = await ev(() => STATE.cards.map(c => JSON.stringify(resolveCardContentView(c))).filter(t => /\{(nome|primeiro_nome|nacionalidade\w*)\}/.test(t)).length);
+    L('Revisão: nenhum cartão com placeholder cru', crus === 0, crus);
+    // trocar o idioma do site reaplica o conteúdo com {nome}: o cartão continua com o nome, agora em inglês
+    await ev(() => CONTENT_I18N.sync('en'));
+    await page.waitForFunction(() => STATE.cards.some(c => c.origin === 'study' && /My name is/.test(JSON.stringify(resolveCardContentView(c)))), null, { timeout: 8000 }).catch(() => {});
+    const rv2 = await naRevisao();
+    L('Revisão em inglês: "My name is" com o nome, sem {nome}', rv2.length > 0 && rv2.every(t => /My name is/.test(t) && /José/.test(t) && !/\{nome\}/.test(t)), rv2);
+    await ev(() => CONTENT_I18N.sync('pt-BR'));
+    await page.waitForTimeout(300);
+
     // exercício/áudio: botão de áudio com o texto preenchido não quebra (cai no Web Speech)
     const audio = await ev((lang) => {
       const text = lang === 'fr' ? "Bonjour ! Je m'appelle Maria." : '你好！我叫Maria。';
