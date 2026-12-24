@@ -25,7 +25,7 @@ const server = http.createServer((req, res) => {
 
 const QUARTA = '2026-12-23T11:00:00-03:00';   // semana 21 a 27/12
 const DOMINGO = '2026-12-27T20:00:00-03:00';
-const BLOCK = { fr: 'frances', zh: 'mandarim' };
+const BLOCK = { fr: 'frances', zh: 'mandarim', pt: 'portugues' };
 const DIAS_TODOS = { mon: true, tue: true, wed: true, thu: true, fri: true, sat: true, sun: true };
 
 // Linhas do banco por cenário: { 'AAAA-MM-DD': [nLicoes, revisao] }
@@ -424,13 +424,178 @@ async function semEstudoEContraste(browser, base, app){
   }
 }
 
+// ---------- Meta diária sem objetivo (decisão da dona, 2026-12-24, plano 15) ----------
+// Meta escolhida só no plano da entrada: objective null, sem nível. A meta vale sozinha; objetivo (motivo + nível) é opcional.
+// "Alterar meta diária" só mexe na meta; "Definir objetivo" só mexe em motivo e nível; nenhum valor padrão é gravado.
+const META_ENTRADA = { dailyLessonsGoal: 2, objective: null, levels: [], days: DIAS_TODOS, hour: 19, minute: 30, notifications: false, blocker: 'time' };
+const TO = {
+  'pt-BR': { meta: '2 lições + revisão por dia', none: 'Objetivo: ainda não definido', set: 'Definir objetivo (opcional)', change: 'Alterar meta diária', salvar: 'Salvar', continuar: 'Continuar', com: (n) => `Objetivo: Viagem · até o ${n}`, editar: 'Editar' },
+  en: { meta: '2 lessons + review per day', none: 'Learning goal: not set yet', set: 'Set a learning goal (optional)', change: 'Change daily goal', salvar: 'Save', continuar: 'Continue', com: (n) => `Learning goal: Travel · up to ${n}`, editar: 'Edit' },
+};
+const caixa = (page) => page.evaluate(() => { const x = (s) => { const e = document.querySelector('#study-plan-body ' + s); return e ? e.innerText.trim() : null; };
+  return { meta: x('.mj-meta .wizard-summary-goal-text'), obj: x('.mj-objetivo-texto'), btnMeta: x('[data-mj-editar="lessons"]'), btnObj: x('[data-mj-editar="objective"]'), convite: !!document.getElementById('study-plan-cta-btn'), sub: document.getElementById('study-plan-sub').innerText }; });
+const salvo = (page) => page.evaluate(() => JSON.parse(JSON.stringify(STATE.studyGoal)));
+const historico = (page) => page.evaluate(() => JSON.stringify(window.__BANCO));
+const janela = (page) => page.evaluate(() => { const m = document.getElementById('study-plan-modal'), b = document.getElementById('study-plan-wizard-body');
+  const passo = b.querySelector('[data-objective]') ? 'objective' : b.querySelector('[data-level]') ? 'level' : b.querySelector('[data-tier]') ? 'lessons' : b.querySelector('#wizard-hour-input') ? 'schedule' : 'summary';
+  return { aberta: getComputedStyle(m).display !== 'none', passo, marcadas: [...b.querySelectorAll('.wizard-option-row.active, .wizard-level-row.active')].map(e => e.dataset.objective || e.dataset.level || e.dataset.tier), botao: b.querySelector('.wizard-continue-btn') ? b.querySelector('.wizard-continue-btn').innerText.trim() : null }; });
+const focoEm = (page) => page.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-mj-editar'));
+const igualMenos = (a, b, campos) => { const c = (o) => { const x = Object.assign({}, o); campos.forEach(k => delete x[k]); return JSON.stringify(x); }; return c(a) === c(b); };
+
+async function semObjetivo(browser, base, app, lang){
+  const tag = `${app}/${lang}/sem-objetivo`, E = TO[lang], nivel = app === 'zh' ? 'HSK1' : 'A1';
+  const goal0 = Object.assign({}, META_ENTRADA); if (app === 'zh') delete goal0.levels; // o zh nasce sem o campo levels
+  // (a) cartão normal, calendário, sem prazo nem estimativa mesmo com ritmo suficiente
+  const { ctx, page, errs } = await abrir(browser, base, app, { lang, goal: goal0, mapa: RITMO });
+  await hoje(page, 1, false); await abrirMetas(page);
+  let s = await info(page), c = await caixa(page);
+  check(`${tag}: cartão normal com a Meta de hoje, sem o convite`, s.temHoje && !c.convite && s.barra === '1/3', [s.temHoje, c, s.barra]);
+  check(`${tag}: textos aprovados e a meta diária na caixa`, c.meta === E.meta && c.obj === E.none && c.btnMeta === E.change && c.btnObj === E.set, c);
+  check(`${tag}: calendário com completo e parcial`, s.dias.map(d => d.estado).join() === 'completo,parcial,parcial,futuro,futuro,futuro,futuro', s.dias.map(d => d.estado));
+  check(`${tag}: sem nível-alvo não há estimativa nem prazo inventado`, s.estimativa === null && !/\d{4}/.test(c.sub), c.sub);
+  if (lang === 'en') check(`${tag}: nada em português`, !PT_WORDS.test(s.texto) && !/objetivo/i.test(s.texto), s.texto.match(PT_WORDS));
+  // (b) "Alterar meta diária": direto nas lições, grava só a meta
+  let antes = await salvo(page), hist = await historico(page);
+  await page.focus('[data-mj-editar="lessons"]'); await page.keyboard.press('Enter'); await page.waitForTimeout(150);
+  let j = await janela(page);
+  check(`${tag}: "Alterar meta diária" (teclado) abre direto nas lições, com a meta atual marcada e o botão "${E.salvar}"`, j.aberta && j.passo === 'lessons' && j.marcadas.join() === '2' && j.botao === E.salvar, j);
+  check(`${tag}: o foco entra na janela`, await page.evaluate(() => document.getElementById('study-plan-modal').contains(document.activeElement)));
+  await page.click('#study-plan-wizard-body [data-tier="3"]'); await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  check(`${tag}: fechar sem salvar não muda nada e devolve o foco`, JSON.stringify(await salvo(page)) === JSON.stringify(antes) && (await focoEm(page)) === 'lessons', await focoEm(page));
+  await page.click('[data-mj-editar="lessons"]'); await page.click('#study-plan-wizard-body [data-tier="3"]'); await page.click('#wizard-continue-btn'); await page.waitForTimeout(200);
+  let dep = await salvo(page);
+  check(`${tag}: salvar muda a meta para 3 e mais nada (objetivo, nível, dias e horário iguais; nenhum nível padrão)`, !(await janela(page)).aberta && dep.dailyLessonsGoal === 3 && !dep.objective && !(dep.levels || []).length && igualMenos(antes, dep, ['dailyLessonsGoal']), dep);
+  check(`${tag}: o foco volta para "Alterar meta diária"`, (await focoEm(page)) === 'lessons', await focoEm(page));
+  const passados = (h) => { const o = JSON.parse(h); Object.keys(o).filter(k => k.endsWith('2026-12-23')).forEach(k => delete o[k]); return JSON.stringify(o); };
+  check(`${tag}: os dias passados do histórico não mudam`, passados(await historico(page)) === passados(hist));
+  // (c) "Definir objetivo": motivo -> nível -> salva; meta e histórico intactos
+  await page.waitForTimeout(1200); // deixa a gravação da troca de meta terminar
+  antes = await salvo(page); hist = await historico(page); const rpcs = await page.evaluate(() => window.__rpc.length);
+  await page.click('[data-mj-editar="objective"]'); await page.waitForTimeout(100); j = await janela(page);
+  check(`${tag}: "Definir objetivo" abre na etapa do objetivo, sem nada marcado`, j.aberta && j.passo === 'objective' && j.marcadas.length === 0, j);
+  await page.click('#study-plan-wizard-body [data-objective="travel"]'); j = await janela(page);
+  check(`${tag}: a etapa do nível vem sem nível pré-escolhido`, j.passo === 'level' && j.marcadas.length === 0, j);
+  await page.click('#study-plan-modal-close'); await page.waitForTimeout(100);
+  check(`${tag}: desistir na etapa do nível não grava nada (nem motivo, nem ${nivel})`, JSON.stringify(await salvo(page)) === JSON.stringify(antes));
+  await page.click('[data-mj-editar="objective"]'); await page.click('#study-plan-wizard-body [data-objective="travel"]'); await page.click(`#study-plan-wizard-body [data-level="${nivel}"]`); await page.waitForTimeout(1200);
+  dep = await salvo(page);
+  check(`${tag}: objetivo gravado (viagem, ${nivel}); a meta diária e o resto iguais`, dep.objective === 'travel' && dep.levels.join() === nivel && igualMenos(antes, dep, ['objective', 'levels']), dep);
+  check(`${tag}: definir objetivo não toca no histórico nem chama o banco da meta`, (await historico(page)) === hist && (await page.evaluate(() => window.__rpc.length)) === rpcs);
+  s = await info(page); c = await caixa(page);
+  check(`${tag}: a caixa mostra o objetivo e "${E.editar}"; prazo e estimativa aparecem`, c.obj === E.com(nivel) && c.btnObj === E.editar && /\d{4}/.test(c.sub) && s.estimativa !== null, [c, s.estimativa]);
+  check(`${tag}: o foco volta para o botão do objetivo`, (await focoEm(page)) === 'objective', await focoEm(page));
+  // (d) com objetivo, alterar a meta não mexe nele
+  antes = dep; await page.click('[data-mj-editar="lessons"]'); await page.click('#study-plan-wizard-body [data-tier="1"]'); await page.click('#wizard-continue-btn'); await page.waitForTimeout(150);
+  dep = await salvo(page);
+  check(`${tag}: com objetivo definido, alterar a meta mantém motivo e nível`, dep.dailyLessonsGoal === 1 && igualMenos(antes, dep, ['dailyLessonsGoal']), dep);
+  check(`${tag}: sem erro de página`, errs.length === 0, errs);
+  await ctx.close();
+  // (e) 7/7 sem objetivo comemora uma vez
+  const p7 = await abrir(browser, base, app, { lang, goal: goal0, now: DOMINGO, mapa: SETE });
+  await hoje(p7.page, 2, true); await abrirMetas(p7.page); await p7.page.waitForTimeout(400);
+  const s7 = await info(p7.page);
+  check(`${tag}: 7/7 comemora na hora, com uma reserva só`, s7.anel === '7' && s7.perfeitaAgora && (await p7.page.evaluate(() => window.__rpc.filter(n => n === 'claim_goal_week').length)) === 1, [s7.anel, s7.perfeitaAgora]);
+  await p7.page.evaluate(() => switchTab('path')); await abrirMetas(p7.page); await p7.page.waitForTimeout(300);
+  check(`${tag}: 7/7 não comemora de novo ao voltar`, !(await info(p7.page)).perfeitaAgora);
+  if (lang === 'pt-BR') await shot(p7.page, `${app}-sem-objetivo-7de7`);
+  await p7.ctx.close();
+}
+
+// Conta sem meta (dailyLessonsGoal 0): o convite abre o plano completo, com as mesmas 5 etapas, e grava só o que foi escolhido.
+async function semMetaPlanoCompleto(browser, base, app){
+  const tag = `${app}/sem-meta-plano`, nivel = app === 'zh' ? 'HSK1' : 'A1';
+  const { ctx, page, errs } = await abrir(browser, base, app, { goal: SEM_META });
+  await abrirMetas(page);
+  const antes = await salvo(page), passos = [];
+  await page.click('#study-plan-cta-btn'); passos.push((await janela(page)).passo);
+  await page.click('[data-objective="work"]'); let j = await janela(page); passos.push(j.passo);
+  check(`${tag}: nível sem pré-escolha`, j.marcadas.length === 0, j);
+  await page.click(`[data-level="${nivel}"]`); passos.push((await janela(page)).passo);
+  await page.click('.wizard-day-chip[data-day="mon"]'); await page.click('#wizard-continue-btn'); j = await janela(page); passos.push(j.passo);
+  check(`${tag}: no plano completo o botão das lições continua "Continuar"`, j.botao === 'Continuar', j);
+  await page.click('[data-tier="1"]'); await page.click('#wizard-continue-btn'); passos.push((await janela(page)).passo);
+  check(`${tag}: nada é gravado antes do resumo`, JSON.stringify(await salvo(page)) === JSON.stringify(antes));
+  await page.click('#wizard-save-btn'); await page.waitForTimeout(150);
+  const g = await salvo(page);
+  check(`${tag}: as mesmas 5 etapas`, passos.join() === 'objective,level,schedule,lessons,summary', passos);
+  check(`${tag}: grava o que foi escolhido`, g.objective === 'work' && g.levels.join() === nivel && g.days.mon === true && g.dailyLessonsGoal === 1, g);
+  check(`${tag}: sem erro de página`, errs.length === 0, errs);
+  await ctx.close();
+}
+
+// /pt: não tem aba Metas (decisão de 2026-11-30), mas usa o mesmo assistente e as mesmas regras de gravação.
+async function portugues(browser, base){
+  const { ctx, page, errs } = await abrir(browser, base, 'pt', { lang: 'en', goal: META_ENTRADA, mapa: {} });
+  const r = await page.evaluate(async () => {
+    const copia = () => JSON.parse(JSON.stringify(STATE.studyGoal)), out = { cartao: !!document.getElementById('study-plan-card'), antes: copia(), temMeta: metasResumo().temMeta, prazo: metasResumo().prazo };
+    openStudyPlanModal('lessons'); document.querySelector('#study-plan-wizard-body [data-tier="3"]').click(); document.getElementById('wizard-continue-btn').click(); out.meta = copia();
+    openStudyPlanModal('objective'); document.querySelector('[data-objective="travel"]').click(); out.marcados = document.querySelectorAll('.wizard-level-row.active').length;
+    document.querySelector('[data-level="A2"]').click(); out.obj = copia(); out.fechada = getComputedStyle(document.getElementById('study-plan-modal')).display === 'none'; return out; });
+  check('pt: sem aba Metas (como decidido); a meta vale sem objetivo e sem prazo inventado', !r.cartao && r.temMeta && r.prazo === null, r);
+  check('pt: alterar a meta grava só a meta', r.meta.dailyLessonsGoal === 3 && igualMenos(r.antes, r.meta, ['dailyLessonsGoal']), r.meta);
+  check('pt: definir objetivo grava só motivo e nível, sem nível pré-escolhido', r.marcados === 0 && r.obj.objective === 'travel' && r.obj.levels.join() === 'A1,A2' && igualMenos(r.meta, r.obj, ['objective', 'levels']) && r.fechada, r.obj);
+  check('pt: sem erro de página', errs.length === 0, errs);
+  await ctx.close();
+}
+
+// Tela estreita, tema e leitor de tela da caixa "Sua meta".
+async function semObjetivoTelas(browser, base, app){
+  for (const [width, theme, lang] of [[320, 'light', 'pt-BR'], [375, 'light', 'pt-BR'], [375, 'dark', 'pt-BR'], [375, 'light', 'en'], [1280, 'light', 'pt-BR']]) for (const com of [false, true]){
+    const tag = `${app}/${width}/${theme}/${lang}/${com ? 'com' : 'sem'}-objetivo`;
+    const { ctx, page } = await abrir(browser, base, app, { width, theme, lang, goal: com ? GOAL : META_ENTRADA });
+    await hoje(page, 1, false); await abrirMetas(page);
+    const s = await info(page);
+    check(`${tag}: sem rolagem lateral, nada cortado`, !s.overflow && !s.fora.length && !s.cortes.length, [s.fora, s.cortes]);
+    const v = await page.evaluate(() => {
+      const px = (c) => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+      const lum = (c) => { const v = px(c).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+      const fundo = (e) => { while (e){ const b = getComputedStyle(e).backgroundColor; if (b && !/, 0\)|transparent/.test(b)) return b; e = e.parentElement; } return '#fff'; };
+      const ct = (e) => { const a = lum(getComputedStyle(e).color), b = lum(fundo(e)); return +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2); };
+      const bs = [...document.querySelectorAll('.mj-meta [data-mj-editar]')];
+      return { alturas: bs.map(b => Math.round(b.getBoundingClientRect().height)), contrastes: [...bs, ...document.querySelectorAll('.mj-objetivo-texto, .mj-meta .wizard-summary-goal-text, .mj-meta .wizard-summary-goal-label')].map(ct) };
+    });
+    check(`${tag}: contraste >= 4,5:1 em textos e botões`, v.contrastes.every(x => x >= 4.5), v.contrastes);
+    if (width < 600) check(`${tag}: botões com 44 px ou mais`, v.alturas.length === 2 && v.alturas.every(h => h >= 44), v.alturas);
+    const cdp = await ctx.newCDPSession(page); await cdp.send('Accessibility.enable');
+    const nomes = (await cdp.send('Accessibility.getFullAXTree')).nodes.filter(n => n.role && n.role.value === 'button' && n.name).map(n => n.name.value);
+    const E = TO[lang], nivel = app === 'zh' ? 'HSK1' : 'A1', esperado = com ? `${E.editar} ${E.com(nivel)}` : E.set;
+    check(`${tag}: nomes para o leitor de tela: "${E.change}" e "${esperado}"`, nomes.includes(E.change) && nomes.includes(esperado), nomes.filter(n => /objetivo|goal|meta/i.test(n)));
+    if (width === 375) await shot(page, `${app}-375-${theme === 'dark' ? 'escuro' : 'claro'}-${lang}-${com ? 'com' : 'sem'}-objetivo`);
+    if (width === 1280) await shot(page, `${app}-computador-${com ? 'com' : 'sem'}-objetivo`);
+    if (width === 320){ // texto dobrado (200%)
+      const vaza = await page.evaluate(() => { const els = [...document.querySelectorAll('.mj-meta, .mj-meta *')], t = els.map(e => parseFloat(getComputedStyle(e).fontSize)); els.forEach((e, i) => { e.style.fontSize = t[i] * 2 + 'px'; });
+        const b = document.querySelector('.mj-meta').getBoundingClientRect(); return [...document.querySelectorAll('.mj-meta *')].filter(e => e.getBoundingClientRect().right > b.right + 1).map(e => e.className); });
+      check(`${tag}: com o texto dobrado nada sai da caixa`, vaza.length === 0, vaza);
+    }
+    if (SHOTS && !com && width === 375 && theme === 'light' && lang === 'pt-BR') for (const f of ['lessons', 'objective']){
+      await page.evaluate(() => window.scrollTo(0, 0)); await page.tap(`[data-mj-editar="${f}"]`); await page.waitForTimeout(500); await page.screenshot({ path: path.join(SHOTS, `${app}-375-janela-${f}.png`) });
+      if (f === 'objective'){ await page.tap('[data-objective="travel"]'); await page.waitForTimeout(200); await page.screenshot({ path: path.join(SHOTS, `${app}-375-janela-level.png`) }); }
+      await page.tap('#study-plan-modal-close'); await page.waitForTimeout(400);
+    }
+    await ctx.close();
+  }
+}
+
+// Sem variável roda tudo. Para dividir em partes que rodam ao mesmo tempo: GRUPO=objetivo (meta sem objetivo, 2026-12-24),
+// GRUPO=fr, GRUPO=zh (o resto de cada site) e GRUPO=estrutura (fr e zh com o mesmo cartão). As quatro juntas = tudo.
+const GRUPO = process.env.GRUPO || '';
+async function grupoObjetivo(browser, base){
+  for (const app of ['fr', 'zh']){
+    for (const lang of ['pt-BR', 'en']) await semObjetivo(browser, base, app, lang);
+    await semMetaPlanoCompleto(browser, base, app); await semObjetivoTelas(browser, base, app);
+  }
+  await portugues(browser, base);
+}
+
 (async () => {
   await new Promise(r => server.listen(0, r));
   const base = `http://localhost:${server.address().port}`;
   const browser = await chromium.launch();
   try {
     const estr = {};
-    for (const app of ['fr', 'zh']){
+    if (!GRUPO || GRUPO === 'objetivo'){ await grupoObjetivo(browser, base); console.log(`meta sem objetivo: ok até aqui (${pass} ok, ${fail} falhas)`); }
+    if (GRUPO === 'estrutura') for (const app of ['fr', 'zh']) estr[app] = await estados(browser, base, app, 'pt-BR');
+    for (const app of ['fr', 'zh'].filter(a => !GRUPO || GRUPO === a)){
       estr[app] = await estados(browser, base, app, 'pt-BR');
       console.log(`${app}/pt-BR: ok até aqui (${pass} ok, ${fail} falhas)`);
       await estados(browser, base, app, 'en');
@@ -444,9 +609,9 @@ async function semEstudoEContraste(browser, base, app){
       await semEstudoEContraste(browser, base, app);
       console.log(`${app}: ok até aqui (${pass} ok, ${fail} falhas)`);
     }
-    check('fr e zh com a mesma estrutura no cartão', estr.fr === estr.zh, [estr.fr.length, estr.zh.length]);
+    if (estr.fr && estr.zh) check('fr e zh com a mesma estrutura no cartão', estr.fr === estr.zh, [estr.fr.length, estr.zh.length]);
   } catch (e) { fail++; console.log('  ERRO:', e && e.stack || e); }
   await browser.close(); server.close();
-  console.log(`metas-jornada (navegador): ${pass}/${pass + fail} ${fail ? 'COM FALHAS' : 'ok'}`);
+  console.log(`metas-jornada (navegador${GRUPO ? ', parte ' + GRUPO : ''}): ${pass}/${pass + fail} ${fail ? 'COM FALHAS' : 'ok'}`);
   process.exit(fail ? 1 : 0);
 })();

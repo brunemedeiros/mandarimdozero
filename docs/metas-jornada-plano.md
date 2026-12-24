@@ -212,6 +212,28 @@ A fase 2 (tela) lê **só** `MetaDiaria.resumo({ revisaoHoje, licoesFaltando, pr
 - Comemoração que já existe (`shared/comemoracoes.css`); com "reduzir movimento", sem animação. Não mexe em XP,
   sequência, conquistas nem missões. A conquista "Semana completa" não entra agora.
 
+### 7.1 Como o `claim_goal_week` funciona hoje (conferido no Staging em 2026-12-24)
+
+- Confere só: conta logada, nome do curso válido, data numa segunda-feira, semana entre 13 dias antes e 2 dias depois de hoje.
+- **Não confere se a semana está completa.** Quem decide é o navegador: o site só chama quando `resumo().precisaReservar`
+  (7 de 7 dias completos). Uma chamada feita à mão (pelo console, com a própria conta) para uma semana incompleta é aceita.
+- Grava só na conta de quem chama (`auth.uid()`): ninguém reserva nem lê a semana de outra conta (teste E8 e IDOR).
+- Efeito de uma chamada à mão: a própria aluna "gasta" a comemoração daquela semana (ou de uma semana mais nova) e não vê
+  o confete quando completar de verdade. Não mexe em XP, sequência, conquistas, Ranking nem em nenhum outro dado; nada de
+  outra conta muda. Risco baixo: só prejudica quem fez a chamada.
+
+### 7.2 Proposta separada (NÃO aplicada, sem migration criada): validar a semana completa no banco
+
+- Dentro do `claim_goal_week`, antes de gravar: contar em `daily_goal_days` os 7 dias da semana do mesmo curso e conta
+  com `goal > 0`, `review_done` e `cardinality(lesson_keys) >= goal`; se forem menos de 7, devolver `false` sem gravar.
+- Cuidado 1: a regra do dia completo passa a existir em dois lugares (navegador e banco). Precisa ficar idêntica, inclusive
+  o "nada para revisar" (hoje só o navegador sabe; o banco veria `review_done` falso e recusaria uma semana certa).
+- Cuidado 2: a fila sem internet. Se a última lição ainda está na fila do aparelho, o banco ainda não tem o 7º dia e
+  recusaria; o site teria de esvaziar a fila antes de pedir a reserva (hoje já tenta de novo na próxima abertura).
+- Custo: migration nova (187 ou o número livre), teste local, Staging, produção, cada passo com autorização.
+- Recomendação: deixar para depois. O ganho é pequeno (só impede a aluna de estragar a própria comemoração) e o cuidado 1
+  pode recusar semanas certas. Se for feito, resolver antes como o banco fica sabendo do "nada para revisar".
+
 ## 8. Arquivos
 
 **Novos**
@@ -551,3 +573,32 @@ O arquivo não tem `DROP` nem `DELETE`: pode ser aplicado pelo MCP (`apply_migra
 **Rollback** (arquivo próprio, com `DROP`, aplicado pela autora no SQL Editor; o MCP não aplica `DROP`): apaga as 2
 funções e as 2 tabelas. Efeito: o site continua funcionando (13.6) e perde só o histórico da meta (a sequência, XP e
 progresso estão na linha `progress`, intocada). Voltar para frente = aplicar a migration de novo.
+
+## 14. Teste do site real contra o Staging (2026-12-24, 2ª rodada autorizada)
+
+`tests/metas-jornada/staging_site_playwright.js` (site real; Supabase trocado para o Staging só na cópia servida ao navegador;
+0 pedidos à produção). Contas fictícias `zz-metas-site-a`/`zz-metas-site-b`, criadas e apagadas no mesmo dia.
+
+- Parte 1 (francês, chinês, inglês com `?ui=en`, troca de meta, fila sem internet, duas abas, isolamento): **21/21**.
+- Parte 2 (meta escolhida no plano da entrada, sem objetivo): **2/4**; parte prep: **3/3**; parte 3 (dois aparelhos, 7/7 no chinês): **8/8**.
+- Chip "Lições 0/2" da 1ª rodada: **falha do teste**. O chip mora na trilha e é redesenhado quando a aluna volta da tela
+  "Lição concluída" pelo Continuar; o teste concluía a lição por código e lia o chip sem voltar. Contador local e banco
+  estavam certos (1 lição, `lesson_keys` com a chave). Com o Continuar de verdade, o chip mostra "3/3 ✓".
+- **Achado (consertado no mesmo dia, seção 15):** quem escolhe a meta só no plano da entrada (PR #646) fica sem
+  `objective`. A aba Metas exige meta E objetivo (`metasResumo`, `shared/wizard.js`): mostra o convite "Defina sua meta
+  diária" junto da semana, não comemora o 7/7 e não reserva a semana, embora o chip do topo mostre a meta. Completar o plano
+  pelo assistente resolve na hora (a semana foi reservada e comemorada ao salvar). A regra "meta E objetivo" já existe na
+  `main` (mesmo teste em `renderStudyPlanCard`): o convite no lugar do cartão é anterior à Jornada; a falta da comemoração é nova, porque a comemoração é nova.
+
+## 15. Meta diária separada do objetivo (decisão da autora, 2026-12-24)
+
+- **Regra**: meta diária = quantas lições por dia; objetivo = motivo + nível-alvo, os dois opcionais. Uma existe sem a outra.
+  `metasResumo().temMeta` = `dailyLessonsGoal > 0`. Cartão, calendário e comemoração 7/7 funcionam sem objetivo.
+- **Prazo e estimativa** saem do nível-alvo: sem nível, nenhum dos dois aparece (antes o prazo sairia com a data de hoje).
+- **Caminhos do assistente** (`STUDY_WIZARD_FLOWS`, `shared/wizard.js`), cada um grava só os próprios campos:
+  `lessons` ("Alterar meta diária": só `dailyLessonsGoal`), `objective` ("Definir objetivo" ou "Editar": só `objective` e `levels`),
+  `plan` (convite de quem não tem meta e o lápis: as 5 etapas de sempre). Nível nunca vem pré-escolhido nem é gravado sem escolha.
+- **Sites**: fr e zh; no pt o código é o mesmo, mas não há aba Metas (decisão de 2026-11-30), então nada muda na tela.
+- Sem migration, sem campo novo no progresso, tudo grátis. Entra na janela de novidades da Jornada, sem janela própria.
+- **Inglês**: "Learning goal" no lugar do "Goal" proposto, porque "Your goal: 2 lessons" e "Goal: not set yet" juntos se contradiziam.
+- **Testes**: `GRUPO=objetivo node tests/metas-jornada/test_playwright.js`. Falta repetir no Staging (pede autorização).

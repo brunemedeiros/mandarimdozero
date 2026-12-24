@@ -49,6 +49,13 @@
    Cores só por token: verde de "completo" = --success-fill/--on-success-fill; amarelo de "parcial" = --grade-fill-hard (o amarelo
    escolhido pela autora para o Difícil) com --on-grade-fill; botão = .btn-primary (--brand-fill/--on-brand-fill). */
 .study-plan-sub strong{ color: var(--ink); }
+/* Caixa "Sua meta": meta diária em cima, objetivo (opcional, sem cor de alerta) embaixo de um traço (2026-12-24). */
+.wizard-summary-goal-box.mj-meta{ align-items:flex-start; }
+.mj-meta-corpo{ flex:1; min-width:0; }
+.mj-meta-btn{ margin-top:10px; max-width:100%; white-space:normal; }
+.mj-objetivo{ margin-top:14px; padding-top:12px; border-top:1px solid var(--paper-line); }
+.mj-objetivo-texto{ margin:0; font-size:13.5px; line-height:1.4; color: var(--ink-soft); }
+@media (pointer: coarse){ .mj-meta-btn{ min-height:44px; } }
 .mj-estimativa{ font-size:13px; line-height:1.6; color: var(--ink-soft); margin:-4px 0 16px; }
 .mj-estimativa strong{ color: var(--ink); }
 .mj-estimativa-tag{ display:inline-block; margin-right:6px; vertical-align:1px; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color: var(--ink-soft);

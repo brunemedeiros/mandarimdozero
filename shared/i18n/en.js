@@ -1269,6 +1269,12 @@ window.I18N_CATALOG['en'] = {
   'metas.title': 'My learning journey', // ALTA -- nome aprovado pela autora (Q1)
   'metas.deadline': 'Plan deadline: by {date}', // ALTA
   'metas.deadlineNone': 'Goal set', // ALTA
+  'metas.goal.change': 'Change daily goal', // ALTA
+  'metas.objective.none': 'Learning goal: not set yet', // ALTA
+  'metas.objective.set': 'Set a learning goal (optional)', // ALTA
+  'metas.objective.value': 'Learning goal: {objective}', // ALTA
+  'metas.objective.level': 'up to {level}', // ALTA
+  'wizard.lessons.save': 'Save', // ALTA
   'metas.estimate.label': 'Estimate', // ALTA
   'metas.estimate.date': 'At your current pace, you should finish your plan by {date}.', // ALTA
   'metas.estimate.onTime': 'At your current pace, you\'ll finish within your plan deadline.', // ALTA

@@ -107,15 +107,24 @@ function estimateCompletionDate(minutesRemaining, days, dailyMinutes){
 }
 
 // ---------- Assistente (wizard) de configuração da meta ----------
+// Meta diária e objetivo são coisas separadas (decisão da dona, 2026-12-24): meta = lições por dia; objetivo = motivo + nível-alvo,
+// opcional. Cada caminho tem as próprias etapas e só grava os próprios campos (saveStudyWizard):
+//   'plan'      plano completo (convite de quem ainda não tem meta e o lápis do cartão)
+//   'lessons'   "Alterar meta diária": só dailyLessonsGoal
+//   'objective' "Definir objetivo": só objective e levels
 const STUDY_WIZARD_STEPS = ['objective', 'level', 'schedule', 'lessons', 'summary'];
+const STUDY_WIZARD_FLOWS = { plan: STUDY_WIZARD_STEPS, lessons: ['lessons'], objective: ['objective', 'level'] };
 let STUDY_WIZARD = null;
 
-function openStudyPlanModal(){
+// `flow` só vale se for um dos nomes acima (ligada direto num clique, a função recebe o evento: plano completo).
+function openStudyPlanModal(flow){
   const goal = STATE.studyGoal;
   STUDY_WIZARD = {
+    flow: typeof flow === 'string' && STUDY_WIZARD_FLOWS[flow] ? flow : 'plan',
     step: 0,
     objective: goal.objective,
-    targetLevel: goal.levels?.length ? goal.levels[goal.levels.length - 1] : LEVELS[0].id,
+    // null = a aluna nunca escolheu um nível. Nunca um nível padrão: salvar gravaria o A1 como se fosse escolha dela.
+    targetLevel: goal.levels?.length ? goal.levels[goal.levels.length - 1] : null,
     days: { ...goal.days },
     hour: goal.hour, minute: goal.minute,
     notifications: goal.notifications,
@@ -126,7 +135,7 @@ function openStudyPlanModal(){
 }
 
 function renderStudyWizardStep(){
-  const stepName = STUDY_WIZARD_STEPS[STUDY_WIZARD.step];
+  const stepName = STUDY_WIZARD_FLOWS[STUDY_WIZARD.flow][STUDY_WIZARD.step];
   if (stepName === 'objective') renderWizardObjectiveStep();
   else if (stepName === 'level') renderWizardLevelStep();
   else if (stepName === 'schedule') renderWizardScheduleStep();
@@ -134,7 +143,9 @@ function renderStudyWizardStep(){
   else if (stepName === 'summary') renderWizardSummaryStep();
 }
 
+// Última etapa do caminho: salva (no plano completo, quem salva é o botão do resumo).
 function advanceWizard(){
+  if (STUDY_WIZARD.step >= STUDY_WIZARD_FLOWS[STUDY_WIZARD.flow].length - 1){ saveStudyWizard(); return; }
   STUDY_WIZARD.step += 1;
   renderStudyWizardStep();
 }
@@ -259,7 +270,7 @@ function renderWizardLessonsStep(){
         </button>
       `).join('')}
     </div>
-    <button class="btn btn-primary btn-block wizard-continue-btn" id="wizard-continue-btn">${t('common.continue')}</button>
+    <button class="btn btn-primary btn-block wizard-continue-btn" id="wizard-continue-btn">${t(STUDY_WIZARD.flow === 'lessons' ? 'wizard.lessons.save' : 'common.continue')}</button>
   `;
 
   bodyEl.querySelectorAll('.wizard-level-row').forEach(btn => {
@@ -323,19 +334,30 @@ function renderWizardSummaryStep(){
 
 function saveStudyWizard(){
   const goal = STATE.studyGoal;
-  goal.objective = STUDY_WIZARD.objective;
-  goal.levels = LEVELS.filter((l, i) => i <= LEVELS.findIndex(x => x.id === STUDY_WIZARD.targetLevel)).map(l => l.id);
-  goal.days = { ...STUDY_WIZARD.days };
-  goal.hour = STUDY_WIZARD.hour;
-  goal.minute = STUDY_WIZARD.minute;
-  goal.notifications = STUDY_WIZARD.notifications;
-  const metaAntes = goal.dailyLessonsGoal || 0;
-  goal.dailyLessonsGoal = STUDY_WIZARD.dailyLessonsGoal;
-  // Meta trocada: a maior do dia vai já para o registro do curso (caminho 1 da dona, 2026-12-24; não conta como estudo).
-  if (window.MetaDiaria) window.MetaDiaria.registrarMeta(metaAntes, goal.dailyLessonsGoal);
+  const flow = STUDY_WIZARD.flow;
+  if (flow !== 'lessons'){
+    // Só o que foi escolhido: sem escolha, o campo salvo fica como estava (nada de motivo ou nível padrão).
+    if (STUDY_WIZARD.objective) goal.objective = STUDY_WIZARD.objective;
+    const alvo = LEVELS.findIndex(x => x.id === STUDY_WIZARD.targetLevel);
+    if (alvo >= 0) goal.levels = LEVELS.slice(0, alvo + 1).map(l => l.id);
+  }
+  if (flow === 'plan'){
+    goal.days = { ...STUDY_WIZARD.days };
+    goal.hour = STUDY_WIZARD.hour;
+    goal.minute = STUDY_WIZARD.minute;
+    goal.notifications = STUDY_WIZARD.notifications;
+  }
+  if (flow !== 'objective'){
+    const metaAntes = goal.dailyLessonsGoal || 0;
+    goal.dailyLessonsGoal = STUDY_WIZARD.dailyLessonsGoal;
+    // Meta trocada: a maior do dia vai já para o registro do curso (caminho 1 da dona, 2026-12-24; não conta como estudo).
+    if (window.MetaDiaria) window.MetaDiaria.registrarMeta(metaAntes, goal.dailyLessonsGoal);
+  }
   saveState();
   document.getElementById('study-plan-modal').style.display = 'none';
   renderStudyPlanCard();
+  // O cartão foi redesenhado: o botão que abriu a janela é outro elemento; o foco do teclado volta para ele.
+  if (flow !== 'plan') setTimeout(() => { const b = document.querySelector(`#study-plan-body [data-mj-editar="${flow}"]`); if (b) b.focus({ preventScroll: true }); }, 0);
 }
 
 // ---------- Cartão "Minha jornada de aprendizado" (aba Metas; plano docs/metas-jornada-plano.md, aprovado em 2026-12-23) ----------
@@ -352,9 +374,11 @@ function metasDiaLabel(dia){ return STREAK_DAY_LABELS[metasDiaDate(dia).getDay()
 // Prazo do plano (o mesmo de sempre: dias marcados e lições por dia) e o resumo do dia para a tela.
 function metasResumo(){
   const goal = STATE.studyGoal;
-  const temMeta = !!(goal.dailyLessonsGoal && goal.objective);
-  const faltando = temMeta && goal.levels && goal.levels.length ? estimateLessonsRemainingForLevels(goal.levels) : 0;
-  const prazo = temMeta ? estimateCompletionDate(faltando, goal.days || {}, goal.dailyLessonsGoal) : null;
+  const temMeta = Number(goal.dailyLessonsGoal) > 0; // a meta diária vale sozinha; o objetivo é opcional (dona, 2026-12-24)
+  const temNivel = !!(goal.levels && goal.levels.length);
+  const faltando = temMeta && temNivel ? estimateLessonsRemainingForLevels(goal.levels) : 0;
+  // Prazo e estimativa saem do nível-alvo: sem nível não há "lições que faltam" (com 0, o prazo sairia "hoje").
+  const prazo = temMeta && temNivel ? estimateCompletionDate(faltando, goal.days || {}, goal.dailyLessonsGoal) : null;
   const r = window.MetaDiaria
     ? window.MetaDiaria.resumo({ revisaoHoje: dailyReviewEffective(), nadaParaRevisar: dailyNothingToReview(), licoesFaltando: faltando, prazo: prazo ? window.MetaDiaria.diaDe(prazo) : null })
     : null;
@@ -393,6 +417,27 @@ function metasSemanaHTML(r){
   return `<ol class="mj-semana" aria-label="${metasEsc(t('metas.week.title'))}">${dias}</ol>
     <ul class="mj-legenda" aria-hidden="true">${legenda.map(([e, k]) => `<li class="is-${e}"><span class="mj-dot">${icone[e] || ''}</span>${metasEsc(t(k))}</li>`).join('')}</ul>
     <div class="mj-dia-resumo-caixa">${resumoDia}</div>`;
+}
+
+// Caixa "Sua meta": a meta diária sempre; embaixo, o objetivo (motivo + nível-alvo), que é opcional e nunca aparece como erro.
+function metasMetaHTML(goal){
+  const tier = dailyLessonTiers().find(tr => tr.id === Math.min(3, Number(goal.dailyLessonsGoal)));
+  const motivo = objectiveOptions().find(o => o.id === goal.objective)?.label || '';
+  const nivel = goal.levels && goal.levels.length ? t('metas.objective.level', { level: goal.levels[goal.levels.length - 1] }) : '';
+  const objetivo = [motivo, nivel].filter(Boolean).join(' · ');
+  const linha = objetivo ? t('metas.objective.value', { objective: objetivo }) : t('metas.objective.none');
+  return `<div class="wizard-summary-goal-box mj-meta">
+      <span class="wizard-summary-goal-icon" aria-hidden="true">🎯</span>
+      <div class="mj-meta-corpo">
+        <div class="wizard-summary-goal-label">${t('wizard.summary.goalLabel')}</div>
+        <div class="wizard-summary-goal-text">${metasEsc(tier ? tier.desc : '')}</div>
+        <button type="button" class="btn btn-secondary btn-sm mj-meta-btn" data-mj-editar="lessons" aria-haspopup="dialog">${metasEsc(t('metas.goal.change'))}</button>
+        <div class="mj-objetivo">
+          <p class="mj-objetivo-texto" id="mj-objetivo-texto">${metasEsc(linha)}</p>
+          <button type="button" class="btn btn-secondary btn-sm mj-meta-btn" id="mj-objetivo-btn" data-mj-editar="objective" aria-haspopup="dialog"${objetivo ? ' aria-labelledby="mj-objetivo-btn mj-objetivo-texto"' : ''}>${metasEsc(objetivo ? t('wizard.summary.edit') : t('metas.objective.set'))}</button>
+        </div>
+      </div>
+    </div>`;
 }
 
 function metasHojeHTML(r){
@@ -457,15 +502,13 @@ function renderStudyPlanCard(){
     subEl.textContent = t('wizard.card.setSub');
     bodyEl.innerHTML = `${r ? metasSemanaBlocoHTML(r) : ''}
       <button class="btn btn-primary btn-block mj-cta" id="study-plan-cta-btn">${metasEsc(t('metas.noGoal.cta'))}</button>`;
-    document.getElementById('study-plan-cta-btn').addEventListener('click', openStudyPlanModal);
+    document.getElementById('study-plan-cta-btn').addEventListener('click', () => openStudyPlanModal('plan'));
     metasLigarDias(bodyEl);
     maybeShowJornadaNovidade();
     return;
   }
 
   const dateLabel = prazo ? formatDatePt(prazo) : null;
-  const objLabel = objectiveOptions().find(o => o.id === goal.objective)?.label || '';
-  const goalText = LEVEL_DESCRIPTIONS[goal.levels[goal.levels.length - 1]]?.text || objLabel;
   // Estimativa pelo ritmo real (plano, seção 6): sem dados, a linha nem é criada.
   let estimativa = '';
   if (r.previsao){
@@ -475,17 +518,12 @@ function renderStudyPlanCard(){
 
   subEl.innerHTML = dateLabel ? t('metas.deadline', { date: '<strong>' + metasEsc(dateLabel) + '</strong>' }) : metasEsc(t('metas.deadlineNone'));
   bodyEl.innerHTML = `
-    <div class="wizard-summary-goal-box">
-      <span class="wizard-summary-goal-icon" aria-hidden="true">🎯</span>
-      <div>
-        <div class="wizard-summary-goal-label">${t('wizard.summary.goalLabel')}</div>
-        <div class="wizard-summary-goal-text">${goalText}</div>
-      </div>
-    </div>
+    ${metasMetaHTML(goal)}
     ${estimativa}
     ${metasHojeHTML(r)}
     ${metasSemanaBlocoHTML(r)}`;
   bodyEl.querySelectorAll('[data-mj-acao]').forEach(b => b.addEventListener('click', () => metasAcao(b.getAttribute('data-mj-acao'))));
+  bodyEl.querySelectorAll('[data-mj-editar]').forEach(b => b.addEventListener('click', () => openStudyPlanModal(b.getAttribute('data-mj-editar'))));
   metasLigarDias(bodyEl);
   metasTalvezComemorar(r, bodyEl);
   maybeShowJornadaNovidade();
@@ -494,7 +532,7 @@ function renderStudyPlanCard(){
 function metasFocoAtual(bodyEl){
   const a = document.activeElement;
   if (!a || !bodyEl.contains(a)) return null;
-  for (const attr of ['data-mj-dia', 'data-mj-acao']) if (a.hasAttribute(attr)) return { attr, valor: a.getAttribute(attr) };
+  for (const attr of ['data-mj-dia', 'data-mj-acao', 'data-mj-editar']) if (a.hasAttribute(attr)) return { attr, valor: a.getAttribute(attr) };
   if (a.id) return { attr: 'id', valor: a.id };
   return null;
 }
@@ -716,7 +754,7 @@ function applyOnboardingPlan(){
 document.getElementById('daily-goal-chip')?.addEventListener('click', () => switchTab('goals'));
 
 // O /pt (sem aulas) não tem a aba Metas nem o botão de editar a meta (2026-11-30): sem o botão, nada a ligar.
-document.getElementById('study-plan-edit-btn')?.addEventListener('click', openStudyPlanModal);
+document.getElementById('study-plan-edit-btn')?.addEventListener('click', () => openStudyPlanModal('plan'));
 document.getElementById('study-plan-modal-close').addEventListener('click', () => {
   document.getElementById('study-plan-modal').style.display = 'none';
 });
