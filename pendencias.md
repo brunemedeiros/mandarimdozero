@@ -6,7 +6,7 @@ quais foram resolvidas, move essas para "Resolvidas" e acrescenta as novas.
 
 Formato de cada linha: `- [P-NNN] [desde DD/MM] [Severo já no ar | Severo corrigir antes de ligar | Médio | Leve] #PR · o problema · onde (arquivo:linha) · como conferir que foi resolvido`
 
-Atualizado em: 23/12
+Atualizado em: 24/12
 
 ## Conversa "Banco de Revisão" · https://claude.ai/code/session_01MbTyCoU1yEuwCeRkWS9maB
 - [P-033] [desde 28/11] [Leve] #546 · a 155 copia os motivos antigos mas não passa `teacher_cards_digest_prefs.frequency='semanal'` para `channels.cartoes_professora_semanal`: quem escolheu o semanal entre 26 e 27/11 pode ter perdido a escolha; não conferido na produção (CLAUDE.md diz que as tabelas antigas estão vazias) · `shared/supabase_migrations/155_cards_digest_anonymous_answers.sql:152-155` · resolvido quando a produção confirmar 0 linhas semanais
@@ -41,10 +41,9 @@ Atualizado em: 23/12
 - [P-207] [desde 22/12] [Leve] #728 · a chave `tinvite.link.whatsapp` ficou sem uso nos catálogos; link longo no `wa.me/?text=` pode ser cortado pelo WhatsApp e, sem permissão de área de transferência, cai num `window.prompt` · `shared/i18n/pt-BR.js`, `shared/i18n/en.js`, `shared/compartilhar.js:~76` e `:~127` · resolvido quando a chave for apagada (o resto, a autora aceitar) · **Brune decidiu (24/12): só apagar a chave; o link cortado no WhatsApp e a caixinha "Copie o link" ficam aceitos** (o link de convite é curto)
 
 ## Conversa "CSS comum" · https://claude.ai/code/session_01W7mkF8MHL2Ssp2Vm5zqi4N
-- [P-205] [desde 22/12] [Leve] #733 (mesclado) · o comentário de `shared/trilha-mapa.css` (linhas 4-5 e ~39) diz "nada muda na tela", mas no zh a Revisão do módulo do mapa passa de borda dourada para cinza (e pontilhada sem cartões); foi a opção A da autora, só o texto está impreciso · `shared/trilha-mapa.css:4-5,39-43` · resolvido quando o comentário disser isso
-- [P-208] [desde 22/12] [Leve] #734 (aberto) · a guarda `test_sem_repeticao.js` só roda à mão (a `main` só exige `campos-estado`) e só compara fr x zh; o `.btn-sm` do zh perdeu o comentário histórico ao ir para `shared/botoes-revisao.css` · `tests/css-comum/test_sem_repeticao.js:6-19` · resolvido quando a autora aceitar ou o teste entrar numa verificação obrigatória; conferir depois de mesclar · **Brune decidiu (24/12): fica como está** (a guarda já roda na bateria de domingo e na revisão da madrugada quando um PR mexe em CSS; o comentário do `.btn-sm` também fica). Mover para Resolvidas na próxima rodada
 
 ## Conversa "Revisão: cartão da trilha e hanzi" · https://claude.ai/code/session_01W7mkF7gHZTk8Z3zV6kcpcL
+- [P-213] [desde 24/12] [Leve] #739 · a linha "SEO do próprio app" do CLAUDE.md ainda diz "endereços do app (A agora, C endereço único como objetivo)", mas as rotas em inglês (`#/timeline`, `#/conjugation`) já estão feitas e não há registro delas no "Estado atual" · `CLAUDE.md` (linha "SEO do próprio app") · resolvido quando a linha citar o PR #739 e as rotas em inglês
 
 ## Conversa "Avaliação de Nielsen" · https://claude.ai/code/session_01W7mkF7g3vC2EzQzjY2by94
 
@@ -71,6 +70,8 @@ Atualizado em: 23/12
 
 
 ## Resolvidas (ficam 7 dias e saem)
+- [P-205] resolvida em 24/12 · #743 · comentário de `shared/trilha-mapa.css` diz que no zh a Revisão do módulo sai cinza quando houver módulos
+- [P-208] resolvida em 24/12 · #743 · decisão da autora (fica como está) e, além disso, a verificação `campos-estado` passou a rodar `test_sem_repeticao.js` e `test_gerador.js`
 - [P-189] resolvida em 23/12 · #735 · Política e Ajuda passaram a citar o Trazer meu progresso (restou a imprecisão das datas: P-210)
 - [P-188] resolvida em 23/12 · #737 · `shared/movimento.js` ignora clique em opção desativada
 - [P-202] resolvida em 23/12 · #719 · CLAUDE.md já diz "publicada pelo PR #719"
