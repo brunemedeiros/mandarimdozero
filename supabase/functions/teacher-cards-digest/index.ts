@@ -97,7 +97,7 @@ Deno.serve(async (req: Request) => {
   if (body && body.test_to) {
     const lang = body.test_lang === 'en' ? 'en' : 'pt', kind = 'novos';
     const teaser = body.test_word ? pickTeaser([{ language_app_key: String(body.test_language || (lang === 'en' ? 'portugues' : 'frances')), front: 'x', back_trans: String(body.test_word) }], lang) : null;
-    const mail = renderEmail({ lang, kind, nome: String(body.test_name || ''), n: Number(body.test_n) || 12, unsubscribeUrl: `${APP_URL}sair-cartoes/`, test: true, teaser });
+    const mail = renderEmail({ lang, kind, nome: String(body.test_name || ''), n: Number(body.test_n) || 12, unsubscribeUrl: `${APP_URL}sair-cartoes/`, test: true, teaser, logo: kind === 'novos' });
     const err = await sendResend(String(body.test_to), mail, null);
     return json(err ? 502 : 200, { ok: !err, error: err, sent_to: body.test_to, kind, lang });
   }
@@ -144,7 +144,7 @@ Deno.serve(async (req: Request) => {
         // Pergunta com um cartão de verdade (só no aviso do dia; o resumo de domingo continua como era).
         const teaser = freq === 'semanal' ? null : pickTeaser(newCards, lang);
         if (teaser) item.teaser = true;
-        const mail = renderEmail({ lang, kind: freq === 'semanal' ? 'semanal' : kind, nome: firstName(prof?.display_name), n, unsubscribeUrl: await unsubSiteUrl(sb, uid, lang), teaser });
+        const mail = renderEmail({ lang, kind: freq === 'semanal' ? 'semanal' : kind, nome: firstName(prof?.display_name), n, unsubscribeUrl: await unsubSiteUrl(sb, uid, lang), teaser, logo: freq !== 'semanal' });
         const err = await sendResend(to, mail, await unsubPostUrl(sb, uid, lang));
         await sb.from('teacher_cards_digest_log').update({ status: err ? 'error' : 'sent', error: err }).eq('student_id', uid).eq('sent_on', today);
         item.status = err ? 'error' : 'sent'; if (err) item.error = err;

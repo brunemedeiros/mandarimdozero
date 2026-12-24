@@ -102,7 +102,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   const tokAtiva = (/[?&]t=([0-9a-f]{64})/.exec(mAtiva.headers['List-Unsubscribe']) || [])[1];
   const corex = await import(coreSrc);
   check('link de sair do e-mail é assinado com a chave PRÓPRIA (não com a senha do agendamento)', !!tokAtiva && await corex.verifyUnsubscribe(SIGKEY, 'ativa', tokAtiva) === true && await corex.verifyUnsubscribe(SECRET, 'ativa', tokAtiva) === false);
-  check('e-mail da ativa: "novos" com 2 cartões, nome, de remetente certo, texto puro e cabeçalhos de sair em 1 clique', mAtiva.subject === 'Quantos desses 2 você ainda lembra?' && mAtiva.html.includes('Oi, Ana!') && mAtiva.text.length > 20 && mAtiva.from.startsWith('Prof Brune') && mAtiva.headers['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click' && /teacher-cards-digest\?u=ativa&t=[0-9a-f]{64}&l=pt/.test(mAtiva.headers['List-Unsubscribe']), mAtiva.headers);
+  check('e-mail da ativa: "novos" com 2 cartões, nome, de remetente certo, texto puro e cabeçalhos de sair em 1 clique', mAtiva.subject === 'Quantos desses 2 você ainda lembra?' && mAtiva.html.includes('icons/logo-email.png') && mAtiva.html.includes('Oi, Ana!') && mAtiva.text.length > 20 && mAtiva.from.startsWith('Prof Brune') && mAtiva.headers['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click' && /teacher-cards-digest\?u=ativa&t=[0-9a-f]{64}&l=pt/.test(mAtiva.headers['List-Unsubscribe']), mAtiva.headers);
   const log = DB.teacher_cards_digest_log;
   check('registro: 1 linha (a ativa), enviada', log.length === 1 && log.every(l => l.status === 'sent' && l.sent_on === today), log);
   r = await run({});
@@ -190,7 +190,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
     sent.length = 0;
     r = await run({});
     const wk = sent.find(m => m.to === 'ana@x.test');
-    check('domingo: quem escolheu o resumo semanal recebe 1 e-mail "Seu resumo da semana", com UTM semanal e o link de sair do site', wk && wk.subject === 'Seu resumo da semana: 2 cartões novos' && wk.html.includes('utm_campaign=cartoes_semanal') && /sair-cartoes\/\?u=ativa/.test(wk.html) && by(r, 'ativa').frequency === 'semanal', sent.map(m => m.subject));
+    check('domingo: quem escolheu o resumo semanal recebe 1 e-mail "Seu resumo da semana", com UTM semanal e o link de sair do site', wk && wk.subject === 'Seu resumo da semana: 2 cartões novos' && !wk.html.includes('logo-email.png') && wk.html.includes('utm_campaign=cartoes_semanal') && /sair-cartoes\/\?u=ativa/.test(wk.html) && by(r, 'ativa').frequency === 'semanal', sent.map(m => m.subject));
     check('domingo: quem desligou sem escolher o semanal continua sem nada; o diário de quem não desligou segue normal', by(r, 'parada').skipped === 'desligou' && !sent.some(m => m.to === 'carol@x.test') && sent.some(m => m.to === 'bia@x.test'), r);
     check('o log do resumo semanal fica marcado como semanal (1 por dia)', DB.teacher_cards_digest_log.find(x => x.student_id === 'ativa').frequency === 'semanal' && DB.teacher_cards_digest_log.find(x => x.student_id === 'outra').frequency === 'diario');
     reset(); seed();
