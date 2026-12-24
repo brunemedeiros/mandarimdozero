@@ -351,13 +351,17 @@ function wireMuralComposer(form, ctx, teacherId, reload){
   });
 }
 
-async function renderMuralFeed(board, ctx){
+// opts.antes (de movListaAntes, só depois de publicar um recado): a lista antiga fica à vista enquanto carrega e, ao chegar,
+// os recados que já estavam deslizam para dar lugar ao novo, que desce no topo (autora, 2026-12-24, opção A da prévia).
+async function renderMuralFeed(board, ctx, opts){
   const feed = board.querySelector('.mural-feed');
-  feed.innerHTML = loadingHTML(t('loading.mural'));
+  const antes = opts && opts.antes;
+  if (!antes) feed.innerHTML = loadingHTML(t('loading.mural'));
   const data = await muralRpc('mural_feed', { p_lang: APP_KEY, p_classroom_id: ctx.classroomId || null, p_student_id: ctx.role === 'teacher' ? (ctx.studentId || null) : null });
   if (data.error){ feed.innerHTML = `<p class="profile-empty-note">${escapeHTML(muralErrorText(data.error))}</p>`; return; }
   const posts = Array.isArray(data.posts) ? data.posts : [];
   feed.innerHTML = posts.length ? posts.map(p => muralPostHTML(p, ctx)).join('') : `<p class="profile-empty-note">${t('mural.empty')}</p>`;
+  if (antes && typeof movListaDepois === 'function') movListaDepois(feed, '.mural-post', 'data-post-id', antes, 'mov-item-novo');
   const reload = () => renderMuralFeed(board, ctx);
   if (data.is_teacher && data.classroom) MURAL_STATE.teacher.covers[data.classroom.id] = data.classroom.cover_color || null;
   const coverSlot = board.querySelector('.mc-cover-slot');
@@ -978,7 +982,11 @@ function mountMuralBoard(host, ctx, teacherId){
   cancel.type = 'button'; cancel.className = 'btn tinv-ghost mural-small-btn'; cancel.textContent = t('mural.cancel');
   cancel.addEventListener('click', collapse);
   wrap.querySelector('.mural-composer-bar').insertBefore(cancel, wrap.querySelector('.mural-publish'));
-  wireMuralComposer(wrap.querySelector('.mural-composer'), ctx, teacherId, () => { collapse(); renderMuralFeed(board, ctx); });
+  wireMuralComposer(wrap.querySelector('.mural-composer'), ctx, teacherId, () => {
+    collapse();
+    const antes = typeof movListaAntes === 'function' ? movListaAntes(board.querySelector('.mural-feed'), '.mural-post', 'data-post-id') : null;
+    renderMuralFeed(board, ctx, { antes });
+  });
   renderMuralFeed(board, ctx);
 }
 
