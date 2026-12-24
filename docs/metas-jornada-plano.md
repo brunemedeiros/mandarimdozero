@@ -391,6 +391,15 @@ desempenho) sem aviso novo para os objetos desta migration.
   `tests/curso-progresso/`, `tests/paridade-sites/` (`test_campos_estado` igual à `main`), quase-iguais, i18n, ajuda,
   CSS compartilhado, cores da marca, desafios, ditados, conjugação, módulos/níveis, banco de revisão.
 - Falha conhecida que não conta: 1 em `tests/novidades` ("pt: tem Em palavras simples...") que também falha na `main`.
+- **Regressão completa de 2026-12-24** (commit `ad85290a`, 413 suítes, uma por vez): 408 passaram, 5 falharam.
+  - **Diferença intencional desta branch (aceita pela autora em 2026-12-24):** `tests/css-comum/test_cascata.js` 9/12. Os 3 "fr/pt/zh: mesmas N regras
+    na mesma ordem" acusam as 82 regras novas `.nvd-jornada` da janela de novidades da Jornada (commit `ce86b5b4`, `shared/novidades.css`), antes de
+    `.nvd-tela.nvd-cancel`. O teste compara com a `origin/main` e foi feito para refatoração (mover CSS sem mudar nada); um recurso novo com CSS
+    novo muda a lista de propósito. Volta a 12/12 quando a `main` receber a branch. O teste não foi alterado nem silenciado.
+  - **Pré-existentes, iguais na `main`** (não vêm desta branch e continuam abertas): `tests/novidades/test_playwright.js` 1 falha ("pt: tem Em palavras
+    simples, artigos relacionados e artigo na lateral"); `tests/recomecar-curso/test_unit.js` (TypeError `setAttribute is not a function`);
+    `tests/fase-i/test_playwright.js` (clique bloqueado pelo `#novidades-overlay`, tempo esgotado em 4 s); `tests/planos-permissoes/test_playwright.js`
+    5 de 105 ("Jogos com bloqueio desligado/ligado" em fr free, student, premium e teacher).
 
 ## 13. Função no banco
 

@@ -148,8 +148,13 @@ const VAZA = ([cont, filhos]) => { const c = document.querySelector(cont); if (!
       const l3m = await page.evaluate(() => [...document.querySelectorAll('#study-plan-body .mj-dia.is-futuro .sr-only')].map(e => e.textContent));
       check(`${nome} L3 aba Metas: os dias que ainda não chegaram dizem isso (${l3m.length})`, l3m.length === 4 && l3m.every(x => T.futuro.test(x)), l3m);
       // L3 janela 🔥
-      await page.evaluate(() => switchTab('path'));
+      // O relógio do teste fica parado (clock.setFixedTime), e o atalho de 60 ms das conquistas (evaluateBadgeTracks) só vence com o
+      // relógio andando: sem limpar, a janela mostraria o "0 dias de estudo" de antes da lição. No site o relógio anda (2026-12-24).
+      await page.evaluate(() => { switchTab('path'); if (typeof invalidateBadgeTracks === 'function') invalidateBadgeTracks(); });
       await page.click('#streak-btn'); await page.waitForTimeout(400);
+      const tot = await page.evaluate(() => ({ tela: Number((document.querySelector('#streak-pop .tpop-num') || {}).textContent),
+        registro: Object.keys(STATE.activityLog || {}).filter(k => STATE.activityLog[k] > 0).length }));
+      check(`${nome} janela 🔥: o total de dias de estudo é o mesmo do registro (${tot.tela})`, tot.tela === tot.registro && tot.tela >= 1, tot);
       const l3p = await page.evaluate(() => [...document.querySelectorAll('#streak-pop .tpop-day')].map(d => ({ k: d.getAttribute('data-kind'), f: d.classList.contains('is-future'), s: d.querySelector('.sr-only').textContent })));
       const futP = l3p.filter(d => d.f), vazP = l3p.filter(d => !d.f && d.k === 'vazio');
       check(`${nome} L3 janela 🔥: futuros "${T.futuro}" (${futP.length}) e vazios "${T.vazio}" (${vazP.length})`,
@@ -189,7 +194,7 @@ const VAZA = ([cont, filhos]) => { const c = document.querySelector(cont); if (!
       const med = await p2.page.evaluate(() => [...document.querySelectorAll('#study-plan-body .mj-dia')].map(li => { const b = li.getBoundingClientRect(), bt = li.querySelector('.mj-dia-btn').getBoundingClientRect(), l = li.querySelector('.mj-dlabel').getBoundingClientRect(); return [Math.round(b.left), Math.round(b.width), Math.round(bt.left), Math.round(bt.width), Math.round(l.left), Math.round(l.width)]; }));
       check(`${nome} L6 aba Metas, 320 px, texto 2x: rótulos dos dias sem sobrepor e dentro da semana`, !l6m && String(l6mv) === '0', { l6m, l6mv, med });
       if (process.env.SHOTS) await p2.page.locator('#study-plan-card').screenshot({ path: `${process.env.SHOTS}/${app}-${lang}-l6-metas.png` });
-      await p2.page.evaluate(() => switchTab('path'));
+      await p2.page.evaluate(() => { switchTab('path'); if (typeof invalidateBadgeTracks === 'function') invalidateBadgeTracks(); });
       await p2.page.tap('#streak-btn').catch(() => p2.page.click('#streak-btn')); await p2.page.waitForTimeout(400);
       await p2.page.evaluate(DOBRAR, '#streak-pop'); await p2.page.waitForTimeout(100);
       const l6p = await p2.page.evaluate(VAZA, ['#streak-pop .tpop-week', '.tpop-day, .tpop-dlabel']);
