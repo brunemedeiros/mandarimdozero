@@ -12,7 +12,7 @@ fonte = ''.join("@font-face{font-family:'Nunito';font-style:normal;font-weight:%
 html = html.replace('<link rel="stylesheet" href="../../shared/fonts/nunito.css">', '<style>' + fonte + '</style>')
 assets = {}
 rels = set(re.findall(r"""['"]((?:\.\./\.\./|previa-imagens/)[^'"]+\.(?:png|jpg|svg))['"]""", html))
-for n in ['licao', 'revisao', 'desafios', 'conjugacao', 'ditados', 'hanzi']:
+for n in set(['licao', 'revisao', 'desafios', 'conjugacao', 'ditados', 'hanzi'] + re.findall(r"tela\('([\w-]+)'\)", html) + re.findall(r"img: '([\w-]+)'", html)):
     for suf in ('', '-en'): rels.add('previa-imagens/%s%s.png' % (n, suf))
 for c in ['br', 'us', 'fr', 'cn']: rels.add('../../shared/icons/flags/%s.svg' % c)
 for ic in re.findall(r"ic: '([^']+)'", html): rels.add('../../shared/icons/' + ic)
