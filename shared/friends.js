@@ -547,13 +547,17 @@ async function loadFriendsSuggestions(){
   el.hidden = false;
   el.innerHTML = `<h3 class="section-label friends-suggest-title">${t('friends.suggest.title')}</h3>
     <div class="friends-suggest-row" role="list">${data.map(friendSuggestCardHTML).join('')}</div>`;
+  // Os cartões sobem um depois do outro na 1ª vez da visita (a tela é redesenhada a cada ação; aí já aparecem prontos).
+  if (typeof movCascataPrimeiraVez === 'function') movCascataPrimeiraVez('sugestoes-amigos', el.querySelector('.friends-suggest-row'), r => movCascataItens(r.children));
 }
 
 async function friendsDismissSuggestion(userId, btn){
   const card = btn && btn.closest('[data-suggest-row]');
-  if (card) card.remove();
   const el = document.getElementById('friends-suggest');
-  if (el && !el.querySelector('[data-suggest-row]')){ el.hidden = true; el.innerHTML = ''; }
+  const esvaziou = () => { if (el && !el.querySelector('[data-suggest-row]')){ el.hidden = true; el.innerHTML = ''; } };
+  // O cartão encolhe e os vizinhos deslizam para o lugar dele (movSairDaFila, 2026-12-19); sem a peça, some na hora.
+  if (card && typeof movSairDaFila === 'function') movSairDaFila(card, esvaziou);
+  else { if (card) card.remove(); esvaziou(); }
   const res = await friendsRpc('dismiss_friend_suggestion', { p_user: userId });
   if (!res.ok) showToast(friendsErrorMessage(res.error));
 }
@@ -1226,6 +1230,11 @@ async function saveFriendsPref(key, value, input){
 }
 
 async function friendsInviteAction(kind){
+  // Gaveta de compartilhar comum (shared/compartilhar.js, 2026-12-19): WhatsApp, Copiar link, QR code e Mais opções.
+  if (window.Compartilhar){
+    await window.Compartilhar.abrir({ url: friendsMyInviteLink, texto: t('friends.shareText'), titulo: t('friends.shareTitle') });
+    return;
+  }
   const link = await friendsMyInviteLink();
   if (!link){ showToast(t('friends.toast.linkError')); return; }
   const text = t('friends.shareText');
@@ -1353,6 +1362,8 @@ function wireFriendsView(wrap){
 async function handleFriendAction(action, userId, btn){
   if (action === 'remove' && !window.confirm(t('friends.confirmRemove'))) return;
   if (btn) btn.disabled = true;
+  const daSugestao = action === 'add' && btn && btn.classList.contains('friend-suggest-add');
+  if (daSugestao && typeof movAperto === 'function') movAperto(btn);
   let res;
   if (action === 'add') res = await sendFriendRequest(userId);
   else if (action === 'accept') res = await respondFriendRequest(userId, true);
@@ -1364,7 +1375,9 @@ async function handleFriendAction(action, userId, btn){
   if (!res.ok){
     showToast(friendsErrorMessage(res.error));
   } else if (action === 'add'){
-    showToast(res.data?.status === 'accepted' ? t('friends.toast.nowFriends') : t('friends.toast.sent'));
+    const aceito = res.data?.status === 'accepted';
+    showToast(aceito ? t('friends.toast.nowFriends') : t('friends.toast.sent'));
+    if (daSugestao && !aceito) await friendsSugestaoEnviada(btn);
   } else if (action === 'accept'){
     showToast(t('friends.toast.accepted'));
   } else if (action === 'remove'){
@@ -1375,6 +1388,18 @@ async function handleFriendAction(action, userId, btn){
   await renderFriendsView();
   refreshFriendRequestCount();
   if (typeof refreshFriendsRankingViews === 'function') refreshFriendsRankingViews();
+}
+
+// Sugestão adicionada (autora, 2026-12-19): o botão vira "✓ Pedido enviado!" (a mesma frase do aviso de cima), fica um instante
+// e o cartão sai da fileira; só então a tela é redesenhada. Quem pediu menos movimento vê a tela redesenhada na hora, como antes.
+function friendsSugestaoEnviada(btn){
+  const card = btn && btn.closest('[data-suggest-row]');
+  if (!card || typeof movSairDaFila !== 'function' || (typeof movCalmo === 'function' && movCalmo())) return Promise.resolve();
+  btn.disabled = false; btn.setAttribute('aria-disabled', 'true');
+  btn.classList.add('mov-enviado');
+  btn.innerHTML = `<span class="mov-check" aria-hidden="true">✓</span> ${escapeHTML(t('friends.toast.sent'))}`;
+  const espera = typeof movMs === 'function' ? movMs('--mov-mostrar-enviado', 800) : 800;
+  return new Promise(r => setTimeout(() => movSairDaFila(card, r), espera));
 }
 
 // ---------- botão no perfil público (modal do Ranking / #/user/x) ----------

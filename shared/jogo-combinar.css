@@ -1,0 +1,41 @@
+/* Jogo Combinar (jogo da memória: cartas que viram, escolha de tamanho), comuns a todos os sites (plano do CSS comum, etapa 7, 2026-12-22; docs/css-comum/plano.md).
+   Veio IGUAL de fr/index.html, zh/index.html e pt/index.html e é ligado no mesmo ponto (o <style> foi fechado antes e
+   reaberto depois): a ordem da cascata não mudou. Regra nova destas telas entra aqui, nunca de volta num index.html. */
+
+.match-size-picker{ text-align:center; padding:8px 0; }
+.match-size-picker h3{ margin:8px 0 18px; }
+.match-size-options{ display:flex; gap:10px; justify-content:center; margin-bottom:20px; flex-wrap:wrap; }
+.match-size-btn{
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+  min-width:84px; padding:12px 10px; border-radius:12px; border:2px solid var(--paper-line);
+  background: var(--paper-warm); cursor:pointer; font-family:inherit;
+}
+.match-size-btn:disabled{ background:var(--disabled-fill); color:var(--on-disabled-fill); border-color:var(--disabled-fill); box-shadow:none; opacity:1; transform:none; cursor:not-allowed; }
+.match-size-btn.selected{ border-color: var(--seal-red); background: color-mix(in srgb, var(--seal-red) 10%, var(--paper-warm)); }
+.match-size-num{ font-size:22px; font-weight:800; color:var(--ink); }
+.match-size-label{ font-size:11.5px; color:var(--ink-soft); line-height:1.3; }
+.match-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; font-size:13px; font-weight:800; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em; }
+.match-header .match-attempts{ color: var(--seal-red-dark); }
+.match-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; }
+@media (min-width: 560px){ .match-grid{ grid-template-columns: repeat(4, 1fr); } }
+
+.match-tile{
+  background:none; border:none; padding:0; cursor:pointer; font-family: var(--font-body);
+  aspect-ratio: 1 / 1; perspective: 700px;
+}
+.match-tile.matched{ visibility:hidden; pointer-events:none; }
+.match-tile.disabled{ pointer-events:none; }
+
+.match-tile-inner{
+  position:relative; width:100%; height:100%;
+  transition: transform .4s cubic-bezier(.2,.7,.3,1);
+  transform-style: preserve-3d;
+}
+.match-tile.flipped .match-tile-inner{ transform: rotateY(180deg); }
+.match-tile.wrong .match-tile-inner{ animation: matchShake .35s ease; }
+
+.match-tile-face{
+  position:absolute; inset:0; backface-visibility:hidden; border-radius:12px; border:2px solid var(--paper-line);
+  display:flex; align-items:center; justify-content:center; text-align:center; padding:6px;
+}
+.match-tile-back{ background: var(--seal-red); }

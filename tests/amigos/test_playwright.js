@@ -417,6 +417,10 @@ async function runNew(browser, lang, port){
   await page.waitForSelector('.friends-head [data-friends-invite]');
   check(`${L}: sem navigator.share o botão de convite copia`, (await page.getAttribute('.friends-head [data-friends-invite]', 'data-friends-invite')) === 'copy');
   await page.click('.friends-head [data-friends-invite]');
+  // 2026-12-19 (gaveta comum de compartilhar): o botão abre a gaveta; "Copiar link" dentro dela copia.
+  await page.waitForSelector('dialog.cmp-gaveta[open] [data-cmp="copiar"]');
+  check(`${L}: convite abre a gaveta de compartilhar com WhatsApp e Copiar link`, (await page.locator('dialog.cmp-gaveta[open] [data-cmp="whats"]').count()) === 1);
+  await page.click('dialog.cmp-gaveta[open] [data-cmp="copiar"]');
   await page.waitForFunction(() => !!window.__copied);
   const copied = await page.evaluate(() => window.__copied);
   check(`${L}: link de convite traz ?amigo=<meu usuário>`, /\?amigo=u1me$/.test(copied), copied);

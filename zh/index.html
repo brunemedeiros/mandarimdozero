@@ -107,6 +107,7 @@
 <link rel="preload" as="script" href="../shared/janelas-movimento.js">
 <link rel="preload" as="script" href="../shared/movimento.js">
 <link rel="preload" as="script" href="../shared/novidades.js">
+<link rel="preload" as="script" href="../shared/compartilhar.js">
 <link rel="preload" as="script" href="../shared/supabase-client.js">
 <link rel="preload" as="script" href="../shared/language-pref.js">
 <link rel="preload" as="script" href="../shared/auth.js">
@@ -211,6 +212,7 @@ try{
 <link rel="stylesheet" href="../shared/gramatica-cenario.css">
 <link rel="stylesheet" href="../shared/age-ack.css">
 <link rel="stylesheet" href="../shared/novidades.css">
+<link rel="stylesheet" href="../shared/compartilhar.css">
 <link rel="stylesheet" href="../shared/consent.css">
 <style>
 :root{
@@ -403,47 +405,10 @@ body{
   -webkit-font-smoothing: antialiased;
 }
 
-#app{ padding-top: 20px; }
-/* padding-bottom maior que o "respiro" padrão (80px) pra sobrar espaço
-   acima da .bottom-nav fixa no rodapé (Fase 6) -- sem isso o fim do
-   conteúdo ficava embaixo da barra em telas pequenas. No desktop a regra
-   dentro do media query (min-width:900px) sobrescreve pra 80px de novo,
-   já que lá não existe .bottom-nav. */
-.app-content{ max-width: 920px; margin: 0 auto; padding: 0 16px calc(96px + env(safe-area-inset-bottom)); }
-
-/* ---------- Header / topbar ---------- */
-/* position:sticky com height:auto (nosso caso -- altura vem do padding +
-   conteúdo, nunca fixada) tem um bug documentado no WebKit/Safari (iOS 14+
-   e Safari 15 desktop): o conteúdo que deveria rolar POR TRÁS do elemento
-   sticky às vezes rola por CIMA dele e só "estala" de volta pro lugar
-   certo depois -- exatamente o sintoma relatado (header "não colado",
-   texto da tela por trás aparecendo por cima dele durante o scroll).
-   will-change:transform força o navegador a promover a topbar pra sua
-   própria camada de composição, contornando esse bug (mesma recomendação
-   usada em discussões da própria Apple sobre esse caso). -webkit-sticky
-   é só reforço pra Safari muito antigo (≤13); navegadores que entendem
-   "sticky" puro ignoram a linha anterior por cascata normal.
-   2º achado relatado (mesma sessão): um "espaço estranho com distinção de
-   cor" entre a topbar e o topo real da tela. Causa: #app tem
-   padding-top:20px (usado pro respiro do modo lesson-focus, que não tem
-   topbar) -- antes desse fix a topbar (fundo liso var(--paper)) só
-   começava DEPOIS desses 20px, deixando o fundo decorativo do body (os
-   radial-gradient logo abaixo, com um leve tom de cor por cima do
-   var(--paper) liso) visível nessa faixa, criando um "degrau" de cor bem
-   na quina onde o círculo da marca fica. margin-top:-20px "puxa" a
-   topbar pra cobrir esse respiro com o próprio fundo sólido dela (sem
-   mexer no padding-top do #app, que o lesson-focus ainda precisa);
-   padding-top sobe de 10px pra 30px (10+20) só pra manter a logo na
-   MESMA posição visual de antes -- é reposicionamento de onde o respiro
-   "mora" (de fora da topbar pra dentro dela), não uma mudança de layout. */
-.topbar{
-  display:flex; align-items:center; justify-content:space-between;
-  padding: 30px 32px 22px;
-  border-bottom: 1px solid var(--paper-line);
-  margin-top:-20px; margin-bottom: 24px;
-  position:-webkit-sticky; position:sticky; top:0; z-index:var(--z-topbar); background:var(--paper);
-  will-change:transform;
-}
+</style>
+<!-- Topo da página: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6b-1 do CSS comum) -->
+<link rel="stylesheet" href="../shared/topo.css">
+<style>
 .brand{ display:flex; align-items:center; gap:10px; }
 .brand-seal{
   width:40px; height:40px; border-radius:10px;
@@ -499,56 +464,10 @@ body{
 :root[data-theme="dark"] .pill.streak{ background: linear-gradient(120deg, rgba(227,178,60,0.16), var(--paper-warm)); color: var(--gold-bright); }
 .pill.xp{ background: linear-gradient(120deg, rgba(192,35,31,0.08), var(--paper-warm)); color: var(--seal-red-dark); }
 a.pill{ text-decoration:none; cursor:pointer; }
-/* Número dos pills de XP/streak (topbar + card "Status" da sidebar) --
-   display:inline-block é permanente pra caber o scale() do "pop" sem
-   pulo de layout quando o número muda (ver animateStatPill em
-   shared/topbar-stats.js, que também conta subindo do valor antigo até
-   o novo em vez de trocar na cara). */
-.stat-count{ display:inline-block; }
-.stat-count.pop{ animation: statPillPop .4s ease; }
-@keyframes statPillPop{ 0%{ transform:scale(1); } 40%{ transform:scale(1.35); } 100%{ transform:scale(1); } }
-a.pill:hover{ border-color: var(--imperial-gold); }
-
-/* Fase 6 (shell mobile): no celular a topbar fica só Logo/sequência/XP/
-   bandeira -- Ranking e Conta viraram itens do menu "Mais" da barra
-   inferior (reaproveitam o mesmo #user-menu-dropdown, ver .bottom-nav e
-   #mais-btn mais abaixo). No desktop o pill de Conta continua como
-   sempre esteve (a sidebar já existe, mas esse atalho na topbar não
-   atrapalha lá). O pill de Ranking foi removido da topbar no desktop --
-   virou redundante com o card de Ranking na sidebar direita e o item
-   "Ranking" da sidebar esquerda (pedido explícito). */
-#user-menu-btn{ display:none; }
-
-/* ---------- Bandeiras (ícones de idioma) — convenção padrão ----------
-   Pra qualquer bandeira nova (outros idiomas no futuro): desenhe o SVG num
-   viewBox QUADRADO (largura = altura) com as faixas/cores já em proporção
-   igual dentro desse quadrado. Nunca recorte a bandeira retangular real
-   (3:2) direto num círculo — o corte deixa a faixa do meio (ex: o branco
-   da França) desproporcionalmente maior que as das pontas.
-   .flag-badge recorta esse quadrado em círculo (border-radius + overflow).
-   Fica solta, sem fundo de "pill", do tamanho de .flag-badge-lg no topbar —
-   igual ao Busuu/Memrise. */
-.flag-badge{
-  width:22px; height:22px; border-radius:50%; overflow:hidden; display:inline-flex; flex-shrink:0;
-  box-shadow:0 0 0 1px rgba(0,0,0,.15), 0 1px 3px rgba(0,0,0,.12);
-}
-.flag-badge svg{ display:block; width:100%; height:100%; }
-.flag-badge-lg{ width:30px; height:30px; }
-.sister-app-link .flag-badge{ vertical-align:middle; margin-right:4px; }
-.topbar-flag-link{
-  display:inline-flex; align-items:center; padding:2px; border-radius:50%; transition: transform var(--mov-toque, 160ms) ease;
-}
-.topbar-flag-link:hover{ transform: scale(1.08); }
-
-.sister-app-link{
-  display:block; margin-top:16px; text-align:center; font-size:12.5px; font-weight:700;
-  color: var(--ink-soft); text-decoration:none;
-}
-.sister-app-link:hover{ color: var(--seal-red-dark); }
-
-/* ---------- Nav tabs ---------- */
-.tabs{ display:flex; gap:6px; margin:0 32px 22px; background:var(--paper-warm); padding:5px; border-radius:12px; border:1px solid var(--paper-line); overflow-x:auto; }
-@media (max-width: 600px){ .tabs{ margin-left:16px; margin-right:16px; } }
+</style>
+<!-- Contadores, bandeiras e abas: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6b-1 do CSS comum) -->
+<link rel="stylesheet" href="../shared/abas-bandeiras.css">
+<style>
 /* Fase 6 (shell mobile): a faixa de abas horizontal deixou de ser a
    navegação principal do celular -- substituída pela barra inferior
    (.bottom-nav, só Estudo/Revisão/Perfil/Mais). Já era escondida no
@@ -581,167 +500,10 @@ a.pill:hover{ border-color: var(--imperial-gold); }
    uma aba/view de verdade: abre o mesmo #user-menu-dropdown do pill de
    conta (ver #mais-btn em shared/auth.js), reunindo Ranking/Configurações/
    Admin/Conta + as abas extras do idioma (汉字) que não cabem aqui embaixo. */
-.bottom-nav{
-  display:flex; position:fixed; left:0; right:0; bottom:0; z-index:var(--z-bottom-nav);
-  background:var(--paper-warm); border-top:1px solid var(--paper-line);
-  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
-  box-shadow: 0 -2px 10px rgba(33,23,20,.06);
-}
-.bottom-nav .tab-btn{ flex-direction:column; gap:2px; padding:6px 2px; font-size:11px; }
-.bottom-nav-icon{ width:22px; height:22px; }
-
-@media (min-width: 900px){
-  .bottom-nav{ display:none; }
-}
-
-.view{ display:none; }
-.view.active{ display:block; animation: fadeUp .25s ease; }
-@keyframes fadeUp{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
-
-/* ---------- Shell desktop: sidebar + cards (decisão #1/#5, ver artefato de
-   navegação) — só entra a partir de 900px; abaixo disso o app continua
-   exatamente como era (barra de abas horizontal, sem colunas laterais). */
-.sidebar{ display:none; }
-.right-cards{ display:none; }
-
-/* Linhas do teaser de Ranking (top 3 + eu) e o link "Ver ranking completo" --
-   globais (fora da media query) porque decisão #6 reaproveita esse mesmo
-   card dentro de Perfil no mobile, não só na sidebar desktop. */
-.side-ranking-row{ display:flex; align-items:center; gap:8px; font-size:13.5px; padding:5px 0; }
-.side-ranking-row.me{ font-weight:800; color:var(--seal-red-dark); }
-.side-ranking-rank{ flex-shrink:0; width:20px; text-align:center; }
-.side-ranking-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.side-card-link{ display:block; margin-top:10px; font-size:12.5px; font-weight:700; color:var(--seal-red-dark); background:none; border:none; padding:0; cursor:pointer; text-align:left; }
-.side-card-link:hover{ text-decoration:underline; }
-
-@media (min-width: 900px){
-  #app{
-    display:grid;
-    grid-template-columns: 220px minmax(0,1fr) 280px;
-    grid-template-areas: "topbar topbar topbar" "sidebar content cards";
-    column-gap:28px;
-    align-items:start;
-    /* Respiro só na borda direita -- a sidebar esquerda faz sentido ficar
-       colada na borda da janela (pedido explícito), mas os cards da
-       direita ganham 32px de respiro pra não ficar colados lá. */
-    padding-right:32px;
-  }
-  /* A topbar já ganha o respiro da borda direita do #app acima -- zera só
-     o padding-right próprio dela pra não somar os dois (senão ficaria
-     64px). O padding-left da regra base (32px) continua valendo aqui de
-     propósito: a logo precisa de um respiro da borda mesmo com a sidebar
-     colada nela logo abaixo (jogar a logo pro canto extremo ficou ruim). */
-  .topbar{ grid-area:topbar; padding-right:0; }
-  /* .tabs já fica escondida sempre agora (ver regra global acima) --
-     e o pill de Conta na topbar volta aqui (só mobile ele some, ver
-     regra global também). */
-  /* Conta/Sair: o pill com o nome saiu no desktop; "Sair da conta" fica no menu
-     "Mais" da sidebar (#sidebar-logout-btn) e Reportar já tem o ⚑ da topbar. */
-  /* Topbar "flutuando" (estilo Duolingo): no desktop os itens ficam sem caixinha,
-     só ícone + número. O XP volta à topbar (o card Status saiu). O pill de
-     Admin Mode ligado em OFF (.active, roxo) mantém o fundo: é um aviso. */
-  :root:root .stats-pills .pill:not(.admin-mode-toggle-btn.active),
-  :root:root .stats-pills .lang-switcher-btn{ background:none; border-color:transparent; box-shadow:none; }
-  :root:root .stats-pills .pill:not(.admin-mode-toggle-btn.active):hover,
-  :root:root .stats-pills .lang-switcher-btn:hover{ background:var(--paper-warm); }
-  /* A faixa de Missões do dia na Trilha vira redundante aqui -- o mesmo
-     conteúdo já mora no card fixo da sidebar direita (renderDailyChallengesStrip
-     renderiza nos dois; CSS decide qual aparece). Some só a partir daqui;
-     no mobile (sem sidebar) continua sendo o único lugar que mostra isso. */
-  .daily-challenges-strip{ display:none; }
-
-  .sidebar{
-    grid-area:sidebar; display:flex; flex-direction:column; gap:2px;
-    /* top precisa ser >= altura da topbar (73px) + sua margin-bottom
-       (24px), senão a sidebar gruda em top:20 só que POR TRÁS da topbar
-       (que também é sticky agora, ver .topbar) -- o topo dela ficava
-       coberto/cortado ao rolar. 97px = 73 + 24, mesmo respiro visual de
-       antes de rolar. */
-    position:sticky; top:97px;
-    /* Linha de separação da sidebar, estilo Duolingo. */
-    border-right:1px solid var(--paper-line); padding-right:20px;
-  }
-  /* Recolher menu: ícone « solto no topo (sem caixinha, como a topbar); vira » ao recolher. */
-  .sidebar-toggle-btn{
-    align-self:flex-end; width:32px; height:32px; border-radius:8px; flex-shrink:0; border:none; background:none;
-    color:var(--ink-soft); cursor:pointer; display:flex; align-items:center; justify-content:center; margin-bottom:10px;
-  }
-  .sidebar-toggle-btn:hover{ color:var(--ink); background:var(--paper-warm); }
-  #app.sidebar-collapsed .sidebar-toggle-btn{ align-self:center; }
-  .sidebar-toggle-icon{ transition:transform var(--mov-toque, 160ms) ease; }
-  #app.sidebar-collapsed .sidebar-toggle-icon{ transform:rotate(180deg); }
-  @media (prefers-reduced-motion: reduce){ .sidebar-toggle-icon{ transition:none; } }
-  .sidebar-nav{ display:flex; flex-direction:column; gap:2px; }
-  .sidebar .tab-btn{ flex:none; width:100%; justify-content:flex-start; padding:10px 12px; }
-  /* Ícones da sidebar são coloridos (flat, 2-3 tons), não monocromáticos
-     como os da .tabs no mobile -- por isso um pouco maiores aqui, pra ter
-     presença visual como referência (Duolingo etc.), pedido explícito. */
-  .sidebar-icon{ width:21px; height:21px; }
-  .sidebar-divider{ height:1px; background:var(--paper-line); margin:12px 6px; }
-  .sidebar-nav-secondary{ margin-top:auto; padding-top:12px; }
-  /* Menu "Mais" (Configurações e Sair da conta): abre ao lado do botão, por hover ou clique (shared/tabs.js).
-     Futuramente recebe Ajuda (termos e privacidade). */
-  .sidebar-mais{ position:relative; }
-  .sidebar-mais-menu{
-    display:none; flex-direction:column; gap:2px; position:absolute; left:calc(100% + 4px); bottom:0; z-index:30; min-width:220px;
-    background:var(--paper); border:1px solid var(--paper-line); border-radius:14px; box-shadow:var(--shadow-card); padding:6px;
-  }
-  .sidebar-mais-menu::before{ content:""; position:absolute; left:-12px; top:0; bottom:0; width:12px; } /* ponte para o mouse atravessar */
-  .sidebar-mais.open .sidebar-mais-menu{ display:flex; }
-  .sidebar .sidebar-mais-menu .tab-btn, #app.sidebar-collapsed .sidebar .sidebar-mais-menu .tab-btn{ justify-content:flex-start; padding:10px 12px; font-size:14px; }
-  .sidebar-mais-menu .tab-btn:hover, .sidebar-mais-menu .tab-btn.active{ background:var(--paper-warm); color:var(--ink); box-shadow:none; }
-  .sidebar-mais-menu .sidebar-mais-danger, .sidebar-mais-menu .sidebar-mais-danger:hover{ color:var(--seal-red-dark); }
-  .sidebar-mais:has(.sidebar-mais-menu .tab-btn.active) > #sidebar-mais-btn{ background:var(--paper); color:var(--seal-red-dark); box-shadow:var(--shadow-card); }
-
-  .app-content{ grid-area:content; max-width:none; margin:0; padding:0 0 80px; }
-
-  /* Mesmo motivo do top:97px da sidebar acima -- ver comentário lá. */
-  .right-cards{ grid-area:cards; display:flex; flex-direction:column; gap:16px; position:sticky; top:97px; }
-  .side-card{ background:var(--paper); border:1px solid var(--paper-line); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow-card); }
-  .side-card-title{ font-size:15px; font-weight:900; letter-spacing:0; color:var(--ink); margin:0 0 12px; display:flex; align-items:center; gap:6px; }
-  /* Card de Missões do dia usa o mesmo .dcs-card/.dcs-caption-btn da faixa
-     da Trilha (renderDailyChallengesStrip renderiza nos dois lugares) --
-     sem padding extra do .side-card aqui em cima, o botão de recolher já
-     tem o próprio respiro. */
-  /* Ranking e Missões do dia sem moldura: lista solta na coluna (as missões já são cartões). */
-  #side-card-missions, #side-card-ranking{ background:none; border:none; box-shadow:none; padding:0; }
-  #side-missions-body .dcs-caption-btn{ padding-top:0; }
-  /* Mesmo peso dos outros títulos da coluna (.side-card-title). */
-  #side-missions-body .dcs-caption{ font-size:15px; font-weight:900; letter-spacing:0; text-transform:none; color:var(--ink); }
-  /* Configurações não tem nenhuma relação com desafios/missões do dia --
-     esconde só esse card ali (Ranking e Status continuam fazendo sentido
-     em qualquer aba). */
-  #app[data-active-tab="settings"] #side-card-missions{ display:none; }
-
-  /* Sidebar recolhida manualmente ("Mostrar/Ocultar barra lateral", inspirado
-     no do Claude) -- independe do modo foco automático abaixo. */
-  #app.sidebar-collapsed{ grid-template-columns:64px minmax(0,1fr) 280px; }
-  #app.sidebar-collapsed .sidebar-label{ display:none; }
-  #app.sidebar-collapsed .sidebar .tab-btn{ justify-content:center; padding:10px; }
-
-  /* Painéis da professora e do Admin ocupam a largura toda: sem Ranking, Status e Missões do dia ao lado (são do aluno). */
-  #app:is([data-active-tab="teacher-panel"], [data-active-tab="admin-badges"]){ grid-template-columns:220px minmax(0,1fr); grid-template-areas:"topbar topbar" "sidebar content"; padding-right:32px; }
-  #app:is([data-active-tab="teacher-panel"], [data-active-tab="admin-badges"]) .right-cards{ display:none; }
-  #app.sidebar-collapsed:is([data-active-tab="teacher-panel"], [data-active-tab="admin-badges"]){ grid-template-columns:64px minmax(0,1fr); }
-
-  /* Modo foco de lição estendido pro desktop: sidebar e cards somem, o
-     conteúdo (o exercício em si) ocupa a largura toda -- reaproveita a
-     mesma .lesson-focus que já existia só pro mobile (esconde topbar/tabs
-     lá; aqui, no desktop, também esconde sidebar/cards e vira 1 coluna). */
-  #app.lesson-focus{ grid-template-columns:1fr; grid-template-areas:"content"; }
-  #app.lesson-focus .sidebar, #app.lesson-focus .right-cards{ display:none; }
-  /* Sem right-cards, o padding-right:32px do #app (pensado pra dar respiro
-     à coluna de cards) sobra como uma folga assimétrica só do lado direito
-     -- a coluna de conteúdo (#unit-detail-wrap, já centralizada por
-     margin:0 auto) ficava ~32px mais perto da borda esquerda que da
-     direita. Zera aqui pra não competir com a centralização real. */
-  #app.lesson-focus{ padding-right:0; }
-  /* Sem sidebar/cards, a coluna de conteúdo vira a largura toda do #app --
-     sem um teto o exercício ficava esticado de ponta a ponta em telas
-     largas (mesmo problema estrutural da Trilha, ver .units-grid). Trava
-     numa coluna de leitura confortável e centraliza, como o resto do app. */
-  #unit-detail-wrap{ max-width:760px; margin:0 auto; }
-}
+</style>
+<!-- Barra de baixo e menu lateral: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6b-1 do CSS comum) -->
+<link rel="stylesheet" href="../shared/menu-lateral-barra.css">
+<style>
 
 /* ---------- Hanzi: trilha de lições ---------- */
 .path-header-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
@@ -949,61 +711,10 @@ a.pill:hover{ border-color: var(--imperial-gold); }
 /* ---------- Bloco de Unidade: lista vertical, peso próprio ----------
    A Unidade é quem carrega o peso visual principal da trilha agora
    ("Hierarquia da Trilha", seções 3 e 6). */
-.unit-block{
-  background: var(--paper); border:1px solid var(--paper-line); border-radius: var(--radius);
-  box-shadow: var(--shadow-card); overflow:hidden;
-}
-.unit-block.locked{ opacity:.5; }
-.ub-header{
-  display:flex; align-items:center; gap:12px; padding:13px 14px; cursor:pointer;
-}
-.unit-block.locked .ub-header{ cursor:default; }
-/* Opção D (ver "A Linguagem do Concluído"): o mesmo tom que já tingia só o
-   ícone passa a cobrir a linha/cabeçalho inteiro -- mais área de leitura
-   periférica, mesma cor de sempre, nada novo na paleta. */
-.unit-block.done .ub-header{ background: rgba(58,115,89,0.14); }
-.ub-icon{
-  width:44px; height:44px; border-radius:12px; background:var(--paper-warm); flex-shrink:0;
-  display:flex; align-items:center; justify-content:center; font-size:22px;
-  transition: background var(--mov-toque, 160ms) ease;
-}
-.unit-block.done .ub-icon{ background: rgba(58,115,89,0.14); }
-.unit-block.current .ub-icon{ background: color-mix(in srgb, var(--seal-red) 12%, var(--paper)); }
-.ub-info{ flex:1; min-width:0; }
-.ub-title-row{ display:flex; align-items:center; gap:7px; }
-.ub-title{ font-weight:800; font-size:14.5px; line-height:1.25; }
-.ub-badge{ font-size:13px; color: var(--jade); flex-shrink:0; }
-.ub-goal{
-  color:var(--ink-soft); font-size:12px; margin-top:2px; line-height:1.35;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-}
-/* No mobile a linha de meta/subtítulo da unidade cortava no meio de uma
-   palavra (nowrap+ellipsis numa coluna estreita) -- aqui há espaço vertical
-   sobrando, então libera pra 2 linhas em vez de truncar tão cedo. */
-@media (max-width: 899px){
-  .ub-goal{
-    white-space:normal; display:-webkit-box; -webkit-line-clamp:2;
-    -webkit-box-orient:vertical; overflow:hidden; text-overflow:ellipsis;
-  }
-}
-.ub-frac{ font-weight:700; font-size:11.5px; color:var(--ink-soft); white-space:nowrap; flex-shrink:0; }
-.ub-chevron{
-  flex-shrink:0; width:26px; height:26px; border-radius:50%; border:none; background:var(--paper-warm);
-  display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--ink-soft);
-  cursor:pointer; transition: transform var(--mov-toque, 160ms) ease;
-}
-.unit-block.expanded .ub-chevron{ transform: rotate(180deg); }
-
-/* ---------- Fase 2 da trilha: estados (atual/disponível/pulada), selos e "Continuar" ---------- */
-.unit-block.current{ border-color: var(--seal-red); border-width:2px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--seal-red) 16%, transparent), var(--shadow-card); }
-.unit-block.skipped{ border-style:dashed; border-color: var(--jade); }
-.unit-block.skipped .ub-header{ background: rgba(58,115,89,0.06); }
-.unit-block.skipped .ub-icon{ background: rgba(58,115,89,0.10); }
-.ub-badge-skipped{ font-size:11px; font-weight:700; color: var(--ink-soft); white-space:nowrap; }
-.ub-type-chip{
-  font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.04em;
-  padding:1px 7px; border-radius:999px; border:1px solid var(--paper-line); color: var(--ink-soft); flex-shrink:0;
-}
+</style>
+<!-- Bloco da unidade na trilha: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6b-2 do CSS comum) -->
+<link rel="stylesheet" href="../shared/trilha-unidade.css">
+<style>
 /* Unidade de gramática na trilha (buildUnitBlock comum, shared/core/trilha-licao.js; mesmo CSS do fr). O zh ainda não tem. */
 .ub-type-chip.grammar{ color: var(--brand-purple); border-color: var(--brand-purple); }
 .unit-block.grammar{ border-color: var(--brand-purple); box-shadow: 0 0 0 1px rgba(61,22,123,0.16); }
@@ -1027,92 +738,10 @@ a.pill:hover{ border-color: var(--imperial-gold); }
 @media (min-width: 900px){
   .trail-continue.tc-sticky{ position: sticky; top: 8px; z-index: 5; }
 }
-/* ---------- Fase 7 da trilha: alternador Trilha/Mapa e modo Mapa ---------- */
-.trail-view-toggle{
-  grid-column: 1 / -1; display:inline-flex; gap:0; padding:3px; border-radius:999px;
-  background: var(--paper-warm); border:1px solid var(--paper-line); width:max-content; margin-bottom:10px;
-}
-.tvt-btn{
-  min-height:44px; min-width:84px; padding:0 18px; border:none; border-radius:999px; background:transparent;
-  font-family: var(--font-body); font-weight:700; font-size:13px; color: var(--ink-soft); cursor:pointer;
-}
-.tvt-btn.active{ background: var(--paper); color: var(--ink); box-shadow: var(--shadow-card); }
-.trail-map{ display:flex; gap:18px; align-items:flex-start; }
-.trail-map-body{ flex:1; min-width:0; }
-.trail-map-section{ margin-bottom:22px; }
-.tm-section-title{ font-family: var(--font-display); font-size:15px; font-weight:800; text-transform:none; letter-spacing:0; color: var(--ink); margin:0 0 12px; }
-.tm-nodes{ display:grid; grid-template-columns:repeat(auto-fill, minmax(148px, 1fr)); gap:14px; }
-.tm-node{
-  position:relative; min-height:128px; min-width:0; padding:12px 12px 10px; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:8px; text-align:left;
-  background: var(--paper); border:1.5px solid var(--paper-line); border-radius:18px; cursor:pointer;
-  font-family: var(--font-body); color: var(--ink);
-  transition: transform var(--mov-toque, 160ms) ease, box-shadow var(--mov-toque, 160ms) ease, border-color var(--mov-toque, 160ms) ease;
-}
-.tm-node:hover{ transform: translateY(-2px); box-shadow: var(--shadow-lift, 0 6px 16px rgba(0,0,0,.08)); }
-.tm-node:active{ transform: scale(.98); }
-.tm-icon{ display:grid; place-items:center; width:48px; height:48px; border-radius:14px; background: var(--paper-warm, var(--paper-line)); font-size:28px; line-height:1; }
-.tm-label{ font-size:14px; font-weight:700; line-height:1.25; text-align:left; overflow:hidden; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; max-width:100%; }
-.tm-note{ margin-top:auto; font-size:11.5px; font-weight:600; color: var(--ink-soft); }
-.tm-node.done .tm-note{ color: var(--jade); }
-.tm-node.current .tm-note{ color: var(--ink); }
-@media (prefers-reduced-motion: reduce){ .tm-node{ transition:none; } .tm-node:hover{ transform:none; } }
-.tm-node.done{ background: rgba(58,115,89,0.14); border-color: var(--jade); }
-.tm-node.skipped{ background: rgba(58,115,89,0.06); border-style:dashed; border-color: var(--jade); }
-.tm-node.current{ border-color: var(--seal-red); border-width:2.5px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--seal-red) 18%, transparent); }
-.tm-node.locked{ opacity:.5; }
-.tm-node.tm-review, .tm-node.tm-checkpoint, .tm-node.tm-story{ border-style:dashed; border-color: var(--imperial-gold); }
-.tm-node.selected{ outline:3px solid var(--seal-red-dark); outline-offset:2px; }
-.tm-node:focus-visible, .tvt-btn:focus-visible{ outline:3px solid var(--seal-red-dark); outline-offset:2px; }
-.tm-panel{
-  /* Caixa sobreposta e centralizada (não empurra o mapa); no celular vira bottom sheet (regra abaixo). */
-  position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:min(380px, calc(100vw - 32px)); max-height:80vh; overflow-y:auto;
-  z-index:320; padding:18px 16px 16px; background: var(--paper);
-  border:1px solid var(--paper-line); border-radius: var(--radius); box-shadow: var(--shadow-lift);
-}
-.tm-backdrop{ position:fixed; inset:0; z-index:310; background: rgba(33,23,20,.45); }
-.tm-panel[hidden], .tm-backdrop[hidden]{ display:none; }
-.tm-close{ position:absolute; top:6px; right:6px; width:44px; height:44px; border:none; background:transparent; font-size:18px; color: var(--ink-soft); cursor:pointer; }
-.tm-eyebrow{ font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color: var(--ink-soft); padding-right:40px; }
-.tm-title:focus{ outline:none; }
-.tm-title:focus-visible{ outline:3px solid var(--seal-red-dark); outline-offset:2px; border-radius:6px; }
-.tm-title{ font-size:17px; margin:4px 0 6px; padding-right:40px; line-height:1.3; }
-.tm-status{ display:inline-block; font-size:11.5px; font-weight:800; padding:2px 9px; border-radius:999px; border:1px solid var(--paper-line); color: var(--ink); margin-bottom:8px; }
-.tm-goal, .tm-line{ font-size:13px; color: var(--ink-soft); margin:6px 0; line-height:1.4; }
-.tm-actions{ display:flex; flex-direction:column; gap:8px; margin-top:12px; }
-.tm-actions .btn{ min-height:44px; }
-@media (max-width: 899px){
-  .trail-map{ display:block; }
-  .tm-nodes{ grid-template-columns:repeat(2, 1fr); gap:12px; }
-  .tm-node{ min-height:132px; }
-  .tm-panel{
-    position:fixed; left:0; right:0; top:auto; bottom:0; width:auto; transform:none; z-index:320; max-height:70vh; overflow-y:auto;
-    border-radius:16px 16px 0 0; padding:18px 16px calc(16px + env(safe-area-inset-bottom));
-  }
-  .tm-backdrop{ position:fixed; inset:0; z-index:310; background: rgba(33,23,20,.45); }
-}
-.ub-lessons{ border-top:1px solid var(--paper-line); }
-.ub-lesson-row{ display:flex; align-items:center; gap:10px; padding:10px 14px 10px 18px; }
-.ub-lesson-row + .ub-lesson-row{ border-top:1px solid var(--paper-line); }
-/* Mesma lógica do cabeçalho da Unidade: concluída e atual ganham um tom de
-   fundo próprio (nunca a mesma cor), pra ler o estado da lição sem precisar
-   focar o olho na bolinha -- "quantas já venci" e "onde clico a seguir"
-   nunca competem porque nunca dividem cor. */
-.ub-lesson-row.done{ background: rgba(58,115,89,0.14); }
-.ub-lesson-row.current{ background: color-mix(in srgb, var(--seal-red) 9%, var(--paper)); }
-/* Lições concluídas (exceto Ponto de verificação) reabrem em modo revisão
-   -- ver openLessonReview em app.js. */
-.ub-lesson-row.clickable{ cursor:pointer; }
-.ub-lesson-row.clickable:hover{ background: rgba(58,115,89,0.22); }
-.ub-lesson-row.clickable:active{ background: rgba(58,115,89,0.28); }
-.ub-lesson-dot{
-  width:22px; height:22px; border-radius:50%; flex-shrink:0; font-size:11px; font-weight:800;
-  display:flex; align-items:center; justify-content:center;
-}
-.ub-lesson-dot.done{ background:var(--success-fill); color:var(--on-success-fill); }
-.ub-lesson-dot.current{ border:2px solid var(--seal-red); color:var(--seal-red-dark); background: color-mix(in srgb, var(--seal-red) 9%, var(--paper)); }
-.ub-lesson-dot.locked{ border:1.5px dashed var(--paper-line); color: var(--ink-soft); }
-.ub-lesson-title{ font-size:13px; font-weight:600; }
-.ub-lesson-row.locked .ub-lesson-title{ color:var(--ink-soft); font-weight:500; }
+</style>
+<!-- Alternador e mapa da trilha: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6b-2 do CSS comum) -->
+<link rel="stylesheet" href="../shared/trilha-mapa.css">
+<style>
 
 /* ---------- Unit detail ---------- */
 .back-link{ display:inline-flex; align-items:center; gap:6px; background:none; border:none; color:var(--ink-soft); font-weight:700; font-size:13px; cursor:pointer; padding:6px 0; margin-bottom:8px; }
@@ -1637,102 +1266,18 @@ body.hide-pinyin .cloze-option-pinyin{ display:none; }
 .reorder-fly-clone .pinyin{ font-size:12.5px; font-weight:700; color: var(--seal-red-dark); }
 .reorder-fly-clone .hanzi{ font-family: var(--font-hanzi); font-size:16px; }
 .reorder-block.used{ visibility:hidden; pointer-events:none; }
-.reorder-block.disabled{ opacity:.4; pointer-events:none; }
-
-/* ---------- Buttons ---------- */
-/* Botões com volume (estilo app de jogo): uma "borda" sólida embaixo, mais
-   escura que o botão, que some quando a pessoa aperta (o botão desce).
-   O fallback rgba vem antes para navegador sem color-mix. */
-.btn{
-  font-family: var(--font-body); font-weight:800; font-size:14.5px; border:none; border-radius:14px;
-  padding: 12px 20px; cursor:pointer; transition: transform .08s ease, box-shadow .08s ease, filter var(--mov-toque, 160ms) ease; display:inline-flex; align-items:center; justify-content:center; gap:8px;
-  position:relative;
-}
-.btn:active:not(:disabled){ transform: translateY(2px); }
-/* Etapa 5: botão "Fale com a Prof. Brune" (link mailto com cara de botão) nos avisos Premium/Limite. */
-.premium-contact-btn{ display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; text-decoration:none; }
-.premium-contact-btn:hover, .premium-contact-btn:focus{ text-decoration:none; }
-.premium-contact-wrap{ margin-top:12px; }
-.btn-primary{ background: var(--brand-fill); color: var(--on-brand-fill);
-  box-shadow: 0 var(--btn-depth) 0 rgba(0,0,0,0.22);
-  box-shadow: 0 var(--btn-depth) 0 color-mix(in srgb, var(--brand-fill) 62%, #000); }
-.btn-primary:active:not(:disabled){ box-shadow: 0 2px 0 color-mix(in srgb, var(--brand-fill) 62%, #000); }
-.btn-primary:hover{ filter:brightness(1.06); }
-.btn-secondary{ background: var(--paper-warm); color: var(--ink); border:2px solid var(--paper-line); box-shadow: 0 var(--btn-depth-sm) 0 var(--paper-line); }
-.btn-secondary:active:not(:disabled){ box-shadow: 0 1px 0 var(--paper-line); }
-.btn-secondary:hover{ background: var(--paper-line); }
-.btn-gold{ background: linear-gradient(135deg, var(--gold-bright), var(--imperial-gold)); color: var(--ink);
-  box-shadow: 0 var(--btn-depth) 0 rgba(0,0,0,0.18);
-  box-shadow: 0 var(--btn-depth) 0 color-mix(in srgb, var(--imperial-gold) 65%, #000); }
-.btn-gold:active:not(:disabled){ box-shadow: 0 2px 0 color-mix(in srgb, var(--imperial-gold) 65%, #000); }
-/* Desativado = cinza sólido + texto cinza legível, nos dois temas (decisão da autora, 2026-11-27; antes era 45% de transparência). */
-.btn:disabled, .btn:disabled:hover{ background:var(--disabled-fill); color:var(--on-disabled-fill); border-color:var(--disabled-fill); box-shadow:none; opacity:1; transform:none; cursor:not-allowed; }
-.btn-block{ width:100%; }
-.btn-sm{ padding:8px 14px; font-size:13px; border-radius:11px; text-decoration:none; --btn-depth:3px; --btn-depth-sm:2px; } /* usado por shared/ (deck-browser, friends); faltava no zh (2026-10-23) */
-
-/* ---------- Review / SRS flashcard ---------- */
-.review-empty{ text-align:center; padding: 60px 20px; }
-.review-empty .big-emoji{ font-size:52px; margin-bottom:12px; }
-.review-empty h3{ margin:0 0 6px; font-size:19px; }
-.review-empty p{ color:var(--ink-soft); margin:0 0 20px; font-size:14px; }
-
-/* "Você está em dia" / "Ainda não há revisões" -- substitui os tiles de
-   Flashcard/Speed Review quando não há nada devido (projeto "Reorganização
-   da experiência de revisão e prática"), no mesmo espaço, sem parecer 2
-   botões desabilitados. */
-.review-mode-empty{
-  text-align:center; padding:28px 20px; background: var(--paper); border:1px solid var(--paper-line);
-  border-radius: var(--radius); box-shadow: var(--shadow-card);
-}
-.review-mode-empty .icon{ font-size:38px; margin-bottom:8px; }
-.review-mode-empty-title{ font-size:16px; font-weight:800; color:var(--ink); margin-bottom:4px; }
-.review-mode-empty-desc{ font-size:13px; color:var(--ink-soft); }
-
-.review-progress{ display:flex; align-items:center; gap:10px; margin-bottom:18px; }
-
 </style>
+<!-- Botões e topo da Revisão: comum aos sites, no mesmo ponto onde as regras estavam (etapa 7 do CSS comum) -->
+<link rel="stylesheet" href="../shared/botoes-revisao.css">
 <!-- Missões do dia: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6c do CSS comum) -->
 <link rel="stylesheet" href="../shared/missoes-do-dia.css">
 <style>
 
 /* ---------- Combinar: jogo de pares ---------- */
-.match-size-picker{ text-align:center; padding:8px 0; }
-.match-size-picker h3{ margin:8px 0 18px; }
-.match-size-options{ display:flex; gap:10px; justify-content:center; margin-bottom:20px; flex-wrap:wrap; }
-.match-size-btn{
-  display:flex; flex-direction:column; align-items:center; gap:2px;
-  min-width:84px; padding:12px 10px; border-radius:12px; border:2px solid var(--paper-line);
-  background: var(--paper-warm); cursor:pointer; font-family:inherit;
-}
-.match-size-btn:disabled{ background:var(--disabled-fill); color:var(--on-disabled-fill); border-color:var(--disabled-fill); box-shadow:none; opacity:1; transform:none; cursor:not-allowed; }
-.match-size-btn.selected{ border-color: var(--seal-red); background: color-mix(in srgb, var(--seal-red) 10%, var(--paper-warm)); }
-.match-size-num{ font-size:22px; font-weight:800; color:var(--ink); }
-.match-size-label{ font-size:11.5px; color:var(--ink-soft); line-height:1.3; }
-.match-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; font-size:13px; font-weight:800; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em; }
-.match-header .match-attempts{ color: var(--seal-red-dark); }
-.match-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; }
-@media (min-width: 560px){ .match-grid{ grid-template-columns: repeat(4, 1fr); } }
-
-.match-tile{
-  background:none; border:none; padding:0; cursor:pointer; font-family: var(--font-body);
-  aspect-ratio: 1 / 1; perspective: 700px;
-}
-.match-tile.matched{ visibility:hidden; pointer-events:none; }
-.match-tile.disabled{ pointer-events:none; }
-
-.match-tile-inner{
-  position:relative; width:100%; height:100%;
-  transition: transform .4s cubic-bezier(.2,.7,.3,1);
-  transform-style: preserve-3d;
-}
-.match-tile.flipped .match-tile-inner{ transform: rotateY(180deg); }
-.match-tile.wrong .match-tile-inner{ animation: matchShake .35s ease; }
-
-.match-tile-face{
-  position:absolute; inset:0; backface-visibility:hidden; border-radius:12px; border:2px solid var(--paper-line);
-  display:flex; align-items:center; justify-content:center; text-align:center; padding:6px;
-}
-.match-tile-back{ background: var(--seal-red); }
+</style>
+<!-- Jogo Combinar: comum aos sites, no mesmo ponto onde as regras estavam (etapa 7 do CSS comum) -->
+<link rel="stylesheet" href="../shared/jogo-combinar.css">
+<style>
 .match-tile-back span{ font-size:clamp(22px, 6vw, 34px); font-weight:800; color: var(--paper); }
 .match-tile-front{
   background: var(--paper); color:var(--ink); font-weight:700; font-size:12.5px; line-height:1.25;
@@ -1915,54 +1460,10 @@ body.hide-pinyin .cloze-option-pinyin{ display:none; }
 /* Tela de abertura (dona, 2026-11-24): logo animado enquanto o site confere o login; antes dizia "Redirecionando..." sempre, em português. */
 .login-card-wait{ display:flex; flex-direction:column; align-items:center; padding:32px 28px 30px; }
 .login-anim{ width:132px; height:auto; display:block; }
-.login-note{ min-height:16px; font-size:12.5px; color: var(--ink-soft); margin: 14px 0 0; }
-.login-note.err{ color: var(--error-red-text); font-weight:700; }
-
-/* Botão de login social (Google) — estilo "outline", separado do vermelho
-   de ação principal, igual referência enviada pela professora. */
-.login-oauth-btn{
-  width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
-  background: var(--paper); border:1.5px solid var(--paper-line); border-radius:11px;
-  padding:13px 20px; font-family: var(--font-body); font-weight:800; font-size:14px; color: var(--ink);
-  cursor:pointer; transition: background var(--mov-toque, 160ms) ease, transform .1s ease;
-}
-.login-oauth-btn:hover{ background: var(--paper-warm); }
-.login-oauth-btn:active{ transform: scale(.97); }
-
-/* Bloco com fundo levemente diferente pra separar visualmente o login por
-   e-mail/senha do login social acima. */
-.login-block{ background: var(--paper-warm); border-radius:14px; padding:18px 18px 20px; margin: 18px 0 16px; }
-.login-block .login-divider{ margin: 0 0 16px; }
-.login-block .email-login-input{ background: var(--paper); }
-
-.login-divider{
-  display:flex; align-items:center; gap:12px; margin:18px 0; color: var(--ink-soft);
-  font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.06em;
-}
-.login-divider::before, .login-divider::after{ content:''; flex:1; height:1px; background: var(--paper-line); }
-.email-login-input{
-  width:100%; padding:12px 14px; border-radius:10px; border:2px solid var(--paper-line);
-  background: var(--paper); font-family: var(--font-body); font-size:14.5px; color: var(--ink);
-  margin-bottom:10px; box-sizing:border-box;
-}
-.email-login-input:focus{ outline:none; border-color: var(--imperial-gold); }
-.email-login-link{
-  background:none; border:none; padding:0; font-family: var(--font-body); font-size:12px;
-  font-weight:700; color: var(--ink-soft); cursor:pointer; text-decoration:underline;
-}
-.email-login-link:hover{ color: var(--seal-red-dark); }
-.login-forgot-row{ display:flex; justify-content:flex-end; margin: -2px 0 14px; }
-
-.login-signup-row{ font-size:13px; color: var(--ink-soft); margin: 0 0 14px; }
-.login-signup-link{
-  background:none; border:none; padding:0; font-family: var(--font-body); font-size:13px;
-  font-weight:800; color: var(--seal-red-dark); cursor:pointer; margin-left:4px;
-}
-.login-signup-link:hover{ text-decoration:underline; }
-
-/* ---------- User pill / dropdown ---------- */
-.pill.user-pill{ cursor:pointer; border:none; font-family:var(--font-body); max-width:120px; }
-.pill.user-pill span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:80px; display:inline-block; vertical-align:bottom; }
+</style>
+<!-- Tela de Entrar e botão do usuário: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6b-1 do CSS comum) -->
+<link rel="stylesheet" href="../shared/entrar-botao-usuario.css">
+<style>
 
 .pinyin-toggle-btn{
   cursor:pointer; border:1px solid var(--paper-line); background: var(--paper-warm);
@@ -1992,106 +1493,10 @@ body.hide-pinyin .hanzi-big-pinyin,
 body.hide-pinyin .prompt-pinyin{
   display: none !important;
 }
-.user-dropdown{
-  position:fixed; top:64px; right:16px; z-index:var(--z-dropdown); background:var(--paper-warm); border:1px solid var(--paper-line);
-  border-radius:12px; box-shadow: var(--shadow-lift); padding:8px; display:none; min-width:200px;
-}
-.user-dropdown.open{ display:block; }
-.user-dropdown-email{ font-size:12px; color:var(--ink-soft); padding:8px 10px; border-bottom:1px solid var(--paper-line); margin-bottom:6px; word-break:break-all; }
-.user-dropdown-item{
-  width:100%; text-align:left; background:none; border:none; padding:9px 10px; border-radius:8px; cursor:pointer;
-  font-family:var(--font-body); font-weight:700; font-size:13.5px; color: var(--ink);
-}
-.user-dropdown-item:hover{ background: var(--paper-warm); }
-.user-dropdown-item.danger{ color: var(--error-red-text); }
-.user-dropdown-sep{ height:1px; background:var(--paper-line); margin:6px 4px; }
-
-/* ---------- Sino de notificações (Fase 1) ----------
-   Pill igual streak/xp -- fica visível na topbar em QUALQUER largura de
-   tela (diferente de Ranking/Conta, que somem pro menu "Mais" no mobile,
-   ver regra logo abaixo): é o tipo de aviso que faz sentido continuar
-   alcançável de um toque só, mesmo no celular. */
-.notifications-pill{ position:relative; cursor:pointer; border:none; font-size:15px; padding:6px 10px; color:var(--ink-soft); }
-.notifications-pill:hover{ color:var(--ink); border-color:var(--imperial-gold); }
-
-/* ---------- Reportar (Fase 2 -- projeto "Report global") ----------
-   Mesmo padrão do sino: pill sempre visível em QUALQUER largura de tela
-   (nunca vai pro menu "Mais" no mobile) -- é exatamente o tipo de atalho
-   que precisa continuar a um toque só de qualquer tela, ver auditoria.
-   Reaproveita a bandeira ⚑ já usada em todo o resto do sistema de report
-   (item do menu, botão contextual da lição) -- não é a bandeira de idioma
-   do .lang-switcher ao lado. */
-.report-topbar-pill{ cursor:pointer; border:none; font-size:15px; padding:6px 10px; color:var(--ink-soft); }
-.report-topbar-pill:hover{ color:var(--ink); border-color:var(--imperial-gold); }
-.notifications-badge{
-  position:absolute; top:-3px; right:-3px; min-width:16px; height:16px; padding:0 4px;
-  border-radius:999px; background:var(--brand-fill); color:var(--on-brand-fill); font-size:10px; font-weight:800;
-  align-items:center; justify-content:center; line-height:1; border:2px solid var(--paper);
-}
-.notifications-dropdown{ min-width:min(320px, calc(100vw - 24px)); max-width:min(360px, calc(100vw - 24px)); max-height:70vh; overflow-y:auto; }
-.notifications-dropdown-header{
-  display:flex; align-items:center; justify-content:space-between; padding:4px 6px 10px;
-  border-bottom:1px solid var(--paper-line); margin-bottom:6px; font-weight:800; font-size:14px; color:var(--ink);
-}
-.notifications-mark-all-btn{ background:none; border:none; color:var(--seal-red-dark); font-weight:700; font-size:12.5px; cursor:pointer; padding:2px 4px; }
-.notifications-mark-all-btn:hover{ text-decoration:underline; }
-.notifications-empty{ padding:24px 10px; text-align:center; color:var(--ink-soft); font-size:13.5px; }
-.notification-item{
-  display:flex; align-items:flex-start; gap:10px; width:100%; text-align:left;
-  background:none; border:none; padding:10px 8px; border-radius:8px; cursor:pointer;
-}
-.notification-item + .notification-item{ margin-top:4px; border-top:1px solid var(--paper-line); padding-top:14px; }
-.notification-item:hover{ background:var(--paper-warm); }
-.notification-item.unread{ background:rgba(227,107,202,0.08); }
-.notification-item-icon{ font-size:18px; flex-shrink:0; line-height:1.3; }
-.notification-item-body{ display:flex; flex-direction:column; gap:2px; min-width:0; }
-.notification-item-title{ font-weight:800; font-size:13px; color:var(--ink); }
-.notification-item-text{ font-size:13px; color:var(--ink-soft); line-height:1.4; }
-.notification-item-time{ font-size:11px; color:var(--ink-soft); opacity:.75; margin-top:2px; }
-
-/* Fase 6 (shell mobile): no celular o #user-menu-dropdown vira o menu
-   "Mais" (aberto pelo #mais-btn da barra inferior, ver .bottom-nav) --
-   mesma lista, só que como bottom sheet full-width em vez de popover
-   ancorado no canto (mais fácil de alcançar com o polegar). No desktop
-   continua exatamente como sempre foi (popover perto do pill de conta).
-   :not(.notifications-dropdown) -- essa transformação NUNCA se aplica ao
-   sino de notificações, nem no mobile: ele sempre foi (e continua sendo,
-   em qualquer largura de tela) um popover compacto ancorado embaixo do
-   próprio sino, ver positionNotificationsDropdown em shared/notifications.js. */
-.mais-backdrop{ display:none; }
-@media (max-width: 899px){
-  .user-dropdown:not(.notifications-dropdown){
-    top:auto; bottom:0; left:0; right:0; border-radius:16px 16px 0 0;
-    min-width:0; width:auto; max-width:none; max-height:70vh; overflow-y:auto;
-    padding:10px 10px calc(10px + env(safe-area-inset-bottom));
-    box-shadow: 0 -4px 20px rgba(33,23,20,.18);
-  }
-  .user-dropdown-item{ font-size:15px; padding:12px 12px; }
-  /* "Meu perfil" fica redundante aqui -- Perfil já é uma das 4 abas fixas
-     da barra inferior. */
-  #user-profile-btn{ display:none; }
-  .mais-backdrop.open{
-    display:block; position:fixed; inset:0; z-index:var(--z-dropdown-backdrop); background: rgba(33,23,20,.45);
-  }
-}
-/* Abas extras do idioma (aqui: 汉字) só cabem na barra inferior via "Mais"
-   -- no desktop a sidebar já tem essas abas, então some do dropdown lá
-   pra não duplicar. */
-@media (min-width: 900px){
-  .mais-extra-tab{ display:none; }
-}
-
-/* ---------- Fase 3 (mobile): alvos de toque de 44px e "Prática" promovida ---------- */
-@media (max-width: 899px){
-  /* Área de toque ampliada sem mexer no visual: o círculo continua com o
-     tamanho original, o ::after estende a região clicável até 44px. */
-  .ub-chevron{ position:relative; }
-  .ub-chevron::after{ content:''; position:absolute; inset:-9px; }
-  .lang-switcher .lang-switcher-btn{ width:44px; height:44px; } /* tem overflow:hidden: ::after seria cortado */
-  .level-toggle-btn, .dcs-caption-btn{ min-height:44px; }
-  /* Item promovido para a barra inferior sai do "Mais" (não duplica). */
-  .mais-promoted-tab{ display:none; }
-}
+</style>
+<!-- Menu do usuário, sino e Reportar: comum aos sites, no mesmo ponto onde as regras estavam (etapa 6b-1 do CSS comum) -->
+<link rel="stylesheet" href="../shared/menu-sino-reportar.css">
+<style>
 
 /* ---------- Seletor de idioma (topbar) ---------- */
 .lang-switcher{ position:relative; display:inline-flex; flex-shrink:0; }
@@ -3371,6 +2776,7 @@ body.hide-pinyin .prompt-pinyin{
 <script src="../shared/janelas-movimento.js"></script>
 <script src="../shared/movimento.js"></script>
 <script src="../shared/novidades.js"></script>
+<script src="../shared/compartilhar.js"></script>
 <script src="../shared/supabase-client.js"></script>
 <script src="../shared/language-pref.js"></script>
 <script src="../shared/auth.js"></script>

@@ -1,0 +1,54 @@
+/* Números da sequência e do XP no topo, bandeiras dos idiomas e abas de navegação, comuns a todos os sites (plano do CSS comum, etapa 6b-1, 2026-12-21; docs/css-comum/plano.md).
+   Veio IGUAL de fr/index.html, zh/index.html e pt/index.html e é ligado no mesmo ponto (o <style> foi fechado antes e
+   reaberto depois): a ordem da cascata não mudou. Regra nova destas telas entra aqui, nunca de volta num index.html. */
+
+/* Número dos pills de XP/streak (topbar + card "Status" da sidebar) --
+   display:inline-block é permanente pra caber o scale() do "pop" sem
+   pulo de layout quando o número muda (ver animateStatPill em
+   shared/topbar-stats.js, que também conta subindo do valor antigo até
+   o novo em vez de trocar na cara). */
+.stat-count{ display:inline-block; }
+.stat-count.pop{ animation: statPillPop .4s ease; }
+@keyframes statPillPop{ 0%{ transform:scale(1); } 40%{ transform:scale(1.35); } 100%{ transform:scale(1); } }
+a.pill:hover{ border-color: var(--imperial-gold); }
+
+/* Fase 6 (shell mobile): no celular a topbar fica só Logo/sequência/XP/
+   bandeira -- Ranking e Conta viraram itens do menu "Mais" da barra
+   inferior (reaproveitam o mesmo #user-menu-dropdown, ver .bottom-nav e
+   #mais-btn mais abaixo). No desktop o pill de Conta continua como
+   sempre esteve (a sidebar já existe, mas esse atalho na topbar não
+   atrapalha lá). O pill de Ranking foi removido da topbar no desktop --
+   virou redundante com o card de Ranking na sidebar direita e o item
+   "Ranking" da sidebar esquerda (pedido explícito). */
+#user-menu-btn{ display:none; }
+
+/* ---------- Bandeiras (ícones de idioma) — convenção padrão ----------
+   Pra qualquer bandeira nova (outros idiomas no futuro): desenhe o SVG num
+   viewBox QUADRADO (largura = altura) com as faixas/cores já em proporção
+   igual dentro desse quadrado. Nunca recorte a bandeira retangular real
+   (3:2) direto num círculo — o corte deixa a faixa do meio (ex: o branco
+   da França) desproporcionalmente maior que as das pontas.
+   .flag-badge recorta esse quadrado em círculo (border-radius + overflow).
+   Fica solta, sem fundo de "pill", do tamanho de .flag-badge-lg no topbar —
+   igual ao Busuu/Memrise. */
+.flag-badge{
+  width:22px; height:22px; border-radius:50%; overflow:hidden; display:inline-flex; flex-shrink:0;
+  box-shadow:0 0 0 1px rgba(0,0,0,.15), 0 1px 3px rgba(0,0,0,.12);
+}
+.flag-badge svg{ display:block; width:100%; height:100%; }
+.flag-badge-lg{ width:30px; height:30px; }
+.sister-app-link .flag-badge{ vertical-align:middle; margin-right:4px; }
+.topbar-flag-link{
+  display:inline-flex; align-items:center; padding:2px; border-radius:50%; transition: transform var(--mov-toque, 160ms) ease;
+}
+.topbar-flag-link:hover{ transform: scale(1.08); }
+
+.sister-app-link{
+  display:block; margin-top:16px; text-align:center; font-size:12.5px; font-weight:700;
+  color: var(--ink-soft); text-decoration:none;
+}
+.sister-app-link:hover{ color: var(--seal-red-dark); }
+
+/* ---------- Nav tabs ---------- */
+.tabs{ display:flex; gap:6px; margin:0 32px 22px; background:var(--paper-warm); padding:5px; border-radius:12px; border:1px solid var(--paper-line); overflow-x:auto; }
+@media (max-width: 600px){ .tabs{ margin-left:16px; margin-right:16px; } }

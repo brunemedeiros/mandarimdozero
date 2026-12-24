@@ -229,7 +229,16 @@ function studentViewBind(wrap){
     else if (e.target.matches('[data-so-atencao]')){ STUDENT_VIEW.filtros.soAtencao = e.target.checked; studentRefreshTable(); }
     else if (e.target.id === 'admin-student-language' && STUDENT_VIEW.accounts){
       // A mesma conta pode ser vinculada de novo para outro idioma: a lista de contas depende do idioma escolhido.
-      document.getElementById('admin-student-username').innerHTML = `<option value="" disabled selected>${t('admin.students.selectAccount')}</option>${STUDENT_VIEW.accounts.optionsFor(e.target.value)}`;
+      // Guarda a conta já escolhida: se ela ainda puder ser vinculada no idioma novo, continua escolhida; se já for aluna nele,
+      // a escolha fica vazia e a janela explica (antes a troca de idioma apagava a conta sem aviso, 2026-12-24).
+      const sel = document.getElementById('admin-student-username'), errorEl = document.getElementById('admin-assign-student-error');
+      const prev = sel.value;
+      sel.innerHTML = `<option value="" disabled selected>${t('admin.students.selectAccount')}</option>${STUDENT_VIEW.accounts.optionsFor(e.target.value)}`;
+      if (errorEl) errorEl.textContent = '';
+      if (prev){
+        if (Array.prototype.some.call(sel.options, o => o.value === prev)) sel.value = prev;
+        else if (errorEl) errorEl.textContent = t('admin.students.alreadyLinkedLang', { username: prev, language: STUDENT_LANGUAGE_LABELS[e.target.value] || e.target.value });
+      }
     }
   });
   wrap.addEventListener('submit', async (e) => {

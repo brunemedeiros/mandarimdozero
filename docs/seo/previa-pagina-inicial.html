@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- PRÉVIA da página inicial nova (etapa F do plano de SEO, docs/seo/plano-app.md seção 6), 2026-12-17.
+     Só para a dona ver; não é publicada (docs/ sai do pacote). Uma página com as duas versões: ?lang=en mostra a inglesa
+     (no site de verdade serão dois endereços: / em português e /en/ em inglês). ?theme=dark força o escuro. -->
+<title>Aprenda idiomas online com a Prof. Brune</title>
+<link rel="stylesheet" href="../../shared/fonts/nunito.css">
+<style>
+:root{
+  --page:#F7F4EF; --card:#FFFFFF; --ink:#211B2B; --ink-soft:#5E5868; --rule:#E4DDD2; --tint:#EEF5FB;
+  --brand:#2879B3; --on-brand:#FFFFFF; --brand-shadow:#17496B; --link:#2678AC; --pink:#E36BCA; --accent:#B83A94;
+}
+:root[data-theme="dark"]{
+  --page:#17141F; --card:#211D2B; --ink:#EEE9F5; --ink-soft:#B3ABC2; --rule:#3A3347; --tint:#1E2A38;
+  --brand:#2879B3; --on-brand:#FFFFFF; --brand-shadow:#0F3550; --link:#8CC4EC; --pink:#E36BCA; --accent:#F08ADB;
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; }
+body{ background:var(--page); color:var(--ink); font-family:'Nunito',-apple-system,BlinkMacSystemFont,sans-serif; font-size:17px; line-height:1.55; overflow-x:hidden; }
+a{ color:var(--link); }
+.wrap{ width:100%; max-width:1080px; margin:0 auto; padding:0 18px; }
+
+/* Topo */
+.topo{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; }
+.marca{ white-space:nowrap; display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink); font-weight:800; font-size:18px; }
+.marca img{ width:30px; height:auto; }
+.topo-dir{ display:flex; align-items:center; gap:8px; }
+.idioma{ white-space:nowrap; font-weight:700; font-size:15px; text-decoration:none; color:var(--ink-soft); padding:8px 10px; border-radius:999px; }
+.entrar{ white-space:nowrap; font-weight:800; font-size:15px; text-decoration:none; color:var(--ink); border:2px solid var(--rule); background:var(--card);
+  padding:7px 16px; border-radius:999px; }
+
+/* Abertura */
+.abertura{ display:grid; gap:18px; padding:18px 0 34px; text-align:center; }
+.selo-area{ position:relative; width:118px; margin:6px auto 4px; }
+.selo-sombra{ filter:drop-shadow(0 3px 4px rgba(33,27,43,.2)); transform:rotate(3deg); }
+.selo{ display:block; background:var(--pink); padding:8px;
+  -webkit-mask:radial-gradient(4px,#0000 94%,#000) -5px -5px/10px 10px round, linear-gradient(#000 0 0) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat;
+          mask:radial-gradient(4px,#0000 94%,#000) -5px -5px/10px 10px round, linear-gradient(#000 0 0) 5px 5px/calc(100% - 10px) calc(100% - 10px) no-repeat; }
+.selo img{ display:block; width:100%; aspect-ratio:3/4; object-fit:cover; border:3px solid #fff; }
+.legenda{ font-size:13px; color:var(--ink-soft); margin:10px 0 0; }
+.chapeu{ display:inline-block; font-weight:800; font-size:14px; color:var(--accent); letter-spacing:.02em; margin:0 0 6px; }
+h1{ font-weight:900; font-size:clamp(30px,8vw,48px); line-height:1.1; letter-spacing:-.015em; margin:0 0 12px; text-wrap:balance; }
+.lead{ margin:0 auto 22px; max-width:38ch; color:var(--ink-soft); font-size:18px; text-wrap:pretty; }
+.cta{ display:flex; align-items:center; justify-content:center; min-height:54px; width:100%; max-width:340px; margin:0 auto;
+  padding:12px 24px; border-radius:999px; background:var(--brand); color:var(--on-brand); text-decoration:none; font-weight:800; font-size:18px;
+  box-shadow:0 4px 0 var(--brand-shadow); }
+.ja-tenho{ display:inline-block; margin-top:14px; font-weight:800; text-decoration:none; }
+.nota{ font-size:14px; color:var(--ink-soft); margin:12px 0 0; }
+
+/* Seções */
+section{ padding:30px 0; }
+h2{ font-weight:900; font-size:clamp(24px,6vw,32px); line-height:1.2; margin:0 0 18px; text-align:center; text-wrap:balance; }
+
+.cursos{ display:grid; gap:12px; max-width:720px; margin:0 auto; }
+.curso{ display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--rule); border-radius:16px; padding:14px 16px;
+  text-decoration:none; color:var(--ink); box-shadow:0 3px 0 var(--rule); }
+.bandeira{ width:52px; height:52px; border-radius:14px; background:var(--tint); display:grid; place-items:center; flex-shrink:0; }
+.bandeira img{ width:32px; height:auto; border-radius:4px; }
+.curso b{ display:block; font-size:19px; }
+.curso small{ display:block; color:var(--ink-soft); font-size:14px; line-height:1.35; }
+.curso .nativo{ font-weight:700; color:var(--ink-soft); font-size:14px; margin-right:6px; }
+.curso .texto-curso{ min-width:0; }
+.curso .dir{ margin-left:auto; flex-shrink:0; }
+.beta{ display:inline-block; vertical-align:2px; font-size:12px; font-weight:800; padding:3px 10px; border-radius:999px; border:1px solid var(--rule); color:var(--ink-soft); }
+.seta{ font-size:26px; color:var(--ink-soft); line-height:1; }
+
+.passos{ display:grid; gap:12px; max-width:1000px; margin:0 auto; }
+.passo{ background:var(--card); border:1px solid var(--rule); border-radius:16px; padding:18px; }
+.passo img{ width:44px; height:44px; }
+.passo h3{ margin:8px 0 4px; font-size:19px; font-weight:800; }
+.passo p{ margin:0; color:var(--ink-soft); font-size:16px; }
+
+.mais{ display:grid; gap:12px; max-width:720px; margin:0 auto; }
+.mais a{ display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--rule); border-radius:16px; padding:16px;
+  text-decoration:none; color:var(--ink); }
+.mais img{ width:40px; height:40px; flex-shrink:0; }
+.mais b{ display:block; font-size:17px; }
+.mais small{ display:block; color:var(--ink-soft); font-size:14px; }
+
+.final{ text-align:center; background:var(--card); border:1px solid var(--rule); border-radius:22px; padding:28px 18px; margin:10px auto 0; max-width:720px; }
+.final h2{ margin-bottom:16px; }
+
+footer{ padding:30px 0 40px; text-align:center; font-size:14px; color:var(--ink-soft); }
+footer nav{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px 16px; margin-bottom:10px; }
+footer a{ color:var(--ink-soft); }
+.troca b{ color:var(--ink); }
+
+@media (max-width:360px){ .topo{ gap:6px; } .marca span{ font-size:16px; } .idioma{ padding:8px 4px; } .entrar{ padding:7px 12px; } }
+@media (min-width:860px){
+  .abertura{ grid-template-columns:1.15fr .85fr; align-items:center; text-align:left; padding:40px 0 56px; gap:40px; }
+  .abertura .texto{ order:1; } .abertura .foto{ order:2; text-align:center; }
+  .selo-area{ width:230px; margin:0 auto; }
+  .lead{ margin-left:0; }
+  .cta{ margin:0; display:inline-flex; width:auto; min-width:260px; }
+  .botoes{ display:flex; align-items:center; gap:22px; flex-wrap:wrap; }
+  .ja-tenho{ margin-top:0; }
+  .cursos{ grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); max-width:1000px; }
+  .passos{ grid-template-columns:repeat(3,1fr); }
+  .mais{ grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); max-width:1000px; }
+  .final{ max-width:1000px; padding:40px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topo">
+    <a class="marca" href="#"><img src="../../shared/brand/logo-mark.svg" alt=""><span>Prof. Brune</span></a>
+    <div class="topo-dir">
+      <a class="idioma" data-t="trocaCurta" href="#"></a>
+      <a class="entrar" data-t="entrar" href="#"></a>
+    </div>
+  </header>
+
+  <main>
+    <div class="abertura">
+      <div class="foto">
+        <div class="selo-area"><div class="selo-sombra"><span class="selo"><img src="../../icons/brune-paris-480.jpg" alt="" data-t-alt="fotoAlt"></span></div></div>
+        <p class="legenda" data-t="legenda"></p>
+      </div>
+      <div class="texto">
+        <p class="chapeu" data-t="chapeu"></p>
+        <h1 data-t="h1"></h1>
+        <p class="lead" data-t="lead"></p>
+        <div class="botoes">
+          <a class="cta" href="#" data-t="cta"></a>
+          <a class="ja-tenho" href="#" data-t="jaTenho"></a>
+        </div>
+        <p class="nota" data-t="nota"></p>
+      </div>
+    </div>
+
+    <section aria-labelledby="t-cursos">
+      <h2 id="t-cursos" data-t="cursosTitulo"></h2>
+      <div class="cursos" id="cursos"></div>
+    </section>
+
+    <section aria-labelledby="t-como">
+      <h2 id="t-como" data-t="comoTitulo"></h2>
+      <div class="passos" id="passos"></div>
+    </section>
+
+    <section aria-labelledby="t-mais">
+      <h2 id="t-mais" data-t="maisTitulo"></h2>
+      <div class="mais" id="mais"></div>
+    </section>
+
+    <section>
+      <div class="final">
+        <h2 data-t="finalTitulo"></h2>
+        <a class="cta" href="#" data-t="finalCta"></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <nav id="rodape"></nav>
+    <p class="troca" id="troca"></p>
+  </footer>
+</div>
+
+<script>
+var EN = /[?&]lang=en\b/.test(location.search);
+if (/[?&]theme=dark\b/.test(location.search)) document.documentElement.setAttribute('data-theme', 'dark');
+var I = '../../shared/icons/';
+var T = {
+  pt: {
+    titulo: 'Aprenda idiomas online com a Prof. Brune',
+    trocaCurta: 'English', entrar: 'Entrar',
+    fotoAlt: 'A professora Brune Medeiros em Paris', legenda: 'Prof. Brune Medeiros',
+    chapeu: 'Francês e chinês online',
+    h1: 'Aprenda idiomas online com a Prof. Brune',
+    lead: 'Lições curtas com áudio, uma revisão que traz de volta o que você está esquecendo e os cartões da sua professora, tudo num lugar só.',
+    cta: 'Começar grátis', jaTenho: 'Já tenho conta',
+    nota: 'Conta grátis. Funciona no celular e no computador.',
+    cursosTitulo: 'Escolha o seu idioma',
+    cursos: [
+      { flag: 'fr', nome: 'Francês', nativo: 'Français', desc: 'Trilha de lições, Conjugação e Desafios' },
+      { flag: 'cn', nome: 'Chinês (mandarim)', nativo: '中文', desc: 'Trilha de lições com hanzi e pinyin' }
+    ],
+    comoTitulo: 'Como funciona',
+    passos: [
+      { ic: 'fluent/1f3a7.svg', t: 'Lições curtas com áudio', d: 'Vocabulário, diálogos e exercícios em passos curtos, para estudar um pouco todo dia.' },
+      { ic: 'fluent/1f9e0.svg', t: 'Revisão na hora certa', d: 'Os cartões voltam quando você está quase esquecendo, para a palavra ficar na memória.' },
+      { ic: 'fluent/1f5c2.svg', t: 'Cartões da sua professora', d: 'Tem aula com a Prof. Brune? O que vocês viram na aula aparece para revisar em casa.' }
+    ],
+    maisTitulo: 'Mais da Prof. Brune',
+    mais: [
+      { ic: 'fluent/1f3af.svg', t: 'Descubra seu nível de francês', d: 'Teste de nivelamento grátis' },
+      { ic: 'fluent/1f4dd.svg', t: 'Buscando aulas particulares de francês?', d: 'Aulas ao vivo com a Prof. Brune' }
+    ],
+    finalTitulo: 'Pronto para começar?', finalCta: 'Criar minha conta grátis',
+    rodape: ['Sobre', 'Política de cookies', 'Preferências de cookies', 'Privacidade'],
+    troca: '<b>Português</b> · <a href="?lang=en">English</a>'
+  },
+  en: {
+    titulo: 'Learn languages online with Prof. Brune',
+    trocaCurta: 'Português', entrar: 'Log in',
+    fotoAlt: 'Teacher Brune Medeiros in Paris', legenda: 'Prof. Brune Medeiros',
+    chapeu: 'French, Chinese and Brazilian Portuguese online',
+    h1: 'Learn languages online with Prof. Brune',
+    lead: 'Short lessons with audio, reviews that bring back what you are starting to forget, and flashcards from your teacher, all in one place.',
+    cta: 'Get started for free', jaTenho: 'I already have an account',
+    nota: 'Free account. Works on your phone and computer.',
+    cursosTitulo: 'Choose your language',
+    cursos: [
+      { flag: 'br', nome: 'Brazilian Portuguese', nativo: 'Português', desc: 'Flashcard review now, lessons coming soon', beta: true },
+      { flag: 'fr', nome: 'French', nativo: 'Français', desc: 'Lesson path, conjugation and challenges', beta: true },
+      { flag: 'cn', nome: 'Chinese (Mandarin)', nativo: '中文', desc: 'Lesson path with hanzi and pinyin', beta: true }
+    ],
+    comoTitulo: 'How it works',
+    passos: [
+      { ic: 'fluent/1f3a7.svg', t: 'Short lessons with audio', d: 'Vocabulary, dialogues and exercises in short steps, so you can study a little every day.' },
+      { ic: 'fluent/1f9e0.svg', t: 'Reviews at the right time', d: 'Flashcards come back just as you are about to forget them, so the words stick.' },
+      { ic: 'fluent/1f5c2.svg', t: 'Flashcards from your teacher', d: 'Taking lessons with Prof. Brune? What you covered in class shows up for review at home.' }
+    ],
+    maisTitulo: 'More from Prof. Brune',
+    mais: [
+      { ic: 'fluent/1f3af.svg', t: 'Find your Portuguese level', d: 'Free level test' }
+    ],
+    finalTitulo: 'Ready to start?', finalCta: 'Create my free account',
+    rodape: ['About', 'Cookie policy', 'Cookie preferences', 'Privacy'],
+    troca: '<a href="?">Português</a> · <b>English</b>'
+  }
+};
+var L = EN ? T.en : T.pt;
+document.documentElement.lang = EN ? 'en' : 'pt-BR';
+document.title = L.titulo;
+document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = L[el.dataset.t]; });
+document.querySelectorAll('[data-t-alt]').forEach(function (el) { el.alt = L[el.dataset.tAlt]; });
+document.querySelector('.idioma').href = EN ? '?' : '?lang=en';
+document.querySelector('.idioma').lang = EN ? 'pt-BR' : 'en';
+document.getElementById('cursos').innerHTML = L.cursos.map(function (c) {
+  return '<a class="curso" href="#"><span class="bandeira"><img src="' + I + 'flags/' + c.flag + '.svg" alt=""></span>' +
+    '<span class="texto-curso"><b>' + c.nome + '</b><span class="nativo">' + c.nativo + '</span>' + (c.beta ? '<span class="beta">Beta</span>' : '') +
+    '<small>' + c.desc + '</small></span><span class="dir seta" aria-hidden="true">›</span></a>';
+}).join('');
+document.getElementById('passos').innerHTML = L.passos.map(function (p) {
+  return '<div class="passo"><img src="' + I + p.ic + '" alt=""><h3>' + p.t + '</h3><p>' + p.d + '</p></div>';
+}).join('');
+document.getElementById('mais').innerHTML = L.mais.map(function (m) {
+  return '<a href="#"><img src="' + I + m.ic + '" alt=""><span><b>' + m.t + '</b><small>' + m.d + '</small></span></a>';
+}).join('');
+document.getElementById('rodape').innerHTML = L.rodape.map(function (r) { return '<a href="#">' + r + '</a>'; }).join('');
+document.getElementById('troca').innerHTML = L.troca;
+</script>
+</body>
+</html>

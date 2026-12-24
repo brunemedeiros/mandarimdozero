@@ -26,5 +26,9 @@ Procedimento de teste no navegador: skill `teste-navegador`. Para rodar regress�
   `node tests/paridade-sites/test_campos_estado.js` falha dizendo o NOME do campo novo ou removido; roda sozinha em todo PR no GitHub
   (`.github/workflows/guarda-campos-estado.yml`, "Guarda do progresso salvo"; desde 2026-12-15 a `main` só aceita PR com ela verde, ver `CLAUDE.md`).
   Registro: `docs/historico/40-*`.
+- **A verificação obrigatória `campos-estado` tem 3 passos** (desde 2026-12-24, P-208): além dos campos do progresso salvo, roda
+  `tests/css-comum/test_sem_repeticao.js` (CSS igual de 30+ linhas no fr e no zh: levar para `shared/`) e `tests/pt-sem-trilha/test_gerador.js`
+  (mudou o `fr/index.html` e não gerou o `pt/index.html`: `python3 scripts/gerar-pt-index.py` e `node scripts/csp-atualizar.js`). O nome do passo
+  vermelho no GitHub diz qual foi; os três rodam mesmo que um falhe.
 - Biblioteca de terceiros no teste (sql.js, JSZip...) vem de `shared/vendor/`, nunca de pasta temporária (`/tmp`). Medir tamanho de janela com
   `offsetWidth` (o `getBoundingClientRect` pega a animação de entrada) e lembrar do fantasma `.mov-fantasma` (0,15 s) ao reabrir janela (2026-11-27).

@@ -246,7 +246,7 @@ const PANEL_STUB = (who) => {
       await page.waitForSelector('#tinv-link-input');
       const dir = lang, code0 = lang === 'fr' ? 'abc123def4' : 'mmm111nnn2';
       L('convite: link do idioma atual', (await ev(() => document.getElementById('tinv-link-input').value)).endsWith(`/${dir}/?convite=${code0}`), await ev(() => document.getElementById('tinv-link-input').value));
-      L('convite: WhatsApp leva o link', await ev((c) => { const h = document.getElementById('tinv-whats-btn').href; return h.startsWith('https://wa.me/?text=') && decodeURIComponent(h).includes(c); }, code0));
+      L('convite: Compartilhar abre a gaveta com o link no WhatsApp (2026-12-19, gaveta comum)', await ev(async (c) => { document.getElementById('tinv-share-btn').click(); for (let i = 0; i < 40 && !document.querySelector('dialog.cmp-gaveta[open]'); i++) await new Promise(r => setTimeout(r, 50)); const a = document.querySelector('dialog.cmp-gaveta [data-cmp="whats"]'); const h = a ? a.href : ''; const d = document.querySelector('dialog.cmp-gaveta'); if (d){ d.close(); d.remove(); } return h.startsWith('https://wa.me/?text=') && decodeURIComponent(h).includes(c); }, code0));
       await ev(() => document.querySelector(`[data-tinv-lang="${window.__appKey === 'frances' ? 'mandarim' : 'frances'}"]`).click());
       await page.waitForFunction((d) => document.getElementById('tinv-link-input')?.value.includes(d), lang === 'fr' ? '/zh/?convite=mmm111nnn2' : '/fr/?convite=abc123def4');
       L('convite: trocar idioma troca o link', true);

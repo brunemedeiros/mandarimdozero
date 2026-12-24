@@ -1618,6 +1618,7 @@ window.I18N_CATALOG['en'] = {
   'admin.students.metricsTitle': 'View metrics', // ALTA
   'admin.students.removeLinkTitle': 'Remove link', // ALTA
   'admin.students.none': 'No student linked yet.', // ALTA
+  'admin.students.alreadyLinkedLang': '@{username} is already your student in {language}. Choose another account or language.', // ALTA
   'admin.students.selectAccount': 'Select an account...', // ALTA
   'admin.students.yourStudents': 'Your students ({n})', // ALTA
   'admin.students.linkedToast': '✓ @{username} linked as a student.', // ALTA
@@ -2380,6 +2381,20 @@ window.I18N_CATALOG['en'] = {
   'friends.qr.close': 'Close', // ALTA
   'friends.qr.noLink': 'Couldn\'t create your link right now.', // ALTA
   'friends.qr.error': 'Couldn\'t show the QR code right now.', // ALTA
+  // Share panel (shared/compartilhar.js, 2026-12-19)
+  'share.title': 'Share', // ALTA
+  'share.button': 'Share', // ALTA
+  'share.whatsapp': 'WhatsApp', // ALTA
+  'share.copy': 'Copy link', // ALTA
+  'share.qr': 'QR code', // ALTA
+  'share.more': 'More options', // ALTA
+  'share.cancel': 'Cancel', // ALTA
+  'share.copied': 'Link copied!', // ALTA
+  'share.copyPrompt': 'Copy the link:', // ALTA
+  'share.qrAlt': 'QR code for the link', // ALTA
+  'share.qrHint': 'Point your camera at the code', // ALTA
+  'share.qrError': 'Couldn\'t show the QR code right now.', // ALTA
+  'share.noLink': 'Couldn\'t create the link right now.', // ALTA
   'friends.suggest.title': 'Friend suggestions', // ALTA
   'friends.suggest.add': 'Add', // ALTA
   'friends.suggest.dismissAria': 'Don\'t suggest {name}', // ALTA
