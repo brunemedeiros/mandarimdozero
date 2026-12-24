@@ -3161,6 +3161,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'consent.save': 'Salvar escolha',
   'consent.close': 'Fechar',
   'consent.footer.policy': 'Política de cookies',
+  'consent.footer.policyNewTab': 'Política de cookies (abre em nova aba)',
   'consent.footer.prefs': 'Preferências de cookies',
   'consent.settings.title': 'Privacidade e cookies',
   'consent.settings.sub': 'Escolha se o site pode medir as visitas com o Google Analytics. Dá para mudar quando quiser.',

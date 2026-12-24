@@ -3141,6 +3141,7 @@ window.I18N_CATALOG['en'] = {
   'consent.save': 'Save choice', // ALTA
   'consent.close': 'Close', // ALTA
   'consent.footer.policy': 'Cookie policy', // ALTA
+  'consent.footer.policyNewTab': 'Cookie policy (opens in a new tab)', // ALTA
   'consent.footer.prefs': 'Cookie preferences', // ALTA
   'consent.settings.title': 'Privacy and cookies', // ALTA
   'consent.settings.sub': 'Choose whether the site can measure visits with Google Analytics. You can change it any time.', // ALTA

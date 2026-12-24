@@ -25,8 +25,26 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   // textos
   const E = (o) => core.renderEmail({ nome: 'Ana', n: 12, unsubscribeUrl: 'https://x.test/sair?u=1&t=2', ...o });
   const pn = E({ lang: 'pt', kind: 'novos' }), en = E({ lang: 'en', kind: 'novos' });
-  check('pt novos: assunto e corpo com o número e o nome', pn.subject === 'Você tem 12 cartões novos da sua professora' && pn.text.includes('Oi, Ana!') && pn.html.includes('12 cartões novos'));
-  check('singular: "1 cartão novo"', E({ lang: 'pt', kind: 'novos', n: 1 }).subject === 'Você tem 1 cartão novo da sua professora' && E({ lang: 'en', kind: 'novos', n: 1 }).subject === 'You have 1 new card from your teacher');
+  // Versão 2 (2026-12-24): sem cartão bom para a pergunta, o assunto pergunta quantos a pessoa lembra.
+  check('pt novos: assunto e corpo com o número e o nome', pn.subject === 'Quantos desses 12 você ainda lembra?' && pn.text.includes('Oi, Ana!') && pn.html.includes('12 cartões') && pn.html.includes('Cartão 1 de 12'));
+  check('singular: assunto e botão no singular, sem P.S.', E({ lang: 'pt', kind: 'novos', n: 1 }).subject === 'Você ainda lembra do que viu na aula?' && E({ lang: 'en', kind: 'novos', n: 1 }).subject === 'Do you still remember what we saw in class?' && E({ lang: 'pt', kind: 'novos', n: 1 }).html.includes('Ver o cartão') && !E({ lang: 'pt', kind: 'novos', n: 1 }).html.includes('P.S.'));
+  // Pergunta com um cartão de verdade (assunto e cartão do meio)
+  const cards = [
+    { language_app_key: 'frances', front: 'marchander', back_trans: 'pechinchar (regatear); negociar', created_at: '2026-12-20T10:00:00Z' },
+    { language_app_key: 'frances', front: 'une phrase longue', back_trans: 'uma tradução bem comprida que passa de quarenta letras com folga', created_at: '2026-12-21T10:00:00Z' },
+    { language_app_key: 'frances', front: 'x', back_trans: 'com {{c1::lacuna}}', created_at: '2026-12-22T10:00:00Z' },
+    { language_app_key: 'portugues', front: 'pechinchar', back_trans: 'to bargain; to haggle', created_at: '2026-12-19T10:00:00Z' },
+  ];
+  const tpt = core.pickTeaser(cards, 'pt'), ten = core.pickTeaser(cards, 'en');
+  check('pergunta: escolhe a tradução curta e limpa no idioma do e-mail', tpt && tpt.word === 'pechinchar' && tpt.langName === 'francês' && ten && ten.word === 'to bargain' && ten.langName === 'Portuguese');
+  check('pergunta: nada de português em e-mail em inglês (cartão de francês não vira pergunta en)', core.pickTeaser([cards[0]], 'en') === null && core.pickTeaser([cards[3]], 'pt') === null);
+  check('pergunta: sem cartão bom = sem pergunta', core.pickTeaser([cards[1], cards[2]], 'pt') === null && core.pickTeaser([], 'pt') === null && core.pickTeaser(null, 'en') === null);
+  const pq = E({ lang: 'pt', kind: 'novos', teaser: tpt }), eq = E({ lang: 'en', kind: 'novos', teaser: ten });
+  check('pergunta pt: assunto e cartão com a palavra', pq.subject === 'Você lembra como se diz “pechinchar” em francês?' && pq.html.includes('Como se diz em francês?') && pq.html.includes('Um dos seus 12 cartões') && pq.text.includes('“pechinchar”'));
+  check('pergunta en: assunto e cartão em inglês', eq.subject === 'Do you remember how to say “to bargain” in Portuguese?' && eq.html.includes('How do you say it in Portuguese?') && eq.html.includes('One of your 12 cards'));
+  check('resumo de domingo ignora a pergunta', !E({ lang: 'pt', kind: 'semanal', teaser: tpt }).subject.includes('pechinchar'));
+  check('linha cinza e botão novos', pn.html.includes('>Antes que você esqueça!<') && en.html.includes('>Before you forget!<') && pn.html.includes('Ver o primeiro cartão') && en.html.includes('See the first card') && pn.html.includes('utm_content=v2'));
+  check('logo só quando pedido', !pn.html.includes('logo-email.png') && E({ lang: 'pt', kind: 'novos', logo: true }).html.includes('icons/logo-email.png'));
   check('sem nome: cumprimento sem nome', E({ lang: 'pt', kind: 'novos', nome: '' }).text.startsWith('Oi! '));
   const ptWords = /você|cartões|cartão|aulas|professora|Revisão|Saudade|Parar de receber|idiomas/i;
   check('site em inglês: NADA em português (assunto, html e texto)', ![en].some(m => ptWords.test(m.subject) || ptWords.test(m.html.replace(/<style[\s\S]*?<\/style>/, '')) || ptWords.test(m.text)));

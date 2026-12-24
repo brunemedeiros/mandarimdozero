@@ -410,5 +410,23 @@ Ainda com roxo #3D167B (a dona quer tirar, depois de revisar o Design System da 
   Gmail não desenha máscara nem SVG. Etiquetas longas ("Resposta ao seu report", "A note from your teacher") ficam numa linha no celular.
 - Conferido no iPhone SE, iPhone 16 Pro Max e computador (9 e-mails × 3 telas): selo carregado, marca e etiqueta numa linha, sem rolagem
   lateral. Padrão atualizado em `docs/email/PADRAO-EMAIL.md`; guarda nova `tests/email-auth/test_visual_postal.js`.
-- Só chega a quem recebe depois de: merge na `main` e publicação do site (a imagem precisa estar no ar), colar os 4 modelos do Auth no
-  painel do Supabase (a dona) e publicar de novo as 4 funções (só com a autorização dela).
+- PR #724 mesclado em 2026-12-19 (commit `522ab651`); publicação do site verde e `icons/selo-email.png` conferida no ar (igual ao repositório).
+- Funções publicadas na produção em 2026-12-21 (autorizado pela dona), shims fixados no commit `522ab651`; antes de publicar, conferido que entre
+  o commit antigo de cada função e o novo só mudou o visual do e-mail: `notification-cron` **v44**, `report-reply-send` **v15**,
+  `teacher-cards-digest` **v9** e `admin-send-reminder` **v4**. Voltar atrás: as três primeiras = commit `338ad284` (v43, v14, v8);
+  `admin-send-reminder` = commit `88166348` (v3). Conferido sem login: `teacher-cards-digest` e `admin-send-reminder` respondem (OPTIONS 200,
+  GET do "Parar de receber" redireciona para `sair-cartoes/`, POST sem login 401); `notification-cron` e `report-reply-send` 401 no portão.
+- Falta: a dona colar os 4 modelos bilíngues do Auth no painel do Supabase.
+
+### Leitor de tela avisa "abre em nova aba" nos links da política de cookies (P-177, 2026-12-24)
+
+Pendência da revisão diária, liberada pela dona ("pode fazer a P-177 depois"). Desde o PR #696 os links da política de cookies
+abrem em nova aba; quem usa leitor de tela não tinha como saber. Agora cada link tem um `aria-label` que repete o texto visível e
+acrescenta "(abre em nova aba)" / "(opens in a new tab)". Nada muda na tela, por isso sem janela de novidades. Tudo grátis.
+
+- `shared/consent.js`: chave `policyNewTab` em pt-BR e en, nos 2 links (aviso e Preferências).
+- App (`index.html`, `fr/`, `zh/`, `pt/` gerado do fr): `data-i18n-attr="aria-label:consent.footer.policyNewTab"`, chave nova nos
+  catálogos `shared/i18n/pt-BR.js` e `en.js` (o site em inglês lê o aviso em inglês).
+- Páginas abertas: `aulas/` e a Ajuda em português; `sobre.html` e as 3 de privacidade com o texto nos dois idiomas, como o link.
+- Guarda: `tests/consentimento/test_aviso_nova_aba.js` (41 ok). Regressão: consentimento 77/77, CSP 12/12, publicação 43/0,
+  CSS compartilhado 7/7, chaves pt-BR x en 0 faltando.
