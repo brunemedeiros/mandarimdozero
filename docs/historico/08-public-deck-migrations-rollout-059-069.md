@@ -825,4 +825,13 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
   dois logins da mesma conta) 11/11 testes, 10 rodadas cada; `get_advisors`: só o aviso esperado de função `security definer` executável
   por `authenticated` (mesmo caso de outras 160 funções), nada de desempenho. Contas `zz-metas-a|b@example.invalid` criadas por SQL (só o hash
   da senha foi ao banco) e apagadas no fim: 0 contas, 0 linhas nas 2 tabelas.
-- **Produção**: NÃO aplicada (sem autorização). Fica para antes do merge do site da aba Metas.
+- **Comparação produção x Staging** (2026-12-24, autorizada, só leitura): sem objetos da 186 na produção; `auth.uid()`, fuso (UTC), tempo-limite (8 s),
+  as outras 88 regras de acesso e as regras padrão de TABELAS iguais. Diferença: na produção, função nova do `postgres` nasce com execução para
+  `anon`, `authenticated` e `service_role` (no Staging, só o dono). A 186 já tirava `anon`; a `service_role` ficaria com execução só na produção.
+- **Arquivo mudado DEPOIS do Staging** (decisão da dona, 2026-12-24, "igualar ao Staging"): o `revoke` das 2 funções passou a tirar também
+  `service_role`. Novo md5 `74500b9d136dc46b3f783d8d11128579` (o do Staging foi `013b23f5…`); desfazer `d4ea57ed92b550b2349730143666b8ac` (só um
+  comentário a mais: o DROP já leva as permissões). No Staging a linha nova não muda nada (lá a `service_role` já não tinha execução; lido ao vivo:
+  `{postgres=X/postgres,authenticated=X/postgres}`), então o Staging NÃO foi reaplicado. Guarda nova: `tests/metas-jornada/test_permissoes_local.sh`
+  (imita a regra padrão de cada banco e compara com o lido no Staging: 2/2; com o arquivo antigo, 1/2, acusa a produção) e o B7b de
+  `test_daily_goal.sql` confere `service_role` sem execução (arquivo novo 15/15; antigo com a regra da produção 14/15).
+- **Produção**: NÃO aplicada (sem autorização). Fica para antes do merge do site da aba Metas; aplicar o arquivo NOVO (md5 `74500b9d…`).

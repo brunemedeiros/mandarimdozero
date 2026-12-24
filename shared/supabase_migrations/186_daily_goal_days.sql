@@ -122,7 +122,10 @@ begin
   return coalesce(v_ok, false);
 end $$;
 
-revoke all on function public.record_daily_goal(text, date, text[], boolean, smallint) from public, anon;
-revoke all on function public.claim_goal_week(text, date) from public, anon;
+-- Só a aluna logada (authenticated) chama as duas funções. service_role também sai (decisão da dona, 2026-12-24): na produção a
+-- regra padrão de funções novas dá execução a anon, authenticated e service_role; no Staging, só ao dono. Tirando os três aqui, o
+-- resultado é o mesmo nos dois bancos ({postgres, authenticated}). Ninguém usa as funções pela chave do servidor (só o site chama).
+revoke all on function public.record_daily_goal(text, date, text[], boolean, smallint) from public, anon, service_role;
+revoke all on function public.claim_goal_week(text, date) from public, anon, service_role;
 grant execute on function public.record_daily_goal(text, date, text[], boolean, smallint) to authenticated;
 grant execute on function public.claim_goal_week(text, date) to authenticated;

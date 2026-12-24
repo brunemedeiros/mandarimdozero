@@ -143,6 +143,11 @@ begin
   if not has_function_privilege('anon', 'public.record_daily_goal(text, date, text[], boolean, smallint)', 'execute')
      and not has_function_privilege('anon', 'public.claim_goal_week(text, date)', 'execute')
      and not has_table_privilege('anon', 'public.daily_goal_days', 'select')
+     -- service_role também não chama as funções (igual nos dois bancos, 2026-12-24); a aluna logada chama
+     and not has_function_privilege('service_role', 'public.record_daily_goal(text, date, text[], boolean, smallint)', 'execute')
+     and not has_function_privilege('service_role', 'public.claim_goal_week(text, date)', 'execute')
+     and has_function_privilege('authenticated', 'public.record_daily_goal(text, date, text[], boolean, smallint)', 'execute')
+     and has_function_privilege('authenticated', 'public.claim_goal_week(text, date)', 'execute')
      and not has_table_privilege('authenticated', 'public.daily_goal_days', 'insert')
      and (select prosecdef from pg_proc where proname = 'record_daily_goal')
      and (select array_to_string(proconfig, ',') from pg_proc where proname = 'record_daily_goal') like '%search_path=public%'
