@@ -813,7 +813,8 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
 
 ## 188_juntar_aula_da_conta_reler_erro (revisão diária de 2026-12-18: P-183, P-184, P-185, P-186; P-163 conferido de novo)
 
-Número 187 porque outras conversas já gravaram `185_bank_brought_progress` (main) e `186_daily_goal_days` (Staging).
+Número 188 porque outras conversas já gravaram `185_bank_brought_progress` (main), `186_daily_goal_days` (Staging) e `187_aula_trocar_aluno_e_nomes_ligados`
+(main; nenhuma função em comum com esta). No Staging ficou gravada como `187_juntar_aula_da_conta_reler_erro`.
 - P-183: no "Juntar fichas", se a ficha que fica tem conta (ou ganha a da que sai), as aulas guardadas (`bank_student_id`, 138) das duas
   fichas passam a ser da conta (`student_id`, `bank_student_id` nulo). Antes ficavam travadas: a regra de acesso da 138 só deixa a
   professora editar aula guardada de ficha arquivada e sem conta. Na produção, 0 aulas já estavam nesse estado (conferido em 2026-12-24,
@@ -829,8 +830,8 @@ Número 187 porque outras conversas já gravaram `185_bank_brought_progress` (ma
   ligada à linha 644 e ao evento 3325; a 731 não existe.
 - Bases conferidas por hash (local = Staging = produção) em 2026-12-24: `merge_review_bank_students` e55f159f…,
   `google_calendar_delete_lesson` c7125330…, `teacher_refresh_waiting` 9fe7d81d…, `_teacher_reread_waiting` 35e7153c…;
-  depois da 187: 3e7f4f87…, aaa9fbb8…, d3a05786…, 13cdf14b… e `_teacher_reread_waiting_report` 9f676f51….
-- Testes: `tests/aulas-presenca/run.sh` tudo ok (187: 6/6; 184: 10/10 antes e depois da 187); painel-professora 949/949 (antes do
+  depois da 188: 3e7f4f87…, aaa9fbb8…, d3a05786…, 13cdf14b… e `_teacher_reread_waiting_report` 9f676f51….
+- Testes: `tests/aulas-presenca/run.sh` tudo ok (188: 6/6; 184: 10/10 antes e depois da 188); painel-professora 949/949 (antes do
   renúmero); painel-alunos (cadastro) 115/115; i18n-painel 185/185 e 21/21.
-- Situação: Staging PENDENTE (a aplicação pelo conector ficou esperando aprovação e não entrou; hash conferido sem mudança);
-  produção PENDENTE.
+- Aplicada pelo conector (autorizada pela autora em 2026-12-24) no Staging (`20261224195321`, gravada como `187_juntar_aula_da_conta_reler_erro`)
+  e na produção (`20261224195537`); os 5 códigos conferidos nos dois, `anon` sem acesso. Aulas no estado do P-183 na produção antes de aplicar: 0.
