@@ -486,6 +486,8 @@ isso "não parece bom". Diretrizes para o gabarito da E8 por causa disso:
   um molde neutro, em vez de "fr é a fonte e os outros são cópias". Aí nenhum site é a origem dos outros. Precisa de auditoria e
   aprovação antes (fase grande).
 - Toda geração tem guarda na verificação obrigatória dos PRs, como a do /pt.
+- Auditoria da casca única: `docs/i18n/casca-unica-auditoria.md`; desenho A (molde neutro + ficha por site) aprovado pela autora em 2026-12-24
+  para começar em janeiro de 2027, antes da E8 e antes de o /pt ganhar trilha.
 
 ---
 
