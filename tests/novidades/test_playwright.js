@@ -32,6 +32,17 @@ async function abrirSite(browser, base, { lang = 'fr', scheme = 'light', width =
   page.on('pageerror', e => erros.push(e.message));
   await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => r.abort());
   await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase|\/shared\/vendor\/supabase-js/, r => r.fulfill({ contentType: 'text/javascript', body: STUB }));
+  // O site chama Novidades.aoEntrar() sozinho depois de carregar o progresso (shared/core/estado-trilha-desafios.js), e ela espera 1,5 s
+  // e abre a novidade mais nova da professora. Nos testes isso disputava tempo com as janelas que o próprio teste abre (falha intermitente
+  // "professora que não é admin...", investigada em 2026-12-24: a janela do Mural entrava no meio). Aqui a chamada automática fica desligada
+  // só no teste; quem testa a entrada chama window.__aoEntrarDoTeste(), que é a função real. O site não muda.
+  await page.addInitScript(() => {
+    let real;
+    Object.defineProperty(window, 'Novidades', { configurable: true, get(){ return real; }, set(v){
+      real = v;
+      if (v && typeof v.aoEntrar === 'function'){ window.__aoEntrarDoTeste = v.aoEntrar; window.__entradaAutomatica = 0; v.aoEntrar = () => { window.__entradaAutomatica++; return Promise.resolve(); }; }
+    } });
+  });
   await page.addInitScript((ui) => { try { sessionStorage.setItem('guest_mode', '1'); localStorage.setItem('ui-language', ui); } catch (e) {} }, ui);
   await page.goto(`${base}/${lang}/index.html`);
   await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false && !!window.Novidades, null, { timeout: 25000 });
@@ -129,6 +140,9 @@ const aberta = page => page.evaluate(() => { const o = document.getElementById('
   {
     const { ctx, page, erros } = await abrirSite(browser, base, { lang: 'fr' });
     await entrar(page, 'prof-ir', true);
+    await sleep(2000);
+    L('teste: a chamada automática da entrada foi feita pelo site e ficou desligada (nenhuma janela sozinha)',
+      await page.evaluate(() => window.__entradaAutomatica >= 1) && !(await aberta(page)));
     await page.evaluate(() => {
       window.quandoPainelPronto = () => false;   // código do painel "já aqui"
       window.TEACHER_PANEL_STATE = { section: 'students' }; window.ADMIN_CLASS_LOGS_STATE = { view: 'register' };
@@ -157,6 +171,13 @@ const aberta = page => page.evaluate(() => { const o = document.getElementById('
     await page.waitForSelector('.nvd-jan'); await sleep(200);
     L('Ir para: professora que não é admin não ganha "Ir para Visão Geral"', await page.evaluate(() => !document.querySelector('.nvd-ir')));
     await page.keyboard.press('Escape'); await p3;
+    // E o outro lado da mesma regra: a admin ganha o botão (conta nova, que ainda não viu essa novidade).
+    await entrar(page, 'admin-ir', true); await page.evaluate(() => { window.isAdminUser = () => true; });
+    const p4 = page.evaluate(() => window.Novidades.mostrar('engajamento-4-semanas-2026-12'));
+    await page.waitForSelector('.nvd-jan'); await sleep(200);
+    const irAdmin = await page.evaluate(() => (document.querySelector('.nvd-ir') || {}).textContent || null);
+    L('Ir para: a admin ganha "Ir para Visão Geral"', irAdmin === 'Ir para Visão Geral', irAdmin);
+    await page.keyboard.press('Escape'); await p4;
     L('Ir para: zero pageerrors', erros.length === 0, erros.join(' | '));
     await ctx.close();
   }
@@ -165,13 +186,13 @@ const aberta = page => page.evaluate(() => { const o = document.getElementById('
     const { ctx, page, erros } = await abrirSite(browser, base, { lang: 'zh', ui, scheme: 'dark', width: 1200, height: 800 });
     await entrar(page, 'prof-entrada-' + ui, true);
     await page.evaluate(() => { window.quandoPainelPronto = () => false; window.TEACHER_PANEL_STATE = { section: 'students' }; });
-    const pe = page.evaluate(() => window.Novidades.aoEntrar());
+    const pe = page.evaluate(() => window.__aoEntrarDoTeste());
     await page.waitForSelector('.nvd-jan', { timeout: 8000 }); await sleep(300);
     const r = await page.evaluate(() => ({ titulo: document.getElementById('nvd-titulo').textContent, ir: (document.querySelector('.nvd-ir') || {}).textContent }));
     L(`entrada (${ui}): abre a novidade mais nova da professora com "${esperado}"`, r.ir === esperado, r);
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `entrada-${ui}-zh-dark-1200.png`) });
     await page.keyboard.press('Escape'); await pe;
-    await page.evaluate(() => window.Novidades.aoEntrar()); await sleep(1800);
+    await page.evaluate(() => window.__aoEntrarDoTeste()); await sleep(1800);
     L(`entrada (${ui}): só uma janela por entrada`, !(await aberta(page)));
     L(`entrada (${ui}): zero pageerrors`, erros.length === 0, erros.join(' | '));
     await ctx.close();
@@ -179,7 +200,7 @@ const aberta = page => page.evaluate(() => { const o = document.getElementById('
   {
     const { ctx, page, erros } = await abrirSite(browser, base, { lang: 'fr' });
     await entrar(page, 'aluna-entrada', false);
-    await page.evaluate(() => window.Novidades.aoEntrar()); await sleep(1900);
+    await page.evaluate(() => window.__aoEntrarDoTeste()); await sleep(1900);
     L('entrada: aluna não vê janela da professora', !(await aberta(page)));
     await ctx.close();
   }

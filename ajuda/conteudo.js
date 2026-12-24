@@ -107,10 +107,10 @@ const AJUDA = {
       relacionados: ['ficha-do-aluno', 'novo-mural'],
       en: { titulo: 'Adding students in the Students tab', arquivo: 'textos/cadastrar-alunos.en.html', atualizado: 'December 9, 2026',
         simples: ['To add a student, go to Teacher > Students and tap "+ New student". The Review Bank is now just for cards.', 'Someone without an account gets a link of their own. When they accept, their account is linked to the record automatically and the saved classes from Google Calendar and Notion come in.'] } },
-    { slug: 'meta-licao-revisao', cat: 'novidades', titulo: 'A Meta de hoje e a Minha jornada de aprendizado', arquivo: 'textos/meta-licao-revisao.html', estado: 'publicado', atualizado: '23 de dezembro de 2026',
+    { slug: 'meta-licao-revisao', cat: 'novidades', titulo: 'A Meta de hoje e a Minha jornada de aprendizado', arquivo: 'textos/meta-licao-revisao.html', estado: 'publicado', atualizado: '24 de dezembro de 2026',
       simples: ['A Meta de hoje, na aba Estudo, tem duas partes: as lições novas do dia e a revisão. Ela só fica completa quando as duas estão feitas.', 'Na aba Metas, a Minha jornada de aprendizado mostra a semana de segunda a domingo, o que falta hoje e quando você deve terminar o plano no seu ritmo.'],
       relacionados: [], // nenhum artigo de agora fala da meta (coerência: só relacionar o que responde à mesma pergunta)
-      en: { titulo: 'Today\'s goal and My learning journey', arquivo: 'textos/meta-licao-revisao.en.html', atualizado: 'December 23, 2026',
+      en: { titulo: 'Today\'s goal and My learning journey', arquivo: 'textos/meta-licao-revisao.en.html', atualizado: 'December 24, 2026',
         simples: ['Today\'s goal, on the Study tab, has two parts: the day\'s new lessons and the review. It is only complete when both are done.', 'On the Goals tab, My learning journey shows the week from Monday to Sunday, what is left today and when you should finish your plan at your pace.'] } },
     { slug: 'engajamento-4-semanas', cat: 'novidades', titulo: 'Engajamento em 7 dias ou 4 semanas', arquivo: 'textos/engajamento-4-semanas.html', estado: 'publicado', atualizado: '7 de dezembro de 2026',
       simples: ['Na Visão Geral, o bloco Engajamento tem dois botões: "7 dias" mostra a última semana e "4 semanas" mostra o último mês.', 'Em "4 semanas", cada aluno entra numa de 4 faixas pelos dias em que estudou de verdade.'],
