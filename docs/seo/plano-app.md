@@ -200,3 +200,10 @@ Prévia: `docs/seo/previa-pagina-inicial.html` (`?lang=en` mostra a inglesa, `?t
 português; faixa x redirecionamento na primeira visita; janela de novidades (proposta: nenhuma).
 
 **Auditoria dos concorrentes (2026-12-17):** `docs/seo/auditoria-concorrentes-paginas-iniciais.md` (10 sites; plano da prévia v2 na seção 5 de lá). A prévia v1 continua aguardando a dona.
+
+## 8. Páginas de venda dos cursos (2026-12-24)
+
+Endereços confirmados pela dona em 2026-12-24: `/aprender-frances/`, `/aprender-mandarim/` (pt-BR) e `/en/learn-french/`,
+`/en/learn-chinese/`, `/en/learn-portuguese/` (en). Prévia v1 do francês, nas duas línguas: `docs/seo/previa-aprender-frances.html`
+(`?lang=en` mostra a inglesa, `?theme=dark` o escuro), aguardando a dona. Os números da página vêm do código e da tabela `challenges`
+da produção (lista no comentário do topo da prévia); conferir de novo antes de publicar, porque o curso cresce.
