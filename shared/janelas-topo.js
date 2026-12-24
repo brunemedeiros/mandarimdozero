@@ -68,8 +68,30 @@
     return d > 0 ? d : 0;
   }
 
+  // Indicador de cada dia nas janelas de sequência (🔥 do topo e janela depois da lição; decisão da dona, 2026-12-24):
+  //   'fogo'  = o dia pertence à sequência ATUAL;  'check' = estudou, mas o dia ficou fora da sequência atual;  'vazio' = sem estudo.
+  // NÃO é uma segunda regra de sequência: n é a sequência efetiva (effectiveStreak/effectiveStreakFor, shared/srs.js, a mesma do
+  // número do topo, do Perfil e das conquistas) e last é STATE.lastStudyDay. A sequência atual são os n dias que terminam em last,
+  // então ela atravessa a virada de semana sem quebrar, e com a sequência viva de ontem (hoje ainda sem estudo) os dias
+  // anteriores continuam 🔥 (hoje fica vazio, não vira ✓). A aba Metas tem outra legenda (verde = meta completa) e não usa isto.
+  function streakRange(n, last){
+    n = Number(n) || 0;
+    if (n <= 0 || !last || !/^\d{4}-\d{2}-\d{2}$/.test(String(last))) return null;
+    return { from: addDays(String(last), -(n - 1)), to: String(last) };
+  }
+  function dayKind(key, done, range){
+    if (range && key >= range.from && key <= range.to) return 'fogo';
+    return done ? 'check' : 'vazio';
+  }
+  // Acrescenta kind ('fogo' | 'check' | 'vazio') a cada dia de weekDays()/buildStreakWeekData().
+  function markStreakDays(days, n, last){
+    var r = streakRange(n, last);
+    return (days || []).map(function(d){ var o = Object.assign({}, d); o.kind = o.future ? 'vazio' : dayKind(o.key, !!o.done, r); return o; });
+  }
+
   var calc = { weekDays: weekDays, streakState: streakState, bestStreak: bestStreak, friendsSummary: friendsSummary,
-    xpBetterThanLast: xpBetterThanLast, dateKey: dateKey, addDays: addDays, JOINT_MIN: JOINT_MIN };
+    xpBetterThanLast: xpBetterThanLast, dateKey: dateKey, addDays: addDays, JOINT_MIN: JOINT_MIN,
+    streakRange: streakRange, dayKind: dayKind, markStreakDays: markStreakDays };
   root.TopPopCalc = calc;
   if (typeof module !== 'undefined' && module.exports) module.exports = calc;
   if (typeof document === 'undefined') return;
@@ -334,15 +356,15 @@
     var head = '<div class="tpop-total"><p class="tpop-big" id="streak-pop-title"><span class="tpop-num">' + total + '</span><span class="tpop-unit">' +
       esc(tpz('streakPop.studyDays.unit', total, { n: total })) + '</span></p><p class="tpop-sub">' + esc(t(total ? 'streakPop.studyDays.sub' : 'streakPop.studyDays.zero')) + '</p></div>' +
       '<span class="tpop-art is-total" aria-hidden="true">📅</span>';
-    var days = weekDays(new Date(), S.activityLog);
+    var days = markStreakDays(weekDays(new Date(), S.activityLog), view.n, S.lastStudyDay);
     var k = days.filter(function(d){ return d.done; }).length;
     var week = '<div class="tpop-sec"><div class="tpop-sec-head"><p class="tpop-sec-title" id="streak-pop-week">' + esc(t('streakPop.week')) + '</p>' +
       '<span class="tpop-sec-aside">' + esc(t('streakPop.weekCount', { n: k })) + '</span></div><ol class="tpop-week" aria-labelledby="streak-pop-week">' +
       days.map(function(d){
         var label = dayLabel(d.jsDay);
-        var aria = d.done ? t('streakPop.dayStudied', { day: label }) : label;
-        return '<li class="tpop-day' + (d.done ? ' is-done' : '') + (d.today ? ' is-today' : '') + (d.future ? ' is-future' : '') + '"' +
-          (d.today ? ' aria-current="date"' : '') + ' data-day="' + d.key + '"><span class="tpop-dot" aria-hidden="true">' + (d.done ? '✓' : '') + '</span>' +
+        var aria = d.kind === 'fogo' ? t('streakPop.dayInStreak', { day: label }) : (d.kind === 'check' ? t('streakPop.dayStudied', { day: label }) : label);
+        return '<li class="tpop-day is-' + d.kind + (d.done ? ' is-done' : '') + (d.today ? ' is-today' : '') + (d.future ? ' is-future' : '') + '"' +
+          (d.today ? ' aria-current="date"' : '') + ' data-day="' + d.key + '" data-kind="' + d.kind + '"><span class="tpop-dot" aria-hidden="true">' + (d.kind === 'fogo' ? '🔥' : (d.kind === 'check' ? '✓' : '')) + '</span>' +
           '<span class="tpop-dlabel" aria-hidden="true">' + esc(label) + '</span><span class="sr-only">' + esc(aria) + '</span></li>';
       }).join('') + '</ol></div>';
     var best = bestStreak(S.bestStreak, S.streak, S.activityLog, view.n);

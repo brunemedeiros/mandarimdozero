@@ -31,6 +31,8 @@ const CARDS = [{ user_id: 'f-bia', display_name: 'Bia', username: 'bia' }, { use
 const STATES = {
   ativa:    { streak: 5, last: '2026-10-28', log: Object.assign(range('2026-10-05', '2026-10-13'), range('2026-10-24', '2026-10-28')), duo: FRIENDS },
   pendente: { streak: 4, last: '2026-10-27', log: Object.assign(range('2026-10-05', '2026-10-13'), range('2026-10-24', '2026-10-27')), duo: [{ user_id: 'f-bia', joint_streak: 11 }] },
+  // 2026-12-24: estudou seg 26, faltou ter 27, voltou hoje (qua 28): ✓ ○ 🔥 (✓ = estudou fora da sequência atual).
+  retomada: { streak: 1, last: '2026-10-28', log: Object.assign(range('2026-10-05', '2026-10-13'), range('2026-10-24', '2026-10-26'), { '2026-10-28': 2 }), duo: [] },
   zerada:   { streak: 5, last: '2026-10-24', log: Object.assign(range('2026-10-05', '2026-10-13'), range('2026-10-20', '2026-10-24')), duo: [] },
 };
 // XP: [semana atual (idioma da página), outro idioma na atual, passada, 2 atrás, 3 atrás]
@@ -131,7 +133,10 @@ const popInfo = (page, id) => page.evaluate((id) => {
     text: pop ? pop.innerText.replace(/\s+/g, ' ').trim() : '',
     title: q('#' + id + '-title') ? q('#' + id + '-title').innerText.replace(/\s+/g, ' ').trim() : '',
     sub: q('.tpop-sub') ? q('.tpop-sub').innerText.trim() : '',
-    days: pop ? [...pop.querySelectorAll('.tpop-day')].map(d => ({ key: d.dataset.day, label: d.querySelector('.tpop-dlabel').innerText, done: d.classList.contains('is-done'), today: d.classList.contains('is-today'), future: d.classList.contains('is-future'), cur: d.getAttribute('aria-current') })) : [],
+    days: pop ? [...pop.querySelectorAll('.tpop-day')].map(d => ({ key: d.dataset.day, label: d.querySelector('.tpop-dlabel').innerText, done: d.classList.contains('is-done'),
+      kind: d.dataset.kind, dot: d.querySelector('.tpop-dot').textContent, dotBg: getComputedStyle(d.querySelector('.tpop-dot')).backgroundColor,
+      dotBorder: getComputedStyle(d.querySelector('.tpop-dot')).borderTopColor, dotStyle: getComputedStyle(d.querySelector('.tpop-dot')).borderTopStyle,
+      sr: (d.querySelector('.sr-only') || {}).textContent, today: d.classList.contains('is-today'), future: d.classList.contains('is-future'), cur: d.getAttribute('aria-current') })) : [],
     weekCount: q('.tpop-sec-aside') ? q('.tpop-sec-aside').innerText : '',
     // Janela do 🔥 nova (2026-12-23, plano docs/metas-jornada-plano.md): recorde na caixa .tpop-best (antes .tpop-line), sequência na caixa
     // .tpop-stat[data-streak], total de dias de estudo no título e a próxima conquista "Dias de estudo" em .tpop-next.
@@ -165,12 +170,12 @@ async function shotPop(page, name, id){
 
 const EXPECT = {
   'pt-BR': { days: 'seg,ter,qua,qui,sex,sáb,dom', ativa: '5 dias', ativaSub: 'Hoje já contou. Amanhã vem o dia 6!', pendSub: 'Uma lição ou revisão hoje e são 5 dias.',
-    zero: '0 dias', velho: /pode ser o dia 1/i, zeroSub: 'Uma lição ou revisão já começa uma sequência nova.', count3: '3 de 7 dias com estudo', best9: '9 dias', total14: '14 dias de estudo', next20: '14 de 20 dias', nextName: 'Pé na Estrada',
+    zero: '0 dias', velho: /pode ser o dia 1/i, inStreak: 'qua: na sequência atual', studied: 'seg: dia estudado', zeroSub: 'Uma lição ou revisão já começa uma sequência nova.', count3: '3 de 7 dias com estudo', best9: '9 dias', total14: '14 dias de estudo', next20: '14 de 20 dias', nextName: 'Pé na Estrada',
     many: '2 ativas. A maior: 12 dias com Bia', one: '1 ativa: 11 dias com Bia', none: 'Estudem no mesmo dia e a sequência de vocês começa.',
     noFriends: 'Estudar junto com alguém ajuda a manter o ritmo.', see: 'Ver amigos', invite: 'Chamar amigos', better: '+25 XP a mais que na semana passada', ranking: 'Ver ranking',
     aria5: 'Sequência: 5 dias seguidos. Ver detalhes', ariaZero: 'Sequência: 0 dias. Ver detalhes' },
   en: { days: 'Mon,Tue,Wed,Thu,Fri,Sat,Sun', ativa: '5 days', ativaSub: 'Today counts. Day 6 is tomorrow!', pendSub: 'One lesson or review today makes it 5 days.',
-    zero: '0 days', velho: /can be day 1/i, zeroSub: 'One lesson or review starts a new streak.', count3: '3 of 7 days with study', best9: '9 days', total14: '14 study days', next20: '14 of 20 days', nextName: 'Hitting the Road',
+    zero: '0 days', velho: /can be day 1/i, inStreak: 'Wed: part of your current streak', studied: 'Mon: studied', zeroSub: 'One lesson or review starts a new streak.', count3: '3 of 7 days with study', best9: '9 days', total14: '14 study days', next20: '14 of 20 days', nextName: 'Hitting the Road',
     many: '2 active. Longest: 12 days with Bia', one: '1 active: 11 days with Bia', none: 'Study on the same day and your streak together begins.',
     noFriends: 'Studying with someone helps you keep the rhythm.', see: 'See friends', invite: 'Invite friends', better: '+25 XP more than last week', ranking: 'See leaderboard',
     aria5: 'Streak: 5 days in a row. See details', ariaZero: 'Streak: 0 days. See details' },
@@ -209,6 +214,11 @@ async function behaviour(browser, base, app, o){
   check(`${tag}: semana seg a dom`, s.days.map(d => d.label).join() === E.days && s.days[0].key === '2026-10-26' && s.days[6].key === '2026-11-01', s.days.map(d => d.label + d.key));
   check(`${tag}: semana: seg/ter/qua estudados, quarta = hoje (aria-current), qui a dom futuros`, s.days.map(d => d.done ? 1 : 0).join('') === '1110000' && s.days[2].today && s.days[2].cur === 'date' && s.days.filter(d => d.future).length === 4, s.days);
   check(`${tag}: "${E.count3}"`, s.weekCount === E.count3, s.weekCount);
+  // Indicadores (2026-12-24): 🔥 = sequência atual, ✓ = estudou fora dela, tracejado = sem estudo.
+  check(`${tag}: ativa: seg/ter/qua 🔥 (sequência atual de 5 dias), qui a dom vazios`, s.days.map(d => d.kind).join() === 'fogo,fogo,fogo,vazio,vazio,vazio,vazio' && s.days.slice(0, 3).every(d => d.dot === '🔥'), s.days.map(d => d.kind + d.dot));
+  const marca = await page.evaluate(() => { const e = document.createElement('div'); e.style.color = 'var(--brand-fill)'; document.body.appendChild(e); const c = getComputedStyle(e).color; e.remove(); return c; });
+  check(`${tag}: ativa: 🔥 em bolinha clara com borda na cor da marca`, s.days[0].dotBorder === marca && s.days[0].dotBg !== 'rgba(0, 0, 0, 0)' && s.days[0].dotBg !== 'rgb(58, 115, 89)', [s.days[0].dotBorder, marca, s.days[0].dotBg]);
+  check(`${tag}: ativa: leitor de tela diz "na sequência atual"`, s.days[2].sr === E.inStreak, s.days[2].sr);
   check(`${tag}: maior sequência = 9 (histórico), sem selo "é agora"`, s.best === '9' && s.bestText.includes(E.best9) && !s.chip, s.bestText);
   await page.waitForFunction(() => { const x = document.querySelector('#streak-pop .tpop-card-sub'); return x && /Bia/.test(x.innerText); }, null, { timeout: 4000 }).catch(() => {});
   s = await popInfo(page, 'streak-pop');
@@ -270,6 +280,7 @@ async function behaviour(browser, base, app, o){
   // troca só a cópia do curso (STATE.activityLog); a conta continua com o histórico do estado anterior.
   check(`${tag}: pendente: total = o da conquista "Dias de estudo"`, await page.evaluate((title) => { const v = badgeTrackViews(STATE).find(x => x.id === 'days'); return !!v && new RegExp('^' + v.value + '\\b').test(title); }, s.title), s.title);
   check(`${tag}: pendente: hoje sem ✓ e com aria-current`, !s.days[2].done && s.days[2].today && s.days[2].cur === 'date');
+  check(`${tag}: pendente: hoje ainda sem estudo, sequência de ontem viva: seg/ter continuam 🔥 (não viram ✓), hoje vazio`, s.days.map(d => d.kind).join() === 'fogo,fogo,vazio,vazio,vazio,vazio,vazio', s.days.map(d => d.kind));
   check(`${tag}: pendente: "${E.one}"`, s.friendsSub === E.one, s.friendsSub);
   if (mobile){ await page.touchscreen.tap(30, 820); } else { await page.keyboard.press('Escape'); }
   await page.waitForTimeout(250);
@@ -286,6 +297,28 @@ async function behaviour(browser, base, app, o){
   check(`${tag}: zerada: o total de dias de estudo não diminui ("${E.total14}")`, s.title === E.total14, s.title);
   check(`${tag}: zerada: amigos sem sequência juntos: "${E.none}" e "${E.see}"`, s.friendsSub === E.none && s.action.a === 'friends', [s.friendsSub, s.action]);
   check(`${tag}: zerada: recorde 9 continua`, s.best === '9');
+  check(`${tag}: zerada: semana sem estudo = tudo vazio e tracejado (seg e ter também)`, s.days.every(d => d.kind === 'vazio' && d.dot === '') && s.days[0].dotStyle === 'dashed' && s.days[1].dotStyle === 'dashed', s.days.map(d => d.kind + d.dotStyle));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  // Estado 4 (2026-12-24): retomada depois de faltar um dia: ✓ ○ 🔥
+  await setState(page, 'retomada');
+  await openStreak(page, mobile);
+  s = await popInfo(page, 'streak-pop');
+  check(`${tag}: retomada: seg ✓ (estudou, ficou fora da sequência), ter vazio, qua 🔥`, s.days.map(d => d.kind).join() === 'check,vazio,fogo,vazio,vazio,vazio,vazio' && s.days[0].dot === '✓' && s.days[2].dot === '🔥', s.days.map(d => d.kind + d.dot));
+  check(`${tag}: retomada: ✓ continua verde com branco`, s.days[0].dotBg === 'rgb(58, 115, 89)', s.days[0].dotBg);
+  check(`${tag}: retomada: leitor de tela: "dia estudado" no ✓`, s.days[0].sr === E.studied, s.days[0].sr);
+  // Os números não mudam: a sequência da janela é a do topo (effectiveStreak) e a do Perfil; a conquista "Sequência" segue lendo STATE.streak.
+  const nums = await page.evaluate(() => ({ eff: effectiveStreak(), raw: STATE.streak, topo: document.getElementById('streak-count').textContent.trim(),
+    trilha: (badgeTrackViews(STATE).find(x => x.id === 'streak') || {}).value }));
+  check(`${tag}: retomada: sequência da janela = topo = effectiveStreak (1)`, /^1\b/.test(s.streakVal) && nums.eff === 1 && nums.topo === '1', [s.streakVal, nums]);
+  check(`${tag}: retomada: maior sequência 9 (histórico, igual antes)`, s.best === '9', s.best);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  // Janela depois da lição: os mesmos indicadores
+  await page.evaluate(() => showStreakCelebration());
+  await page.waitForTimeout(300);
+  const lic = await page.evaluate(() => [...document.querySelectorAll('#streak-week-row .streak-day-item')].map(d => ({ kind: d.dataset.kind, txt: d.querySelector('.streak-day-circle').textContent, sr: (d.querySelector('.sr-only') || {}).textContent })));
+  check(`${tag}: depois da lição: os mesmos indicadores da janela do topo (✓ ○ 🔥)`, lic.map(d => d.kind).join() === 'check,vazio,fogo,vazio,vazio,vazio,vazio' && lic[0].txt === '✓' && lic[2].txt === '🔥', lic);
+  check(`${tag}: depois da lição: leitor de tela`, lic[2].sr === E.inStreak && lic[0].sr === E.studied, lic.map(d => d.sr));
+  await page.evaluate(() => { document.getElementById('streak-modal-overlay').style.display = 'none'; });
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200);
 
@@ -420,12 +453,42 @@ async function record(browser, base, app){
   await second.ctx.close();
 }
 
+// ---------- indicadores nos dois temas (2026-12-24): 🔥 borda da marca em bolinha clara, ✓ verde com branco, vazio tracejado ----------
+async function temas(browser, base, app){
+  for (const theme of ['light', 'dark']){
+    const tag = `${app}/${theme}/indicadores`;
+    const { ctx, page, errs } = await openApp(browser, base, app, { lang: 'pt-BR', width: 390, theme, state: 'retomada' });
+    await openStreak(page, true);
+    const s = await popInfo(page, 'streak-pop');
+    const cor = await page.evaluate(() => { const g = (v) => { const e = document.createElement('div'); e.style.color = v; document.body.appendChild(e); const c = getComputedStyle(e).color; e.remove(); return c; };
+      return { marca: g('var(--brand-fill)'), papel: g('var(--paper)'), tinta: g('var(--ink)') }; });
+    const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+    const contraste = (a, b) => { const x = lum(a), y = lum(b); return +((Math.max(x, y) + .05) / (Math.min(x, y) + .05)).toFixed(2); };
+    const f = s.days[2], k = s.days[0], v = s.days[1];
+    check(`${tag}: ✓ ○ 🔥 na janela do topo`, s.days.map(d => d.kind).join() === 'check,vazio,fogo,vazio,vazio,vazio,vazio', s.days.map(d => d.kind));
+    check(`${tag}: 🔥 com borda na cor da marca`, f.dotBorder === cor.marca, [f.dotBorder, cor.marca]);
+    const fundoTopo = await page.evaluate((bg) => { const cv = document.createElement('canvas').getContext('2d'); cv.fillStyle = bg; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return `rgb(${d[0]}, ${d[1]}, ${d[2]})`; }, f.dotBg);
+    check(`${tag}: borda da 🔥 se destaca do fundo da bolinha (>= 3:1)`, contraste(f.dotBorder, fundoTopo) >= 3, [f.dotBorder, fundoTopo, contraste(f.dotBorder, fundoTopo)]);
+    check(`${tag}: ✓ verde #3A7359 (igual nos dois temas)`, k.dotBg === 'rgb(58, 115, 89)', k.dotBg);
+    check(`${tag}: sem estudo = tracejado`, v.dotStyle === 'dashed' && v.dot === '', v);
+    await page.evaluate(() => TopPop.closeAll());
+    await page.evaluate(() => showStreakCelebration()); await page.waitForTimeout(1600);
+    const lic = await page.evaluate(() => [...document.querySelectorAll('#streak-week-row .streak-day-item')].map(d => { const c = d.querySelector('.streak-day-circle'); const cs = getComputedStyle(c);
+      return { kind: d.dataset.kind, bg: cs.backgroundColor, border: cs.borderTopColor, style: cs.borderTopStyle }; }));
+    check(`${tag}: depois da lição: ✓ ○ 🔥 com as mesmas cores da janela do topo`, lic.map(d => d.kind).join() === 'check,vazio,fogo,vazio,vazio,vazio,vazio' && lic[2].border === cor.marca && lic[0].bg === 'rgb(58, 115, 89)' && lic[1].style === 'dashed', lic.slice(0, 3));
+    const fundoLic = await page.evaluate(() => { const c = document.querySelector('#streak-week-row .is-fogo .streak-day-circle'); const cv = document.createElement('canvas').getContext('2d'); cv.fillStyle = getComputedStyle(c).backgroundColor; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return `rgb(${d[0]}, ${d[1]}, ${d[2]})`; });
+    check(`${tag}: depois da lição: borda da 🔥 se destaca do fundo da bolinha (>= 3:1)`, contraste(lic[2].border, fundoLic) >= 3, [lic[2].border, fundoLic, contraste(lic[2].border, fundoLic)]);
+    check(`${tag}: 0 erros de página`, errs.length === 0, errs);
+    await ctx.close();
+  }
+}
+
 // ---------- capturas (fr/zh x claro/escuro x 390/1280) ----------
 async function captures(browser, base, app, theme, width){
   const mobile = width < 600;
   const th = theme === 'dark' ? 'escuro' : 'claro';
   const { ctx, page, errs } = await openApp(browser, base, app, { lang: 'pt-BR', width, theme, state: 'ativa', dpr: 2 });
-  for (const st of ['ativa', 'pendente', 'zerada']){
+  for (const st of ['ativa', 'pendente', 'retomada', 'zerada']){
     await setState(page, st, st === 'zerada' ? { duo: [] } : null);
     await openStreak(page, mobile);
     await page.waitForFunction(() => { const x = document.querySelector('#streak-pop .tpop-card-sub'); return x && !/\.\.\./.test(x.innerText); }, null, { timeout: 4000 }).catch(() => {});
@@ -440,8 +503,13 @@ async function captures(browser, base, app, theme, width){
   await shotPop(page, `xp-${app}-${th}-${width}`, 'xp-week-pop');
   await page.evaluate(() => TopPop.closeAll());
   await page.evaluate(() => showStreakCelebration());
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(1600);
   await page.screenshot({ path: path.join(SHOTS, `depois-da-licao-${app}-${th}-${width}.png`) });
+  await page.evaluate(() => { document.getElementById('streak-modal-overlay').style.display = 'none'; });
+  await setState(page, 'retomada');
+  await page.evaluate(() => showStreakCelebration());
+  await page.waitForTimeout(1600);
+  await page.screenshot({ path: path.join(SHOTS, `depois-da-licao-retomada-${app}-${th}-${width}.png`) });
   await page.evaluate(() => { document.getElementById('streak-modal-overlay').style.display = 'none'; });
   // "Chamar amigos"
   await setState(page, 'zerada', { duo: [] });
@@ -467,6 +535,7 @@ async function captures(browser, base, app, theme, width){
     console.log(`${app}/${o.lang}/${o.width}: ${fail === before ? 'ok' : 'com falhas'}`);
   }
   for (const app of ['fr', 'zh']){ const before = fail; await record(browser, base, app); console.log(`${app}/recorde: ${fail === before ? 'ok' : 'com falhas'}`); }
+  for (const app of ['fr', 'zh']){ const before = fail; await temas(browser, base, app); console.log(`${app}/indicadores claro e escuro: ${fail === before ? 'ok' : 'com falhas'}`); }
   if (SHOTS){
     for (const app of ['fr', 'zh']) for (const theme of ['light', 'dark']) for (const width of [390, 1280]) await captures(browser, base, app, theme, width);
     console.log('capturas em ' + SHOTS);

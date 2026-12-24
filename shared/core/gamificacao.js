@@ -62,6 +62,15 @@ function buildStreakWeekData(now){
   return days;
 }
 
+// Dias da janela depois da lição com o indicador (kind). Sem TopPopCalc (não deve acontecer), cai no ✓ de antes.
+function escapeHtmlSafe(x){ return String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function streakWeekWithKinds(now){
+  const days = buildStreakWeekData(now).map(d => Object.assign({}, d, { future: d.isFuture }));
+  const n = typeof effectiveStreak === 'function' ? effectiveStreak() : (Number(STATE.streak) || 0);
+  if (typeof window !== 'undefined' && window.TopPopCalc && window.TopPopCalc.markStreakDays) return window.TopPopCalc.markStreakDays(days, n, STATE.lastStudyDay);
+  return days.map(d => Object.assign(d, { kind: d.isFuture ? 'vazio' : (d.done ? 'check' : 'vazio') }));
+}
+
 function showStreakCelebration(){
   // Fase 1 do sistema de notificações.
   fireNotificationEvent('streak_completed', 'streak', { days: STATE.streak });
@@ -86,10 +95,13 @@ function showStreakCelebration(){
       { const u = document.getElementById('streak-days-unit'); if (u) u.textContent = n === 1 ? 'dia' : 'dias'; }
     }
   }
-  document.getElementById('streak-week-row').innerHTML = buildStreakWeekData().map(d => `
-    <div class="streak-day-item ${d.done ? 'done' : ''} ${d.isToday ? 'today' : ''} ${d.isFuture ? 'future' : ''}">
-      <div class="streak-day-circle">${d.done ? '✓' : ''}</div>
-      <div class="streak-day-label">${d.label}</div>
+  // 🔥 = dia da sequência atual, ✓ = estudou fora dela, vazio = sem estudo: mesma conta da janela do 🔥 do topo
+  // (TopPopCalc.markStreakDays, shared/janelas-topo.js), com a sequência efetiva de sempre (effectiveStreak, shared/srs.js).
+  document.getElementById('streak-week-row').innerHTML = streakWeekWithKinds().map(d => `
+    <div class="streak-day-item is-${d.kind} ${d.done ? 'done' : ''} ${d.isToday ? 'today' : ''} ${d.isFuture ? 'future' : ''}" data-kind="${d.kind}">
+      <div class="streak-day-circle" aria-hidden="true">${d.kind === 'fogo' ? '🔥' : (d.kind === 'check' ? '✓' : '')}</div>
+      <div class="streak-day-label" aria-hidden="true">${d.label}</div>
+      <span class="sr-only">${escapeHtmlSafe(d.kind === 'fogo' ? t('streakPop.dayInStreak', { day: d.label }) : (d.kind === 'check' ? t('streakPop.dayStudied', { day: d.label }) : d.label))}</span>
     </div>
   `).join('');
   // Avisos "+N XP" que ainda estavam na tela não ficam empilhados por cima da janela (Etapa 6).
