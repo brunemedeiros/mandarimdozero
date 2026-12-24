@@ -1907,6 +1907,7 @@ window.I18N_CATALOG['en'] = {
   'ui.conj.topN': 'Number of verbs (most common first)', // ALTA
   'ui.conj.start': 'Start practice', // ALTA
   'ui.conj.backToSelect': '← Back to selection', // ALTA
+  'ui.leaderboard.title': 'Weekly ranking', // ALTA
   'ui.leaderboard.sub': 'Who earned the most XP this week, overall and by language.', // ALTA
   'ui.stats.title': 'Your progress', // ALTA
   'ui.stats.sub': 'Track your consistency and achievements.', // ALTA
@@ -1984,6 +1985,7 @@ window.I18N_CATALOG['en'] = {
   'ui.profileEdit.bioPh.fr': 'Tell us a little about yourself and why you\'re learning French', // ALTA
   'ui.profileEdit.bioPh.zh': 'Tell us a little about yourself and why you\'re learning Mandarin', // ALTA
   'ui.zh.searchAria': 'Search by pinyin, hanzi or translation', // ALTA
+  'ui.zh.searchTitle': 'Search', // ALTA
   'ui.zh.searchPh': 'Search by pinyin, hanzi or translation...', // ALTA
   'feedback.almostArrow': 'Almost! → {expected}', // ALTA
   'feedback.correctAnswerColon': 'Correct answer:', // ALTA

@@ -790,6 +790,15 @@ function makeEnv({ search = '', stored = null, debug = false } = {}){
   check('gravidades: label pt-BR == catálogo', sb.__S.every(s => pt[s.labelKey] === s.label));
   check('reportT sem núcleo i18n cai no texto original', sb.__RT('report.modal.submit', 'Enviar') === 'Enviar');
 
+  // Título fixo do index.html sem data-i18n sai em português no site em inglês ("Ranking semanal", 2026-12-24). Exceções conferidas:
+  const TITULOS_LIVRES = [/^Français complet$/ /* nome do curso em francês, janela de níveis */, /^汉字 · Hanzi$/ /* chinês */, /^Em que idioma você quer usar o site\?/ /* já é bilíngue */, /^Você está em uma sequência de/ /* gamificacao.js reescreve no idioma do site */];
+  for (const lang of ['fr', 'zh', 'pt']){
+    const html = fs.readFileSync(path.join(ROOT, lang, 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
+    const soltos = [...html.matchAll(/<(h[1-6])\b([^>]*)>([\s\S]*?)<\/\1>/g)].filter(m => !/data-(ch-)?i18n=/.test(m[2] + m[3]))
+      .map(m => m[3].replace(/<[^>]+>/g, '').trim()).filter(x => /\p{L}{2}/u.test(x) && !TITULOS_LIVRES.some(r => r.test(x)));
+    check(`${lang}/index.html: todo título fixo tem data-i18n`, !soltos.length, soltos);
+  }
+
   console.log(`\n${passed}/${passed + failed} ok`);
   process.exit(failed ? 1 : 0);
 })();
