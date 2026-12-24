@@ -1107,8 +1107,9 @@ function openMyFlashcardsExportModal(cardsToExport){
     URL.revokeObjectURL(url);
   };
   // Gaveta de compartilhar comum (shared/compartilhar.js, 2026-12-19); o link leva os cartões, então o QR code some se não couber.
+  // Uma frase antes do link, para quem recebe entender o que é (pedido da autora, 2026-12-24: "passa mais confiança").
   document.getElementById('my-flashcards-export-share').onclick = () => {
-    window.Compartilhar?.abrir({ url: shareUrl, texto: '', titulo: t('myFlashcards.export.modalTitle', { n: payload.cards.length }).replace(/^[^\p{L}]+/u, '') });
+    window.Compartilhar?.abrir({ url: shareUrl, texto: t('myFlashcards.export.shareText'), titulo: t('myFlashcards.export.modalTitle', { n: payload.cards.length }).replace(/^[^\p{L}]+/u, '') });
   };
   document.getElementById('my-flashcards-export-copy-link').onclick = async () => {
     try {

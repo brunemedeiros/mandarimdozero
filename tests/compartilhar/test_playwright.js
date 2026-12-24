@@ -29,8 +29,8 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
 });
 
-async function abrirSite(browser, base, { lang = 'fr', scheme = 'light', width = 390, height = 844, ui = 'pt-BR', reduzir = false, share = false } = {}) {
-  const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height }, colorScheme: scheme, reducedMotion: reduzir ? 'reduce' : 'no-preference' });
+async function abrirSite(browser, base, { lang = 'fr', scheme = 'light', width = 390, height = 844, ui = 'pt-BR', reduzir = false, share = false, toque = false } = {}) {
+  const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height }, isMobile: toque, hasTouch: toque, colorScheme: scheme, reducedMotion: reduzir ? 'reduce' : 'no-preference' });
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
   const page = await ctx.newPage(); const erros = [];
   page.on('pageerror', e => erros.push(e.message));
@@ -47,6 +47,38 @@ async function abrirSite(browser, base, { lang = 'fr', scheme = 'light', width =
   return { ctx, page, erros };
 }
 const URL_T = 'https://app.profbrune.com.br/fr/?amigo=abc123';
+// Copiar falha (o navegador não deixa): confere o campo com o link selecionado, a frase e que a caixinha do navegador não abre.
+async function naoCopia(page, onde, frase) {
+  await page.evaluate(() => {
+    window.__wtOrig = navigator.clipboard.writeText.bind(navigator.clipboard);
+    navigator.clipboard.writeText = () => Promise.reject(new Error('bloqueado'));
+    window.__prompt = 0; window.prompt = () => { window.__prompt++; return null; };
+  });
+  await abrirGaveta(page, { url: URL_T, texto: '', titulo: 'X' });
+  await page.click('[data-cmp="copiar"]');
+  await sleep(300);
+  const r = await page.evaluate(() => {
+    const c = document.getElementById('cmp-copiar-campo'), av = document.getElementById('cmp-copiar-aviso'), g = document.querySelector('dialog.cmp-gaveta');
+    return { aberta: !!(g && g.open), valor: c && c.value, foco: document.activeElement === c, ini: c && c.selectionStart, fim: c && c.selectionEnd,
+      aviso: av && av.textContent, linhaEscondida: !!(document.querySelector('.cmp-link') && document.querySelector('.cmp-link').offsetHeight === 0), // some da tela de verdade (o display:flex vencia o hidden)
+      prompt: window.__prompt, letra: c && parseFloat(getComputedStyle(c).fontSize), alto: c && c.offsetHeight, cabe: g && g.scrollWidth <= g.clientWidth };
+  });
+  L(`não copia (${onde}): a gaveta continua aberta`, r.aberta, r);
+  L(`não copia (${onde}): o link inteiro aparece num campo`, r.valor === URL_T, r.valor);
+  L(`não copia (${onde}): o link já vem selecionado e com o foco`, r.foco && r.ini === 0 && r.fim === URL_T.length, r);
+  L(`não copia (${onde}): frase certa`, r.aviso === frase, r.aviso);
+  L(`não copia (${onde}): a linha do link dá lugar ao campo`, r.linhaEscondida);
+  L(`não copia (${onde}): nunca a caixinha do navegador`, r.prompt === 0, r.prompt);
+  L(`não copia (${onde}): letra de 16 px (o iPhone não dá zoom) e alvo de 44 px`, r.letra >= 16 && r.alto >= 44, r);
+  L(`não copia (${onde}): cabe sem rolar para o lado`, r.cabe);
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `nao-copia-${onde}.png`) });
+  await page.click('[data-cmp="copiar"]');
+  await sleep(200);
+  L(`não copia (${onde}): tocar de novo não repete o campo`, await page.evaluate(() => document.querySelectorAll('#cmp-copiar').length) === 1);
+  await page.keyboard.press('Escape');
+  await sleep(250);
+  await page.evaluate(() => { navigator.clipboard.writeText = window.__wtOrig; });
+}
 // Abre a gaveta a partir de um botão de verdade (para conferir a volta do foco).
 async function abrirGaveta(page, op) {
   await page.evaluate((op) => {
@@ -146,6 +178,10 @@ const rgb = s => { const v = (s.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
     L('Copiar mostra "Link copiado!"', await page.evaluate(() => [...document.querySelectorAll('.toast, #toast, [class*="toast"]')].some(e => /Link copiado!/.test(e.textContent))));
     L('Copiar fecha a gaveta', !(await gavetaAberta(page)));
 
+    // Não deu para copiar sozinho (opção B da autora, 2026-12-24): a gaveta fica aberta com o link inteiro selecionado e uma frase;
+    // nunca a caixinha do navegador (window.prompt).
+    await naoCopia(page, 'computador', 'Não deu para copiar sozinho. O link já está selecionado: aperte Ctrl+C (no Mac, ⌘+C).');
+
     // Esc fecha e devolve o foco.
     await abrirGaveta(page, { url: URL_T, texto: 'oi', titulo: 'X' });
     await page.keyboard.press('Escape');
@@ -241,6 +277,19 @@ const rgb = s => { const v = (s.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
     await ctx.close();
   }
 
+  // ===== 3b. Não copia no celular (frase de segurar o dedo) e no site em inglês =====
+  {
+    const { ctx, page, erros } = await abrirSite(browser, base, { toque: true });
+    await naoCopia(page, 'celular', 'Não deu para copiar sozinho. Segure o dedo no link e escolha “Copiar”.');
+    L('não copia (celular): zero erros de página', erros.length === 0, erros);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await abrirSite(browser, base, { lang: 'pt', ui: 'en', scheme: 'dark', toque: true });
+    await naoCopia(page, 'pt-en-escuro', 'Couldn’t copy it automatically. Press and hold the link, then choose “Copy”.');
+    await ctx.close();
+  }
+
   // ===== 4. Cores por site e tema (iPhone 16 Pro Max, 440x956) =====
   const ESPERADO = { fr: [40, 121, 179], zh: [192, 35, 31], pt: [0, 138, 52] };
   for (const lang of ['fr', 'zh', 'pt']) {
@@ -284,6 +333,9 @@ const rgb = s => { const v = (s.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
     L('deck público: botão Compartilhar', /data-publish-share/.test(deck));
     const exp = fs.readFileSync(path.join(ROOT, 'shared/my-flashcards.js'), 'utf8');
     L('exportar cartões: botão Compartilhar', /my-flashcards-export-share/.test(exp));
+    L('exportar cartões: frase antes do link no WhatsApp (pedido da autora, 2026-12-24)', /texto:\s*t\('myFlashcards\.export\.shareText'\)/.test(exp));
+    const ptBR = fs.readFileSync(path.join(ROOT, 'shared/i18n/pt-BR.js'), 'utf8'), en = fs.readFileSync(path.join(ROOT, 'shared/i18n/en.js'), 'utf8');
+    L('exportar cartões: a frase existe em pt-BR e em inglês', /'myFlashcards\.export\.shareText': 'Cartões para importar no site da Prof\. Brune\. É só tocar no link:'/.test(ptBR) && /'myFlashcards\.export\.shareText': 'Flashcards to import/.test(en));
     const agenda = fs.readFileSync(path.join(ROOT, 'shared/teacher-class-logs.js'), 'utf8');
     L('link da agenda (pessoal) NÃO usa a gaveta', !/Compartilhar/.test(agenda));
     for (const f of ['fr/index.html', 'zh/index.html', 'pt/index.html']) {

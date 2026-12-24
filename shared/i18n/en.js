@@ -563,6 +563,7 @@ window.I18N_CATALOG['en'] = {
   'myFlashcards.export.hint': 'Download a .json file to give to another student to import, or copy the share link. Both have the same content.', // ALTA
   'myFlashcards.export.download': '⬇️ Download .json', // ALTA
   'myFlashcards.export.copyLink': '🔗 Copy link', // ALTA
+  'myFlashcards.export.shareText': 'Flashcards to import on Prof. Brune’s site. Just tap the link:', // ALTA
   'myFlashcards.export.linkCopied': '✓ Link copied!', // ALTA
   'myFlashcards.export.leftOut': { one: '{n} Fill-in-the-blank card was left out: this format only carries front and back.', other: '{n} Fill-in-the-blank cards were left out: this format only carries front and back.' }, // ALTA
   'myFlashcards.import.confirmCut': { one: 'The file has {total} card, but only the first {kept} fit in the free plan. Import those {kept}?', other: 'The file has {total} cards, but only the first {kept} fit in the free plan. Import those {kept}?' }, // ALTA
@@ -2383,7 +2384,8 @@ window.I18N_CATALOG['en'] = {
   'share.more': 'More options', // ALTA
   'share.cancel': 'Cancel', // ALTA
   'share.copied': 'Link copied!', // ALTA
-  'share.copyPrompt': 'Copy the link:', // ALTA
+  'share.copyManualTouch': 'Couldn’t copy it automatically. Press and hold the link, then choose “Copy”.', // ALTA
+  'share.copyManualKeys': 'Couldn’t copy it automatically. The link is already selected: press Ctrl+C (⌘+C on a Mac).', // ALTA
   'share.qrAlt': 'QR code for the link', // ALTA
   'share.qrHint': 'Point your camera at the code', // ALTA
   'share.qrError': 'Couldn\'t show the QR code right now.', // ALTA
