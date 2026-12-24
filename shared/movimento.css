@@ -109,6 +109,12 @@
   from{ box-shadow: 0 0 0 0 color-mix(in srgb, var(--success-fill) 55%, transparent); }
   to{ box-shadow: 0 0 0 12px transparent; }
 }
+/* Dia 🔥 (sequência atual, 2026-12-24): o pulso sai na cor da marca, não no verde do ✓. */
+.streak-day-item.done.today.is-fogo .streak-day-circle{ animation-name: mov-dia-carimbo, mov-dia-anel-fogo; }
+@keyframes mov-dia-anel-fogo{
+  from{ box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-fill) 45%, transparent); }
+  to{ box-shadow: 0 0 0 12px transparent; }
+}
 
 /* ---------- Missão do dia concluída (chip da tela de fim de lição): o ✓ entra carimbado ---------- */
 .lesson-boundary-challenge-chip.done .lbc-chip-check{
