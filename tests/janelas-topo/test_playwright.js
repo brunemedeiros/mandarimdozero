@@ -165,6 +165,9 @@ async function shotPop(page, name, id){
   const r = await page.evaluate((id) => { const p = document.getElementById(id); return p && !p.hidden ? p.getBoundingClientRect().toJSON() : null; }, id);
   const vp = page.viewportSize();
   const h = r ? Math.min(Math.ceil(r.bottom) + 24, vp.height) : vp.height;
+  // O número grande "conta" até o valor ao abrir (shared/movimento.js): espera parar, para a foto não pegar o meio (auditoria 2026-12-24).
+  await page.waitForFunction((id) => { const e = document.querySelector('#' + id + ' .tpop-big'); if (!e) return true; const t = e.textContent;
+    const w = window.__numAnt || {}; const ok = w[id] === t; w[id] = t; window.__numAnt = w; return ok; }, id, { polling: 400, timeout: 5000 }).catch(() => {});
   await page.screenshot({ path: path.join(SHOTS, name + '.png'), clip: { x: 0, y: 0, width: vp.width, height: h } });
 }
 
@@ -471,6 +474,10 @@ async function temas(browser, base, app){
     check(`${tag}: borda da 🔥 se destaca do fundo da bolinha (>= 3:1)`, contraste(f.dotBorder, fundoTopo) >= 3, [f.dotBorder, fundoTopo, contraste(f.dotBorder, fundoTopo)]);
     check(`${tag}: ✓ verde #3A7359 (igual nos dois temas)`, k.dotBg === 'rgb(58, 115, 89)', k.dotBg);
     check(`${tag}: sem estudo = tracejado`, v.dotStyle === 'dashed' && v.dot === '', v);
+    const tracejado = await page.evaluate(() => { const d = document.querySelector('#streak-pop .tpop-day.is-vazio .tpop-dot'); let el = d.parentElement, fundo = 'rgb(255, 255, 255)'; while (el){ const b = getComputedStyle(el).backgroundColor; if (b && !/rgba\(0, 0, 0, 0\)|transparent/.test(b)){ fundo = b; break; } el = el.parentElement; }
+      const px = (c) => { const cv = document.createElement('canvas').getContext('2d'); cv.fillStyle = fundo; cv.fillRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const x = cv.getImageData(0, 0, 1, 1).data; return `rgb(${x[0]}, ${x[1]}, ${x[2]})`; };
+      return { borda: px(getComputedStyle(d).borderTopColor), fundo: px(fundo) }; });
+    check(`${tag}: tracejado do dia sem estudo se destaca do fundo (>= 3:1)`, contraste(tracejado.borda, tracejado.fundo) >= 3, [tracejado, contraste(tracejado.borda, tracejado.fundo)]);
     await page.evaluate(() => TopPop.closeAll());
     await page.evaluate(() => showStreakCelebration()); await page.waitForTimeout(1600);
     const lic = await page.evaluate(() => [...document.querySelectorAll('#streak-week-row .streak-day-item')].map(d => { const c = d.querySelector('.streak-day-circle'); const cs = getComputedStyle(c);
