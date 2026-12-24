@@ -1637,6 +1637,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'admin.students.metricsTitle': 'Ver métricas',
   'admin.students.removeLinkTitle': 'Remover vínculo',
   'admin.students.none': 'Nenhum aluno vinculado ainda.',
+  'admin.students.alreadyLinkedLang': '@{username} já é sua aluna em {language}. Escolha outra conta ou outro idioma.',
   'admin.students.selectAccount': 'Selecione uma conta...',
   'admin.students.yourStudents': 'Seus alunos ({n})',
   'admin.students.linkedToast': '✓ @{username} vinculado como aluno.',

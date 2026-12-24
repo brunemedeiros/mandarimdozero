@@ -1,7 +1,7 @@
 # Plano: CSS repetido dos `index.html` para `shared/`
 
 Situação: **plano CONCLUÍDO: etapas 0 a 7 feitas (2026-11-24 a 2026-12-22).** Resumo final: `docs/historico/49-css-comum-concluido.md`.
-Daqui para frente vale a guarda `tests/css-comum/test_sem_repeticao.js` (nenhum trecho igual de 30+ linhas no fr e no zh).
+Daqui para frente vale a guarda `tests/css-comum/test_sem_repeticao.js` (nenhum trecho igual de 30+ linhas no fr e no zh), que roda em todo PR dentro da verificação obrigatória `campos-estado` desde 2026-12-24 (P-208).
 Lista das diferenças fr x zh que vieram antes deste plano, e o que já foi decidido sobre elas: `docs/css-comum/diferencas-fr-zh.md`.
 
 ## Por que

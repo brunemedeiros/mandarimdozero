@@ -1618,6 +1618,7 @@ window.I18N_CATALOG['en'] = {
   'admin.students.metricsTitle': 'View metrics', // ALTA
   'admin.students.removeLinkTitle': 'Remove link', // ALTA
   'admin.students.none': 'No student linked yet.', // ALTA
+  'admin.students.alreadyLinkedLang': '@{username} is already your student in {language}. Choose another account or language.', // ALTA
   'admin.students.selectAccount': 'Select an account...', // ALTA
   'admin.students.yourStudents': 'Your students ({n})', // ALTA
   'admin.students.linkedToast': '✓ @{username} linked as a student.', // ALTA
