@@ -1268,7 +1268,7 @@ window.I18N_CATALOG['en'] = {
   // My learning journey (Goals tab; docs/metas-jornada-plano.md, approved by the author on 2026-12-23)
   'metas.title': 'My learning journey', // ALTA -- nome aprovado pela autora (Q1)
   'metas.deadline': 'Plan deadline: by {date}', // ALTA
-  'metas.deadlineNone': 'Goal set', // ALTA
+  'metas.deadlineNone': 'Daily goal set', // ALTA
   'metas.goal.change': 'Change daily goal', // ALTA
   'metas.objective.none': 'Learning goal: not set yet', // ALTA
   'metas.objective.set': 'Set a learning goal (optional)', // ALTA

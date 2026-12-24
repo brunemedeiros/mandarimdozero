@@ -601,4 +601,5 @@ progresso estão na linha `progress`, intocada). Voltar para frente = aplicar a 
 - **Sites**: fr e zh; no pt o código é o mesmo, mas não há aba Metas (decisão de 2026-11-30), então nada muda na tela.
 - Sem migration, sem campo novo no progresso, tudo grátis. Entra na janela de novidades da Jornada, sem janela própria.
 - **Inglês**: "Learning goal" no lugar do "Goal" proposto, porque "Your goal: 2 lessons" e "Goal: not set yet" juntos se contradiziam.
+  Pelo mesmo motivo, "Goal set" embaixo do título virou "Daily goal set" (autora, 2026-12-24).
 - **Testes**: `GRUPO=objetivo node tests/metas-jornada/test_playwright.js`. Falta repetir no Staging (pede autorização).

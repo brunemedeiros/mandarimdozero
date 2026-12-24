@@ -453,6 +453,7 @@ async function semObjetivo(browser, base, app, lang){
   check(`${tag}: textos aprovados e a meta diária na caixa`, c.meta === E.meta && c.obj === E.none && c.btnMeta === E.change && c.btnObj === E.set, c);
   check(`${tag}: calendário com completo e parcial`, s.dias.map(d => d.estado).join() === 'completo,parcial,parcial,futuro,futuro,futuro,futuro', s.dias.map(d => d.estado));
   check(`${tag}: sem nível-alvo não há estimativa nem prazo inventado`, s.estimativa === null && !/\d{4}/.test(c.sub), c.sub);
+  check(`${tag}: embaixo do título, só a meta diária está definida`, c.sub.trim() === (lang === 'en' ? 'Daily goal set' : 'Meta definida'), c.sub);
   if (lang === 'en') check(`${tag}: nada em português`, !PT_WORDS.test(s.texto) && !/objetivo/i.test(s.texto), s.texto.match(PT_WORDS));
   // (b) "Alterar meta diária": direto nas lições, grava só a meta
   let antes = await salvo(page), hist = await historico(page);
