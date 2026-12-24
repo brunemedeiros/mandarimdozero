@@ -66,6 +66,13 @@ const PANEL_STUB = (who) => {
     if (name === 'notion_assign_page'){ window.__notionAssign = args; return { data: { ok: true, state: 'linked' }, error: null }; }
     if (name === 'notion_discard'){ window.__notionDiscard = args; return { data: { ok: true, n: 1 }, error: null }; }
     if (name === 'notion_approve'){ window.__notionApprove = args; window.__notionItems = []; return { data: { ok: true, n: 1 }, error: null }; }
+    // 187: nomes ligados do Notion e troca de quem é a aula.
+    if (name === 'notion_name_links_list') return { data: { data: [
+      { id: 71, name: 'Zadia Vento', action: 'student', student_id: 'S', classroom_id: null, language_app_key: window.__appKey, target: 'Ana Souza', aka: ['ana', 'Ana Souza'], lessons: 4 },
+      { id: 72, name: 'Ana Souza (Aninha)', action: 'student', student_id: 'S', classroom_id: null, language_app_key: window.__appKey, target: 'Ana Souza', aka: ['ana', 'Ana Souza'], lessons: 1 }] }, error: null };
+    if (name === 'notion_relink_name'){ (window.__relink = window.__relink || []).push(args); return { data: args.p_confirm ? { ok: true, moved: 4 } : { needs_confirm: true, comments: 2 }, error: null }; }
+    if (name === 'notion_unlink_name'){ window.__unlink = args; return { data: { ok: true }, error: null }; }
+    if (name === 'class_log_set_target'){ window.__setTarget = args; return { data: { ok: true, moved: true }, error: null }; }
     if (name === 'notion_link_name'){ window.__notionLink = args; return { data: { ok: true, n: 1 }, error: null }; }
     if (name === 'notion_save_source'){ window.__notionSave = args; return { data: { ok: true }, error: null }; }
     if (name === 'my_calendar_feed_token') return { data: (args && args.p_regenerate ? 'b' : 'a').repeat(16), error: null };
@@ -124,7 +131,8 @@ const PANEL_STUB = (who) => {
     check('link ?convite= guardado e tirado do endereço', await page.evaluate(() => localStorage.getItem('pendingTeacherInvite') === 'abc123def4' && location.search === '?x=1'), await page.evaluate(() => [localStorage.getItem('pendingTeacherInvite'), location.search]));
     await ctx.close();
   }
-  const combos = [['fr','light'],['fr','dark'],['zh','light'],['zh','dark']];
+  // COMBO=fr-light roda só um pedaço (para rodar os quatro ao mesmo tempo); sem COMBO, roda tudo.
+  const combos = [['fr','light'],['fr','dark'],['zh','light'],['zh','dark']].filter(c => !process.env.COMBO || c.join('-') === process.env.COMBO);
   for (const [lang, theme] of combos){
     const appKey = lang === 'fr' ? 'frances' : 'mandarim';
     for (const width of (theme === 'light' ? [1200, 390] : [1200])){
@@ -326,6 +334,29 @@ const PANEL_STUB = (who) => {
       await ev(() => switchTeacherPanelSection('classlogs'));
       await page.waitForFunction(() => document.querySelectorAll('#admin-classlogs-list-box [data-edit-class-log]').length === 2);
       L('aulas: a aba Aulas lista as aulas do aluno e da turma juntas', true);
+      // 187: o lápis troca de quem é a aula, com confirmação antes.
+      {
+        const id = await ev(() => String(window.__DB.teacher_class_logs[0].id));
+        await ev((i) => document.querySelector(`#admin-classlogs-list-box [data-edit-class-log="${i}"]`).click(), id);
+        const f = `[data-edit-class-log-form="${id}"]`;
+        await page.waitForSelector(f);
+        L('lápis (187): "De quem é a aula" vem com o aluno de hoje marcado e as turmas na lista', await ev((q) => { const s = document.querySelector(q + ' [data-class-log-target]'); return s.value.startsWith('student|S|') && [...s.options].some(o => o.value.startsWith('classroom|501|')); }, f), await ev((q) => document.querySelector(q + ' [data-class-log-target]').value, f));
+        const troca = () => ev((q) => { const s = document.querySelector(q + ' [data-class-log-target]'); s.value = [...s.options].find(o => o.value.startsWith('classroom|501|')).value; s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector(q).requestSubmit(); }, f);
+        if (SHOTS) { await ev((q) => document.querySelector(q).scrollIntoView({ block: 'start' }), f); await ev(() => { window.scrollBy(0, -140); document.querySelectorAll('#toast-layer > *').forEach(x => x.remove()); }); await shot('lapis-de-quem'); }
+        await troca();
+        await page.waitForSelector('dialog.p-dialogo--alerta[open]');
+        L('lápis (187): pergunta antes, dizendo de quem sai e para quem vai', await ev(() => { const d = document.querySelector('dialog.p-dialogo--alerta[open]').textContent; return d.includes('Ana Souza') && d.includes('Dupla') && !window.__setTarget; }));
+        if (SHOTS) await shot('lapis-confirma');
+        await ev(() => document.querySelector('dialog.p-dialogo--alerta[open] footer button:first-child').click());
+        await page.waitForTimeout(80);
+        L('lápis (187): Cancelar não muda nada', await ev(() => !window.__setTarget));
+        await troca();
+        await page.waitForSelector('dialog.p-dialogo--alerta[open]');
+        await ev(() => document.querySelector('dialog.p-dialogo--alerta[open] footer button:last-child').click());
+        await page.waitForFunction(() => !!window.__setTarget);
+        L('lápis (187): confirmar manda a aula, a turma e o idioma', await ev((i) => { const a = window.__setTarget; return String(a.p_log) === i && a.p_classroom === 501 && a.p_student === null && !!a.p_lang; }, id));
+        await page.waitForFunction((q) => !document.querySelector(q), f);
+      }
       L('painel: abas Alunos, Cartões, Mural, Aulas e Materiais; Aulas ativa', await ev(() => [...document.querySelectorAll('[data-teacher-section]')].map(b => b.dataset.teacherSection).join() === 'students,flashcards,mural,classlogs,materials' && document.querySelector('[data-teacher-section="classlogs"]').classList.contains('is-active') && document.getElementById('admin-mural-shell').style.display === 'none' && document.getElementById('admin-materials-content').style.display === 'none'));
       await ev(() => { document.querySelector('[data-classlog-who]').open = true; document.querySelector('[data-classlog-who-menu]').open = true; });
       await page.check('[data-classlog-classroom-checkbox][value="501"]');
@@ -584,6 +615,10 @@ const PANEL_STUB = (who) => {
       await page.waitForSelector('[data-notion-item="503"] [data-notion-target]');
       await ev(() => { const sel = document.querySelector('[data-notion-item="503"] [data-notion-target]'); sel.value = [...sel.options].find(o => o.value.startsWith('student|')).value; });
       await ev(() => document.querySelector('[data-notion-item="503"] [data-notion-do="link"]').click());
+      await page.waitForSelector('dialog.p-dialogo--alerta[open]');
+      L('notion (187): ligar pergunta antes, com o nome, a pessoa e o aviso de nomes diferentes', await ev(() => { const d = document.querySelector('dialog.p-dialogo--alerta[open]').textContent; return !window.__notionLink && d.includes('Fred') && /nomes são diferentes/.test(d); }));
+      if (SHOTS) await shot('notion-ligar-confirma');
+      await ev(() => document.querySelector('dialog.p-dialogo--alerta[open] footer button:last-child').click());
       await page.waitForFunction(() => !!window.__notionLink);
       L('notion: ligar o nome manda o nome do Notion, o aluno e o idioma', await ev(() => window.__notionLink.p_name === 'Fred 🇧🇷' && window.__notionLink.p_action === 'student' && !!window.__notionLink.p_student && !!window.__notionLink.p_lang));
       // 132: linha sem nome tem "Ligar esta aula" e "Descartar"; ex-aluna aparece no grupo "só para o histórico"
@@ -598,12 +633,32 @@ const PANEL_STUB = (who) => {
       await ev(() => document.querySelector('[data-notion-tab="review"]').click());
       await page.waitForSelector('[data-notion-item="505"] [data-notion-target]');
       await ev(() => { const sel = document.querySelector('[data-notion-item="505"] [data-notion-target]'); sel.value = [...sel.options].find(o => o.value.startsWith('former|')).value; document.querySelector('[data-notion-item="505"] [data-notion-do="link"]').click(); });
+      await page.waitForSelector('dialog.p-dialogo--alerta[open]');
+      L('notion (187): nome parecido ("Carmen da Silva M de Castro" e "Carmen da Silva") não recebe o aviso de diferentes', await ev(() => !/nomes são diferentes/.test(document.querySelector('dialog.p-dialogo--alerta[open]').textContent)));
+      await ev(() => document.querySelector('dialog.p-dialogo--alerta[open] footer button:last-child').click());
       await page.waitForFunction(() => !!window.__notionFormer);
       L('notion (132): ligar o nome a uma ex-aluna usa notion_link_former', await ev(() => window.__notionFormer.p_name === 'Carmen da Silva M de Castro' && window.__notionFormer.p_student === 'EX1' && !!window.__notionFormer.p_lang));
       await ev(() => document.querySelector('[data-notion-item="506"] [data-notion-do="discard"]').click());
       await page.waitForFunction(() => !!window.__notionDiscard);
       L('notion (132): descartar linha para revisar usa notion_discard', await ev(() => JSON.stringify(window.__notionDiscard.p_ids) === '[506]'));
       await ev(() => { window.__notionItems = null; return renderNotionBox({ quiet: true }); });
+      // 187: lista "Nomes ligados"
+      const okDlg = async () => { await page.waitForSelector('dialog.p-dialogo--alerta[open]'); const tx = await page.textContent('dialog.p-dialogo--alerta[open]'); await ev(() => document.querySelector('dialog.p-dialogo--alerta[open] footer button:last-child').click()); await page.waitForTimeout(60); return tx; };
+      await ev(() => document.querySelector('.notion-nomes > summary').click());
+      L('nomes ligados: 2 linhas, e só o nome que não se parece tem a etiqueta', await ev(() => document.querySelectorAll('[data-notion-name-id]').length === 2 && !!document.querySelector('[data-notion-name-id="71"] .p-selo') && !document.querySelector('[data-notion-name-id="72"] .p-selo')));
+      if (SHOTS) await page.locator('.notion-nomes').screenshot({ path: `${SHOTS}/${lang}-${theme}-${width}-nomes-ligados.png` });
+      await ev(() => document.querySelector('[data-notion-name-id="71"] [data-notion-name-do="edit"]').click());
+      L('nomes ligados: Trocar abre o menu na própria linha, com a lista ainda aberta e a pessoa de hoje marcada', await ev(() => document.querySelector('.notion-nomes').open && document.querySelector('[data-notion-name-id="71"] [data-notion-name-target]').value.startsWith('student|S|')));
+      if (SHOTS) await page.locator('.notion-nomes').screenshot({ path: `${SHOTS}/${lang}-${theme}-${width}-nomes-trocar.png` });
+      await ev(() => { const s = document.querySelector('[data-notion-name-id="71"] [data-notion-name-target]'); s.value = [...s.options].find(o => o.value.startsWith('classroom|')).value; document.querySelector('[data-notion-name-id="71"] [data-notion-name-do="save"]').click(); });
+      if (SHOTS) { await page.waitForSelector('dialog.p-dialogo--alerta[open]'); await shot('nomes-confirma'); }
+      const q1 = await okDlg(), q2 = await okDlg();
+      L('nomes ligados: Trocar diz quantas aulas mudam e pergunta de novo se há comentários no Mural', /4 aulas já gravadas/.test(q1) && !/nomes são diferentes/.test(q1) && /2 comentários/.test(q2), [q1, q2]);
+      L('nomes ligados: só o 2º pedido vai confirmado, com a turma', await ev(() => window.__relink.length === 2 && !window.__relink[0].p_confirm && window.__relink[1].p_confirm === true && window.__relink[1].p_id === 71 && window.__relink[1].p_classroom > 0 && window.__relink[1].p_student === null));
+      await page.waitForSelector('[data-notion-name-id="71"] [data-notion-name-do="undo"]');
+      await ev(() => document.querySelector('[data-notion-name-id="71"] [data-notion-name-do="undo"]').click());
+      L('nomes ligados: Desfazer explica que as aulas ficam', /ficam onde estão/.test(await okDlg()) && await ev(() => window.__unlink && window.__unlink.p_id === 71));
+      await page.waitForFunction(() => !NOTION_STATE.busy);
       await ev(() => document.querySelector('[data-notion-tab="approval"]').click());
       await ev(() => document.querySelector('[data-notion-approve-all]').click());
       await page.waitForFunction(() => !!window.__notionApprove);

@@ -98,12 +98,19 @@ function bankProgressSeed(card, entry, nowMs){
 }
 
 // 185: manda ao Banco quantas vezes a aluna viu cada item ANTES de trazer (tabela própria; não vira resposta nem mexe no agendamento).
+// P-190: só roda depois do clique em "Trazer" (a janela avisa que a professora vê esse número); a conferência sozinha nunca envia.
 async function bankProgressSendSeen(plan){
   try {
     const items = ((plan && plan.matched) || []).filter(x => x.card && x.card.rowId != null).map(x => ({ card_id: Number(x.card.rowId), seen: x.seen }));
     if (!items.length || typeof supabaseClient === 'undefined') return 0;
-    const { data, error } = await supabaseClient.rpc('log_my_bank_brought', { p_items: items.slice(0, 500) });
-    return error ? 0 : (data || 0);
+    // P-197: a função aceita até 500 itens por chamada; o resto vai em lotes (colar de novo não soma, então repetir é seguro).
+    let total = 0;
+    for (let k = 0; k < items.length; k += 500){
+      const { data, error } = await supabaseClient.rpc('log_my_bank_brought', { p_items: items.slice(k, k + 500) });
+      if (error) break;
+      total += data || 0;
+    }
+    return total;
   } catch (e) { return 0; }
 }
 
@@ -205,7 +212,6 @@ async function bankProgressVerifySaved(plan){
 function bankProgressStep2(plan, entries, bankItems){
   const box = bankProgressBox(); if (!box) return;
   const found = plan.total - plan.missing;
-  if (!plan.enter.length) bankProgressSendSeen(plan); // 185: nada entra no agendamento, mas o estudo anterior ainda conta (idempotente)
   const row = (label, n, cls) => `<div><span>${escapeHTML(label)}</span><b class="${cls || ''}">${n}</b></div>`;
   box.innerHTML = `<h3 id="bpd-title">${escapeHTML(t('progImp.found', { n: found, total: plan.total }))}</h3>
     <div class="bpd-res">${row(t('progImp.rowEnter'), plan.enter.length, 'is-ok')}${row(t('progImp.rowLearning'), plan.learning)}${row(t('progImp.rowHas'), plan.has)}${row(t('progImp.rowMissing'), plan.missing, plan.missing ? 'is-warn' : '')}</div>
@@ -220,11 +226,16 @@ function bankProgressStep2(plan, entries, bankItems){
     if (!serverHistory){ bankProgressStep1(t('progImp.errNetwork')); return; }
     const finalPlan = bankProgressPlan(entries, bankItems, STATE.cards, serverHistory);
     if (!finalPlan.enter.length){ bankProgressStep2(finalPlan, entries, bankItems); return; }
+    // P-193: o progresso de casa troca o que veio da AULA (bankSeed vira null); guarda uma cópia para devolver se a gravação não for confirmada.
+    const fromClass = finalPlan.enter.filter(x => x.card.bankSeed).map(x => ({ card: x.card, snap: Object.assign({}, x.card) }));
     finalPlan.enter.forEach(x => bankProgressSeed(x.card, x.entry));
     // P-173: `semRecarregar` impede que a recusa por campo vitalício (aba velha) dispare o loadState(), que apagaria o STATE da tela.
     try { await saveState({ semRecarregar: true }); } catch (e) { /* confere abaixo */ }
     // P-074: só diz "Pronto" e marca a data com a gravação confirmada no servidor.
-    if (!(await bankProgressVerifySaved(finalPlan))){ bankProgressStep1(t('progImp.errSave')); return; }
+    if (!(await bankProgressVerifySaved(finalPlan))){
+      fromClass.forEach(b => { Object.keys(b.card).forEach(k => { if (!(k in b.snap)) delete b.card[k]; }); Object.assign(b.card, b.snap); });
+      bankProgressStep1(t('progImp.errSave')); return;
+    }
     bankProgressMarkImported();
     if (typeof renderReviewModeSelect === 'function') { try { renderReviewModeSelect(); } catch (e) {} }
     bankProgressSendSeen(finalPlan); // 185: sem esperar; falha não trava o "Pronto" (colar o código de novo reenvia, a gravação não soma)

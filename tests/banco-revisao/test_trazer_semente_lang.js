@@ -19,14 +19,14 @@ const L0 = 1000; // aula antiga
 const seeded = id => ({ id, rowId: Number(id.slice(1)), origin: 'teacher', state: 'review', reps: 2, lastReview: L0, due: L0 + 86400000, stability: 2, bankSeed: { lastReview: L0, reps: 2 } });
 
 // serverData() devolve a linha de progress; saveImpl(opts) simula o saveState.
-async function run({ stateCards, serverData, saveImpl }) {
-  const ev = { saves: [], loads: 0, msgs: [] };
+async function run({ stateCards, serverData, saveImpl, bankData, codeStr }) {
+  const ev = { saves: [], loads: 0, msgs: [], sent: [] };
   const handlers = {}; let html = '';
   const box = {
     set innerHTML(v) { html = v; for (const k of Object.keys(handlers)) delete handlers[k]; const m = /class="bpd-err" role="alert">([^<]*)</.exec(v); if (m) ev.msgs.push(m[1]); },
     get innerHTML() { return html; },
     querySelector(sel) {
-      if (sel === '.bpd-code') return { value: code };
+      if (sel === '.bpd-code') return { value: codeStr || code };
       const a = /data-a="(\w+)"/.exec(sel); if (!a || !html.includes('data-a="' + a[1] + '"')) return null;
       return { disabled: false, addEventListener: (_, fn) => { handlers[a[1]] = fn; } };
     },
@@ -41,7 +41,10 @@ async function run({ stateCards, serverData, saveImpl }) {
     loadState: async () => { ev.loads++; },
     saveState: async opts => { ev.saves.push(opts || null); if (saveImpl) saveImpl(ctx, opts); },
     supabaseClient: {
-      rpc: async () => ({ data: bank, error: null }),
+      rpc: async (name, args) => {
+        if (name === 'log_my_bank_brought') { ev.sent.push(args.p_items.length); return { data: args.p_items.length, error: null }; } // P-190/P-197: o que o servidor de mentira recebeu, lote a lote
+        return { data: bankData || bank, error: null };
+      },
       from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { data: serverData() }, error: null }) }) }) }),
     },
   });
@@ -51,8 +54,10 @@ async function run({ stateCards, serverData, saveImpl }) {
   vm.runInContext('bankProgressStep1()', ctx);
   await handlers.check();
   const afterCheck = html;
+  ev.sentAtCheck = ev.sent.length;
   let afterGo = null;
   if (handlers.go) { await handlers.go(); afterGo = html; }
+  await new Promise(r => setTimeout(r, 30)); // o envio da contagem não é esperado pelo "Pronto": deixa os lotes terminarem
   return { ev, afterCheck, afterGo, state: ctx.STATE };
 }
 
@@ -99,11 +104,43 @@ async function run({ stateCards, serverData, saveImpl }) {
     check('P-173 controle: gravação confirmada deixa o cartão semeado e fecha com a tela de pronto', a.state === 'review' && a.reps === 3 && /progImp.doneTitle/.test(r.afterGo || ''), r.afterGo);
   }
 
+  // ---- P-190: só a confirmação envia a contagem (a conferência sozinha nunca manda) ----
+  {
+    const a = card('t1', 1);
+    a.state = 'review'; a.reps = 4; a.lastReview = 5; // já tem histórico no site: nada entra, mas o código traz "visto 4 vezes"
+    const r = await run({ stateCards: [a], serverData: () => ({ frances: { cards: [{ id: 't1', state: 'review', reps: 4, lastReview: 5 }] } }) });
+    check('P-190: sem nenhum item entrando a conferência não envia a contagem', /<b class="is-ok">0<\/b>/.test(r.afterCheck) && r.ev.sent.length === 0, { sent: r.ev.sent });
+  }
+  {
+    const a = card('t1', 1), b = card('t2', 2);
+    const store = { frances: { cards: [] } };
+    const r = await run({ stateCards: [a, b], serverData: () => store, saveImpl: ctx => { store.frances.cards = ctx.STATE.cards.map(c => JSON.parse(JSON.stringify(c))); } });
+    check('P-190: antes do clique em Trazer nada foi enviado; depois do clique saem os 2 itens', r.ev.sentAtCheck === 0 && r.ev.sent.join() === '2', { noCheck: r.ev.sentAtCheck, sent: r.ev.sent });
+  }
+
+  // ---- P-197: mais de 500 itens vão em lotes, nada some ----
+  {
+    const N = 1200, cards = [], items = [], entries = [];
+    for (let i = 1; i <= N; i++) { cards.push(card('c' + i, i)); items.push({ teacher_flashcard_id: i, import_key: 'k' + i, question: 'q' + i, answer: 'a' + i }); entries.push(['k' + i, 3, '2099-01-09', 2]); }
+    const store = { frances: { cards: [] } };
+    const r = await run({ stateCards: cards, bankData: items, codeStr: enc({ v: 1, t: Date.now(), e: entries }), serverData: () => store, saveImpl: ctx => { store.frances.cards = ctx.STATE.cards.map(c => ({ id: c.id, state: c.state, reps: c.reps })); } });
+    check('P-197: 1200 itens saem em lotes de no máximo 500 (500 + 500 + 200)', r.ev.sent.join() === '500,500,200', r.ev.sent);
+  }
+
+  // ---- P-193: gravação não confirmada devolve o progresso da AULA (bankSeed) ----
+  {
+    const t1 = seeded('t1'), antes = JSON.parse(JSON.stringify(t1));
+    const r = await run({ stateCards: [t1], serverData: () => ({ frances: { cards: [] } }), saveImpl: () => { /* recusado: nada gravado */ } });
+    check('P-193: a gravação falhou (errSave)', r.ev.msgs.includes('progImp.errSave'), r.ev.msgs);
+    check('P-193: o cartão volta ao que era (bankSeed, estado, datas e repetições da aula)', JSON.stringify(t1) === JSON.stringify(antes) && !!t1.bankSeed, { t1, antes });
+    check('P-193: com a gravação não confirmada nada é enviado ao Banco', r.ev.sent.length === 0, r.ev.sent);
+  }
+
   // ---- Código: a recusa por campo vitalício respeita semRecarregar ----
   const stale = /campo vitalício[\s\S]{0,900}?\n\s*(if \(!\(opts && opts\.semRecarregar\)\) )?loadState\(\);/.exec(authSrc);
   check('auth.js: loadState() da recusa por campo vitalício só roda sem semRecarregar', !!(stale && stale[1]), stale && stale[0].slice(-120));
   check('auth.js: saveState aceita opts', /async function saveState\(opts\)/.test(authSrc));
 
-  console.log(`trazer progresso (P-172/P-173): ${passed}/${passed + failed} verificações${failed ? ' — ' + failed + ' FALHAS' : ' — OK'}`);
+  console.log(`trazer progresso (P-172 a P-197): ${passed}/${passed + failed} verificações${failed ? ' — ' + failed + ' FALHAS' : ' — OK'}`);
   process.exit(failed ? 1 : 0);
 })();

@@ -227,6 +227,37 @@ Prévia: `docs/movimento-banco-revisao-previa.html`. Tudo em `shared/` (vale par
 - Giro do cartão do Modo aula: a Brune escolheu manter como estava (190 + 260 ms). Reduzir movimento: nada anima.
 - Teste: `tests/animacoes/test_movimento_banco_revisao.js` (36/36).
 
+## Décima primeira leva: Mural, Meus cartões, barra da lição e menus de abas (2026-12-24)
+
+Prévias "Mural, Meus cartões, barra da lição e Aulas da professora" e "destaque que desliza nos menus de abas" (artifacts privados).
+Decisões da autora: "Aprovo tudo com mural A" (recado novo mostrado de novo para a professora e para a aluna) e, para os menus, "Opção B,
+nas seis famílias que você recomendou". Tudo grátis; só visual, sem janela de novidades. Vale para fr, zh e pt.
+
+- **Mural** (`shared/mural.js`, mesma tela para professora e aluna): ao publicar, o recado novo desce no topo (`mov-item-novo`, REVELAR) e os
+  que já estavam deslizam para dar lugar (FLIP); a lista antiga fica à vista até a nova chegar (sem o "Carregando" no meio). Abrir não anima.
+- **Meus cartões** (`shared/my-flashcards.js`): o cartão criado desce no topo com o fundo tingido da marca que desbota numa CENA
+  (`mov-item-novo-luz`), os outros deslizam e o número de "Ativos" pula (`movPularNumero`). As linhas ganharam `data-own-id`.
+- **Barra da lição** (só a do topo da lição, `#step-progress-fill`): ao chegar a 100% de menos, depois de encher, brilho e pulinho uma vez
+  (`mov-barra-cheia`, CENA); já cheia, não repete. As barras dos Desafios, Ditados e Revisão (`shared/activity-focus.js`) ficaram de fora.
+- **Menus de abas** (peça única por delegação em `shared/movimento.js`, nenhum menu chama nada): o destaque (pílula ou sublinhado) desliza
+  da aba antiga até a escolhida em `--mov-revelar-janela`; o conteúdo antigo sai para o lado oposto (cópia de desenho, 0,15 s, 24 px) e o novo
+  entra do lado da aba (0,3 s, 64 px). Famílias: `.deck-topbar` (Aulas da professora e da aluna, painéis Admin, Professora e Aluno, subabas de
+  Cartões), `.leaderboard-tabs` (Perfil, Progresso, Metas, Amigos, Ranking), `.conj-modes`, `.p-abas` (Analytics), `.rb-tabs` (Banco) e
+  `.side-ranking-tabs`. Fora: barra de baixo e abas do topo, menu lateral, "Mais", bandeiras e a barra da Revisão (botões de ação).
+  A peça acha o menu à vista pela mesma classe e o mesmo `aria-label` (menu redesenhado, que some e volta depois da rede, ou outro na tela
+  nova do Perfil); sem a cópia quando o lugar antigo sumiu ou a troca demorou (Perfil, Ranking). As Aulas da aluna deixaram o `movDeslizar`
+  próprio da troca Lista | Calendário (o mês e o dia continuam).
+- Guia do Design System: quatro peças com demonstração e GIF (`abas`, `mural`, `meus-cartoes`, `barra-licao`) e `aulas.gif` regravado (agora
+  com a peça comum). O gravador (`scripts/movimento-gifs.js`) passou a pausar no zero também o que nasce no quadro seguinte ao clique.
+- A cópia do conteúdo que sai é só desenho: cada elemento leva o estilo já calculado e perde classe, id, `data-*` e `aria-*` (sem isso, a
+  regressão achou dois ⋯ iguais no Banco nos 0,15 s da saída). O que entra de lado fica recortado no próprio quadro do conteúdo
+  (`overflow-x: clip`, folga de 8 px), não na página: antes, o painel da professora e o Analytics mediam a página 48 a 56 px mais larga
+  que a tela durante a troca.
+- Guarda: `tests/animacoes/test_mural_cartoes_abas.js` (novo; Mural da professora e da aluna, Meus cartões, barra, sete casos de menu, nada
+  sobra depois da troca, cópia sem classe nem marcação, página sem ficar mais larga durante a troca, "menos movimento", fr, zh e pt em 375,
+  430 e 1280 px): 202/202. `tests/animacoes/test_tres_telas.js` atualizado
+  (as verificações da troca Lista | Calendário agora conferem a peça comum: destaque, cópia que sai e calendário que entra): 185/185.
+
 ## Décima leva: cadastro, Aulas da aluna e sugestões de amigos (2026-12-19)
 
 Prévia "animação no cadastro, nas Aulas e nas sugestões de amigos" (artifact privado, telas de verdade capturadas). Decisão da autora:
@@ -250,6 +281,13 @@ sem janela de novidades. Vale para fr, zh e pt (o cadastro fica na página de en
   `sugestoes-amigos` em `shared/painel/movimento-gifs/`).
 - Guarda: `tests/animacoes/test_tres_telas.js` (cadastro em 375, 430 e 1280 px; Aulas e sugestões em fr, zh e pt; "menos movimento";
   sem rolagem de lado): 180/180.
+- **Publicado pelo PR #726** (2026-12-21): a publicação terminou verde e o site ao vivo foi conferido (cadastro no tamanho de celular: a barra
+  anda e o passo 2 entra pela direita, sem erro; `movimento.js` publicado com as peças novas; GIFs no ar).
+- **P-188** (revisão diária, 2026-12-21): tocar numa opção já desativada (questão reaberta) acendia de novo a luz do acerto. O vigia de cliques
+  de `shared/movimento.js` agora ignora opção com `.disabled`, `disabled` ou `aria-disabled="true"`; o acerto normal continua animando (a lição
+  só desativa as opções depois do clique). Guarda: 2 verificações novas em `tests/animacoes/test_sete_lugares.js` (151/151).
+- Gaveta de compartilhar (`shared/compartilhar.css`, de outra conversa): o fechamento usava `150ms` solto e deixava `tests/animacoes/test_duracoes.js`
+  vermelho na `main`; passou a `var(--mov-menu-fecha, 150ms)` (mesmo tempo). 9/9; `tests/compartilhar/` 104/104.
 
 ## Nona leva: mais sete lugares (2026-12-17)
 

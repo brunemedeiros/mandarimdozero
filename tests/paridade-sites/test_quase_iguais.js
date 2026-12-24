@@ -15,6 +15,13 @@ const SITES = (process.env.SITES || 'fr,zh').split(',');
 // 1) "Ver resultado" da unidade de gramática depois de um Ponto de verificação com erros (lessonRecapItems sem vocab).
 // (A outra correção, a tradução da lacuna da Revisão escapada no fr, não muda nada nas cenas: o conteúdo de teste não
 // tem HTML. As duas são conferidas em tests/paridade-sites/test_correcoes_5d.js.)
+// Cópia, para a REF, das duas funções novas de shared/core/revisao-cartoes.js (lidas do arquivo de produção, nunca copiadas à mão).
+const CORRECAO_CAMPOS_TRILHA = (() => {
+  const txt = fs.readFileSync(path.join(ROOT, 'shared/core/revisao-cartoes.js'), 'utf8');
+  const ini = txt.indexOf('function setStudyNoteFieldTexts('), fim = txt.indexOf('\n}\n', txt.indexOf('function studyPhraseCardSource('));
+  if (ini < 0 || fim < 0) throw new Error('funções do cartão da trilha não encontradas em shared/core/revisao-cartoes.js');
+  return txt.slice(ini, fim + 3) + '\n';
+})();
 const CORRECOES = [
   ['shared/core/exercicios-licao.js', '    .map(i => u.vocab[i])\n', '    .map(i => (u.vocab || [])[i])\n'],
   // Reforço de "Errei" (2026-11-06, caso da Rachel; tests/banco-revisao-limites/): no máximo UM reforço por cartão na sessão (antes o cartão
@@ -23,6 +30,23 @@ const CORRECOES = [
     '    if (!STATE.reviewRequeued) STATE.reviewRequeued = {};\n    if (remaining >= 3 && !STATE.reviewRequeued[card.id]){ STATE.reviewQueue.push(card); STATE.reviewRequeued[card.id] = true; }\n'],
   ['shared/core/revisao-decks.js', '  STATE.reviewSessionStartedAt = Date.now();\n  STATE.reviewCardState = null;\n  renderReviewView();\n}',
     '  STATE.reviewSessionStartedAt = Date.now();\n  STATE.reviewCardState = null;\n  STATE.reviewRequeued = {};\n  renderReviewView();\n}'],
+  // Cartão da trilha no idioma do site (2026-12-19, pedido da dona; tests/i18n/test_content_en.js e test_content_zh_en.js): no site em
+  // inglês a Revisão mostrava a tradução em português ("olá / bom dia"), porque refreshStudyCardTexts só atualizava `back_trans`, que a
+  // tela não lê mais; agora atualiza também o texto dos Fields da Note (setStudyNoteFieldTexts em shared/core/revisao-cartoes.js).
+  // Mudança de propósito nas cenas em inglês da Revisão: o mesmo conserto entra na REF (fr e zh, onde a função ainda morava).
+  ...['fr/app.js', 'zh/app.js'].flatMap(arq => [
+    [arq, 'function refreshStudyCardTexts(){\n', CORRECAO_CAMPOS_TRILHA + 'function refreshStudyCardTexts(){\n'],
+    [arq, '    if (u && c.vocabIdx == null && c.gateVocabIdx != null){ c.unitTitle = studyPhraseCardTitle(u.title); return; }\n',
+      '    if (u && c.vocabIdx == null && c.gateVocabIdx != null){ c.unitTitle = studyPhraseCardTitle(u.title); setStudyNoteFieldTexts(c, studyPhraseCardSource(c)); return; }\n'],
+    [arq, '    c.back_trans = u.vocab[c.vocabIdx].t;\n    c.unitTitle = u.title;\n',
+      '    c.back_trans = u.vocab[c.vocabIdx].t;\n    c.unitTitle = u.title;\n    setStudyNoteFieldTexts(c, u.vocab[c.vocabIdx]);\n'],
+  ]),
+  // Nome nos cartões da trilha (2026-12-24, pedido da dona; tests/placeholders/test_playwright.js): o cartão "Na frase" da Revisão mostrava
+  // "Je m'appelle {nome}." cru, porque applyProfilePlaceholders só trocava o nome em UNITS e a Revisão lê a cópia nos Fields da Note.
+  // Mudança de propósito nas cenas desse cartão (pt-BR e en): o mesmo trecho, lido do arquivo de produção, entra na REF.
+  ['shared/profile-placeholders.js', '  walkProfilePlaceholders(UNITS, ctx, 0);\n  return ctx;\n',
+    (() => { const t = fs.readFileSync(path.join(ROOT, 'shared/profile-placeholders.js'), 'utf8'); const i = t.indexOf('  walkProfilePlaceholders(UNITS, ctx, 0);\n');
+      const f = t.indexOf('  return ctx;\n', i); if (i < 0 || f < 0) throw new Error('trecho do nome nos cartões não encontrado'); return t.slice(i, f) + '  return ctx;\n'; })()],
 ];
 let passed = 0, failed = 0;
 const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FALHOU:', n, x !== undefined ? String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 900) : ''); } };

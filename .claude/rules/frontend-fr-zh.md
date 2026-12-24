@@ -109,6 +109,10 @@ paths:
 - **Botão desativado** (decisão da autora, 2026-11-27): cinza sólido `var(--disabled-fill)` + texto `var(--on-disabled-fill)`, nunca
   transparência. Botão que só depende de marcar uma caixinha fica LIGADO e, ao tocar, explica o que falta e marca a caixinha em vermelho;
   ação sem volta (Excluir conta, Recomeçar) fica desativada com uma linha `.btn-motivo` embaixo. Texto de erro: `--error-red-text`. `docs/historico/40-*`.
+- **Menus de abas** (autora, 2026-12-24, opção B): o destaque desliza e o conteúdo troca por uma peça única de `shared/movimento.js`, por
+  delegação, nos menus `.deck-topbar`, `.leaderboard-tabs`, `.conj-modes`, `.p-abas`, `.rb-tabs` e `.side-ranking-tabs` (aba escolhida = `.is-active`,
+  `.active`, `aria-selected`, `aria-current` ou `aria-pressed`). Menu novo de abas usa uma dessas classes e nunca anima a troca por conta própria;
+  família nova entra em `MOV_ABAS_MENUS`. Guarda: `tests/animacoes/test_mural_cartoes_abas.js`; peça e GIF no guia do Design System (Movimento).
 - Enter dentro de campo de resposta pertence ao campo (não aciona o atalho global de "Continuar").
 - Ícones: emoji escrito no texto vira desenho do Fluent por `shared/emoji-icons.js`. Emoji novo precisa entrar no MAP de lá
   e ter o SVG em `shared/icons/fluent/` (senão aparece o emoji do aparelho). Ícone de menu = `<img class="tab-icon" ...>`.
