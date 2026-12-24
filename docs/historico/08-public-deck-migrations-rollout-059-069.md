@@ -810,3 +810,19 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
   Sobrou o aviso 62 do Mural, da aula 731 (sem comentários, escondido porque a aula não existe); a 1222 tem o próprio aviso. Com a 184,
   apagar uma aula leva o aviso junto.
 
+
+## 186_daily_goal_days (aba Metas, "Minha jornada de aprendizado": registro do dia e semana 7/7 por curso, 2026-12-24)
+
+- Plano v3 aprovado pela autora em 2026-12-23: `docs/metas-jornada-plano.md` (seções 3, 7, 12 e 13). Arquivo `shared/supabase_migrations/186_daily_goal_days.sql`
+  (md5 `013b23f5e72ae32e647ab9ae4da09fab`, igual ao testado no Postgres local); desfazer: `186_daily_goal_days_rollback.sql` (tem DROP: SQL Editor; NÃO aplicado).
+- Cria `daily_goal_days` e `goal_week_celebrations` (RLS ligada, só leitura das próprias linhas, ninguém grava direto) e as funções
+  `record_daily_goal` e `claim_goal_week` (`security definer`, `search_path = public, pg_temp`, só `authenticated`; `anon` não executa).
+- **Staging**: autorizada pela autora em 2026-12-24 ("exclusivamente no ambiente Staging"); aplicada pelo MCP, versão `20261224023724`.
+  Antes: a última era a 185 e nenhum objeto com esses nomes existia (79 tabelas, 337 funções); depois: 81 e 339.
+  Testes no Staging: `test_daily_goal.sql` 15/15 (versão que termina com RAISE, nada gravado; a 1ª rodada deu 14/15 por erro DO TESTE:
+  o B7 limpava só `request.jwt.claim.sub`, e o `auth.uid()` do Supabase também lê `request.jwt.claims`; teste corrigido, local e Staging 15/15);
+  `idor_staging.sql` `IDOR_OK passou=98` (eram 90; +8 das 2 tabelas novas); `staging_concorrencia.js` (novo, R1 a R13 pela internet,
+  dois logins da mesma conta) 11/11 testes, 10 rodadas cada; `get_advisors`: só o aviso esperado de função `security definer` executável
+  por `authenticated` (mesmo caso de outras 160 funções), nada de desempenho. Contas `zz-metas-a|b@example.invalid` criadas por SQL (só o hash
+  da senha foi ao banco) e apagadas no fim: 0 contas, 0 linhas nas 2 tabelas.
+- **Produção**: NÃO aplicada (sem autorização). Fica para antes do merge do site da aba Metas.

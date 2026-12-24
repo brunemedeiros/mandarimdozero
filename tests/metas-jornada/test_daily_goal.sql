@@ -122,7 +122,10 @@ begin
   if n = 0 then ok := ok + 1; else falhou := falhou + 1; falhas := falhas || ' B8b'; end if;
 
   -- B7: visitante (anon) não executa as funções nem lê a tabela
+  -- Limpar os DOIS lugares de onde o auth.uid() do Supabase lê a conta (claim.sub e claims->>'sub'): no Staging, com só o
+  -- primeiro limpo, a conta B do passo anterior continuava "logada" (achado ao aplicar no Staging, 2026-12-24).
   perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('request.jwt.claims', '', true);
   execute 'set local role anon';
   declare recusas int := 0;
   begin
