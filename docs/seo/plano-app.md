@@ -107,6 +107,10 @@ Tudo aqui é **grátis**; não é recurso de aluno, então não existe parte Pre
   `/teste-de-nivelamento-pt/` (feito na etapa A). A dona perguntou por que a Sobre e os testes: os testes são o único conteúdo
   público útil (gente procura "teste de nível de francês"); a Sobre explica ao Google o que é o site. Confirmado (2026-12-12): ela
   manteria só a inicial e os idiomas, mas aceitou a lista porque as outras não atrapalham.
+  **Mudança em 2026-12-24 (dona):** `/fr/`, `/zh/` e `/pt/` saíram do sitemap. O app pede login, então o Google só vê a tela de
+  entrar (no Search Console as três estavam em "Rastreada, mas não indexada"). Os idiomas voltam ao Google pelas páginas de venda,
+  com os endereços confirmados pela dona: `/aprender-frances/`, `/aprender-mandarim/` e `/en/learn-french/`, `/en/learn-chinese/`,
+  `/en/learn-portuguese/` (sem `/pt/` na frente; sobrevivem ao endereço único do app, ver `docs/seo/enderecos-app-levantamento.md`).
 - **D2. Robôs de IA**: continuam liberados (igual a hoje; robots.txt sem bloqueio).
 - **D3. Títulos**: padrão único (a dona notou que o do francês era o único diferente; não havia motivo):
   - `/fr/`: "Aprenda francês online · Prof. Brune"
