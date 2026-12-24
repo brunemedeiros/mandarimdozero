@@ -216,3 +216,9 @@ Decisões da dona sobre a prévia do francês (2026-12-24):
 - Balão do celular do topo retirado (não conversava com a tela).
 - **Capturas sempre em dia:** depois que a página inicial e as páginas de venda forem aprovadas, toda mudança numa área do app
   que aparece nas fotos dessas páginas atualiza a captura no mesmo PR (pt e en).
+- Preços para a comparação do "Quem preparou o curso" (pesquisa de 2026-12-24, faixas aproximadas, mudam por loja e promoção):
+  apps por ano nos EUA: Victor AI ~US$ 50, Busuu ~US$ 73, Duolingo Super ~US$ 84 a 120, Babbel ~US$ 107, LingQ ~US$ 120;
+  no Brasil: Duolingo Super ~R$ 144 a 150, Busuu ~R$ 225 (dado antigo), Babbel ~R$ 206 a 287. Curso presencial de francês:
+  Aliança Francesa de Maceió R$ 310 a 325 por mês (2026), Grande ABC 8 parcelas de R$ 333,75; Rio, semestre R$ 5.313 (tabela 2025).
+  Conferir de novo antes de publicar e não citar marcas na página (propaganda comparativa precisa de prova).
+- A etiqueta do curso na página em inglês passa de "Beta" para "New" (dona, 2026-12-24). Dentro do app ainda aparece "beta".
