@@ -3,6 +3,16 @@
 Levantamento só de leitura, 2026-12-19 (branch `claude/determined-wright-17mnv8`, commit `01b21144`). Nada foi mudado no código. Onde está escrito
 "não conferido", a informação não foi verificada no código nem ao vivo.
 
+## Decisões da dona depois do levantamento (2026-12-21 a 2026-12-24)
+
+- **C (endereço único do app) é o objetivo**, mas não para agora. Agora fica A (item 3 da seção 4).
+- **Rotas do app em inglês** (item 4 da seção 4, aceito em 2026-12-24): a trilha escreve `#/timeline` e a Conjugação `#/conjugation`;
+  os nomes antigos (nada depois do `#`, `#/conjugaison`) continuam abrindo a mesma tela. Só o endereço mudou: o nome interno das abas
+  (`path`, `conjugaison`) é o mesmo, então o GA4 (que conta `/fr/<aba interna>`), o progresso e os relatórios não mudam. Código em
+  `shared/router.js` (`ROUTE_URL_NAMES`), guarda `tests/rotas-ingles/`.
+- **Em aberto:** endereço das páginas de venda. A dona perguntou por que não `/pt/aprender-frances` + `/en/learn-french` (padrão Busuu:
+  prefixo = língua de quem lê). Hoje `/pt/` é o app do curso de português; ver a resposta e a escolha dela antes de criar essas páginas.
+
 Pergunta da dona: onde ficam as páginas de venda de cada curso (para o Google) e se o app de estudo muda de endereço.
 
 - **A.** `/fr/`, `/zh/` e `/pt/` continuam sendo o app; as páginas de venda ganham endereço próprio (ex.: `/aprender-frances/`, `/en/learn-french/`).
