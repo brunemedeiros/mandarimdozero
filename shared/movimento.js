@@ -520,3 +520,268 @@ function movSairDaFila(card, depois){
   card.classList.add('mov-sai-da-fila');
   setTimeout(fim, movMs('--mov-menu-fecha', 150) + movMs('--mov-revelar-janela', 300) + 30);
 }
+
+/* ==========================================================================
+   Mural, Meus cartões e barra da lição (autora, 2026-12-24; prévia "Mural, Meus cartões, barra da lição e Aulas da
+   professora", Mural na opção A). Desenho em movimento.css. Só visual: sem janela de novidades. Registro: docs/historico/38-animacoes.md.
+   ========================================================================== */
+// Lista que ganha um item novo (recado no Mural, cartão em "Meus cartões"): movListaAntes guarda onde cada item estava (pela
+// chave, ex.: data-post-id) ANTES de a lista ser desenhada de novo; movListaDepois, logo depois de desenhar, faz os que já
+// estavam deslizarem do lugar antigo até o novo e o item novo (chave que não existia) entrar com a classe dada.
+// Devolve os itens novos. Quem pediu menos movimento: movListaAntes devolve null e nada anima.
+function movListaAntes(lista, sel, chave){
+  if (!lista || movCalmo()) return null;
+  const m = new Map();
+  lista.querySelectorAll(sel).forEach(el => { const k = el.getAttribute(chave); if (k != null) m.set(k, el.getBoundingClientRect().top); });
+  return m;
+}
+function movListaDepois(lista, sel, chave, antes, classeNovo){
+  if (!lista || !antes || movCalmo()) return [];
+  const novos = [], dur = movMs('--mov-revelar', 250), curva = movCurva();
+  lista.querySelectorAll(sel).forEach(el => {
+    const k = el.getAttribute(chave);
+    if (!antes.has(k)){ novos.push(el); return; }
+    const d = antes.get(k) - el.getBoundingClientRect().top;
+    if (Math.abs(d) >= 1 && typeof el.animate === 'function') el.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: dur, easing: curva });
+  });
+  // Com a lista toda nova (ex.: a 1ª vez que ela é desenhada), nada é "novo": não pisca tudo.
+  if (antes.size || novos.length === 1) novos.forEach(el => movClassePorUmTempo(el, classeNovo || 'mov-item-novo', movMs('--mov-cena', 1200) + 100));
+  return (antes.size || novos.length === 1) ? novos : [];
+}
+// O número de um rótulo ("Ativos (3)") dá um pulinho: embrulha só os algarismos num <span> (o texto continua igual).
+function movPularNumero(rotulo){
+  if (!rotulo || movCalmo()) return;
+  let alvo = rotulo.querySelector('.mov-num-pula');
+  if (!alvo){
+    const it = document.createTreeWalker(rotulo, NodeFilter.SHOW_TEXT);
+    let no;
+    while ((no = it.nextNode())){
+      const m = /\d+/.exec(no.nodeValue);
+      if (!m) continue;
+      const resto = no.splitText(m.index); resto.splitText(m[0].length);
+      alvo = document.createElement('span'); alvo.className = 'mov-num-pula';
+      resto.replaceWith(alvo); alvo.append(resto);
+      break;
+    }
+  }
+  if (alvo) movClasseUmaVez(alvo, 'mov-numero-pulou');
+}
+// Barra da lição chega a 100%: um brilho passa por ela e ela dá um pulinho, uma vez (CENA). Vale para todo lugar que enche
+// a barra do topo da lição (#step-progress-fill: lição, Ponto de verificação, Teste de Nível), sem mexer em cada um.
+function movVigiarBarraDaLicao(){
+  const fill = document.getElementById('step-progress-fill');
+  if (!fill || fill.__movVigia || typeof MutationObserver !== 'function') return;
+  fill.__movVigia = true;
+  let antes = parseFloat(fill.style.width);
+  new MutationObserver(() => {
+    const agora = parseFloat(fill.style.width);
+    if (agora >= 100 && antes < 100 && fill.getClientRects().length){
+      const track = fill.parentElement;
+      setTimeout(() => { if (parseFloat(fill.style.width) >= 100) movClassePorUmTempo(track, 'mov-barra-cheia', movMs('--mov-cena', 1200) + 50); },
+        movMs('--mov-revelar-janela', 300));
+    }
+    antes = agora;
+  }).observe(fill, { attributes: true, attributeFilter: ['style'] });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', movVigiarBarraDaLicao);
+else movVigiarBarraDaLicao();
+
+/* ==========================================================================
+   Menus de abas: o destaque desliza e o conteúdo troca (autora, 2026-12-24; prévia "destaque que desliza nos menus de abas",
+   opção B, nas seis famílias: .deck-topbar, .leaderboard-tabs, .conj-modes, .p-abas, .rb-tabs, .side-ranking-tabs).
+   Uma peça só, por delegação: nenhum menu precisa chamar nada. No toque numa aba, guarda onde estava o destaque (a aba
+   escolhida) e uma cópia de desenho do conteúdo; quando a aba escolhida MUDA (o menu pode ser o mesmo elemento ou
+   redesenhado), uma peça com o fundo/borda da aba escolhida desliza da aba antiga até a nova (0,3 s), a cópia do conteúdo
+   antigo sai para o outro lado e esmaece (0,15 s) e o conteúdo novo entra do lado da aba escolhida (64 px, 0,3 s).
+   A troca de verdade acontece na hora (teclado, testes e leitor de tela não esperam nada): só o desenho anda.
+   Fora: barra de baixo e abas do topo (trocam a tela inteira), menu lateral, "Mais" e bandeiras (decisão da autora).
+   ========================================================================== */
+const MOV_ABAS_MENUS = '.deck-topbar, .leaderboard-tabs, .conj-modes, .p-abas, .rb-tabs, .side-ranking-tabs';
+const MOV_ABA_ATIVA = '.is-active, .active, [aria-selected="true"], [aria-current="page"], [aria-pressed="true"]';
+function movAbasDoMenu(menu){ return [...menu.children].filter(el => /^(BUTTON|A)$/.test(el.tagName)); }
+function movAbaAtiva(menu){ return movAbasDoMenu(menu).find(el => el.matches(MOV_ABA_ATIVA)) || null; }
+// O conteúdo que a aba troca: os irmãos seguintes do menu que estão à vista (se o menu não tem, os do pai dele).
+function movConteudoDaAba(menu){
+  for (let el = menu, n = 0; el && el.parentElement && n < 2; el = el.parentElement, n++){
+    const irmaos = [];
+    for (let s = el.nextElementSibling; s; s = s.nextElementSibling) if (s.getClientRects().length && !s.classList.contains('mov-aba-copia')) irmaos.push(s);
+    if (irmaos.length) return { pai: el.parentElement, itens: irmaos };
+  }
+  return null;
+}
+function movRetanguloNoMenu(menu, r){
+  const m = menu.getBoundingClientRect();
+  return { x: r.left - m.left - menu.clientLeft + menu.scrollLeft, y: r.top - m.top - menu.clientTop + menu.scrollTop, w: r.width, h: r.height };
+}
+const MOV_ABA_ESTILO = ['backgroundColor', 'backgroundImage', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor',
+  'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderTopStyle', 'borderRightStyle', 'borderBottomStyle',
+  'borderLeftStyle', 'borderRadius', 'boxShadow'];
+// A cópia do conteúdo antigo é só desenho: cada elemento leva o estilo já calculado (cores, medidas, letra) e perde classe, id,
+// data-*, aria-* e afins. Assim nenhuma busca do site ou dos testes (.rb-item, [data-rb], #id) acha um segundo item nos 0,15 s
+// em que ela sai. Partes abaixo da tela ficam de fora; conteúdo grande demais (mais de MOV_COPIA_MAX elementos) fica sem cópia.
+const MOV_COPIA_PROPS = ['display', 'box-sizing', 'width', 'height', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+  'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+  'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
+  'border-top-style', 'border-right-style', 'border-bottom-style', 'border-left-style',
+  'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
+  'border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius',
+  'background-color', 'background-image', 'background-size', 'background-position', 'background-repeat', 'background-clip',
+  'color', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-align', 'text-transform',
+  'text-decoration-line', 'text-decoration-color', 'text-shadow', 'white-space', 'word-break', 'overflow-wrap', 'text-overflow',
+  'overflow-x', 'overflow-y', 'opacity', 'visibility', 'box-shadow', 'transform', 'filter', 'position', 'top', 'right', 'bottom', 'left',
+  'flex-direction', 'flex-wrap', 'justify-content', 'align-items', 'align-content', 'align-self', 'row-gap', 'column-gap',
+  'flex-grow', 'flex-shrink', 'flex-basis', 'order', 'grid-template-columns', 'grid-template-rows',
+  'grid-column-start', 'grid-column-end', 'grid-row-start', 'grid-row-end', 'vertical-align', 'list-style-type',
+  'list-style-position', 'object-fit', 'fill', 'stroke', '-webkit-line-clamp', '-webkit-box-orient'];
+const MOV_COPIA_MAX = 600;
+const MOV_COPIA_TIRAR = /^(id|class|name|for|role|tabindex|title|href|style|data-|aria-|on)/;
+function movCopiaDesenhada(orig, alto){
+  const c = orig.cloneNode(true);
+  const de = [orig, ...orig.querySelectorAll('*')], para = [c, ...c.querySelectorAll('*')];
+  if (de.length > MOV_COPIA_MAX) return null;
+  const fora = [];
+  for (let i = 0; i < de.length; i++){
+    const o = de[i], k = para[i];
+    if (i && o.getBoundingClientRect().top > alto + 40){ fora.push(k); continue; }
+    const cs = getComputedStyle(o);
+    const estilo = MOV_COPIA_PROPS.map(p => { const v = cs.getPropertyValue(p); return v ? `${p}:${v}` : ''; }).filter(Boolean).join(';');
+    [...k.attributes].forEach(a => { if (MOV_COPIA_TIRAR.test(a.name)) k.removeAttribute(a.name); });
+    k.setAttribute('style', estilo);
+  }
+  fora.forEach(k => k.remove());
+  c.classList.add('mov-aba-copia'); c.setAttribute('aria-hidden', 'true'); c.setAttribute('inert', '');
+  return c;
+}
+function movAbaFotografar(menu, aba){
+  if (menu.__movDestaqueFim) menu.__movDestaqueFim(); // toque rápido: a peça anterior sai antes de ler as cores das abas
+  const vista = movConteudoDaAba(menu);
+  if (vista) vista.pai.querySelectorAll(':scope > .mov-aba-copia').forEach(c => c.remove()); // e as cópias que ainda saíam
+  const copias = [];
+  if (vista){
+    const alto = window.innerHeight || 800;
+    vista.itens.forEach(it => {
+      const r = it.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > alto || copias.length >= 6) return;
+      const c = movCopiaDesenhada(it, alto);
+      if (!c) return;
+      copias.push({ c, r, altura: Math.min(r.height, alto - r.top + 40) });
+    });
+  }
+  return { menu, classe: movClasseDoMenu(menu), rotulo: menu.getAttribute('aria-label') || '', indice: movAbasDoMenu(menu).indexOf(aba),
+    rect: aba.getBoundingClientRect(), cor: getComputedStyle(aba).color, vista, copias, quando: Date.now() };
+}
+// O menu de antes pode ter sido redesenhado (ou ser outro, na tela nova, como no Perfil): acha o que está à vista pela mesma
+// classe (sem as marcas de animação mov-*) e o mesmo rótulo.
+function movClasseDoMenu(m){ return [...m.classList].filter(c => !c.startsWith('mov-')).sort().join(' '); }
+function movMenuDeNovo(f){
+  if (f.menu.isConnected && f.menu.getClientRects().length) return f.menu;
+  return [...document.querySelectorAll(MOV_ABAS_MENUS)].find(m => movClasseDoMenu(m) === f.classe && (m.getAttribute('aria-label') || '') === f.rotulo && m.getClientRects().length) || null;
+}
+function movDestaqueDeslizar(menu, f, nova){
+  const dur = movMs('--mov-revelar-janela', 300), curva = movCurva();
+  menu.querySelectorAll(':scope > .mov-destaque').forEach(p => p.remove());
+  // Abas que trocam de cor com transição (botão do Pico, por exemplo) estariam no meio dela: a transição sai até o fim, para ler
+  // as cores finais da aba escolhida e de uma aba comum (de preferência nem a nova nem a antiga).
+  const abas = movAbasDoMenu(menu), velhaAqui = abas[f.indice];
+  const transicao = abas.map(el => el.style.transition);
+  abas.forEach(el => { el.style.transition = 'none'; });
+  const outra = abas.find(el => el !== nova && el !== velhaAqui) || abas.find(el => el !== nova);
+  const csNova = getComputedStyle(nova), csOutra = outra ? getComputedStyle(outra) : null;
+  const peca = document.createElement('span');
+  peca.className = 'mov-destaque'; peca.setAttribute('aria-hidden', 'true');
+  MOV_ABA_ESTILO.forEach(k => { peca.style[k] = csNova[k]; });
+  const posicionado = getComputedStyle(menu).position !== 'static';
+  if (!posicionado) menu.style.position = 'relative';
+  menu.classList.add('mov-destaque-menu');
+  menu.prepend(peca);
+  // A aba nova fica com a cara das outras enquanto a peça chega (a borda dela some; o fundo de todas fica transparente).
+  const borda = {};
+  if (csOutra) ['borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'boxShadow'].forEach(k => { borda[k] = nova.style[k]; nova.style[k] = csOutra[k]; });
+  const de = movRetanguloNoMenu(menu, f.rect), ate = movRetanguloNoMenu(menu, nova.getBoundingClientRect());
+  const pos = (r) => ({ width: r.w + 'px', height: r.h + 'px', transform: `translate(${r.x}px, ${r.y}px)` });
+  Object.assign(peca.style, pos(ate));
+  const a = peca.animate([pos(de), pos(ate)], { duration: dur, easing: curva });
+  if (csOutra) nova.animate([{ color: csOutra.color }, { color: csNova.color }], { duration: dur, easing: 'ease-out' });
+  const velha = movAbasDoMenu(menu)[f.indice];
+  if (velha && velha !== nova) velha.animate([{ color: f.cor }, { color: getComputedStyle(velha).color }], { duration: dur, easing: 'ease-out' });
+  // Termina uma vez só: no fim da animação, pelo relógio (se a animação ficou pausada) ou num toque seguinte antes da hora.
+  let feito = false;
+  const fim = () => {
+    if (feito) return; feito = true;
+    peca.remove(); menu.classList.remove('mov-destaque-menu');
+    if (!posicionado) menu.style.position = '';
+    Object.keys(borda).forEach(k => { nova.style[k] = borda[k]; });
+    // o fundo final entra já, sem transição (lido antes de devolver a transição: senão a aba piscaria de transparente à cor)
+    abas.forEach(el => { getComputedStyle(el).backgroundColor; });
+    abas.forEach((el, i) => { el.style.transition = transicao[i]; });
+    if (menu.__movDestaqueFim === fim) menu.__movDestaqueFim = null;
+  };
+  menu.__movDestaqueFim = fim;
+  a.onfinish = fim; a.oncancel = fim;
+  setTimeout(fim, dur + 100);
+}
+function movConteudoTrocar(f, menu, lado){
+  const sai = movMs('--mov-menu-fecha', 150), entra = movMs('--mov-revelar-janela', 300), curva = movCurva();
+  // A cópia do conteúdo antigo: no mesmo pai (as mesmas regras de CSS), posta por cima do lugar onde estava e sai.
+  // Só quando o lugar antigo ainda está à vista e a troca veio logo (Perfil troca a tela inteira; Ranking espera a rede): senão
+  // o conteúdo novo só entra, sem a cópia.
+  // O pai antigo pode ter sido redesenhado junto com o menu (Banco): aí a cópia vai para o pai novo, no mesmo lugar da tela.
+  const agora = movConteudoDaAba(menu);
+  const paiVelho = f.vista && f.vista.pai && f.vista.pai.isConnected && f.vista.pai.getClientRects().length ? f.vista.pai : null;
+  const paiNovo = !paiVelho && f.menu !== menu && !f.menu.isConnected && agora ? agora.pai : null;
+  const pai = Date.now() - f.quando < 400 ? (paiVelho || paiNovo) : null;
+  const comCopia = !!(pai && f.copias.length);
+  // O que entra de lado (64 px) e a cópia que sai ficam recortados no próprio quadro do conteúdo: a página não fica mais larga
+  // que a tela nem por um instante (no celular não aparece rolagem de lado; scrollWidth não muda).
+  const quadro = (agora && agora.pai) || pai;
+  if (quadro){
+    if (quadro.__movRecorte == null){ quadro.__movRecorte = quadro.style.overflowX; quadro.__movMargem = quadro.style.overflowClipMargin; }
+    quadro.style.overflowX = 'clip'; quadro.style.overflowClipMargin = '8px';
+    clearTimeout(quadro.__movRecorteT);
+    quadro.__movRecorteT = setTimeout(() => { quadro.style.overflowX = quadro.__movRecorte; quadro.style.overflowClipMargin = quadro.__movMargem;
+      quadro.__movRecorte = null; }, (comCopia ? sai : 0) + entra + 100);
+  }
+  if (pai && pai !== quadro){ pai.style.overflowX = 'clip'; setTimeout(() => { pai.style.overflowX = ''; }, sai + 100); }
+  if (comCopia) f.copias.forEach(({ c, r, altura }) => {
+    Object.assign(c.style, { position: 'absolute', top: '0px', left: '0px', width: r.width + 'px', height: altura + 'px', margin: '0',
+      overflow: 'hidden', pointerEvents: 'none', zIndex: '2', boxSizing: 'border-box' });
+    pai.appendChild(c);
+    const rc = c.getBoundingClientRect();
+    c.style.top = (r.top - rc.top) + 'px'; c.style.left = (r.left - rc.left) + 'px';
+    const a = c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${lado * -24}px)` }],
+      { duration: sai, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
+    a.onfinish = () => c.remove();
+    setTimeout(() => c.remove(), sai + 200);
+  });
+  if (agora) agora.itens.forEach(el => {
+    if (el.classList.contains('mov-aba-copia')) return;
+    el.animate([{ opacity: 0, transform: `translateX(${lado * 64}px)` }, { opacity: 1, transform: 'none' }],
+      { duration: entra, delay: comCopia ? sai : 0, easing: curva, fill: 'backwards' });
+  });
+}
+function movAbaTrocou(f){
+  const menu = movMenuDeNovo(f);
+  if (!menu) return false;
+  const nova = movAbaAtiva(menu);
+  if (!nova) return false;
+  const i = movAbasDoMenu(menu).indexOf(nova);
+  if (i === f.indice) return false;
+  const lado = i > f.indice ? 1 : -1;
+  movDestaqueDeslizar(menu, f, nova);
+  movConteudoTrocar(f, menu, lado);
+  return true;
+}
+document.addEventListener('click', (e) => {
+  if (movCalmo() || typeof Element.prototype.animate !== 'function') return;
+  const aba = e.target && e.target.closest ? e.target.closest('button, a') : null;
+  const menu = aba && aba.parentElement;
+  if (!menu || !menu.matches(MOV_ABAS_MENUS) || aba.matches(MOV_ABA_ATIVA)) return;
+  if (menu.querySelector('[data-topbar-decks]')) return; // barra da Revisão: botões de ação (abrem janelas), não abas
+  const antiga = movAbaAtiva(menu);
+  if (!antiga) return;
+  const f = movAbaFotografar(menu, antiga);
+  // Espera a troca: no quadro seguinte ou até ~1,5 s depois (menu que some enquanto busca dados, como o do Ranking).
+  let quadros = 0;
+  const olhar = () => { if (movAbaTrocou(f) || ++quadros > 90) return; requestAnimationFrame(olhar); };
+  requestAnimationFrame(olhar);
+}, true);
