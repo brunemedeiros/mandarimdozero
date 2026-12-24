@@ -98,11 +98,11 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   const mAtiva = sent.find(m => m.to === 'ana@x.test');
   check('e-mail: o link "Parar de receber" (html e texto) aponta para a página do SITE; o cabeçalho de 1 clique continua na função', mAtiva.html.includes('https://app.profbrune.com.br/sair-cartoes/?u=ativa&amp;t=') || mAtiva.html.includes('https://app.profbrune.com.br/sair-cartoes/?u=ativa&t='), mAtiva.html.match(/href="[^"]*sair[^"]*"/));
   check('e-mail: texto puro também leva o link do site', /app\.profbrune\.com\.br\/sair-cartoes\/\?u=ativa&t=[0-9a-f]{64}&l=pt/.test(mAtiva.text));
-  check('e-mail: botão "abrir o site" com UTM cartoes_novos (html e texto)', mAtiva.html.includes('href="https://app.profbrune.com.br/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=cartoes_novos"') && mAtiva.text.includes('?utm_source=email&utm_medium=email&utm_campaign=cartoes_novos'));
+  check('e-mail: botão "abrir o site" com UTM cartoes_novos (html e texto)', mAtiva.html.includes('href="https://app.profbrune.com.br/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=cartoes_novos&amp;utm_content=v2"') && mAtiva.text.includes('?utm_source=email&utm_medium=email&utm_campaign=cartoes_novos&utm_content=v2'));
   const tokAtiva = (/[?&]t=([0-9a-f]{64})/.exec(mAtiva.headers['List-Unsubscribe']) || [])[1];
   const corex = await import(coreSrc);
   check('link de sair do e-mail é assinado com a chave PRÓPRIA (não com a senha do agendamento)', !!tokAtiva && await corex.verifyUnsubscribe(SIGKEY, 'ativa', tokAtiva) === true && await corex.verifyUnsubscribe(SECRET, 'ativa', tokAtiva) === false);
-  check('e-mail da ativa: "novos" com 2 cartões, nome, de remetente certo, texto puro e cabeçalhos de sair em 1 clique', mAtiva.subject === 'Você tem 2 cartões novos da sua professora' && mAtiva.html.includes('Oi, Ana!') && mAtiva.text.length > 20 && mAtiva.from.startsWith('Prof Brune') && mAtiva.headers['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click' && /teacher-cards-digest\?u=ativa&t=[0-9a-f]{64}&l=pt/.test(mAtiva.headers['List-Unsubscribe']), mAtiva.headers);
+  check('e-mail da ativa: "novos" com 2 cartões, nome, de remetente certo, texto puro e cabeçalhos de sair em 1 clique', mAtiva.subject === 'Quantos desses 2 você ainda lembra?' && mAtiva.html.includes('Oi, Ana!') && mAtiva.text.length > 20 && mAtiva.from.startsWith('Prof Brune') && mAtiva.headers['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click' && /teacher-cards-digest\?u=ativa&t=[0-9a-f]{64}&l=pt/.test(mAtiva.headers['List-Unsubscribe']), mAtiva.headers);
   const log = DB.teacher_cards_digest_log;
   check('registro: 1 linha (a ativa), enviada', log.length === 1 && log.every(l => l.status === 'sent' && l.sent_on === today), log);
   r = await run({});
@@ -114,7 +114,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   check('dia seguinte: nada novo: não envia', sent.length === 1 && by(r, 'ativa').skipped === 'nada_a_avisar' && by(r, 'parada').skipped === 'nada_a_avisar', r);
   DB.teacher_flashcards.push({ student_id: 'ativa', teacher_id: T, status: 'active', bank_item_id: 'b', created_at: new Date(Date.now() + 5000).toISOString() });
   r = await run({});
-  check('cartão entregue depois do último e-mail: novo "novos" com 1 cartão', sent.length === 2 && sent[1].subject === 'Você tem 1 cartão novo da sua professora', sent.map(m => m.subject));
+  check('cartão entregue depois do último e-mail: novo "novos" com 1 cartão', sent.length === 2 && sent[1].subject === 'Você ainda lembra do que viu na aula?', sent.map(m => m.subject));
 
   // todos: inclui inglês, sem e-mail e vínculo removido; respeita "parar de receber"
   seed(); DB.teacher_cards_digest_settings[0].mode = 'todos';
@@ -122,7 +122,7 @@ const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FA
   r = await run({});
   check('modo todos: quem desligou não recebe; sem e-mail e vínculo removido ficam de fora', by(r, 'ativa').skipped === 'desligou' && by(r, 'semmail').skipped === 'sem_email' && !by(r, 'saiu').student, r);
   const bia = sent.find(m => m.to === 'bia@x.test');
-  check('site em inglês: e-mail em inglês, sem português', bia && bia.subject === 'You have 1 new card from your teacher' && !/você|cartão|Revisão/i.test(bia.html.replace(/<style[\s\S]*?<\/style>/, '')) && /&l=en/.test(bia.headers['List-Unsubscribe']), bia && bia.subject);
+  check('site em inglês: e-mail em inglês, sem português', bia && bia.subject === 'Do you still remember what we saw in class?' && !/você|cartão|Revisão/i.test(bia.html.replace(/<style[\s\S]*?<\/style>/, '')) && /&l=en/.test(bia.headers['List-Unsubscribe']), bia && bia.subject);
   check('modo todos: só recebe quem tem cartão novo e não desligou (a desligou e a parada sem cartões novos ficam de fora)', sent.length === 1 && sent[0].to === 'bia@x.test');
 
   // sair: GET só confirma, POST grava; chave própria; link antigo (senha do agendamento) continua valendo
