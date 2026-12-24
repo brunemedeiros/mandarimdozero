@@ -48,6 +48,7 @@
       title: 'Cookies',
       text: 'Este site usa cookies para melhorar a sua experiência e medir as visitas.',
       policy: 'Política de cookies',
+      policyNewTab: 'Política de cookies (abre em nova aba)',
       reject: 'Recusar opcionais',
       accept: 'Aceitar todos',
       prefs: 'Preferências',
@@ -65,6 +66,7 @@
       title: 'Cookies',
       text: 'This site uses cookies to improve your experience and measure visits.',
       policy: 'Cookie policy',
+      policyNewTab: 'Cookie policy (opens in a new tab)',
       reject: 'Reject optional',
       accept: 'Accept all',
       prefs: 'Preferences',
@@ -237,7 +239,7 @@
     return '<div class="cc-pop cc-banner" role="region" aria-label="' + esc(tx('title')) + '">'
       + '<div class="cc-head"><span class="cc-art" aria-hidden="true">📊</span><p class="cc-sub">' + esc(tx('text')) + '</p></div>'
       + '<div class="cc-body">'
-      + '<p class="cc-policy"><a href="' + esc(POLICY_URL + (lang() === 'en' ? '#en' : '')) + '" target="_blank" rel="noopener">' + esc(tx('policy')) + '</a></p>'
+      + '<p class="cc-policy"><a href="' + esc(POLICY_URL + (lang() === 'en' ? '#en' : '')) + '" target="_blank" rel="noopener" aria-label="' + esc(tx('policyNewTab')) + '">' + esc(tx('policy')) + '</a></p>'
       + '<div class="cc-row"><button type="button" class="cc-btn" data-cc="reject">' + esc(tx('reject')) + '</button>'
       + '<button type="button" class="cc-btn cc-main" data-cc="accept">' + esc(tx('accept')) + '</button></div>'
       + '<p class="cc-more"><button type="button" class="cc-link" data-cc="prefs">' + esc(tx('prefs')) + '</button></p>'
@@ -253,7 +255,7 @@
       + '<span class="cc-always">' + esc(tx('necAlways')) + '</span></div></div>'
       + '<div class="cc-card"><label class="cc-cat" for="cc-analytics"><div><p class="cc-cat-t">' + esc(tx('anaTitle')) + '</p><p class="cc-cat-s">' + esc(tx('anaText')) + '</p></div>'
       + '<span class="cc-switch"><input type="checkbox" role="switch" id="cc-analytics"' + (on ? ' checked' : '') + '><span aria-hidden="true"></span></span></label></div>'
-      + '<p class="cc-policy"><a href="' + esc(POLICY_URL + (lang() === 'en' ? '#en' : '')) + '" target="_blank" rel="noopener">' + esc(tx('policy')) + '</a></p>'
+      + '<p class="cc-policy"><a href="' + esc(POLICY_URL + (lang() === 'en' ? '#en' : '')) + '" target="_blank" rel="noopener" aria-label="' + esc(tx('policyNewTab')) + '">' + esc(tx('policy')) + '</a></p>'
       + '<div class="cc-row cc-row3"><button type="button" class="cc-btn" data-cc="reject">' + esc(tx('reject')) + '</button>'
       + '<button type="button" class="cc-btn" data-cc="save">' + esc(tx('save')) + '</button>'
       + '<button type="button" class="cc-btn cc-main" data-cc="accept">' + esc(tx('accept')) + '</button></div>'
