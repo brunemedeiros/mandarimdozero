@@ -6,21 +6,17 @@ quais foram resolvidas, move essas para "Resolvidas" e acrescenta as novas.
 
 Formato de cada linha: `- [P-NNN] [desde DD/MM] [Severo já no ar | Severo corrigir antes de ligar | Médio | Leve] #PR · o problema · onde (arquivo:linha) · como conferir que foi resolvido`
 
-Atualizado em: 24/12
+Atualizado em: 25/12
 
 ## Conversa "Banco de Revisão" · https://claude.ai/code/session_01MbTyCoU1yEuwCeRkWS9maB
+- [P-214] [desde 25/12] [Médio] #746 · a contagem do "Trazer meu progresso" só é enviada no clique em "Trazer" e sem esperar o resultado (erro engolido): se o envio falha, ao colar o código de novo os itens já têm histórico, `enter` fica vazio e não há botão, então a contagem nunca chega; o comentário "colar o código de novo reenvia" deixou de ser verdade · `shared/progresso-trazer.js:229-241` (linha 220 só cria o botão `go` se `plan.enter.length>0`) · resolvido quando houver reenvio (ex.: botão "Enviar contagem" quando `enter`=0 e `matched`>0) ou a autora aceitar e o comentário for corrigido
+- [P-215] [desde 25/12] [Leve] #746 · `rbLoadBrought` busca 100 `item_id` por vez sem paginar; numa turma com mais de 10 membros que trouxeram progresso um lote passa de 1000 linhas e a soma sai menor sem erro · `shared/review-bank.js:77-87` · resolvido quando usar `rbFetchAll` ou lote menor
+- [P-216] [desde 25/12] [Leve] #746 · se a gravação do "Trazer" não é confirmada, só os cartões com `bankSeed` são devolvidos; os outros do `enter` ficam alterados na memória e um `saveState` posterior os grava sem a data de trazido e sem o envio · `shared/progresso-trazer.js:229-241` · resolvido quando restaurar todos os campos mexidos ou a autora aceitar
+- [P-217] [desde 25/12] [Leve] #746 · o plano ainda diz que o envio vai "depois do Pronto e também quando nada entra no agendamento", o que o PR removeu · `docs/banco-revisao-estudo-trazido-plano.md:47` · resolvido quando a frase for corrigida
 - [P-033] [desde 28/11] [Leve] #546 · a 155 copia os motivos antigos mas não passa `teacher_cards_digest_prefs.frequency='semanal'` para `channels.cartoes_professora_semanal`: quem escolheu o semanal entre 26 e 27/11 pode ter perdido a escolha; não conferido na produção (CLAUDE.md diz que as tabelas antigas estão vazias) · `shared/supabase_migrations/155_cards_digest_anonymous_answers.sql:152-155` · resolvido quando a produção confirmar 0 linhas semanais
-- [P-190] [desde 19/12] [Médio] #718 · a contagem é enviada à professora sem a aluna confirmar: em "Conferir", se nenhum item entra no agendamento, `bankProgressSendSeen` já grava (só o "Cancelar" com itens não envia) e a janela não avisa que a professora vê isso · `shared/progresso-trazer.js` (`bankProgressStep2`, `if (!plan.enter.length) bankProgressSendSeen(plan)`), `progImp.safe`/`progImp.intro` em pt-BR e en · resolvido quando o envio só sair no clique dela e a janela disser que a professora vê
-- [P-191] [desde 19/12] [Médio] #718 · "Juntar fichas" (184) e "Mover item" (137) atualizam `bank_student_id` nas outras tabelas mas não em `review_bank_brought`: a caixa "Antes de trazer" e as etiquetas somem da ficha que ficou (dado não se perde) · `shared/review-bank.js:94-96` (leitura por `.eq('bank_student_id')`), `shared/supabase_migrations/184_*.sql:101-103`, `137_*.sql:102-104,147-148` · resolvido quando ler pelos `item_id` ou uma migration nova acompanhar o Juntar/Mover; conferir na produção se há linhas com `bank_student_id` diferente do item (o PR diz 0 linhas em 18/12)
-- [P-192] [desde 19/12] [Médio] #718 · na turma o mesmo item tem uma linha por membro (chave `item_id, student_id`) e o mapa `Object.fromEntries(br.data.map(r => [r.item_id, r.seen_before]))` fica só com uma delas: etiqueta e soma da caixa saem erradas (ex.: 5 e 3 viram 5 ou 3) · `shared/review-bank.js:356` · resolvido quando somar por item e houver teste com turma
-- [P-193] [desde 19/12] [Médio] #718 · o conserto do saveState do P-173 ficou pela metade: `bankProgressSeed` marca os cartões no STATE antes do `saveState({semRecarregar:true})`; se a gravação é recusada (aba velha), aparece "errSave" mas os cartões ficam "já estudados" na tela e, ao colar o código de novo, tudo cai em "Já têm histórico aqui" e não há botão "Trazer" · `shared/progresso-trazer.js` (handler "go") · resolvido quando restaurar os campos se `bankProgressVerifySaved` falhar
 - [P-194] [desde 19/12] [Leve] #718 · o teste de P-173 só confere o comprimento do array do STATE (não pega P-193); `test_185.sql` não cobre turma nem Juntar/Mover; o teste de navegador não cobre o envio no "Conferir" sem itens · `tests/banco-revisao/test_trazer_semente_lang.js:~820`, `tests/banco-revisao-trazido/test_185.sql` · resolvido quando os casos entrarem
 - [P-195] [desde 19/12] [Leve] #718 · o plano admite "a conferir no artifact que `seen` conta toda vez que o item aparece": se contar outra coisa, a professora vê número enganoso (ex.: "180 vezes") · `docs/banco-revisao-estudo-trazido-plano.md` · resolvido quando conferido no artifact
-- [P-196] [desde 19/12] [Leve] #718 · inglês estranho "Before bringing" / "Before bringing: 5 times" (falta o objeto; "Before import" ou "From the old study tool" lê melhor) · `shared/i18n/en-painel.js:1210-1214` · resolvido quando o texto for trocado
-- [P-197] [desde 19/12] [Leve] #718 · `bankProgressSendSeen` faz `slice(0, 500)`: código com mais de 500 itens casados perde o resto sem avisar · `shared/progresso-trazer.js` · resolvido quando enviar em lotes
-- [P-198] [desde 20/12] [Leve] #718 · o plano ainda diz que a mudança ganha janela de novidades, mas a decisão foi "sem janela" · `docs/banco-revisao-estudo-trazido-plano.md` (seção Site) · resolvido quando o texto for corrigido
 - [P-199] [desde 20/12] [Leve] #718 · a linha do "Estado atual" diz "no PR da branch `claude/revisao-diaria-p172-p173`", mas já é o PR #718 mesclado e publicado · `CLAUDE.md` (linha "Estudo antes de trazer") · resolvido quando disser "publicado pelo PR #718 (2026-12-19)"
-- [P-200] [desde 20/12] [Leve] #718 · o painel diz sempre "a aluna" em pt-BR e o inglês diz "her progress", mesmo para alunos homens · `shared/i18n/pt-BR-painel.js` e `shared/i18n/en-painel.js:1210-1214` · resolvido quando o texto usar forma neutra ("quem estudou", "their")
 - [P-210] [desde 23/12] [Severo já no ar] #735 · o texto novo da Política e da Ajuda diz "Não ficam guardadas datas", mas a 185 guarda `brought_at` (data em que a aluna trouxe, atualizada quando o número sobe); promessa de privacidade que o dado não cumpre · `shared/privacy-draft.js` (item "Estudo anterior trazido de fora do site"), `ajuda/textos/politica.html:20`, `shared/supabase_migrations/185_bank_brought_progress.sql:17,65` · resolvido quando o texto disser que guarda a data em que a aluna trouxe (não as datas em que estudou) ou a coluna deixar de existir; avisar o advogado
 - [P-211] [desde 23/12] [Médio] #735 · o texto liga a visão da professora ao "acompanhamento" e ao vínculo ativo, mas a regra de leitura de `review_bank_brought` só pede ser a professora dona (sem `teacher_link_is_active`): fim do vínculo não corta a leitura · `shared/supabase_migrations/185_bank_brought_progress.sql` (policy `review_bank_brought_teacher_select`), `shared/review-bank.js:94` · perguntar à Brune se a professora deve deixar de ver ao fim do vínculo (migration nova) ou se o texto basta
 - [P-212] [desde 23/12] [Leve] #735 · a linha "sem prazo automático, apagado com a conta" do mapa de fluxo não cita que o dado também some se a professora exclui o item do Banco (`on delete cascade` em `item_id`) · `shared/privacy-draft.js` (mapa de fluxo, linha das tabelas do Banco) · resolvido quando a frase citar isso ou a autora aceitar
@@ -59,6 +55,16 @@ Atualizado em: 24/12
 - [P-163] [desde 15/12] [Leve] #689 · a limpeza da Parte 3 apagou a aula 731 (Rachel, 10/12) conferindo só assunto e presença (não `homework`/`notes`/`observations`/`skills`) e descartou a linha do Notion 643 por id fixo; não conferido na produção que a 643 era da "Aula 11 -" e que a aula 1222 manteve o vínculo do Notion · `docs/rollout-sql/2026-12-14-182-e-limpeza-aulas.sql:56-66` · resolvido quando a produção confirmar
 
 ## Conversa "Animações" (#714) · https://claude.ai/code/session_01W7mkF89QiFNr38n6yPKbfj
+- [P-223] [desde 25/12] [Médio] #747 · em "Meus cartões", depois de Salvar o formulário fica na tela com campos preenchidos e botão reativado até a lista recarregar (0,3 a 1 s em rede lenta): um segundo toque cria o cartão repetido e gasta cota; o que a aluna digitar nesse intervalo se perde · `shared/my-flashcards.js:385-388` e `:914` · resolvido quando o botão ficar desabilitado ou o formulário for limpo até o render terminar (Mural tem padrão parecido em `shared/mural.js:354-364`, leve)
+- [P-224] [desde 25/12] [Leve] #747 · a barra da lição não pula se o primeiro valor gravado já é 100%: `parseFloat(fill.style.width)` dá NaN e `antes < 100` fica falso · `shared/movimento.js` (`movVigiarBarraDaLicao`) · resolvido quando tratar NaN como 0
+
+## Conversa "Aula na pessoa errada e Vincular aluno" · https://claude.ai/code/session_01W7mkF6UAWsrJCnTY3YddXY
+- [P-218] [desde 25/12] [Médio] #749 · "Trocar"/lápis só muda o dono da aula e não confere se a pessoa certa já tem aula no mesmo dia e idioma: ela pode ficar com 2 aulas (a do Google sem assunto e a do Notion) e "Aulas feitas" conta em dobro; as próximas leituras não juntam · `shared/supabase_migrations/187_aula_trocar_aluno_e_nomes_ligados.sql:30` (`_class_log_move`) · resolvido quando a troca juntar com a aula do mesmo dia e idioma; conferir na produção se as 4 aulas consertadas em 24/12 ficaram duplicadas
+- [P-219] [desde 25/12] [Médio] #749 · "Trocar" um nome do Notion leva toda aula apontada por `notion_pages.class_log_id`, inclusive a aula do Google verdadeira de quem recebeu por engano (se os dois tinham aula no mesmo dia e idioma); a pessoa certa perde a aula com horário e presença e a tela só diz "N aulas mudam junto" · `187_aula_trocar_aluno_e_nomes_ligados.sql:119-123` · resolvido quando separar a linha do Notion em vez de mover a aula com `google_event_ref` de outra pessoa, ou avisar; conferir na produção se alguma das 4 aulas movidas tem `google_event_ref` de evento do aluno antigo
+- [P-220] [desde 25/12] [Leve] #749 · "Desfazer" e depois "Ligar" na pessoa certa não leva as aulas já gravadas (a janela diz que vão e a lista mostra "→ pessoa certa · 4 aulas" contando pelo nome) · `187_aula_trocar_aluno_e_nomes_ligados.sql:87-88,137-147`, `panel.notion.linkConfirmText` · resolvido quando o Ligar reaplicar as aulas já gravadas ou o texto disser o que acontece
+- [P-221] [desde 25/12] [Leve] #749 · "Trocar" um nome só de idioma (ex.: "Ana · Português" para "Ana · Francês") apaga os comentários do Mural sem pedir confirmação, porque a contagem do `notion_relink_name` só olha aluno ou turma · `187_aula_trocar_aluno_e_nomes_ligados.sql:108-112` · resolvido quando a contagem incluir `l.language_app_key is distinct from p_lang`
+- [P-222] [desde 25/12] [Leve] #749 · a notificação do aluno que recebeu a aula por engano pode sobrar: a busca usa o assunto atual da aula e a notificação guarda o assunto de quando nasceu (se foi editado depois, não bate), embora a Ajuda diga que ela é apagada · `187_aula_trocar_aluno_e_nomes_ligados.sql:19,22-24` · resolvido quando a busca achar a notificação pelo id da aula ou a Ajuda parar de prometer
+- [P-225] [desde 25/12] [Leve] #745 · o aviso novo diz "já é sua aluna" para qualquer conta, inclusive aluno homem · `shared/i18n/pt-BR.js` (`admin.students.alreadyLinkedLang`) e `shared/i18n/en.js` · resolvido quando o texto usar forma neutra ("já tem vínculo com você em {language}")
 
 ## Perguntas para a autora (não são de nenhuma conversa)
 - (03/12) #599: conferir no artifact (versão 83) se a chave de cada item do código `PBP1.` é igual a `review_bank_items.import_key` e se o artifact usa a mesma normalização e o mesmo carimbo (FNV-1a) de `bankProgressNorm`/`bankProgressHash`; senão o casamento pelo texto nunca casa. Também: quando o site `pt` nascer, `pt/index.html` precisa carregar `shared/progresso-trazer.js`.
@@ -67,9 +73,18 @@ Atualizado em: 24/12
 - (01/12) #591: DECIDIDO pela autora em 14/12: "soeur" deve valer como CERTA em todo lugar (hoje já é na Trilha e no "Digite o que ouviu"; falta na Revisão, nos Jogos e na Acentuação). Falta implementar: pedir à conversa do #591 (ver `acentoNoQuase()` e as listas de Quase) e conferir depois.
 - (05/12) #616: perguntar se alguém pode contar na produção quantos cartões têm `bankSeed` no bloco do curso e não em `_lang` (P-091); o Claude da madrugada não tem SQL.
 - (05/12) #603: DECIDIDO pela autora em 14/12: a janela de novidades da aluna deve ESPERAR haver link do Meet ou do caderno (P-095); falta conferir/corrigir no código (shared/novidades.js:75, id `mural-aluna-2026-11`; ver P-155). Política e Meet/caderno (P-093): a autora acha que SIM, precisa de linha; conferido na main em 14/12: a Política (ajuda/textos/politica.html, shared/privacy-draft.js:284-291) JÁ cita o caderno e o Meet numa linha da tabela. Falta: a autora confirmar que o texto basta e avisar o advogado da inclusão.
+- (25/12) Produção tem `186_daily_goal_days` e `188_juntar_aula_da_conta_reler_erro` aplicadas (e o Staging uma `187_juntar_aula_da_conta_reler_erro`), mas a main só tem o arquivo da 187: conferir se os arquivos 186 e 188 estão em PR aberto e se o 188 resolve o P-183 (Juntar com aulas guardadas).
 
 
 ## Resolvidas (ficam 7 dias e saem)
+- [P-190] resolvida em 25/12 · #746 · conferido na main (código e testes)
+- [P-191] resolvida em 25/12 · #746 · conferido na main (código e testes)
+- [P-192] resolvida em 25/12 · #746 · conferido na main (código e testes)
+- [P-193] resolvida em 25/12 · #746 · conferido na main (código e testes)
+- [P-196] resolvida em 25/12 · #746 · conferido na main (código e testes)
+- [P-197] resolvida em 25/12 · #746 · conferido na main (código e testes)
+- [P-198] resolvida em 25/12 · #746 · conferido na main (código e testes)
+- [P-200] resolvida em 25/12 · #746 · conferido na main (código e testes)
 - [P-205] resolvida em 24/12 · #743 · comentário de `shared/trilha-mapa.css` diz que no zh a Revisão do módulo sai cinza quando houver módulos
 - [P-208] resolvida em 24/12 · #743 · decisão final da autora (24/12, na conversa do CSS comum): as guardas viraram obrigatórias; a verificação `campos-estado` passou a rodar `test_sem_repeticao.js` (CSS igual de 30+ linhas no fr e no zh) e `test_gerador.js` (pt/index.html gerado de novo depois de mudar o fr). A anotação "fica como está", feita no mesmo minuto em outra conversa, ficou superada
 - [P-189] resolvida em 23/12 · #735 · Política e Ajuda passaram a citar o Trazer meu progresso (restou a imprecisão das datas: P-210)
@@ -100,93 +115,20 @@ Atualizado em: 24/12
 - [pergunta #693] respondida em 17/12 · cada site tem o próprio manifest (`fr/`, `zh/`, `pt/manifest.json`, scope `./`): são 3 apps separados, o número de um não vai para o ícone dos outros
 - [P-169] [P-170] resolvidas em 17/12 · #693 · trava de busca com falha (`revisao-decks.js:401-403`) e timer cancelado no logout (`:414-418`); `test_numero_no_icone` 37/37
 - [P-166] [P-167] [P-168] resolvidas em 17/12 · #706 · `muralComPainel`, aviso "Carregando" do painel e marca do aparelho só apagada com permissões lidas
-- [P-160] resolvida em 16/12 · #689 · alarme falso: a 182 foi aplicada pelo SQL Editor (não entra no `list_migrations`); `google_calendar_delete_lesson` existe na produção, security definer, `search_path=public`, execute para authenticated, corpo igual ao do repositório (só muda a quebra de linha CRLF); conferido em 15/12
-- [P-137] resolvida em 16/12 · #674 · lê só o servidor, sem loadState (mas ver P-172)
-- [P-146] resolvida em 16/12 · #697 · linha do Estado atual corrigida
-- [P-147] resolvida em 16/12 · #697 · run.sh aplica a 176 e test_145 olha decision_note
-- [P-148] resolvida em 16/12 · #697 e #702 · reposição só na categoria do cartão (teste no navegador 23/23)
-- [P-139] resolvida em 16/12 · #698 · primeiro nome só se a ficha tiver uma palavra
-- [P-140] resolvida em 16/12 · #698 · aviso exige outra ficha ligada ao convite (183)
-- [P-141] resolvida em 16/12 · #698 · botão para dispensar o aviso (`teacher_invite_conflict_dismiss`, 183)
-- [P-149] resolvida em 16/12 · #698 · eventos ordenados no `gcal_ingest` (ver P-174 para o retry)
-- [P-150] resolvida em 16/12 · #698 · `removeStudentLink` confere 1 linha
-- [P-151] resolvida em 16/12 · #698 · oferece todas as candidatas
-- [P-152] resolvida em 16/12 · #698 · Esc só cancela
-- [P-153] resolvida em 16/12 · #698 · test_176 roda depois da 180
-- [P-016] resolvida em 16/12 · #523 · título neutro e `<noscript>` nas duas línguas (html lang ainda pt-BR)
-- [P-142] resolvida em 15/12 · #670 · os arquivos 177 e 178 já estão na main
-- [P-154] resolvida em 15/12 · #684 · erro de rede no login avisa e o bloco de ajuda some ao sair
-- [P-134] resolvida em 15/12 · #684 · `tests/i18n/test_playwright.js` 215/215
-- [P-156] resolvida em 15/12 · #686 · contagem da tag segue os outros filtros
-- [P-157] resolvida em 15/12 · #686 · `test_i18n_unit` 2339/2339
-- [P-158] resolvida em 15/12 · #683 · `test_i18n_unit` 2339/2339
 - [passo manual] resolvida em 14/12 · #598 · a autora confirmou que o texto de `docs/rotina-banco/tarefa-nova-producao.txt` já estava colado na tarefa agendada do Banco
-- [P-159] resolvida em 14/12 · #654 · decisão da autora: deixar o sobrenome antigo no histórico de commits como está (sem reescrever)
-- [P-145] resolvida em 12/12 · #668 · `plano-entrada-neutro.js` tira `blocker` dos dois lados; conjugação 344/344, desafios 2333/2333, ditados 807/807, módulos e níveis 91/91
 - [P-075] [P-074] resolvidas em 11/12 · #644 · a releitura do progresso antes de montar o plano e o "Pronto" só com save conferido (mas ver P-137)
 - [P-079] [P-080] [P-003] [P-027] [P-070] [P-089] resolvidas em 11/12 · #644 (conforme o texto do PR e o ajudante; P-070 deixou uma ponta, ver P-148)
 - [P-117] [P-118] [P-119] resolvidas em 11/12 · #649 · marca `bankEvIds` no cartão e nota mais próxima; `test_semear_aula` 41/41
 - [P-114] [P-115] [P-116] resolvidas em 11/12 · #654 · prévia sem sobrenome, "Editar ficha" oferece a ficha sem conta (ver P-139), cópia assume a aula (180 na produção `20261210180046`); capturas de `previa-novidades/` não abertas
 - [P-120] [P-121] [P-128] [P-129] [P-130] [P-131] resolvidas em 11/12 · #658 · trava, versões anotadas, avisos e `has_permission` (181 na produção `20261210191117`; ver P-140, P-141, P-149, P-150)
-- [P-135] resolvida em 11/12 · #650 · `tests/registro/test_registry.js` 90/90
 - [P-125] [P-126] [P-127] resolvidas em 11/12 · #659 · vínculo que não é português primeiro, histórico corrigido, texto C do /pt sem lição
-- [P-132] resolvida em 11/12 · #657 · a troca da missão espera `CARDS_READY_FOR_MISSIONS`
-- [P-133] resolvida em 11/12 · #664 · Desfazer confere `RBC.sid` e o modo
 - [P-101] [P-102] [P-103] resolvidas em 11/12 · #651 · `i18n:change` chama `syncHanziReviewButton`, sobras removidas, `aria-describedby` no botão do Deck
 - [P-093] [P-094] [P-095] [P-096] [P-097] [P-098] [P-099] resolvidas em 11/12 · #652 · Política cita Meet, atalho filtra idioma, caixas "Invite link" x "Class link (Google Meet)", migration 176_my_class_links_active_link na produção (`20261210112915`; corpo ao vivo não conferido), artigo cita "Salvar alunos"
-- [P-086] resolvida em 10/12 · #634 · "Escrever lembrete" com o português (migration 175 na produção `20261210024056`; teste registro ainda falha por outro motivo, ver P-135)
 - [P-090] [P-091] [P-092] resolvidas em 10/12 · #641 · comparação pelo momento da cópia, marca da aula mantida no empate, nota confirmada contada (`test_semear_aula` 31/31; ver P-117 a P-119)
-- [P-100] resolvida em 10/12 · #637 · `pt/app.js:225` chama `repaintExportForUiLanguage`
 - [P-104] [P-105] resolvidas em 10/12 · #638
-- [P-106] resolvida em 10/12 · #636 · `test_137.sql` usa "Luana T"
-- [P-076] resolvida em 10/12 · #645 · `tests/i18n/test_i18n_unit.js` passa (rc=0)
-- [P-087] resolvida em 05/12 · #603 · as migrations 166_class_links_meet_notebook e 167_teacher_class_links_cover estão na main; produção confere (`20261203135551`, `20261203135556`)
 - [P-004] [P-011] resolvidas em 05/12 · #614 · migration 170 na produção (`20261204135857`) e no Staging (`20261203135735`)
 - [P-010] [P-012] [P-013] [P-014] resolvidas em 05/12 · #614 · nota para idioma sem site, conferência 14/14/14, plano e rodapé UTC
 - [P-068] [P-069] [P-071] [P-063] resolvidas em 05/12 · #620 · chips somem fora da sessão e na tela final, resumo soma as filas (ver P-089), categoria antes do limite
-- [P-061] resolvida em 05/12 · #603 · Enter no combobox sempre faz `preventDefault`
 - [P-072] [P-073] [P-065] resolvidas em 05/12 · #615 · chinês por caractere, fonte só do campo certo, Revisão do nível fica aberta (ver P-104 e P-105)
 - [P-084] [P-088] resolvidas em 05/12 · #616 · semente antes das notas pendentes; CLAUDE.md atualizado (ver P-090)
-- [P-085] resolvida em 05/12 · #616 · `bankSeed` em `PROGRESS_FIELDS` (mas ver P-091)
 - [P-021] [P-022] resolvidas em 05/12 · #604 · cópia fantasma ignorada e rolagem só se a unidade estiver fora da vista
-- [P-082] resolvida em 04/12 · sem PR · `test_quase_iguais.js` voltou a 2770/2770
-- [P-083] resolvida em 04/12 · #612 · arquivo da 168 está na main e o CLAUDE.md cita
-- [P-055] resolvida em 04/12 · #598 · texto do jogo "N de M frases vistas, K certas"
-- [P-056] resolvida em 04/12 · #598 · ✕ do painel de erro com contraste 4,9:1
-- [P-057] resolvida em 04/12 · #598 · chave `games.almost` e `exprMeaningBoxHTML` removidas (conferido na main)
-- [P-058] resolvida em 04/12 · #598 · inglês de "espèce de con" ajustado (aprovação do revisor de conteúdo não conferida)
-- [P-018] resolvida em 04/12 · #605 · conferido no ar que a CSP não bloqueia o GA4
-- [P-007] resolvida em 04/12 · #515 · a página `/aulas/` agora só tem um link para o formulário (nada do Google Forms carrega); `tests/aulas` 66/66
-- [P-038] resolvida em 04/12 · #606 · cinza do botão desativado no guia de estilo; prévia decidida (A)
-- [P-066] resolvida em 04/12 · #610 · comentários de badge_grants seguem a regra da 165
-- [P-030] resolvida em 04/12 · #608 · ajuda do iPhone com alertas negados
-- [P-002] resolvida em 03/12 · sem PR certo · o "Estado atual" do CLAUDE.md já cita a `review-bank-agent` v18
-- [P-067] resolvida em 02/12 · #597 · as 7 chaves `rb.*` do en ganharam o comentário ALTA; `test_i18n_unit` 2336/2339
-- [P-062] resolvida em 02/12 · #593 · o Banco carrega todas as respostas (paginado) para a regra de Erros
-- [P-052] resolvida em 02/12 · #595 · limitação anotada em `sair-lembretes/index.html`
-- [P-053] resolvida em 02/12 · #595 · só `sent` aparece como "Lembrete enviado"
-- [P-054] resolvida em 02/12 · #595 · Política (`ajuda/textos/politica.html`, `shared/privacy-draft.js`) cita o registro de 12 meses
-- [P-009] resolvida em 01/12 · #517 · "Meus alunos" passou a considerar o vínculo da admin em qualquer idioma pela migration `164_admin_overview_mine_any_language` (Staging `20261130032411`, produção `20261130032919`); conferido pelo Claude na main a pedido da autora
-- [P-059] resolvida em 01/12 · #591 · referência do teste atualizada, 1.483.871/1.483.871
-- [P-060] resolvida em 01/12 · #591 · `acentoNoQuase()` cobre as duas formas
-- [P-051] resolvida em 01/12 · sem PR certo · a página já usa "Lembretes para voltar"
-- [P-045] resolvida em 01/12 · #589 · texto "a rodada terminou com alguns erros"
-- [P-046] resolvida em 01/12 · #589 · texto "uma rodada ficou parada"
-- [P-047] resolvida em 01/12 · #588 · a região aria-live nasce vazia
-- [P-048] resolvida em 01/12 · #588 · chave `dcs-seen:<curso>:<conta>`
-- [P-050] resolvida em 01/12 · #592 · a tela só mostra o selo em destaque e a migration 165 está na produção (`20261130215456`); policy não conferida por SQL (só leitura)
-- [P-026] resolvida em 30/11 · #577 · a autora decidiu manter como está (só ela acessa o banco; a página da aluna não promete anonimato)
-- [P-029] resolvida em 30/11 · #577 · a autora é a única conta com papel de professora (conferido na produção)
-- [P-040] resolvida em 30/11 · #578 · a autora confirmou a abertura rápida no celular
-- [P-044] resolvida em 30/11 · #574 · a migration 159 e o teste estão na main e na produção (`20261128173955`)
-- [P-049] resolvida em 30/11 · #562 · esbuild fixado em 0.24.2 no deploy; `test_anki_sob_demanda` 14/14
-- [P-035] resolvida em 29/11 · #554 · a Revisão rápida tira só o atalho do texto da opção
-- [P-032] resolvida em 29/11 · #556 · o botão geral de e-mails mantém o resumo semanal
-- [P-036] resolvida em 29/11 · #558 · Complete a frase nunca com menos de 4 opções
-- [P-037] resolvida em 29/11 · #554 · cópia obsoleta do robô de avisos apagada
-- [P-034] resolvida em 29/11 · #560 · "Ver item" não enche mais a busca
-- [P-039] resolvida em 29/11 · #557 · foto das Missões limpa ao sair da lição
-- [P-023] resolvida em 29/11 · #561 + migration 159 (na produção; ver P-044 sobre o arquivo fora da main)
-- [P-041] resolvida em 29/11 · #559 · extensão segura no Material de apoio (teste 14/14)
-- [P-042] resolvida em 29/11 · #559 · migration 158 limpa pendências OAuth (cron)
-- [P-043] resolvida em 29/11 · #559 · migration 157 (`select public.is_admin()`)
