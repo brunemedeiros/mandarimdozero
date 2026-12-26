@@ -73,7 +73,9 @@ function finishCurrentLesson(u){
     // -- não uma lista genérica dos 3 desafios do dia (essa já tem tela
     // própria, acessível pela aba "Desafios").
     const challengesBefore = todaysChallenges().map(c => Math.min(c.get(STATE.daily), c.target));
-    const lessonKey = `${u.id}:${currentLessonIdx(u.id)}`;
+    // Chave da lição = id PUBLICADO "<unidade>/<lição>" (<site>/published_ids.json), não a posição: a posição muda se uma lição
+    // entrar antes; o id não (docs/metas-jornada-plano.md, 3.2). Vale para a trava do dia e para o registro no banco.
+    const lessonKey = `${u.id}/${finished.id}`;
     // Etapa 6: 1ª lição do curso ganha o bloco "Recado da Prof. Brune" na tela de conclusão. Decidido ANTES de a
     // lição avançar (o curso ainda está "novo"); o bloco já mostra o XP, então o aviso "+4 XP" de fechar a lição não
     // aparece por cima dele (o XP é somado do mesmo jeito).
@@ -134,7 +136,7 @@ function finishCurrentLesson(u){
   // usada na lição intermediária -- o Ponto de verificação/consolidação da
   // unidade sempre qualifica na prática, mas o filtro evita contar uma
   // unidade de gramática ou legado com uma lista de exercícios minúscula.
-  registerDailyLessonForGoal(`${u.id}:checkpoint`, total >= 3);
+  registerDailyLessonForGoal(`${u.id}/checkpoint`, total >= 3);
   if (isLessonUnit(u)){
     STATE.unitProgress[u.id].lessonIdx = 0;
     STATE.unitProgress[u.id].lessonMisses = {};
