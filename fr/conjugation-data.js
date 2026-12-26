@@ -16531,20 +16531,20 @@ const CONJUGATION_VERBS = {
     "g": "g3oir",
     "f": {
       "presente": [
-        "m'assieds/assois",
-        "t'assieds/assois",
-        "s'assied/assoit",
-        "nous asseyons/assoyons",
-        "vous asseyez/assoyez",
-        "s'asseyent/assoient"
+        "m'assieds/m'assois",
+        "t'assieds/t'assois",
+        "s'assied/s'assoit",
+        "nous asseyons/nous assoyons",
+        "vous asseyez/vous assoyez",
+        "s'asseyent/s'assoient"
       ],
       "imparfait": [
-        "m'asseyais/assoyais",
-        "t'asseyais/assoyais",
-        "s'asseyait/assoyait",
-        "nous asseyions/assoyions",
-        "vous asseyiez/assoyiez",
-        "s'asseyaient/assoyaient"
+        "m'asseyais/m'assoyais",
+        "t'asseyais/t'assoyais",
+        "s'asseyait/s'assoyait",
+        "nous asseyions/nous assoyions",
+        "vous asseyiez/vous assoyiez",
+        "s'asseyaient/s'assoyaient"
       ],
       "passeCompose": [
         "me suis assis",
@@ -16563,28 +16563,28 @@ const CONJUGATION_VERBS = {
         "s'étaient assis"
       ],
       "futurSimple": [
-        "m'assiérai/asseyerai/assoirai",
-        "t'assiéras/asseyeras/assoiras",
-        "s'assiéra/asseyera/assoira",
-        "nous assiérons/asseyerons/assoirons",
-        "vous assiérez/asseyerez/assoirez",
-        "s'assiéront/asseyeront/assoiront"
+        "m'assiérai/m'assoirai",
+        "t'assiéras/t'assoiras",
+        "s'assiéra/s'assoira",
+        "nous assiérons/nous assoirons",
+        "vous assiérez/vous assoirez",
+        "s'assiéront/s'assoiront"
       ],
       "condPresente": [
-        "m'assiérais/asseyerais/assoirais",
-        "t'assiérais/asseyerais/assoirais",
-        "s'assiérait/asseyerait/assoirait",
-        "nous assiérions/asseyerions/assoirions",
-        "vous assiériez/asseyeriez/assoiriez",
-        "s'assiéraient/asseyeraient/assoiraient"
+        "m'assiérais/m'assoirais",
+        "t'assiérais/t'assoirais",
+        "s'assiérait/s'assoirait",
+        "nous assiérions/nous assoirions",
+        "vous assiériez/vous assoiriez",
+        "s'assiéraient/s'assoiraient"
       ],
       "subjPresente": [
-        "m'asseye/assoie",
-        "t'asseyes/assoies",
-        "s'asseye/assoie",
-        "nous asseyions/assoyions",
-        "vous asseyiez/assoyiez",
-        "s'asseyent/assoient"
+        "m'asseye/m'assoie",
+        "t'asseyes/t'assoies",
+        "s'asseye/s'assoie",
+        "nous asseyions/nous assoyions",
+        "vous asseyiez/vous assoyiez",
+        "s'asseyent/s'assoient"
       ],
       "imperatif": [
         null,

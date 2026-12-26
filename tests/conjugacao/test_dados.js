@@ -63,6 +63,13 @@ for (const verb of Object.keys(V)) for (const t of ['passeCompose', 'plusQueParf
 });
 check('auxiliar certo em todos os verbos (être x avoir), com o plural', auxRuim.length === 0, auxRuim);
 check("s'asseoir: impératif com o pronome depois do verbo", V["s'asseoir"].f.imperatif.join('|') === '|assieds-toi/assois-toi||asseyons-nous/assoyons-nous|asseyez-vous/assoyez-vous|', V["s'asseoir"].f.imperatif);
+// s'asseoir: as duas conjugações, cada variante INTEIRA, com o pronome da pessoa ("m'assieds/assois" aceitava "assois" sozinho).
+const PRON = ["m'", "t'", "s'", 'nous ', 'vous ', "s'"], assis = [];
+for (const t of ['presente', 'imparfait', 'futurSimple', 'condPresente', 'subjPresente']) V["s'asseoir"].f[t].forEach((x, i) => {
+  const [a, b, ...resto] = x.split('/');
+  if (resto.length || !b || !a.startsWith(PRON[i]) || !b.startsWith(PRON[i]) || !/ass(ie|ié|ey)/.test(a) || !/assoi|assoy/.test(b)) assis.push(`${t}[${i}]: ${x}`);
+});
+check("s'asseoir: duas conjugações por pessoa, sempre com o pronome", assis.length === 0, assis);
 const audioRuim = Object.keys(A).filter(k => /undefined|\bnull\b|\bNaN\b/.test(k));
 check('nenhum áudio gravado com texto quebrado', Object.keys(A).length > 100 && audioRuim.length === 0, audioRuim);
 console.log(`Conjugação, dados (${Object.keys(V).length} verbos): ${passed} passaram, ${failed} falharam`);

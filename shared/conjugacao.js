@@ -28,7 +28,8 @@
 //                        não tem (fr: il faut) não entra aqui: basta a forma ficar null nos dados (conjActiveMask)
 //   pronounlessTenses    tempos sem pronome no áudio e na revisão do fim (fr: ['imperatif'])
 //   forms(verbo, tempo)  as formas (fr: futur proche montado na hora); padrão verbs[verbo].f[tempo]
-//   expectedInfo(verbo, tempo, i, simples)  formas aceitas além da do banco (fr: concordância com être)
+//   expectedInfo(verbo, tempo, i, simples)  formas aceitas além da do banco (fr: concordância com être); com `constructions`
+//                        [{ display, accepted, uses }] a devolutiva e o áudio seguem a construção que a aluna usou (`uses`: regex no que ela escreveu; fr: est sorti x a sorti)
 //   regularGroups / irregularGroups        grupos dos filtros "Somente regulares/irregulares" (e do XP em dobro)
 //   topNOptions, sessionSizes, sessionSize, pickMax   números dos filtros (padrão: os do fr)
 //   fold(s)              dobra para a busca (padrão FamiliaLatina.dobrarBusca)
@@ -183,7 +184,7 @@ function conjLoose(s){
 // Status de uma forma digitada: certa, só acento/maiúscula diferente, ou errada.
 function conjEvaluate(verb, tenseKey, idx, given){
   const info = conjExpectedInfo(verb, tenseKey, idx);
-  const g = (given || '').trim();
+  const g = (given || '').trim().replace(/[’ʼ]/g, "'"); // o teclado do iPhone põe o apóstrofo curvo: m’assois = m'assois
   let status = 'wrong', otherForm = null;
   if (info.accepted.includes(g)) status = 'ok';
   else if (info.accepted.some(f => conjLoose(g) === conjLoose(f))){
@@ -200,8 +201,17 @@ function conjEvaluate(verb, tenseKey, idx, given){
     : null;
   if (ptBr){ status = 'almost'; otherForm = null; }
   // Forma mais parecida com o que foi digitado, para marcar as letras.
-  const target = info.accepted.slice().sort((a, b) => conjAlign(g, a).cost - conjAlign(g, b).cost)[0] || '';
-  return Object.assign({ status, target, otherForm }, ptBr ? { ptBr } : {}, info);
+  const closest = forms => forms.slice().sort((a, b) => conjAlign(g, a).cost - conjAlign(g, b).cost)[0] || '';
+  const target = closest(info.accepted);
+  const ev = Object.assign({ status, target, otherForm, spoken: info.accepted[0] || '' }, ptBr ? { ptBr } : {}, info);
+  if (info.constructions){
+    // Mais de uma construção: vale a que a aluna usou; sem pista, a mais parecida; em branco, a principal.
+    const used = !g ? info.constructions[0] : info.constructions.find(c => c.uses && c.uses.test(g)) || info.constructions.find(c => c.accepted.includes(target));
+    ev.target = g ? closest(used.accepted) : used.accepted[0];
+    if (g) ev.display = used.display;
+    ev.spoken = used.accepted[0];
+  }
+  return ev;
 }
 
 // Palavra digitada que é, letra por letra, outra forma do mesmo verbo:
@@ -601,7 +611,7 @@ function renderConjPracticeStep(){
 
   const fieldHTML = (tenseKey, i) => {
     const expectedForms = getConjForms(verb, tenseKey);
-    const label = conjPersonLabel(i, expectedForms[i], tenseKey, verb);
+    let label = conjPersonLabel(i, expectedForms[i], tenseKey, verb);
     if (!conjActiveMask(tenseKey, verb)[i]) return `
       <div class="conj-field" data-tense="${tenseKey}" data-idx="${i}">
         <label>${label}</label>
@@ -617,7 +627,8 @@ function renderConjPracticeStep(){
         <div class="conj-side"></div>
       </div>`;
     const ev = conjEvaluate(verb, tenseKey, i, given);
-    const speak = audioBtnHTML(conjSpeakText(i, tenseKey, ev.accepted[0] || ''));
+    if (ev.constructions && i === 0) label = conjPersonLabel(i, ev.spoken, tenseKey); // je ou j', conforme a construção usada
+    const speak = audioBtnHTML(conjSpeakText(i, tenseKey, ev.spoken));
     const note = (ev.otherForm ? `<span class="conj-other-form">${escapeHTML(t('fr.conj.otherForm', { form: ev.otherForm.word, tense: conjTenseLabel(ev.otherForm.tenseKey) }))}</span>` : '')
       + (ev.ptBr ? typedPtBrNoteHTML(ev.ptBr) : '');
     // Certa: caixa verde + ✓, áudio ao lado. Quase/errada: caixa amarela ou
@@ -697,7 +708,8 @@ function renderConjPracticeStep(){
     inputs.forEach(inputEl => {
       if (inputEl.value) return;
       const expected = (getConjForms(verb, inputEl.dataset.tense) || [])[Number(inputEl.dataset.idx)] || '';
-      inputEl.placeholder = conjHintPlaceholder(expected, CONJ_STATE.hintLevel);
+      // Com duas formas (m'assieds/m'assois), a dica é só da primeira: as duas juntas não cabem no campo do celular.
+      inputEl.placeholder = conjHintPlaceholder(acceptedForms(expected)[0] || '', CONJ_STATE.hintLevel);
     });
     if (CONJ_STATE.hintLevel === 1){
       this.textContent = t('fr.conj.hintMore');
@@ -777,7 +789,7 @@ function renderConjSessionResult(contentEl){
         <div class="conj-review">
           <div class="conj-review-title">${t('fr.conj.reviewTitle', { n: mistakes.length })}</div>
           <ul class="conj-review-list">${mistakes.map(m => {
-            const pron = conjPronounless(m.tenseKey) ? '' : conjPersonLabel(m.idx, m.target, m.tenseKey, m.verb).split(' / ')[0];
+            const pron = conjPronounless(m.tenseKey) ? '' : conjPersonLabel(m.idx, m.target, m.tenseKey).split(' / ')[0];
             return `<li>
               <span class="conj-review-where">${escapeHTML(m.verb)}, ${escapeHTML(tenseLabel(m.tenseKey))}</span>
               <span class="conj-review-form">${pron ? `<i>${escapeHTML(pron)}</i> ` : ''}${m.given.trim() ? conjAnswerViewHTML(m.given, m.target) : '<span class="conj-review-empty">—</span>'} <span class="conj-review-arrow">→</span> <b>${escapeHTML(m.display)}</b></span>

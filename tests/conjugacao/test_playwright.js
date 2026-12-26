@@ -381,9 +381,11 @@ async function fill(page, wrongIdx){
       return page.evaluate((antes) => ({ antes, st: [...document.querySelectorAll('.conj-field')].map(f => f.classList.contains('ok') ? 'o' : f.classList.contains('almost') ? 'q' : f.classList.contains('wrong') ? 'x' : '-').join(''),
         nota: (document.querySelector('.conj-tense-note') || {}).textContent || '', exp: [...document.querySelectorAll('.conj-field .expected > span:first-child')].map(e => e.textContent), fala: [...document.querySelectorAll('.conj-field .audio-btn')].map(b => b.dataset.speak) }), antes);
     };
-    const PP = { sortir: ['sorti', 'il a sorti le chien'], descendre: ['descendu', 'il a descendu les valises'], retourner: ['retourné', 'il a retourné la crêpe'] };
+    const PP = { rentrer: ['rentré', 'il a rentré la voiture'], passer: ['passé', 'il est passé à la boulangerie'], sortir: ['sorti', 'il a sorti le chien'], descendre: ['descendu', 'il a descendu les valises'], retourner: ['retourné', 'il a retourné la crêpe'] };
     for (const [verb, [pp, ex]] of Object.entries(PP)){
       const e = await responde(verb, 'passeCompose', ['suis ' + pp, 'es ' + pp + 'e', 'est ' + pp, 'sommes ' + pp + 's', 'êtes ' + pp + 'es', 'sont ' + pp + 's']);
+      const pr = await page.evaluate((v) => { startConjSession([v], ['passeCompose']); return document.querySelector('.conj-field label').textContent; }, verb);
+      L(verb + ': o campo mostra "je / j\'" (as duas construções)', pr === "je / j'", pr);
       L(verb + ': com être tudo certo, nota só depois de corrigir, áudio com être', e.st === 'oooooo' && e.antes === 0 && e.nota.includes(ex) && /être/.test(e.nota) && e.fala[2] === 'il est ' + pp, e);
       const a = await responde(verb, 'plusQueParfait', ['avais ' + pp, 'avais ' + pp, 'avait ' + pp, 'avions ' + pp, 'aviez ' + pp, 'avaient ' + pp + 's']);
       L(verb + ': avoir também vale, sem concordar com o sujeito', a.st === 'ooooox' && a.nota.includes(ex), a);
@@ -391,6 +393,41 @@ async function fill(page, wrongIdx){
     if (process.env.SHOTS) await page.locator('#conj-practice-content').screenshot({ path: process.env.SHOTS + `/conj-aux-${theme}.png` });
     const tb = await responde('tomber', 'passeCompose', ['suis tombé', 'es tombée', 'a tombé', 'sommes tombés', 'êtes tombés', 'sont tombées']);
     L('tomber: être certo, "a tombé" é erro, sem nota', tb.st === 'ooxooo' && tb.nota === '' && /est tombé\(e\)/.test(tb.exp[0]), tb);
+    // a devolutiva segue a construção que a aluna usou; em branco, a principal; nunca mistura as duas
+    const dev = await page.evaluate(() => { const e = (v, k, i, g) => { const r = conjEvaluate(v, k, i, g); return [r.status, r.display, r.spoken].join('|'); };
+      return { avoirErrado: e('rentrer', 'passeCompose', 2, 'a rentrée'), etreErrado: e('passer', 'passeCompose', 5, 'sont passé'), avoirCerto: e('sortir', 'passeCompose', 0, 'ai sorti'),
+        brancoPasser: e('passer', 'passeCompose', 2, ''), brancoRentrer: e('rentrer', 'passeCompose', 2, ''), troca: e('passer', 'plusQueParfait', 2, 'était passés'), tempo: e('passer', 'passeCompose', 2, 'était passé'),
+        sing: e('passer', 'passeCompose', 0, 'suis passés'), trocado: e('passer', 'passeCompose', 0, 'est passé') }; });
+    L('passer e rentrer: devolutiva e áudio na construção usada', dev.avoirErrado === 'wrong|a rentré|a rentré' && dev.etreErrado === 'wrong|sont passé(e)s|sont passés' && dev.avoirCerto === 'ok|ai sorti|ai sorti'
+      && dev.brancoPasser === 'wrong|a passé|a passé' && dev.brancoRentrer === 'wrong|est rentré(e)|est rentré' && /^ok/.test(dev.troca) && dev.tempo === 'wrong|est passé(e)|est passé' && dev.sing === 'wrong|suis passé(e)|suis passé' && dev.trocado === 'wrong|suis passé(e)|suis passé', dev);
+    await responde('passer', 'passeCompose', ['suis passée', 'as passé', '', 'x', 'x', 'x']);
+    const lb = await page.evaluate(() => ({ je: document.querySelector('.conj-field label').textContent, fala: document.querySelector('.conj-field .audio-btn').dataset.speak }));
+    L('passer: depois de corrigir "suis passée", o pronome é "je"', lb.je === 'je' && lb.fala === 'je suis passé', lb);
+    // s'asseoir: as duas conjugações em cada tempo, só com o pronome
+    const sa = await page.evaluate(() => {
+      const A = { presente: ["m'assieds", "t'assieds", "s'assied", 'nous asseyons', 'vous asseyez', "s'asseyent"], imparfait: ["m'asseyais", "t'asseyais", "s'asseyait", 'nous asseyions', 'vous asseyiez', "s'asseyaient"],
+        futurSimple: ["m'assiérai", "t'assiéras", "s'assiéra", 'nous assiérons', 'vous assiérez', "s'assiéront"], condPresente: ["m'assiérais", "t'assiérais", "s'assiérait", 'nous assiérions', 'vous assiériez', "s'assiéraient"],
+        subjPresente: ["m'asseye", "t'asseyes", "s'asseye", 'nous asseyions', 'vous asseyiez', "s'asseyent"], imperatif: [null, 'assieds-toi', null, 'asseyons-nous', 'asseyez-vous', null] };
+      const B = { presente: ["m'assois", "t'assois", "s'assoit", 'nous assoyons', 'vous assoyez', "s'assoient"], imparfait: ["m'assoyais", "t'assoyais", "s'assoyait", 'nous assoyions', 'vous assoyiez', "s'assoyaient"],
+        futurSimple: ["m'assoirai", "t'assoiras", "s'assoira", 'nous assoirons', 'vous assoirez', "s'assoiront"], condPresente: ["m'assoirais", "t'assoirais", "s'assoirait", 'nous assoirions', 'vous assoiriez', "s'assoiraient"],
+        subjPresente: ["m'assoie", "t'assoies", "s'assoie", 'nous assoyions', 'vous assoyiez', "s'assoient"], imperatif: [null, 'assois-toi', null, 'assoyons-nous', 'assoyez-vous', null] };
+      const ruim = []; let n = 0; const st = (k, i, g) => conjEvaluate("s'asseoir", k, i, g).status;
+      for (const T of [A, B]) for (const k in T) T[k].forEach((f, i) => { if (!f) return; n++;
+        if (st(k, i, f) !== 'ok' || conjEvaluate("s'asseoir", k, i, f).spoken !== f) ruim.push('devia valer: ' + k + ' ' + f);
+        if (st(k, i, f.replace(/'/g, '’')) !== 'ok') ruim.push('apóstrofo curvo: ' + f);
+        const sem = f.replace(/^([mts]'|nous |vous )|-(toi|nous|vous)$/g, ''); if (st(k, i, sem) !== 'wrong') ruim.push('sem pronome passou: ' + k + ' ' + sem);
+        const outro = f.replace(/^m'/, "s'").replace(/^t'/, "m'").replace(/^nous /, 'vous ').replace(/^vous (?=.*ez$)/, 'nous ').replace(/-toi$/, '-vous').replace(/-nous$/, '-toi');
+        if (outro !== f && st(k, i, outro) !== 'wrong') ruim.push('pronome de outra pessoa passou: ' + k + ' ' + outro); });
+      ['passeCompose', 'plusQueParfait'].forEach(k => { const h = k === 'passeCompose' ? ['me suis', "t'es", "s'est", 'nous sommes', 'vous êtes', 'se sont'] : ["m'étais", "t'étais", "s'était", 'nous étions', 'vous étiez', "s'étaient"];
+        h.forEach((x, i) => { ['assis', 'assise', 'assises'].forEach(p => { const deve = p === 'assis' || (p === 'assise' ? [0, 1, 2, 4] : [2, 3, 4, 5]).includes(i); n++; if ((st(k, i, x + ' ' + p) === 'ok') !== deve) ruim.push(k + ' ' + x + ' ' + p); });
+          const sem = x.replace(/^([mts]'|nous |vous |me |se )/, '') + ' assis'; if (st(k, i, sem) !== 'wrong') ruim.push('sem pronome passou: ' + sem); }); });
+      return { n, ruim, branco: conjEvaluate("s'asseoir", 'presente', 0, '').display, quase: conjEvaluate("s'asseoir", 'presente', 0, "m'assoi").display };
+    });
+    L("s'asseoir: duas conjugações em todos os tempos, só com o pronome certo", sa.n === 102 && sa.ruim.length === 0 && sa.branco === "m'assieds / m'assois" && sa.quase === "m'assois", sa);
+    await page.evaluate(() => startConjSession(["s'asseoir"], ['presente']));
+    await page.click('#conj-hint-btn');
+    const dica = await page.locator('.conj-field input').first().getAttribute('placeholder');
+    L("s'asseoir: a dica mostra uma forma só", dica === '_______ds', dica);
     const as = await responde("s'asseoir", 'imperatif', ['assieds-toi', 'asseyons-nous', 'vous asseyez']);
     L("s'asseoir: assieds-toi, asseyons-nous; \"vous asseyez\" é erro e mostra asseyez-vous", as.st === '-o-ox-' && /asseyez-vous/.test(as.exp[0]) && as.fala[0] === 'assieds-toi', as);
     // verbo sem nenhuma forma no tempo escolhido não vira página vazia
