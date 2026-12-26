@@ -131,3 +131,13 @@ Testes antigos ajustados de propósito (a Conjugação mudou de arquivo, não de
 - `shared/conj-games.js` ainda põe um espaço inquebrável antes de `? ! : ;` (tipografia francesa): só age onde já há
   espaço antes do sinal, então não muda texto em português; rever quando houver jogos do pt.
 - Bandeira sem desenho em `SCENARIO_FLAG_SVG` (ex.: a dos EUA, para a busca em inglês do /pt) aparece como emoji.
+
+## Formas quebradas e verbos impessoais (2026-12-26)
+
+- Dados: "faundefined"/"plundefined" (falloir e pleuvoir, passé composé e plus-que-parfait), pleuvoir com il/ils nas posições de je/tu e
+  battre sem "bat" vinham do gerador original. Corrigidos; nenhum áudio gravado tinha o texto errado (a voz do navegador lia na hora).
+- Tela: `conjActiveMask(tempo, verbo)` desativa a pessoa sem forma (campo, dica, áudio, placar, XP, revisão do fim, conta de formas). Verbo sem
+  forma nenhuma nos tempos escolhidos (pouvoir só no impératif) fica fora da sessão.
+- Guarda: `tests/conjugacao/test_dados.js`. O teste do navegador passou a usar sorteio fixo e a neutralizar a janela da sequência, que
+  cobria o botão do jogo (falha intermitente reproduzida antes do conserto).
+- Aguardando a dona: verbos impessoais no sorteio; auxiliar de tomber, retourner, sortir, descendre; impératif de s'asseoir; "il" sozinho no impessoal.

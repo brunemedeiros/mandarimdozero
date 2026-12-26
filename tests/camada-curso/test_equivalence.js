@@ -82,8 +82,11 @@ for (const lang of ['fr', 'zh']){
   if (lang === 'fr'){
     const tail = t => t.slice(t.indexOf('const CONJUGATION_VERBS'));
     // Correção deliberada (Conjugação fase 1, 2026-10-13): s'asseoir tinha "assiss" no plural.
+    // Formas corrigidas de falloir, pleuvoir e battre (2026-12-26, tests/conjugacao/test_dados.js confere cada uma): os três
+    // verbos saem dos dois lados; o resto continua byte a byte.
+    const semCorrigidos = t => ['battre', 'falloir', 'pleuvoir'].reduce((s, v) => { const a = s.indexOf(`\n  "${v}": {`), b = s.indexOf('\n  }', a); return a < 0 || b < 0 ? 'SEM ' + v : s.slice(0, a) + s.slice(b + 4); }, t);
     const fixes = t => t.split('assiss"').join('assis"');
-    ok(tail(fs.readFileSync(path.join(ROOT, 'fr/conjugation-data.js'), 'utf8')) === fixes(tail(origFile('fr', 'conjugation-data'))), 'fr: formas conjugadas (CONJUGATION_VERBS) byte a byte iguais ao original (com as correções deliberadas)');
+    ok(semCorrigidos(tail(fs.readFileSync(path.join(ROOT, 'fr/conjugation-data.js'), 'utf8'))) === semCorrigidos(fixes(tail(origFile('fr', 'conjugation-data')))), 'fr: formas conjugadas (CONJUGATION_VERBS) byte a byte iguais ao original (com as correções deliberadas)');
   }
   // 5. as extras estão cobertas pela camada
   if (lang === 'zh') ok(Object.keys(layer.stories).length === orig.stories.length && Object.keys(layer.hanzi).length === orig.hanzi.flat().length, 'zh: camada cobre todas as histórias e todos os hanzi');

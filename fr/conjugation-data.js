@@ -14049,7 +14049,7 @@ const CONJUGATION_VERBS = {
       "presente": [
         "bats",
         "bats",
-        null,
+        "bat",
         "battons",
         "battez",
         "battent"
@@ -16340,20 +16340,20 @@ const CONJUGATION_VERBS = {
         null
       ],
       "passeCompose": [
-        "ai faundefined",
-        "as faundefined",
-        "a faundefined",
-        "avons faundefined",
-        "avez faundefined",
-        "ont faundefined"
+        null,
+        null,
+        "a fallu",
+        null,
+        null,
+        null
       ],
       "plusQueParfait": [
-        "avais faundefined",
-        "avais faundefined",
-        "avait faundefined",
-        "avions faundefined",
-        "aviez faundefined",
-        "avaient faundefined"
+        null,
+        null,
+        "avait fallu",
+        null,
+        null,
+        null
       ],
       "futurSimple": [
         null,
@@ -16393,60 +16393,60 @@ const CONJUGATION_VERBS = {
     "g": "g3oir",
     "f": {
       "presente": [
+        null,
+        null,
         "pleut",
-        "pleuvent",
         null,
         null,
-        null,
-        null
+        "pleuvent"
       ],
       "imparfait": [
+        null,
+        null,
         "pleuvait",
-        "pleuvaient",
         null,
         null,
-        null,
-        null
+        "pleuvaient"
       ],
       "passeCompose": [
-        "ai plundefined",
-        "as plundefined",
-        "a plundefined",
-        "avons plundefined",
-        "avez plundefined",
-        "ont plundefined"
+        null,
+        null,
+        "a plu",
+        null,
+        null,
+        null
       ],
       "plusQueParfait": [
-        "avais plundefined",
-        "avais plundefined",
-        "avait plundefined",
-        "avions plundefined",
-        "aviez plundefined",
-        "avaient plundefined"
+        null,
+        null,
+        "avait plu",
+        null,
+        null,
+        null
       ],
       "futurSimple": [
+        null,
+        null,
         "pleuvra",
-        "pleuvront",
         null,
         null,
-        null,
-        null
+        "pleuvront"
       ],
       "condPresente": [
+        null,
+        null,
         "pleuvrait",
-        "pleuvraient",
         null,
         null,
-        null,
-        null
+        "pleuvraient"
       ],
       "subjPresente": [
+        null,
+        null,
         "pleuve",
-        "pleuvent",
         null,
         null,
-        null,
-        null
+        "pleuvent"
       ],
       "imperatif": [
         null,

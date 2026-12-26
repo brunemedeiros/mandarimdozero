@@ -76,7 +76,18 @@ async function bootPage(browser, lang, port, theme, viewport){
   await page.goto(`http://127.0.0.1:${port}/${lang}/index.html`);
   await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false, null, { timeout: 15000 });
   await page.evaluate(() => { try { CONJ_GAMES_TYPED_HALF = false; } catch (e) {} }); // etapa 6 (2026-11-10): este teste cobre só a escolha; a metade escrita é testada em tests/jogos-progresso
+  // A janela da sequência abre 500 ms depois do fim da 1ª sessão ou partida (maybeShowStreakCelebration) e cobria o botão do
+  // próximo jogo quando o teste demorava mais que isso: 30 s de espera e falha (2026-12-26). Ela tem teste próprio (sequência).
+  await page.evaluate(() => { showStreakCelebration = () => {}; });
   return { page, errors, ctx };
+}
+
+// "Começar prática" pelos filtros com sorteio FIXO (os primeiros da lista: être, avoir, aller...): com o sorteio de
+// verdade, um verbo impessoal (falloir) de vez em quando mudava os campos e o teste falhava (2026-12-26).
+async function startFixed(page){
+  await page.evaluate(() => { window.__shuffle = shuffle; shuffle = a => a.slice(); });
+  await page.click('#conj-start-btn');
+  await page.evaluate(() => { shuffle = window.__shuffle; });
 }
 
 async function fill(page, wrongIdx){
@@ -112,7 +123,7 @@ async function fill(page, wrongIdx){
     L('escolha: títulos sem caixa alta', sel.caps === 'none', sel.caps);
     L('escolha: itens com 44px de toque', sel.itemH >= 44, sel.itemH);
 
-    await page.click('#conj-start-btn');
+    await startFixed(page);
     await page.waitForSelector('.conj-tense-box .conj-field input');
     if (process.env.SHOTS) await page.locator('.conj-accents').screenshot({ path: process.env.SHOTS + `/conj-acentos-${theme}.png` });
     const lay = await page.evaluate(() => {
@@ -161,7 +172,7 @@ async function fill(page, wrongIdx){
     check('tamanho da sessão: 3, 5, 8, 12 (8 marcado) e conta de formas', sel.sizes === '3,5,8,12' && sel.size === '8' && /48/.test(sel.hint), sel);
     await page.selectOption('#conj-size-select', '3');
     check('conta de formas acompanha o tamanho', /18/.test(await page.textContent('#conj-size-hint')));
-    await page.click('#conj-start-btn');
+    await startFixed(page);
     await page.waitForSelector('.conj-tense-box');
     const s1 = await page.evaluate(() => ({ n: CONJ_STATE.verbQueue.length, next: !!document.querySelector('.conj-verb-header.next'),
       bar: document.querySelector('#conj-practice-wrap .lesson-progress-fill').style.width, acc: document.querySelectorAll('.conj-accents .fr-accent-key').length }));
@@ -307,6 +318,67 @@ async function fill(page, wrongIdx){
     await ctx.close();
   }
 
+  // ---- Verbo impessoal e tempo que não existe (2026-12-26): só as pessoas que o verbo tem entram na prática ----
+  for (const theme of ['light', 'dark']){
+    const { page, errors, ctx } = await bootPage(browser, 'fr', port, theme);
+    const L = (n, c, x) => check(theme + ' impessoal: ' + n, c, x);
+    await page.evaluate(() => switchTab('conjugaison'));
+    await page.waitForSelector('#conj-search-input');
+    const TODOS = ['presente', 'passeCompose', 'imparfait', 'plusQueParfait', 'futurSimple', 'condPresente', 'subjPresente', 'imperatif'];
+    const campos = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.conj-tense-box')].map(b => [b.dataset.tense,
+      [...b.querySelectorAll('.conj-field input:not(:disabled)')].map(i => i.dataset.idx).join('')])));
+    const casos = {
+      falloir:  { on: '2',  imp: '', formas: { presente: 'faut', passeCompose: 'a fallu', plusQueParfait: 'avait fallu' }, n: 7 },
+      pleuvoir: { on: '25', imp: '', formas: { presente: 'pleut', passeCompose: 'a plu', plusQueParfait: 'avait plu' }, n: 12 },
+    };
+    for (const [verb, c] of Object.entries(casos)){
+      // pela tela: busca, chip, todos os tempos, Começar
+      await page.evaluate(() => { CONJ_STATE.pickedVerbs = []; CONJ_STATE.selectedTenses = conjTenses().map(x => x.key); document.getElementById('conj-select-wrap').style.display = 'block'; document.getElementById('conj-practice-wrap').style.display = 'none'; renderConjSelectScreen(); });
+      await page.fill('#conj-search-input', verb); await page.press('#conj-search-input', 'Enter');
+      const hint = await page.textContent('#conj-size-hint');
+      L(verb + ': a conta de formas da escolha é a exata', hint.includes(' ' + c.n + ' '), hint);
+      await page.click('#conj-start-btn');
+      await page.waitForSelector('.conj-tense-box');
+      const f = await campos();
+      L(verb + ': só as pessoas que existem têm campo', TODOS.every(k => f[k] === (k === 'imperatif' ? c.imp : /passe|plusQue/.test(k) ? '2' : c.on)), f);
+      await page.click('#conj-hint-btn');
+      const dica = await page.evaluate(() => [...document.querySelectorAll('.conj-field input')].filter(i => i.disabled ? i.placeholder !== '—' : !/_/.test(i.placeholder)).length);
+      L(verb + ': dica só nos campos ativos', dica === 0, dica);
+      if (process.env.SHOTS) await page.locator('#conj-practice-content').screenshot({ path: process.env.SHOTS + `/conj-${verb}-${theme}-antes.png` });
+      const xp0 = await page.evaluate(() => STATE.xp);
+      await fill(page, null);
+      await page.click('#conj-verify-btn');
+      await page.waitForSelector('.conj-field.ok');
+      const v = await page.evaluate(() => ({ ok: document.querySelectorAll('.conj-field.ok').length, ruim: document.querySelectorAll('.conj-field.wrong, .conj-field.almost, .conj-field .expected').length,
+        falas: [...document.querySelectorAll('.conj-field .audio-btn')].map(b => b.dataset.speak), score: CONJ_STATE.score, total: CONJ_STATE.totalFields, erros: CONJ_STATE.mistakes.length,
+        tempos: STATE.daily.conjugationTenses.includes('imperatif'), txt: document.getElementById('conj-practice-content').textContent }));
+      L(verb + ': tudo certo = placar cheio, sem correção vazia', v.ok === c.n && v.ruim === 0 && v.score === c.n && v.total === c.n && v.erros === 0 && !/undefined|→\s*$/m.test(v.txt.replace(/→\s*(Ver resultado)?\s*$/, '')), v);
+      L(verb + ': áudio só das formas que existem, com o pronome', v.falas.length === c.n && Object.values(c.formas).every(x => v.falas.includes('il ' + x)) && v.falas.every(x => /^(il|ils|qu'il|qu'ils) \S/.test(x)), v.falas);
+      L(verb + ': impératif que não existe não conta como tempo praticado', v.tempos === false);
+      L(verb + ': XP em dobro (irregular) só pelas formas que existem', (await page.evaluate(() => STATE.xp)) - xp0 === c.n * 2);
+      if (process.env.SHOTS) await page.locator('#conj-practice-content').screenshot({ path: process.env.SHOTS + `/conj-${verb}-${theme}-depois.png` });
+    }
+    // tudo em branco: erros só das formas que existem, na revisão do fim também
+    await page.evaluate(() => startConjSession(['falloir'], ['presente', 'passeCompose']));
+    await page.click('#conj-verify-btn'); await page.click('#conj-next-verb-btn');
+    await page.waitForSelector('.conj-session-result');
+    const fim = await page.evaluate(() => ({ li: [...document.querySelectorAll('.conj-review-list li')].map(x => x.querySelector('b').textContent), placar: document.querySelector('.conj-session-result .lc-stat-value').textContent.trim() }));
+    L('em branco: a revisão do fim lista só "faut" e "a fallu", placar 0/2', fim.li.join() === 'faut,a fallu' && fim.placar === '0/2', fim);
+    // battre: "il bat" existe e é corrigido
+    await page.evaluate(() => startConjSession(['battre'], ['presente']));
+    L('battre: 6 campos no présent', (await campos()).presente === '012345');
+    await fill(page, 2); await page.click('#conj-verify-btn');
+    L('battre: errar "il" mostra "→ bat"', /→ bat$/.test((await page.textContent('.conj-field.wrong .expected > span')).trim()));
+    // verbo sem nenhuma forma no tempo escolhido não vira página vazia
+    const semPagina = await page.evaluate(() => { const r = {}, aviso0 = showToast; showToast = (m) => { r.aviso = m; }; CONJ_STATE.selectedTenses = ['imperatif'];
+      CONJ_STATE.pickedVerbs = ['pouvoir', 'parler']; startConjFromSelection(); r.dois = CONJ_STATE.verbQueue.join();
+      CONJ_STATE.verbQueue = []; CONJ_STATE.pickedVerbs = ['pouvoir']; startConjFromSelection(); r.um = CONJ_STATE.verbQueue.join();
+      showToast = aviso0; return r; });
+    L('pouvoir só no impératif: fica fora da sessão; sozinho, avisa', semPagina.dois === 'parler' && semPagina.um === '' && semPagina.aviso === 'Nenhum verbo nessa seleção', semPagina);
+    L('zero pageerror', errors.length === 0, errors);
+    await ctx.close();
+  }
+
   // ---- Jogos: Passé composé ou Imparfait? ----
   {
     const data = await (async () => { const { page, errors, ctx } = await bootPage(browser, 'fr', port, 'light');
@@ -381,6 +453,7 @@ async function fill(page, wrongIdx){
       // Site em inglês: nada em português no jogo.
       await page.evaluate(() => { window.getUiLang = () => 'en'; });
       await page.click('.cg-play[data-game="pc-imparfait"]'); await page.evaluate(() => { const b = document.querySelector('[data-cg-start="short"]') || document.querySelector('[data-cg-start]'); if (b) b.click(); });
+      await page.waitForTimeout(350); // 0,3 s iniciais em que o atalho é ignorado (ver acima)
       await page.keyboard.press('1');
       const en = await page.evaluate(() => { const it = CONJ_GAMES_UI.state.order[0];
         return { tr: document.querySelector('.painel-resposta .pr-trad').textContent === it.text.en.tr, why: document.querySelector('.painel-resposta .pr-explicacao').textContent === it.text.en.why.replace(/[{}]/g, ''),
@@ -451,7 +524,7 @@ async function fill(page, wrongIdx){
   await page.waitForSelector('#conj-tense-list .conj-check-item');
   const ov1 = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   check('celular: escolha sem rolagem horizontal', ov1);
-  await page.click('#conj-start-btn');
+  await startFixed(page);
   await page.waitForSelector('.conj-tense-box .conj-field input');
   const m = await page.evaluate(() => {
     const p = [0, 3].map(i => document.querySelector('.conj-field[data-idx="' + i + '"] input').getBoundingClientRect());
