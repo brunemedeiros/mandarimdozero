@@ -30,5 +30,9 @@ Procedimento de teste no navegador: skill `teste-navegador`. Para rodar regress�
   `tests/css-comum/test_sem_repeticao.js` (CSS igual de 30+ linhas no fr e no zh: levar para `shared/`) e `tests/pt-sem-trilha/test_gerador.js`
   (mudou o `fr/index.html` e não gerou o `pt/index.html`: `python3 scripts/gerar-pt-index.py` e `node scripts/csp-atualizar.js`). O nome do passo
   vermelho no GitHub diz qual foi; os três rodam mesmo que um falhe.
+- **Janela da sequência (🔥) abre 500 ms DEPOIS do fim da 1ª atividade do dia** (`setTimeout` em `maybeShowStreakCelebration`, `shared/core/gamificacao.js`):
+  teste que segue clicando depois de um resultado (jogo, revisão, Conjugação, Desafio) espera a janela abrir (`waitForFunction`, 3 s) e fecha pelo
+  `#streak-modal-continue-btn`, nunca "fecha se estiver aberta" na hora; senão falha só em máquina lenta (`desafios-etapa-d` em 2026-12-15, `conjugacao` em 2026-12-26).
+  Molde: `tests/conjugacao/test_playwright.js` ("janela da sequência abre por cima do resultado"). Teste que não é sobre a janela pode escondê-la por CSS (`tests/jogos-progresso/`).
 - Biblioteca de terceiros no teste (sql.js, JSZip...) vem de `shared/vendor/`, nunca de pasta temporária (`/tmp`). Medir tamanho de janela com
   `offsetWidth` (o `getBoundingClientRect` pega a animação de entrada) e lembrar do fantasma `.mov-fantasma` (0,15 s) ao reabrir janela (2026-11-27).
