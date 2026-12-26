@@ -834,4 +834,11 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
   `{postgres=X/postgres,authenticated=X/postgres}`), então o Staging NÃO foi reaplicado. Guarda nova: `tests/metas-jornada/test_permissoes_local.sh`
   (imita a regra padrão de cada banco e compara com o lido no Staging: 2/2; com o arquivo antigo, 1/2, acusa a produção) e o B7b de
   `test_daily_goal.sql` confere `service_role` sem execução (arquivo novo 15/15; antigo com a regra da produção 14/15).
-- **Produção**: NÃO aplicada (sem autorização). Fica para antes do merge do site da aba Metas; aplicar o arquivo NOVO (md5 `74500b9d…`).
+- **Auditoria antes da produção** (2026-12-24, autorizada, só leitura): Staging igual ao arquivo novo (código das 2 funções por hash, colunas, limites,
+  regras e permissões); na produção nenhum objeto com esses nomes; 187 e 188 (outra conversa) já aplicadas e sem relação com a 186.
+- **Produção**: aplicada em 2026-12-24 pelo MCP com autorização da autora, versão `20261224233146` (entrou depois da 187 e da 188). Arquivo de md5
+  `74500b9d136dc46b3f783d8d11128579`, com `set lock_timeout = '5s'` antes e `reset lock_timeout` depois (só no envio, não estão no arquivo).
+  Conferido depois, com a mesma consulta nos dois bancos: 2 tabelas com RLS, 11 colunas, 9 limites e chaves, 2 regras e 2 funções iguais ao Staging;
+  `anon` sem nada (leitura recusada também pela internet), `authenticated` só lê as próprias linhas e usa as funções, `service_role` sem execução.
+  O resto não mudou: 346 funções, 88 regras e 79 tabelas iguais por hash antes e depois. Tabelas vazias. Não testado: gravar uma meta na produção
+  (criaria dado em conta real; testado no Staging). Rollback não executado.

@@ -1,6 +1,6 @@
 # Aba Metas nova ("Minha jornada de aprendizado") e janela do 🔥: plano técnico
 
-Status: **PLANO v3 aprovado em 2026-12-23. Fase 1 (banco local, regra, fila) implementada; fase 2 (tela) a seguir.** v1 em 2026-12-22; v2 em 2026-12-23 (5 ajustes);
+Status: **PLANO v3 aprovado em 2026-12-23 e implementado. Migration 186 no Staging e na produção (2026-12-24); site em PR, sem merge.** v1 em 2026-12-22; v2 em 2026-12-23 (5 ajustes);
 v3 em 2026-12-23 com a decisão da autora: **função no banco, Staging primeiro, para fechar a janela do teste 4**.
 Branch `claude/amazing-mayer-ftkxhn`. Já existe na branch a P-138 (commit `37846e3d`, sem PR).
 
@@ -568,7 +568,7 @@ O arquivo não tem `DROP` nem `DELETE`: pode ser aplicado pelo MCP (`apply_migra
    `get_advisors`.
 8. `staging_concorrencia.js` (12.3), 10 rodadas; apagar as contas de teste.
 9. Registrar em `docs/historico/08-*` e no "Estado atual" do `CLAUDE.md` (versão do Staging).
-10. Produção: só com nova autorização, antes do merge do site.
+10. Produção: só com nova autorização, antes do merge do site. **Feito em 2026-12-24** (versão `20261224233146`, histórico 08).
 
 **Rollback** (arquivo próprio, com `DROP`, aplicado pela autora no SQL Editor; o MCP não aplica `DROP`): apaga as 2
 funções e as 2 tabelas. Efeito: o site continua funcionando (13.6) e perde só o histórico da meta (a sequência, XP e
@@ -590,6 +590,12 @@ progresso estão na linha `progress`, intocada). Voltar para frente = aplicar a 
   pelo assistente resolve na hora (a semana foi reservada e comemorada ao salvar). A regra "meta E objetivo" já existe na
   `main` (mesmo teste em `renderStudyPlanCard`): o convite no lugar do cartão é anterior à Jornada; a falta da comemoração é nova, porque a comemoração é nova.
 
+### 14.1 3ª rodada, com a meta separada do objetivo (2026-12-24, autorizada)
+
+Site da branch no commit `f60d8e8e`, duas contas fictícias, 0 pedidos à produção: **70/70** (soma de fr e zh): meta escolhida na entrada 10/10,
+semana 7/7 sem objetivo (comemora uma vez e reserva a semana) 24/24, botões do assistente 30/30 e isolamento entre contas e cursos 6/6.
+Contas e linhas apagadas no fim (0 linhas nas 2 tabelas). O roteiro desta rodada não ficou no repositório.
+
 ## 15. Meta diária separada do objetivo (decisão da autora, 2026-12-24)
 
 - **Regra**: meta diária = quantas lições por dia; objetivo = motivo + nível-alvo, os dois opcionais. Uma existe sem a outra.
@@ -602,4 +608,5 @@ progresso estão na linha `progress`, intocada). Voltar para frente = aplicar a 
 - Sem migration, sem campo novo no progresso, tudo grátis. Entra na janela de novidades da Jornada, sem janela própria.
 - **Inglês**: "Learning goal" no lugar do "Goal" proposto, porque "Your goal: 2 lessons" e "Goal: not set yet" juntos se contradiziam.
   Pelo mesmo motivo, "Goal set" embaixo do título virou "Daily goal set" (autora, 2026-12-24).
-- **Testes**: `GRUPO=objetivo node tests/metas-jornada/test_playwright.js`. Falta repetir no Staging (pede autorização).
+- **Testes**: `GRUPO=objetivo node tests/metas-jornada/test_playwright.js`. Repetido no Staging em 2026-12-24
+  (3ª rodada autorizada, seção 14.1).
