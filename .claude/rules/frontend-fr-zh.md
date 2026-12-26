@@ -114,6 +114,8 @@ paths:
   `.active`, `aria-selected`, `aria-current` ou `aria-pressed`). Menu novo de abas usa uma dessas classes e nunca anima a troca por conta própria;
   família nova entra em `MOV_ABAS_MENUS`. Guarda: `tests/animacoes/test_mural_cartoes_abas.js`; peça e GIF no guia do Design System (Movimento).
 - Enter dentro de campo de resposta pertence ao campo (não aciona o atalho global de "Continuar").
+- Todo botão que avança depois da resposta precisa de `id` e de entrar em `findEnterAdvanceTarget` (`shared/core/licao-base.js`), senão o Enter para ali;
+  campo travado depois de responder: `blur()` antes de `disabled = true`. Guarda: `tests/teclado-licao/` (2026-12-26).
 - Ícones: emoji escrito no texto vira desenho do Fluent por `shared/emoji-icons.js`. Emoji novo precisa entrar no MAP de lá
   e ter o SVG em `shared/icons/fluent/` (senão aparece o emoji do aparelho). Ícone de menu = `<img class="tab-icon" ...>`.
 - **Erro e Continuar** (decisão da autora, 2026-11-15, todos os sites): "errado" usa `--error-red`/`--error-red-text`, nunca a cor da
