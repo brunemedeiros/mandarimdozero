@@ -373,17 +373,19 @@ async function fill(page, wrongIdx){
       await page.click('#cg-next');
       const r = await page.evaluate(() => ({ score: document.querySelector('.cg-score').textContent.replace(/\s/g, ''), review: document.querySelectorAll('.cg-review li').length }));
       check('resultado 9/10 com 1 frase para revisar', r.score === '9/10' && r.review === 1, r);
-      // A janela da sequência (🔥) abre 500 ms DEPOIS do resultado (setTimeout em maybeShowStreakCelebration, shared/core/gamificacao.js):
-      // a 1ª partida do dia conta para a sequência. Antes o teste seguia clicando e, em máquina lenta, a janela abria no meio e cobria
-      // "Praticar só os que errei" ou o próximo jogo (falha de 2026-12-24, investigada em 2026-12-26). Agora espera a janela e fecha como a aluna.
+      // Janela da sequência (🔥) só ao SAIR do resultado (decisão da autora, 2026-12-26; antes abria 500 ms depois, por cima da nota):
+      // a 1ª partida do dia conta para a sequência, mas o resultado fica visível até a aluna sair dele. Guarda geral: tests/janela-sequencia/.
+      await page.waitForTimeout(1200);
+      const overResult = await page.evaluate(() => ({ modal: document.getElementById('streak-modal-overlay').style.display, pending: STATE.pendingStreakCelebration, result: !!document.querySelector('.cg-result') }));
+      check('janela da sequência NÃO cobre o resultado da 1ª partida do dia (fica pendente)', overResult.modal !== 'flex' && overResult.pending === true && overResult.result, overResult);
+      await page.click('#cg-mistakes');
       const streakOpen = await page.waitForFunction(() => getComputedStyle(document.getElementById('streak-modal-overlay')).display !== 'none', null, { timeout: 3000 }).then(() => true, () => false);
-      check('janela da sequência abre por cima do resultado da 1ª partida do dia', streakOpen);
+      check('ao sair do resultado ("Revisar erros") a janela da sequência aparece', streakOpen);
       if (streakOpen){
         await page.click('#streak-modal-continue-btn');
         await page.waitForTimeout(150);
         check('Continuar fecha a janela da sequência', await page.evaluate(() => getComputedStyle(document.getElementById('streak-modal-overlay')).display === 'none'));
       }
-      await page.click('#cg-mistakes');
       const m = await page.evaluate(() => CONJ_GAMES_UI.state.order.map(x => x.id));
       check('"Praticar só os que errei" repete só a frase errada', m.length === 1 && m[0] === it0.id, m);
       await page.click('#conj-game-wrap .activity-exit-btn');

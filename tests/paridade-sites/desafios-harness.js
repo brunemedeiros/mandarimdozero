@@ -151,6 +151,9 @@ async function boot(browser, root, opts){
     window.__alerts = []; window.alert = (m) => { window.__alerts.push('alert:' + m); };
     window.__confirmAnswer = true; window.confirm = (m) => { window.__alerts.push('confirm:' + m); return window.__confirmAnswer; };
     showStreakCelebration = () => {};
+    // Desafios passaram a contar para a sequência (decisão da autora, 2026-12-26: registerStudyToday no Concluir); o antes não conta. Neutralizado nos DOIS lados
+    // (os caminhos de Desafios não chamavam registerStudyToday no antes). Teste da sequência: tests/janela-sequencia/.
+    if (typeof registerStudyToday === 'function') registerStudyToday = () => {};
   });
   return { page, ctx, server, errors, port };
 }

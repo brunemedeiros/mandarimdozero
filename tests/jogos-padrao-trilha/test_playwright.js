@@ -139,15 +139,17 @@ const T = { 'pt-BR': { cont: 'Continuar →', see: 'Ver resultado →', revealed
       ev: window.__events.filter(e => e[0] === 'lesson_complete' && e[1] === 'conj_game').map(e => e[2]) }));
     check(label + ' fim: dia de estudo contado e XP inalterado', r.last === r.today_s && r.today === before.today + 1 && r.xp === before.xp, { before, r });
     check(label + ' fim: progresso 100% e evento lesson_complete', r.fill === '100%' && r.ev.length === 1 && r.ev[0].total === 10 && r.ev[0].hits === 8, r);
-    // a comemoração de sequência (1º estudo do dia) aparece por cima do resultado; fechar para seguir o teste
+    // comemoração de sequência (1º estudo do dia): desde 2026-12-26 (decisão da autora) NÃO cobre o resultado; fica pendente e abre ao SAIR dele (aqui, pelo X). Guarda geral: tests/janela-sequencia/.
     await page.waitForTimeout(800);
-    check(label + ' fim: comemoração de sequência do 1º estudo do dia', await page.evaluate(() => getComputedStyle(document.getElementById('streak-modal-overlay')).display === 'flex'));
-    await page.evaluate(() => { document.getElementById('streak-modal-overlay').style.display = 'none'; });
+    check(label + ' fim: comemoração de sequência pendente, sem cobrir o resultado', await page.evaluate(() => getComputedStyle(document.getElementById('streak-modal-overlay')).display === 'none' && STATE.pendingStreakCelebration === true));
     if (OUT) await page.screenshot({ path: path.join(OUT, `resultado-${label}.png`) });
 
     // X sai do jogo (volta à lista, sai do foco)
     await page.click('#conj-game-wrap .activity-exit-btn');
     check(label + ' X sai do jogo e do modo foco', await page.evaluate(() => !document.body.dataset.activityFocus && document.getElementById('conj-select-wrap').style.display === 'block'));
+    const streakOpen = await page.waitForFunction(() => getComputedStyle(document.getElementById('streak-modal-overlay')).display === 'flex', null, { timeout: 3000 }).then(() => true, () => false);
+    check(label + ' ao sair pelo X a comemoração de sequência aparece', streakOpen);
+    if (streakOpen){ await page.click('#streak-modal-continue-btn'); await page.waitForFunction(() => getComputedStyle(document.getElementById('streak-modal-overlay')).display === 'none', null, { timeout: 3000 }).catch(() => {}); }
     // ---- Prática da Conjugação (B2) ----
     await page.evaluate(() => { startConjSession(['avoir'], ['presente']); });
     await page.waitForSelector('#conj-practice-content .conj-verb-header');

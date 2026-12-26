@@ -57,6 +57,9 @@ async function boot(browser, port, { lang, theme, vw, vh }){
   await page.addInitScript(([th, lg]) => { try { sessionStorage.setItem('guest_mode', '1'); localStorage.setItem('theme', th); localStorage.setItem('ui-language', lg); } catch (e) {} try { document.documentElement.dataset.theme = th; } catch (e) {} }, [theme, lang]);
   await page.goto(`http://127.0.0.1:${port}/fr/index.html`);
   await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false, null, { timeout: 15000 });
+  // Desde 2026-12-26 Desafios e Ditados contam para a sequência e a janela do 🔥 aparece ao SAIR da tela de resultado: este teste não é
+  // sobre a janela, então começa com o dia de estudo já contado (nenhuma janela abre). A janela é conferida em tests/janela-sequencia/.
+  await page.evaluate(() => { STATE.lastStudyDay = todayStr(); STATE.pendingStreakCelebration = false; });
   await page.evaluate(() => { CURRENT_USER = { id: 'u-t' }; progressLoadedOk = true; ensureProfileLoaded = async () => ({ plan_tier: 'premium' }); window.__sounds = []; playPregeneratedAudio = () => {}; const ps = playFeedbackSound; playFeedbackSound = v => { window.__sounds.push(v); }; window.CHALLENGES_I18N = window.CHALLENGES_I18N || {}; window.CHALLENGES_I18N.en = Object.assign(window.CHALLENGES_I18N.en || {}, { 'lt-1': { referenceTranslations: ['I eat an apple.'] } }); switchTab('challenges'); });
   await page.waitForSelector('#challenges-categories .challenge-category-card', { timeout: 8000 });
   return { page, ctx, errors };
@@ -200,17 +203,8 @@ const frame = async (page, label, cmd) => {
     check(L + ' revisão: jogo de pares sem trilha de progresso', await page.evaluate(() => getComputedStyle(document.querySelector('#review-session-wrap .lesson-progress-track')).visibility === 'hidden'));
     await page.evaluate(() => openReviewSession('flashcard')); await page.waitForTimeout(150);
     check(L + ' revisão: de volta ao Flashcard a trilha volta', await page.evaluate(() => getComputedStyle(document.querySelector('#review-session-wrap .lesson-progress-track')).visibility === 'visible'));
-    // A janela da sequência (🔥) abre 500 ms DEPOIS do fim da revisão (setTimeout em maybeShowStreakCelebration,
-    // shared/core/gamificacao.js), porque o 1º estudo do dia conta no fim da sessão. Antes o teste escondia a janela "se estivesse
-    // aberta" aos ~435 ms, ela abria logo depois e cobria o ✕: falha só em máquina lenta (investigado em 2026-12-15).
-    // Agora espera a janela abrir e fecha como a aluna fecharia (Continuar no pt-BR, Esc no en), o que também prova que ela não fica presa.
-    const streakOpen = await page.waitForFunction(() => getComputedStyle(document.getElementById('streak-modal-overlay')).display !== 'none', null, { timeout: 3000 }).then(() => true, () => false);
-    check(L + ' revisão: janela da sequência abre no fim da 1ª sessão do dia', streakOpen);
-    if (streakOpen){
-      if (lang === 'en') await page.keyboard.press('Escape'); else await page.click('#streak-modal-continue-btn');
-      await page.waitForTimeout(150);
-      check(L + ' revisão: ' + (lang === 'en' ? 'Esc' : 'Continuar') + ' fecha a janela da sequência', await page.evaluate(() => getComputedStyle(document.getElementById('streak-modal-overlay')).display === 'none'));
-    }
+    // A conferência da janela da sequência no fim da revisão foi para tests/janela-sequencia/ (2026-12-26: ela passou a abrir só ao sair
+    // do resultado, e aqui o dia já começa contado).
     await page.click('#review-session-wrap .activity-exit-btn'); await page.waitForTimeout(200);
     check(L + ' revisão: ✕ volta aos modos e desliga o foco', !(await vis(page, '#review-session-wrap')) && await page.evaluate(() => !document.getElementById('app').classList.contains('lesson-focus')));
     check(L + ' Ditados e Desafios: ✕ com nome "Sair"', await page.evaluate(x => [...document.querySelectorAll('#dictation-player-wrap .activity-exit-btn, #challenge-player-wrap .activity-exit-btn')].every(b => b.getAttribute('aria-label') === x), lang === 'en' ? 'Exit' : 'Sair'));
