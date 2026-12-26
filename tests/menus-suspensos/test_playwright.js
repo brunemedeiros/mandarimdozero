@@ -1,6 +1,6 @@
 // Menus suspensos, Etapa 1 (2026-11-29; regras em .claude/rules/menus-suspensos.md, auditoria em docs/auditoria-menus-suspensos.md).
 // fr e zh, no navegador real: teclado do "Mais" (celular e barra lateral), aria-expanded, letra de 16 px e 44 px nos menus
-// da Revisão e do idioma no celular (computador sem mudança) e menus pequenos abrindo em 200 ms (eram 150 ms até o movimento de 16/12).
+// da Revisão e do idioma no celular (computador sem mudança) e menus pequenos abrindo no tempo do token --mov-menu-abre (200 ms desde o movimento de 16/12; eram 150 ms).
 // Rodar: node tests/menus-suspensos/test_playwright.js
 const { abrir } = require('../painel-alunos/harness.js');
 let ok = 0, bad = 0;
@@ -60,8 +60,16 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
     L(`${lang} computador: Esc fecha e foco volta`, !(await aberto(p, 'sidebar-mais')) && (await foco(p)) === 'sidebar-mais-btn');
     // (a pílula da conta fica escondida no computador: a barra lateral faz o papel dela)
     await p.hover('#sidebar-mais-btn'); await sleep(250);
-    const durLat = await p.evaluate(() => getComputedStyle(document.getElementById('sidebar-mais-menu')).animationDuration);
-    L(`${lang} computador: "Mais" lateral abre em 200 ms (movimento de 16/12)`, durLat === '0.2s', durLat);
+    // Lê o tempo do token (--mov-menu-abre, shared/movimento.css) em vez de fixar o número: se a autora mudar o tempo, o teste acompanha.
+    // (o "Mais" lateral não tem animação de saída: não entra na lista .mov-fantasma, então não há 150 ms de fechamento a conferir)
+    const durLat = await p.evaluate(() => {
+      const ms = v => { v = String(v).trim(); return v.endsWith('ms') ? parseFloat(v) : v.endsWith('s') ? parseFloat(v) * 1000 : NaN; };
+      const token = getComputedStyle(document.documentElement).getPropertyValue('--mov-menu-abre');
+      const menu = getComputedStyle(document.getElementById('sidebar-mais-menu')).animationDuration;
+      return { token: token.trim(), tokenMs: ms(token), menu, menuMs: ms(menu) };
+    });
+    L(`${lang} computador: "Mais" lateral abre no tempo de --mov-menu-abre (${durLat.token || '?'})`,
+      Number.isFinite(durLat.tokenMs) && durLat.tokenMs > 0 && durLat.menuMs === durLat.tokenMs, durLat);
     await p.mouse.move(700, 400); await sleep(300);
     await p.evaluate(() => openReviewSettingsModal()); await sleep(400);
     const fsPc = await p.evaluate(() => [...document.querySelectorAll('.review-settings-modal select')].filter(s => s.getClientRects().length).map(s => getComputedStyle(s).fontSize));
