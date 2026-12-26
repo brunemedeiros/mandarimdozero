@@ -73,6 +73,7 @@ plano no cadastro do chinês e na volta do Google.
   meta do dia e as respostas do plano de estudo (tempo por dia e o que mais atrapalha). Decisão da autora: citar o dado (não parar de guardar).
   Só em pt-BR, porque a Política e a Ajuda só existem em pt-BR até o advogado fechar; levar para a versão em inglês quando ela voltar.
   Falta levar ao documento do advogado.
+  **Em 2026-12-26 a autora tirou esse texto do PR da Jornada (#751), por escopo. A P-136 continua pendente e será tratada em PR próprio.**
 - P-143: a janela "Sua meta agora inclui a revisão" passou a exigir conta criada antes de 2026-12-10 (`GOAL_NOVIDADE_CONTAS_ANTES_DE` em
   `shared/wizard.js`), além do `blocker` vazio. Teste: `tests/novidades/test_playwright.js`, seção 4b.
 - P-138 (decisão da autora, 2026-12-22: "se não esbarra na sequência, pode fazer"): bolinhas da semana, cartão "hoje" e meta semanal da
