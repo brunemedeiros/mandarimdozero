@@ -29,7 +29,7 @@ quem junta é sempre o banco, com o valor que está lá naquele instante.
 | Previsão | "Nesse ritmo, você alcança sua meta até X" (repetia o topo) | Sai. Topo: "Prazo do plano: até X". Linha nova, com outra cara (etiqueta "Estimativa"), só quando há dados: "No seu ritmo atual, você deve concluir seu plano até Y" |
 | Meta não definida | convite | Estado próprio: semana com **dias com estudo** e o convite "Defina sua meta diária →". Nada de "incompleta", nada amarelo, nada obrigatório |
 | 7/7 | nada | Comemoração que já existe, **uma vez por semana por curso**, também entre aparelhos |
-| Janela do 🔥 | Cabeçalho vermelho "Hoje pode ser o dia 1", semana, maior sequência, amigos | 1) **Dias de estudo** (total, nunca diminui) em destaque; 2) "6 de 7 dias com estudo" (2 estados); 3) Sequência atual 🔥 e Maior sequência lado a lado; 4) Próxima conquista "Dias de estudo" (que já existe) com barra; 5) Sequências com amigos. O cabeçalho vermelho sai |
+| Janela do 🔥 | Cabeçalho vermelho "Hoje pode ser o dia 1", semana, maior sequência, amigos | 1) **Dias de estudo** (total, nunca diminui) em destaque; 2) "6 de 7 dias com estudo" (2 estados); 3) Sequência atual 🔥 e Maior sequência lado a lado; 4) Próxima conquista "Dias de estudo" (que já existe) com barra; 5) Sequências com amigos. O cabeçalho vermelho sai (**mudou em 2026-12-26**: a autora comparou três versões e escolheu o cabeçalho na cor da marca, igual ao da janela do XP; o conteúdo não mudou) |
 
 Grátis x Premium: **tudo grátis**. Vale para fr e zh já; no pt a aba Metas segue escondida, com o mesmo código (`shared/`).
 

@@ -347,7 +347,7 @@
 
   // Ordem aprovada pela autora (2026-12-23, plano docs/metas-jornada-plano.md, seção 1): 1) dias de estudo (total, nunca diminui);
   // 2) semana com dias de estudo; 3) sequência atual e maior sequência lado a lado; 4) próxima conquista "Dias de estudo"; 5) amigos.
-  // Sem o cabeçalho vermelho. A sequência e as conquistas continuam com as regras de sempre: aqui só se mostra.
+  // Cabeçalho na cor da marca, igual ao da janela do XP (escolha da autora, 2026-12-26). A sequência e as conquistas continuam com as regras de sempre: aqui só se mostra.
   function streakHTML(){
     var S = st(), today = todayKey();
     var view = streakState(currentStreak(), S.lastStudyDay, today);
@@ -389,7 +389,7 @@
         '<div class="tpop-nbar" role="progressbar" aria-labelledby="streak-pop-next" aria-valuemin="0" aria-valuemax="' + track.nextGoal + '" aria-valuenow="' + total + '"><div class="tpop-nbar-fill" style="width:' + pct + '%"></div></div>' +
         (track.goalText ? '<p class="tpop-next-goal">' + esc(track.goalText) + '</p>' : '') + '</div>';
     }
-    return '<div class="tpop-clip"><div class="tpop-head tpop-head-neutra">' + head + '</div><div class="tpop-body">' + week + stats + next + friendsCardHTML() + '</div></div>';
+    return '<div class="tpop-clip"><div class="tpop-head">' + head + '</div><div class="tpop-body">' + week + stats + next + friendsCardHTML() + '</div></div>';
   }
 
   // Rótulo do botão 🔥 (leitor de tela). Chamado por renderTopbarStats() (shared/topbar-stats.js).
