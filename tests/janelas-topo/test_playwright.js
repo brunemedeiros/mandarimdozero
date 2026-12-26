@@ -227,8 +227,10 @@ async function behaviour(browser, base, app, o){
   s = await popInfo(page, 'streak-pop');
   check(`${tag}: amigos: "${E.many}" e "${E.see}"`, s.friendsSub === E.many && s.action && s.action.a === 'friends' && s.action.text === E.see, [s.friendsSub, s.action]);
   if (mobile) check(`${tag}: "${E.see}" com 44px no celular`, s.action && s.action.h >= 44, s.action);
-  // 2026-12-23: o cabeçalho vermelho saiu (decisão da autora); fundo neutro (--paper-warm) com texto escuro, nunca branco.
-  check(`${tag}: cabeçalho neutro (sem a cor da marca, texto escuro)`, s.headBg !== 'rgba(0, 0, 0, 0)' && !/255, 255, 255/.test(s.headColor) && s.headBg === await page.evaluate(() => { const d = document.createElement('div'); d.style.background = 'var(--paper-warm)'; document.body.appendChild(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; }), [s.headBg, s.headColor]);
+  // 2026-12-26: a autora escolheu o cabeçalho na cor da marca, igual ao da janela do XP (o neutro de 2026-12-23 saiu); a setinha acompanha.
+  const cab = await page.evaluate(() => { const d = document.createElement('div'); d.style.cssText = 'background:var(--brand-fill);color:var(--on-brand-fill)'; document.body.appendChild(d); const c = getComputedStyle(d); const r = { bg: c.backgroundColor, cor: c.color };
+    d.remove(); const pop = document.getElementById('streak-pop'); r.seta = getComputedStyle(pop, '::before').backgroundColor; r.sub = getComputedStyle(pop.querySelector('.tpop-sub')).color; return r; });
+  check(`${tag}: cabeçalho, texto e setinha na cor da marca`, s.headBg === cab.bg && s.headColor === cab.cor && cab.sub === cab.cor && cab.seta === cab.bg, [s.headBg, s.headColor, cab]);
   check(`${tag}: janela dentro da tela`, s.inView, s.rect);
   if (mobile) check(`${tag}: janela com 16px de margem no celular`, s.rect && s.rect.l === 16 && s.rect.w === o.width - 32, s.rect);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -238,6 +240,7 @@ async function behaviour(browser, base, app, o){
   // Uma janela por vez
   await openXp(page, mobile);
   let x = await popInfo(page, 'xp-week-pop');
+  check(`${tag}: cabeçalho do 🔥 igual ao do XP`, x.headBg === cab.bg && x.headColor === cab.cor, [x.headBg, x.headColor, cab]);
   s = await popInfo(page, 'streak-pop');
   check(`${tag}: abrir o XP fecha a sequência (uma por vez)`, x.open && !s.open && s.expanded === 'false', [x.open, s.open]);
   await page.waitForFunction(() => !!document.querySelector('#xp-week-pop .tpop-better'), null, { timeout: 4000 }).catch(() => {});
