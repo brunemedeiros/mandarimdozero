@@ -618,3 +618,17 @@ não mexeu nela); o mesmo teste deu igual ao Staging e as 3 agendas reais seguir
   principal e "Ativar neste computador" a segunda opção (ativar no computador liga os alertas do computador, não do celular).
 - Textos em pt-BR e en (`push.invite.classTitle/classText`, `push.invite.desktop.*`). Grátis para todos. Vale para fr, zh e pt (código comum).
 - Testes: `tests/push-convite/` 90/90 no claro e 90/90 no escuro (eram 58; casos novos da revisão, dos cartões da professora e do computador).
+
+## Recontagem de 2026-12-26 (2 semanas depois do PR #676; só leitura na produção)
+
+- `push_subscriptions`: **2 aparelhos, os 2 da autora** (os mesmos de 10/12); nenhum criado desde 12/12; **0 alunas**.
+- Uso desde 12/12 às 22h15 UTC (publicação do PR #676), sem a admin: 10 contas abriram o site (9 alunas com vínculo).
+  Concluíram atividade: uma aluna com 10 revisões (computador Windows e iPhone), uma com 1 lição e 2 revisões (Mac, Safari),
+  uma com 2 revisões (Windows), uma com 1 lição e 1 revisão (iPhone, Chrome), duas com 1 revisão cada (iPhone, Safari).
+- Estimativa: o convite deve ter aparecido para **4 alunas** (as que chegaram a 2 atividades): 2 no computador (opção B, que manda para o
+  celular) e 2 no iPhone (passo a passo da Tela de Início); talvez para mais 2 com 1 revisão, se já tinham lições antes no mesmo aparelho
+  (o contador é por aparelho). Ninguém ativou.
+- Achado: **todas as alunas que usam celular usam iPhone**. No iPhone o alerta só funciona com o site adicionado à Tela de Início, o que
+  pede vários passos; é provavelmente o maior obstáculo, mais do que o lugar do convite.
+- O site ainda não registra se o convite apareceu, se a aluna clicou ou se o navegador recusou (fica só no aparelho). Proposta à autora:
+  gravar esses passos em `usage_events` (sem dado pessoal) para a próxima contagem deixar de ser estimativa.
