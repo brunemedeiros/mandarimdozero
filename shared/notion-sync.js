@@ -69,6 +69,9 @@ async function notionLoad(){
       .select('id,name,language_app_key,linked_student_id,classroom_id').eq('status', 'ativo').order('name');
     NOTION_STATE.bank = (data || []).filter(b => !b.linked_student_id && !b.classroom_id);
   }
+  // 187: nomes já ligados (para quem vai cada nome do Notion).
+  const { data: names } = await supabaseClient.rpc('notion_name_links_list');
+  NOTION_STATE.names = (names && Array.isArray(names.data)) ? names.data : [];
   // 132: ex-alunos (vínculo encerrado), para ligar um nome ou uma linha "só para o histórico".
   if (NOTION_STATE.former === null){
     const { data } = await supabaseClient.rpc('notion_former_students');
@@ -80,6 +83,78 @@ function notionDay(iso, long){
   return iso ? fmtDate(new Date(`${String(iso).slice(0, 10)}T00:00:00`), long ? { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' }) : '';
 }
 
+// 187: "Milo Santos (Mi)" e "Milo · Português" se parecem? Basta uma palavra igual, começo igual de 4 letras ou apelido
+// (uma palavra que começa com a outra, 3 letras ou mais). Só serve para avisar; nunca decide sozinho.
+function notionNamesAlike(a, others){
+  const words = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 2);
+  const wa = words(a), wb = (others || []).flatMap(words);
+  return wa.some(x => wb.some(y => x === y || (x.length >= 4 && x.slice(0, 4) === y.slice(0, 4))
+    || (Math.min(x.length, y.length) >= 3 && (x.startsWith(y) || y.startsWith(x)))));
+}
+// Turma fica de fora do aviso: nome de turma quase nunca se parece com o do aluno.
+function notionLinkQuestion(name, who, others, target){
+  const base = t('panel.notion.linkConfirmText', { name, who });
+  return String(target || '').startsWith('classroom|') || notionNamesAlike(name, others) ? base : `${base} ${t('panel.notion.linkConfirmDiff')}`;
+}
+function notionConfirmLink(name, sel){
+  const o = sel && sel.options[sel.selectedIndex];
+  const who = o ? o.textContent.trim() : '?';
+  return PainelUI.confirmar({ titulo: t('panel.notion.linkConfirmTitle'), descricao: notionLinkQuestion(name, who, [who.split(' · ')[0], o && o.dataset.aka], sel && sel.value),
+    confirmar: t('panel.notion.link'), cancelar: t('panel.notion.cancel') });
+}
+
+// Lista "Nomes ligados": nome no Notion, para quem vai e quantas aulas; Trocar (leva as aulas) e Desfazer.
+function notionNamesHTML(){
+  const list = NOTION_STATE.names || [];
+  if (!list.length) return '';
+  const row = k => {
+    const who = k.action === 'ignore' ? t('panel.notion.nameIgnored')
+      : `${k.target || '?'}${k.language_app_key ? ' · ' + (STUDENT_LANGUAGE_LABELS[k.language_app_key] || k.language_app_key) : ''}`;
+    const diff = k.action !== 'ignore' && k.action !== 'classroom' && !notionNamesAlike(k.name, k.aka);
+    const editing = NOTION_STATE.nameEdit === k.id;
+    const current = k.action === 'student' ? `student|${k.student_id}|${k.language_app_key}` : k.action === 'classroom' ? `classroom|${k.classroom_id}|${k.language_app_key}` : '';
+    return `<li data-notion-name-id="${k.id}"><div class="p-item notion-item-revisar">
+      <div class="p-item-conteudo"><span class="p-item-titulo">${escapeHTML(k.name)}</span>
+        <span class="p-item-descricao">→ ${escapeHTML(who)} · ${tp('admin.classLogs.monthCount', k.lessons || 0)}${diff ? ` <span class="p-selo p-selo--aviso">${t('panel.notion.nameDiff')}</span>` : ''}</span></div>
+      ${editing ? `<div class="notion-ligar">
+          <select data-notion-name-target data-p-busca aria-label="${escapeHTML(t('panel.notion.nameNew'))}">${classTargetOptionsHTML(current, who)}</select>
+          <button type="button" class="p-pequeno" data-notion-name-do="save">${t('profile.save')}</button>
+          <button type="button" class="outline secondary p-pequeno" data-notion-name-do="cancel">${t('panel.notion.cancel')}</button></div>`
+        : `<div class="p-item-acoes">
+          <button type="button" class="outline secondary p-pequeno" data-notion-name-do="edit">${t('panel.notion.nameChange')}</button>
+          <button type="button" class="outline secondary p-pequeno" data-notion-name-do="undo">${t('panel.notion.nameUndo')}</button></div>`}
+    </div></li>`;
+  };
+  return `<details class="notion-nomes"${NOTION_STATE.namesOpen ? ' open' : ''}>
+    <summary>${t('panel.notion.namesTitle', { n: list.length })}</summary>
+    <small class="p-ajuda">${t('panel.notion.namesHint')}</small>
+    <ul class="p-itens">${list.map(row).join('')}</ul></details>`;
+}
+
+async function notionNameAction(btn){
+  const id = Number(btn.closest('[data-notion-name-id]').dataset.notionNameId);
+  const k = (NOTION_STATE.names || []).find(x => x.id === id);
+  const act = btn.dataset.notionNameDo;
+  if (!k) return;
+  if (act === 'edit' || act === 'cancel'){ NOTION_STATE.nameEdit = act === 'edit' ? id : null; notionRepaint(); return; }
+  if (act === 'undo'){
+    const ok = await PainelUI.confirmar({ titulo: t('panel.notion.undoTitle'), descricao: t('panel.notion.undoText', { name: k.name }),
+      confirmar: t('panel.notion.nameUndo'), cancelar: t('panel.notion.cancel') });
+    if (ok) await notionAfter(supabaseClient.rpc('notion_unlink_name', { p_id: id }), t('panel.notion.linked'));
+    return;
+  }
+  const sel = btn.closest('.notion-ligar').querySelector('[data-notion-name-target]');
+  if (!sel.value){ showToast(t('panel.notion.pickFirst')); return; }
+  const who = sel.options[sel.selectedIndex].textContent.trim();
+  const ok = await PainelUI.confirmar({ titulo: t('panel.notion.relinkTitle'), confirmar: t('panel.notion.nameChange'), cancelar: t('panel.notion.cancel'),
+    descricao: `${notionLinkQuestion(k.name, who, [who.split(' · ')[0]], sel.value)} ${tp('panel.notion.relinkMoves', k.lessons || 0)}` });
+  if (!ok) return;
+  const res = await setClassTarget('notion_relink_name', { p_id: id }, sel.value);
+  if (res.cancelled) return;
+  if (res.ok) NOTION_STATE.nameEdit = null;
+  await notionAfter(Promise.resolve(res.ok ? {} : { error: 'relink' }), t('panel.notion.linked'));
+}
+
 function notionTargetOptionsHTML(){
   const students = (ADMIN_CLASS_LOGS_STATE._studentsCache || []);
   const rooms = (ADMIN_CLASS_LOGS_STATE._classroomsCache || []);
@@ -88,7 +163,7 @@ function notionTargetOptionsHTML(){
   const lang = k => STUDENT_LANGUAGE_LABELS[k] || k;
   return `<option value="">${t('panel.notion.pick')}</option>
     ${students.length ? `<optgroup label="${escapeHTML(t('admin.common.students'))}">${students.map(s =>
-      `<option value="student|${escapeHTML(s.student_id)}|${escapeHTML(s.language_app_key)}">${escapeHTML(s.display_name || s.username || '?')} · ${escapeHTML(lang(s.language_app_key))}</option>`).join('')}</optgroup>` : ''}
+      `<option value="student|${escapeHTML(s.student_id)}|${escapeHTML(s.language_app_key)}" data-aka="${escapeHTML(s.username || '')}">${escapeHTML(s.display_name || s.username || '?')} · ${escapeHTML(lang(s.language_app_key))}</option>`).join('')}</optgroup>` : ''}
     ${rooms.length ? `<optgroup label="${escapeHTML(t('panel.classLog.classrooms'))}">${rooms.map(c =>
       `<option value="classroom|${c.id}|${escapeHTML(c.language_app_key)}">👥 ${escapeHTML(c.name)}</option>`).join('')}</optgroup>` : ''}
     ${bank.length ? `<optgroup label="${escapeHTML(t('panel.gcal.noAccountGroup'))}">${bank.map(b =>
@@ -127,7 +202,7 @@ function notionItemHTML(it){
   if (it.state === 'review'){
     return `<li data-notion-item="${it.id}" data-notion-state="review" data-notion-name="${escapeHTML(it.name || '')}"><div class="p-item notion-item-revisar">${head.replace('</div>', `<span class="p-item-descricao notion-motivo">${escapeHTML(notionReason(it.reason))}</span></div>`)}
       <div class="notion-ligar">
-        <select data-notion-target aria-label="${escapeHTML(t('panel.notion.pick'))}">${notionTargetOptionsHTML()}</select>
+        <select data-notion-target data-p-busca aria-label="${escapeHTML(t('panel.notion.pick'))}">${notionTargetOptionsHTML()}</select>
         ${it.name
           ? `<button type="button" class="p-pequeno" data-notion-do="link">${t('panel.notion.link')}</button>
              <button type="button" class="outline secondary p-pequeno" data-notion-do="ignore">${t('panel.notion.ignoreName')}</button>`
@@ -252,7 +327,8 @@ function notionBoxHTML(){
     <div class="p-resumo notion-resumo">
       ${ind(c.recent, 'panel.notion.ind.recent')}${ind(c.linked, 'panel.notion.ind.linked')}${ind(c.approval, 'panel.notion.ind.approval')}${ind(c.review, 'panel.notion.ind.review')}
     </div>
-    ${notionReviewHTML()}`;
+    ${notionReviewHTML()}
+    ${notionNamesHTML()}`;
 }
 
 function notionBoxShellHTML(){
@@ -321,6 +397,8 @@ function wireNotionBox(root){
   if (!host || host.dataset.wired) return;
   host.dataset.wired = '1';
   host.addEventListener('toggle', () => { NOTION_STATE.open = host.open; });
+  // O toggle da lista de nomes não borbulha: ouvido na captura.
+  host.addEventListener('toggle', (e) => { if (e.target.classList && e.target.classList.contains('notion-nomes')) NOTION_STATE.namesOpen = e.target.open; }, true);
   host.addEventListener('click', async (e) => {
     if (NOTION_STATE.busy) return;
     const tabBtn = e.target.closest('[data-notion-tab]');
@@ -374,6 +452,8 @@ function wireNotionBox(root){
       await notionAfter(supabaseClient.rpc('notion_approve', { p_ids: null, p_approve: true }), t('panel.notion.approvedAll'));
       return;
     }
+    const nameBtn = e.target.closest('[data-notion-name-do]');
+    if (nameBtn){ await notionNameAction(nameBtn); return; }
     const btn = e.target.closest('[data-notion-do]');
     const li = btn && btn.closest('[data-notion-item]');
     if (!li) return;
@@ -400,6 +480,8 @@ function wireNotionBox(root){
       const name = li.dataset.notionName;
       if (act === 'link'){
         const tg = target(); if (!tg) return;
+        // 187: a ligação vale para todas as aulas desse nome, de agora em diante: confirma antes.
+        if (!await notionConfirmLink(name, li.querySelector('[data-notion-target]'))) return;
         if (tg.kind === 'former'){
           await notionAfter(supabaseClient.rpc('notion_link_former', { p_name: name, p_student: tg.id, p_lang: tg.lang }), t('panel.notion.linked'), li);
           return;

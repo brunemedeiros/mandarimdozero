@@ -130,6 +130,18 @@ const check = (n, c, x) => { if (c) ok++; else { ruim++; console.log('  FALHOU:'
     // ---- vincular (admin) ----
     await p.click('[data-abrir-dialogo="dlg-vincular-aluno"]'); const vd = p.locator('#dlg-vincular-aluno');
     L('vincular: janela abre com conta e idioma', await vd.isVisible() && !!(await p.$('#admin-student-username')) && !!(await p.$('#admin-student-language')));
+    // Idioma primeiro e a conta escolhida não some ao trocar o idioma (pedido da autora, 2026-12-24).
+    const appLang = lang === 'fr' ? 'frances' : 'mandarim';
+    L('vincular: Idioma vem antes de Conta', await p.evaluate(() => { const l = document.getElementById('admin-student-language'), u = document.getElementById('admin-student-username'); return !!(l.compareDocumentPosition(u) & Node.DOCUMENT_POSITION_FOLLOWING); }));
+    await p.selectOption('#admin-student-language', 'portugues'); await p.selectOption('#admin-student-username', 'novaaluna');
+    await p.selectOption('#admin-student-language', appLang);
+    L('vincular: trocar o idioma mantém a conta escolhida', (await p.inputValue('#admin-student-username')) === 'novaaluna' && (await p.textContent('#admin-assign-student-error')) === '');
+    await p.selectOption('#admin-student-language', 'portugues'); await p.selectOption('#admin-student-username', 'marina.alves');
+    await p.selectOption('#admin-student-language', appLang);
+    const avisoJa = await p.textContent('#admin-assign-student-error');
+    L('vincular: conta que já é aluna no idioma novo sai da escolha e a janela avisa', (await p.inputValue('#admin-student-username')) === '' && avisoJa.includes('marina.alves'), avisoJa);
+    await p.selectOption('#admin-student-language', 'portugues');
+    L('vincular: o aviso some na próxima troca de idioma', (await p.textContent('#admin-assign-student-error')) === '');
     await p.selectOption('#admin-student-language', lang === 'fr' ? 'frances' : 'mandarim');
     L('vincular: X no canto e botões do rodapé lado a lado', await p.evaluate(() => { const x = document.querySelector('#dlg-vincular-aluno header button'), f = [...document.querySelectorAll('#dlg-vincular-aluno footer button')]; return getComputedStyle(x).position === 'absolute' && x.getBoundingClientRect().width < 60 && f.length === 2 && Math.abs(f[0].getBoundingClientRect().top - f[1].getBoundingClientRect().top) < 4; }));
     const opts = await p.$$eval('#admin-student-username option', o => o.map(x => x.value));

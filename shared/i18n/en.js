@@ -1667,6 +1667,7 @@ window.I18N_CATALOG['en'] = {
   'admin.students.metricsTitle': 'View metrics', // ALTA
   'admin.students.removeLinkTitle': 'Remove link', // ALTA
   'admin.students.none': 'No student linked yet.', // ALTA
+  'admin.students.alreadyLinkedLang': '@{username} is already your student in {language}. Choose another account or language.', // ALTA
   'admin.students.selectAccount': 'Select an account...', // ALTA
   'admin.students.yourStudents': 'Your students ({n})', // ALTA
   'admin.students.linkedToast': '✓ @{username} linked as a student.', // ALTA
@@ -3262,7 +3263,7 @@ window.I18N_CATALOG['en'] = {
   'progImp.link': 'Bring my progress from the old study page', // ALTA
   'progImp.linkDone': 'Progress brought on {d}. Bring it again', // ALTA
   'progImp.title': 'Bring my progress', // ALTA
-  'progImp.intro': 'Paste the code you copied on the old study page (the review notebook).', // ALTA
+  'progImp.intro': 'Paste the code you copied on the old study page (the review notebook). When you bring it, your teacher also sees how many times you saw each item there.', // ALTA
   'progImp.codeLabel': 'Progress code', // ALTA
   'progImp.check': 'Check', // ALTA
   'progImp.cancel': 'Cancel', // ALTA
@@ -3277,7 +3278,7 @@ window.I18N_CATALOG['en'] = {
   'progImp.rowLearning': 'Still learning (unchanged)', // ALTA
   'progImp.rowHas': 'Already have history here (unchanged)', // ALTA
   'progImp.rowMissing': 'Not found here', // ALTA
-  'progImp.safe': 'Nothing is deleted or replaced. It gives no XP. You can bring it again without duplicating anything. The progress applies to the main card; the reverse (and other blanks) start from zero.', // ALTA
+  'progImp.safe': 'Nothing is deleted or replaced. It gives no XP. Your teacher sees only how many times you saw each item in the old study tool, with no dates or answers. You can bring it again without duplicating anything. The progress applies to the main card; the reverse (and other blanks) start from zero.', // ALTA
   'progImp.confirm': { one: 'Bring {n} item', other: 'Bring {n} items' }, // ALTA
   'progImp.doneTitle': { one: 'Done! {n} item brought', other: 'Done! {n} items brought' }, // ALTA
   'progImp.doneBody': 'They show up again in Review when each one is due, as if you had studied them here.', // ALTA

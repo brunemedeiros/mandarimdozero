@@ -300,7 +300,7 @@ const aberta = page => page.evaluate(() => { const o = document.getElementById('
     await ir('/ajuda/#/a/novo-mural');
     L('pt: artigo novo em português', (await page.textContent('h1')) === 'O novo Mural' && (await page.evaluate(() => document.documentElement.lang)) === 'pt-BR');
     L('pt: faixa amarela NÃO aparece no artigo de novidade', !(await visivel('#faixa')));
-    L('pt: tem Em palavras simples, artigos relacionados e artigo na lateral', await page.evaluate(() => /Em palavras simples/.test(document.body.textContent) && /Artigos relacionados/.test(document.body.textContent) && /Artigos nessa seção/.test(document.body.textContent) && document.querySelectorAll('.lateral a').length === 7));  // 7 artigos de Novidades desde 2026-12-10 (+ aula cancelada no Google)
+    L('pt: tem Em palavras simples, artigos relacionados e artigo na lateral', await page.evaluate(() => /Em palavras simples/.test(document.body.textContent) && /Artigos relacionados/.test(document.body.textContent) && /Artigos nessa seção/.test(document.body.textContent) && document.querySelectorAll('.lateral a').length === 9));  // 9 artigos de Novidades desde 2026-12-24 (+ aula na pessoa errada)
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'ajuda-artigo-pt-1200.png'), fullPage: true });
 
     await ir('/ajuda/?lang=en#/a/novo-mural');

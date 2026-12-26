@@ -172,6 +172,26 @@
   .g-mov8 .cad-idade input{ margin: .15rem 0 0; }
   .g-mov8 .cad-idade.is-invalid{ box-shadow: 0 0 0 1px var(--danger); border-color: var(--danger); }
   .g-mov8 .gate-note{ margin: .5rem 0 0; min-height: 1.2em; font-size: .85rem; font-weight: 700; color: var(--danger); }
+  /* Mural, Meus cartões, barra da lição e menus de abas (2026-12-24) */
+  .g-mov9{ max-width: 26rem; display: grid; gap: .9rem; }
+  .g-mov9 .leaderboard-tabs{ display: flex; gap: .3rem; margin: 0; }
+  .g-mov9 .leaderboard-tabs button{ margin: 0; padding: .4rem .95rem; border-radius: 999px; font-size: .85rem; font-weight: 800; background: var(--p-elevado); color: var(--p-tinta); border: 1px solid var(--p-linha); box-shadow: none; }
+  .g-mov9 .leaderboard-tabs button.is-active{ background: var(--brand-fill); color: var(--on-brand-fill); border-color: transparent; }
+  .g-mov9 .g-caixa{ position: relative; display: grid; gap: .5rem; }
+  .g-mov9 .g-caixa > div:not(.leaderboard-tabs){ display: grid; gap: .4rem; }
+  .g-mov9 .g-item, .g-mov9 .mural-post{ margin: 0; padding: .55rem .8rem; border: 1px solid var(--p-linha); border-radius: 12px; background: var(--p-elevado); font-size: .9rem; }
+  .g-mov9 .mural-post small{ display: block; color: var(--p-tinta-suave); font-weight: 700; font-size: .75rem; }
+  .g-mov9 .mural-feed{ display: grid; gap: .5rem; }
+  /* lugar para o item novo (o GIF grava a área do começo) */
+  #mov-mural-demo{ min-height: 14rem; align-content: start; } #mov-cartoes-demo{ min-height: 12rem; align-content: start; }
+  .g-mov9 .g-titulo{ font-weight: 800; }
+  .g-mov9 .g-cartoes{ display: grid; gap: .4rem; }
+  .g-mov9 .g-cartoes > div{ display: flex; justify-content: space-between; gap: .5rem; padding: .55rem .8rem; border: 1px solid var(--p-linha); border-radius: 12px; background: var(--p-elevado); font-size: .9rem; }
+  .g-mov9 .g-cartoes span{ color: var(--p-tinta-suave); }
+  .g-mov9 .lesson-progress-track{ height: 10px; border-radius: 999px; background: var(--p-linha); overflow: hidden; }
+  .g-mov9 .lesson-progress-fill{ height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--seal-red), var(--imperial-gold, #E0A526)); transition: width var(--mov-revelar-janela) var(--mov-curva-entrar); }
+  .g-mov9 .g-barra-topo{ display: flex; align-items: center; gap: .7rem; font-weight: 800; color: var(--p-tinta-suave); }
+  .g-mov9 .g-barra-topo .lesson-progress-track{ flex: 1; }
   .g-mov8 .g-abas{ display: flex; gap: .3rem; margin-bottom: .6rem; }
   .g-mov8 .g-abas button{ margin: 0; padding: .35rem .9rem; border-radius: 999px; font-size: .85rem; background: var(--p-elevado); color: var(--p-tinta); border: 1px solid var(--p-linha); }
   .g-mov8 .g-abas button.is-active{ background: var(--brand-fill); color: var(--on-brand-fill); border-color: transparent; }
@@ -498,8 +518,13 @@ var SECOES = [
   {t:'Cadastro: troca de passo', pico:false, uso:'Ao seguir para o próximo passo do cadastro (ou do "Seu plano"), a barra verde anda do passo de antes até o novo (0,3 s) e o conteúdo entra pela direita; no Voltar, pela esquerda (REVELAR, 0,25 s, 28 px). O topo ("Voltar", "Passo 2 de 3") fica parado. Pelo código: gateAnimaPasso no index.html da raiz, com as classes mov-passo-ida e mov-passo-volta no .gate-card e --mov-de na barra.', gif:'cadastro-passo', html:'<div class="g-mov8" id="mov-passo-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-passo-de-novo">Ver de novo</button>'},
   {t:'Cadastro: o @ conferido', pico:false, uso:'Quando o resultado do @ MUDA (livre ou ocupado), o ✅/❌ carimba, a frase desce e as sugestões sobem uma depois da outra (60 ms entre elas); livre, uma luz verde curta passa pelo campo (CENA). Sem tremidinha. A cada letra digitada nada anima. Classe mov-arroba-novo no .cad-campo (movClassePorUmTempo).', gif:'cadastro-arroba', html:'<div class="g-mov8" id="mov-arroba-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-arroba-de-novo">Ver de novo</button>'},
   {t:'Cadastro: faltou marcar a idade', pico:false, uso:'Tocar em "Continuar com e-mail" sem marcar a caixinha da idade: uma luz vermelha curta sai da caixinha (CENA) e o aviso desce (REVELAR). Sem tremidinha. Pelo código: movClasseUmaVez(caixinha, "mov-faltou") e movClasseUmaVez(aviso, "mov-desce").', gif:'cadastro-idade', html:'<div class="g-mov8" id="mov-idade-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-idade-de-novo">Ver de novo</button>'},
-  {t:'Aulas da aluna: Lista | Calendário, mês e dia', pico:false, uso:'Trocar de aba DESLIZA na ordem das abas: Calendário (à direita) entra pela direita e a Lista volta pela esquerda, 64 px em 0,3 s (pedido da autora). As abas e as próximas aulas ficam paradas. O mês entra do lado da seta (28 px, 0,25 s); o dia tocado pula e as aulas dele descem. Na chegada, as aulas sobem em cascata (1ª vez da visita). Pelo código: movDeslizar(elementos, "dir" ou "esq", "aba") e movClasseUmaVez.', gif:'aulas', html:'<div class="g-mov8" id="mov-aulas-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-aulas-de-novo">Ver de novo</button>'},
+  {t:'Aulas da aluna: Lista | Calendário, mês e dia', pico:false, uso:'Trocar de aba usa a peça comum dos menus de abas (logo abaixo, desde 2026-12-24): o destaque desliza, a Lista sai e o Calendário (à direita) entra pela direita; a volta, pela esquerda, 64 px em 0,3 s. As próximas aulas ficam paradas. O mês entra do lado da seta (28 px, 0,25 s); o dia tocado pula e as aulas dele descem. Na chegada, as aulas sobem em cascata (1ª vez da visita). Pelo código: as abas são um .leaderboard-tabs (nada a chamar); mês com movDeslizar(elementos, "dir" ou "esq") e dia com movClasseUmaVez.', gif:'aulas', html:'<div class="g-mov8" id="mov-aulas-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-aulas-de-novo">Ver de novo</button>'},
   {t:'Sugestões de amigos: adicionar e dispensar', pico:false, uso:'Na chegada, os cartões sobem em cascata (1ª vez da visita). "Adicionar" vira "✓ Pedido enviado!" verde (o ✓ carimba), fica 0,8 s à vista (--mov-mostrar-enviado) e o cartão sai da fileira: some (0,15 s) e o vão fecha (0,3 s), com os vizinhos deslizando para o lugar. O aviso de cima continua (decisão da autora). O ✕ faz o cartão sair do mesmo jeito. Pelo código: movSairDaFila(cartao, depois).', gif:'sugestoes-amigos', html:'<div class="g-mov8" id="mov-amigos-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-amigos-de-novo">Ver de novo</button>'},
+  // Mural, Meus cartões, barra da lição e menus de abas (2026-12-24)
+  {t:'Menus de abas: o destaque desliza e o conteúdo troca', pico:false, uso:'Em todo menu de abas, o destaque (a pílula ou o sublinhado) desliza da aba antiga até a escolhida em 0,3 s (REVELAR janela), e o conteúdo troca em duas partes (opção B da autora): o antigo sai para o lado oposto e esmaece (0,15 s, 24 px) e o novo entra do lado da aba escolhida (0,3 s, 64 px). Aba à direita: o novo vem da direita; à esquerda, da esquerda. As abas em si não se mexem. Peça única, por delegação (nenhum menu chama nada): vale para os menus com uma destas classes: .deck-topbar (Aulas da professora e da aluna, painéis Admin, Professora e Aluno, subabas de Cartões), .leaderboard-tabs (Perfil, Progresso, Metas, Amigos, Ranking), .conj-modes (Conjugação), .p-abas (Analytics e abas do Design System, sublinhado), .rb-tabs (Banco de Revisão) e .side-ranking-tabs (Ranking da lateral). A aba escolhida é a que tem .is-active, .active, aria-selected="true", aria-current="page" ou aria-pressed="true". O menu pode ser redesenhado na troca, sumir e voltar depois da rede (Ranking) ou ser outro na tela nova (Perfil): a peça acha o menu à vista pela mesma classe e o mesmo aria-label. Ficam de fora a barra de baixo e as abas do topo, o menu lateral, o "Mais", as bandeiras e a barra da Revisão (botões de ação). Menu novo de abas: usar uma das classes acima; família nova entra em MOV_ABAS_MENUS (movimento.js).', gif:'abas', html:'<div class="g-mov9" id="mov-abas-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-abas-de-novo">Ver de novo</button>'},
+  {t:'Mural: recado novo', pico:false, uso:'Ao publicar no Mural (da professora ou da aluna), o recado novo desce no topo (REVELAR, 0,25 s, 12 px) e os que já estavam deslizam para baixo abrindo o lugar, sem a lista sumir no "Carregando" no meio. Abrir o Mural não anima. Pelo código: const antes = movListaAntes(lista, ".mural-post", "data-post-id") antes de desenhar; movListaDepois(lista, ".mural-post", "data-post-id", antes, "mov-item-novo") depois (renderMuralFeed com { antes }).', gif:'mural', html:'<div class="g-mov9" id="mov-mural-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-mural-de-novo">Ver de novo</button>'},
+  {t:'Meus cartões: cartão novo', pico:false, uso:'Ao criar um cartão em "Meus cartões", ele desce no topo da lista com o fundo tingido da cor da marca por um instante (desbota numa CENA, 1,2 s), os outros deslizam para dar lugar e o número de "Ativos" pula (REVELAR). Pelo código: movListaAntes/movListaDepois com a classe "mov-item-novo-luz" e movPularNumero(rotulo) (o 1º número do rótulo pula).', gif:'meus-cartoes', html:'<div class="g-mov9" id="mov-cartoes-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-cartoes-de-novo">Ver de novo</button>'},
+  {t:'Barra da lição: chegou a 100%', pico:false, uso:'Quando a barra do topo da lição chega a 100% (de menos que isso), depois de ela terminar de encher (0,3 s), um brilho passa por ela e ela dá um pulinho na altura, uma vez (CENA, 1,2 s). Já cheia, voltar a 100% não repete. Automático: movimento.js vigia o #step-progress-fill; a classe é mov-barra-cheia no .lesson-progress-track. As barras dos Desafios, Ditados e Revisão ficam como estão (o pedido foi só a da lição).', gif:'barra-licao', html:'<div class="g-mov9" id="mov-barra-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-barra-de-novo">Ver de novo</button>'},
  ]},
  {id:'padroes', titulo:'Padrões de página', texto:'A mesma estrutura em toda tela: cabeçalho, alerta se houver, faixa de resumo, ferramentas e blocos. Isso é o que dá o ar de uma família só.', ex:[
   {t:'Tela de lista: Alunos', pico:false, uso:'Quadro geral da turma.', html:
@@ -795,10 +820,12 @@ montar();
         + (estAulas.dia ? '<ol class="class-log-list"><li><b>' + estAulas.dia + ' de dez.</b> · ' + AULAS[estAulas.dia] + '</li></ol>' : '');
     };
     var desenhaAulas = function(){
-      aulasD.innerHTML = '<div class="g-abas"><button type="button" class="' + (estAulas.vista === 'lista' ? 'is-active' : '') + '">Lista</button><button type="button" class="' + (estAulas.vista === 'cal' ? 'is-active' : '') + '">Calendário</button></div><div class="g-aulas-corpo">' + corpoAulas() + '</div>';
+      aulasD.innerHTML = '<div class="g-abas leaderboard-tabs" aria-label="Aulas da aluna"><button type="button" data-v="lista" class="' + (estAulas.vista === 'lista' ? 'is-active' : '') + '">Lista</button><button type="button" data-v="cal" class="' + (estAulas.vista === 'cal' ? 'is-active' : '') + '">Calendário</button></div><div class="g-aulas-corpo">' + corpoAulas() + '</div>';
       return aulasD.querySelector('.g-aulas-corpo');
     };
-    var vista = function(v){ var de = estAulas.vista; estAulas.vista = v; var c = desenhaAulas(); if(de !== v) movDeslizar(c.children, v === 'cal' ? 'dir' : 'esq', 'aba'); };
+    // a troca de aba anima pela peça comum dos menus de abas (o menu é um .leaderboard-tabs): aqui só se desenha de novo
+    aulasD.addEventListener('click', function(e){ var b = e.target.closest('[data-v]'); if(b){ estAulas.vista = b.getAttribute('data-v'); desenhaAulas(); } });
+    var vista = function(v){ aulasD.querySelector('[data-v="' + v + '"]').click(); };
     var mes = function(m){ var de = estAulas.mes; estAulas.mes = m; estAulas.dia = null; var c = desenhaAulas(); movDeslizar([c.querySelector('.cal-grid'), c.querySelector('.cal-title')], m > de ? 'dir' : 'esq'); };
     var dia = function(d){ estAulas.dia = d; var c = desenhaAulas(); movClasseUmaVez(c.querySelector('.cal-cell.is-selected'), 'mov-dia-tocado'); movClasseUmaVez(c.querySelector('.class-log-list'), 'mov-desce'); };
     desenhaAulas();
@@ -830,6 +857,76 @@ montar();
       }, 1100);
       setTimeout(function(){ amigosD.querySelector('.g-aviso').classList.remove('is-on'); }, 2600);
       setTimeout(function(){ movSairDaFila(fila.children[0]); }, 2900);
+    });
+  }
+  // Menus de abas (peça comum): dois menus, a pílula e o sublinhado do painel; os cliques vão pelo mesmo caminho do toque
+  var abasD = $('mov-abas-demo');
+  if(abasD){
+    var PAINEIS = { aulas: ['17 de dez. · Saudações', '10 de dez. · Apresentações'], cal: ['Dezembro de 2026: 3 aulas'], conf: ['Notion: 1 aula para aprovar', 'Google Agenda: 2 eventos'] };
+    var desenhaAbas = function(){
+      abasD.innerHTML = '<div class="g-caixa"><div class="leaderboard-tabs" role="tablist" aria-label="Aulas (demonstração)">'
+        + [['aulas', 'Aulas'], ['cal', 'Calendário'], ['conf', 'Para conferir']].map(function(a, i){ return '<button type="button" role="tab" data-aba="' + a[0] + '" class="' + (i ? '' : 'is-active') + '" aria-selected="' + (i ? 'false' : 'true') + '">' + a[1] + '</button>'; }).join('') + '</div>'
+        + Object.keys(PAINEIS).map(function(k, i){ return '<div data-painel="' + k + '"' + (i ? ' hidden' : '') + '>' + PAINEIS[k].map(function(t){ return '<p class="g-item">' + t + '</p>'; }).join('') + '</div>'; }).join('') + '</div>'
+        + '<div class="g-caixa"><nav class="p-abas" aria-label="Seções (demonstração)"><a href="#" data-sub="0" aria-current="page">Resumo</a><a href="#" data-sub="1">Cartões</a><a href="#" data-sub="2">Atividade</a></nav>'
+        + ['48 cartões revisados hoje', '312 cartões no Banco', 'Ontem: Ditado do módulo 4'].map(function(t, i){ return '<div data-subp="' + i + '"' + (i ? ' hidden' : '') + '><p class="g-item">' + t + '</p></div>'; }).join('') + '</div>';
+    };
+    abasD.addEventListener('click', function(e){
+      var b = e.target.closest('[data-aba]');
+      if(b){ abasD.querySelectorAll('[data-aba]').forEach(function(x){ var on = x === b; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
+        abasD.querySelectorAll('[data-painel]').forEach(function(p){ p.hidden = p.getAttribute('data-painel') !== b.getAttribute('data-aba'); }); }
+      var a = e.target.closest('[data-sub]');
+      if(a){ e.preventDefault(); abasD.querySelectorAll('[data-sub]').forEach(function(x){ if(x === a) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+        abasD.querySelectorAll('[data-subp]').forEach(function(p){ p.hidden = p.getAttribute('data-subp') !== a.getAttribute('data-sub'); }); }
+    });
+    desenhaAbas();
+    $('mov-abas-de-novo').addEventListener('click', function(){
+      desenhaAbas();
+      setTimeout(function(){ abasD.querySelector('[data-aba="conf"]').click(); }, 400);
+      setTimeout(function(){ abasD.querySelector('[data-aba="cal"]').click(); }, 1300);
+      setTimeout(function(){ abasD.querySelector('[data-sub="2"]').click(); }, 2200);
+      setTimeout(function(){ abasD.querySelector('[data-sub="0"]').click(); }, 3000);
+    });
+  }
+  // Mural: recado novo no topo, os de antes deslizam
+  var muralD = $('mov-mural-demo');
+  if(muralD){
+    var RECADOS = [['2', 'Prof. Brune · há 1 h', 'Tarefa da semana: ler o diálogo da unidade 3.'], ['1', 'Duda · há 5 h', 'Alguém quer praticar no sábado?']];
+    var desenhaMural = function(lista){ muralD.innerHTML = '<div class="mural-feed">' + lista.map(function(r){ return '<article class="mural-post" data-post-id="' + r[0] + '"><small>' + r[1] + '</small>' + r[2] + '</article>'; }).join('') + '</div>'; return muralD.querySelector('.mural-feed'); };
+    desenhaMural(RECADOS);
+    $('mov-mural-de-novo').addEventListener('click', function(){
+      desenhaMural(RECADOS);
+      setTimeout(function(){
+        var antes = movListaAntes(muralD.querySelector('.mural-feed'), '.mural-post', 'data-post-id');
+        var feed = desenhaMural([['3', 'Prof. Brune · agora', 'Amanhã a aula começa 10 minutos mais tarde.']].concat(RECADOS));
+        movListaDepois(feed, '.mural-post', 'data-post-id', antes, 'mov-item-novo');
+      }, 400);
+    });
+  }
+  // Meus cartões: cartão novo com luz e o número de Ativos que pula
+  var cartoesD = $('mov-cartoes-demo');
+  if(cartoesD){
+    var CARTOES = [['2', 'le marché', 'o mercado'], ['1', 'la gare', 'a estação']];
+    var desenhaCartoes = function(lista){ cartoesD.innerHTML = '<span class="g-titulo" data-my-active-count>Ativos (' + lista.length + ')</span><div class="g-cartoes">' + lista.map(function(c){ return '<div data-own-id="' + c[0] + '"><b>' + c[1] + '</b><span>' + c[2] + '</span></div>'; }).join('') + '</div>'; return cartoesD.querySelector('.g-cartoes'); };
+    desenhaCartoes(CARTOES);
+    $('mov-cartoes-de-novo').addEventListener('click', function(){
+      desenhaCartoes(CARTOES);
+      setTimeout(function(){
+        var antes = movListaAntes(cartoesD.querySelector('.g-cartoes'), '[data-own-id]', 'data-own-id');
+        var lista = desenhaCartoes([['3', 'la boulangerie', 'a padaria']].concat(CARTOES));
+        if(movListaDepois(lista, '[data-own-id]', 'data-own-id', antes, 'mov-item-novo-luz').length) movPularNumero(cartoesD.querySelector('[data-my-active-count]'));
+      }, 400);
+    });
+  }
+  // Barra da lição: enche até 100% e então brilha e pula uma vez
+  var barraD = $('mov-barra-demo');
+  if(barraD){
+    var desenhaBarra = function(){ barraD.innerHTML = '<div class="g-barra-topo"><span>✕</span><div class="lesson-progress-track"><div class="lesson-progress-fill" style="width:75%"></div></div></div>'; };
+    desenhaBarra();
+    $('mov-barra-de-novo').addEventListener('click', function(){
+      desenhaBarra();
+      setTimeout(function(){ barraD.querySelector('.lesson-progress-fill').style.width = '100%'; }, 400);
+      // no site quem faz isto é o vigia do #step-progress-fill (movVigiarBarraDaLicao), depois de a barra terminar de encher
+      setTimeout(function(){ movClassePorUmTempo(barraD.querySelector('.lesson-progress-track'), 'mov-barra-cheia', movMs('--mov-cena', 1200) + 50); }, 400 + movMs('--mov-revelar-janela', 300));
     });
   }
   var perfil = $('mov-perfil-demo');
