@@ -1,11 +1,14 @@
 // Menus suspensos, Etapa 1 (2026-11-29; regras em .claude/rules/menus-suspensos.md, auditoria em docs/auditoria-menus-suspensos.md).
 // fr e zh, no navegador real: teclado do "Mais" (celular e barra lateral), aria-expanded, letra de 16 px e 44 px nos menus
-// da Revisão e do idioma no celular (computador sem mudança) e menus pequenos abrindo no tempo do token --mov-menu-abre (200 ms desde o movimento de 16/12; eram 150 ms).
+// da Revisão e do idioma no celular (computador sem mudança) e menus pequenos abrindo pelo token --mov-menu-abre, que vale 200 ms (regra 5, movimento de 16/12; eram 150 ms).
 // Rodar: node tests/menus-suspensos/test_playwright.js
 const { abrir } = require('../painel-alunos/harness.js');
 let ok = 0, bad = 0;
 const L = (n, c, i) => { if (c) ok++; else { bad++; console.log('FALHOU:', n, i === undefined ? '' : JSON.stringify(i)); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Regra 5 de .claude/rules/menus-suspensos.md (Brune, 2026-12-16, "Movimento e resposta" do Design System): menu abre em 200 ms.
+// Se a autora mudar esse tempo, trocar aqui E em --mov-menu-abre (shared/movimento.css), junto com a regra 5.
+const MENU_ABRE_MS = 200;
 const aberto = (p, id) => p.evaluate(i => document.getElementById(i).classList.contains('open'), id);
 const foco = p => p.evaluate(() => { const a = document.activeElement; return a ? (a.id || a.dataset.tab || a.textContent.trim()) : null; });
 (async () => {
@@ -60,16 +63,23 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
     L(`${lang} computador: Esc fecha e foco volta`, !(await aberto(p, 'sidebar-mais')) && (await foco(p)) === 'sidebar-mais-btn');
     // (a pílula da conta fica escondida no computador: a barra lateral faz o papel dela)
     await p.hover('#sidebar-mais-btn'); await sleep(250);
-    // Lê o tempo do token (--mov-menu-abre, shared/movimento.css) em vez de fixar o número: se a autora mudar o tempo, o teste acompanha.
+    // Duas garantias separadas: (1) o menu usa o token --mov-menu-abre (shared/movimento.css) e (2) o token vale o da regra 5 (MENU_ABRE_MS).
+    // Assim uma troca acidental no token também fica vermelha, e a mensagem diz qual das duas falhou.
     // (o "Mais" lateral não tem animação de saída: não entra na lista .mov-fantasma, então não há 150 ms de fechamento a conferir)
     const durLat = await p.evaluate(() => {
       const ms = v => { v = String(v).trim(); return v.endsWith('ms') ? parseFloat(v) : v.endsWith('s') ? parseFloat(v) * 1000 : NaN; };
       const token = getComputedStyle(document.documentElement).getPropertyValue('--mov-menu-abre');
       const menu = getComputedStyle(document.getElementById('sidebar-mais-menu')).animationDuration;
-      return { token: token.trim(), tokenMs: ms(token), menu, menuMs: ms(menu) };
+      // A duração calculada já vem resolvida ("0.2s"); para saber se a regra usa o TOKEN (e não um 200ms escrito à mão), lê o texto da regra.
+      let regra = null;
+      for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; }
+        for (const r of rs) if (r.selectorText === '.sidebar-mais.open .sidebar-mais-menu' && r.style.animation) regra = r.style.animation; }
+      return { token: token.trim(), tokenMs: ms(token), menu, menuMs: ms(menu), regra };
     });
-    L(`${lang} computador: "Mais" lateral abre no tempo de --mov-menu-abre (${durLat.token || '?'})`,
-      Number.isFinite(durLat.tokenMs) && durLat.tokenMs > 0 && durLat.menuMs === durLat.tokenMs, durLat);
+    L(`${lang} computador: "Mais" lateral usa o token --mov-menu-abre`,
+      Number.isFinite(durLat.tokenMs) && durLat.menuMs === durLat.tokenMs && /var\(--mov-menu-abre\)/.test(durLat.regra || ''), durLat);
+    L(`${lang} computador: --mov-menu-abre vale ${MENU_ABRE_MS} ms (regra 5 do Design System)`,
+      durLat.tokenMs === MENU_ABRE_MS, durLat);
     await p.mouse.move(700, 400); await sleep(300);
     await p.evaluate(() => openReviewSettingsModal()); await sleep(400);
     const fsPc = await p.evaluate(() => [...document.querySelectorAll('.review-settings-modal select')].filter(s => s.getClientRects().length).map(s => getComputedStyle(s).fontSize));
