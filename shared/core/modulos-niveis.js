@@ -672,6 +672,7 @@ function renderExamQuestion(contentEl, ex, index, total, prefix, onScore, onNext
     const expected = ex.shown || ex.answer;
     const wrapEl = contentEl.querySelector('.gram-exercise');
     const expectedEl = document.getElementById(prefix + '-expected');
+    inputEl.blur(); // o campo travado com o cursor dentro engole o Enter seguinte
     inputEl.disabled = true;
 
     const res = checkpointAnswerScore(inputEl.value, ex);
@@ -686,6 +687,7 @@ function renderExamQuestion(contentEl, ex, index, total, prefix, onScore, onNext
     document.getElementById(prefix + '-verify-btn').style.display = 'none';
     const goNextBtn = document.createElement('button');
     goNextBtn.className = 'btn btn-secondary btn-block';
+    goNextBtn.id = 'typed-next-btn'; // o Enter avança por ele (findEnterAdvanceTarget, licao-base.js)
     goNextBtn.textContent = index < total - 1 ? t('common.nextArrow') : t('common.seeResultArrow');
     goNextBtn.addEventListener('click', onNext);
     contentEl.appendChild(goNextBtn);

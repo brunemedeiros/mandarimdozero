@@ -40,7 +40,7 @@ function fakeDom(){
       classList: { add: (...c) => c.forEach(x => cls.add(x)), remove: (...c) => c.forEach(x => cls.delete(x)), contains: (c) => cls.has(c), list: () => [...cls].sort() },
       addEventListener: (ev, fn) => { (handlers[ev] = handlers[ev] || []).push(fn); },
       click(){ (handlers.click || []).forEach(f => f({})); },
-      focus(){}, appendChild(c){ this.children.push(c); }, querySelector: (s) => els[s] || mk(s), querySelectorAll: () => [],
+      focus(){}, blur(){}, appendChild(c){ this.children.push(c); }, querySelector: (s) => els[s] || mk(s), querySelectorAll: () => [],
     };
   };
   const document = { getElementById: (id) => els['#' + id] || mk('#' + id), createElement: (tag) => mk('new:' + tag + ':' + Object.keys(els).length) };

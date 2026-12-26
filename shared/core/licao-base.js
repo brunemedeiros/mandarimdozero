@@ -580,6 +580,10 @@ function findEnterAdvanceTarget(){
   if (exprContinueBtn) return exprContinueBtn;
   const challengeCompleteBtn = document.getElementById('challenge-complete-btn');
   if (challengeCompleteBtn) return challengeCompleteBtn;
+  // "Próxima frase" (gramática), "Próxima" (Ponto de verificação e Teste de Nível) e a próxima pergunta do diálogo: aparecem na
+  // hora da correção, então a tecla segurada que respondeu não pode avançar (o aluno perderia o resultado).
+  const answeredNextBtn = document.getElementById('typed-next-btn') || document.getElementById('dlg-q-next');
+  if (answeredNextBtn && answeredNextBtn.offsetParent !== null) return REVIEW_KEYS.repeating ? null : answeredNextBtn;
   const stepNextBtn = document.getElementById('step-next-btn');
   if (stepNextBtn && stepNextBtn.offsetParent !== null) return stepNextBtn;
   return null;
