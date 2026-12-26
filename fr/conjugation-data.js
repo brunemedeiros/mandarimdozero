@@ -3092,20 +3092,20 @@ const CONJUGATION_VERBS = {
         "tombaient"
       ],
       "passeCompose": [
-        "ai tombé",
-        "as tombé",
-        "a tombé",
-        "avons tombé",
-        "avez tombé",
-        "ont tombé"
+        "suis tombé",
+        "es tombé",
+        "est tombé",
+        "sommes tombés",
+        "êtes tombé",
+        "sont tombés"
       ],
       "plusQueParfait": [
-        "avais tombé",
-        "avais tombé",
-        "avait tombé",
-        "avions tombé",
-        "aviez tombé",
-        "avaient tombé"
+        "étais tombé",
+        "étais tombé",
+        "était tombé",
+        "étions tombés",
+        "étiez tombé",
+        "étaient tombés"
       ],
       "futurSimple": [
         "tomberai",
@@ -4058,20 +4058,20 @@ const CONJUGATION_VERBS = {
         "retournaient"
       ],
       "passeCompose": [
-        "ai retourné",
-        "as retourné",
-        "a retourné",
-        "avons retourné",
-        "avez retourné",
-        "ont retourné"
+        "suis retourné",
+        "es retourné",
+        "est retourné",
+        "sommes retournés",
+        "êtes retourné",
+        "sont retournés"
       ],
       "plusQueParfait": [
-        "avais retourné",
-        "avais retourné",
-        "avait retourné",
-        "avions retourné",
-        "aviez retourné",
-        "avaient retourné"
+        "étais retourné",
+        "étais retourné",
+        "était retourné",
+        "étions retournés",
+        "étiez retourné",
+        "étaient retournés"
       ],
       "futurSimple": [
         "retournerai",
@@ -11648,20 +11648,20 @@ const CONJUGATION_VERBS = {
         "sortaient"
       ],
       "passeCompose": [
-        "ai sorti",
-        "as sorti",
-        "a sorti",
-        "avons sorti",
-        "avez sorti",
-        "ont sorti"
+        "suis sorti",
+        "es sorti",
+        "est sorti",
+        "sommes sortis",
+        "êtes sorti",
+        "sont sortis"
       ],
       "plusQueParfait": [
-        "avais sorti",
-        "avais sorti",
-        "avait sorti",
-        "avions sorti",
-        "aviez sorti",
-        "avaient sorti"
+        "étais sorti",
+        "étais sorti",
+        "était sorti",
+        "étions sortis",
+        "étiez sorti",
+        "étaient sortis"
       ],
       "futurSimple": [
         "sortirai",
@@ -14477,20 +14477,20 @@ const CONJUGATION_VERBS = {
         "descendaient"
       ],
       "passeCompose": [
-        "ai descendu",
-        "as descendu",
-        "a descendu",
-        "avons descendu",
-        "avez descendu",
-        "ont descendu"
+        "suis descendu",
+        "es descendu",
+        "est descendu",
+        "sommes descendus",
+        "êtes descendu",
+        "sont descendus"
       ],
       "plusQueParfait": [
-        "avais descendu",
-        "avais descendu",
-        "avait descendu",
-        "avions descendu",
-        "aviez descendu",
-        "avaient descendu"
+        "étais descendu",
+        "étais descendu",
+        "était descendu",
+        "étions descendus",
+        "étiez descendu",
+        "étaient descendus"
       ],
       "futurSimple": [
         "descendrai",
@@ -16588,10 +16588,10 @@ const CONJUGATION_VERBS = {
       ],
       "imperatif": [
         null,
-        "t'assieds/assois",
+        "assieds-toi/assois-toi",
         null,
-        "nous asseyons/assoyons",
-        "vous asseyez/assoyez",
+        "asseyons-nous/assoyons-nous",
+        "asseyez-vous/assoyez-vous",
         null
       ]
     }

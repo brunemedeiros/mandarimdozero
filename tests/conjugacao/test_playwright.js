@@ -358,6 +358,10 @@ async function fill(page, wrongIdx){
       L(verb + ': XP em dobro (irregular) só pelas formas que existem', (await page.evaluate(() => STATE.xp)) - xp0 === c.n * 2);
       if (process.env.SHOTS) await page.locator('#conj-practice-content').screenshot({ path: process.env.SHOTS + `/conj-${verb}-${theme}-depois.png` });
     }
+    // só "il" no impessoal (decisão da autora, 2026-12-26); os outros verbos seguem com il / elle / on
+    const rot = await page.evaluate(() => { const r = (v, k) => { startConjSession([v], [k]); return document.querySelectorAll('.conj-field label')[2].textContent; };
+      return [r('falloir', 'presente'), r('pleuvoir', 'passeCompose'), r('falloir', 'subjPresente'), r('parler', 'presente')]; });
+    L('rótulo: só "il" em falloir e pleuvoir', rot.join('|') === "il|il|qu'il|il / elle / on", rot);
     // tudo em branco: erros só das formas que existem, na revisão do fim também
     await page.evaluate(() => startConjSession(['falloir'], ['presente', 'passeCompose']));
     await page.click('#conj-verify-btn'); await page.click('#conj-next-verb-btn');
@@ -369,6 +373,26 @@ async function fill(page, wrongIdx){
     L('battre: 6 campos no présent', (await campos()).presente === '012345');
     await fill(page, 2); await page.click('#conj-verify-btn');
     L('battre: errar "il" mostra "→ bat"', /→ bat$/.test((await page.textContent('.conj-field.wrong .expected > span')).trim()));
+    // être como principal; avoir vale em sortir, descendre e retourner (com complemento direto), nunca em tomber
+    const responde = async (verb, tense, v) => {
+      await page.evaluate(([verb, tense, v]) => { startConjSession([verb], [tense]); document.querySelectorAll('.conj-field input:not(:disabled)').forEach((inp, k) => { inp.value = v[k]; }); }, [verb, tense, v]);
+      const antes = await page.locator('.conj-tense-note').count();
+      await page.click('#conj-verify-btn');
+      return page.evaluate((antes) => ({ antes, st: [...document.querySelectorAll('.conj-field')].map(f => f.classList.contains('ok') ? 'o' : f.classList.contains('almost') ? 'q' : f.classList.contains('wrong') ? 'x' : '-').join(''),
+        nota: (document.querySelector('.conj-tense-note') || {}).textContent || '', exp: [...document.querySelectorAll('.conj-field .expected > span:first-child')].map(e => e.textContent), fala: [...document.querySelectorAll('.conj-field .audio-btn')].map(b => b.dataset.speak) }), antes);
+    };
+    const PP = { sortir: ['sorti', 'il a sorti le chien'], descendre: ['descendu', 'il a descendu les valises'], retourner: ['retourné', 'il a retourné la crêpe'] };
+    for (const [verb, [pp, ex]] of Object.entries(PP)){
+      const e = await responde(verb, 'passeCompose', ['suis ' + pp, 'es ' + pp + 'e', 'est ' + pp, 'sommes ' + pp + 's', 'êtes ' + pp + 'es', 'sont ' + pp + 's']);
+      L(verb + ': com être tudo certo, nota só depois de corrigir, áudio com être', e.st === 'oooooo' && e.antes === 0 && e.nota.includes(ex) && /être/.test(e.nota) && e.fala[2] === 'il est ' + pp, e);
+      const a = await responde(verb, 'plusQueParfait', ['avais ' + pp, 'avais ' + pp, 'avait ' + pp, 'avions ' + pp, 'aviez ' + pp, 'avaient ' + pp + 's']);
+      L(verb + ': avoir também vale, sem concordar com o sujeito', a.st === 'ooooox' && a.nota.includes(ex), a);
+    }
+    if (process.env.SHOTS) await page.locator('#conj-practice-content').screenshot({ path: process.env.SHOTS + `/conj-aux-${theme}.png` });
+    const tb = await responde('tomber', 'passeCompose', ['suis tombé', 'es tombée', 'a tombé', 'sommes tombés', 'êtes tombés', 'sont tombées']);
+    L('tomber: être certo, "a tombé" é erro, sem nota', tb.st === 'ooxooo' && tb.nota === '' && /est tombé\(e\)/.test(tb.exp[0]), tb);
+    const as = await responde("s'asseoir", 'imperatif', ['assieds-toi', 'asseyons-nous', 'vous asseyez']);
+    L("s'asseoir: assieds-toi, asseyons-nous; \"vous asseyez\" é erro e mostra asseyez-vous", as.st === '-o-ox-' && /asseyez-vous/.test(as.exp[0]) && as.fala[0] === 'assieds-toi', as);
     // verbo sem nenhuma forma no tempo escolhido não vira página vazia
     const semPagina = await page.evaluate(() => { const r = {}, aviso0 = showToast; showToast = (m) => { r.aviso = m; }; CONJ_STATE.selectedTenses = ['imperatif'];
       CONJ_STATE.pickedVerbs = ['pouvoir', 'parler']; startConjFromSelection(); r.dois = CONJ_STATE.verbQueue.join();

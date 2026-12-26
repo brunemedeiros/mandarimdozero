@@ -49,6 +49,20 @@ check('SEM_FORMA só cita verbos que existem', Object.keys(SEM_FORMA).every(v =>
 const f = (v, t, i) => V[v].f[t][i];
 check('formas corrigidas em 2026-12-26', f('battre', 'presente', 2) === 'bat' && f('falloir', 'passeCompose', 2) === 'a fallu' && f('falloir', 'plusQueParfait', 2) === 'avait fallu'
   && f('pleuvoir', 'passeCompose', 2) === 'a plu' && f('pleuvoir', 'plusQueParfait', 2) === 'avait plu' && f('pleuvoir', 'presente', 2) === 'pleut' && f('pleuvoir', 'presente', 5) === 'pleuvent');
+// Auxiliar (2026-12-26: tomber, retourner, sortir e descendre vinham com avoir): être só nesta lista, avoir em todos os outros.
+// Verbo novo do être (monter, se lever...) entra aqui.
+const COM_ETRE = ['aller', 'arriver', 'entrer', 'rester', 'tomber', 'rentrer', 'retourner', 'venir', 'partir', 'sortir', 'mourir', 'devenir', 'revenir', 'naître', 'descendre', "s'asseoir"];
+const AUX = { etre: { passeCompose: ['suis', 'es', 'est', 'sommes', 'êtes', 'sont'], plusQueParfait: ['étais', 'étais', 'était', 'étions', 'étiez', 'étaient'] },
+  avoir: { passeCompose: ['ai', 'as', 'a', 'avons', 'avez', 'ont'], plusQueParfait: ['avais', 'avais', 'avait', 'avions', 'aviez', 'avaient'] } };
+const auxRuim = [];
+for (const verb of Object.keys(V)) for (const t of ['passeCompose', 'plusQueParfait']) V[verb].f[t].forEach((x, i) => {
+  if (x === null) return;
+  const w = x.replace(/^(me |m'|t'|s'|nous (?=sommes|étions)|vous (?=êtes|étiez)|se )/, '').split(' ');
+  if (w.length !== 2 || w[0] !== AUX[COM_ETRE.includes(verb) ? 'etre' : 'avoir'][t][i]) auxRuim.push(`${verb} ${t}[${i}]: ${x}`);
+  else if (COM_ETRE.includes(verb) && [3, 4, 5].includes(i) && i !== 4 && !w[1].endsWith('s')) auxRuim.push(`${verb} ${t}[${i}] sem plural: ${x}`);
+});
+check('auxiliar certo em todos os verbos (être x avoir), com o plural', auxRuim.length === 0, auxRuim);
+check("s'asseoir: impératif com o pronome depois do verbo", V["s'asseoir"].f.imperatif.join('|') === '|assieds-toi/assois-toi||asseyons-nous/assoyons-nous|asseyez-vous/assoyez-vous|', V["s'asseoir"].f.imperatif);
 const audioRuim = Object.keys(A).filter(k => /undefined|\bnull\b|\bNaN\b/.test(k));
 check('nenhum áudio gravado com texto quebrado', Object.keys(A).length > 100 && audioRuim.length === 0, audioRuim);
 console.log(`Conjugação, dados (${Object.keys(V).length} verbos): ${passed} passaram, ${failed} falharam`);

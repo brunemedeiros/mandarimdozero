@@ -152,6 +152,7 @@
 #view-conjugaison .conj-tag{ font-weight:800; color:var(--conj-quase); }
 #view-conjugaison .is-almost .conj-x{ color:var(--conj-quase); background:color-mix(in srgb, var(--conj-quase) 20%, transparent); }
 #view-conjugaison .conj-other-form{ flex-basis:100%; font-weight:600; color:var(--ink-soft); font-size:12.5px; }
+#view-conjugaison .conj-tense-note{ margin:12px 0 0; padding-top:10px; border-top:1px solid var(--paper-line); font-size:13px; line-height:1.45; color:var(--ink-soft); }
 #view-conjugaison .conj-accents{ display:flex; justify-content:center; margin:-6px 0 14px; }
 /* Teclas do mesmo tamanho das da lição (o flex encolhia a grade até a largura da letra). */
 #view-conjugaison .conj-accents .fr-accent-picker{ width:100%; max-width:360px; grid-template-columns:repeat(auto-fit, minmax(40px, 1fr)); }

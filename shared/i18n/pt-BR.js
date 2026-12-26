@@ -882,6 +882,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'fr.conj.practiceMistakes': 'Praticar só os que errei',
   'fr.conj.almost': 'Quase',
   'fr.conj.otherForm': '"{form}" é do {tense}.',
+  'fr.conj.auxNote': 'Sem complemento direto, use être: {etre}. Com complemento direto, use avoir: {avoir}.',
   'fr.conj.sel.verbs': 'Verbos',
   'fr.conj.sel.searchLabel': 'Praticar verbos específicos (em francês ou em português)',
   'fr.conj.sel.searchPh': 'manger, comer, être...',

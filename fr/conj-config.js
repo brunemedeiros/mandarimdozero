@@ -24,6 +24,17 @@
   // mostra "allé(e)" / "allé(e)s"; il/elle/on e vous aceitam as quatro.
   const ETRE_AUX = /^(suis|es|est|sommes|êtes|sont|étais|était|étions|étiez|étaient)$/;
 
+  // Verbos do être que também aceitam avoir, só com complemento direto (decisão da dona, 2026-12-26): a tabela mostra o
+  // être, a resposta com avoir vale, e a nota embaixo do tempo (tenseNote) diz quando se usa cada um. "tomber" não entra.
+  const AVOIR_COM_COMPLEMENTO = {
+    sortir:    { etre: 'il est sorti',            avoir: 'il a sorti le chien' },
+    descendre: { etre: 'il est descendu du bus',  avoir: 'il a descendu les valises' },
+    retourner: { etre: 'il est retourné à Paris', avoir: 'il a retourné la crêpe' },
+  };
+  const AUX_AVOIR = { passeCompose: 'presente', plusQueParfait: 'imparfait' };
+  // Verbos impessoais: o "il" não é uma pessoa, então nada de "elle" nem "on" (il faut, il pleut).
+  const IMPESSOAIS = ['falloir', 'pleuvoir'];
+
   registerConjugation({
     lang: 'fr',
     // Dados (fr/conjugation-data.js; rótulos dos grupos e traduções preenchidos pela camada do curso).
@@ -37,7 +48,8 @@
 
     // "je" vira "j'" antes de forma que começa com vogal ou h mudo (j'ai, j'habite) —
     // depende do tempo/verbo, não é fixo, então é calculado a partir da forma esperada.
-    personLabel(personIdx, expectedForm, tenseKey){
+    personLabel(personIdx, expectedForm, tenseKey, verb){
+      if (personIdx === 2 && IMPESSOAIS.includes(verb)) return tenseKey === 'subjPresente' ? "qu'il" : 'il';
       const vowel = /^[aeiouâàäéèêëîïôöûüh]/i.test(expectedForm || '');
       // Subjonctif é ensinado com "que" (que je parle), senão fica igual ao présent.
       if (tenseKey === 'subjPresente'){
@@ -69,7 +81,14 @@
       const forms = { m: sg, f: sg + 'e', mp: sg.endsWith('s') ? sg : sg + 's', fp: sg + 'es' };
       const keys = (idx === 2 || idx === 4) ? ['m', 'f', 'mp', 'fp'] : (idx < 2 ? ['m', 'f'] : ['mp', 'fp']);
       const shown = idx === 4 ? `${sg}(e)(s)` : idx < 3 ? `${sg}(e)` : (sg.endsWith('s') ? `${sg}(es)` : `${sg}(e)s`);
-      return { display: `${head} ${shown}`, accepted: keys.map(k => `${head} ${forms[k]}`) };
+      const accepted = keys.map(k => `${head} ${forms[k]}`);
+      // Com avoir o particípio não concorda com o sujeito: "a sorti", nunca "a sortie".
+      if (AVOIR_COM_COMPLEMENTO[verb]) accepted.push(`${CONJUGATION_VERBS.avoir.f[AUX_AVOIR[tenseKey]][idx]} ${sg}`);
+      return { display: `${head} ${shown}`, accepted };
+    },
+    tenseNote(verb, tenseKey){
+      const ex = AVOIR_COM_COMPLEMENTO[verb];
+      return ex && AUX_AVOIR[tenseKey] ? t('fr.conj.auxNote', ex) : '';
     },
 
     regularGroups: ['g1', 'g2'],

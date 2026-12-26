@@ -22,7 +22,8 @@
 //   exampleTranslationLang  idioma do site em que a tradução do exemplo aparece (padrão 'pt-BR')
 //   tenses               [{ key, label }] na ordem da tela
 //   persons              rótulos das pessoas (o número de campos de cada tempo)
-//   personLabel(i, formaEsperada, tempo)   rótulo da pessoa (fr: je -> j' antes de vogal, "que" no subjonctif)
+//   personLabel(i, formaEsperada, tempo, verbo)   rótulo da pessoa (fr: je -> j' antes de vogal, "que" no subjonctif, só "il" no impessoal)
+//   tenseNote(verbo, tempo)   nota embaixo do tempo depois de corrigir (fr: être x avoir em sortir); '' ou ausente = sem nota
 //   activeMask(tempo)    quais pessoas o tempo tem (fr: impératif só tu/nous/vous); padrão: todas. A pessoa que o VERBO
 //                        não tem (fr: il faut) não entra aqui: basta a forma ficar null nos dados (conjActiveMask)
 //   pronounlessTenses    tempos sem pronome no áudio e na revisão do fim (fr: ['imperatif'])
@@ -145,9 +146,9 @@ const CONJ_DAILY_MISSIONS = [
 
 // ---------- Formas e correção
 // Rótulo da pessoa (o idioma decide: no fr "je" vira "j'" antes de vogal e o subjonctif leva "que").
-function conjPersonLabel(personIdx, expectedForm, tenseKey){
+function conjPersonLabel(personIdx, expectedForm, tenseKey, verb){
   const c = conjCfg();
-  return c.personLabel ? c.personLabel(personIdx, expectedForm, tenseKey) : c.persons[personIdx];
+  return c.personLabel ? c.personLabel(personIdx, expectedForm, tenseKey, verb) : c.persons[personIdx];
 }
 
 // Quais pessoas entram na prática: as que o tempo tem (fr: impératif só tu / nous / vous) e, com o verbo informado, as
@@ -600,7 +601,7 @@ function renderConjPracticeStep(){
 
   const fieldHTML = (tenseKey, i) => {
     const expectedForms = getConjForms(verb, tenseKey);
-    const label = conjPersonLabel(i, expectedForms[i], tenseKey);
+    const label = conjPersonLabel(i, expectedForms[i], tenseKey, verb);
     if (!conjActiveMask(tenseKey, verb)[i]) return `
       <div class="conj-field" data-tense="${tenseKey}" data-idx="${i}">
         <label>${label}</label>
@@ -630,6 +631,12 @@ function renderConjPracticeStep(){
       </div>`;
   };
 
+  // Nota do tempo só depois de corrigir, para não entregar a resposta.
+  const noteHTML = tenseKey => {
+    const note = alreadyChecked && conjCfg().tenseNote ? conjCfg().tenseNote(verb, tenseKey) : '';
+    return note ? `<p class="conj-tense-note">${escapeHTML(note)}</p>` : '';
+  };
+
   contentEl.innerHTML = `
     <div class="conj-progress">
       <span>${t('fr.conj.verbCounter', { i: CONJ_STATE.verbIndex + 1, n: total })}</span>
@@ -646,7 +653,7 @@ function renderConjPracticeStep(){
       ${tenses.map(tenseKey => `
         <div class="conj-tense-box" data-tense="${tenseKey}">
           <div class="conj-tense-title">${conjTenseLabel(tenseKey)}</div>
-          <div class="conj-grid">${conjCfg().persons.map((_, i) => fieldHTML(tenseKey, i)).join('')}</div>
+          <div class="conj-grid">${conjCfg().persons.map((_, i) => fieldHTML(tenseKey, i)).join('')}</div>${noteHTML(tenseKey)}
         </div>`).join('')}
     </div>
     ${alreadyChecked ? '' : `
@@ -770,7 +777,7 @@ function renderConjSessionResult(contentEl){
         <div class="conj-review">
           <div class="conj-review-title">${t('fr.conj.reviewTitle', { n: mistakes.length })}</div>
           <ul class="conj-review-list">${mistakes.map(m => {
-            const pron = conjPronounless(m.tenseKey) ? '' : conjPersonLabel(m.idx, m.target, m.tenseKey).split(' / ')[0];
+            const pron = conjPronounless(m.tenseKey) ? '' : conjPersonLabel(m.idx, m.target, m.tenseKey, m.verb).split(' / ')[0];
             return `<li>
               <span class="conj-review-where">${escapeHTML(m.verb)}, ${escapeHTML(tenseLabel(m.tenseKey))}</span>
               <span class="conj-review-form">${pron ? `<i>${escapeHTML(pron)}</i> ` : ''}${m.given.trim() ? conjAnswerViewHTML(m.given, m.target) : '<span class="conj-review-empty">—</span>'} <span class="conj-review-arrow">→</span> <b>${escapeHTML(m.display)}</b></span>

@@ -140,4 +140,9 @@ Testes antigos ajustados de propósito (a Conjugação mudou de arquivo, não de
   forma nenhuma nos tempos escolhidos (pouvoir só no impératif) fica fora da sessão.
 - Guarda: `tests/conjugacao/test_dados.js`. O teste do navegador passou a usar sorteio fixo e a neutralizar a janela da sequência, que
   cobria o botão do jogo (falha intermitente reproduzida antes do conserto).
-- Aguardando a dona: verbos impessoais no sorteio; auxiliar de tomber, retourner, sortir, descendre; impératif de s'asseoir; "il" sozinho no impessoal.
+- Decisões da dona (2026-12-26): falloir e pleuvoir continuam no sorteio; no impessoal o rótulo é só "il"/"qu'il"; tomber com être; sortir,
+  descendre e retourner mostram être e aceitam avoir (particípio sem concordar), com a nota `fr.conj.auxNote` depois de corrigir (`tenseNote`
+  em `fr/conj-config.js`); impératif assieds-toi, asseyons-nous, asseyez-vous (assois-toi etc. também valem). Sem janela de novidades.
+- Conferido sem problema: jogos, trilha, ditados, áudios gravados e Desafios em produção (só leitura).
+- Abertos: passer e rentrer também têm uso com être e avoir (a tabela só aceita um); s'asseoir recusa "m'assois" e aceita "assois" sem pronome
+  (a barra em "m'assieds/assois" separa a segunda forma do pronome).
