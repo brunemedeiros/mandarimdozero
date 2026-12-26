@@ -455,6 +455,7 @@ async function toggleNotificationDropdown(){
   const dropdown = document.getElementById('notifications-dropdown');
   if (!dropdown) return;
   const opening = !dropdown.classList.contains('open');
+  if (typeof closeUserMenuDropdown === 'function') closeUserMenuDropdown(false); // fecha o "Mais" junto com o fundo escuro dele
   document.querySelectorAll('.user-dropdown.open:not(.mov-fantasma)').forEach(d => d.classList.remove('open'));
   // Sem fundo escurecido aqui de propósito -- diferente do menu "Mais"
   // (folha inferior em tela cheia no mobile), notificações são sempre um

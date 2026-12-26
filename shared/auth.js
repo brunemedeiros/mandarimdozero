@@ -407,9 +407,12 @@ function userMenuSetExpanded(isOpen){
 }
 function closeUserMenuDropdown(returnFocus){
   const dd = document.getElementById('user-menu-dropdown');
-  if (!dd || !dd.classList.contains('open')) return;
-  dd.classList.remove('open');
-  document.getElementById('mais-backdrop')?.classList.remove('open');
+  const backdrop = document.getElementById('mais-backdrop');
+  // Os itens do menu tiram o .open só da lista; o fundo escuro do celular conta à parte, senão ficava preso
+  // por cima do site inteiro (tests/menu-mais/test_veu_celular.js).
+  if (!dd?.classList.contains('open') && !backdrop?.classList.contains('open')) return;
+  dd?.classList.remove('open');
+  backdrop?.classList.remove('open');
   userMenuSetExpanded(false);
   if (returnFocus && USER_MENU_TRIGGER && typeof USER_MENU_TRIGGER.focus === 'function') USER_MENU_TRIGGER.focus();
 }

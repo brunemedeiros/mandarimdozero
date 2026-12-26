@@ -29,5 +29,8 @@ Decisão da autora (2026-11-29, a partir do vídeo "The perfect dropdown"). Vale
    Não inventar menu novo: Painel e telas da professora usam o "Menu de ações" do Design System (`details.p-menu` + `.p-menu-lista` +
    `.p-menu-item`, dentro de um `.painel`; `data-alinhar="fim"` abre para a esquerda); telas da aluna usam `.deck-more-menu` (`shared/menus.*`).
    Ao testar, abrir o menu e conferir que a altura do quadro não mudou e que a lista cabe na largura da tela (ex.: `tests/banco-revisao/test_playwright.js`, "⋯: abre por cima").
+7. **Fechou o menu, some o fundo escuro** (2026-12-26, o "Mais" do celular travava o site): menu com fundo (`#mais-backdrop`) fecha por
+   `closeUserMenuDropdown()` (`shared/auth.js`), que apaga os dois; nunca tirar só o `.open` da lista em código novo. Item novo no "Mais":
+   rodar `node tests/menu-mais/test_veu_celular.js`, que toca em todos os itens no fr, zh e pt.
 
 Números são regra prática do projeto; mudar só com a autora.
