@@ -85,12 +85,12 @@ const DECK_BROWSER_LANG_LABELS = {
 function deckBrowserWord(baseKey, n){ return t(baseKey + (n === 1 ? '.one' : '.other')); }
 function deckBrowserWordT(baseKey, n, params){ return t(baseKey + (n === 1 ? '.one' : '.other'), params); }
 
-// Link de compartilhamento de cartões (#import=...) capturado no carregamento
-// da página, antes de o roteador trocar o endereço.
+// Link de compartilhamento de cartões (#import=... antigo ou #importz=... espremido) capturado no carregamento
+// da página, antes de o roteador trocar o endereço. Mesma leitura de shared/my-flashcards.js (myFlashcardsShareParam).
 const DECK_BROWSER_PENDING_IMPORT = (() => {
   try {
-    const m = (location.hash || '').match(/[#&]import=([^&]+)/);
-    return m ? m[1] : null;
+    const m = (location.hash || '').match(/[#&](importz?)=([^&]+)/);
+    return m ? { z: m[1] === 'importz', v: m[2] } : null;
   } catch (e) { return null; }
 })();
 let DECK_BROWSER_IMPORT_DONE = false;
@@ -577,13 +577,13 @@ async function deckBrowserImportPayload(payload){
   await confirmAndImportMyFlashcards(payload, errorEl);
 }
 
-// Link de compartilhamento (#import=...): importa uma vez, já logada.
-function deckBrowserMaybeImportFromLink(){
+// Link de compartilhamento (#import=... ou #importz=...): importa uma vez, já logada.
+async function deckBrowserMaybeImportFromLink(){
   if (!DECK_BROWSER_PENDING_IMPORT || DECK_BROWSER_IMPORT_DONE || !deckBrowserUserId()) return;
   DECK_BROWSER_IMPORT_DONE = true;
   let payload = null;
   try {
-    payload = JSON.parse(decodeURIComponent(escape(atob(DECK_BROWSER_PENDING_IMPORT))));
+    payload = await myFlashcardsDecodeShare(DECK_BROWSER_PENDING_IMPORT);
   } catch (e) {
     if (typeof showToast === 'function') showToast(t('review.deck.importLinkBroken'));
     return;

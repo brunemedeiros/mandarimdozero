@@ -268,6 +268,38 @@ const rgb = s => { const v = (s.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
     await ctx.close();
   }
 
+  // ===== 2b. Exportar cartões: link espremido (#importz=, pedido da autora, 2026-12-26), QR code de volta até uns 25 cartões =====
+  {
+    const { ctx, page, erros } = await abrirSite(browser, base, { width: 390, height: 844 });
+    const PAL = ['la boulangerie','le marché','avoir faim','une baguette','la gare','à gauche','tout droit','le quartier','les courses','en retard','se promener','il fait beau','la pluie','un parapluie','le frigo','la cuisine','mettre la table','faire la vaisselle','un rendez-vous','le médecin','la pharmacie','le boulot','un collègue','être crevé','ça marche','bon appétit','la monnaie','un ticket','le week-end','la plage','un billet','la valise','le train','une chambre','le petit-déjeuner','un croissant','le fromage','une bouteille','le dessert','l’addition'];
+    for (const n of [10, 40]) {
+      await page.evaluate((args) => {
+        const [n, pal] = args;
+        document.getElementById('my-flashcards-export-modal')?.remove();
+        openMyFlashcardsExportModal(pal.slice(0, n).map((f, i) => ({ id: i + 1, front: f, back_trans: 'tradução ' + i, note: null, tags: ['unidade-3'], front_is_target_language: true })));
+      }, [n, PAL]);
+      await page.click('#my-flashcards-export-share');
+      await page.waitForSelector('dialog.cmp-gaveta[open]');
+      await sleep(350);
+      const r = await page.evaluate(() => {
+        const href = document.querySelector('.cmp-op-whats')?.getAttribute('href') || '';
+        const msg = decodeURIComponent(href.split('text=')[1] || '');
+        const link = msg.slice(msg.search(/https?:\/\//));
+        return { espremido: /#importz=[A-Za-z0-9_-]+$/.test(link), tam: link.length, qr: !!document.querySelector('[data-cmp="qr"]'),
+          frase: msg.startsWith('Cartões para importar no site da Prof. Brune. É só tocar no link: ') };
+      });
+      L(`exportar ${n} cartões: o link vai espremido (#importz=)`, r.espremido, r);
+      L(`exportar ${n} cartões: frase antes do link na mensagem do WhatsApp`, r.frase, r);
+      if (n === 10) L('exportar 10 cartões: link curto (menos de mil letras) e o QR code aparece', r.tam < 1000 && r.qr, r);
+      else L('exportar 40 cartões: o QR code aparece só se o link couber (até mil letras)', r.qr === (r.tam <= 1000), r);
+      if (SHOTS && n === 10) await page.screenshot({ path: path.join(SHOTS, 'exportar-10-espremido.png') });
+      await page.keyboard.press('Escape');
+      await sleep(250);
+    }
+    L('exportar cartões: zero erros de página', erros.length === 0, erros);
+    await ctx.close();
+  }
+
   // ===== 3. Menos movimento: fecha na hora =====
   {
     const { ctx, page } = await abrirSite(browser, base, { reduzir: true });
