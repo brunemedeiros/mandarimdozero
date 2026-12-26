@@ -43,7 +43,13 @@ const PAGE_LIB = () => {
     // dona do progresso (`variantWord`, shared/card-variants.js). A árvore antiga não tem o campo; sem ele, o resto do save
     // continua comparado igual.
     ser = ser.replace(/,"variantWord":"(?:[^"\\]|\\.)*"/g, '');
-    const d = STATE.daily || {};
+    // Aba Metas, fase 1 (2026-12-23, plano aprovado pela autora; docs/metas-jornada-plano.md 3.2): a chave de cada lição que contou
+    // para a meta do dia (daily.goalCountedLessonKeys) passou da POSIÇÃO ("A1-1:0") para o id PUBLICADO ("A1-1/ola-e-tchau").
+    // Mudança de propósito no formato do valor (o campo é o mesmo): nos dois lados a lista vira só a QUANTIDADE de lições contadas,
+    // que continua comparada (o que a trava do dia decide é quantas lições contaram, sem repetir).
+    const semChaves = (s) => s.replace(/("goalCountedLessonKeys":)\[[^\]]*\]/g, (m, a) => a + (m.slice(a.length).match(/"[^"]*"/g) || []).length);
+    ser = semChaves(ser);
+    const d = JSON.parse(semChaves(JSON.stringify(STATE.daily || {})));
     return { h: window.__fullState ? ser : __h(ser), toast: [...document.querySelectorAll('#toast-layer .toast')].map(e => e.textContent).join(' | '), xp: STATE.xp, daily: JSON.stringify(d), missions: JSON.stringify(STATE.dailyMissions || STATE.missions || null), cur: STATE.currentUnitId, step: STEP_STATE.currentStep, exi: STEP_STATE.exerciseIndex, exn: (STEP_STATE.exerciseList || []).length, score: STEP_STATE.exerciseScore };
   };
   // resposta digitada para o exercício atual: certa, quase (sem a última letra) ou errada
@@ -277,7 +283,7 @@ async function sequencia(browser, root, site, lang, opts = {}){
     await cena('config_' + s, { h: await html('#view-settings') });
   }
   await cena('conquistas', { m: await page.evaluate(() => { try { return JSON.stringify(collectBadgeMetrics()); } catch (e) { return 'ERRO ' + e.message; } }) });
-  await cena('resumo', { s: await page.evaluate(() => JSON.stringify(computeProgressSummary())), sv: await page.evaluate(() => { const o = serializeState(); delete o.conjGames; if (o.studyGoal) delete o.studyGoal.blocker; return JSON.stringify(o); }) }); // conjGames: ver o comentário do hash acima
+  await cena('resumo', { s: await page.evaluate(() => JSON.stringify(computeProgressSummary())), sv: await page.evaluate(() => { const o = serializeState(); delete o.conjGames; if (o.studyGoal) delete o.studyGoal.blocker; if (o.daily && Array.isArray(o.daily.goalCountedLessonKeys)) o.daily.goalCountedLessonKeys = o.daily.goalCountedLessonKeys.length; return JSON.stringify(o); }) }); // conjGames: ver o comentário do hash acima; goalCountedLessonKeys vira a quantidade (aba Metas, 2026-12-23, idem)
   await ctx.close(); server.close();
   return { cenas, errors };
 }

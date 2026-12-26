@@ -106,6 +106,15 @@
 .nvd-meta-parte{ display:flex; flex-direction:column; gap:3px; font-size:9.5px; font-weight:800; color:var(--ink-soft, inherit); }
 .nvd-meta-parte i{ display:block; height:7px; border-radius:7px; background:var(--nvd-azul); }
 .nvd-meta-rev i{ background:var(--nvd-verde); }
+/* "Minha jornada de aprendizado" (2026-12-23) */
+.nvd-jornada{ display:flex; flex-direction:column; gap:10px; }
+.nvd-jor-semana{ display:flex; justify-content:space-between; gap:4px; }
+.nvd-jor-semana i{ width:18px; height:18px; border-radius:50%; border:2px solid var(--paper-line); box-sizing:border-box; }
+.nvd-jor-semana i.ok{ background:var(--nvd-verde); border-color:var(--nvd-verde); }
+.nvd-jor-semana i.meio{ background:var(--nvd-dourado); border-color:var(--nvd-dourado); }
+.nvd-jor-semana i.hoje{ box-shadow:0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink-soft, #888); }
+.nvd-jor-barra{ position:relative; background:var(--paper-line) !important; overflow:hidden; }
+.nvd-jor-barra b{ position:absolute; left:0; top:0; bottom:0; width:50%; border-radius:7px; background:var(--nvd-verde); }
 /* "Apagar a aula" de evento cancelado no Google (2026-12-10) */
 .nvd-tela.nvd-cancel{ width:244px; }
 .nvd-cancel{ display:flex; flex-direction:column; gap:10px; }
