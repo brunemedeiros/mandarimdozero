@@ -33,6 +33,10 @@ check('sitemap.xml tem endereços', locs.length >= 1, locs.length);
 check('cada <url> tem um <loc>', (sm.match(/<url>/g) || []).length === locs.length);
 check('sem endereço repetido', new Set(locs).size === locs.length, locs);
 check('a página inicial está no sitemap', locs.includes(BASE));
+// O app de cada curso pede login: sem conta, o Google é mandado para a página inicial e só vê o login. No Search Console
+// as três apareciam como "Rastreada, mas não indexada" (2026-12-24); por decisão da dona saíram do sitemap. Os idiomas
+// voltam ao Google pelas páginas de venda.
+for (const app of ['fr/', 'zh/', 'pt/']) check(`o app /${app} não está no sitemap`, !locs.includes(BASE + app), locs);
 
 for (const loc of locs) {
   check(`${loc}: no domínio do app, com https`, loc.startsWith(BASE));

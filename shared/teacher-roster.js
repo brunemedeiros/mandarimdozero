@@ -300,7 +300,7 @@ async function rosterOpenInvite(id, reset){
     <p class="p-subtitulo">${tsuEsc(t('students.roster.inv.text'))}</p>
     <input readonly value="${tsuEsc(url)}" data-roster-link aria-label="${tsuEsc(t('tinvite.link.title'))}">
     <div class="p-acoes" style="justify-content:flex-start"><button type="button" data-roster-copiar>${tsuEsc(t('tinvite.link.copy'))}</button>
-      <a role="button" class="outline" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${tsuEsc(t('tinvite.link.whatsapp'))}</a></div>
+      <button type="button" class="outline" data-roster-compartilhar>${tsuEsc(t('share.button'))}</button></div>
     <div class="p-alerta p-alerta--info"><span>${tsuEsc(t('students.roster.inv.after', { name: f.name }))}</span></div>
     <footer><button type="button" class="outline secondary" data-roster-novo-link="${tsuEsc(id)}">${tsuEsc(t('tinvite.link.reset'))}</button><button type="button" class="secondary" data-fechar-dialogo>${tsuEsc(t('common.close'))}</button></footer>
   </article></dialog>`);
@@ -308,6 +308,9 @@ async function rosterOpenInvite(id, reset){
     if (e.target.closest('[data-roster-copiar]')){
       try { await navigator.clipboard.writeText(url); showToast(t('tinvite.link.copied')); }
       catch (err) { const el = d.querySelector('[data-roster-link]'); el.focus(); el.select(); }
+    } else if (e.target.closest('[data-roster-compartilhar]')){
+      // Gaveta de compartilhar comum (2026-12-19): abre por cima desta janela (é um <dialog> também).
+      window.Compartilhar?.abrir({ url, texto: msg, titulo: t('students.roster.inv.title', { name: f.name }) });
     } else if (e.target.closest('[data-roster-novo-link]')){
       const ok = await PainelUI.confirmar({ titulo: t('tinvite.link.resetConfirm'), confirmar: t('tinvite.link.reset'), cancelar: t('students.dialog.cancel') });
       if (ok){ d.close(); rosterOpenInvite(id, true); }

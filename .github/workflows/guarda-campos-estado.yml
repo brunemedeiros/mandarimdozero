@@ -3,6 +3,12 @@ name: Guarda do progresso salvo
 # Pedido da autora (2026-12-15): todo PR roda tests/paridade-sites/test_campos_estado.js e fica VERMELHO se o progresso
 # salvo da aluna ganhou (ou perdeu) um campo que os testes de paridade "antes x depois" ainda não conhecem.
 # Como consertar quando ficar vermelho: .claude/rules/testes.md ("Campo novo no progresso salvo da aluna").
+# Desde 2026-12-24 (pedido da autora, P-208) a mesma verificação também roda, em cerca de 1 segundo cada:
+#   - tests/css-comum/test_sem_repeticao.js: vermelho se o PR traz um trecho de CSS IGUAL de 30+ linhas no fr e no zh
+#     (conserto: levar o trecho para um .css de shared/, ver docs/css-comum/plano.md);
+#   - tests/pt-sem-trilha/test_gerador.js: vermelho se o PR mudou o fr/index.html e não gerou o pt/index.html de novo
+#     (conserto: python3 scripts/gerar-pt-index.py e node scripts/csp-atualizar.js).
+# Os três passos rodam sempre, mesmo que um anterior falhe, e o nome do passo vermelho diz qual dos três foi.
 # Só lê o repositório: não publica nada, não usa segredo, não toca no Supabase. Grátis (repositório público).
 on:
   pull_request:
@@ -34,3 +40,9 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node tests/paridade-sites/test_campos_estado.js
+      - name: CSS repetido no fr e no zh (30+ linhas iguais)
+        if: ${{ !cancelled() }}
+        run: node tests/css-comum/test_sem_repeticao.js
+      - name: pt/index.html em dia com o fr/index.html (gerador do /pt)
+        if: ${{ !cancelled() }}
+        run: node tests/pt-sem-trilha/test_gerador.js

@@ -64,5 +64,5 @@ verificações). O que **não** dá para provar daqui: se o painel do Supabase a
 
 Todos em tom caloroso e curto, no padrão `docs/email/PADRAO-EMAIL.md` (marca "LANGUAGES WITH PROF BRUNE", assinatura
 "Brune, your language teacher"). Confiança **alta** em todos os textos de ação (código, botão, avisos de segurança).
-Confiança **média** nos títulos da faixa roxa, por serem frases curtas com destaque em rosa: "Almost there, *let's get started!*",
+Confiança **média** nos títulos do cabeçalho, por serem frases curtas com destaque em rosa: "Almost there, *let's get started!*",
 "Sign in *with one click.*", "Let's create *a new password.*", "Confirm *the new address.*", e na despedida "Happy studying!".

@@ -159,6 +159,8 @@ window.addEventListener('focus', () => { maybeShowReviewReminder(); updateAppIco
 function registerDailyReviewCard(){
   ensureDailyBucket();
   STATE.daily.reviewsDone += 1;
+  // Meta do dia (aba Metas): a revisão do dia vai para o registro do curso no banco (migration 186, shared/core/meta-diaria.js).
+  if (STATE.daily.reviewsDone === 1 && window.MetaDiaria) window.MetaDiaria.enviar({ revisao: true });
 }
 
 // Cartas que já estavam atrasadas (venceram antes de hoje, não só "due
@@ -398,6 +400,9 @@ let appIconCountTimer = null;
 function updateAppIconCount(){
   if (typeof navigator === 'undefined' || typeof navigator.setAppBadge !== 'function') return;
   if (typeof CARDS_READY_FOR_MISSIONS === 'undefined' || !CARDS_READY_FOR_MISSIONS) return;
+  // P-181: sem conta (saiu, ou modo convidado) não mexe no ícone: uma volta para a aba ou um salvamento atrasado depois de
+  // sair da conta regravaria o número de quem saiu (o SIGNED_OUT já apagou com clearAppIconCount).
+  if (typeof CURRENT_USER === 'undefined' || !CURRENT_USER) return;
   // P-169: busca de cartões que falhou (sem internet, erro do servidor) daria 0 e apagaria um número certo; mesma trava
   // das missões (swapImpossibleRevisaoMission em shared/core/estado-trilha-desafios.js).
   if (typeof cardOriginsWithFailedFetch === 'function' && cardOriginsWithFailedFetch().length) return;

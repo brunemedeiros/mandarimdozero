@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-6gxk19QKUGkiFmo54Q2ikItKiwviAXLREGMiuby2I9g=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9j2wnb8+O/sKppaRzMB2REH/3t8LRy9ujBtMHU+lkYg=' 'sha256-0p9aAkvwyIQxRKXpBugUe1rLIbKm1uOZkji6tbZFfQ8=' 'sha256-JdTeKhlzk+FQP+UvVxQVZblTExlVZKxOCWGqkPudjIU=' https://www.googletagmanager.com 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://eigjocalzwamisgqilhg.supabase.co; font-src 'self' data:; connect-src 'self' https://eigjocalzwamisgqilhg.supabase.co wss://eigjocalzwamisgqilhg.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" data-csp="scripts/csp-atualizar.js">
 <!-- preload:scripts/csp-atualizar.js -->
 <link rel="preload" as="script" href="shared/anti-moldura.js">
 <link rel="preload" as="script" href="shared/consent.js">
@@ -12,6 +12,7 @@
 <link rel="preload" as="script" href="languages/index.js">
 <link rel="preload" as="script" href="shared/app-identity.js">
 <link rel="preload" as="script" href="shared/utils.js">
+<link rel="preload" as="script" href="shared/movimento.js">
 <link rel="preload" as="script" href="shared/theme.js">
 <link rel="preload" as="script" href="shared/supabase-client.js">
 <link rel="preload" as="script" href="shared/language-pref.js">
@@ -368,6 +369,8 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
 #signup-form, #retry-form{ display:grid; gap:14px; }
 @media (max-width:420px){ .er-head h1{ font-size:1.45rem; } }
 </style>
+<!-- Tempos e animações comuns (cadastro animado, autora 2026-12-19; docs/historico/38-animacoes.md) -->
+<link rel="stylesheet" href="shared/movimento.css">
 </head>
 <body>
 
@@ -724,6 +727,7 @@ button.jp-bloco:hover{ background:color-mix(in srgb, var(--tom, var(--accent)) 1
 <script src="languages/index.js"></script>
 <script src="shared/app-identity.js"></script>
 <script src="shared/utils.js"></script>
+<script src="shared/movimento.js"></script>
 <script src="shared/theme.js"></script>
 <script src="shared/supabase-client.js"></script>
 <script src="shared/language-pref.js"></script>
@@ -769,6 +773,23 @@ function showOnly(id){
    'gate-plan-ready'].forEach(x => {
     document.getElementById(x).style.display = (x === id) ? '' : 'none';
   });
+  gateAnimaPasso(gateTelaAtual, id);
+  gateTelaAtual = id;
+}
+// Troca de passo do cadastro e do plano (autora, 2026-12-19): a barra anda do passo de antes até o novo e o conteúdo entra
+// pela direita (seguir) ou pela esquerda (Voltar); o topo fica parado. CSS em shared/movimento.css (A1).
+let gateTelaAtual = null;
+const GATE_PASSOS = { 'gate-signup-course': ['cad', 1], 'gate-signup-method': ['cad', 2], 'gate-signup-data': ['cad', 3],
+  'gate-plan-blocker': ['plano', 1], 'gate-plan-time': ['plano', 2], 'gate-plan-ready': ['plano', 3] };
+function gateAnimaPasso(de, para){
+  const a = GATE_PASSOS[de], b = GATE_PASSOS[para];
+  if (!a || !b || a[0] !== b[0] || a[1] === b[1] || typeof movClassePorUmTempo !== 'function' || movCalmo()) return;
+  const card = document.querySelector('#' + para + ' > .gate-card');
+  const barraAntes = document.querySelector('#' + de + ' .cad-progress > span');
+  const barra = card && card.querySelector('.cad-progress > span');
+  if (!card) return;
+  if (barra && barraAntes) barra.style.setProperty('--mov-de', barraAntes.style.width || '0%');
+  movClassePorUmTempo(card, b[1] > a[1] ? 'mov-passo-ida' : 'mov-passo-volta', movMs('--mov-revelar-janela', 300) + 150);
 }
 
 // Escolha do curso: "Eu falo..." (igual ao de Adicionar curso) decide quais cursos aparecem. Começa no idioma do site
@@ -1441,6 +1462,8 @@ function signupAgeAckMissing(){
   const note = document.getElementById('signup-method-note');
   note.textContent = t('gate.signup.ageAckRequired'); note.className = 'gate-note err';
   signupAgeAck.closest('.cad-idade').classList.add('is-invalid');
+  // Uma luz vermelha curta sai da caixinha e o aviso desce (autora, 2026-12-19; sem tremidinha).
+  if (typeof movClasseUmaVez === 'function'){ movClasseUmaVez(signupAgeAck.closest('.cad-idade'), 'mov-faltou'); movClasseUmaVez(note, 'mov-desce'); }
   signupAgeAck.setAttribute('aria-invalid', 'true');
   try { signupAgeAck.focus({ preventScroll: false }); } catch (e) {}
   return true;
@@ -1488,8 +1511,14 @@ function makeUsernameField(p, onAutofillEmail){
   const st = { status: 'empty', value: '', suggestions: [], touched: false };
   let seq = 0, timer = null, pending = null;
   const BAD = ['taken', 'reserved', 'invalid'];
+  let mostrado = 'empty';
   function paint(){
     const s = st.status, u = st.value;
+    // Resultado novo (livre ou não): o ✅/❌ carimba, a frase desce, as sugestões sobem e o livre ganha uma luz verde
+    // (autora, 2026-12-19; CSS A2 em shared/movimento.css). Só quando o resultado muda, nunca a cada letra.
+    const resultado = (s === 'ok' || BAD.indexOf(s) >= 0) ? s : '';
+    if (resultado && resultado !== mostrado && typeof movClassePorUmTempo === 'function') movClassePorUmTempo(box.parentElement, 'mov-arroba-novo', movMs('--mov-cena', 1200) + 100);
+    if (s !== 'checking') mostrado = resultado || s;
     box.classList.toggle('ok', s === 'ok');
     box.classList.toggle('ruim', BAD.indexOf(s) >= 0);
     input.setAttribute('aria-invalid', String(BAD.indexOf(s) >= 0));
@@ -1504,7 +1533,7 @@ function makeUsernameField(p, onAutofillEmail){
       : s === 'unknown' ? t('gate.signup.userCheckFailed') : '';
     msg.textContent = text;
     msg.className = 'cad-msg' + (s === 'ok' ? ' ok' : (BAD.indexOf(s) >= 0 ? ' ruim' : ''));
-    sugg.innerHTML = st.suggestions.map(x => `<button type="button" data-u="${gateEsc(x)}">@${gateEsc(x)}</button>`).join('');
+    sugg.innerHTML = st.suggestions.map((x, i) => `<button type="button" data-u="${gateEsc(x)}" style="--mov-i:${i}">@${gateEsc(x)}</button>`).join('');
     sugg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { set(b.dataset.u, 'ok'); input.focus(); }));
   }
   function check(u){

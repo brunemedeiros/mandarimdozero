@@ -20,7 +20,9 @@ declare
     ['notifications','user_id'],['push_subscriptions','user_id'],['profile_private','user_id'],
     ['profiles','user_id'],['notification_preferences','user_id'],['friend_settings','user_id'],
     ['tts_generation_log','user_id'],['course_restart_backups','user_id'],['reports','user_id'],
-    ['teacher_flashcards','student_id'],['teacher_students','student_id'],['account_roles','user_id']];
+    ['teacher_flashcards','student_id'],['teacher_students','student_id'],['account_roles','user_id'],
+    -- aba Metas (186, 2026-12-23): registro do dia e semana comemorada; só se escreve pelas funções record_daily_goal / claim_goal_week
+    ['daily_goal_days','user_id'],['goal_week_celebrations','user_id']];
   -- ler permitido de propósito (Ranking/conquistas): só editar/apagar precisam dar 0
   leitura_publica text[] := array['weekly_xp','earned_badges'];
 begin
@@ -44,6 +46,8 @@ begin
   insert into public.tts_generation_log(user_id) values (b);
   insert into public.course_restart_backups(user_id,course_key,app_key,epoch,only_course) values (b,'zz',lang,1,true);
   insert into public.reports(user_id,language_app_key,category,kind,description) values (b,lang,'bug_tecnico','problema','report do B');
+  insert into public.daily_goal_days(user_id,course_key,day,lesson_keys,review_done,goal) values (b,lang,current_date,array['A1-1/ola-e-tchau'],true,2);
+  insert into public.goal_week_celebrations(user_id,course_key,week_start) values (b,lang,date_trunc('week',current_date)::date);
 
   -- decks do B pela própria função do site, logado como B
   perform set_config('request.jwt.claims', json_build_object('sub',b,'role','authenticated')::text, true);

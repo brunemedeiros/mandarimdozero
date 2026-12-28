@@ -666,6 +666,7 @@ function publishBoxHTML(deck, status){
     ${isPublic && publicId ? `<input type="text" class="profile-edit-input" readonly data-publish-link value="${escapeHTML(publicDeckShareUrl(publicId, deck.language_app_key))}">` : ''}
     <div style="display:flex; gap:8px; flex-wrap:wrap; margin:8px 0;">
       ${isPublic ? `<button type="button" class="btn btn-secondary" data-publish-copy>${t('publicDeck.publish.copyLink')}</button>
+      <button type="button" class="btn btn-secondary" data-publish-share>${t('share.button')}</button>
       <button type="button" class="btn btn-secondary" data-publish-unpublish>${t('publicDeck.publish.makePrivate')}</button>`
       : `<button type="button" class="btn btn-primary" data-publish-save>${t('publicDeck.publish.makePublic')}</button>`}
     </div>
@@ -713,6 +714,11 @@ async function openPublishBox(deck, boxEl, onChange){
     showToast(t('publicDeck.publish.toastPrivate'));
     if (onChange) onChange(deck);
     openPublishBox(deck, boxEl, onChange);
+  });
+  // Gaveta de compartilhar comum (shared/compartilhar.js, 2026-12-19).
+  boxEl.querySelector('[data-publish-share]')?.addEventListener('click', () => {
+    const link = boxEl.querySelector('[data-publish-link]');
+    if (link) window.Compartilhar?.abrir({ url: link.value, texto: '', titulo: deck.name || t('share.title') });
   });
   boxEl.querySelector('[data-publish-copy]')?.addEventListener('click', async () => {
     const link = boxEl.querySelector('[data-publish-link]');

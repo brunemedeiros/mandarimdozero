@@ -27,6 +27,10 @@ async function boot(browser, port, query, SITE = 'fr'){
   await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false, null, { timeout: 20000 });
   return { ctx, page, errors };
 }
+// O que a Revisão MOSTRA (texto dos Fields pela resolveCardContentView), não o campo antigo `back_trans` (2026-12-19:
+// o teste conferia só o `back_trans` e o site em inglês mostrava "olá / bom dia" na Revisão).
+const shown = (page, id) => page.evaluate((cid) => { const c = STATE.cards.find(x => x.id === cid); return c ? JSON.stringify(resolveCardContentView(c)) : null; }, id);
+const phraseShown = (page) => page.evaluate(() => { const c = STATE.cards.find(x => x.origin === 'study' && x.phraseIdx != null && x.unitId === 'A1-1'); return c ? JSON.stringify(resolveCardContentView(c)) : null; });
 const snap = (page, id) => page.evaluate((uid) => { const u = UNITS.find(x => x.id === uid); return JSON.stringify(u); }, id);
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const port = server.address().port;
@@ -37,6 +41,10 @@ const snap = (page, id) => page.evaluate((uid) => { const u = UNITS.find(x => x.
   const orig = await pt.page.evaluate(async () => { const t = await (await fetch('content.js')).text(); return t.length; });
   check('pt-BR: título A1-1 original', JSON.parse(ptA11).title === 'Cumprimentar e se despedir');
   check('pt-BR: cartão da trilha em português', await pt.page.evaluate(() => STATE.cards.find(c => c.id === 'uA1-1-v0').back_trans) === 'olá / bom dia');
+  const ptShown = await shown(pt.page, 'uA1-1-v0');
+  check('pt-BR: Revisão mostra a tradução em português', /olá \/ bom dia/.test(ptShown) && /bonjour/.test(ptShown), ptShown);
+  const ptPhrase = await phraseShown(pt.page);
+  check('pt-BR: cartão "Na frase" em português', !!ptPhrase && /Olá|Oi/.test(ptPhrase), ptPhrase);
   check('pt-BR: sem erros', pt.errors.length === 0, pt.errors);
   // en
   const en = await boot(browser, port, '?ui=en');
@@ -54,6 +62,12 @@ const snap = (page, id) => page.evaluate((uid) => { const u = UNITS.find(x => x.
   check('en: A1-2 traduzida', u2.title !== JSON.parse(ptA12).title);
   check('en: módulo/nível', await en.page.evaluate(() => MODULES[0].title + '|' + LEVELS[0].label) === 'First contacts|Level 1 · Débutant');
   check('en: cartão da trilha traduzido, id/FSRS intactos', await en.page.evaluate(() => { const c = STATE.cards.find(x => x.id === 'uA1-1-v0'); return c.back_trans === 'hi, hello / good morning' && c.state === 'new' && c.reps === 0; }));
+  const enShown = await shown(en.page, 'uA1-1-v0');
+  check('en: Revisão mostra a tradução em inglês (nada de português)', /hi, hello \/ good morning/.test(enShown) && /bonjour/.test(enShown) && !/olá/.test(enShown), enShown);
+  const enShownB = await shown(en.page, 'uA1-1-v0-b');
+  check('en: verso do cartão (metade B) em inglês', !!enShownB && /hi, hello \/ good morning/.test(enShownB) && !/olá/.test(enShownB), enShownB);
+  const enPhrase = await phraseShown(en.page);
+  check('en: cartão "Na frase" com a tradução em inglês', !!enPhrase && /Hello/.test(enPhrase) && !/Olá|Oi!/.test(enPhrase), enPhrase);
   check('en: A1-1 e A1-5 traduzidas', await en.page.evaluate(() => [CONTENT_I18N.isUnitTranslated('A1-1'), CONTENT_I18N.isUnitTranslated('A1-5')].join()) === 'true,true');
   const allT = await en.page.evaluate(() => UNITS.filter(u => !CONTENT_I18N.isUnitTranslated(u.id)).map(u => u.id));
   check('en: todas as 30 unidades do A1 com overlay', allT.length === 0, allT);
@@ -107,6 +121,8 @@ const snap = (page, id) => page.evaluate((uid) => { const u = UNITS.find(x => x.
   check('volta pt-BR restaura A1-1 idêntico', await snap(en.page, 'A1-1') === ptA11);
   check('volta pt-BR: ditado e comparador em português', await en.page.evaluate(() => dictationTask(DICTATIONS[0]) === 'Se apresentando em sala de aula' && listenTranslateSetup({ id: 'lt-auto-001', referenceTranslations: ['x'] }).lang === 'pt-BR'));
   check('volta pt-BR restaura cartão', await en.page.evaluate(() => STATE.cards.find(c => c.id === 'uA1-1-v0').back_trans) === 'olá / bom dia');
+  const backShown = await shown(en.page, 'uA1-1-v0');
+  check('volta pt-BR: Revisão mostra o português de novo', /olá \/ bom dia/.test(backShown) && !/good morning/.test(backShown), backShown);
   check('en: sem erros', en.errors.length === 0, en.errors);
   await browser.close(); server.close();
   console.log(`${passed} ok, ${failed} falhas`); process.exit(failed ? 1 : 0);

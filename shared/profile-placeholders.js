@@ -207,5 +207,13 @@ function applyProfilePlaceholders(opts){
     gender: opts.gender !== undefined ? opts.gender : (typeof PROFILE_PRIVATE_CACHE !== 'undefined' && PROFILE_PRIVATE_CACHE ? PROFILE_PRIVATE_CACHE.gender : null)
   });
   walkProfilePlaceholders(UNITS, ctx, 0);
+  // Cartões da trilha na Revisão (2026-12-24): o texto que a Revisão mostra é uma CÓPIA nos Fields da Note
+  // (refreshStudyCardTexts copia de UNITS); sem isto o cartão "Na frase" mostrava "Je m'appelle {nome}." cru,
+  // em todos os idiomas, para quem tinha conta e para convidado.
+  if (typeof STATE !== 'undefined' && STATE && Array.isArray(STATE.cards)){
+    STATE.cards.forEach(function(c){
+      if (c && c.origin === 'study' && c.note && Array.isArray(c.note.fields)) walkProfilePlaceholders(c.note.fields, ctx, 0);
+    });
+  }
   return ctx;
 }

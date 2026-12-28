@@ -96,5 +96,62 @@ check('sequência zerada = zero, sem número', JSON.stringify(C.streakState(0, '
   check('depois da lição: mesmas chaves da janela do topo', w.map(d => d.key).join() === C.weekDays(WED, {}).map(d => d.key).join());
 }
 
+// ---- indicadores da semana nas janelas de sequência (decisão da dona, 2026-12-24) ----
+// 🔥 = dia da sequência ATUAL, ✓ = estudou fora dela, vazio = sem estudo. A sequência viva vem da regra REAL de shared/srs.js
+// (effectiveStreakFor), rodada com um relógio de teste: assim fica provado que não existe uma segunda regra de sequência.
+{
+  function relogio(y, m, d, h){
+    const W = new Date(y, m, d, h).getTime();
+    class FD extends Date { constructor(...a){ a.length ? super(...a) : super(W); } static now(){ return W; } }
+    const sb = { Date: FD, Math, console, String, Number, Object, Array, JSON }; vm.createContext(sb);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'shared/srs.js'), 'utf8'), sb);
+    return { now: new Date(W), viva: (streak, last) => sb.effectiveStreakFor(streak, last) };
+  }
+  const dias = (...ks) => Object.fromEntries(ks.map(k => [k, 2]));
+  // n = a MESMA sequência do topo/Perfil (effectiveStreakFor); last = STATE.lastStudyDay.
+  function kinds(rel, log, streak, last){ const n = rel.viva(streak, last); return { n, k: C.markStreakDays(C.weekDays(rel.now, log), n, last).map(d => d.kind).join(',') }; }
+  const F = 'fogo', K = 'check', V = 'vazio', j = (...a) => a.join(',');
+
+  // 1) sequência ativa seg..qua, hoje é quarta (28/10)
+  let r = kinds(relogio(2026, 9, 28, 20), dias('2026-10-26', '2026-10-27', '2026-10-28'), 3, '2026-10-28');
+  check('ativa seg..qua (hoje qua): 🔥 🔥 🔥 e o resto vazio', r.n === 3 && r.k === j(F, F, F, V, V, V, V), r);
+  // 2) interrompida na quarta e retomada na quinta (29/10)
+  r = kinds(relogio(2026, 9, 29, 20), dias('2026-10-26', '2026-10-27', '2026-10-29'), 1, '2026-10-29');
+  check('interrompida qua, retomada qui: ✓ ✓ ○ 🔥', r.n === 1 && r.k === j(K, K, V, F, V, V, V), r);
+  // 3) antiga e nova na mesma semana (hoje sexta 30/10)
+  r = kinds(relogio(2026, 9, 30, 20), dias('2026-10-26', '2026-10-27', '2026-10-29', '2026-10-30'), 2, '2026-10-30');
+  check('antiga e nova na mesma semana: ✓ ✓ ○ 🔥 🔥', r.n === 2 && r.k === j(K, K, V, F, F, V, V), r);
+  // 4) atravessa domingo e segunda: estudou sex 30/10 a seg 02/11, hoje segunda; a semana nova começa com 🔥 (sem quebra artificial)
+  r = kinds(relogio(2026, 10, 2, 20), dias('2026-10-30', '2026-10-31', '2026-11-01', '2026-11-02'), 4, '2026-11-02');
+  check('atravessa dom→seg (hoje seg): segunda 🔥, sequência de 4 dias', r.n === 4 && r.k === j(F, V, V, V, V, V, V), r);
+  check('atravessa dom→seg: a sequência começa na sexta da semana anterior', JSON.stringify(C.streakRange(4, '2026-11-02')) === '{"from":"2026-10-30","to":"2026-11-02"}');
+  //    vista do domingo: estudou ter, parou qua/qui, voltou sex..dom
+  r = kinds(relogio(2026, 10, 1, 20), dias('2026-10-27', '2026-10-30', '2026-10-31', '2026-11-01'), 3, '2026-11-01');
+  check('domingo com sequência de sex..dom e terça antiga: ○ ✓ ○ ○ 🔥 🔥 🔥', r.n === 3 && r.k === j(V, K, V, V, F, F, F), r);
+  //    terça da semana nova, sem estudar ainda: a sequência de ontem segue viva; segunda 🔥, hoje vazio
+  r = kinds(relogio(2026, 10, 3, 9), dias('2026-10-30', '2026-10-31', '2026-11-01', '2026-11-02'), 4, '2026-11-02');
+  check('atravessa e hoje (ter) ainda sem estudo: 🔥 ○ e sequência 4 viva', r.n === 4 && r.k === j(F, V, V, V, V, V, V), r);
+  // 5) hoje ainda não estudado, sequência de ontem válida: os dias anteriores NÃO viram ✓
+  r = kinds(relogio(2026, 9, 29, 9), dias('2026-10-26', '2026-10-27', '2026-10-28'), 3, '2026-10-28');
+  check('hoje (qui) sem estudo, sequência de ontem viva: 🔥 🔥 🔥 ○ (nada vira ✓ antes da hora)', r.n === 3 && r.k === j(F, F, F, V, V, V, V), r);
+  // 6) sequência que morreu (dois dias sem estudo): o que foi estudado fica como ✓
+  r = kinds(relogio(2026, 9, 29, 20), dias('2026-10-26', '2026-10-27'), 2, '2026-10-27');
+  check('sequência que acabou: ✓ ✓ ○ ○ (n = 0, igual ao número do topo)', r.n === 0 && r.k === j(K, K, V, V, V, V, V), r);
+  // 7) sem estudo nenhum
+  r = kinds(relogio(2026, 9, 29, 20), {}, 0, null);
+  check('sem estudo: tudo vazio', r.n === 0 && r.k === j(V, V, V, V, V, V, V), r);
+  // dia futuro nunca é 🔥 nem ✓
+  check('dia futuro é sempre vazio', C.markStreakDays([{ key: '2026-10-30', done: true, future: true }], 5, '2026-10-30')[0].kind === 'vazio');
+  // as duas janelas usam a mesma conta: janela depois da lição (gamificacao.js) com a sequência efetiva real
+  const rel = relogio(2026, 9, 30, 20);
+  const sb2 = { STATE: { activityLog: dias('2026-10-26', '2026-10-27', '2026-10-29', '2026-10-30'), streak: 2, lastStudyDay: '2026-10-30' },
+    STREAK_DAY_LABELS: ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], Date, Number, String, Object, console,
+    window: { TopPopCalc: C }, effectiveStreak: () => rel.viva(2, '2026-10-30') };
+  vm.createContext(sb2);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'shared/core/gamificacao.js'), 'utf8'), sb2);
+  const lic = sb2.streakWeekWithKinds(rel.now).map(d => d.kind).join(',');
+  check('janela depois da lição: mesmos indicadores da janela do topo (✓ ✓ ○ 🔥 🔥)', lic === j(K, K, V, F, F, V, V), lic);
+}
+
 console.log(`janelas-topo (cálculo): ${pass}/${pass + fail} ok`);
 process.exit(fail ? 1 : 0);

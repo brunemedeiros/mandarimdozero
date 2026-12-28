@@ -175,6 +175,9 @@ async function site(browser, port, s, { reduce = false, largura = 375 } = {}){
     await montar('errou'); await clica(0); const c2 = await anim(); check(`${tag}: errou: a certa só fica verde (sem pulo)`, !c2.length, c2);
     await montar('<div class="inline-hint-block"></div>'); await clica(1); const c3 = await anim(); check(`${tag}: pediu a resposta ("Não sei"): a certa só fica verde`, !c3.length, c3);
     await montar('', true); await sleep(40); const c5 = await anim(); check(`${tag}: reabrir uma questão já respondida não anima`, !c5.length, c5);
+    // P-188 (revisão diária, 2026-12-21): na questão reaberta as opções estão desativadas; tocar nelas (na certa ou numa errada) não acende a luz
+    await clica(0); const c6 = await anim(); check(`${tag}: reaberta: tocar numa opção desativada não anima`, !c6.length, c6);
+    await clica(1); const c7 = await anim(); check(`${tag}: reaberta: tocar na certa desativada não anima`, !c7.length, c7);
   }
 
   // ---------- 6. Revisão rápida ----------

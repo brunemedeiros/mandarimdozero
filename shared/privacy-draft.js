@@ -39,7 +39,7 @@ const PRIVACY_DRAFT = {
  ],
  [
   "li",
-  "Estudo: lições concluídas, cartões e a memória de cada um (quando revisar de novo), pontos (XP), dias estudados, sequência, conquistas, Decks e cartões próprios, e as imagens e áudios que você enviar para os cartões."
+  "Estudo: lições concluídas, cartões e a memória de cada um (quando revisar de novo), pontos (XP), dias estudados, sequência, conquistas, Decks e cartões próprios, e as imagens e áudios que você enviar para os cartões. Também a sua meta de estudo e, se você responder no começo, o que mais te trava no idioma (não saber por onde começar, esquecer o que aprende, travar na hora de falar ou falta de tempo). Usamos essa resposta só para ajustar o seu começo no site; ela fica no seu progresso e não vai para o Google Analytics."
  ],
  [
   "li",
@@ -48,10 +48,6 @@ const PRIVACY_DRAFT = {
  [
   "li",
   "Uso do site: telas e ações usadas, tipo de aparelho, navegador, sistema e um identificador da sessão. Usamos para melhorar o site e entender o que funciona."
- ],
- [
-  "li",
-  "Guardado só no seu aparelho: o login, o idioma, o tema, as preferências e marcas para as animações não se repetirem (por exemplo, o dia (ou a missão em dupla) em que uma animação já tocou e a lista das conquistas que você já viu no Perfil, ligada ao número da sua conta, sem nome nem e-mail). Isso fica no navegador e não é enviado ao site. A lista completa está na página Privacidade: cookies e medição de visitas (app.profbrune.com.br/privacidade-cookies.html)."
  ],
  [
   "li",
@@ -80,6 +76,10 @@ const PRIVACY_DRAFT = {
  [
   "li",
   "Os cartões que ela cria para você, inclusive os gerados a partir das anotações das aulas, e as suas respostas a eles: acertou ou errou, quando, se foi em aula ou em casa e se digitou a resposta. Quando você erra um cartão de digitar estudando em casa, também o que você digitou (apagado depois de 180 dias)."
+ ],
+ [
+  "li",
+  "Estudo anterior trazido de fora do site: se você usava a área de revisão antiga da professora e escolhe 'Trazer meu progresso', o site guarda, para cada item que você já tinha estudado, quantas vezes você o viu. A professora vê esse número no acompanhamento dela. Não ficam guardadas datas nem as respostas que você deu. Esse número é apagado se você excluir a conta."
  ],
  [
   "li",
@@ -131,7 +131,7 @@ const PRIVACY_DRAFT = {
  ],
  [
   "p",
-  "Quando você tem um vínculo ativo com uma professora, ela vê o seu progresso de estudo no site, os cartões que ela preparou para você e as suas respostas a esses cartões: quais você acertou ou errou, quando estudou e se estudou em aula ou em casa. Quando você erra um cartão de digitar dela estudando em casa, ela também vê o que você digitou, para entender o erro e consertar o cartão se ele estiver confuso. Esse texto é apagado depois de 180 dias. Ela não vê a sua senha nem os seus outros dados privados. Notas privadas que a professora escreve sobre as aulas não aparecem para você."
+  "Quando você tem um vínculo ativo com uma professora, ela vê o seu progresso de estudo no site, os cartões que ela preparou para você e as suas respostas a esses cartões: quais você acertou ou errou, quando estudou e se estudou em aula ou em casa. Quando você erra um cartão de digitar dela estudando em casa, ela também vê o que você digitou, para entender o erro e consertar o cartão se ele estiver confuso. Esse texto é apagado depois de 180 dias. Se você trouxer o seu estudo anterior, ela também vê quantas vezes você viu cada item antes de vir para o site, separado do que você estudou no site. Ela não vê a sua senha nem os seus outros dados privados. Notas privadas que a professora escreve sobre as aulas não aparecem para você."
  ],
  [
   "p",
@@ -282,7 +282,7 @@ const PRIVACY_DRAFT = {
      "A professora (digitação, importação, rotina da madrugada) e você (estudo)",
      "Tabelas do Banco e dos cartões",
      "Professora; a aluna vê os cartões dela",
-     "Sem prazo; inclui pessoas sem conta. O que a aluna digitou ao errar: 180 dias"
+     "Sem prazo; inclui pessoas sem conta. O que a aluna digitou ao errar: 180 dias. Número de vezes visto no estudo trazido: sem prazo automático, apagado com a conta"
     ],
     [
      "Cadernos das aulas (Google Docs)",

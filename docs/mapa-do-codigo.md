@@ -445,6 +445,7 @@ Login, perfil, amigos, ranking, XP, selos, notificações, push, consentimento, 
 
 ### Amigos e ranking
 
+- `shared/compartilhar.js` (+ `.css`): Gaveta comum de compartilhar link (WhatsApp, Copiar link, QR code, Mais opções), `Compartilhar.abrir({url, texto, titulo})`; usada no convite de Amigos, convite e ficha da professora, link da turma, deck público e exportar cartões (2026-12-19).
 - `shared/friends.js`: Tela e lógica de Amigos: pedidos, lista, sugestões, QR code, ranking da semana, missão em dupla, cutucar, avisos por push e preferências. (42 funções no mapa)
 - `shared/leaderboard.js`: Telas de Ranking: geral, de amigos e da turma, com pódio, duelo, selos ganhos e animação quando a posição muda. (9 funções no mapa)
 

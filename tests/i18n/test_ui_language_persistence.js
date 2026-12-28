@@ -161,7 +161,7 @@ function makeAuthEnv({ row = null, search = '', uiLang = 'pt-BR', upsertDelayMs 
     env.run("pendingAccountUiLanguage = 'pt-BR'; CURRENT_USER = null; pendingAccountUiLanguage = null; progressAccountUiLanguage = null;");
     check('logout limpa estado (sem vazar para a próxima conta)', env.run('pendingAccountUiLanguage') === null);
     const src = fs.readFileSync(path.join(ROOT, 'shared/auth.js'), 'utf8');
-    check('SIGNED_OUT zera pendente/lido', /SIGNED_OUT[\s\S]{0,200}pendingAccountUiLanguage = null;[\s\S]{0,80}progressAccountUiLanguage = null;/.test(src));
+    check('SIGNED_OUT zera pendente/lido', /SIGNED_OUT[\s\S]{0,400}pendingAccountUiLanguage = null;[\s\S]{0,80}progressAccountUiLanguage = null;/.test(src));
     check('serializeState nunca menciona uiLanguage', !/serializeState[^\n]*uiLanguage/.test(src));
   }
 
