@@ -2,7 +2,7 @@
 // fr, zh e pt, no navegador real: teclado do "Mais" (celular e barra lateral), aria-expanded, letra de 16 px e 44 px nos menus
 // da Revisão e do idioma no celular (computador sem mudança) e menus pequenos abrindo pelo token --mov-menu-abre, que vale 200 ms (regra 5, movimento de 16/12; eram 150 ms);
 // idioma, sino e balõezinhos 🔥 ⭐ também (computador e celular), abrindo em --mov-menu-abre e fechando em --mov-menu-fecha (150 ms);
-// gaveta do "Mais" no celular em --mov-revelar-janela (300 ms) e --mov-gaveta-fecha (200 ms); Esc e aria-expanded do sino.
+// gaveta do "Mais" no celular em --mov-revelar-janela (300 ms) e --mov-gaveta-fecha (200 ms); Esc e aria-expanded do sino, do idioma e dos balõezinhos.
 // Rodar: node tests/menus-suspensos/test_playwright.js
 const { abrir } = require('../painel-alunos/harness.js');
 let ok = 0, bad = 0;
@@ -142,17 +142,25 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
       Number.isFinite(durLat.tokenMs) && durLat.menuMs === durLat.tokenMs && /var\(--mov-menu-abre\)/.test(durLat.regra || ''), durLat);
     L(`${lang} computador: --mov-menu-abre vale ${MENU_ABRE_MS} ms (regra 5 do Design System)`,
       durLat.tokenMs === MENU_ABRE_MS, durLat);
-    // ---- Sino pelo teclado (regra 3; 2026-12-28): Enter abre, aria-expanded acompanha, Esc fecha e devolve o foco
+    // ---- Pelo teclado (regra 3; 2026-12-28): Enter abre, aria-expanded acompanha, Esc fecha e devolve o foco ao botão.
+    // Sino, menu do idioma e os balõezinhos 🔥 e ⭐ (os balõezinhos usam o atributo hidden em vez da classe .open).
     // (tira o mouse de cima do "Mais" lateral, que abre com o mouse por cima e também fecha no Esc puxando o foco para ele)
     await p.mouse.move(700, 400); await sleep(300);
-    L(`${lang} computador: sino começa com aria-expanded false`, (await p.getAttribute('#notifications-topbar-btn', 'aria-expanded')) === 'false');
-    await p.focus('#notifications-topbar-btn'); await p.keyboard.press('Enter'); await sleep(150);
-    L(`${lang} computador: Enter abre o sino e aria-expanded vira true`, await aberto(p, 'notifications-dropdown') && (await p.getAttribute('#notifications-topbar-btn', 'aria-expanded')) === 'true');
-    await p.keyboard.press('Escape'); await sleep(50);
-    L(`${lang} computador: Esc fecha o sino, devolve o foco e aria-expanded volta a false`,
-      !(await aberto(p, 'notifications-dropdown')) && (await foco(p)) === 'notifications-topbar-btn' && (await p.getAttribute('#notifications-topbar-btn', 'aria-expanded')) === 'false',
-      [await aberto(p, 'notifications-dropdown'), await foco(p), await p.getAttribute('#notifications-topbar-btn', 'aria-expanded')]);
-    await sleep(300);
+    for (const [nome, btn, menu] of [
+      ['sino', 'notifications-topbar-btn', 'notifications-dropdown'],
+      ['menu do idioma', 'lang-switcher-btn', 'lang-switcher-dropdown'],
+      ['balãozinho da sequência 🔥', 'streak-btn', 'streak-pop'],
+      ['balãozinho do XP ⭐', 'xp-week-btn', 'xp-week-pop']]) {
+      const vis = () => p.evaluate(i => { const el = document.getElementById(i); if (!el) return false; return el.classList.contains('tpop') ? !el.hidden : el.classList.contains('open'); }, menu);
+      const exp = () => p.getAttribute('#' + btn, 'aria-expanded');
+      L(`${lang} computador: ${nome} começa fechado com aria-expanded false`, !(await vis()) && (await exp()) === 'false', [await vis(), await exp()]);
+      await p.focus('#' + btn); await p.keyboard.press('Enter'); await sleep(150);
+      L(`${lang} computador: Enter abre o ${nome} e aria-expanded vira true`, (await vis()) && (await exp()) === 'true', [await vis(), await exp()]);
+      await p.keyboard.press('Escape'); await sleep(50);
+      L(`${lang} computador: Esc fecha o ${nome}, devolve o foco e aria-expanded volta a false`,
+        !(await vis()) && (await foco(p)) === btn && (await exp()) === 'false', [await vis(), await foco(p), await exp()]);
+      await sleep(300);   // espera a cópia de saída sumir
+    }
     await confereMenus(p, lang, 'computador', durLat.tokenMs);
     await p.mouse.move(700, 400); await sleep(300);
     await p.evaluate(() => openReviewSettingsModal()); await sleep(400);
