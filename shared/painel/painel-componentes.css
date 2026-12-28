@@ -219,6 +219,20 @@
 .painel .p-popover-corpo > *{ margin: 0; }
 .painel .p-popover-corpo h3{ font-size: 1rem; }
 .painel .p-popover-corpo p{ color: var(--p-tinta-suave); font-size: .9rem; }
+/* .p-balao-form: formulário curto num balão preso ao botão (data-abrir-balao="id"; painel-ui.js posiciona, abre e fecha).
+   Usa a caixa do Popover (p-popover-corpo). Flutua: nunca estica o quadro. O movimento é o de shared/movimento.css. */
+.painel .p-balao-form{ box-sizing: border-box; z-index: 40; top: 0; left: 0; right: auto; width: 22rem; max-width: calc(100vw - 2rem); min-width: 0; opacity: 0; transform: scale(var(--mov-balao-escala, .8)); transition: transform var(--mov-balao, 0s) var(--mov-mola, ease-out), opacity var(--mov-balao, 0s) var(--mov-mola, ease-out); }
+.painel .p-balao-form.p-balao-form--aberto{ opacity: 1; transform: none; }
+.painel .p-balao-form[hidden]{ display: none; }
+.painel .p-balao-form h3{ font-size: 1.05rem; font-weight: 800; }
+.painel .p-balao-form form{ display: grid; gap: .75rem; }
+.painel .p-balao-form form > *, .painel .p-balao-form select{ margin: 0; }
+.painel .p-balao-form form > .p-busca-select{ margin-top: -.45rem; }
+.painel .p-balao-form .p-combo{ max-width: none; }
+.painel .p-balao-form [role="alert"]:empty{ display: none; }
+.painel .p-balao-form footer{ display: flex; justify-content: flex-end; gap: .6rem; padding: 0; border: 0; background: none; }
+.painel .p-balao-form footer button{ width: auto; margin: 0; }
+@media (max-width: 600px){ .painel .p-balao-form{ width: calc(100vw - 2rem); } .painel .p-balao-form :is(button, select, input){ min-height: 44px; font-size: 16px; } }
 .painel .p-popover-linha{ display: grid; grid-template-columns: 7rem 1fr; gap: .75rem; align-items: center; }
 .painel .p-popover-linha label, .painel .p-popover-linha input{ margin: 0; }
 

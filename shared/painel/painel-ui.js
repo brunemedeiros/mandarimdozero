@@ -259,6 +259,72 @@
     if (e.target.matches && e.target.matches('dialog.p-dialogo[open]:not(.p-dialogo--alerta):not([data-nao-fechar-no-fundo])') && e.target.close) e.target.close();   // clique no fundo (alerta e janela de edição longa não fecham assim)
   });
 
+  /* ---------- Balão com formulário, preso ao botão ---------- */
+  // Botão com data-abrir-balao="id" (aria-haspopup="dialog" aria-expanded="false") abre e fecha <div id="id" class="p-popover-corpo p-balao-form" role="dialog" hidden>.
+  // Um aberto por vez. Fecha com Esc, data-fechar-balao, o próprio botão ou toque fora (rolar a tela não fecha). O que foi preenchido fica.
+  var balao = null, balaoToqueDentro = false;   // { el, bt, cima, tam }
+  // Parte da tela sem barra parada na frente (topo do site, barra de baixo do celular): devolve [começo, fim] em px.
+  function faixaLivre(){
+    var alt = window.innerHeight, meio = document.documentElement.clientWidth / 2;
+    function barra(y){ var n = document.elementFromPoint(meio, y); while (n && n.nodeType === 1){ if (/fixed|sticky/.test(getComputedStyle(n).position)){ var r = n.getBoundingClientRect(); return r.height < alt / 2 ? r : null; } n = n.parentElement; } return null; }
+    var c = barra(1), f = barra(alt - 2); return [c ? c.bottom : 0, f ? f.top : alt];
+  }
+  function balaoPosicionar(novoLado){
+    // A referência é sempre o bloco em volta do balão: uma animação de entrada da tela muda a referência sozinha no meio do caminho.
+    var el = balao.el, pai = el.parentElement; if (getComputedStyle(pai).position === 'static') pai.style.position = 'relative';
+    var b = balao.bt.getBoundingClientRect(), p = pai.getBoundingClientRect(), l = el.offsetWidth, a = el.offsetHeight, vao = 8, margem = 16, tela = document.documentElement.clientWidth, sobra = 0;
+    if (novoLado){
+      var livre = faixaLivre(); sobra = b.bottom + vao + a + vao - livre[1];
+      balao.cima = sobra > 0 && b.top - vao - a - vao >= livre[0];
+      if (balao.cima) sobra = 0; else sobra = Math.max(0, Math.min(sobra, b.top - livre[0] - vao));   // não cabe em lado nenhum: abre embaixo e a tela rola até ele
+    }
+    var meio = b.left + b.width / 2, x = Math.max(margem, Math.min(meio - l / 2, tela - margem - l)), y = balao.cima ? b.top - vao - a : b.bottom + vao;
+    el.style.left = (x - p.left - pai.clientLeft) + 'px'; el.style.top = (y - p.top - pai.clientTop) + 'px';
+    el.style.transformOrigin = (meio - x) + 'px ' + (balao.cima ? a + vao : -vao) + 'px';   // cresce a partir do botão
+    if (sobra) window.scrollBy({ top: sobra, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  function balaoAbrir(el, bt){
+    if (balao) balaoFechar(false);
+    if (el._balaoFim) el._balaoFim(true);                                 // reaberto no meio da saída: volta de onde está
+    balao = { el: el, bt: bt, cima: false };
+    el.hidden = false; el.inert = false; bt.setAttribute('aria-expanded', 'true');
+    balaoPosicionar(true); void el.offsetWidth; el.classList.add('p-balao-form--aberto');
+    var f = el.querySelector('[data-foco-inicial]') || el.querySelector('input, textarea, select, button'); if (f) f.focus({ preventScroll: true });
+    if (window.ResizeObserver){ balao.obs = new ResizeObserver(function(){ if (balao && balao.el === el) balaoPosicionar(false); }); balao.obs.observe(el); }   // apareceu um aviso dentro: o balão acompanha
+  }
+  // Devolve uma Promise que termina quando o balão acaba de sair (quem vai redesenhar a tela espera por ela).
+  function balaoFechar(devolverFoco){
+    if (!balao) return Promise.resolve();
+    var el = balao.el, bt = balao.bt; if (balao.obs) balao.obs.disconnect(); balao = null;
+    if (devolverFoco) bt.focus({ preventScroll: true });
+    el.inert = true; bt.setAttribute('aria-expanded', 'false'); el.classList.remove('p-balao-form--aberto');
+    return new Promise(function(pronto){
+      var timer = null;
+      el._balaoFim = function(reaberto){ clearTimeout(timer); el._balaoFim = null; if (!reaberto) el.hidden = true; pronto(); };
+      timer = setTimeout(function(){ el._balaoFim(false); }, (parseFloat(getComputedStyle(el).transitionDuration) || 0) * 1000);
+    });
+  }
+  document.addEventListener('pointerdown', function(e){ balaoToqueDentro = !!balao && balao.el.contains(e.target); }, true);
+  document.addEventListener('click', function(e){
+    if (!e.target.closest) return;
+    var bt = e.target.closest('[data-abrir-balao]'), el = bt && document.getElementById(bt.getAttribute('data-abrir-balao'));
+    if (el){ if (balao && balao.el === el) balaoFechar(true); else balaoAbrir(el, bt); return; }
+    if (!balao) return;
+    if (balao.el.contains(e.target)){ if (e.target.closest('[data-fechar-balao]')) balaoFechar(true); return; }
+    if (balaoToqueDentro && e.detail) return;                             // o toque começou dentro (arrastar para selecionar texto, item que sumiu da lista)
+    balaoFechar(!e.target.closest('button, input, select, textarea, a, summary, label'));
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape' || !balao) return;
+    var lista = balao.el.querySelector('.p-combo-lista:not([hidden])'); if (lista) return;   // o 1º Esc fecha só a lista de busca
+    balaoFechar(true);
+  }, true);
+  document.addEventListener('focusout', function(e){
+    var para = e.relatedTarget; if (balao && para && balao.el.contains(e.target) && !balao.el.contains(para) && !balao.bt.contains(para)) balaoFechar(false);
+  });
+  var balaoLargura = window.innerWidth;
+  window.addEventListener('resize', function(){ var mudou = window.innerWidth !== balaoLargura; balaoLargura = window.innerWidth; if (balao){ if (balao.bt.isConnected) balaoPosicionar(mudou); else balao = null; } });   // só a altura mudou = teclado do celular: não troca de lado
+
   /* ---------- Menu de contexto (botão direito) ---------- */
   function fecharContexto(){ document.querySelectorAll('.p-contexto-menu:not([hidden])').forEach(function(m){ m.hidden = true; }); }
   document.addEventListener('contextmenu', function(e){
@@ -287,7 +353,9 @@
   /* ---------- Combobox: campo com busca e lista de sugestões ---------- */
   function semAcento(t){ return String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
   function comboItens(c){ return Array.prototype.slice.call(c.querySelectorAll('.p-combo-lista li[role="option"]')); }
-  function comboAbrir(c){ var l = c.querySelector('.p-combo-lista'); l.hidden = false; c.querySelector('input').setAttribute('aria-expanded', 'true'); }
+  function comboAbrir(c){ var l = c.querySelector('.p-combo-lista'); var abriu = l.hidden; l.hidden = false; c.querySelector('input').setAttribute('aria-expanded', 'true');
+    if (abriu && c.closest('.p-balao-form')){ var falta = l.getBoundingClientRect().bottom + 8 - faixaLivre()[1]; if (falta > 0) window.scrollBy({ top: falta, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }   // a lista não termina atrás da barra de baixo
+  }
   function comboFechar(c){
     var l = c.querySelector('.p-combo-lista'), inp = c.querySelector('input'); l.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant');
     comboItens(c).forEach(function(i){ i.classList.remove('p-ativo'); });
@@ -536,5 +604,5 @@
   function iniciar(raiz){ (raiz || document).querySelectorAll('form.p-questionario').forEach(iniciarQuestionario); (raiz || document).querySelectorAll('.p-conversa').forEach(iniciarConversa); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ iniciar(); }); else iniciar();
 
-  window.PainelUI = { aplicarBuscas: aplicarBuscas, toast: toast, mensagem: mensagem, confirmar: confirmar, anexo: anexo, iniciar: iniciar };
+  window.PainelUI = { aplicarBuscas: aplicarBuscas, toast: toast, mensagem: mensagem, confirmar: confirmar, anexo: anexo, fecharBalao: balaoFechar, iniciar: iniciar };
 })();

@@ -396,3 +396,13 @@ Perfil 2,10 s x 1,15 s). Decisão da autora: "Encurte a luz para 1,2 s e mantenh
 
 Conferido no Design System ("Movimento e resposta", regra 8 e tabela): menu e balãozinho nascem do botão a 95%, entram em ease-out (`--motion-duration-md`, 200 ms), saem em ease-in em `--motion-duration-md-out` (150 ms) e "ao fechar, voltam para ele".
 O ⋯ (`details`) fechava na hora porque o navegador esconde o conteúdo no mesmo instante. Agora `MenusSuspensos.fechar` (`shared/menus.js`) põe `.mov-fechando` (animação `mov-menu-out`, `shared/movimento.css`) e só tira o `open` depois de `--mov-menu-fecha`; vale para toque no botão, fora, Esc e item escolhido (`shared/deck-browser.js`). Testes: `tests/animacoes/test_movimento_banco_revisao.js` (40/40); `tests/deck-browser` (esperam o fim da saída) e `tests/menus-suspensos` (o "Mais" lateral abre em 200 ms desde o PR 704; o teste ainda esperava 150) atualizados.
+
+## 2026-12-28: balão com mola nos painéis ("Vincular aluno")
+
+A autora aprovou a prévia (`docs/alunos-cadastro/previa-vincular-popover.html`): "Vincular aluno" deixa de ser janela no meio da tela e abre num balão preso ao botão,
+com o movimento do Popover da animate-ui (mola de rigidez 400 e amortecimento 29, 80% a 100%, 440 ms; código nosso, em CSS `linear()`). Só a admin vê esse botão; sem
+janela de novidades, a pedido dela. Contraria a regra "sem mola em menu" de 2026-12-16: vale só para os painéis da Professora e do Admin.
+Peça `.p-balao-form` (`p-balao` já era a bolha de conversa), `PainelUI.fecharBalao()`; respeita as barras fixas, vira para cima quando falta espaço e a lista de contas
+nunca fica atrás da barra de baixo. O bloco em volta vira a referência de posição (`position:relative`), porque a animação de entrada da tela mudava a referência no meio.
+Testes: `tests/painel-ds/test_balao.js` (Chromium e WebKit) e `tests/painel-alunos/test_playwright.js`. Do Design System da autora entram direto só movimento e balão;
+aparência (vidro, pontinha, folha no celular, cores) é opção: mostrar ao lado de outras duas antes de aplicar.
