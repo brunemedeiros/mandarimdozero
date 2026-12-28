@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-curso="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Prévia: "+ Novo aluno" em balão</title>
+<!-- Prévia feita com o código REAL dos menus (shared/painel/painel-ui.js e CSS). Nomes inventados. A tela do painel roda num quadro (iframe srcdoc com
+     esta mesma página), para a largura de celular valer de verdade. Arquivo único: scripts inline montados fora do repositório. -->
+<link rel="stylesheet" href="../../shared/fonts/nunito.css">
+<link rel="stylesheet" href="../../shared/painel/guia-paletas.css">
+<link rel="stylesheet" href="../../shared/painel/vendor/pico.painel.css">
+<link rel="stylesheet" href="../../shared/painel/painel-tokens.css">
+<link rel="stylesheet" href="../../shared/painel/painel-componentes.css">
+<link rel="stylesheet" href="../../shared/movimento.css">
+<link rel="stylesheet" href="../../shared/teacher-roster.css">
+<style>
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:'Nunito',sans-serif; }
+  #casca{ max-width:1200px; margin:0 auto; padding:16px; } #casca h1{ margin:0 0 4px; font-size:1.35rem; font-weight:900; } #casca p{ margin:0 0 12px; color:var(--ink-soft); }
+  .linha{ display:flex; flex-wrap:wrap; gap:8px 18px; margin-bottom:10px; } .op{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin:0; padding:0; border:0; min-width:0; } .op legend{ float:left; margin-right:6px; padding:0; font-size:13px; font-weight:800; color:var(--ink-soft); }
+  .op label{ position:relative; cursor:pointer; } .op input{ position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; } .op span{ display:block; padding:9px 12px; border:1px solid var(--paper-line); border-radius:10px; font-size:14px; font-weight:700; }
+  .op input:checked + span{ background:var(--brand-fill); border-color:var(--brand-fill); color:var(--on-brand-fill); } .op input:focus-visible + span{ outline:3px solid var(--ink-soft); outline-offset:2px; }
+  iframe{ display:block; width:100%; height:740px; margin:0 auto; border:1px solid var(--paper-line); border-radius:18px; background:var(--paper); } iframe.cel{ max-width:390px; border-radius:30px; }
+  #tela[hidden], #casca[hidden]{ display:none; } #tela .p-pagina{ padding:18px 16px 120px; max-width:1100px; margin:0 auto; }
+  .item{ display:flex; gap:12px; align-items:center; justify-content:space-between; margin:0 0 10px; padding:12px 14px; border:1px solid var(--p-linha); border-radius:14px; background:var(--p-elevado); } .item h3, .item h4{ margin:0; } .item small{ color:var(--p-tinta-suave); }
+  .item .txt{ min-width:0; } .item button{ flex:none; width:auto; margin:0; } #tela .bloco{ margin:26px 0 10px; font-size:1.2rem; }
+  @media (max-width:640px){ .so-largo{ display:none !important; } #casca{ padding:12px 8px; } iframe{ height:calc(100vh - 24px); } }
+  /* Só o que esta prévia propõe: um pouco mais largo que o "Vincular aluno"; o meio rola e o título e os botões ficam sempre à vista. */
+  .painel .p-balao-form.novo:not(.p-folha){ width:27rem; } .painel .novo .corpo{ display:grid; gap:.75rem; min-height:0; margin:-4px; padding:4px; overflow-y:auto; overscroll-behavior:contain; }
+  .painel .novo:not(.p-folha) .corpo{ max-height:min(26rem, calc(100vh - 20rem)); } .painel .novo.p-folha .corpo{ max-height:calc(85vh - 13rem); } .painel .novo .corpo > *, .painel .novo .roster-duas label{ margin:0; } .painel .novo .roster-duas{ gap:.75rem 1rem; }
+  .painel .novo .corpo label > :is(input, select){ margin-bottom:0; } .painel .novo .roster-agenda small{ display:block; margin-top:.4rem; } iframe{ height:min(740px, calc(100vh - 150px)); }
+  .painel .p-balao-form.novo input[role=switch]{ min-height:0; font-size:1rem; }
+  .painel .novo footer{ flex-wrap:wrap; } .painel .novo [data-erro]{ margin:0; color:var(--error-red-text, #b3261e); font-weight:700; } .painel .novo [data-erro]:empty{ display:none; } .painel .novo details label{ margin:.6rem 0 0; }
+  @media (max-width:640px){ iframe{ height:calc(100vh - 24px); } }
+  @media (max-width:600px){ .painel .novo footer [type=submit]{ order:-1; flex:1 1 100%; } .painel .novo footer button{ flex:1 1 auto; } }
+</style></head><body>
+<div id="casca" hidden>
+  <h1>"+ Novo aluno" em balão</h1><p>Só prévia: nada é salvo e os nomes são inventados. Clique em "+ Novo aluno", preencha e use "Salvar e convidar".</p>
+  <div class="linha" id="ops">
+    <fieldset class="op so-largo"><legend>Tela</legend><label><input type="radio" name="tela" value="pc" checked><span>Computador</span></label><label><input type="radio" name="tela" value="cel"><span>Celular</span></label></fieldset>
+    <fieldset class="op"><legend>Velocidade</legend><label><input type="radio" name="vel" value="1" checked><span>Normal</span></label><label><input type="radio" name="vel" value="5"><span>Câmera lenta</span></label></fieldset>
+    <fieldset class="op"><legend>Tema</legend><label><input type="radio" name="tema" value="light" checked><span>Claro</span></label><label><input type="radio" name="tema" value="dark"><span>Escuro</span></label></fieldset>
+    <fieldset class="op"><legend>Site</legend><label><input type="radio" name="curso" value="fr" checked><span>Francês</span></label><label><input type="radio" name="curso" value="zh"><span>Mandarim</span></label></fieldset>
+  </div>
+  <div id="quadro"></div>
+</div>
+<main id="tela" class="painel" hidden><div class="p-pagina" id="pag"></div></main>
+<script src="../../shared/painel/painel-ui.js"></script>
+<script>
+(function(){
+  var $ = function(s){ return document.querySelector(s); }, d = document.documentElement;
+  if (!window.TELA){   // casca: controles e o quadro com a tela
+    var html = '<!doctype html><script>window.TELA=1<\/script>' + d.outerHTML, f = document.createElement('iframe'); f.title = 'Painel de exemplo'; f.srcdoc = html; $('#quadro').appendChild(f); $('#casca').hidden = false;
+    var v = function(n){ return $('input[name="' + n + '"]:checked').value; };
+    var aplicar = function(){ var i = f.contentDocument && f.contentDocument.documentElement; f.className = v('tela') === 'cel' ? 'cel' : ''; [d, i].forEach(function(x){ if (!x) return; x.dataset.theme = v('tema'); x.dataset.curso = v('curso'); }); if (i){ var l = +v('vel'); i.style.setProperty('--mov-balao', 440 * l + 'ms'); i.style.setProperty('--mov-janela', 300 * l + 'ms'); } };
+    $('#ops').addEventListener('change', aplicar); f.addEventListener('load', function(){ aplicar(); f.contentDocument.addEventListener('click', function(e){ if (innerWidth <= 640 && e.target.closest('[data-abrir-balao]')) window.scrollTo(0, scrollY + f.getBoundingClientRect().top - 12); }); }); return;
+  }
+  var ini = [['Aluna Um', 'Francês'], ['Aluno Dois', 'Mandarim'], ['Aluna Três', 'Francês']], nomes = [], esc = function(x){ var e = document.createElement('i'); e.textContent = x; return e.innerHTML.replace(/"/g, '&quot;'); };
+  function linha(l){ return '<div class="item"><div class="txt"><h4>' + esc(l[0]) + '</h4><small>' + l[1] + ' · ainda sem conta</small></div><button type="button" class="outline secondary p-pequeno" data-fora>Editar</button></div>'; }
+  function chips(){ return nomes.length ? nomes.map(function(n, i){ return '<span class="roster-chip">' + esc(n) + '<button type="button" data-tirar="' + i + '" aria-label="Tirar o nome ' + esc(n) + '">×</button></span>'; }).join('') : '<span class="p-subtitulo">Nenhum nome ainda.</span>'; }
+  function ficha(){ return '<h3 id="bn-t">Novo aluno</h3><form novalidate><div class="corpo"><label>Nome<input type="text" name="nome" autocomplete="off" data-foco-inicial></label>'
+    + '<div class="roster-duas"><label>Idioma que estuda<select name="idioma"><option>Francês</option><option>Mandarim</option></select></label><label>Língua das explicações<select><option>Inglês</option><option>Português</option><option>Francês</option></select></label></div>'
+    + '<fieldset class="roster-agenda"><legend>Nomes na agenda (Google Agenda e Notion)</legend><div data-chips>' + chips() + '</div><input type="text" name="agenda" placeholder="Acrescentar um nome e apertar Enter" aria-label="Acrescentar um nome e apertar Enter" autocomplete="off"><small>Escreva como o nome aparece no título do evento ou na coluna de aluno do Notion.</small></fieldset>'
+    + '<details class="roster-mais"><summary>Mais opções (caderno e atualização automática)</summary><label>Caderno do aluno (Google Doc, opcional)<input type="text" placeholder="https://docs.google.com/document/d/..." autocomplete="off"></label><label><input type="checkbox" role="switch"> Atualizar automaticamente (a rotina da madrugada lê o caderno)</label></details>'
+    + '<div class="p-alerta p-alerta--info"><span>Ao salvar, os eventos do Google Agenda e as linhas do Notion com esses nomes saem de "Para conferir" e ficam guardados até ele ter conta.</span></div></div>'
+    + '<p data-erro role="alert"></p><footer><button type="button" class="secondary" data-fechar-balao>Cancelar</button><button type="button" class="outline" data-so>Só salvar</button><button type="submit">Salvar e convidar</button></footer></form>'; }
+  function convite(n){ return '<h3 id="bn-t" tabindex="-1">Convidar ' + esc(n) + '</h3><div class="corpo"><p class="p-subtitulo">Mande este link para ele. Ele cria a conta (ou entra) e aceita o convite.</p><input readonly value="https://app.profbrune.com.br/fr/?convite=exemplo" aria-label="Link de convite"><div class="p-acoes" style="justify-content:flex-start"><button type="button" data-copiar>Copiar link</button><button type="button" class="outline" data-fora>Compartilhar</button></div>'
+    + '<div class="p-alerta p-alerta--info"><span>Quando ' + esc(n) + ' aceitar, a conta se liga sozinha a esta ficha e as aulas guardadas do Google Agenda e do Notion entram em "Aulas registradas". O link vale uma vez só.</span></div></div><footer><button type="button" class="outline secondary" data-fora>Gerar outro link</button><button type="button" class="secondary" data-fechar-balao>Fechar</button></footer>'; }
+  $('#pag').innerHTML = '<header class="p-cabecalho"><div><h2>Alunos</h2><span class="p-subtitulo">4 com conta · <span id="n">3</span> ainda sem conta</span></div><div class="p-acoes"><button type="button" class="outline" data-fora>Atualizar dados</button><button type="button" data-fora>Vincular aluno</button><button type="button" data-abrir-balao="bn" aria-haspopup="dialog" aria-expanded="false" aria-controls="bn">+ Novo aluno</button></div><div id="bn" class="p-popover-corpo p-balao-form novo" role="dialog" aria-labelledby="bn-t" hidden>' + ficha() + '</div></header><h3 class="bloco">Ainda sem conta</h3><div id="lista">' + ini.map(linha).join('') + '</div>';
+  var bn = $('#bn'), botao = $('[data-abrir-balao=bn]');
+  function trocar(html, foco){ [].slice.call(bn.children).forEach(function(x){ if (!x.classList.contains('p-puxador')) x.remove(); }); bn.insertAdjacentHTML('beforeend', html); var f = foco && bn.querySelector(foco); if (f) f.focus({ preventScroll: true }); }
+  function juntar(){ var i = bn.querySelector('[name=agenda]'), v = i.value.trim(); if (v && nomes.indexOf(v) < 0) nomes.push(v); i.value = ''; bn.querySelector('[data-chips]').innerHTML = chips(); }
+  function salvar(convidar){ var n = bn.querySelector('[name=nome]').value.trim(), l = bn.querySelector('[name=idioma]').value; if (!n){ bn.querySelector('[data-erro]').textContent = 'Escreva o nome do aluno.'; bn.querySelector('[name=nome]').focus(); return; }
+    ini.unshift([n, l]); $('#lista').innerHTML = ini.map(linha).join(''); $('#n').textContent = ini.length; nomes = []; PainelUI.toast({ titulo: 'Ficha de ' + n + ' salva.', duracao: 2200 });
+    if (convidar) trocar(convite(n), '#bn-t'); else PainelUI.fecharBalao(true).then(function(){ trocar(ficha()); }); }
+  bn.addEventListener('input', function(e){ if (e.target.name === 'nome') bn.querySelector('[data-erro]').textContent = ''; });
+  bn.addEventListener('submit', function(e){ e.preventDefault(); salvar(true); });
+  bn.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.name === 'agenda'){ e.preventDefault(); juntar(); } });
+  document.addEventListener('click', function(e){ var t = e.target.closest('[data-tirar],[data-so],[data-copiar],[data-fora]'); if (!t) return;
+    if (t.hasAttribute('data-tirar')) setTimeout(function(){ nomes.splice(+t.dataset.tirar, 1); bn.querySelector('[data-chips]').innerHTML = chips(); bn.querySelector('[name=agenda]').focus(); });
+    else if (t.hasAttribute('data-so')) salvar(false); else if (t.hasAttribute('data-copiar')) PainelUI.toast({ titulo: 'Link copiado.', duracao: 1800 }); else PainelUI.toast({ titulo: '"' + t.textContent + '"', detalhe: 'Fora desta prévia: no site, continua como hoje.', duracao: 2200 }); });
+  // Depois do convite, abrir de novo começa uma ficha em branco; uma ficha pela metade continua como estava.
+  document.addEventListener('click', function(e){ if (e.target.closest('[data-abrir-balao=bn]') && botao.getAttribute('aria-expanded') === 'false' && !bn.querySelector('form')) trocar(ficha()); }, true);
+  $('#tela').hidden = false; PainelUI.aplicarBuscas(document);
+})();
+</script></body></html>

@@ -62,7 +62,8 @@ Movimento: cresce do botão, de 80% a 100%, com uma mola leve (440 ms); com "red
 ## Três escolhas da autora (na prévia, 3 opções cada)
 
 **Decidido em 2026-12-28: Aparência 2, celular 2, "+ Novo aluno" 1.** Grupo A aprovado e publicado em 2026-12-28 (prévia do código real:
-`docs/paineis-baloes/previa-grupo-a.html`); depois vem o grupo B, começando pelo "+ Novo aluno".
+`docs/paineis-baloes/previa-grupo-a.html`); depois vem o grupo B, começando pelo "+ Novo aluno"
+(prévia: `docs/paineis-baloes/previa-novo-aluno.html`, aguardando a aprovação dela).
 
 | Escolha | 1 | 2 | 3 |
 |---|---|---|---|
