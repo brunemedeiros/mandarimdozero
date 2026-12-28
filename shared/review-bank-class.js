@@ -202,7 +202,7 @@ function rbcEndHTML(){
   const list = (arr, title) => arr.length ? `<h3 class="rb-h">${rbH(title)}</h3>${arr.map(i => `<div class="rb-enditem"><span class="rb-q">${i.wrong_form ? '✕ ' + rbH(i.wrong_form) : rbH(i.question)}</span><br><span class="rb-a" style="font-size:18px;">${rbH(i.answer)}</span>${RBC.results[i.id].reason ? ` <span class="rb-meta">· ${rbH(rbt('reason.' + RBC.results[i.id].reason))}</span>` : ''}</div>`).join('')}` : '';
   return `<div class="rb-end"><div class="rb-kind">${rbH(rbt('endTitle'))}</div><div class="rb-score">${ok}/${RBC.slides.length}</div><div>${rbH(ok === RBC.slides.length ? rbt('endAll') : rbt('endSome', { n: wrong.length + help.length }))}</div>
     <div class="rb-endlist">${list(wrong, rbt('endMissed'))}${list(help, rbt('endHelped'))}</div>
-    <div class="rb-ctrl">${moreN ? `<button class="rb-big is-blue" data-c="more">${rbH(rbt('endMore', { n: moreN }))}</button>` : ''}${wrong.length ? `<button class="rb-big is-blue" data-c="redo">${rbH(rbt('endRedo'))}</button>` : ''}<button class="rb-big" data-c="close">${rbH(rbt('backToPanel'))}</button></div></div>`;
+    ${moreN ? `<div class="rb-meta rb-more-hint">${rbH(rbt('endMoreHint'))}</div>` : ''}<div class="rb-ctrl">${moreN ? `<button class="rb-big is-blue" data-c="more">${rbH(rbt('endMore', { n: moreN }))}</button>` : ''}${wrong.length ? `<button class="rb-big is-blue" data-c="redo">${rbH(rbt('endRedo'))}</button>` : ''}<button class="rb-big" data-c="close">${rbH(rbt('backToPanel'))}</button></div></div>`;
 }
 
 function rbcDrawerHTML(){

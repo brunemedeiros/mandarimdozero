@@ -31,6 +31,13 @@ paths:
 - Nunca re-renderizar um formulário inteiro por mudança de seleção/digitação (apaga o que a pessoa digitou):
   atualizar só o pedaço dependente via DOM. Re-render completo só no carregamento e depois de salvar.
 - `STATE.streak` só muda ao estudar: para exibir use `effectiveStreak()` (`shared/srs.js`).
+- **Janela da sequência (🔥) só ao SAIR da tela de resultado** (decisão da autora, 2026-12-26, todos os sites): atividade que conta para a sequência
+  chama `registerStudyToday()` e depois `maybeShowStreakCelebration()`; com uma tela de conclusão visível (`COMPLETION_SCREEN_SELECTOR`, `shared/toast.js`)
+  a janela espera até nenhuma estar visível (botão da tela, ✕ ou menu); sem tela de conclusão, abre 500 ms depois. A trilha segue a Etapa 6
+  (`showDeferredStreakCelebration` no Continuar/✕). Tela nova de resultado: entrar no `COMPLETION_SCREEN_SELECTOR` (ou `data-completion-screen`) e o
+  botão de sair dela precisa tirá-la da tela. Todo estudo terminado conta (refazer também; Desafios e Ditados desde 2026-12-26; prévia da admin não).
+  A comemoração não vista fica no aparelho (`localStorage` `pb-sequencia-pendente:<site>:<conta>`, só no mesmo dia) e volta ao abrir o site
+  (`streakPendingRestore`). Guarda: `tests/janela-sequencia/`.
 - Áudio: `speakFrench/speakChinese` = reprodução + `registerAudioPlay()` (analytics); `speakXAudioOnly`/
   `playAudioPreview` = só reprodução. Preview (`card.__isPreviewCard`) nunca conta analytics nem faz autoplay.
 - Service Worker do PWA cacheia: ao testar, bloquear SW; ao publicar, a versão é atualizada pelo `pwa.js`. O aviso "Nova versão
@@ -109,7 +116,13 @@ paths:
 - **Botão desativado** (decisão da autora, 2026-11-27): cinza sólido `var(--disabled-fill)` + texto `var(--on-disabled-fill)`, nunca
   transparência. Botão que só depende de marcar uma caixinha fica LIGADO e, ao tocar, explica o que falta e marca a caixinha em vermelho;
   ação sem volta (Excluir conta, Recomeçar) fica desativada com uma linha `.btn-motivo` embaixo. Texto de erro: `--error-red-text`. `docs/historico/40-*`.
+- **Menus de abas** (autora, 2026-12-24, opção B): o destaque desliza e o conteúdo troca por uma peça única de `shared/movimento.js`, por
+  delegação, nos menus `.deck-topbar`, `.leaderboard-tabs`, `.conj-modes`, `.p-abas`, `.rb-tabs` e `.side-ranking-tabs` (aba escolhida = `.is-active`,
+  `.active`, `aria-selected`, `aria-current` ou `aria-pressed`). Menu novo de abas usa uma dessas classes e nunca anima a troca por conta própria;
+  família nova entra em `MOV_ABAS_MENUS`. Guarda: `tests/animacoes/test_mural_cartoes_abas.js`; peça e GIF no guia do Design System (Movimento).
 - Enter dentro de campo de resposta pertence ao campo (não aciona o atalho global de "Continuar").
+- Todo botão que avança depois da resposta precisa de `id` e de entrar em `findEnterAdvanceTarget` (`shared/core/licao-base.js`), senão o Enter para ali;
+  campo travado depois de responder: `blur()` antes de `disabled = true`. Guarda: `tests/teclado-licao/` (2026-12-26).
 - Ícones: emoji escrito no texto vira desenho do Fluent por `shared/emoji-icons.js`. Emoji novo precisa entrar no MAP de lá
   e ter o SVG em `shared/icons/fluent/` (senão aparece o emoji do aparelho). Ícone de menu = `<img class="tab-icon" ...>`.
 - **Erro e Continuar** (decisão da autora, 2026-11-15, todos os sites): "errado" usa `--error-red`/`--error-red-text`, nunca a cor da
@@ -123,6 +136,14 @@ paths:
 - **Fim da lição, Missões do dia e Revisão** (chip dos Desafios, competências da unidade, vocabulário da lição; caixa "Missões do dia";
   resumo e modos da Revisão; cartão da Revisão, Observação e botões de nota): CSS em `shared/licao-fim.css`, `shared/missoes-do-dia.css`,
   `shared/revisao-modos.css` e `shared/revisao-cartao-notas.css`, cada um ligado no ponto exato onde o trecho estava (3º `<style>`, etapa 6c).
+- **Topo, menu e lateral** (barra do topo, contadores da sequência e do XP, bandeiras e abas, barra de baixo do celular, menu lateral com as caixas
+  da direita, tela de Entrar, botão e menu do usuário, sino, Reportar): CSS em `shared/topo.css`, `shared/abas-bandeiras.css`, `shared/menu-lateral-barra.css`,
+  `shared/entrar-botao-usuario.css` e `shared/menu-sino-reportar.css`, ligados no ponto exato onde cada trecho estava (1º `<style>`, etapa 6b-1).
+- **Trilha em lista e mapa** (bloco da unidade, alternador Trilha/Mapa, quadrinhos do mapa e bordas da Revisão, Ponto de verificação e história, janelinha do quadrinho,
+  linhas das lições da unidade): CSS em `shared/trilha-unidade.css` e `shared/trilha-mapa.css`, ligados no ponto exato onde estavam (4º `<style>`, etapa 6b-2).
+- **Botões e Revisão vazia** (`.btn` principal/secundário/dourado/pequeno, botão de contato do Premium, barra de progresso e "nada para revisar" da Revisão)
+  e **jogo Combinar** (cartas que viram, escolha de tamanho): CSS em `shared/botoes-revisao.css` e `shared/jogo-combinar.css`, ligados no ponto exato
+  onde estavam (etapa 7). Guarda `tests/css-comum/test_sem_repeticao.js`: trecho de CSS igual de 30+ linhas no fr e no zh não pode voltar (vai para `shared/`).
 - **Meta de estudo e comemorações** (tela da sequência, Plano de estudo, assistente da meta, lembrete de revisão, aviso de nova versão; toast de XP,
   conquista nova, confete, chama da sequência): CSS em `shared/meta-de-estudo.css` e `shared/comemoracoes.css`, ligados no meio do 4º `<style>` (etapa 5).
 - **Perfil, conta e Admin antigo** (perfil público, janelas Editar perfil e Reportar, Preferências, Configurações, preferências de notificação,

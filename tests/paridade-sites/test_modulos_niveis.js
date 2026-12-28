@@ -225,7 +225,8 @@ async function fingerprint(browser, root){
       if (k === 'erros') continue;
       // a porta do servidor de teste aparece nas URLs dos ícones, e o "tc-sticky" do cartão "Continue de onde parou" vem
       // de um IntersectionObserver (depende de quando ele dispara, não do código testado): não contam
-      const norm = (v) => semBlocker(JSON.stringify(v)).replace(/127\.0\.0\.1:\d+/g, 'HOST').replace(/ tc-sticky/g, '');
+      // 2026-12-26: o "Próxima" da prova ganhou nome, para o Enter avançar (relato da autora; tests/teclado-licao/)
+      const norm = (v) => semBlocker(JSON.stringify(v)).replace(/ id=\\"typed-next-btn\\"/g, '').replace(/127\.0\.0\.1:\d+/g, 'HOST').replace(/ tc-sticky/g, '');
       // Etapa 6 (decisões da dona, 2026-10-26; docs/i18n/etapa6-boas-vindas-proposta.md, seção 7): mudanças de propósito
       // aplicadas ao fr de ANTES, para a comparação provar que o resto não mudou: a tela de módulo/nível concluído não tem
       // mais "Estrelas"; unidade pulada mostra só o selo "Pulada" (sem "N de N lições" ao lado, na trilha e no painel do Mapa).
@@ -234,7 +235,11 @@ async function fingerprint(browser, root){
         .replace(/(class=\\"unit-block[^"\\]*\bskipped\b[\s\S]*?<div class=\\"ub-frac\\">)[^<]*(<\/div>)/g, '$1$2')
         .replace(/(tm-status\\">Pulada<\/div>[\s\S]*?)<p class=\\"tm-line\\">\d+ de \d+ lições? concluídas?<\/p>/g, '$1');
       if (k === 'a2_desativado') continue; // só existe a partir de 2026-12-04; conferido abaixo
-      const a = etapa7(etapa6(norm(antes[k]))), b = norm(depois[k]).replace(/(data-level=\\"A2\\") disabled(=\\"\\")?/g, '$1'); // A2 desativado (2026-12-04) // etapa7: vocabulário (2026-10-31)
+      const a = etapa7(etapa6(norm(antes[k]))), b = norm(depois[k]).replace(/(data-level=\\"A2\\") disabled(=\\"\\")?/g, '$1') // A2 desativado (2026-12-04) // etapa7: vocabulário (2026-10-31)
+        // os ✓ de "Agora você já sabe" carimbam um por um (autora, 2026-12-16; docs/historico/38-animacoes.md, oitava leva): a linha ganha --mov-i
+        .replace(/(class=\\"module-skill-item\\") style=\\"--mov-i:\d+\\"/g, '$1')
+        // "Quase lá!" entra com o quique das outras telas de fim (autora, 2026-12-17; 38-animacoes.md, nona leva)
+        .replace(/class=\\"lesson-complete tier-bounce\\">(\\n\s*<div class=\\"lesson-complete-icon) tier-pop\\"/g, 'class=\\"lesson-complete\\">$1\\"');
       if (a === b){ iguais++; passed++; continue; }
       let i = 0; while (i < a.length && a[i] === b[i]) i++;
       check('igual ao fr de antes: ' + k, false, { antes: a.slice(Math.max(0, i - 120), i + 200), depois: (b || '').slice(Math.max(0, i - 120), i + 200) });
@@ -245,6 +250,7 @@ async function fingerprint(browser, root){
     check('trilha tem o Teste de Nível', /level-test-card/.test(depois.grid_zerada));
     check('ponto aprovado: nota >= 70 e unidades puladas', depois.cp_fim_pct >= 70 && /skip_test/.test(depois.cp_estado), depois.cp_fim_pct);
     check('ponto reprovado mostra "Quase lá"', /Quase lá/.test(depois.cp2_fim));
+    check('ponto reprovado entra com o quique (tier-bounce) e o 💪 estoura (tier-pop)', /lesson-complete tier-bounce/.test(depois.cp2_fim) && /lesson-complete-icon tier-pop/.test(depois.cp2_fim));
     check('revisão do módulo teve fila e gravou o marco', depois.rev_fila.length > 0 && /reviewMilestones":\{"A1-m1":\{"lastDate":"2026-10-14"/.test(depois.rev_estado), depois.rev_fila.length);
     check('teste de nível aprovado', /"A1-final":\{"completed":true/.test(depois.lt_estado));
     check('bloqueio: free não pula nem abre o ponto/teste; Premium e aluno pulam', depois.bloqueio.free === false && depois.bloqueio.premium && depois.bloqueio.aluno && depois.bloqueio.freeOpen === null && depois.bloqueio.freeLt === null, depois.bloqueio);

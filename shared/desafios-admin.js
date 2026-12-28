@@ -992,8 +992,8 @@ function wireChallengesAdminScreen(){
 }
 
 
-// A janela de importação (admin), igual à do fr/index.html; mountChallengesScreen() (shared/desafios-telas.js) a põe
-// na página quando o site não a tem.
+// A janela de importação (admin), igual à do fr/index.html; garantirDesafiosAdmin() (shared/desafios.js) a põe na página
+// quando o site não a tem (este arquivo só chega quando a admin abre os Desafios, 2026-12-14).
 function challengesImportModalHTML(){
   return `
 <div id="challenges-import-modal" class="app-modal-overlay" style="display:none;">

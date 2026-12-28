@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # 171 e 178 (ficha do aluno: resumo das aulas): Postgres LOCAL (nunca produção) com todas as migrations do repositório, 171 aplicada 2 vezes.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT="$HERE/../.."; MIG="$ROOT/shared/supabase_migrations"

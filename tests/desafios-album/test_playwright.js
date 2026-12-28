@@ -131,6 +131,7 @@ async function boot(browser, port, theme, width){
     const { page, ctx } = await boot(browser, port, 'light', 1200);
     const r = await page.evaluate(async () => {
       await loadChallengesFromDB(true);
+      await garantirDesafiosAdmin(); // o arquivo da admin só vem quando é pedido (2026-12-14)
       const base = { type: 'expression', level: 'A2', canonicalExpression: 'x', meaning: { fr: 'x', pt: 'x' } };
       return importChallengesFromJSON(JSON.stringify([{ ...base, id: 'novo-sem-reg' }, { ...base, id: 'novo-com-reg', register: 'familiar' }, { ...base, id: 'novo-reg-errado', register: 'chique' }]));
     });

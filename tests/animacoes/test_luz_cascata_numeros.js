@@ -51,9 +51,10 @@ async function site(browser, port, s){
     const r = await page.evaluate(() => {
       const b = document.querySelector('.crb-cta'), d = new Date();
       const hoje = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      return { luz: b.classList.contains('mov-luz'), anim: getComputedStyle(b, '::after').animationName, chave: localStorage.getItem('mov-luz-professora') === hoje };
+      const a = getComputedStyle(b, '::after'); return { luz: b.classList.contains('mov-luz'), anim: a.animationName, tempo: a.animationDelay + ' + ' + a.animationDuration, chave: localStorage.getItem('mov-luz-professora') === hoje };
     });
     check(`${s}: a luz acende no botão da faixa quando ele aparece e grava o dia`, r.luz && r.anim === 'mov-luz-volta' && r.chave, r);
+    check(`${s}: a luz dura uma cena (0,15 s de espera + 1,05 s de volta = 1,2 s)`, r.tempo === '0.15s + 1.05s', r.tempo);
     await sleep(2000);
     check(`${s}: a luz some sozinha depois da volta`, await page.evaluate(() => !document.querySelector('.mov-luz')));
     await page.evaluate(() => document.querySelector('.class-review-banner').remove());

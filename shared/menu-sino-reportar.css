@@ -1,0 +1,104 @@
+/* Lista do menu do usuário, sino de avisos, botão Reportar problema e alvos de toque de 44 px no celular, comuns a todos os sites (plano do CSS comum, etapa 6b-1, 2026-12-21; docs/css-comum/plano.md).
+   Veio IGUAL de fr/index.html, zh/index.html e pt/index.html e é ligado no mesmo ponto (o <style> foi fechado antes e
+   reaberto depois): a ordem da cascata não mudou. Regra nova destas telas entra aqui, nunca de volta num index.html. */
+
+.user-dropdown{
+  position:fixed; top:64px; right:16px; z-index:var(--z-dropdown); background:var(--paper-warm); border:1px solid var(--paper-line);
+  border-radius:12px; box-shadow: var(--shadow-lift); padding:8px; display:none; min-width:200px;
+}
+.user-dropdown.open{ display:block; }
+.user-dropdown-email{ font-size:12px; color:var(--ink-soft); padding:8px 10px; border-bottom:1px solid var(--paper-line); margin-bottom:6px; word-break:break-all; }
+.user-dropdown-item{
+  width:100%; text-align:left; background:none; border:none; padding:9px 10px; border-radius:8px; cursor:pointer;
+  font-family:var(--font-body); font-weight:700; font-size:13.5px; color: var(--ink);
+}
+.user-dropdown-item:hover{ background: var(--paper-warm); }
+.user-dropdown-item.danger{ color: var(--error-red-text); }
+.user-dropdown-sep{ height:1px; background:var(--paper-line); margin:6px 4px; }
+
+/* ---------- Sino de notificações (Fase 1) ----------
+   Pill igual streak/xp -- fica visível na topbar em QUALQUER largura de
+   tela (diferente de Ranking/Conta, que somem pro menu "Mais" no mobile,
+   ver regra logo abaixo): é o tipo de aviso que faz sentido continuar
+   alcançável de um toque só, mesmo no celular. */
+.notifications-pill{ position:relative; cursor:pointer; border:none; font-size:15px; padding:6px 10px; color:var(--ink-soft); }
+.notifications-pill:hover{ color:var(--ink); border-color:var(--imperial-gold); }
+
+/* ---------- Reportar (Fase 2 -- projeto "Report global") ----------
+   Mesmo padrão do sino: pill sempre visível em QUALQUER largura de tela
+   (nunca vai pro menu "Mais" no mobile) -- é exatamente o tipo de atalho
+   que precisa continuar a um toque só de qualquer tela, ver auditoria.
+   Reaproveita a bandeira ⚑ já usada em todo o resto do sistema de report
+   (item do menu, botão contextual da lição) -- não é a bandeira de idioma
+   do .lang-switcher ao lado. */
+.report-topbar-pill{ cursor:pointer; border:none; font-size:15px; padding:6px 10px; color:var(--ink-soft); }
+.report-topbar-pill:hover{ color:var(--ink); border-color:var(--imperial-gold); }
+.notifications-badge{
+  position:absolute; top:-3px; right:-3px; min-width:16px; height:16px; padding:0 4px;
+  border-radius:999px; background:var(--brand-fill); color:var(--on-brand-fill); font-size:10px; font-weight:800;
+  align-items:center; justify-content:center; line-height:1; border:2px solid var(--paper);
+}
+.notifications-dropdown{ min-width:min(320px, calc(100vw - 24px)); max-width:min(360px, calc(100vw - 24px)); max-height:70vh; overflow-y:auto; }
+.notifications-dropdown-header{
+  display:flex; align-items:center; justify-content:space-between; padding:4px 6px 10px;
+  border-bottom:1px solid var(--paper-line); margin-bottom:6px; font-weight:800; font-size:14px; color:var(--ink);
+}
+.notifications-mark-all-btn{ background:none; border:none; color:var(--seal-red-dark); font-weight:700; font-size:12.5px; cursor:pointer; padding:2px 4px; }
+.notifications-mark-all-btn:hover{ text-decoration:underline; }
+.notifications-empty{ padding:24px 10px; text-align:center; color:var(--ink-soft); font-size:13.5px; }
+.notification-item{
+  display:flex; align-items:flex-start; gap:10px; width:100%; text-align:left;
+  background:none; border:none; padding:10px 8px; border-radius:8px; cursor:pointer;
+}
+.notification-item + .notification-item{ margin-top:4px; border-top:1px solid var(--paper-line); padding-top:14px; }
+.notification-item:hover{ background:var(--paper-warm); }
+.notification-item.unread{ background:rgba(227,107,202,0.08); }
+.notification-item-icon{ font-size:18px; flex-shrink:0; line-height:1.3; }
+.notification-item-body{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.notification-item-title{ font-weight:800; font-size:13px; color:var(--ink); }
+.notification-item-text{ font-size:13px; color:var(--ink-soft); line-height:1.4; }
+.notification-item-time{ font-size:11px; color:var(--ink-soft); opacity:.75; margin-top:2px; }
+
+/* Fase 6 (shell mobile): no celular o #user-menu-dropdown vira o menu
+   "Mais" (aberto pelo #mais-btn da barra inferior, ver .bottom-nav) --
+   mesma lista, só que como bottom sheet full-width em vez de popover
+   ancorado no canto (mais fácil de alcançar com o polegar). No desktop
+   continua exatamente como sempre foi (popover perto do pill de conta).
+   :not(.notifications-dropdown) -- essa transformação NUNCA se aplica ao
+   sino de notificações, nem no mobile: ele sempre foi (e continua sendo,
+   em qualquer largura de tela) um popover compacto ancorado embaixo do
+   próprio sino, ver positionNotificationsDropdown em shared/notifications.js. */
+.mais-backdrop{ display:none; }
+@media (max-width: 899px){
+  .user-dropdown:not(.notifications-dropdown){
+    top:auto; bottom:0; left:0; right:0; border-radius:16px 16px 0 0;
+    min-width:0; width:auto; max-width:none; max-height:70vh; overflow-y:auto;
+    padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 20px rgba(33,23,20,.18);
+  }
+  .user-dropdown-item{ font-size:15px; padding:12px 12px; }
+  /* "Meu perfil" fica redundante aqui -- Perfil já é uma das 4 abas fixas
+     da barra inferior. */
+  #user-profile-btn{ display:none; }
+  .mais-backdrop.open{
+    display:block; position:fixed; inset:0; z-index:var(--z-dropdown-backdrop); background: rgba(33,23,20,.45);
+  }
+}
+/* Abas extras do idioma (aqui: Conjugação/Desafios) só cabem na
+   barra inferior via "Mais" -- no desktop a sidebar já tem essas abas,
+   então somem do dropdown lá pra não duplicar. */
+@media (min-width: 900px){
+  .mais-extra-tab{ display:none; }
+}
+
+/* ---------- Fase 3 (mobile): alvos de toque de 44px e "Prática" promovida ---------- */
+@media (max-width: 899px){
+  /* Área de toque ampliada sem mexer no visual: o círculo continua com o
+     tamanho original, o ::after estende a região clicável até 44px. */
+  .ub-chevron{ position:relative; }
+  .ub-chevron::after{ content:''; position:absolute; inset:-9px; }
+  .lang-switcher .lang-switcher-btn{ width:44px; height:44px; } /* tem overflow:hidden: ::after seria cortado */
+  .level-toggle-btn, .dcs-caption-btn{ min-height:44px; }
+  /* Item promovido para a barra inferior sai do "Mais" (não duplica). */
+  .mais-promoted-tab{ display:none; }
+}

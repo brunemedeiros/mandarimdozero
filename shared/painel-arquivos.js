@@ -11,3 +11,7 @@
   'admin-overview-ui', 'admin-overview', 'admin-reminder-ui', 'admin-reminder', 'admin-panel', 'admin-notifications-ui',
   'admin-notifications', 'admin-reports-ui', 'admin-reports'
 ];
+// Arquivos avulsos baixados só quando a admin precisa (fora da lista acima, que vem inteira ao abrir o painel):
+//   desafios-admin: barra "Importar JSON" e "Revisar pendentes" da tela de Desafios (só o fr tem Desafios).
+//   Baixado por garantirDesafiosAdmin() (shared/desafios.js) quando a tela de Desafios abre para a admin.
+(typeof self !== 'undefined' ? self : this).ARQUIVOS_SOB_DEMANDA = ['desafios-admin'];

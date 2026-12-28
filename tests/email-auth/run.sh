@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # Modelos bilíngues do Supabase Auth (docs/email/supabase/bilingue/): renderiza com o motor de template do Go
 # (o mesmo do Supabase Auth), com Data ausente/vazio/pt-BR/en/es, em html/template e text/template, e confere:
 # português idêntico ao modelo atual e inglês sem nenhuma palavra em português. Sem rede.

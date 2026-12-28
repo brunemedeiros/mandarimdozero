@@ -16,7 +16,7 @@ function movHojeLocal(){
    Uma volta só, e uma vez por dia neste aparelho (chave no localStorage). Só começa quando o botão aparece na tela,
    para a volta do dia não se perder com o botão escondido. Uso: movLuzDoDia(botao, 'professora', 'estudo'): a chave do dia é a mesma para os botões da mesma
    chamada (a faixa da professora existe no Estudo e na Revisão; a volta é uma por dia somando as duas); o lugar separa os vigias. */
-const MOV_LUZ_MS = 1900;
+const MOV_LUZ_MS = 1300; // a luz dura a CENA (1,2 s, movimento.css); a marca sai um pouco depois
 const MOV_LUZ_OBS = {};
 function movLuzDoDia(btn, chave, lugar){
   if (!btn || movCalmo()) return;
@@ -63,13 +63,31 @@ function movCascata(raiz){
   setTimeout(() => blocos.forEach(c => { c.classList.remove('mov-cascata'); c.style.removeProperty('--mov-i'); }), 200 + 45 * MOV_CASCATA_MAX + 150);
   return true;
 }
+/* Cartões de uma lista (Decks da Revisão, itens do Banco): 40 ms entre um e outro, só os 6 primeiros esperam (o resto chega com o 6º),
+   240 ms cada, sobem 8 px (Brune, 2026-12-16; desenho em movimento.css, .mov-cartao). Também só na 1ª abertura da lista por visita. */
+const MOV_CARTAO_MAX = 40;
+function movCascataCartoes(raiz){
+  if (!raiz || movCalmo()) return true;
+  return movCascataItens(movVisiveis(raiz));
+}
+// A mesma cascata para uma lista já escolhida (ex.: grupos e avisos do sino, que ficam em mais de uma <ul>).
+function movCascataItens(lista){
+  if (movCalmo()) return true;
+  const itens = [...lista].slice(0, MOV_CARTAO_MAX).filter(c => {
+    try { return getComputedStyle(c).animationName === 'none'; } catch (e) { return false; }
+  });
+  if (itens.length < 2) return false;
+  itens.forEach((c, i) => { c.style.setProperty('--mov-i', i); c.classList.add('mov-cartao'); });
+  setTimeout(() => itens.forEach(c => { c.classList.remove('mov-cartao'); c.style.removeProperty('--mov-i'); }), 240 + 40 * 5 + 150);
+  return true;
+}
 // Páginas que entram em cascata (as de "chegar e olhar"; telas de exercício e Configurações ficam como estão).
 const MOV_CASCATA_ABAS = ['path', 'review', 'progress', 'teacher-panel', 'student-panel', 'leaderboard', 'friends'];
 function movCascataAba(aba, raiz){
   if (MOV_CASCATA_ABAS.includes(aba)) movCascataPrimeiraVez('aba:' + aba, raiz);
   // Listas de dentro da página, também só na 1ª abertura: Conquistas (Progresso) e a tabela de Decks (Revisão).
   if (aba === 'progress') movCascataPrimeiraVez('conquistas', document.getElementById('badge-grid'));
-  if (aba === 'review') movCascataPrimeiraVez('decks', document.querySelector('#view-review .deck-table tbody'));
+  if (aba === 'review') movCascataPrimeiraVez('decks', document.querySelector('#view-review .deck-table tbody'), movCascataCartoes);
   if (aba === 'progress') movContarAba(raiz);
 }
 // Números do Progresso: contam toda vez que a página abre (a página é desenhada de novo ao abrir).
@@ -77,16 +95,16 @@ function movContarAba(raiz){
   if (!raiz || movCalmo() || !(window.CSS && typeof CSS.registerProperty === 'function')) return;
   raiz.querySelectorAll('.stat-card .num').forEach((el, i) => movEmbrulharNumero(el, i));
 }
-function movCascataPrimeiraVez(chave, raiz){
+function movCascataPrimeiraVez(chave, raiz, anima = movCascata){
   if (!raiz || MOV_CASCATA_VISTAS.has(chave)) return;
   MOV_CASCATA_VISTAS.add(chave);
   // Um quadro de espera (roda antes de a tela ser pintada: nada aparece e some). Painel que ainda está carregando (só a rodinha): vigia a página por até 1,5 s e anima
   // no instante em que o conteúdo chega (o vigia roda antes de a tela ser pintada, então nada pisca).
   requestAnimationFrame(() => {
-    if (movCascata(raiz) || typeof MutationObserver !== 'function') return;
+    if (anima(raiz) || typeof MutationObserver !== 'function') return;
     const obs = new MutationObserver(() => {
       if (raiz.classList.contains('view') && !raiz.classList.contains('active')){ obs.disconnect(); return; }
-      if (movCascata(raiz)) obs.disconnect();
+      if (anima(raiz)) obs.disconnect();
     });
     obs.observe(raiz, { childList: true, subtree: true });
     setTimeout(() => obs.disconnect(), 1500);
@@ -225,9 +243,21 @@ function movVirarChegar(novo){
 const MOV_PERFIL_MS = 2600;
 function movSelosChave(){
   const site = (location.pathname.split('/').filter(Boolean)[0]) || 'raiz';
-  const conta = (typeof CURRENT_USER !== 'undefined' && CURRENT_USER && (CURRENT_USER.id || CURRENT_USER.email)) || 'convidado';
+  // Só o número da conta (nunca o e-mail, P-164, 2026-12-17); a Política e a página de cookies descrevem esta marca.
+  const conta = (typeof CURRENT_USER !== 'undefined' && CURRENT_USER && CURRENT_USER.id) || 'convidado';
   return 'mov-selos-vistos:' + site + ':' + conta;
 }
+// Até 2026-12-17 a chave podia levar o e-mail no lugar do número da conta: apaga essas marcas antigas deste aparelho.
+(function movSelosLimparEmail(){
+  try {
+    const velhas = [];
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (k && k.indexOf('mov-selos-vistos:') === 0 && k.indexOf('@') !== -1) velhas.push(k);
+    }
+    velhas.forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+})();
 // Conquistas novas: devolve os selos ganhos que ainda não estavam na lista vista e grava a lista atual.
 function movSelosNovos(selos){
   const k = movSelosChave();
@@ -236,6 +266,9 @@ function movSelosNovos(selos){
   const atual = selos.map(s => s.dataset.trackChip + ':' + nivel(s));
   let vistos = null;
   try { vistos = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+  // Perfil sem nenhuma conquista: não grava. Ele pode ter aberto antes de o progresso carregar; gravar a lista vazia faria
+  // todas as conquistas parecerem novas quando o progresso chegasse (P-165, 2026-12-17).
+  if (!atual.length) return [];
   try { localStorage.setItem(k, JSON.stringify(atual)); } catch (e) {}
   if (!Array.isArray(vistos)) return [];
   const ja = new Set(vistos);
@@ -283,3 +316,472 @@ function movPerfilAbrir(wrap){
   setTimeout(() => marcados.forEach(([el, cls, vars]) => { el.classList.remove(cls); vars.forEach(k => el.style.removeProperty(k)); }),
     MOV_PERFIL_MS + novos.length * 300);
 }
+
+
+/* ---------- Cinco lugares novos (autora, 2026-12-16; desenho em movimento.css) ---------- */
+// Lê um tempo do :root (ex.: '--mov-cena' -> 1200), para o JS seguir os tokens em vez de número solto.
+function movMs(nome, padrao){
+  try {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+    const m = v.match(/^([\d.]+)(ms|s)$/);
+    if (m) return parseFloat(m[1]) * (m[2] === 's' ? 1000 : 1);
+  } catch (e) {}
+  return padrao;
+}
+function movCurva(){
+  try { return getComputedStyle(document.documentElement).getPropertyValue('--mov-curva-entrar').trim() || 'ease-out'; } catch (e) { return 'ease-out'; }
+}
+
+// Botão que afunda no toque (TOQUE, 160 ms): para ações que trocam o botão por outra coisa logo depois (ex.: Cutucar).
+function movAperto(btn){
+  if (!btn || movCalmo() || typeof btn.animate !== 'function') return;
+  btn.animate([{ transform: 'none' }, { transform: 'scale(.94) translateY(2px)' }, { transform: 'none' }],
+    { duration: movMs('--mov-toque', 160), easing: 'ease-out' });
+}
+
+/* 1. Ranking: você subiu de posição. A sua linha começa onde estava e desliza até o lugar novo, passando pelos outros, que
+   descem um degrau; o número da posição acompanha a cada pessoa passada. Dura uma CENA (espera de 0,3 s + deslize).
+   Mostra no máximo 4 degraus de deslize (subida maior: os números contam do mesmo jeito). Devolve false se não animou. */
+const MOV_RANK_MAX_LINHAS = 4;
+function movRankingSubiu(meRow, posAntes, posAgora, rotulo){
+  const passos = posAntes - posAgora;
+  if (!meRow || !meRow.parentElement || movCalmo() || !(passos > 0) || typeof meRow.animate !== 'function') return false;
+  const rows = [...meRow.parentElement.children].filter(r => r.classList.contains('leaderboard-row'));
+  const i = rows.indexOf(meRow);
+  const outros = rows.slice(i + 1, i + 1 + Math.min(passos, MOV_RANK_MAX_LINHAS));
+  const k = outros.length;
+  if (!k) return false;
+  const meR = meRow.getBoundingClientRect(), cs = getComputedStyle(meRow);
+  const dist = outros[k - 1].getBoundingClientRect().bottom - meR.bottom;
+  const degrau = meR.height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+  const espera = movMs('--mov-revelar-janela', 300), dur = movMs('--mov-cena', 1200) - espera, curva = movCurva();
+  const o = { duration: dur, delay: espera, easing: curva, fill: 'backwards' };
+  meRow.animate([
+    { transform: `translateY(${dist}px)`, filter: 'drop-shadow(0 0 0 rgba(0,0,0,0))' },
+    { offset: .45, transform: `translateY(${dist * .35}px) scale(1.03)`, filter: 'drop-shadow(0 10px 14px rgba(0,0,0,.18))' },
+    { transform: 'none', filter: 'drop-shadow(0 0 0 rgba(0,0,0,0))' }], o);
+  outros.forEach(r => r.animate([{ transform: `translateY(${-degrau}px)` }, { transform: 'none' }], o));
+  // Números: quem foi passado mostra a posição de antes (um a menos) até ser passado; a sua conta de posAntes até posAgora.
+  const rk = r => r.querySelector('.leaderboard-rank');
+  const rot = n => (typeof rotulo === 'function' ? rotulo(n) : n);
+  const finais = outros.map(r => rk(r) && rk(r).innerHTML), meuFinal = rk(meRow) && rk(meRow).innerHTML;
+  if (!rk(meRow) || finais.some(f => f == null)) return true;
+  outros.forEach((r, m) => { rk(r).textContent = rot(posAgora + m); });
+  rk(meRow).textContent = rot(posAntes);
+  // A curva começa rápida: a linha passa pela j-ésima pessoa (de baixo para cima) quando já andou (j - 0,5)/k do caminho.
+  // Inversa aproximada de "ease-out" cúbica: t = 1 - (1 - fração)^(1/3).
+  for (let j = 1; j <= k; j++){
+    const t = 1 - Math.pow(1 - (j - 0.5) / k, 1 / 3);
+    setTimeout(() => {
+      if (!meRow.isConnected) return;
+      const m = k - j; // quem fica logo abaixo da posição nova é o último a ser passado
+      rk(outros[m]).innerHTML = finais[m];
+      if (j === k) rk(meRow).innerHTML = meuFinal; else rk(meRow).textContent = rot(posAgora + k - j);
+    }, espera + dur * t);
+  }
+  return true;
+}
+
+/* ---------- Mais sete lugares (autora, 2026-12-17; prévia aprovada "mais 7 lugares para animação"; desenho em movimento.css) ---------- */
+// Toca uma marca de animação (classe) num elemento UMA vez: só quando ele aparece na tela (vigia de visibilidade) e só se a
+// chave do localStorage ainda não tem aquele valor. Sem chave: toca na primeira vez que aparecer. A classe sai depois de `ms`.
+function movQuandoAparecer(el, classe, ms, chave, valor){
+  if (!el || movCalmo()) return;
+  const ja = () => { if (!chave) return false; try { return localStorage.getItem(chave) === valor; } catch (e) { return false; } };
+  if (ja()) return;
+  const toca = () => {
+    if (ja() || !el.isConnected) return;
+    if (chave){ try { localStorage.setItem(chave, valor); } catch (e) {} }
+    el.classList.remove(classe); void el.offsetWidth; el.classList.add(classe);
+    setTimeout(() => el.classList.remove(classe), ms);
+  };
+  if (typeof IntersectionObserver !== 'function'){ setTimeout(toca, 0); return; }
+  if (el.__movVigia) el.__movVigia.disconnect();
+  const io = el.__movVigia = new IntersectionObserver((es) => {
+    if (!es.some(e => e.isIntersecting)) return;
+    io.disconnect(); el.__movVigia = null; toca();
+  }, { threshold: 0.6 });
+  io.observe(el);
+}
+
+/* 1. Meta do dia batida: a barra de lições enche até o fim (a partir de onde estava), o 🎯 pula, o ✓ carimba e uma luz verde
+   passa pela borda. Uma vez por dia neste aparelho. renderDailyGoalChip (shared/wizard.js) chama a cada desenho do quadro. */
+function movMetaDoDia(chip, pctLicoes, batida){
+  if (!chip) return;
+  if (!batida){ chip.dataset.movDe = String(pctLicoes); return; } // guarda onde a barra estava antes de a meta fechar
+  const de = chip.dataset.movDe != null ? Number(chip.dataset.movDe) : pctLicoes;
+  chip.style.setProperty('--mov-de', Math.min(de, pctLicoes) + '%');
+  movQuandoAparecer(chip, 'mov-meta-batida', movMs('--mov-cena', 1200) + 400, 'mov-meta-batida', movHojeLocal());
+}
+
+/* 2. Missão em dupla cumprida: a bolinha de hoje acende com um estalo, o "4/4" pula, luz dourada e "Missão cumprida!" sobe.
+   Uma vez por missão neste aparelho (a chave guarda a semana e a dupla). friendsRefreshDuoMissionCard chama. */
+function movDuplaCumprida(cartao, idMissao){
+  if (!cartao || !cartao.classList.contains('is-done')) return;
+  movQuandoAparecer(cartao, 'mov-dupla-ok', movMs('--mov-cena', 1200) + 400, 'mov-dupla-cumprida', String(idMissao));
+}
+
+/* 3. Figurinha nova no álbum de Expressões: só a que acabou de ser concluída (o "Concluir" chama com o id dela). */
+function movFigurinhaNova(lista, id){
+  if (!lista || !id) return;
+  const cartao = lista.querySelector('.expr-card[data-challenge-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+  if (cartao && cartao.parentElement) movQuandoAparecer(cartao.parentElement, 'mov-figurinha-nova', movMs('--mov-cena', 1200) + 400);
+}
+
+/* 4. Resultado do Ditado: as palavras aparecem num varrido rápido (a ordem vai em --mov-i; só as 30 primeiras esperam).
+   Ligado pelo mesmo vigia dos números (qualquer .dictation-result que entra na página). */
+function movPalavrasEm(raiz){
+  if (!raiz || !raiz.querySelectorAll || movCalmo()) return;
+  const textos = raiz.matches && raiz.matches('.dictation-result-text') ? [raiz] : [...raiz.querySelectorAll('.dictation-result-text')];
+  textos.forEach(tx => [...tx.children].forEach((s, i) => s.style.setProperty('--mov-i', Math.min(i, 30))));
+}
+(function movVigiarPalavras(){
+  if (typeof MutationObserver !== 'function' || !document.body) return;
+  new MutationObserver((lista) => {
+    for (const r of lista) for (const no of r.addedNodes) if (no.nodeType === 1) movPalavrasEm(no);
+  }).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* 5. Lição, acertou a alternativa: a classe .mov-acertou (desenho em movimento.css) entra só logo depois do CLIQUE que
+   acertou e sai no fim da cena. Antes ela vinha só do CSS (.correct sem .incorrect) e tocava de novo quando a tela já
+   respondida voltava a aparecer (P-182, 2026-12-17). Um vigia só, na fase de captura: o clique pelo teclado (1 a 4) também
+   é um clique; o setTimeout espera a tela marcar .correct/.incorrect. Errou ou "Não sei" (dica na questão): nada anima. */
+const MOV_OPCOES = '.exercise-option, .tf-option, .cloze-option';
+function movAcertouAgora(wrap){
+  if (!wrap || !wrap.isConnected || movCalmo()) return false;
+  if (wrap.querySelector('.incorrect, .inline-hint-block')) return false;
+  const certa = [...wrap.querySelectorAll(MOV_OPCOES)].find(b => b.classList.contains('correct'));
+  if (!certa || certa.dataset.movAcertou) return false;
+  certa.dataset.movAcertou = '1'; // uma vez por opção: outro clique na mesma questão já respondida não repete
+  certa.classList.add('mov-acertou');
+  setTimeout(() => certa.classList.remove('mov-acertou'), movMs('--mov-cena', 1200) + 100);
+  return true;
+}
+document.addEventListener('click', (e) => {
+  const op = e.target && e.target.closest ? e.target.closest(MOV_OPCOES) : null;
+  // Opção desativada = questão já respondida (ou reaberta): o clique não responde nada, então a luz não toca (P-188, 2026-12-21).
+  if (!op || op.disabled || op.classList.contains('disabled') || op.getAttribute('aria-disabled') === 'true') return;
+  const wrap = op.closest('.exercise-wrap');
+  if (wrap && !op.classList.contains('correct')) setTimeout(() => movAcertouAgora(wrap), 0);
+}, true);
+
+/* 6. Revisão rápida: o placar pula quando soma e o coração perdido incha e apaga. renderSpeedReview (shared/core/licao-base.js)
+   chama depois de desenhar a questão; compara com a questão anterior da MESMA sessão. */
+let MOV_RAPIDA = null;
+function movPlacarRapido(el, s){
+  if (!el || !s) return;
+  const ant = MOV_RAPIDA && MOV_RAPIDA.sessao === s.session ? MOV_RAPIDA : null;
+  MOV_RAPIDA = { sessao: s.session, pontos: s.score, vidas: s.hearts };
+  if (!ant || movCalmo()) return;
+  const placar = el.querySelector('.speed-score');
+  if (placar && s.score > ant.pontos) placar.classList.add('mov-placar-pulou');
+  const coracao = el.querySelectorAll('.speed-hearts > span')[s.hearts];
+  if (coracao && s.hearts < ant.vidas) coracao.classList.add('mov-coracao-perdido');
+}
+
+/* ==========================================================================
+   Cadastro, Aulas da aluna e sugestões de amigos (autora, 2026-12-19; prévia aprovada "animação no cadastro, nas Aulas e nas
+   sugestões de amigos", com a troca Lista | Calendário em deslize lateral). Desenho em movimento.css. A página de entrada
+   (index.html da raiz, onde fica o cadastro) também carrega este arquivo. Registro: docs/historico/38-animacoes.md.
+   ========================================================================== */
+// Põe uma classe de animação e tira quando a animação DO PRÓPRIO elemento termina (para poder tocar de novo depois).
+function movClasseUmaVez(el, cls){
+  if (!el || movCalmo()) return;
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  const fim = (e) => { if (e.target !== el) return; el.classList.remove(cls); el.removeEventListener('animationend', fim); };
+  el.addEventListener('animationend', fim);
+}
+// Conteúdo novo entra deslizando do lado para onde a pessoa "foi": 'dir' (aba/mês/passo seguinte) ou 'esq' (anterior).
+// tipo 'aba' anda 64 px em 0,3 s (troca Lista | Calendário, pedido da autora: bem visível); o resto, 28 px em 0,25 s.
+// Para quando a animação é dos FILHOS (o elemento em si não anima, então não há animationend nele): a classe fica um tempo e sai.
+function movClassePorUmTempo(el, cls, ms){
+  if (!el || movCalmo()) return;
+  clearTimeout(el['__mov_' + cls]);
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  el['__mov_' + cls] = setTimeout(() => el.classList.remove(cls), ms || 900);
+}
+function movDeslizar(els, lado, tipo){
+  if (movCalmo()) return;
+  const lista = (els && typeof els.length === 'number') ? [...els] : [els];
+  lista.filter(Boolean).forEach(el => {
+    if (tipo === 'aba'){ el.style.setProperty('--mov-dx', 'var(--mov-deslize-aba)'); el.style.setProperty('--mov-dur', 'var(--mov-revelar-janela)'); }
+    movClasseUmaVez(el, lado === 'esq' ? 'mov-vem-esq' : 'mov-vem-dir');
+  });
+}
+// Cartão de uma fileira (sugestões de amigos) sai: encolhe e esmaece, e o espaço fecha para os vizinhos deslizarem.
+// depois() roda quando o cartão já saiu (ou na hora, para quem pediu menos movimento).
+function movSairDaFila(card, depois){
+  const fim = () => { if (card && card.isConnected) card.remove(); if (typeof depois === 'function') depois(); };
+  if (!card || movCalmo()){ fim(); return; }
+  const fila = card.parentElement;
+  const vao = fila ? (parseFloat(getComputedStyle(fila).columnGap) || 0) : 0;
+  card.style.setProperty('--mov-largura', card.getBoundingClientRect().width + 'px');
+  card.style.setProperty('--mov-vao', vao + 'px');
+  card.classList.add('mov-sai-da-fila');
+  setTimeout(fim, movMs('--mov-menu-fecha', 150) + movMs('--mov-revelar-janela', 300) + 30);
+}
+
+/* ==========================================================================
+   Mural, Meus cartões e barra da lição (autora, 2026-12-24; prévia "Mural, Meus cartões, barra da lição e Aulas da
+   professora", Mural na opção A). Desenho em movimento.css. Só visual: sem janela de novidades. Registro: docs/historico/38-animacoes.md.
+   ========================================================================== */
+// Lista que ganha um item novo (recado no Mural, cartão em "Meus cartões"): movListaAntes guarda onde cada item estava (pela
+// chave, ex.: data-post-id) ANTES de a lista ser desenhada de novo; movListaDepois, logo depois de desenhar, faz os que já
+// estavam deslizarem do lugar antigo até o novo e o item novo (chave que não existia) entrar com a classe dada.
+// Devolve os itens novos. Quem pediu menos movimento: movListaAntes devolve null e nada anima.
+function movListaAntes(lista, sel, chave){
+  if (!lista || movCalmo()) return null;
+  const m = new Map();
+  lista.querySelectorAll(sel).forEach(el => { const k = el.getAttribute(chave); if (k != null) m.set(k, el.getBoundingClientRect().top); });
+  return m;
+}
+function movListaDepois(lista, sel, chave, antes, classeNovo){
+  if (!lista || !antes || movCalmo()) return [];
+  const novos = [], dur = movMs('--mov-revelar', 250), curva = movCurva();
+  lista.querySelectorAll(sel).forEach(el => {
+    const k = el.getAttribute(chave);
+    if (!antes.has(k)){ novos.push(el); return; }
+    const d = antes.get(k) - el.getBoundingClientRect().top;
+    if (Math.abs(d) >= 1 && typeof el.animate === 'function') el.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: dur, easing: curva });
+  });
+  // Com a lista toda nova (ex.: a 1ª vez que ela é desenhada), nada é "novo": não pisca tudo.
+  if (antes.size || novos.length === 1) novos.forEach(el => movClassePorUmTempo(el, classeNovo || 'mov-item-novo', movMs('--mov-cena', 1200) + 100));
+  return (antes.size || novos.length === 1) ? novos : [];
+}
+// O número de um rótulo ("Ativos (3)") dá um pulinho: embrulha só os algarismos num <span> (o texto continua igual).
+function movPularNumero(rotulo){
+  if (!rotulo || movCalmo()) return;
+  let alvo = rotulo.querySelector('.mov-num-pula');
+  if (!alvo){
+    const it = document.createTreeWalker(rotulo, NodeFilter.SHOW_TEXT);
+    let no;
+    while ((no = it.nextNode())){
+      const m = /\d+/.exec(no.nodeValue);
+      if (!m) continue;
+      const resto = no.splitText(m.index); resto.splitText(m[0].length);
+      alvo = document.createElement('span'); alvo.className = 'mov-num-pula';
+      resto.replaceWith(alvo); alvo.append(resto);
+      break;
+    }
+  }
+  if (alvo) movClasseUmaVez(alvo, 'mov-numero-pulou');
+}
+// Barra da lição chega a 100%: um brilho passa por ela e ela dá um pulinho, uma vez (CENA). Vale para todo lugar que enche
+// a barra do topo da lição (#step-progress-fill: lição, Ponto de verificação, Teste de Nível), sem mexer em cada um.
+function movVigiarBarraDaLicao(){
+  const fill = document.getElementById('step-progress-fill');
+  if (!fill || fill.__movVigia || typeof MutationObserver !== 'function') return;
+  fill.__movVigia = true;
+  let antes = parseFloat(fill.style.width);
+  new MutationObserver(() => {
+    const agora = parseFloat(fill.style.width);
+    if (agora >= 100 && antes < 100 && fill.getClientRects().length){
+      const track = fill.parentElement;
+      setTimeout(() => { if (parseFloat(fill.style.width) >= 100) movClassePorUmTempo(track, 'mov-barra-cheia', movMs('--mov-cena', 1200) + 50); },
+        movMs('--mov-revelar-janela', 300));
+    }
+    antes = agora;
+  }).observe(fill, { attributes: true, attributeFilter: ['style'] });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', movVigiarBarraDaLicao);
+else movVigiarBarraDaLicao();
+
+/* ==========================================================================
+   Menus de abas: o destaque desliza e o conteúdo troca (autora, 2026-12-24; prévia "destaque que desliza nos menus de abas",
+   opção B, nas seis famílias: .deck-topbar, .leaderboard-tabs, .conj-modes, .p-abas, .rb-tabs, .side-ranking-tabs).
+   Uma peça só, por delegação: nenhum menu precisa chamar nada. No toque numa aba, guarda onde estava o destaque (a aba
+   escolhida) e uma cópia de desenho do conteúdo; quando a aba escolhida MUDA (o menu pode ser o mesmo elemento ou
+   redesenhado), uma peça com o fundo/borda da aba escolhida desliza da aba antiga até a nova (0,3 s), a cópia do conteúdo
+   antigo sai para o outro lado e esmaece (0,15 s) e o conteúdo novo entra do lado da aba escolhida (64 px, 0,3 s).
+   A troca de verdade acontece na hora (teclado, testes e leitor de tela não esperam nada): só o desenho anda.
+   Fora: barra de baixo e abas do topo (trocam a tela inteira), menu lateral, "Mais" e bandeiras (decisão da autora).
+   ========================================================================== */
+const MOV_ABAS_MENUS = '.deck-topbar, .leaderboard-tabs, .conj-modes, .p-abas, .rb-tabs, .side-ranking-tabs';
+const MOV_ABA_ATIVA = '.is-active, .active, [aria-selected="true"], [aria-current="page"], [aria-pressed="true"]';
+function movAbasDoMenu(menu){ return [...menu.children].filter(el => /^(BUTTON|A)$/.test(el.tagName)); }
+function movAbaAtiva(menu){ return movAbasDoMenu(menu).find(el => el.matches(MOV_ABA_ATIVA)) || null; }
+// O conteúdo que a aba troca: os irmãos seguintes do menu que estão à vista (se o menu não tem, os do pai dele).
+function movConteudoDaAba(menu){
+  for (let el = menu, n = 0; el && el.parentElement && n < 2; el = el.parentElement, n++){
+    const irmaos = [];
+    for (let s = el.nextElementSibling; s; s = s.nextElementSibling) if (s.getClientRects().length && !s.classList.contains('mov-aba-copia')) irmaos.push(s);
+    if (irmaos.length) return { pai: el.parentElement, itens: irmaos };
+  }
+  return null;
+}
+function movRetanguloNoMenu(menu, r){
+  const m = menu.getBoundingClientRect();
+  return { x: r.left - m.left - menu.clientLeft + menu.scrollLeft, y: r.top - m.top - menu.clientTop + menu.scrollTop, w: r.width, h: r.height };
+}
+const MOV_ABA_ESTILO = ['backgroundColor', 'backgroundImage', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor',
+  'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderTopStyle', 'borderRightStyle', 'borderBottomStyle',
+  'borderLeftStyle', 'borderRadius', 'boxShadow'];
+// A cópia do conteúdo antigo é só desenho: cada elemento leva o estilo já calculado (cores, medidas, letra) e perde classe, id,
+// data-*, aria-* e afins. Assim nenhuma busca do site ou dos testes (.rb-item, [data-rb], #id) acha um segundo item nos 0,15 s
+// em que ela sai. Partes abaixo da tela ficam de fora; conteúdo grande demais (mais de MOV_COPIA_MAX elementos) fica sem cópia.
+const MOV_COPIA_PROPS = ['display', 'box-sizing', 'width', 'height', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+  'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+  'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
+  'border-top-style', 'border-right-style', 'border-bottom-style', 'border-left-style',
+  'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
+  'border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius',
+  'background-color', 'background-image', 'background-size', 'background-position', 'background-repeat', 'background-clip',
+  'color', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-align', 'text-transform',
+  'text-decoration-line', 'text-decoration-color', 'text-shadow', 'white-space', 'word-break', 'overflow-wrap', 'text-overflow',
+  'overflow-x', 'overflow-y', 'opacity', 'visibility', 'box-shadow', 'transform', 'filter', 'position', 'top', 'right', 'bottom', 'left',
+  'flex-direction', 'flex-wrap', 'justify-content', 'align-items', 'align-content', 'align-self', 'row-gap', 'column-gap',
+  'flex-grow', 'flex-shrink', 'flex-basis', 'order', 'grid-template-columns', 'grid-template-rows',
+  'grid-column-start', 'grid-column-end', 'grid-row-start', 'grid-row-end', 'vertical-align', 'list-style-type',
+  'list-style-position', 'object-fit', 'fill', 'stroke', '-webkit-line-clamp', '-webkit-box-orient'];
+const MOV_COPIA_MAX = 600;
+const MOV_COPIA_TIRAR = /^(id|class|name|for|role|tabindex|title|href|style|data-|aria-|on)/;
+function movCopiaDesenhada(orig, alto){
+  const c = orig.cloneNode(true);
+  const de = [orig, ...orig.querySelectorAll('*')], para = [c, ...c.querySelectorAll('*')];
+  if (de.length > MOV_COPIA_MAX) return null;
+  const fora = [];
+  for (let i = 0; i < de.length; i++){
+    const o = de[i], k = para[i];
+    if (i && o.getBoundingClientRect().top > alto + 40){ fora.push(k); continue; }
+    const cs = getComputedStyle(o);
+    const estilo = MOV_COPIA_PROPS.map(p => { const v = cs.getPropertyValue(p); return v ? `${p}:${v}` : ''; }).filter(Boolean).join(';');
+    [...k.attributes].forEach(a => { if (MOV_COPIA_TIRAR.test(a.name)) k.removeAttribute(a.name); });
+    k.setAttribute('style', estilo);
+  }
+  fora.forEach(k => k.remove());
+  c.classList.add('mov-aba-copia'); c.setAttribute('aria-hidden', 'true'); c.setAttribute('inert', '');
+  return c;
+}
+function movAbaFotografar(menu, aba){
+  if (menu.__movDestaqueFim) menu.__movDestaqueFim(); // toque rápido: a peça anterior sai antes de ler as cores das abas
+  const vista = movConteudoDaAba(menu);
+  if (vista) vista.pai.querySelectorAll(':scope > .mov-aba-copia').forEach(c => c.remove()); // e as cópias que ainda saíam
+  const copias = [];
+  if (vista){
+    const alto = window.innerHeight || 800;
+    vista.itens.forEach(it => {
+      const r = it.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > alto || copias.length >= 6) return;
+      const c = movCopiaDesenhada(it, alto);
+      if (!c) return;
+      copias.push({ c, r, altura: Math.min(r.height, alto - r.top + 40) });
+    });
+  }
+  return { menu, classe: movClasseDoMenu(menu), rotulo: menu.getAttribute('aria-label') || '', indice: movAbasDoMenu(menu).indexOf(aba),
+    rect: aba.getBoundingClientRect(), cor: getComputedStyle(aba).color, vista, copias, quando: Date.now() };
+}
+// O menu de antes pode ter sido redesenhado (ou ser outro, na tela nova, como no Perfil): acha o que está à vista pela mesma
+// classe (sem as marcas de animação mov-*) e o mesmo rótulo.
+function movClasseDoMenu(m){ return [...m.classList].filter(c => !c.startsWith('mov-')).sort().join(' '); }
+function movMenuDeNovo(f){
+  if (f.menu.isConnected && f.menu.getClientRects().length) return f.menu;
+  return [...document.querySelectorAll(MOV_ABAS_MENUS)].find(m => movClasseDoMenu(m) === f.classe && (m.getAttribute('aria-label') || '') === f.rotulo && m.getClientRects().length) || null;
+}
+function movDestaqueDeslizar(menu, f, nova){
+  const dur = movMs('--mov-revelar-janela', 300), curva = movCurva();
+  menu.querySelectorAll(':scope > .mov-destaque').forEach(p => p.remove());
+  // Abas que trocam de cor com transição (botão do Pico, por exemplo) estariam no meio dela: a transição sai até o fim, para ler
+  // as cores finais da aba escolhida e de uma aba comum (de preferência nem a nova nem a antiga).
+  const abas = movAbasDoMenu(menu), velhaAqui = abas[f.indice];
+  const transicao = abas.map(el => el.style.transition);
+  abas.forEach(el => { el.style.transition = 'none'; });
+  const outra = abas.find(el => el !== nova && el !== velhaAqui) || abas.find(el => el !== nova);
+  const csNova = getComputedStyle(nova), csOutra = outra ? getComputedStyle(outra) : null;
+  const peca = document.createElement('span');
+  peca.className = 'mov-destaque'; peca.setAttribute('aria-hidden', 'true');
+  MOV_ABA_ESTILO.forEach(k => { peca.style[k] = csNova[k]; });
+  const posicionado = getComputedStyle(menu).position !== 'static';
+  if (!posicionado) menu.style.position = 'relative';
+  menu.classList.add('mov-destaque-menu');
+  menu.prepend(peca);
+  // A aba nova fica com a cara das outras enquanto a peça chega (a borda dela some; o fundo de todas fica transparente).
+  const borda = {};
+  if (csOutra) ['borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'boxShadow'].forEach(k => { borda[k] = nova.style[k]; nova.style[k] = csOutra[k]; });
+  const de = movRetanguloNoMenu(menu, f.rect), ate = movRetanguloNoMenu(menu, nova.getBoundingClientRect());
+  const pos = (r) => ({ width: r.w + 'px', height: r.h + 'px', transform: `translate(${r.x}px, ${r.y}px)` });
+  Object.assign(peca.style, pos(ate));
+  const a = peca.animate([pos(de), pos(ate)], { duration: dur, easing: curva });
+  if (csOutra) nova.animate([{ color: csOutra.color }, { color: csNova.color }], { duration: dur, easing: 'ease-out' });
+  const velha = movAbasDoMenu(menu)[f.indice];
+  if (velha && velha !== nova) velha.animate([{ color: f.cor }, { color: getComputedStyle(velha).color }], { duration: dur, easing: 'ease-out' });
+  // Termina uma vez só: no fim da animação, pelo relógio (se a animação ficou pausada) ou num toque seguinte antes da hora.
+  let feito = false;
+  const fim = () => {
+    if (feito) return; feito = true;
+    peca.remove(); menu.classList.remove('mov-destaque-menu');
+    if (!posicionado) menu.style.position = '';
+    Object.keys(borda).forEach(k => { nova.style[k] = borda[k]; });
+    // o fundo final entra já, sem transição (lido antes de devolver a transição: senão a aba piscaria de transparente à cor)
+    abas.forEach(el => { getComputedStyle(el).backgroundColor; });
+    abas.forEach((el, i) => { el.style.transition = transicao[i]; });
+    if (menu.__movDestaqueFim === fim) menu.__movDestaqueFim = null;
+  };
+  menu.__movDestaqueFim = fim;
+  a.onfinish = fim; a.oncancel = fim;
+  setTimeout(fim, dur + 100);
+}
+function movConteudoTrocar(f, menu, lado){
+  const sai = movMs('--mov-menu-fecha', 150), entra = movMs('--mov-revelar-janela', 300), curva = movCurva();
+  // A cópia do conteúdo antigo: no mesmo pai (as mesmas regras de CSS), posta por cima do lugar onde estava e sai.
+  // Só quando o lugar antigo ainda está à vista e a troca veio logo (Perfil troca a tela inteira; Ranking espera a rede): senão
+  // o conteúdo novo só entra, sem a cópia.
+  // O pai antigo pode ter sido redesenhado junto com o menu (Banco): aí a cópia vai para o pai novo, no mesmo lugar da tela.
+  const agora = movConteudoDaAba(menu);
+  const paiVelho = f.vista && f.vista.pai && f.vista.pai.isConnected && f.vista.pai.getClientRects().length ? f.vista.pai : null;
+  const paiNovo = !paiVelho && f.menu !== menu && !f.menu.isConnected && agora ? agora.pai : null;
+  const pai = Date.now() - f.quando < 400 ? (paiVelho || paiNovo) : null;
+  const comCopia = !!(pai && f.copias.length);
+  // O que entra de lado (64 px) e a cópia que sai ficam recortados no próprio quadro do conteúdo: a página não fica mais larga
+  // que a tela nem por um instante (no celular não aparece rolagem de lado; scrollWidth não muda).
+  const quadro = (agora && agora.pai) || pai;
+  if (quadro){
+    if (quadro.__movRecorte == null){ quadro.__movRecorte = quadro.style.overflowX; quadro.__movMargem = quadro.style.overflowClipMargin; }
+    quadro.style.overflowX = 'clip'; quadro.style.overflowClipMargin = '8px';
+    clearTimeout(quadro.__movRecorteT);
+    quadro.__movRecorteT = setTimeout(() => { quadro.style.overflowX = quadro.__movRecorte; quadro.style.overflowClipMargin = quadro.__movMargem;
+      quadro.__movRecorte = null; }, (comCopia ? sai : 0) + entra + 100);
+  }
+  if (pai && pai !== quadro){ pai.style.overflowX = 'clip'; setTimeout(() => { pai.style.overflowX = ''; }, sai + 100); }
+  if (comCopia) f.copias.forEach(({ c, r, altura }) => {
+    Object.assign(c.style, { position: 'absolute', top: '0px', left: '0px', width: r.width + 'px', height: altura + 'px', margin: '0',
+      overflow: 'hidden', pointerEvents: 'none', zIndex: '2', boxSizing: 'border-box' });
+    pai.appendChild(c);
+    const rc = c.getBoundingClientRect();
+    c.style.top = (r.top - rc.top) + 'px'; c.style.left = (r.left - rc.left) + 'px';
+    const a = c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${lado * -24}px)` }],
+      { duration: sai, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
+    a.onfinish = () => c.remove();
+    setTimeout(() => c.remove(), sai + 200);
+  });
+  if (agora) agora.itens.forEach(el => {
+    if (el.classList.contains('mov-aba-copia')) return;
+    el.animate([{ opacity: 0, transform: `translateX(${lado * 64}px)` }, { opacity: 1, transform: 'none' }],
+      { duration: entra, delay: comCopia ? sai : 0, easing: curva, fill: 'backwards' });
+  });
+}
+function movAbaTrocou(f){
+  const menu = movMenuDeNovo(f);
+  if (!menu) return false;
+  const nova = movAbaAtiva(menu);
+  if (!nova) return false;
+  const i = movAbasDoMenu(menu).indexOf(nova);
+  if (i === f.indice) return false;
+  const lado = i > f.indice ? 1 : -1;
+  movDestaqueDeslizar(menu, f, nova);
+  movConteudoTrocar(f, menu, lado);
+  return true;
+}
+document.addEventListener('click', (e) => {
+  if (movCalmo() || typeof Element.prototype.animate !== 'function') return;
+  const aba = e.target && e.target.closest ? e.target.closest('button, a') : null;
+  const menu = aba && aba.parentElement;
+  if (!menu || !menu.matches(MOV_ABAS_MENUS) || aba.matches(MOV_ABA_ATIVA)) return;
+  if (menu.querySelector('[data-topbar-decks]')) return; // barra da Revisão: botões de ação (abrem janelas), não abas
+  const antiga = movAbaAtiva(menu);
+  if (!antiga) return;
+  const f = movAbaFotografar(menu, antiga);
+  // Espera a troca: no quadro seguinte ou até ~1,5 s depois (menu que some enquanto busca dados, como o do Ranking).
+  let quadros = 0;
+  const olhar = () => { if (movAbaTrocou(f) || ++quadros > 90) return; requestAnimationFrame(olhar); };
+  requestAnimationFrame(olhar);
+}, true);

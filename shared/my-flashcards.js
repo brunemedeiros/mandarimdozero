@@ -382,7 +382,10 @@ async function renderMyFlashcardsView(opts){
     MY_FLASHCARDS_STATE.editingNativeState = null;
     MY_FLASHCARDS_STATE.editingNativeConversionBaseline = null;
   }
-  wrap.innerHTML = loadingHTML(t('loading.myCards'));
+  // Depois de criar um cartão (opts.movAntes, de movListaAntes): a lista antiga fica à vista enquanto carrega, e o cartão novo
+  // desce no topo com o fundo colorido por um instante (autora, 2026-12-24, prévia "Meus cartões").
+  const movAntes = opts && opts.movAntes;
+  if (!movAntes) wrap.innerHTML = loadingHTML(t('loading.myCards'));
 
   const isMandarim = LanguageRegistry.isCjk(APP_KEY);
   const { cards, hasLink, premium, decks, activeCards, archivedCards, atLimit, tierBadgeHTML } = await loadMyFlashcardsContext();
@@ -414,7 +417,7 @@ async function renderMyFlashcardsView(opts){
 
     <div class="profile-section">
       <div class="section-label" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-        <span>${t('myFlashcards.active.title', { n: activeCards.length })}</span>
+        <span data-my-active-count>${t('myFlashcards.active.title', { n: activeCards.length })}</span>
         ${cards.length ? `<button type="button" class="admin-select-link" id="my-flashcards-export-btn" style="background:none; border:none; cursor:pointer;">${t('myFlashcards.export.btn')}</button>` : ''}
       </div>
       <div id="my-flashcards-active-box">
@@ -447,6 +450,10 @@ async function renderMyFlashcardsView(opts){
   wireMyFlashcardsForm(wrap, atLimit, premium);
   wireMyFlashcardsCardButtons(wrap, premium);
   wireMyDecksSection(wrap);
+  if (movAntes && typeof movListaDepois === 'function'){
+    const novos = movListaDepois(document.getElementById('my-flashcards-active-box'), '[data-own-id]', 'data-own-id', movAntes, 'mov-item-novo-luz');
+    if (novos.length && typeof movPularNumero === 'function') movPularNumero(wrap.querySelector('[data-my-active-count]'));
+  }
   // Fase J: rename/delete re-renderiza a view (chips das linhas e contagens frescas).
   renderTagManagerInto(document.getElementById('my-tag-manager'), { scope: 'own', onChanged: () => renderMyFlashcardsView() });
   document.getElementById('anki-import-file')?.addEventListener('change', (e) => {
@@ -507,7 +514,7 @@ function myFlashcardRowHTML(c, premium){
     return myFlashcardEditFormHTML(c, premium);
   }
   return `
-    <div class="admin-badge-row">
+    <div class="admin-badge-row" data-own-id="${escapeHTML(String(c.id))}">
       <div class="admin-badge-info">
         <div class="admin-badge-name">${escapeHTML(c.front)}${c.front_pinyin ? ` (${escapeHTML(c.front_pinyin)})` : ''} → ${escapeHTML(flashcardRowDisplayTexts(c).back)}</div>
         <div class="admin-badge-desc">${c.note ? escapeHTML(c.note) + ' · ' : ''}${t('myFlashcards.row.createdOn', { date: fmtDate(c.created_at) })}</div>
@@ -904,7 +911,7 @@ function wireMyFlashcardsForm(wrap, atLimit, premium, onCreated){
     if (typeof addSelfFlashcardToState === 'function') addSelfFlashcardToState(result.card);
     showToast(t('myFlashcards.toast.created'));
     if (typeof onCreated === 'function') onCreated(result.card);
-    else renderMyFlashcardsView();
+    else renderMyFlashcardsView({ movAntes: typeof movListaAntes === 'function' ? movListaAntes(document.getElementById('my-flashcards-active-box'), '[data-own-id]', 'data-own-id') : null });
   });
 }
 
@@ -1079,6 +1086,7 @@ function openMyFlashcardsExportModal(cardsToExport){
         <div class="export-choices">
           <button type="button" class="btn btn-secondary" id="my-flashcards-export-download" style="flex:1;">${t('myFlashcards.export.download')}</button>
           <button type="button" class="btn btn-secondary" id="my-flashcards-export-copy-link" style="flex:1;">${t('myFlashcards.export.copyLink')}</button>
+          <button type="button" class="btn btn-secondary" id="my-flashcards-export-share" style="flex:1;">${t('share.button')}</button>
         </div>
         <p class="profile-edit-error" id="my-flashcards-export-feedback" style="color:var(--jade);"></p>
       </div>
@@ -1097,6 +1105,10 @@ function openMyFlashcardsExportModal(cardsToExport){
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  };
+  // Gaveta de compartilhar comum (shared/compartilhar.js, 2026-12-19); o link leva os cartões, então o QR code some se não couber.
+  document.getElementById('my-flashcards-export-share').onclick = () => {
+    window.Compartilhar?.abrir({ url: shareUrl, texto: '', titulo: t('myFlashcards.export.modalTitle', { n: payload.cards.length }).replace(/^[^\p{L}]+/u, '') });
   };
   document.getElementById('my-flashcards-export-copy-link').onclick = async () => {
     try {

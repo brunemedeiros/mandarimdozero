@@ -182,6 +182,7 @@ function renderGrammarExerciseStep(u, contentEl, nextBtn){
     const expected = ex.answer;
     const wrapEl = contentEl.querySelector('.gram-exercise');
     const expectedEl = document.getElementById('gram-exercise-expected');
+    inputEl.blur(); // o campo travado com o cursor dentro engole o Enter seguinte
     inputEl.disabled = true;
 
     // Formas aceitas: a resposta principal + `alt` opcional (variantes reais,
@@ -210,6 +211,7 @@ function renderGrammarExerciseStep(u, contentEl, nextBtn){
     document.getElementById('gram-exercise-verify-btn').style.display = 'none';
     const goNextBtn = document.createElement('button');
     goNextBtn.className = 'btn btn-secondary btn-block';
+    goNextBtn.id = 'typed-next-btn'; // o Enter avança por ele (findEnterAdvanceTarget, licao-base.js)
     goNextBtn.textContent = STEP_STATE.gramExerciseIndex < total - 1 ? t('fr.grammar.nextSentenceArrow') : t('common.seeResultArrow');
     goNextBtn.addEventListener('click', () => {
       STEP_STATE.gramExerciseIndex += 1;

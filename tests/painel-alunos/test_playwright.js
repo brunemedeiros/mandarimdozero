@@ -37,7 +37,7 @@ const check = (n, c, x) => { if (c) ok++; else { ruim++; console.log('  FALHOU:'
     L('situação: Helena (9) e Bruno (12) parados', /Parado/.test(sit('Helena')) && /Parado/.test(sit('Bruno')));
     L('situação: quem nunca estudou fica "Sem estudo" (neutro)', /Sem estudo/.test(sit('Novo Aluno')) && /sem registro/.test(sit('Novo Aluno')));
     L('títulos de coluna alinhados com o conteúdo (texto, não só cor)', await p.$$eval('[data-tabela-alunos] .p-selo', l => l.every(e => e.textContent.trim().length > 2)));
-    L('cabeçalho: botão Vincular só aparece para a admin (aqui é admin)', !!(await p.$('[data-abrir-dialogo="dlg-vincular-aluno"]')));
+    L('cabeçalho: botão Vincular só aparece para a admin (aqui é admin)', !!(await p.$('[data-abrir-balao="balao-vincular-aluno"]')));
 
     // ---- filtros: só a tabela muda; o campo de busca nunca é refeito ----
     await p.click('[data-busca-aluno]'); await p.keyboard.type('helena');
@@ -128,14 +128,26 @@ const check = (n, c, x) => { if (c) ok++; else { ruim++; console.log('  FALHOU:'
     L('remover: confirmar chama removeStudentLink(3) e volta ao quadro geral', (await p.evaluate(() => window.__removidos.join())) === '3' && !(await p.$('[data-tsu="ficha"]')));
 
     // ---- vincular (admin) ----
-    await p.click('[data-abrir-dialogo="dlg-vincular-aluno"]'); const vd = p.locator('#dlg-vincular-aluno');
-    L('vincular: janela abre com conta e idioma', await vd.isVisible() && !!(await p.$('#admin-student-username')) && !!(await p.$('#admin-student-language')));
+    await p.click('[data-abrir-balao="balao-vincular-aluno"]'); const vd = p.locator('#balao-vincular-aluno');
+    L('vincular: balão abre com conta e idioma', await vd.isVisible() && !!(await p.$('#admin-student-username')) && !!(await p.$('#admin-student-language')));
+    // Idioma primeiro e a conta escolhida não some ao trocar o idioma (pedido da autora, 2026-12-24).
+    const appLang = lang === 'fr' ? 'frances' : 'mandarim';
+    L('vincular: Idioma vem antes de Conta', await p.evaluate(() => { const l = document.getElementById('admin-student-language'), u = document.getElementById('admin-student-username'); return !!(l.compareDocumentPosition(u) & Node.DOCUMENT_POSITION_FOLLOWING); }));
+    await p.selectOption('#admin-student-language', 'portugues'); await p.selectOption('#admin-student-username', 'novaaluna');
+    await p.selectOption('#admin-student-language', appLang);
+    L('vincular: trocar o idioma mantém a conta escolhida', (await p.inputValue('#admin-student-username')) === 'novaaluna' && (await p.textContent('#admin-assign-student-error')) === '');
+    await p.selectOption('#admin-student-language', 'portugues'); await p.selectOption('#admin-student-username', 'marina.alves');
+    await p.selectOption('#admin-student-language', appLang);
+    const avisoJa = await p.textContent('#admin-assign-student-error');
+    L('vincular: conta que já é aluna no idioma novo sai da escolha e o balão avisa', (await p.inputValue('#admin-student-username')) === '' && avisoJa.includes('marina.alves'), avisoJa);
+    await p.selectOption('#admin-student-language', 'portugues');
+    L('vincular: o aviso some na próxima troca de idioma', (await p.textContent('#admin-assign-student-error')) === '');
     await p.selectOption('#admin-student-language', lang === 'fr' ? 'frances' : 'mandarim');
-    L('vincular: X no canto e botões do rodapé lado a lado', await p.evaluate(() => { const x = document.querySelector('#dlg-vincular-aluno header button'), f = [...document.querySelectorAll('#dlg-vincular-aluno footer button')]; return getComputedStyle(x).position === 'absolute' && x.getBoundingClientRect().width < 60 && f.length === 2 && Math.abs(f[0].getBoundingClientRect().top - f[1].getBoundingClientRect().top) < 4; }));
+    L('vincular: balão preso ao botão, sem fundo escurecido, e botões do rodapé lado a lado', await p.evaluate(() => { const c = document.querySelector('#balao-vincular-aluno'), b = document.querySelector('[data-abrir-balao]').getBoundingClientRect(), r = c.getBoundingClientRect(), f = [...c.querySelectorAll('footer button')]; return !document.querySelector('dialog[open]') && (Math.abs(r.top - b.bottom - 8) < 3 || Math.abs(b.top - r.bottom - 8) < 3) && r.left >= 0 && r.right <= innerWidth && f.length === 2 && Math.abs(f[0].getBoundingClientRect().top - f[1].getBoundingClientRect().top) < 4; }));
     const opts = await p.$$eval('#admin-student-username option', o => o.map(x => x.value));
     L('vincular: quem já é aluno naquele idioma não aparece na lista (Marina fora, Nova Aluna dentro)', opts.includes('novaaluna') && !opts.includes('marina.alves'), opts);
-    await p.selectOption('#admin-student-username', 'novaaluna'); await p.click('#admin-assign-student-btn'); await p.waitForTimeout(300);
-    L('vincular: envia conta e idioma, fecha a janela e recarrega', (await p.evaluate(() => window.__vinculou.join())).startsWith('novaaluna,') && !(await vd.isVisible()));
+    await p.selectOption('#admin-student-username', 'novaaluna'); await p.click('#admin-assign-student-btn'); await p.waitForTimeout(900);
+    L('vincular: envia conta e idioma, fecha o balão e recarrega', (await p.evaluate(() => window.__vinculou.join())).startsWith('novaaluna,') && !(await vd.isVisible()));
 
     // ---- celular ----
     await p.setViewportSize({ width: 390, height: 800 }); await p.evaluate(() => switchTeacherPanelSection('students')); await p.waitForSelector('[data-tsu="geral"]'); await p.waitForTimeout(200);
@@ -156,13 +168,13 @@ const check = (n, c, x) => { if (c) ok++; else { ruim++; console.log('  FALHOU:'
     const R = `${lang}/professora`; const L = (n, c, x) => check(`[${R}] ${n}`, c, x);
     const h = await abrir({ lang, scheme: 'light', admin: false, falhar: ['s4'] }); const p = h.page;
     await p.waitForSelector('[data-tsu="geral"]', { timeout: 15000 });
-    L('professora: sem botão Vincular e sem janela de vínculo', !(await p.$('[data-abrir-dialogo="dlg-vincular-aluno"]')) && !(await p.$('#dlg-vincular-aluno')));
+    L('professora: sem botão Vincular e sem balão de vínculo', !(await p.$('[data-abrir-balao="balao-vincular-aluno"]')) && !(await p.$('#balao-vincular-aluno')));
     L('professora: seção Convidar aluno no lugar do aviso (a professora convida, o aluno aceita)', !!(await p.$('[data-tinv-secao] #tinv-search-input')) && !(await p.textContent('[data-tsu="geral"]')).includes('quem vincula alunos é a administração'));
     // ---- convite (077): link, idioma, busca, envio e pendentes ----
     const code0 = lang === 'fr' ? 'abc123def4' : 'mmm111nnn2', outroDir = lang === 'fr' ? 'zh' : 'fr', outroLang = lang === 'fr' ? 'mandarim' : 'frances', outroCode = lang === 'fr' ? 'mmm111nnn2' : 'abc123def4';
     await p.waitForSelector('#tinv-link-input');
     L('convite: link do idioma atual', (await p.inputValue('#tinv-link-input')).endsWith(`/${lang}/?convite=${code0}`), await p.inputValue('#tinv-link-input'));
-    L('convite: WhatsApp leva o link', await p.evaluate((c) => { const h = document.getElementById('tinv-whats-btn').href; return h.startsWith('https://wa.me/?text=') && decodeURIComponent(h).includes(c); }, code0));
+    L('convite: Compartilhar abre a gaveta com o link no WhatsApp (2026-12-19, gaveta comum)', await p.evaluate(async (c) => { document.getElementById('tinv-share-btn').click(); for (let i = 0; i < 40 && !document.querySelector('dialog.cmp-gaveta[open]'); i++) await new Promise(r => setTimeout(r, 50)); const a = document.querySelector('dialog.cmp-gaveta [data-cmp="whats"]'); const h = a ? a.href : ''; const d = document.querySelector('dialog.cmp-gaveta'); if (d){ d.close(); d.remove(); } return h.startsWith('https://wa.me/?text=') && decodeURIComponent(h).includes(c); }, code0));
     L('convite: idioma atual marcado (aria-pressed) e só ele', await p.evaluate(() => [...document.querySelectorAll('[data-tinv-lang]')].filter(b => b.getAttribute('aria-pressed') === 'true').length === 1));
     await p.click(`[data-tinv-lang="${outroLang}"]`);
     await p.waitForFunction((d) => document.getElementById('tinv-link-input')?.value.includes(d), `/${outroDir}/?convite=${outroCode}`);
@@ -199,6 +211,20 @@ const check = (n, c, x) => { if (c) ok++; else { ruim++; console.log('  FALHOU:'
     L('ficha de quem falhou: mensagem de erro (role=alert) e ainda mostra cartões criados', !!(await p.$('[data-tsu="ficha"] [role="alert"]')) && !!(await p.$('[data-bloco-criados]')));
     L('professora: nenhum erro de página', h.errors.length === 0, h.errors);
     await h.close();
+  }
+  // ---- balão "Vincular aluno" no celular: inteiro entre a barra de cima e a de baixo, com a lista de contas inteira ----
+  for (const [lang, scheme, width, height] of [['fr', 'dark', 375, 667], ['zh', 'light', 440, 956]]){
+    const L = (n, c, x) => check(`[${lang} ${width}] ${n}`, c, x);
+    const h = await abrir({ lang, scheme, width, height }), p = h.page; await p.waitForSelector('[data-tsu="geral"]', { timeout: 15000 });
+    await p.evaluate(() => { const s = document.querySelector('#admin-student-username'); for (let i = 0; i < 12; i++) s.add(new Option('@conta' + i + '.teste', 'conta' + i)); PainelUI.aplicarBuscas(document); });
+    await p.locator('[data-abrir-balao="balao-vincular-aluno"]').click(); await p.waitForTimeout(900);
+    const med = () => p.evaluate(() => { const r = s => { const e = document.querySelector(s); return e && e.getBoundingClientRect(); }; const c = r('#balao-vincular-aluno'), b = r('[data-abrir-balao]'), l = r('#balao-vincular-aluno .p-combo-lista'), n = r('#app-bottom-nav'), t = r('.topbar'); return { esq: c.left, dir: innerWidth - c.right, topo: c.top - t.bottom, fim: n.top - c.bottom, vao: Math.min(Math.abs(c.top - b.bottom - 8), Math.abs(b.top - c.bottom - 8)), lista: n.top - l.bottom, rola: document.documentElement.scrollWidth - innerWidth }; });
+    let m = await med(); L('balão inteiro entre as barras, a 8 px do botão, com margem dos lados', m.esq >= 15 && m.dir >= 15 && m.topo >= 0 && m.fim >= 0 && m.vao < 3 && m.rola <= 0, m);
+    await p.locator('#balao-vincular-aluno input[role="combobox"]').click(); await p.waitForTimeout(900);
+    m = await med(); L('lista de contas não termina atrás da barra de baixo', m.lista >= 0, m);
+    await p.keyboard.press('Escape'); L('1º Esc fecha só a lista', await p.locator('#balao-vincular-aluno').isVisible() && await p.locator('#balao-vincular-aluno .p-combo-lista').isHidden());
+    await p.keyboard.press('Escape'); await p.waitForTimeout(700); L('2º Esc fecha o balão', await p.locator('#balao-vincular-aluno').isHidden());
+    await (h.browser ? h.browser.close() : p.context().close());
   }
   console.log(`painel-alunos (navegador): ${ok}/${ok + ruim} checks`); process.exit(ruim ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

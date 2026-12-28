@@ -332,14 +332,21 @@ async function gcalAfter(promise, okMsg, doneEl){
 async function gcalDeleteLesson(id, li, confirmed){
   const res = await supabaseClient.rpc('google_calendar_delete_lesson', { p_event_id: id, p_confirm: !!confirmed });
   const d = res && res.data;
+  if (d && d.error === 'other_copy_active'){ showToast(t('panel.gcal.otherCopyActive')); return; }   // P-161 (184)
   if (res.error || !d || d.error){
     showToast(t('panel.gcal.errGeneric')); if (res && res.error) console.error('Google Agenda:', res.error.message || res.error); return;
   }
   if (d.needs_confirm){
+    // P-162 (184): comentário de aluna no aviso do Mural também apaga; a pergunta diz quantos.
+    // P-184: só comentário no Mural (nada registrado na aula) tem pergunta própria; servidor antigo sem has_content = texto de sempre.
+    const nCom = Number(d.comments) || 0;
+    const texto = (d.has_content === false && nCom > 0)
+      ? t(nCom === 1 ? 'panel.gcal.deleteLessonOnlyCommentsOne' : 'panel.gcal.deleteLessonOnlyComments', { n: nCom })
+      : t('panel.gcal.deleteLessonText') + (nCom > 0 ? ' ' + t(nCom === 1 ? 'panel.gcal.deleteLessonCommentsOne' : 'panel.gcal.deleteLessonComments', { n: nCom }) : '');
     const ok = (window.PainelUI && PainelUI.confirmar)
-      ? await PainelUI.confirmar({ titulo: t('panel.gcal.deleteLessonTitle'), descricao: t('panel.gcal.deleteLessonText'),
+      ? await PainelUI.confirmar({ titulo: t('panel.gcal.deleteLessonTitle'), descricao: texto,
           confirmar: t('panel.gcal.deleteLesson'), cancelar: t('students.dialog.cancel'), perigo: true })
-      : confirm(t('panel.gcal.deleteLessonText'));
+      : confirm(texto);
     if (ok) await gcalDeleteLesson(id, li, true);
     return;
   }

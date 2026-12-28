@@ -1,7 +1,9 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # 094 (Presença, Competências, aula de turma) -- Postgres LOCAL (nunca produção): banco com 001..092 + 094 (duas vezes:
 # idempotente) e o teste. Cluster em /tmp/pg:54329 (ver tests/perfil-privado/run.sh).
 set -e
+LOG=$(mktemp); exec > >(tee "$LOG") 2>&1
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT="$HERE/../.."; MIG="$ROOT/shared/supabase_migrations"
 P="psql -h /tmp/pg -p 54329 -U pguser -q -v ON_ERROR_STOP=1"
 bash "$ROOT/tests/fase-identity/build_db.sh" aulas94 >/dev/null 2>&1
@@ -85,12 +87,12 @@ psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_173.sql" 2>&1 |
 # 176: o mesmo evento do Google em duas agendas da professora vira UMA aula.
 $P aulas94 -f "$MIG/176_gcal_same_event_two_calendars.sql" >/dev/null
 $P aulas94 -f "$MIG/176_gcal_same_event_two_calendars.sql" >/dev/null
-psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_176.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+# (P-153: o test_176 também confere a 180, por isso só roda depois dela, abaixo.)
 for t in 117 133 134 138 173; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
 # 180: a cópia de uma agenda ainda lida assume a aula; cancelamento olha as outras cópias (P-116).
 $P aulas94 -f "$MIG/180_gcal_copy_takes_over.sql" >/dev/null
 $P aulas94 -f "$MIG/180_gcal_copy_takes_over.sql" >/dev/null
-psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_176.sql" 2>&1 | grep -v '^\s*$' | grep -E 'FALHOU|verificações|ERROR'
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_176.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
 for t in 117 133 134 138 173; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
 # 181: trava por evento (P-120), link da ficha aceito por conta de outra ficha (P-128), permissão do Banco (P-131).
 $P aulas94 -f "$MIG/181_alunos_cadastro_revisao.sql" >/dev/null
@@ -102,3 +104,33 @@ bash "$HERE/concorrencia_181/run.sh"
 $P aulas94 -f "$MIG/182_gcal_delete_cancelled_lesson.sql" >/dev/null
 $P aulas94 -f "$MIG/182_gcal_delete_cancelled_lesson.sql" >/dev/null
 psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_182.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+# 183: aviso do link da ficha só com outra ficha de verdade (P-140), juntar ou dispensar (P-141), ordem dos eventos (P-149).
+$P aulas94 -f "$MIG/183_alunos_conflito_e_gcal_ordem.sql" >/dev/null
+$P aulas94 -f "$MIG/183_alunos_conflito_e_gcal_ordem.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_183.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+for t in 117 133 134 138 173 176 181 182; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
+bash "$HERE/concorrencia_181/run.sh"
+# 184: releitura em ordem (P-174), Juntar com aula guardada (P-175), Apagar a aula com outra cópia ativa (P-161) ou comentário no Mural (P-162).
+# O Juntar fichas precisa das migrations do Banco (114, 137, 145, 176).
+for f in 114_review_bank_requests.sql 137_review_bank_manage_students_items.sql 145_review_bank_merge_keep_history.sql 176_merge_review_bank_decision_note.sql; do
+  $P aulas94 -f "$MIG/$f" >/dev/null 2>&1 || { echo "FALHA ao aplicar $f"; exit 1; }
+done
+$P aulas94 -f "$MIG/184_gcal_ordem_juntar_aulas_apagar.sql" >/dev/null
+$P aulas94 -f "$MIG/184_gcal_ordem_juntar_aulas_apagar.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_184.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+for t in 117 133 134 138 173 176 181 182 183; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
+bash "$HERE/concorrencia_181/run.sh"
+# 187: trocar o aluno de uma aula, nomes do Notion ligados (ver, trocar, desfazer).
+$P aulas94 -f "$MIG/187_aula_trocar_aluno_e_nomes_ligados.sql" >/dev/null
+$P aulas94 -f "$MIG/187_aula_trocar_aluno_e_nomes_ligados.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_187.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+for t in 121 128 131 132 133 184; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
+# 188: Juntar com conta leva a aula para a conta (P-183), pergunta só com comentário (P-184), releitura devolve o erro (P-185).
+$P aulas94 -f "$MIG/188_juntar_aula_da_conta_reler_erro.sql" >/dev/null
+$P aulas94 -f "$MIG/188_juntar_aula_da_conta_reler_erro.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_188.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+for t in 117 133 134 138 173 176 181 182 183 184 187; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
+# P-153: o resultado do script vale pelo texto inteiro, não pelo último comando.
+sleep 0.2
+if grep -qE 'FALHOU|ERROR|ERRO' "$LOG"; then echo "RESULTADO: há falhas acima"; exit 1; fi
+echo "RESULTADO: tudo ok"

@@ -824,6 +824,9 @@ function renderDictationResult(d, userText){
   const xpGain = dictationXP(score, firstAttempt);
   if (xpGain > 0 && typeof addXP === 'function') addXP(xpGain, { quiet: true }); // o resultado já mostra o XP (a tela de conclusão cobre o aviso)
   if (score >= 90) STATE.dictationsAced = (STATE.dictationsAced || 0) + 1; // conquistas: trilha Ditado
+  // Todo ditado terminado (refazer também) conta para a sequência (decisão da autora, 2026-12-26); a janela do 🔥 aparece ao
+  // sair do resultado (maybeShowStreakCelebration, shared/core/gamificacao.js, chamada logo depois de o resultado ser escrito).
+  if (typeof registerStudyToday === 'function') registerStudyToday();
   saveState();
 
   const wordsHtml = merged.map(x => {
@@ -886,6 +889,7 @@ function renderDictationResult(d, userText){
       playDictationSentence(d, n, sentences[n - 1], btn);
     });
   });
+  if (typeof maybeShowStreakCelebration === 'function') maybeShowStreakCelebration(); // 🔥 ao sair do resultado (2026-12-26)
 
   document.getElementById('dictation-check-btn').style.display = 'none';
   document.getElementById('dictation-retry-btn').style.display = 'inline-flex';

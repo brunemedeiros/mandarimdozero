@@ -21,3 +21,7 @@ paths:
 - **A Central de Ajuda nasce sempre nas duas línguas do site (pt-BR e en)**: artigo novo ou alterado sai com as duas versões no
   mesmo PR, então nunca falta o inglês. Exceção já decidida: Termos e Política só em português até o texto do advogado.
 - A faixa amarela "Central de Ajuda em construção..." aparece só nos artigos de Termos e Política.
+- **"Ir para [menu]"** (opção B da autora, 2026-12-15): novidade da professora com destino (`ir:` em `NOVIDADES_LISTA`, mapa `DESTINOS` em
+  `shared/novidades.js`) ganha um botão cheio da cor da marca com o NOME do menu ("Ir para Aulas"), só quando a janela abre fora daquela tela.
+  Na entrada do site (`Novidades.aoEntrar()`, chamada depois de carregar o progresso) a professora vê a novidade mais nova que não viu, uma por
+  entrada, nunca por cima de outra janela visível. Novidade nova da professora: dar um `ir` (destino novo entra em `DESTINOS`). Guarda: `tests/novidades/`.

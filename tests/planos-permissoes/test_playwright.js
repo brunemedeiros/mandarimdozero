@@ -75,7 +75,7 @@ async function openAs(page, kind, seedCount = 0){
           TRAIL_SKIP_PAYWALL_ENABLED = true; out.skip = trailSkipAllowed(); TRAIL_SKIP_PAYWALL_ENABLED = false; out.skipOff = trailSkipAllowed();
           out.challenges = challengesPremiumUnlocked();
           switchTab('conjugaison'); setConjMode('games');
-          const seal = () => ({ card: (document.querySelector('.cg-card .cg-premium') || {}).textContent, tab: (document.querySelector('[data-conj-games-seal]') || {}).textContent });
+          const seal = () => ({ card: (document.querySelector('.cg-game-card .cg-premium') || {}).textContent, tab: (document.querySelector('[data-conj-games-seal]') || {}).textContent });
           out.off = seal();
           CONJ_GAMES_PAYWALL_ENABLED = true; setConjMode('games'); out.on = seal(); out.locked = isConjGameLocked();
           CONJ_GAMES_PAYWALL_ENABLED = false; setConjMode('games');

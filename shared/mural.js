@@ -351,13 +351,17 @@ function wireMuralComposer(form, ctx, teacherId, reload){
   });
 }
 
-async function renderMuralFeed(board, ctx){
+// opts.antes (de movListaAntes, só depois de publicar um recado): a lista antiga fica à vista enquanto carrega e, ao chegar,
+// os recados que já estavam deslizam para dar lugar ao novo, que desce no topo (autora, 2026-12-24, opção A da prévia).
+async function renderMuralFeed(board, ctx, opts){
   const feed = board.querySelector('.mural-feed');
-  feed.innerHTML = loadingHTML(t('loading.mural'));
+  const antes = opts && opts.antes;
+  if (!antes) feed.innerHTML = loadingHTML(t('loading.mural'));
   const data = await muralRpc('mural_feed', { p_lang: APP_KEY, p_classroom_id: ctx.classroomId || null, p_student_id: ctx.role === 'teacher' ? (ctx.studentId || null) : null });
   if (data.error){ feed.innerHTML = `<p class="profile-empty-note">${escapeHTML(muralErrorText(data.error))}</p>`; return; }
   const posts = Array.isArray(data.posts) ? data.posts : [];
   feed.innerHTML = posts.length ? posts.map(p => muralPostHTML(p, ctx)).join('') : `<p class="profile-empty-note">${t('mural.empty')}</p>`;
+  if (antes && typeof movListaDepois === 'function') movListaDepois(feed, '.mural-post', 'data-post-id', antes, 'mov-item-novo');
   const reload = () => renderMuralFeed(board, ctx);
   if (data.is_teacher && data.classroom) MURAL_STATE.teacher.covers[data.classroom.id] = data.classroom.cover_color || null;
   const coverSlot = board.querySelector('.mc-cover-slot');
@@ -760,7 +764,15 @@ function wireMuralSide(side, ctx){
   }
 }
 
-function muralOpenFicha(id){
+// Atalhos do Mural que mexem em peças do painel (RB, ADMIN_CLASS_LOGS_STATE, STUDENT_VIEW): esperam o código do painel
+// chegar (shared/painel-carregador.js) antes de mexer nelas (P-166). Sem o carregador (versão antiga), roda na hora.
+function muralComPainel(fn){
+  if (typeof painelPronto !== 'function' || painelPronto() || typeof garantirPainel !== 'function') return fn();
+  garantirPainel().then((ok) => { if (ok) fn(); });
+}
+
+function muralOpenFicha(id){ muralComPainel(() => muralOpenFichaJa(id)); }
+function muralOpenFichaJa(id){
   switchTeacherPanelSection('students');
   // A ficha abre pelo vínculo; espera a lista de alunos carregar (até ~3 s).
   let tries = 0;
@@ -901,13 +913,17 @@ function wireMuralLinkBox(host, c){
         <input id="mural-link-${c.id}" class="profile-edit-input" readonly value="${escapeHTML(url)}"></div>
       <div class="tinv-link-actions">
         <button type="button" class="btn btn-primary tinv-small-btn" data-mural-link-copy>${t('tinvite.link.copy')}</button>
-        <a class="btn btn-secondary tinv-small-btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${t('tinvite.link.whatsapp')}</a>
+        <button type="button" class="btn btn-secondary tinv-small-btn" data-mural-link-share>${t('share.button')}</button>
         <button type="button" class="btn tinv-ghost tinv-small-btn" data-mural-link-reset>${t('tinvite.link.reset')}</button>
       </div>`;
     linkBox.querySelector('input').addEventListener('focus', (e) => e.target.select());
     linkBox.querySelector('[data-mural-link-copy]').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(url); showToast(t('tinvite.link.copied')); }
       catch (e) { const el = linkBox.querySelector('input'); el.focus(); el.select(); }
+    });
+    // Gaveta de compartilhar comum (shared/compartilhar.js, 2026-12-19).
+    linkBox.querySelector('[data-mural-link-share]').addEventListener('click', () => {
+      window.Compartilhar?.abrir({ url, texto: msg, titulo: t('mural.manage.link') + ': ' + c.name });
     });
     linkBox.querySelector('[data-mural-link-reset]').addEventListener('click', async () => {
       if (!confirm(t('tinvite.link.resetConfirm'))) return;
@@ -966,7 +982,11 @@ function mountMuralBoard(host, ctx, teacherId){
   cancel.type = 'button'; cancel.className = 'btn tinv-ghost mural-small-btn'; cancel.textContent = t('mural.cancel');
   cancel.addEventListener('click', collapse);
   wrap.querySelector('.mural-composer-bar').insertBefore(cancel, wrap.querySelector('.mural-publish'));
-  wireMuralComposer(wrap.querySelector('.mural-composer'), ctx, teacherId, () => { collapse(); renderMuralFeed(board, ctx); });
+  wireMuralComposer(wrap.querySelector('.mural-composer'), ctx, teacherId, () => {
+    collapse();
+    const antes = typeof movListaAntes === 'function' ? movListaAntes(board.querySelector('.mural-feed'), '.mural-post', 'data-post-id') : null;
+    renderMuralFeed(board, ctx, { antes });
+  });
   renderMuralFeed(board, ctx);
 }
 
@@ -1133,19 +1153,19 @@ async function renderMuralHome(wrap, classrooms, roster){
     </div>`;
   wrap.querySelectorAll('[data-mural-sel-go]').forEach(b => b.addEventListener('click', () => { st.sel = b.dataset.muralSelGo; renderTeacherMuralSection(); }));
   wrap.querySelectorAll('[data-mural-card-people]').forEach(b => b.addEventListener('click', () => { st.sel = b.dataset.muralCardPeople; st.focusPeople = true; renderTeacherMuralSection(); }));
-  wrap.querySelectorAll('[data-mural-card-lessons]').forEach(b => b.addEventListener('click', () => {
+  wrap.querySelectorAll('[data-mural-card-lessons]').forEach(b => b.addEventListener('click', () => muralComPainel(() => {
     const k = b.dataset.muralCardLessons;
     // Aluno: abre Aulas só com as aulas dele (o mesmo atalho da ficha). Turma: Aulas com todas.
     if (k.startsWith('s:') && typeof ADMIN_CLASS_LOGS_STATE !== 'undefined'){ ADMIN_CLASS_LOGS_STATE.studentIds = new Set([k.slice(2)]); ADMIN_CLASS_LOGS_STATE.fromFicha = true; }
     switchTeacherPanelSection('classlogs');
-  }));
-  wrap.querySelectorAll('[data-mural-card-review]').forEach(b => b.addEventListener('click', () => {
+  })));
+  wrap.querySelectorAll('[data-mural-card-review]').forEach(b => b.addEventListener('click', () => muralComPainel(() => {
     const k = b.dataset.muralCardReview;
     // Banco de Revisão já aberto no aluno do Banco ligado a esta conta/turma (review-bank.js lê RB.openFor).
     if (typeof RB !== 'undefined') RB.openFor = { lang: APP_KEY, ...(k.startsWith('c:') ? { classroomId: Number(k.slice(2)) } : { studentId: k.slice(2) }) };
     TEACHER_PANEL_STATE.cardsSub = 'bank';
     switchTeacherPanelSection('flashcards');
-  }));
+  })));
 }
 
 // ---------- Aluno ----------

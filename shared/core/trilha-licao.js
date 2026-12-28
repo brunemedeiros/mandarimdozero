@@ -499,13 +499,13 @@ function markUnitCompleted(unitId, scorePct, { skipToast = false } = {}){
   }
   addXP(25);
   registerStudyToday();
-  // Faltava aqui: quem completa um Ponto de verificação como a primeira
-  // atividade do dia nunca via nem a tela de sequência nem o pill do
-  // topbar atualizado -- o fluxo seguinte (Missões do dia -> Trilha) não
-  // chamava maybeShowStreakCelebration() em nenhum ponto.
   // Etapa 6: vindo da lição (skipToast = vai para a tela "Unidade concluída!"), a janela fica pendente e aparece
-  // depois do Continuar, de volta à trilha (showDeferredStreakCelebration); nos outros caminhos, aparece já.
-  if (!skipToast) maybeShowStreakCelebration();
+  // depois do Continuar, de volta à trilha (showDeferredStreakCelebration).
+  // Os outros caminhos também NÃO abrem a janela aqui (decisão da autora, 2026-12-26): o "Já sei?" do cartão da palavra
+  // nova, que pode concluir a unidade no MEIO da lição, deixa a janela pendente até a aluna sair da lição (Continuar
+  // final ou ✕, ambos chamam showDeferredStreakCelebration); o fim da Revisão (checkUnitCompletion) já chama
+  // maybeShowStreakCelebration() na própria tela de "Revisão concluída".
+  if (!skipToast) renderTopbarStats();
   if (typeof scorePct === 'number'){
     // Fase 6: estrelas retiradas do fluxo de UNIDADE -- STATE.daily.xp
     // (alimentado dentro de addXP()) já cobre o desafio diário equivalente

@@ -152,13 +152,15 @@ function maybeShowReviewReminder(){
 
 // Voltar para a aba (ou para a janela) reavalia: cobre quem deixa o site aberto de um dia para o outro.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') maybeShowReviewReminder();
+  if (document.visibilityState === 'visible'){ maybeShowReviewReminder(); updateAppIconCount(); }
 });
-window.addEventListener('focus', () => { maybeShowReviewReminder(); });
+window.addEventListener('focus', () => { maybeShowReviewReminder(); updateAppIconCount(); });
 
 function registerDailyReviewCard(){
   ensureDailyBucket();
   STATE.daily.reviewsDone += 1;
+  // Meta do dia (aba Metas): a revisão do dia vai para o registro do curso no banco (migration 186, shared/core/meta-diaria.js).
+  if (STATE.daily.reviewsDone === 1 && window.MetaDiaria) window.MetaDiaria.enviar({ revisao: true });
 }
 
 // Cartas que já estavam atrasadas (venceram antes de hoje, não só "due
@@ -386,6 +388,41 @@ function renderClassReviewCats(){
 // +N da aba Revisão do Aluno: o que a sessão entregaria hoje (mesma fila do "Estudar tudo").
 function classReviewTodayCount(category){
   return getStudyQueue(classReviewPool(category), { scope: 'due', newCardsLimit: STATE.studySettings.newCardsPerDay }).length;
+}
+
+// Número no ícone do site instalado (decisão da autora, 2026-12-15; docs/numero-no-icone-proposta.md): o total de cartões
+// da professora para hoje, o mesmo da faixa (classReviewTodayCount), aparece no ícone do site instalado (Badging API).
+// Com 0, o número some. Só depois de os cartões carregarem (antes disso daria 0 e apagaria um número certo). Com o site
+// fechado nada atualiza: o número fica o da última vez que o site foi aberto (limite aceito pela autora nesta etapa).
+// Navegador sem o recurso, site aberto sem instalar ou iPhone sem as notificações aceitas: o navegador ignora ou recusa,
+// sem erro para a aluna. Grátis para todas.
+let appIconCountTimer = null;
+function updateAppIconCount(){
+  if (typeof navigator === 'undefined' || typeof navigator.setAppBadge !== 'function') return;
+  if (typeof CARDS_READY_FOR_MISSIONS === 'undefined' || !CARDS_READY_FOR_MISSIONS) return;
+  // P-181: sem conta (saiu, ou modo convidado) não mexe no ícone: uma volta para a aba ou um salvamento atrasado depois de
+  // sair da conta regravaria o número de quem saiu (o SIGNED_OUT já apagou com clearAppIconCount).
+  if (typeof CURRENT_USER === 'undefined' || !CURRENT_USER) return;
+  // P-169: busca de cartões que falhou (sem internet, erro do servidor) daria 0 e apagaria um número certo; mesma trava
+  // das missões (swapImpossibleRevisaoMission em shared/core/estado-trilha-desafios.js).
+  if (typeof cardOriginsWithFailedFetch === 'function' && cardOriginsWithFailedFetch().length) return;
+  let n = 0;
+  try { n = classReviewTodayCount(); } catch (e) { return; }
+  const done = n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge();
+  if (done && typeof done.catch === 'function') done.catch(() => {});
+}
+// Depois de cada salvamento (cartão revisado, aula, etc.): espera um pouco para juntar várias notas seguidas numa conta só.
+function scheduleAppIconCount(){
+  if (appIconCountTimer) clearTimeout(appIconCountTimer);
+  appIconCountTimer = setTimeout(() => { appIconCountTimer = null; updateAppIconCount(); }, 800);
+}
+function clearAppIconCount(){
+  // P-170: cancela a atualização agendada por um salvamento logo antes de sair da conta; senão ela regravaria o número
+  // de quem saiu.
+  if (appIconCountTimer){ clearTimeout(appIconCountTimer); appIconCountTimer = null; }
+  if (typeof navigator === 'undefined' || typeof navigator.clearAppBadge !== 'function') return;
+  const done = navigator.clearAppBadge();
+  if (done && typeof done.catch === 'function') done.catch(() => {});
 }
 
 // Abre a sessão de Flashcard com o escopo "cartões da professora". Mesmo motor
@@ -635,12 +672,11 @@ function renderReviewModeSelect(){
     const oldLink = document.getElementById('class-import-link');
     if (oldLink) oldLink.remove();
     const banner = buildClassReviewBanner('review');
-    if (banner){
-      banner.id = 'class-review-banner'; widgetEl.parentNode.insertBefore(banner, widgetEl);
-      // "Trazer meu progresso" (shared/progresso-trazer.js): link pequeno sob a faixa.
-      const imp = typeof buildBankProgressLink === 'function' ? buildBankProgressLink() : null;
-      if (imp) banner.parentNode.insertBefore(imp, banner.nextSibling);
-    }
+    if (banner){ banner.id = 'class-review-banner'; widgetEl.parentNode.insertBefore(banner, widgetEl); }
+    // "Trazer meu progresso" (shared/progresso-trazer.js): link pequeno sob a faixa. P-077: aparece também quando a faixa some
+    // (0 cartões da professora hoje); nesse caso fica logo acima do resumo de hoje.
+    const imp = typeof buildBankProgressLink === 'function' ? buildBankProgressLink() : null;
+    if (imp) widgetEl.parentNode.insertBefore(imp, banner ? banner.nextSibling : widgetEl);
   }
   // Navegador de Decks (shared/deck-browser.js): tabela Deck | Novo | Aprendendo | Revisar.
   if (typeof renderReviewDeckTable === 'function') renderReviewDeckTable();
@@ -937,7 +973,7 @@ function regradeReviewEntry(idx, newGrade){
     if (at >= STATE.reviewIndex) q.splice(at, 1);
     e.requeued = false;
     if (STATE.reviewRequeued) delete STATE.reviewRequeued[card.id];
-  } else if (!e.requeued && newGrade === 0 && q.length - STATE.reviewIndex >= 3 && !(STATE.reviewRequeued && STATE.reviewRequeued[card.id])){
+  } else if (!e.requeued && newGrade === 0 && q.length - STATE.reviewIndex >= 3 && !(STATE.reviewRequeued && STATE.reviewRequeued[card.id]) && matchesReviewOriginFilter(card)){ // P-148: cartão de outra categoria (fila anterior) não entra no fim desta fila
     q.push(card);
     e.requeued = true;
     if (!STATE.reviewRequeued) STATE.reviewRequeued = {};

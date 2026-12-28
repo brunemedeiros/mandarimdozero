@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # Etapa 5 (116): monta um Postgres LOCAL com as migrations reais 001..115, aplica a 116 duas vezes (idempotência)
 # e roda tests/planos-permissoes/test_116.sql. Nunca toca Staging nem produção. Uso: bash tests/planos-permissoes/run.sh
 set -e

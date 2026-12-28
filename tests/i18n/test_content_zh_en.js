@@ -48,6 +48,15 @@ const snap = (page) => page.evaluate(() => JSON.stringify([UNITS, LEVELS, STORIE
   check('en: pergunta/opções', r.sq.options.length === 4 && typeof r.sq.correctIndex === 'number' && /[A-Za-z]/.test(r.sq.prompt));
   check('en: hanzi traduzido, caractere/pinyin intactos', r.h1.char === '好' && r.h1.pinyin === 'hǎo' && /good/i.test(r.h1.meaning) && /[A-Za-z]/.test(r.h1.mnemonic), r.h1);
   check('en: cartões (vocab e hanzi) com texto em inglês, FSRS intacto', /hello|hi/i.test(r.card.back_trans) && r.card.state === 'new' && /good/i.test(r.hc.meaning) && r.hc.radicals[0].m !== '', [r.card.back_trans, r.hc.meaning]);
+  // O que a Revisão MOSTRA (Fields pela resolveCardContentView), não o campo antigo `back_trans` (2026-12-19: o site em
+  // inglês mostrava "olá" no verso do cartão da trilha). Hanzi e pinyin ficam; só a tradução muda.
+  const vis = await en.page.evaluate(() => {
+    const v = (id) => { const c = STATE.cards.find(x => x.id === id); return c ? resolveCardContentView(c) : null; };
+    const ph = STATE.cards.find(x => x.origin === 'study' && x.phraseIdx != null && x.unitId === 1);
+    return { a: v('u1-v0'), ph: ph ? resolveCardContentView(ph) : null };
+  });
+  check('en: Revisão mostra 你好 / nǐ hǎo com a tradução em inglês', vis.a && vis.a.front.text === '你好' && /hello|hi/i.test(vis.a.back.text) && !/olá/i.test(vis.a.back.text), vis.a);
+  check('en: cartão "Na frase" do chinês com a tradução em inglês', !!vis.ph && /[A-Za-z]/.test(vis.ph.back.text) && !/[ãõçáéíóúâêô]/i.test(vis.ph.back.text) && !/Olá|Oi[!,]/.test(vis.ph.back.text), vis.ph);
   check('en: todas as 18 unidades têm overlay', r.untr.length === 0, r.untr);
   await en.page.evaluate(() => openUnitDetail(1));
   check('en: tela da unidade em inglês', await en.page.evaluate(() => document.getElementById('ud-title').textContent !== 'Cumprimentar e se despedir'));
@@ -77,6 +86,8 @@ const snap = (page) => page.evaluate(() => JSON.stringify([UNITS, LEVELS, STORIE
   await en.page.evaluate(() => setUiLang('pt-BR'));
   await en.page.waitForFunction(() => UNITS[0].title === 'Cumprimentar e se despedir', null, { timeout: 8000 });
   check('volta pt-BR restaura unidades, níveis, histórias e hanzi byte a byte', await snap(en.page) === ptSnap);
+  const volta = await en.page.evaluate(() => resolveCardContentView(STATE.cards.find(x => x.id === 'u1-v0')).back.text);
+  check('volta pt-BR: Revisão mostra o português de novo', /olá/i.test(volta), volta);
   check('en: sem erros', en.errors.length === 0, en.errors);
   await browser.close(); server.close();
   console.log(`${passed} ok, ${failed} falhas`); process.exit(failed ? 1 : 0);

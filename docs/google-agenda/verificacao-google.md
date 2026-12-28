@@ -4,7 +4,8 @@ Projeto do Google Cloud: **Prof Brune Agenda**. Escopo pedido: `calendar.readonl
 
 **Estado (2026-10-26):** passos 1 a 5 feitos (domínio verificado no Search Console, endereços e domínios do supabase.co
 tirados, app publicado, marca verificada e aparecendo para os usuários em 2026-10-25). **Pendente (a autora deixou para
-depois): passo 6**, verificação do escopo com o vídeo (roteiro abaixo). Até lá, a tela do Google mostra o aviso laranja
+depois): passo 6**, verificação do escopo com o vídeo (roteiro abaixo; desde 2026-12-15 a proposta é gravação real curta +
+motion feito por prompt por cima, seção "Proposta" abaixo). Até lá, a tela do Google mostra o aviso laranja
 "não verificado", mas a conexão funciona e não vence.
 
 Dois avisos diferentes na tela do Google:
@@ -51,6 +52,37 @@ Clipchamp; Mac Cmd+Shift+5), evento de teste "Test lesson" na agenda Trabalho. N
 Enviar: YouTube **Não listado** > Google Auth Platform > Acesso a dados (conferir `.../auth/calendar.readonly` nos
 escopos sensíveis) > Central de verificação > "Prepare for verification" > justificativa (abaixo) + link do vídeo > enviar.
 A resposta chega em `brunemed1310@gmail.com`.
+
+## Proposta: vídeo com motion feito por prompt (autora, 2026-12-15)
+
+O Google pede no vídeo o fluxo REAL: a tela de permissão do Google com o nome do app, o escopo e o `client_id` na barra de
+endereço. Um vídeo todo animado (simulado) costuma ser recusado. Por isso a proposta é **híbrida**:
+
+1. **Gravação real, crua e curta (~2 min)**, sem falar nada: os 7 passos do roteiro acima, gravados de uma vez no Chrome
+   (site em inglês, tela do Google em English). Pode errar e repetir: os cortes saem na edição.
+2. **Motion por prompt por cima**, no mesmo estilo visual da marca:
+   - abertura (4 s): logo + "Idiomas com Prof. Brune · Google Calendar connection (read-only)";
+   - legendas em inglês em cada passo (texto abaixo), setas e **zoom** no `client_id`, no nome do app e na linha do escopo
+     `calendar.readonly`;
+   - fechamento (4 s): "We only read the calendars the teacher selects. We never create, edit or delete events."
+3. **Montagem**: skill `copiar-edicao` (cortes, zoom, legenda, cenas animadas) ou Canva; exportar em MP4 e subir no YouTube
+   como **Não listado**.
+
+Legendas (uma por passo do roteiro): 1 "Public page explains the optional Google Calendar connection." 2 "Teachers see it is a
+one-way, read-only sync." 3 "Google consent screen: app name, the client ID in the URL and the calendar.readonly scope."
+4 "Connected: the teacher picks which calendars to read." 5 "Lessons appear on the site with Google's date and time (locked)."
+6 "Moving the event in Google updates the lesson time on the site." 7 "The teacher can disconnect at any time."
+
+Prompt para o motion (colar na ferramenta): "Motion graphics overlay for a 2-minute screen recording of a web app. Brand: warm
+off-white background #FBF6EE, magenta #C23FA3, rounded font (Nunito), friendly and clean. Create: a 4-second intro card with the
+title 'Idiomas com Prof. Brune' and subtitle 'Google Calendar connection (read-only)'; lower-third English captions that fade in
+for each step; animated arrows and smooth zoom-ins that highlight (a) the client_id in the browser address bar, (b) the app name
+and (c) the 'calendar.readonly' permission line on the Google consent screen; a 4-second outro card: 'We only read the calendars
+the teacher selects. We never create, edit or delete events.' No voice-over, no music required, nothing covers the consent
+screen text."
+
+O que só a autora pode fazer: a gravação real (precisa da conta Google dela logada) e o envio na Central de verificação.
+O Claude prepara as legendas, o prompt, a edição (com o vídeo cru em mãos) e confere o vídeo final contra este roteiro.
 
 ## Justificativa do escopo (colar)
 

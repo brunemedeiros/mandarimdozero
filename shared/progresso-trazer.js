@@ -50,24 +50,27 @@ function bankProgressDecode(text, nowMs){
 }
 
 // Casa o código com os cartões da aluna. bankItems = retorno da get_my_bank_item_keys; cards = STATE.cards.
+// serverHistory (P-137) = Set dos ids de cartão que já têm histórico NO SERVIDOR (retorno do bankProgressReload); cartão com histórico na tela OU no servidor não é sobrescrito.
 // { total, enter:[{card,entry}], learning, has, missing }
-function bankProgressPlan(entries, bankItems, cards){
+function bankProgressPlan(entries, bankItems, cards, serverHistory){
   const byKey = {}, byHash = {};
   (bankItems || []).forEach(b => {
     if (b.import_key) byKey[b.import_key] = b;
     byHash[bankProgressHash(b.question, b.answer)] = b;
   });
   const cardOf = id => (cards || []).find(c => c.origin === 'teacher' && String(c.rowId) === String(id) && !String(c.id).endsWith('-b')) || null;
-  const plan = { total: (entries || []).length, enter: [], learning: 0, has: 0, missing: 0 };
+  const plan = { total: (entries || []).length, enter: [], learning: 0, has: 0, missing: 0, matched: [] };
   const used = new Set();
   (entries || []).forEach(e => {
     const b = byKey[e.k] || (e.h && byHash[e.h]) || null;
     const card = b ? cardOf(b.teacher_flashcard_id) : null;
     if (!card || used.has(card.id)){ plan.missing += 1; return; }
     used.add(card.id);
+    if (e.seen > 0) plan.matched.push({ card, seen: e.seen }); // 185: o estudo anterior conta mesmo quando o cartão já tinha histórico ou está na caixa 0
     // Histórico que veio só da AULA (cartão nascido com o progresso do item, migration 168): não é estudo no site; vale o mais recente.
     const seededOnly = !!card.bankSeed && typeof bankCardHasSiteHistory === 'function' && !bankCardHasSiteHistory(card);
-    const hasHistory = !seededOnly && ((card.reps || 0) > 0 || (card.state && card.state !== 'new') || !!card.lastReview);
+    const onServer = !!(serverHistory && serverHistory.has(card.id));
+    const hasHistory = onServer || (!seededOnly && ((card.reps || 0) > 0 || (card.state && card.state !== 'new') || !!card.lastReview));
     if (hasHistory){ plan.has += 1; return; }
     if (e.box < 1){ if (seededOnly) plan.has += 1; else plan.learning += 1; return; }
     if (seededOnly && !(bankProgressHomeLastReview(e) > (card.lastReview || 0))){ plan.has += 1; return; }
@@ -92,6 +95,23 @@ function bankProgressSeed(card, entry, nowMs){
   Object.assign(card, { state: 'review', stability: days, difficulty: 5, lastReview: due - days * BANK_PROGRESS_DAY_MS, due, reps: entry.box, lapses: 0, fsrsReps: entry.box, fsrsLapses: 0, fsrsMigrated: true, interval: days });
   if (card.bankSeed) card.bankSeed = null; // o progresso de casa (mais recente) substituiu o que tinha vindo da aula
   return card;
+}
+
+// 185: manda ao Banco quantas vezes a aluna viu cada item ANTES de trazer (tabela própria; não vira resposta nem mexe no agendamento).
+// P-190: só roda depois do clique em "Trazer" (a janela avisa que a professora vê esse número); a conferência sozinha nunca envia.
+async function bankProgressSendSeen(plan){
+  try {
+    const items = ((plan && plan.matched) || []).filter(x => x.card && x.card.rowId != null).map(x => ({ card_id: Number(x.card.rowId), seen: x.seen }));
+    if (!items.length || typeof supabaseClient === 'undefined') return 0;
+    // P-197: a função aceita até 500 itens por chamada; o resto vai em lotes (colar de novo não soma, então repetir é seguro).
+    let total = 0;
+    for (let k = 0; k < items.length; k += 500){
+      const { data, error } = await supabaseClient.rpc('log_my_bank_brought', { p_items: items.slice(k, k + 500) });
+      if (error) break;
+      total += data || 0;
+    }
+    return total;
+  } catch (e) { return 0; }
 }
 
 // ---------- Tela ----------
@@ -145,21 +165,37 @@ function bankProgressStep1(msg){
     if (!dec.ok){ bankProgressStep1(t(dec.error === 'expired' ? 'progImp.errExpired' : 'progImp.errInvalid')); return; }
     if (!dec.entries.length){ bankProgressStep1(t('progImp.errEmpty')); return; }
     const btn = box.querySelector('[data-a="check"]'); btn.disabled = true;
-    // P-075: a aba pode estar velha (estudo no celular depois que ela abriu): relê o progresso salvo ANTES de montar o plano.
-    const fresh = await bankProgressReload();
+    // P-075/P-137: a aba pode estar velha (estudo no celular depois que ela abriu): LÊ o progresso salvo ANTES de montar o plano, sem mexer no STATE.
+    const serverHistory = await bankProgressReload();
     const { data, error } = await supabaseClient.rpc('get_my_bank_item_keys', { p_language_app_key: APP_KEY });
-    if (!fresh || error || !Array.isArray(data)){ bankProgressStep1(t('progImp.errNetwork')); return; }
-    bankProgressStep2(bankProgressPlan(dec.entries, data, STATE.cards), dec.entries, data);
+    if (!serverHistory || error || !Array.isArray(data)){ bankProgressStep1(t('progImp.errNetwork')); return; }
+    bankProgressStep2(bankProgressPlan(dec.entries, data, STATE.cards, serverHistory), dec.entries, data);
   });
 }
 
-// Relê o progresso do servidor para o STATE (mesma leitura do boot). Falso se não conseguiu confirmar a leitura.
+// P-137: só LÊ a linha de progress do servidor (não chama loadState e não toca no STATE, para não apagar resposta que ainda não foi salva).
+// Devolve o Set dos ids de cartão com histórico no servidor (state diferente de new ou reps > 0), ou null se a leitura falhar.
 async function bankProgressReload(){
   try {
-    if (typeof loadState !== 'function') return false;
-    await loadState();
-    return typeof progressLoadedOk === 'undefined' ? true : !!progressLoadedOk;
-  } catch (e) { return false; }
+    const { data, error } = await supabaseClient.from('progress').select('data').eq('user_id', CURRENT_USER.id).maybeSingle();
+    if (error || !data || !data.data) return null;
+    const key = progressBlockKey(data.data);
+    let block = data.data[key];
+    // P-173: a memória dos cartões da professora e próprios mora também em _lang[APP_KEY] (shared/lang-card-memory.js); o histórico do servidor
+    // é a cópia de mais histórico entre _lang e os blocos do idioma, a mesma que o loadState usa. Sem isso, estudo feito em outro curso do idioma passava batido.
+    if (typeof LangCardMemory !== 'undefined' && LangCardMemory.blockForLoad){
+      try { block = LangCardMemory.blockForLoad(data.data, APP_KEY, key) || block; } catch (e) { /* fica com o bloco puro */ }
+    }
+    const set = new Set();
+    ((block && block.cards) || []).forEach(c => {
+      if (!c) return;
+      // P-172: cartão que só tem o progresso vindo da AULA (bankSeed, sem estudo no site) não é "histórico do servidor": vale a regra seededOnly
+      // do plano (o progresso de casa mais novo entra por cima).
+      if (c.bankSeed && typeof bankCardHasSiteHistory === 'function' && !bankCardHasSiteHistory(c)) return;
+      if ((c.state && c.state !== 'new') || (c.reps || 0) > 0) set.add(c.id);
+    });
+    return set;
+  } catch (e) { return null; }
 }
 
 // Confere NO SERVIDOR que os cartões semeados foram gravados (o saveState não devolve resultado).
@@ -185,16 +221,24 @@ function bankProgressStep2(plan, entries, bankItems){
   const go = box.querySelector('[data-a="go"]');
   if (go) go.addEventListener('click', async () => {
     go.disabled = true;
-    // P-075: relê de novo e refaz o plano na hora de gravar; quem já tem histórico (aba velha) fica de fora.
-    if (!(await bankProgressReload())){ bankProgressStep1(t('progImp.errNetwork')); return; }
-    const finalPlan = bankProgressPlan(entries, bankItems, STATE.cards);
+    // P-075/P-137: lê de novo e refaz o plano na hora de gravar; quem já tem histórico na tela ou no servidor (aba velha) fica de fora.
+    const serverHistory = await bankProgressReload();
+    if (!serverHistory){ bankProgressStep1(t('progImp.errNetwork')); return; }
+    const finalPlan = bankProgressPlan(entries, bankItems, STATE.cards, serverHistory);
     if (!finalPlan.enter.length){ bankProgressStep2(finalPlan, entries, bankItems); return; }
+    // P-193: o progresso de casa troca o que veio da AULA (bankSeed vira null); guarda uma cópia para devolver se a gravação não for confirmada.
+    const fromClass = finalPlan.enter.filter(x => x.card.bankSeed).map(x => ({ card: x.card, snap: Object.assign({}, x.card) }));
     finalPlan.enter.forEach(x => bankProgressSeed(x.card, x.entry));
-    try { await saveState(); } catch (e) { /* confere abaixo */ }
+    // P-173: `semRecarregar` impede que a recusa por campo vitalício (aba velha) dispare o loadState(), que apagaria o STATE da tela.
+    try { await saveState({ semRecarregar: true }); } catch (e) { /* confere abaixo */ }
     // P-074: só diz "Pronto" e marca a data com a gravação confirmada no servidor.
-    if (!(await bankProgressVerifySaved(finalPlan))){ bankProgressStep1(t('progImp.errSave')); return; }
+    if (!(await bankProgressVerifySaved(finalPlan))){
+      fromClass.forEach(b => { Object.keys(b.card).forEach(k => { if (!(k in b.snap)) delete b.card[k]; }); Object.assign(b.card, b.snap); });
+      bankProgressStep1(t('progImp.errSave')); return;
+    }
     bankProgressMarkImported();
     if (typeof renderReviewModeSelect === 'function') { try { renderReviewModeSelect(); } catch (e) {} }
+    bankProgressSendSeen(finalPlan); // 185: sem esperar; falha não trava o "Pronto" (colar o código de novo reenvia, a gravação não soma)
     bankProgressStep3(finalPlan);
   });
 }

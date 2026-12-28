@@ -1821,6 +1821,9 @@ function renderHanziReviewView(){
       sub: tp('zh.hanzi.sessionReviewed', STATE.hanziReviewQueue.length === 1 ? 1 : 2, { n: STATE.hanziReviewQueue.length }),
       actions: [{ id: 'hanzi-review-again', label: t('zh.hanzi.backToLessons') }] });
     document.getElementById('hanzi-review-again').addEventListener('click', () => {
+      // Igual ao "Voltar" do topo (hanzi-review-back-btn): esconde a sessão. Antes a caixa "Sessão concluída" ficava na tela junto da
+      // lista de lições, e a janela da sequência (que espera o resultado sair da tela, 2026-12-26) nunca aparecia.
+      document.getElementById('hanzi-review-wrap').style.display = 'none';
       renderHanziLessonsGrid();
     });
     renderProgressView();
@@ -2189,10 +2192,14 @@ function renderHanziWriteCard(char, contentEl, nextBtn){
 
   const feedbackEl = document.getElementById('hanzi-write-feedback');
 
+  // Tamanho do desenho = tamanho do quadro na tela (220px no computador, 180px no celular, `.hanzi-write-target` em
+  // zh/index.html). Antes era 220px fixo e, no celular, o guia passava da borda do quadro (2026-12-19).
+  const writeTarget = document.getElementById('hanzi-write-target');
+  const writeSize = (writeTarget && writeTarget.clientWidth) || 220;
   const writer = HanziWriter.create('hanzi-write-target', char.char, {
-    width: 220,
-    height: 220,
-    padding: 14,
+    width: writeSize,
+    height: writeSize,
+    padding: Math.round(writeSize * 14 / 220),
     showOutline: true,
     strokeColor: '#8E1915',
     outlineColor: '#E2CFA6',
@@ -2201,6 +2208,19 @@ function renderHanziWriteCard(char, contentEl, nextBtn){
     highlightColor: '#D4A017'
   });
   HANZI_STUDY_STATE.writerInstance = writer;
+  // O quadro muda de tamanho sem recriar a tela (girar o celular, janela do computador cruzando os 560px; P-209, 2026-12-22):
+  // updateDimensions do Hanzi Writer redesenha no tamanho novo SEM perder os traços já feitos no quiz.
+  if (writeTarget && typeof ResizeObserver === 'function' && typeof writer.updateDimensions === 'function'){
+    let lastSize = writeSize;
+    const resizeObs = new ResizeObserver(() => {
+      if (!writeTarget.isConnected || HANZI_STUDY_STATE.writerInstance !== writer){ resizeObs.disconnect(); return; }
+      const size = writeTarget.clientWidth;
+      if (!size || size === lastSize) return;
+      lastSize = size;
+      writer.updateDimensions({ width: size, height: size, padding: Math.round(size * 14 / 220) });
+    });
+    resizeObs.observe(writeTarget);
+  }
 
   // showHintAfterMisses: comportamento NATIVO do Hanzi Writer — depois de
   // errar o mesmo traço esse número de vezes, ele mesmo destaca o traço

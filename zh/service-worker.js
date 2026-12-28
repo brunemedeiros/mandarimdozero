@@ -33,6 +33,7 @@ const PRECACHE_URLS = [
   './icons/icon-512.png',
   './icons/icon-192-maskable.png',
   './icons/icon-512-maskable.png',
+  './icons/favicon-48.png',
   './icons/favicon-32.png',
   './icons/favicon-16.png',
   './logo/ativo1-lockup.svg',
@@ -41,7 +42,7 @@ const PRECACHE_URLS = [
 
 // Lista dos arquivos do painel (shared/painel-arquivos.js). Se não vier, nada é pulado (como antes).
 try { importScripts('../shared/painel-arquivos.js'); } catch (e) {}
-const PAINEL_URLS = new Set((self.ARQUIVOS_PAINEL || []).map((n) => new URL('../shared/' + n + '.js', self.location.href).href));
+const PAINEL_URLS = new Set((self.ARQUIVOS_PAINEL || []).concat(self.ARQUIVOS_SOB_DEMANDA || []).map((n) => new URL('../shared/' + n + '.js', self.location.href).href));
 const ePainel = (u) => PAINEL_URLS.has(String(u).split(/[?#]/)[0]);
 
 self.addEventListener('install', (event) => {
@@ -161,7 +162,12 @@ self.addEventListener('notificationclick', (event) => {
   const actionTab = event.notification.data?.actionTab || null;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
-      const existing = clients.find((c) => c.url.includes(self.location.pathname.replace('service-worker.js', 'index.html')));
+      // Casa pela pasta do site (scope = ".../fr/"): aceita "/fr/" e "/fr/index.html", com ou sem ? e #. Antes procurava
+      // "/fr/index.html" no endereço e nunca achava a aba do app instalado (abre em "/fr/", start_url do manifest.json).
+      // Teste: tests/pwa-cache/test_clique_notificacao_playwright.js.
+      const scope = self.registration.scope;
+      const doSite = (c) => { const u = c.url.split(/[?#]/)[0]; return u === scope || u === scope + 'index.html'; };
+      const existing = clients.find(doSite);
       if (existing){
         if (actionTab) existing.postMessage({ type: 'notification-click', actionTab });
         return existing.focus();

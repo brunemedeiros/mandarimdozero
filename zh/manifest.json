@@ -1,7 +1,7 @@
 {
   "name": "Chinês com Prof. Brune",
   "short_name": "Chinês",
-  "description": "Aprenda chinês (mandarim) com Prof. Brune",
+  "description": "Aprenda chinês (mandarim) com hanzi, pinyin, áudio e revisão na hora certa. Crie sua conta grátis.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

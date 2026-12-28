@@ -31,3 +31,25 @@ a amizade com pedido e aceite, o convite por link (`?amigo=usuario`) e a busca p
   instalado na tela inicial.
 - Ícones: a troca geral para o Fluent Emoji (`docs/icones-fluent.md`) deve acontecer antes, para as telas das lojas já
   saírem com os ícones novos.
+
+## Widget na tela inicial do celular (ideia da autora, 2026-12-15)
+
+Ideia: um widget no celular das alunas mostrando a sequência (🔥) ou quantos cartões da professora há para revisar hoje.
+**Em espera: decidir só depois da recontagem de 26/12** (quantas alunas usam o site no celular e ativaram as notificações;
+na contagem de 10/12, nenhuma aluna tinha ativado e as que fizeram lições usaram o computador).
+
+Por que não dá hoje: iPhone e Android só aceitam widget de app instalado pela loja; o site instalado na tela inicial (PWA)
+não pode ter widget. O que seria preciso:
+
+1. App de loja embrulhando o site (Capacitor é o caminho que reaproveita o site).
+2. Dois widgets escritos à parte, fora do código do site: Swift (WidgetKit) no iPhone e Kotlin no Android.
+3. Uma função pequena no servidor que devolva só os dois números (sequência e cartões da professora para hoje), e o login
+   da aluna repassado do app para o widget.
+4. Aceitar que o widget não atualiza na hora: o iPhone limita quantas vezes por dia ele se atualiza.
+5. Custos: conta da Apple (US$ 99 por ano, sem opção grátis) e Google Play (US$ 25 uma vez). O app do iPhone precisa de um
+   Mac para ser montado; opção grátis: as máquinas Mac do GitHub Actions, que não cobram em repositório público.
+6. A Apple costuma recusar app que é "só um site embrulhado"; widget e push nativo ajudam a passar.
+7. Decidir Grátis x Premium.
+
+O que entrou antes, no lugar do widget: o número de cartões da professora para hoje no ícone do site instalado (Badging API,
+`navigator.setAppBadge`), grátis para todas; ver `docs/numero-no-icone-proposta.md`.

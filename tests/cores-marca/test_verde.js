@@ -8,7 +8,7 @@ const PECAS = [
   ['check da unidade', '<span class="unit-skill-check" id="t-ok">✓</span>'],
   ['check do módulo (só fr)', '<span class="module-skill-check" id="t-ok">✓</span>', 'fr'],
   ['bolinha de lição feita', '<span class="ub-lesson-dot done" id="t-ok">✓</span>'],
-  ['dia da sequência', '<div class="streak-day-item done"><div class="streak-day-circle" id="t-ok">✓</div></div>'],
+  ['dia da sequência (✓ estudou fora da sequência atual, 2026-12-24)', '<div class="streak-day-item is-check done"><div class="streak-day-circle" id="t-ok">✓</div></div>'],
   ['check da semana', '<span class="week-check is-done" id="t-ok">✓</span>'],
 ];
 (async () => {

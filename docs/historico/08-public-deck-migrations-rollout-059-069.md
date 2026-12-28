@@ -773,3 +773,97 @@ Número 086 já usado por outras conversas (`086_friends_streak_milestones_and_c
   conferindo de novo no DELETE que estavam vazias; a da Bea de 17/11 (com algo registrado) ficou.
 - Rachel 10/12 (duas aulas no mesmo dia; a autora apagou no Notion a linha vazia "Aula 11 -"): a linha ficou descartada, a aula vazia que vinha do Google
   saiu e a aula da "Leçon 3" (com presença) passou a ser a ligada ao evento do Google.
+
+## 183_alunos_conflito_e_gcal_ordem (revisão diária de 2026-12-14: P-140, P-141, P-149)
+
+- P-140: o aviso "convite aceito por X, que já tem outra ficha" (181) aparecia também depois de uma ligação certa seguida de "Desvincular".
+  `teacher_roster` agora só devolve `invite_conflict` se quem usou o link está ligado a OUTRA ficha da mesma professora e idioma, e manda
+  junto essa ficha (`other_id`, `other_name`).
+- P-141: na aba Alunos > Ainda sem conta, o aviso diz qual é a outra ficha e tem "Juntar com “...”" (`merge_review_bank_students`, 145: a
+  ficha sem conta passa para a ficha com a conta, nada se perde) e "Não é a mesma pessoa" (RPC nova `teacher_invite_conflict_dismiss`, só a
+  dona da ficha com a permissão do Banco; esquece quem usou o link).
+- P-149: `gcal_ingest` percorre os eventos na ordem do id (a trava por evento da 181 dura o lote todo; mesma ordem = sem travamento mútuo
+  entre a rotina e o "Sincronizar agora").
+- Base conferida igual (hash sem comentários) no arquivo (120 e 181), no Staging e na produção antes de aplicar; depois, igual nos três.
+- Teste local `test_183` 7/7; `tests/aulas-presenca/run.sh` inteiro sem falhas (e agora termina com erro se houver "FALHOU": P-153).
+- Staging `20261215182939`; produção `20261215183016` (2026-12-15, autorizada: "Pode fazer" e "Pode consertar"). Nenhum dado muda.
+
+## 184_gcal_ordem_juntar_aulas_apagar (revisão diária de 2026-12-16: P-174, P-175, P-161, P-162)
+
+- P-174: `gcal_retry_waiting` relê os eventos na ordem do id (como o `gcal_ingest` da 183); a Edge Function `google-calendar` passa a
+  conferir o retorno da releitura (erro vai para `gcal_set_error` e para a resposta). A função só muda na produção com novo deploy (pendente).
+- P-175: `merge_review_bank_students` leva as aulas guardadas da ficha que sai (`teacher_class_logs.bank_student_id`, ligação restrict da 138)
+  para a ficha que fica; antes o "Juntar" falhava com erro de chave. Ensaio e retorno contam `lessons_moved`. A tela mostra o motivo quando
+  o juntar falha e relê o Google Agenda e o Notion depois de juntar (`teacher_refresh_waiting`).
+- P-161: "Apagar a aula" recusa (`other_copy_active`) se o mesmo evento continua em outra agenda que o site lê.
+- P-162: comentário de aluna no aviso da aula no Mural pede confirmação (a pergunta diz quantos); ao apagar, o aviso sai junto com os comentários.
+- Base conferida igual (hash sem comentários) no arquivo (118, 176, 182), no Staging e na produção. Teste local `test_184` 8/8 (o caso do
+  P-175 reproduz o erro real sem a 184); `run.sh` inteiro sem falhas. Staging `20261217134039`, igual ao banco local depois de aplicar.
+  Produção: autorizada em 2026-12-17 ("Pode fazer tudo"), mas o pedido de aprovação da ferramenta expirou (duas tentativas, nada aplicado,
+  conferido por hash); aplicada pela autora no SQL Editor em 2026-12-17 com `docs/rollout-sql/2026-12-17-184-e-aviso-62.sql` (sem linha em
+  `schema_migrations`, como toda migration pelo SQL Editor). Conferido depois: as 3 funções com o mesmo hash do Staging e do banco local,
+  `anon` sem acesso, e o aviso 62 do Mural apagado (sem comentários).
+- `google-calendar` **v8** na produção e v11 no Staging (2026-12-17): shim fixado no commit `2bea2fb0` (merge do PR #713); voltar atrás = v7
+  (arquivos inteiros do commit `9d300f9f`). Sem login responde 401 e o callback sem state 400, como antes.
+- P-163 (conferido na produção em 2026-12-17, só leitura): a linha 643 do Notion é a "Aula 11 -" (página apagada no Notion em 10/12) e está
+  descartada; a aula 1222 ("Leçon 3", com presença) continua ligada à linha 644 e ao evento 3325 do Google; a 731 não existe mais.
+  Sobrou o aviso 62 do Mural, da aula 731 (sem comentários, escondido porque a aula não existe); a 1222 tem o próprio aviso. Com a 184,
+  apagar uma aula leva o aviso junto.
+
+
+## 186_daily_goal_days (aba Metas, "Minha jornada de aprendizado": registro do dia e semana 7/7 por curso, 2026-12-24)
+
+- Plano v3 aprovado pela autora em 2026-12-23: `docs/metas-jornada-plano.md` (seções 3, 7, 12 e 13). Arquivo `shared/supabase_migrations/186_daily_goal_days.sql`
+  (md5 `013b23f5e72ae32e647ab9ae4da09fab`, igual ao testado no Postgres local); desfazer: `186_daily_goal_days_rollback.sql` (tem DROP: SQL Editor; NÃO aplicado).
+- Cria `daily_goal_days` e `goal_week_celebrations` (RLS ligada, só leitura das próprias linhas, ninguém grava direto) e as funções
+  `record_daily_goal` e `claim_goal_week` (`security definer`, `search_path = public, pg_temp`, só `authenticated`; `anon` não executa).
+- **Staging**: autorizada pela autora em 2026-12-24 ("exclusivamente no ambiente Staging"); aplicada pelo MCP, versão `20261224023724`.
+  Antes: a última era a 185 e nenhum objeto com esses nomes existia (79 tabelas, 337 funções); depois: 81 e 339.
+  Testes no Staging: `test_daily_goal.sql` 15/15 (versão que termina com RAISE, nada gravado; a 1ª rodada deu 14/15 por erro DO TESTE:
+  o B7 limpava só `request.jwt.claim.sub`, e o `auth.uid()` do Supabase também lê `request.jwt.claims`; teste corrigido, local e Staging 15/15);
+  `idor_staging.sql` `IDOR_OK passou=98` (eram 90; +8 das 2 tabelas novas); `staging_concorrencia.js` (novo, R1 a R13 pela internet,
+  dois logins da mesma conta) 11/11 testes, 10 rodadas cada; `get_advisors`: só o aviso esperado de função `security definer` executável
+  por `authenticated` (mesmo caso de outras 160 funções), nada de desempenho. Contas `zz-metas-a|b@example.invalid` criadas por SQL (só o hash
+  da senha foi ao banco) e apagadas no fim: 0 contas, 0 linhas nas 2 tabelas.
+- **Comparação produção x Staging** (2026-12-24, autorizada, só leitura): sem objetos da 186 na produção; `auth.uid()`, fuso (UTC), tempo-limite (8 s),
+  as outras 88 regras de acesso e as regras padrão de TABELAS iguais. Diferença: na produção, função nova do `postgres` nasce com execução para
+  `anon`, `authenticated` e `service_role` (no Staging, só o dono). A 186 já tirava `anon`; a `service_role` ficaria com execução só na produção.
+- **Arquivo mudado DEPOIS do Staging** (decisão da dona, 2026-12-24, "igualar ao Staging"): o `revoke` das 2 funções passou a tirar também
+  `service_role`. Novo md5 `74500b9d136dc46b3f783d8d11128579` (o do Staging foi `013b23f5…`); desfazer `d4ea57ed92b550b2349730143666b8ac` (só um
+  comentário a mais: o DROP já leva as permissões). No Staging a linha nova não muda nada (lá a `service_role` já não tinha execução; lido ao vivo:
+  `{postgres=X/postgres,authenticated=X/postgres}`), então o Staging NÃO foi reaplicado. Guarda nova: `tests/metas-jornada/test_permissoes_local.sh`
+  (imita a regra padrão de cada banco e compara com o lido no Staging: 2/2; com o arquivo antigo, 1/2, acusa a produção) e o B7b de
+  `test_daily_goal.sql` confere `service_role` sem execução (arquivo novo 15/15; antigo com a regra da produção 14/15).
+- **Auditoria antes da produção** (2026-12-24, autorizada, só leitura): Staging igual ao arquivo novo (código das 2 funções por hash, colunas, limites,
+  regras e permissões); na produção nenhum objeto com esses nomes; 187 e 188 (outra conversa) já aplicadas e sem relação com a 186.
+- **Produção**: aplicada em 2026-12-24 pelo MCP com autorização da autora, versão `20261224233146` (entrou depois da 187 e da 188). Arquivo de md5
+  `74500b9d136dc46b3f783d8d11128579`, com `set lock_timeout = '5s'` antes e `reset lock_timeout` depois (só no envio, não estão no arquivo).
+  Conferido depois, com a mesma consulta nos dois bancos: 2 tabelas com RLS, 11 colunas, 9 limites e chaves, 2 regras e 2 funções iguais ao Staging;
+  `anon` sem nada (leitura recusada também pela internet), `authenticated` só lê as próprias linhas e usa as funções, `service_role` sem execução.
+  O resto não mudou: 346 funções, 88 regras e 79 tabelas iguais por hash antes e depois. Tabelas vazias. Não testado: gravar uma meta na produção
+  (criaria dado em conta real; testado no Staging). Rollback não executado.
+
+## 188_juntar_aula_da_conta_reler_erro (revisão diária de 2026-12-18: P-183, P-184, P-185, P-186; P-163 conferido de novo)
+
+Número 188 porque outras conversas já gravaram `185_bank_brought_progress` (main), `186_daily_goal_days` (Staging) e `187_aula_trocar_aluno_e_nomes_ligados`
+(main; nenhuma função em comum com esta). No Staging ficou gravada como `187_juntar_aula_da_conta_reler_erro`.
+- P-183: no "Juntar fichas", se a ficha que fica tem conta (ou ganha a da que sai), as aulas guardadas (`bank_student_id`, 138) das duas
+  fichas passam a ser da conta (`student_id`, `bank_student_id` nulo). Antes ficavam travadas: a regra de acesso da 138 só deixa a
+  professora editar aula guardada de ficha arquivada e sem conta. Na produção, 0 aulas já estavam nesse estado (conferido em 2026-12-24,
+  só leitura): nada a consertar nos dados. Não coberto: ficha que fica ligada só a uma TURMA continua com a aula guardada (mesma trava).
+- P-184: `google_calendar_delete_lesson` devolve `has_content`; a tela usa `panel.gcal.deleteLessonOnlyComments` quando só há comentário
+  no aviso do Mural (sem falar em "assunto, presença...").
+- P-185: `teacher_refresh_waiting` devolve `{error:'reread_failed', parts:[google|notion]}` quando a releitura falha
+  (`_teacher_reread_waiting_report`); `_teacher_reread_waiting` continua sem retorno (aceite do convite). Tela: "Salvar" da ficha avisa
+  `students.roster.err.refreshSave`; Juntar e Ligar já mostravam o aviso.
+- P-186: `tests/aulas-presenca/test_184.sql` ganhou a ordem real da releitura e "apagar não mexe no aviso de outra aula";
+  `test_188.sql` traz "aula levada pelo Juntar continua editável" (como professora logada, com a regra de acesso).
+- P-163 (2026-12-24, só leitura): linha 643 do Notion = "Aula 11 -", descartada, sem aula; aula 1222 ("Aula 11 - Leçon 3", 10/12)
+  ligada à linha 644 e ao evento 3325; a 731 não existe.
+- Bases conferidas por hash (local = Staging = produção) em 2026-12-24: `merge_review_bank_students` e55f159f…,
+  `google_calendar_delete_lesson` c7125330…, `teacher_refresh_waiting` 9fe7d81d…, `_teacher_reread_waiting` 35e7153c…;
+  depois da 188: 3e7f4f87…, aaa9fbb8…, d3a05786…, 13cdf14b… e `_teacher_reread_waiting_report` 9f676f51….
+- Testes: `tests/aulas-presenca/run.sh` tudo ok (188: 6/6; 184: 10/10 antes e depois da 188); painel-professora 949/949 (antes do
+  renúmero); painel-alunos (cadastro) 115/115; i18n-painel 185/185 e 21/21.
+- Aplicada pelo conector (autorizada pela autora em 2026-12-24) no Staging (`20261224195321`, gravada como `187_juntar_aula_da_conta_reler_erro`)
+  e na produção (`20261224195537`); os 5 códigos conferidos nos dois, `anon` sem acesso. Aulas no estado do P-183 na produção antes de aplicar: 0.

@@ -482,6 +482,7 @@ const listRows = page => page.evaluate(() => Array.from(document.querySelectorAl
     await page.keyboard.press('ArrowDown');
     const kb2 = await page.evaluate(() => document.activeElement.hasAttribute('data-deck-export'));
     await page.keyboard.press('Escape');
+    await page.waitForTimeout(260); // o ⋯ fecha animado, voltando ao botão (150 ms; 2026-12-17)
     const kb3 = await page.evaluate(() => ({ open: document.querySelector('#review-deck-topbar-home .deck-more-menu').open, foco: document.activeElement.classList.contains('deck-topbar-more') }));
     check(lang + ' menu ⋯: seta abre e vai a Importar, seta anda a Exportar, Esc fecha e devolve o foco', kb1.open && kb1.foco && kb2 && !kb3.open && kb3.foco, [kb1, kb2, kb3]);
 

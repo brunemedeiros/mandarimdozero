@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # Etapa 4 (087, mural) -- Postgres LOCAL (nunca produção): banco com 001..085 + 087 (duas vezes: idempotente) e o
 # teste da 087. Cluster em /tmp/pg:54329 (ver tests/perfil-privado/run.sh).
 set -e

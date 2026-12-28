@@ -538,7 +538,11 @@ function animateOwnRowRankChange(meRow, scope, weekStart, rows){
   const rankChanged = sameContext && prev.rank !== meRank;
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (meRow && rankChanged && !reduceMotion){
+  // Subiu: a linha desliza passando pelos outros e o número acompanha (movRankingSubiu, shared/movimento.js; autora, 2026-12-16).
+  // Desceu (ou sem movimento.js): o deslize simples de sempre.
+  const subiuAnimado = meRow && rankChanged && !reduceMotion && meRank < prev.rank
+    && typeof movRankingSubiu === 'function' && movRankingSubiu(meRow, prev.rank, meRank, leaderboardRankBadge);
+  if (meRow && rankChanged && !reduceMotion && !subiuAnimado){
     const rowHeight = meRow.getBoundingClientRect().height;
     const offset = (prev.rank - meRank) * rowHeight; // positivo = subiu (linha começa deslocada pra baixo, desliza pra cima)
     meRow.style.transition = 'none';

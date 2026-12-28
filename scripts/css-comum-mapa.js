@@ -3,7 +3,7 @@
 // Só lê; grava docs/css-comum/mapa.md. Rodar: node scripts/css-comum-mapa.js [mínimo de linhas por trecho, padrão 30]
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
-const MIN = Number(process.argv[2] || 30);
+const MIN = Number((require.main === module && process.argv[2]) || 30);
 
 // Blocos de topo (regra, @media inteiro, @keyframes...) de todos os <style>, com linha inicial/final no arquivo e os
 // títulos de seção (comentário "/* ---------- Título") que aparecem antes deles.
@@ -47,6 +47,7 @@ function iguais(A, B){
   return pares;
 }
 
+function calcular(min){
 const F = blocos('fr'), Z = blocos('zh');
 const pares = iguais(F, Z);
 // Trechos contínuos (blocos vizinhos nos dois arquivos e no mesmo <style>).
@@ -57,10 +58,16 @@ for (const [i, j] of pares){
   else trechos.push({ fi: i, zj: j, n: 1 });
 }
 const linhas = (t) => F[t.fi + t.n - 1].fim - F[t.fi].ini + 1;
-const grandes = trechos.filter(t => linhas(t) >= MIN);
+const grandes = trechos.filter(t => linhas(t) >= min);
 const totLinhas = (arr) => arr.reduce((s, t) => s + linhas(t), 0);
 const titulos = (t) => [...new Set(F.slice(t.fi, t.fi + t.n).map(b => b.titulo).filter(Boolean))].slice(0, 4).join(' · ') || '(sem título de seção)';
 
+return { F, Z, pares, trechos, grandes, linhas, totLinhas, titulos };
+}
+
+module.exports = { calcular };
+if (require.main === module){
+const { F, Z, pares, trechos, grandes, linhas, totLinhas, titulos } = calcular(MIN);
 let md = `# Mapa dos trechos de CSS iguais entre fr e zh
 
 Gerado por \`node scripts/css-comum-mapa.js ${MIN}\` em ${new Date().toISOString().slice(0, 10)} (só leitura). Plano: \`docs/css-comum/plano.md\`.
@@ -79,3 +86,4 @@ grandes.forEach((t, k) => {
 });
 fs.writeFileSync(path.join(ROOT, 'docs/css-comum/mapa.md'), md);
 console.log(`fr ${F.length} blocos, zh ${Z.length}; iguais na mesma ordem ${pares.length}; trechos >= ${MIN} linhas: ${grandes.length} (${totLinhas(grandes)} linhas) -> docs/css-comum/mapa.md`);
+}

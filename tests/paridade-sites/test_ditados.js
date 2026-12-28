@@ -117,6 +117,9 @@ async function fingerprint(browser, root){
     showStreakCelebration = () => {};
     // Ditados passaram a dar XP (decisão da autora, 2026-11-23): o XP mexe no estado e no resultado, então aqui fica DESLIGADO nos dois lados (o antes não tem). Teste do XP: tests/ditado/.
     if (typeof dictationXP === 'function') dictationXP = () => 0;
+    // Ditados passaram a contar para a sequência (decisão da autora, 2026-12-26: registerStudyToday no resultado); o antes não conta. Neutralizado nos DOIS lados
+    // (nenhum caminho deste teste chamava registerStudyToday no antes, então o resto da comparação segue igual). Teste da sequência: tests/janela-sequencia/.
+    if (typeof registerStudyToday === 'function') registerStudyToday = () => {};
   });
   const out = {};
   const html = (sel) => page.evaluate((s) => { const e = document.querySelector(s); return e ? e.innerHTML : null; }, sel);

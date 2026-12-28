@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia: movimento do Banco e da Revisão (hoje x depois)</title>
+<style>
+:root{
+  --bg:#FAF5EA; --paper:#FFFFFF; --paper-warm:#FFF6E8; --ink:#201335; --muted:#5B6270; --line:#E3DCCD;
+  --brand:#2879B3; --on-brand:#FFFFFF; --ok:#1E7A46; --danger:#B81F13; --warn-bg:#FFF1D6;
+  --ease-out:cubic-bezier(.32,.72,0,1); --ease-in:cubic-bezier(.55,0,1,.45);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#17121F; --paper:#221B2D; --paper-warm:#2B2338; --ink:#EDE6F5; --muted:#B3AAC2; --line:#3A3048; --brand:#3C8FCB; --warn-bg:#3A3220; --ok:#2E8F57; --danger:#D0382B; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:18px;margin:28px 0 4px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+.aviso{background:var(--warn-bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.col{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:150px}
+.col h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.col h3 b{color:var(--ink)}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:640px){ .par,.tres{grid-template-columns:1fr} }
+button{font:inherit;cursor:pointer}
+.replay{border:2px solid var(--brand);background:transparent;color:var(--brand);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;margin:0 0 10px}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:800;color:#fff}
+.btn.ok{background:var(--ok)} .btn.no{background:var(--danger)} .btn.br{background:var(--brand)}
+.linha{display:flex;gap:8px;flex-wrap:wrap}
+.item{background:var(--paper-warm);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;font-weight:700}
+.item small{display:block;font-weight:500;color:var(--muted)}
+
+/* 1. Cascata */
+.hoje .item{opacity:1}
+.depois .item.go{animation:cas 240ms var(--ease-out) both;animation-delay:calc(min(var(--i),5) * 40ms)}
+@keyframes cas{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* 2. Botões */
+.hoje .btn{transition:transform .1s ease}
+.hoje .btn:active{transform:scale(.96)}
+.depois .btn{transition:transform 150ms var(--ease-out)}
+.depois .btn:active{transform:scale(.96);transition-duration:120ms}
+
+/* 3. Menus */
+.menu-box{position:relative;display:inline-block}
+.lista{position:absolute;left:0;top:calc(100% + 6px);min-width:200px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;z-index:3;visibility:hidden}
+.lista div{padding:9px 10px;border-radius:8px;font-weight:600;font-size:14px}
+.hoje .lista{transform-origin:top left;opacity:0;transition:opacity 150ms ease,visibility 0s linear 150ms}
+.hoje .open .lista{visibility:visible;opacity:1;transition:opacity 150ms ease}
+.depois .lista{transform-origin:top left;transform:scale(.95);opacity:0;transition:transform 150ms var(--ease-in),opacity 150ms var(--ease-in),visibility 0s linear 150ms}
+.depois .open .lista{visibility:visible;transform:none;opacity:1;transition:transform 200ms var(--ease-out),opacity 200ms var(--ease-out)}
+.espaco{height:150px}
+
+/* 4. Virar o cartão */
+.cartao{background:var(--paper-warm);border:1px solid var(--line);border-radius:14px;padding:22px 12px;text-align:center;font-weight:800;font-size:18px;margin:0 0 10px}
+.cartao small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.cartao.sai{animation:sai var(--t-sai) var(--ease-in) forwards}
+.cartao.chega{animation:chega var(--t-chega) var(--ease-out)}
+@keyframes sai{to{transform:perspective(1100px) rotateY(90deg);opacity:.5}}
+@keyframes chega{from{transform:perspective(1100px) rotateY(-90deg);opacity:.5}}
+
+/* Reduzir movimento (do aparelho ou simulado pela chave abaixo) */
+@media (prefers-reduced-motion: reduce){
+  .depois *,.hoje *,.cartao{animation:none !important;transition:none !important}
+}
+body.sem-mov *{animation:none !important;transition:none !important}
+.chave{display:flex;gap:8px;align-items:center;margin:0 0 6px;font-weight:700;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Prévia: movimento do Banco e da Revisão (hoje x depois)</h1>
+<p class="sub">Pedido de 16/12/2026, a partir da página "Movimento e resposta" do Design System. Isto é uma prévia desenhada à parte; nada do site mudou. Vale para o Banco de Revisão (professora e aluna) e para a Revisão em geral, por uma mudança só em <code>shared/</code>, então fr, zh e pt recebem juntos.</p>
+<div class="aviso"><b>Grátis x Premium:</b> tudo grátis, sem mudança de produto. As animações ficam iguais para todo mundo.</div>
+<label class="chave"><input type="checkbox" id="sem"> Simular "reduzir movimento" do aparelho (tudo vai direto ao estado final)</label>
+
+<h2>1. Cartões entram em cascata</h2>
+<p class="sub">Depois: 40 ms entre um e outro, só os 6 primeiros; o 7º em diante chega junto com o 6º. Cada um sobe 8 px e aparece em 240 ms.</p>
+<button class="replay" data-acao="cascata">Repetir</button>
+<div class="par">
+  <div class="col hoje"><h3><b>Hoje</b>: aparecem de uma vez</h3><div class="lista-cartoes"></div></div>
+  <div class="col depois"><h3><b>Depois</b>: em cascata</h3><div class="lista-cartoes" id="cascata"></div></div>
+</div>
+
+<h2>2. Botões ao apertar</h2>
+<p class="sub">Depois: encolhe para 96% em 120 ms (ease-out) e volta em 150 ms, sem mola. Se soltar no meio, volta do ponto em que estava. Segure o botão e solte aos poucos para sentir.</p>
+<div class="par">
+  <div class="col hoje"><h3><b>Hoje</b>: 100 ms nos dois sentidos</h3><div class="linha"><button class="btn ok">Acertei</button><button class="btn no">Errei</button><button class="btn br">Continuar</button></div></div>
+  <div class="col depois"><h3><b>Depois</b>: 120 ms para apertar, 150 ms para voltar</h3><div class="linha"><button class="btn ok">Acertei</button><button class="btn no">Errei</button><button class="btn br">Continuar</button></div></div>
+</div>
+
+<h2>3. Menus e balõezinhos (o ⋯)</h2>
+<p class="sub">Depois: abre a partir do botão, começando em 95% e crescendo em 200 ms (ease-out); fecha em 150 ms (ease-in), voltando para o botão. Clique no ⋯.</p>
+<div class="par">
+  <div class="col hoje"><h3><b>Hoje</b>: só aparece e some (150 ms)</h3>
+    <div class="menu-box"><button class="btn br" data-menu>⋯</button><div class="lista"><div>Editar</div><div>Cortar</div><div>Pedir correção</div></div></div><div class="espaco"></div></div>
+  <div class="col depois"><h3><b>Depois</b>: cresce do botão</h3>
+    <div class="menu-box"><button class="btn br" data-menu>⋯</button><div class="lista"><div>Editar</div><div>Cortar</div><div>Pedir correção</div></div></div><div class="espaco"></div></div>
+</div>
+
+<h2>4. Virar o cartão (pergunta para a Brune)</h2>
+<p class="sub">O Design System diz 300 a 400 ms. Hoje o giro dura 190 ms para sair e 260 ms para chegar (450 ms no total, em duas metades). Veja as três versões e diga qual prefere; sem resposta, não mexo.</p>
+<button class="replay" data-acao="virar">Virar os três</button>
+<div class="tres">
+  <div class="col"><h3><b>Hoje</b>: 190 + 260 ms</h3><div class="cartao" data-sai="190ms" data-chega="260ms">avoir le cafard<small>estar na fossa</small></div></div>
+  <div class="col"><h3><b>Opção A</b>: 150 + 150 ms (300)</h3><div class="cartao" data-sai="150ms" data-chega="150ms">avoir le cafard<small>estar na fossa</small></div></div>
+  <div class="col"><h3><b>Opção B</b>: 200 + 200 ms (400)</h3><div class="cartao" data-sai="200ms" data-chega="200ms">avoir le cafard<small>estar na fossa</small></div></div>
+</div>
+
+<h2>5. Reduzir movimento</h2>
+<p class="sub">Com a chave lá em cima ligada (ou o aparelho em "reduzir movimento"), todas as áreas acima ficam sem animar: cartões já aparecem prontos, botão sem encolher, menu sem crescer, cartão sem girar.</p>
+</div>
+<script>
+(function(){
+  var nomes=[["avoir le cafard","estar na fossa"],["coup de main","ajuda"],["boulot","trabalho"],["bouquin","livro"],["se plaindre","reclamar"],["rigoler","rir"],["la flemme","preguiça"],["un truc","uma coisa"]];
+  function lista(el,comI){ el.innerHTML=''; nomes.forEach(function(n,i){ var d=document.createElement('div'); d.className='item'; d.style.setProperty('--i',i); d.innerHTML=n[0]+'<small>'+n[1]+'</small>'; if(comI) d.classList.add('go'); el.appendChild(d); }); }
+  document.querySelectorAll('.hoje .lista-cartoes').forEach(function(e){ lista(e,false); });
+  var c=document.getElementById('cascata'); lista(c,true);
+  document.querySelector('[data-acao=cascata]').addEventListener('click',function(){ lista(c,false); void c.offsetWidth; lista(c,true); });
+  document.querySelectorAll('[data-menu]').forEach(function(b){ b.addEventListener('click',function(e){ e.stopPropagation(); b.parentNode.classList.toggle('open'); }); });
+  document.addEventListener('click',function(){ document.querySelectorAll('.menu-box.open').forEach(function(m){ m.classList.remove('open'); }); });
+  document.querySelector('[data-acao=virar]').addEventListener('click',function(){
+    document.querySelectorAll('.cartao').forEach(function(k){
+      k.style.setProperty('--t-sai',k.dataset.sai); k.style.setProperty('--t-chega',k.dataset.chega);
+      k.classList.remove('chega'); k.classList.add('sai');
+      var ms=parseFloat(k.dataset.sai);
+      setTimeout(function(){ k.classList.remove('sai'); void k.offsetWidth; k.classList.add('chega'); },ms);
+    });
+  });
+  document.getElementById('sem').addEventListener('change',function(e){ document.body.classList.toggle('sem-mov',e.target.checked); });
+})();
+</script>
+</body>
+</html>
