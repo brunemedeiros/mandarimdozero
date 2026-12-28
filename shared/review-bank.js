@@ -74,6 +74,18 @@ const rbPersonLabel = (sid, lang) => {
   return l ? (l.display_name || '@' + (l.username || '?')) : '?';
 };
 
+async function rbLoadBrought(itemIds){
+  const out = {};
+  try {
+    for (let k = 0; k < itemIds.length; k += 100){
+      const br = await supabaseClient.from('review_bank_brought').select('item_id,seen_before').in('item_id', itemIds.slice(k, k + 100));
+      if (!br || br.error || !br.data) return {};
+      br.data.forEach(r => { out[r.item_id] = (out[r.item_id] || 0) + (r.seen_before || 0); });
+    }
+  } catch (e) { return {}; }
+  return out;
+}
+
 async function rbLoadStudentData(id){
   const [items, reviews, recaps] = await Promise.all([
     rbFetchAll(() => supabaseClient.from('review_bank_items').select('*').eq('bank_student_id', id).order('class_date', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false })),
@@ -90,10 +102,9 @@ async function rbLoadStudentData(id){
   } catch (e) { RB.reqBy[id] = []; }
   RB.reviewsBy[id] = reviews || [];
   // 185: quantas vezes a aluna viu cada item antes de trazer o progresso; banco sem a migration = sem a contagem.
-  try {
-    const br = await supabaseClient.from('review_bank_brought').select('item_id,seen_before').eq('bank_student_id', id);
-    RB.broughtBy[id] = br && !br.error && br.data ? Object.fromEntries(br.data.map(r => [r.item_id, r.seen_before])) : {};
-  } catch (e) { RB.broughtBy[id] = {}; }
+  // P-191: lê pelos ITENS da ficha (não pela coluna bank_student_id da tabela, que o Juntar fichas e o Mover item não atualizam).
+  // P-192: soma por item (ficha de turma tem uma linha por membro); lotes de 100 ids para não estourar o tamanho do endereço.
+  RB.broughtBy[id] = await rbLoadBrought(items.map(i => i.id));
   RB.recapBy[id] = (recaps && recaps.data && recaps.data[0]) || null;
   const s = RB.summary[id] = { total: items.length, pendente: 0, aprovado: 0, cortado: 0 };
   items.forEach(i => { s[i.status]++; });

@@ -163,7 +163,12 @@ self.addEventListener('notificationclick', (event) => {
   const actionTab = event.notification.data?.actionTab || null;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
-      const existing = clients.find((c) => c.url.includes(self.location.pathname.replace('service-worker.js', 'index.html')));
+      // Casa pela pasta do site (scope = ".../fr/"): aceita "/fr/" e "/fr/index.html", com ou sem ? e #. Antes procurava
+      // "/fr/index.html" no endereço e nunca achava a aba do app instalado (abre em "/fr/", start_url do manifest.json).
+      // Teste: tests/pwa-cache/test_clique_notificacao_playwright.js.
+      const scope = self.registration.scope;
+      const doSite = (c) => { const u = c.url.split(/[?#]/)[0]; return u === scope || u === scope + 'index.html'; };
+      const existing = clients.find(doSite);
       if (existing){
         if (actionTab) existing.postMessage({ type: 'notification-click', actionTab });
         return existing.focus();

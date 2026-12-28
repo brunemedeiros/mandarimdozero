@@ -24,7 +24,16 @@
 .painel .notion-ligar .p-ajuda { flex-basis: 100%; }
 .painel .notion-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .75rem 1rem; }
 .painel .notion-desde { max-width: 320px; }
+.painel .notion-nomes { border: 0; border-top: 1px solid var(--p-linha); padding: .8rem 0 0; }
+.painel .notion-nomes > summary { font-weight: 700; color: var(--p-tinta); cursor: pointer; margin: 0; }
+.painel .notion-nomes > summary { display: flex; align-items: center; gap: .6rem; list-style: none; }
+.painel .notion-nomes > summary::-webkit-details-marker { display: none; }
+.painel .notion-nomes > summary::after { content: '▾'; color: var(--p-tinta-suave); background-image: none; width: auto; height: auto; float: none; margin: 0; transform: none; }
+.painel .notion-nomes:not([open]) > summary::after { transform: rotate(-90deg); }
+.painel .notion-nomes .p-itens { margin: .6rem 0 0; }
+.painel .notion-nomes .p-item { flex-wrap: wrap; }
 @media (max-width: 600px) {
+  .painel .notion-nomes > summary { min-height: 44px; }
   .painel .notion-corpo { padding: 0 .8rem .9rem; }
   .painel .notion-box > summary { padding: .8rem; min-height: 44px; }
   .painel .notion-box button, .painel .notion-ligar select, .painel .notion-box .p-menu > summary { min-height: 44px; }

@@ -3,7 +3,8 @@
 // A1. Cadastro: ao seguir, a barra anda do passo de antes (33,4% -> 66,7%) e o conteúdo entra pela direita; no Voltar, pela esquerda.
 // A2. O @: resultado novo (livre ou ocupado) carimba o ✅/❌, a frase desce e as sugestões sobem; mesmo resultado repintado não anima.
 // A3. Caixinha da idade sem marcar: luz vermelha na caixinha e o aviso desce.
-// B.  Aulas: cascata na chegada (1ª vez), Lista -> Calendário entra pela DIREITA com 64 px (e a volta pela esquerda), mês na
+// B.  Aulas: cascata na chegada (1ª vez), Lista -> Calendário pela peça comum das abas (2026-12-24: destaque desliza, lista sai e
+//     o calendário entra pela DIREITA com 64 px; a volta pela esquerda), mês na
 //     direção da seta, dia tocado pula e as aulas dele descem.
 // C.  Sugestões: cascata na chegada; "Adicionar" vira "✓ Pedido enviado!" verde (o aviso de cima continua) e o cartão sai da
 //     fileira fechando o vão; o ✕ faz o cartão sair do mesmo jeito.
@@ -24,6 +25,22 @@ const GATE_STUB = /const GATE_STUB = `([\s\S]*?)`;/.exec(fs.readFileSync(path.jo
 let passed = 0, failed = 0;
 const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FALHOU:', n, x !== undefined ? JSON.stringify(x).slice(0, 400) : ''); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Troca de aba pela peça comum (movimento.js): a peça do destaque, as cópias do conteúdo antigo e o conteúdo novo que entra.
+const TROCA_DE_ABA = (sel) => {
+  const menu = document.querySelector(sel), pai = menu.parentElement;
+  const anda = (el) => el.getAnimations().find(a => !a.animationName && /translate/.test(JSON.stringify(a.effect.getKeyframes())));
+  const d = menu.querySelector(':scope > .mov-destaque'), ad = d && d.getAnimations()[0];
+  const kd = ad ? ad.effect.getKeyframes() : null;
+  const xDe = (k) => k ? Number((/translate\(([-\d.]+)px/.exec(k.transform) || [])[1]) : null;
+  const copias = pai.querySelectorAll(':scope > .mov-aba-copia');
+  const ac = copias[0] && anda(copias[0]);
+  const novo = [...pai.children].find(c => c !== menu && !c.classList.contains('mov-aba-copia') && [...pai.children].indexOf(c) > [...pai.children].indexOf(menu) && c.getClientRects().length);
+  const ae = novo && anda(novo);
+  return { destaque: !!ad, destaqueDe: kd && xDe(kd[0]), destaqueAte: kd && xDe(kd[kd.length - 1]), copias: copias.length,
+    sai: ac ? ac.effect.getKeyframes().slice(-1)[0].transform : null, entra: ae ? ae.effect.getKeyframes()[0].transform : null,
+    dur: ae ? ae.effect.getTiming().duration : 0, atraso: ae ? ae.effect.getTiming().delay : 0,
+    abasAndam: [...menu.querySelectorAll(':scope > button')].some(b => anda(b)), prox: NOMES('.my-upcoming') };
+};
 const NOMES = (sel) => {
   const raiz = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!raiz) return null;
   return [...new Set([raiz, ...raiz.querySelectorAll('*')].flatMap(e => e.getAnimations().map(a => a.animationName).filter(Boolean)))].sort();
@@ -146,18 +163,17 @@ async function aulas(browser, port, s, { reduce = false, largura = 375 } = {}){
   if (reduce) check(`${tag}: chegada, menos movimento: nada anima`, !b0.n.length, b0);
   else check(`${tag}: chegada: aulas sobem em cascata`, b0.n.includes('mov-cartao') && b0.itens >= 4, b0);
   await sleep(700);
-  // Lista -> Calendário: entra pela DIREITA, 64 px, na duração da janela; abas paradas
+  // Lista -> Calendário (peça comum dos menus de abas desde 2026-12-24, opção B): o destaque desliza da aba Lista até a
+  // Calendário, a cópia da lista sai para a esquerda (0,15 s) e o calendário entra pela DIREITA (64 px, 0,3 s, depois da saída).
   await page.click('[data-my-classlog-view="calendar"]');
-  await sleep(30);
-  const b1 = await page.evaluate(() => { const w = document.querySelector('[data-my-class-logs-body]'); const cal = w.querySelector('.cal');
-    const a = cal.getAnimations()[0];
-    return { n: NOMES(cal), abas: NOMES('.class-log-views'), dx: getComputedStyle(cal).getPropertyValue('--mov-dx').trim(),
-      dur: a ? a.effect.getComputedTiming().duration : 0, prox: NOMES('.my-upcoming') }; });
-  if (reduce) check(`${tag}: Lista -> Calendário, menos movimento: nada anima`, !b1.n.length, b1);
+  await sleep(40);
+  const b1 = await page.evaluate(TROCA_DE_ABA, '.class-log-views');
+  if (reduce) check(`${tag}: Lista -> Calendário, menos movimento: nada anima`, !b1.destaque && !b1.copias && !b1.entra, b1);
   else {
-    check(`${tag}: Lista -> Calendário: o calendário entra pela direita`, b1.n.includes('mov-vem-dir') && !b1.n.includes('mov-vem-esq'), b1);
-    check(`${tag}: Lista -> Calendário: deslize de 64 px em 0,3 s`, b1.dx === '64px' && b1.dur === 300, b1);
-    check(`${tag}: abas e próximas aulas ficam paradas`, !b1.abas.length && !(b1.prox || []).length, b1);
+    check(`${tag}: Lista -> Calendário: o destaque desliza da Lista até o Calendário`, b1.destaque && b1.destaqueDe < b1.destaqueAte, b1);
+    check(`${tag}: Lista -> Calendário: a lista antiga sai para a esquerda e esmaece`, b1.copias > 0 && b1.sai === 'translateX(-24px)', b1);
+    check(`${tag}: Lista -> Calendário: o calendário entra pela direita, 64 px em 0,3 s depois da saída`, b1.entra === 'translateX(64px)' && b1.dur === 300 && b1.atraso === 150, b1);
+    check(`${tag}: abas e próximas aulas não deslizam`, !b1.abasAndam && !(b1.prox || []).length, b1);
   }
   check(`${tag}: calendário sem rolagem de lado`, (await sobra(page)) <= 0);
   await sleep(450);
@@ -180,13 +196,14 @@ async function aulas(browser, port, s, { reduce = false, largura = 375 } = {}){
   else check(`${tag}: dia tocado pula e as aulas dele descem`, dia.cel.includes('mov-pula') && (dia.lista || []).includes('mov-desce'), dia);
   await sleep(400);
   // Calendário -> Lista: pela esquerda
-  await page.click('[data-my-classlog-view="list"]'); await sleep(30);
-  const b2 = await page.evaluate(() => NOMES('.class-log-list'));
-  if (!reduce) check(`${tag}: Calendário -> Lista: a lista entra pela esquerda`, b2.includes('mov-vem-esq') && !b2.includes('mov-vem-dir'), b2);
+  await page.click('[data-my-classlog-view="list"]'); await sleep(40);
+  const b2 = await page.evaluate(TROCA_DE_ABA, '.class-log-views');
+  if (!reduce) check(`${tag}: Calendário -> Lista: a lista entra pela esquerda e o calendário sai pela direita`, b2.entra === 'translateX(-64px)' && b2.sai === 'translateX(24px)', b2);
   // clicar na aba que já está aberta não desliza
-  await sleep(450);
-  await page.click('[data-my-classlog-view="list"]'); await sleep(30);
-  check(`${tag}: tocar na aba já aberta não desliza`, !(await page.evaluate(() => NOMES('.class-log-list'))).length);
+  await sleep(500);
+  await page.click('[data-my-classlog-view="list"]'); await sleep(40);
+  const b3 = await page.evaluate(TROCA_DE_ABA, '.class-log-views');
+  check(`${tag}: tocar na aba já aberta não desliza`, !b3.destaque && !b3.copias && !b3.entra, b3);
   check(`${tag}: sem rolagem de lado`, (await sobra(page)) <= 0);
   check(`${tag}: sem erros na página`, errors.length === 0, errors);
   await ctx.close();

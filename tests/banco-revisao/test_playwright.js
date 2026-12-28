@@ -368,14 +368,29 @@ const BANK_STUB = (who, appKey) => {
       // 185: "Antes de trazer" aparece separado, sem mexer em Na aula nem em Em casa; a etiqueta aparece no item
       const antes = await ev(() => [...document.querySelectorAll('#rb-stats .rb-tile b')].map(b => b.textContent));
       await ev(() => { const its = RB.itemsBy[RB.cur] || []; RB.broughtBy[RB.cur] = { [its[0].id]: 5, [its[1].id]: 1 }; window.__brItem = its[0].id; window.__brItem1 = its[1].id; rbRender(); });
-      const depois = await ev(() => ({ tiles: [...document.querySelectorAll('#rb-stats .rb-tile')].map(t => t.querySelector('span').textContent + '=' + t.querySelector('b').textContent), note: !!document.querySelector('#rb-stats .rb-stats-note:last-of-type') && /Antes de trazer|Before bringing/.test(document.querySelector('#rb-stats').textContent) }));
-      L('185: a caixa "Antes de trazer" mostra a soma (6) e as outras caixas ficam iguais', depois.tiles.some(t => /^(Antes de trazer|Before bringing)=6$/.test(t)) && depois.tiles.filter(t => !/^(Antes de trazer|Before bringing)=/.test(t)).map(t => t.split('=')[1]).join() === antes.join(), { antes, depois });
+      const depois = await ev(() => ({ tiles: [...document.querySelectorAll('#rb-stats .rb-tile')].map(t => t.querySelector('span').textContent + '=' + t.querySelector('b').textContent), note: !!document.querySelector('#rb-stats .rb-stats-note:last-of-type') && /Antes de trazer|Before moving over/.test(document.querySelector('#rb-stats').textContent) }));
+      L('185: a caixa "Antes de trazer" mostra a soma (6) e as outras caixas ficam iguais', depois.tiles.some(t => /^(Antes de trazer|Before moving over)=6$/.test(t)) && depois.tiles.filter(t => !/^(Antes de trazer|Before moving over)=/.test(t)).map(t => t.split('=')[1]).join() === antes.join(), { antes, depois });
       L('185: a nota explica que é só uma contagem', depois.note);
       L('185: a etiqueta do item diz "5 vezes" e "1 vez"', await ev(() => { const a = rbBroughtTagHTML(RB.itemsBy[RB.cur].find(i => i.id === window.__brItem)), b = rbBroughtTagHTML(RB.itemsBy[RB.cur].find(i => i.id === window.__brItem1)); return /5 (vezes|times)/.test(a) && /1 (vez|time)\b/.test(b); }));
       await ev(() => { document.getElementById('rb-stats').open = true; });
       await shot('desempenho-trazido');
-      await ev(() => { RB.broughtBy[RB.cur] = {}; rbRender(); });
-      L('185: sem contagem trazida a caixa não aparece', await ev(() => ![...document.querySelectorAll('#rb-stats .rb-tile span')].some(x => /Antes de trazer|Before bringing/.test(x.textContent))));
+      // P-191/P-192: a contagem é lida pelos ITENS da ficha (Juntar fichas e Mover item não atualizam bank_student_id da tabela) e somada por item (turma = uma linha por membro)
+      const lidos = await ev(async () => {
+        const its = RB.itemsBy[RB.cur] || [], a = its[0].id, b = its[1].id;
+        window.__DB.review_bank_brought = [
+          { item_id: a, student_id: 'm1', bank_student_id: 'ficha-antiga-1', seen_before: 5 }, // ficha antiga (item movido)
+          { item_id: a, student_id: 'm2', bank_student_id: 'ficha-antiga-2', seen_before: 3 }, // 2º membro da turma
+          { item_id: b, student_id: 'm1', bank_student_id: 'outra', seen_before: 2 },
+          { item_id: 'item-de-outra-ficha', student_id: 'm1', bank_student_id: 'x', seen_before: 99 },
+        ];
+        await rbLoadStudentData(RB.cur);
+        const got = Object.assign({}, RB.broughtBy[RB.cur]);
+        return { a: got[a], b: got[b], total: Object.keys(got).length, soma: rbBroughtTotal(RB.cur) };
+      });
+      L('P-191: item movido (bank_student_id velho na tabela) continua contando', lidos.b === 2, lidos);
+      L('P-192: turma soma os membros no mesmo item (5 + 3 = 8) e ignora item de outra ficha', lidos.a === 8 && lidos.total === 2 && lidos.soma === 10, lidos);
+      await ev(() => { window.__DB.review_bank_brought = []; RB.broughtBy[RB.cur] = {}; rbRender(); });
+      L('185: sem contagem trazida a caixa não aparece', await ev(() => ![...document.querySelectorAll('#rb-stats .rb-tile span')].some(x => /Antes de trazer|Before moving over/.test(x.textContent))));
       await ev(() => { document.getElementById('rb-stats').open = true; });
       await shot('desempenho');
       await page.click('.rb-tabs [data-t=aulas]');

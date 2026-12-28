@@ -12,7 +12,8 @@ conserto feito num site chegar aos outros (e ao `/pt`, que é gerado do fr). Cad
 | Arquivos comuns criados pelo plano em `shared/` | 0 | 24 (3.500 linhas), valendo para fr, zh e pt |
 | Trechos iguais fr x zh de 30+ linhas | dezenas | 0 (maior trecho igual hoje: 28 linhas) |
 
-Nada mudou na tela em nenhuma etapa (exceto a junção das bordas do mapa na 6b-2, que deu imagem igual, opção A da autora).
+Nada mudou na tela em nenhuma etapa (exceto a junção das bordas do mapa na 6b-2, opção A da autora: imagem igual hoje; a Revisão do módulo do zh, que
+ainda não existe porque o zh não tem módulos, vai nascer cinza como a do fr, e não dourada).
 
 ## Etapas e arquivos
 

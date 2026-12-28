@@ -1,7 +1,8 @@
 /* Alternador Trilha/Mapa, quadrinhos do mapa, janelinha do quadrinho e linhas das lições dentro da unidade, comuns a todos os sites (plano do CSS comum, etapa 6b-2, 2026-12-21; docs/css-comum/plano.md).
    Veio IGUAL de fr/index.html, zh/index.html e pt/index.html e é ligado no mesmo ponto (o <style> foi fechado antes e
    reaberto depois): a ordem da cascata não mudou.
-   Exceção: as bordas dos quadrinhos especiais do mapa eram diferentes no fr e no zh e foram juntadas numa regra só, sem mudar a tela. Regra nova destas telas entra aqui, nunca de volta num index.html. */
+   Exceção: as bordas dos quadrinhos especiais do mapa eram diferentes no fr e no zh e foram juntadas numa regra só. Hoje a tela não muda
+   (o zh não tem módulos, então não mostra Revisão do módulo); quando o zh ganhar módulos, a Revisão do módulo dele sai cinza, igual à do fr, e não dourada. Regra nova destas telas entra aqui, nunca de volta num index.html. */
 
 /* ---------- Fase 7 da trilha: alternador Trilha/Mapa e modo Mapa ---------- */
 .trail-view-toggle{
@@ -36,7 +37,8 @@
 .tm-node.skipped{ background: rgba(58,115,89,0.06); border-style:dashed; border-color: var(--jade); }
 .tm-node.current{ border-color: var(--seal-red); border-width:2.5px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--seal-red) 18%, transparent); }
 .tm-node.locked{ opacity:.5; }
-/* Bordas dos quadrinhos especiais do mapa (juntadas na etapa 6b-2 por decisão da autora, 2026-12-21, opção A: nada muda na tela).
+/* Bordas dos quadrinhos especiais do mapa (juntadas na etapa 6b-2 por decisão da autora, 2026-12-21, opção A). Hoje nada muda na tela; a Revisão do
+   módulo do zh, que antes sairia dourada, vai sair cinza como a do fr quando o zh tiver módulos (hoje ele não tem).
    Ponto de verificação e história: tracejada dourada. Revisão do módulo: tracejada cinza; pontilhada e mais clara sem cartões. */
 .tm-node.tm-checkpoint, .tm-node.tm-story{ border-style:dashed; border-color: var(--imperial-gold); }
 .tm-node.tm-review{ border-style:dashed; border-color: var(--ink-soft); }

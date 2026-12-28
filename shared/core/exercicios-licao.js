@@ -30,14 +30,17 @@ function updateClozeModeSwitch(){
 // Meta diária (plano de estudo) conta separado dos Desafios de hoje -- é uma
 // régua mais exigente (ver artefato, §4): só lições com conteúdo real
 // (`qualifies` filtra atalho degenerado, ex. lição minúscula demais) e nunca
-// a mesma lição 2x no mesmo dia (replay não soma -- `key` identifica a lição
-// de forma estável, ex. "A1-1:2" ou "A1-1:checkpoint").
+// a mesma lição 2x no mesmo dia (replay não soma -- `key` é o id publicado
+// da lição, ex. "A1-1/ola-e-tchau" ou "A1-1/checkpoint"; até 2026-12 era a posição, "A1-1:2").
+// A lição que conta também vai para o registro do dia do curso no banco (aba Metas, migration 186,
+// shared/core/meta-diaria.js): dois aparelhos no mesmo dia somam, sem repetir a mesma lição.
 function registerDailyLessonForGoal(key, qualifies){
   ensureDailyBucket();
   if (!qualifies || STATE.daily.goalCountedLessonKeys.includes(key)) return;
   STATE.daily.goalCountedLessonKeys.push(key);
   STATE.daily.lessonsForGoal += 1;
   STATE.dailyLessonsLog[todayStr()] = STATE.daily.lessonsForGoal;
+  if (window.MetaDiaria) window.MetaDiaria.enviar({ licoes: [key] });
 }
 
 function registerDailyMatchGame(){
