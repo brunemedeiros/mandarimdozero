@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # Postgres LOCAL (nunca produção): reconstrói o banco com 001..069 (via
 # tests/fase-identity/build_db.sh + 059/061..069), aplica a 070 e roda
 # test_rpc.sql (que termina em ROLLBACK). Uso: bash tests/painel-alunos/run.sh

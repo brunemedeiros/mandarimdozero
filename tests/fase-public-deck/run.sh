@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # Reconstrói o Postgres local, aplica 061 e roda os testes do banco. Uso: run.sh
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT="$HERE/../.."

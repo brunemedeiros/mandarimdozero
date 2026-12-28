@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # Regressão do Design System do painel (Fase 1): escopo, tokens, contraste e navegador.
 # Uso: bash tests/painel-ds/run.sh   (SHOT_DIR=/tmp/painel-shots para salvar screenshots)
 set -e

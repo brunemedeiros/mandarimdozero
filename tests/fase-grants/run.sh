@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # Testa a 065 num Postgres LOCAL com o padrão restritivo de GRANTs (como o staging). Uso: run.sh
 set -e
 bash "$(cd "$(dirname "$0")" && pwd)/../banco-local.sh" >/dev/null  # liga o Postgres local se estiver desligado

@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # 096 (Banco de Revisão ligado a uma Turma) -- Postgres LOCAL (nunca produção): banco com 001..090 + 094 + 095 + 096
 # (096 duas vezes: idempotente) e o teste da 096; depois as suítes do Mural (087) e do Banco por cima da 096.
 # Cluster em /tmp/pg:54329 (ver tests/perfil-privado/run.sh).
