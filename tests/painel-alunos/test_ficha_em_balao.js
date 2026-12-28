@@ -33,7 +33,7 @@ async function rodar(lang, scheme, width, height){
   // ---- + Novo aluno
   const NOVO = '[data-novo-aluno]'; await abre(NOVO); let g = await geo(NOVO); L('Novo aluno: preso ao botão (ou folha), inteiro na tela', g.ok, g); await foto('novo');
   const mais = () => ev(() => document.querySelector('.p-balao-corpo').hasAttribute('data-mais')); L('miolo com mais campos abaixo: o fim esmaece', await mais());
-  await ev(() => { document.querySelector('.p-balao-corpo').scrollTop = 9999; }); await p.waitForTimeout(80); L('no fim do miolo não esmaece mais', !(await mais()));
+  await ev(() => { document.querySelector('.p-balao-corpo').scrollTop = 9999; }); await p.waitForFunction(() => !document.querySelector('.p-balao-corpo').hasAttribute('data-mais'), null, { timeout: 5000 }).catch(() => {}); L('no fim do miolo não esmaece mais', !(await mais()));
   L('Novo aluno: foco no nome, sem janela', await ev(() => document.activeElement.dataset.rf === 'name' && !document.querySelector('dialog#dlg-ficha-aluno')));
   await p.click(`${FORM} [type=submit]`); L('sem nome: explica', (await p.textContent('[data-roster-erro]')).length > 0);
   await p.fill(`${FORM} [data-rf=name]`, 'Aluna Nova'); L('escrever o nome apaga o aviso', (await p.textContent('[data-roster-erro]')) === '');

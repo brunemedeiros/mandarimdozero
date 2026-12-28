@@ -238,11 +238,11 @@
 .painel .p-balao-corpo{ display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; min-height: 0; margin: -4px; padding: 4px; overflow-y: auto; overscroll-behavior: contain; } /* os 4 px deixam o contorno do foco inteiro */
 .painel .p-balao-form--largo:not(.p-folha) .p-balao-corpo{ max-height: min(26rem, calc(100vh - 20rem)); }
 .painel .p-balao-form--largo.p-folha .p-balao-corpo{ max-height: calc(85vh - 13rem); }
-.painel .p-balao-form .p-balao-corpo[data-mais]{ -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent); mask-image: linear-gradient(#000 calc(100% - 56px), transparent); }
-.painel .p-balao-corpo[data-mais] ~ footer{ padding-top: .6rem; box-shadow: 0 -1px 0 var(--p-linha); }
+.painel .p-balao-form .p-balao-corpo[data-mais]{ -webkit-mask-image: linear-gradient(var(--p-tinta) calc(100% - 56px), transparent); mask-image: linear-gradient(var(--p-tinta) calc(100% - 56px), transparent); }
+.painel .p-balao-corpo[data-mais] ~ footer{ box-shadow: 0 -1px 0 var(--p-linha); }
 .painel .p-balao-form form > .p-balao-corpo{ margin: -4px; }
 .painel .p-balao-corpo > *, .painel .p-balao-corpo label > :is(input, select){ margin-bottom: 0; }
-.painel .p-balao-form--largo footer{ flex-wrap: wrap; }
+.painel .p-balao-form--largo footer{ flex-wrap: wrap; padding-top: .6rem; } /* altura igual com ou sem a linha de "tem mais" */
 .painel .p-balao-form h3:focus{ outline: none; }
 .painel .p-balao-form input[role="switch"]{ min-height: 0; font-size: 1rem; } /* os 44 px do celular deformavam o interruptor */
 @media (max-width: 600px){ .painel .p-balao-form--largo footer button{ flex: 1 1 auto; } .painel .p-balao-form--largo footer [type="submit"]{ order: -1; flex: 1 1 100%; } }
