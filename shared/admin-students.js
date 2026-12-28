@@ -230,7 +230,7 @@ function studentViewBind(wrap){
     else if (e.target.id === 'admin-student-language' && STUDENT_VIEW.accounts){
       // A mesma conta pode ser vinculada de novo para outro idioma: a lista de contas depende do idioma escolhido.
       // Guarda a conta já escolhida: se ela ainda puder ser vinculada no idioma novo, continua escolhida; se já for aluna nele,
-      // a escolha fica vazia e a janela explica (antes a troca de idioma apagava a conta sem aviso, 2026-12-24).
+      // a escolha fica vazia e o balão explica (antes a troca de idioma apagava a conta sem aviso, 2026-12-24).
       const sel = document.getElementById('admin-student-username'), errorEl = document.getElementById('admin-assign-student-error');
       const prev = sel.value;
       sel.innerHTML = `<option value="" disabled selected>${t('admin.students.selectAccount')}</option>${STUDENT_VIEW.accounts.optionsFor(e.target.value)}`;
@@ -250,7 +250,7 @@ function studentViewBind(wrap){
     btn.disabled = false;
     if (!result.ok){ errorEl.textContent = result.error; return; }
     showToast(t('admin.students.linkedToast', { username: result.target.username }));
-    const dlg = document.getElementById('dlg-vincular-aluno'); if (dlg && dlg.open) dlg.close();
+    if (window.PainelUI && PainelUI.fecharBalao) await PainelUI.fecharBalao(false);   // o balão termina de sair antes de a tela ser refeita
     renderAdminStudentsView();
   });
 }

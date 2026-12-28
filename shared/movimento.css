@@ -26,6 +26,15 @@
   --mov-solta: 150ms;           /* e volta ao soltar, sem mola */
   --mov-menu-abre: 200ms;       /* menu e balãozinho crescem a partir do botão (de 95%) */
   --mov-menu-fecha: 150ms;      /* e voltam para o botão ao fechar */
+  /* Balão com formulário dos painéis da Professora e do Admin (aprovado pela autora, 2026-12-28, no estilo do Popover da animate-ui):
+     mola de verdade (rigidez 400, amortecimento 29), de 80% a 100%, igual ao abrir e ao fechar. Só nos painéis: os menus
+     das alunas continuam sem mola (--mov-menu-*). */
+  --mov-balao: 440ms;
+  --mov-balao-escala: .8;
+  --mov-mola: var(--mov-ease-out);   /* navegador antigo, sem linear(): a mesma abertura, sem o balanço */
+}
+@supports (transition-timing-function: linear(0, 1)){
+  :root{ --mov-mola: linear(0, 0.066, 0.214, 0.392, 0.564, 0.713, 0.830, 0.916, 0.975, 1.010, 1.029, 1.036, 1.036, 1.031, 1.025, 1.018, 1.013, 1.008, 1.004, 1.002, 1.000, 0.999, 1); }
 }
 
 @keyframes mov-surgir{ from{ opacity:0; } to{ opacity:1; } }
