@@ -740,8 +740,10 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'students.roster.conflict.whyLessons': 'the record without an account has saved classes and the site could not move them yet. Reload the page and try again.', // ALTA
   'students.roster.conflict.mergedNoRefresh': 'Records merged. The saved classes could not be reread right now: click Save on the record to try again.', // ALTA
   'panel.gcal.otherCopyActive': 'This event is still on another calendar the site reads, so the lesson stays. To delete it, cancel the event there too (or turn that calendar off).', // ALTA
-  'panel.gcal.deleteLessonOnlyComments': 'This lesson has nothing recorded, but its notice on the Board has {n} student comment(s), which will also be deleted with the lesson. This cannot be undone.', // ALTA
-  'panel.gcal.deleteLessonComments': 'The lesson notice on the Board has {n} student comment(s), which will also be deleted.', // ALTA
+  'panel.gcal.deleteLessonOnlyComments': 'This lesson has nothing recorded, but its notice on the Board has {n} student comments, which will also be deleted with the lesson. This cannot be undone.', // ALTA
+  'panel.gcal.deleteLessonOnlyCommentsOne': 'This lesson has nothing recorded, but its notice on the Board has 1 student comment, which will also be deleted with the lesson. This cannot be undone.', // ALTA
+  'panel.gcal.deleteLessonComments': 'The lesson notice on the Board has {n} student comments, which will also be deleted.', // ALTA
+  'panel.gcal.deleteLessonCommentsOne': 'The lesson notice on the Board has 1 student comment, which will also be deleted.', // ALTA
   'students.roster.err.link': 'The record was saved, but the account could not be linked (the link must be active in this language). Try again.', // ALTA
   'students.roster.f.newTitle': 'New student', // ALTA
   'students.roster.f.editTitle': "{name}'s record", // ALTA
