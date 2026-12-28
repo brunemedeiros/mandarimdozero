@@ -419,6 +419,15 @@ A peça é uma só (`shared/painel/painel-ui.js`, `details.p-menu` e `details.p-
 folha em 300 ms, com puxador (arrastar, tocar fora ou "Fechar"). Se a altura não basta, encolhe só a lista de nomes. "Vincular aluno" ganhou a pontinha e a folha.
 Navegador sem Popover API abre como antes. Testes: `tests/painel-ds/test_balao.js` (Chromium; WebKit com `PLAYWRIGHT_BROWSERS_PATH`) e as suítes de cada painel.
 
+## 2026-12-28: grupo B, 1ª leva ("+ Novo aluno", "Editar", "Editar ficha" e "Convidar")
+
+Prévia aprovada pela autora, com "Cancelar limpa". Código real visto e aprovado por ela em 2026-12-28. As quatro janelas viraram balão preso ao botão (folha no celular); "Salvar e convidar" troca o conteúdo do mesmo
+balão pelo link. Tocar fora, Esc ou puxar a folha guarda um rascunho por ficha, só do que mudou, até recarregar a página; Cancelar e Salvar apagam. O Cancelar do
+"Vincular aluno" passou a limpar também. Continua janela só a ficha aberta pelo atalho do Banco sem botão na tela (turma). Gravações no banco iguais.
+Peça comum: `PainelUI.abrirBalao/balaoAberto/acertarBalao`, `p-balao-form--largo` + `p-balao-corpo` (só o miolo rola, com esmaecido e linha quando há mais), janela por cima não fecha o balão,
+balão segue o botão quando a lista é redesenhada. A marca @prof.brune do canto some enquanto um balão está aberto (passava por cima do botão de salvar).
+Testes: `tests/painel-alunos/test_ficha_em_balao.js` (`MOTOR=webkit` para o motor do Safari) e `test_roster_playwright.js`.
+
 ## 2026-12-28: Decks, Conjugação e Ditados (as 9 da prévia aprovadas)
 
 Prévia "animação em Decks, Conjugação e Ditados" (artifact privado, código de verdade do site, com GIFs). Decisão da autora: "Aprovo todas as 9",

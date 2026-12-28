@@ -15,8 +15,8 @@
 .painel .roster-agenda input { margin: .4rem 0 .25rem; }
 .painel .roster-mais { margin: .25rem 0 1rem; }
 .painel .roster-mais > summary { font-weight: 700; cursor: pointer; }
-.painel #dlg-ficha-aluno footer, .painel #dlg-convite-ficha footer { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; }
-.painel #dlg-ficha-aluno footer button, .painel #dlg-convite-ficha footer button { width: auto; margin: 0; }
+.painel dialog#dlg-ficha-aluno footer, .painel dialog#dlg-convite-ficha footer { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; }
+.painel dialog#dlg-ficha-aluno footer button, .painel dialog#dlg-convite-ficha footer button { width: auto; margin: 0; }
 .painel .p-perigo-texto { margin-right: auto !important; color: var(--error-red-text, #b3261e); }
 /* Celular: a tabela vira cartões (uma linha por aluno), sem rolagem para o lado. */
 @media (max-width: 640px) {
@@ -29,9 +29,13 @@
   .painel .roster-acoes { justify-content: flex-start; }
   .painel .roster-acoes button { min-height: 44px; }
 }
-/* Janela do convite: ar entre o link, os botões e o aviso. */
-.painel #dlg-convite-ficha [data-roster-link] { margin-bottom: .6rem; }
-.painel #dlg-convite-ficha .p-acoes { margin-bottom: .9rem; }
+/* No balão (.roster-caixa) os espaços são os do p-balao-form. */
+.painel .roster-caixa, .painel .roster-caixa .roster-mais[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+.painel .roster-caixa .roster-duas { gap: .75rem 1rem; align-items: end; }
+.painel .roster-caixa :is(.roster-duas label, .roster-mais > *) { margin: 0; }
+.painel .roster-caixa :is(.roster-agenda, .roster-mais) { margin: 0; }
+.painel .roster-agenda small { display: block; margin: .4rem 0 0; }
+.painel .roster-caixa .roster-mais > summary { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin: 0; line-height: 1.3; }
 
 /* P-128: aviso na ficha cujo convite foi aceito por uma conta que já está em outra ficha. */
 .painel .roster-aviso { display: inline-block; margin-top: 4px; font-size: .85em; color: var(--error-red-text, #b3261e); }

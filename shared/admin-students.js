@@ -241,6 +241,8 @@ function studentViewBind(wrap){
       }
     }
   });
+  // "Cancelar" do Vincular limpa (decisão da autora, 2026-12-28): o idioma voltou ao primeiro, então a lista de contas também.
+  wrap.addEventListener('p-balao:limpou', () => { const l = document.getElementById('admin-student-language'); if (l) l.dispatchEvent(new Event('change', { bubbles: true })); });
   wrap.addEventListener('submit', async (e) => {
     if (e.target.id !== 'admin-assign-student-form') return;
     e.preventDefault();

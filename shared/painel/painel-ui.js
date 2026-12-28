@@ -385,72 +385,99 @@
 
   /* ---------- Balão com formulário, preso ao botão ---------- */
   // Botão com data-abrir-balao="id" (aria-haspopup="dialog" aria-expanded="false") abre e fecha <div id="id" class="p-popover-corpo p-balao-form" role="dialog" hidden>.
-  // Um aberto por vez. Fecha com Esc, data-fechar-balao, o próprio botão ou toque fora (rolar a tela não fecha). O que foi preenchido fica.
-  var balao = null, balaoToqueDentro = false;   // { el, bt, cima, folha }
+  // Um aberto por vez. Fecha com Esc, data-fechar-balao, o próprio botão ou toque fora (rolar a tela não fecha). O que foi preenchido fica;
+  // data-fechar-balao="limpar" (o Cancelar) apaga: form.reset() e o evento p-balao:limpou depois que o balão sai.
+  // Balão montado por código: PainelUI.abrirBalao(el, botao, { achar }) com el já dentro do bloco da página; achar() devolve o botão de agora
+  // quando a tela foi redesenhada por baixo. Ao terminar de sair, el recebe o evento p-balao:fechou.
+  // Janela (<dialog>) aberta por cima, como PainelUI.confirmar ou a gaveta de compartilhar, não fecha o balão.
+  var balao = null, balaoToqueDentro = false, balaoCliqueDentro = false;   // { el, bt, achar, cima, folha }
+  function balaoVivo(){ if (balao && !balao.el.isConnected){ if (balao.lugar) balao.lugar.remove(); balao = null; } return balao; }   // a tela foi refeita com ele aberto
+  function balaoBotao(){
+    if (!balao.bt.isConnected && balao.achar){ var n = balao.achar(); if (n){ balao.bt = n; n.setAttribute('aria-haspopup', 'dialog'); n.setAttribute('aria-expanded', 'true'); } }
+    return balao.bt;
+  }
+  function janelaPorCima(no){ var j = no && no.closest && no.closest('dialog'); return !!j && !j.contains(balao.el); }
   // Parte da tela sem barra parada na frente (topo do site, barra de baixo do celular): devolve [começo, fim] em px.
   function faixaLivre(){
     var alt = window.innerHeight, meio = document.documentElement.clientWidth / 2;
     function barra(y){ var n = document.elementFromPoint(meio, y); while (n && n.nodeType === 1){ if (/fixed|sticky/.test(getComputedStyle(n).position)){ var r = n.getBoundingClientRect(); return r.height < alt / 2 ? r : null; } n = n.parentElement; } return null; }
     var c = barra(1), f = barra(alt - 2); return [c ? c.bottom : 0, f ? f.top : alt];
   }
-  function balaoPosicionar(novoLado){
-    if (balao.folha) return;
+  // O miolo ainda tem mais para baixo: o fim dele esmaece (data-mais), para ninguém achar que os campos acabaram.
+  function balaoMais(){ var c = balao && balao.el.querySelector('.p-balao-corpo'); if (c) c.toggleAttribute('data-mais', c.scrollHeight - c.scrollTop - c.clientHeight > 8); }
+  document.addEventListener('scroll', function(e){ if (balao && e.target.matches && e.target.matches('.p-balao-corpo')) balaoMais(); }, true);
+  function balaoPosicionar(novoLado){ balaoColocar(novoLado); balaoMais(); }
+  function balaoColocar(novoLado){
+    if (!balaoBotao().isConnected || balao.folha) return;
     // A referência é sempre o bloco em volta do balão: uma animação de entrada da tela muda a referência sozinha no meio do caminho.
     var el = balao.el, pai = el.parentElement; if (getComputedStyle(pai).position === 'static') pai.style.position = 'relative';
-    var b = balao.bt.getBoundingClientRect(), p = pai.getBoundingClientRect(), l = el.offsetWidth, a = el.offsetHeight, vao = VAO, margem = MARGEM, tela = document.documentElement.clientWidth, sobra = 0;
+    var b = balao.bt.getBoundingClientRect(), p = pai.getBoundingClientRect(), l = el.offsetWidth, a = el.offsetHeight, vao = VAO, margem = MARGEM, tela = document.documentElement.clientWidth, sobra = 0, corpo = el.querySelector('.p-balao-corpo');
     if (novoLado){
       var livre = faixaLivre(); sobra = b.bottom + vao + a + vao - livre[1];
       balao.cima = sobra > 0 && b.top - vao - a - vao >= livre[0];
+      // Balão com miolo que rola: antes de rolar a tela, fica do lado com mais espaço e só o miolo encolhe.
+      var baixo = livre[1] - b.bottom - 2 * vao, cima = b.top - livre[0] - 2 * vao, cabeAlgum = corpo && Math.max(baixo, cima) >= Math.min(a, 360);
+      if (sobra > 0 && !balao.cima && cabeAlgum){ balao.cima = cima > baixo; sobra = 0; }
+      balao.cabe = corpo ? (cabeAlgum ? (balao.cima ? cima : baixo) : livre[1] - livre[0] - b.height - 3 * vao) : 0;
       if (balao.cima) sobra = 0; else sobra = Math.max(0, Math.min(sobra, b.top - livre[0] - vao));   // não cabe em lado nenhum: abre embaixo e a tela rola até ele
     }
+    if (corpo && balao.cabe){ corpo.style.maxHeight = 'min(26rem, ' + Math.max(120, balao.cabe - (a - corpo.offsetHeight)) + 'px)'; a = el.offsetHeight; }
     var meio = b.left + b.width / 2, x = Math.max(margem, Math.min(meio - l / 2, tela - margem - l)), y = balao.cima ? b.top - vao - a : b.bottom + vao;
     el.style.left = (x - p.left - pai.clientLeft) + 'px'; el.style.top = (y - p.top - pai.clientTop) + 'px';
     el.style.transformOrigin = (meio - x) + 'px ' + (balao.cima ? a + vao : -vao) + 'px';   // cresce a partir do botão
     el.style.setProperty('--seta-x', Math.max(18, Math.min(meio - x, l - 18)) + 'px'); el.toggleAttribute('data-acima', !!balao.cima);
+    if (sobra && !balao.lugar){ balao.lugar = el._lugar = document.createElement('div'); balao.lugar.setAttribute('aria-hidden', 'true'); pai.appendChild(balao.lugar); }
+    // O balão nasce menor (mola): esta caixa invisível, já do tamanho final, garante página para rolar até ele inteiro.
+    if (balao.lugar) balao.lugar.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;margin:0;width:1px;left:' + el.style.left + ';top:' + el.style.top + ';height:' + (a + vao) + 'px';
     if (sobra) window.scrollBy({ top: sobra, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
-  function balaoAbrir(el, bt){
-    if (balao) balaoFechar(false);
+  function balaoAbrir(el, bt, op){
+    if (balaoVivo()) balaoFechar(false);
     if (el._balaoFim) el._balaoFim(true);                                 // reaberto no meio da saída: volta de onde está
-    balao = { el: el, bt: bt, cima: false };
+    balao = { el: el, bt: bt, achar: op && op.achar, cima: false };
     el.hidden = false; el.inert = false; bt.setAttribute('aria-expanded', 'true');
     if (telaDeFolha()) el._folha = balao.folha = folhaMontar(el, function(){ balaoFechar(true); });
     balaoPosicionar(true); void el.offsetWidth; el.classList.add('p-balao-form--aberto'); if (balao.folha) balao.folha.mostrar(true);
     var f = el.querySelector('[data-foco-inicial]') || el.querySelector('input, textarea, select, button'); if (f) f.focus({ preventScroll: true });
-    if (window.ResizeObserver){ balao.obs = new ResizeObserver(function(){ if (balao && balao.el === el) balaoPosicionar(false); }); balao.obs.observe(el); }   // apareceu um aviso dentro: o balão acompanha
+    if (window.ResizeObserver){ balao.obs = new ResizeObserver(function(){ requestAnimationFrame(function(){ if (balao && balao.el === el) balaoPosicionar(false); }); }); balao.obs.observe(el); }   // apareceu um aviso dentro: o balão acompanha
   }
   // Devolve uma Promise que termina quando o balão acaba de sair (quem vai redesenhar a tela espera por ela).
   function balaoFechar(devolverFoco){
-    if (!balao) return Promise.resolve();
-    var el = balao.el, bt = balao.bt; if (balao.obs) balao.obs.disconnect(); balao = null;
+    if (!balaoVivo()) return Promise.resolve();
+    var el = balao.el, bt = balaoBotao(); if (balao.obs) balao.obs.disconnect(); balao = null;
     if (devolverFoco) bt.focus({ preventScroll: true });
     el.inert = true; bt.setAttribute('aria-expanded', 'false'); el.classList.remove('p-balao-form--aberto'); if (el._folha) el._folha.mostrar(false);
     return new Promise(function(pronto){
       var timer = null;
-      el._balaoFim = function(reaberto){ clearTimeout(timer); el._balaoFim = null; if (el._folha){ el._folha.desmontar(); el._folha = null; } if (!reaberto) el.hidden = true; pronto(); };
+      el._balaoFim = function(reaberto){ clearTimeout(timer); el._balaoFim = null; if (el._lugar){ el._lugar.remove(); el._lugar = null; } if (el._folha){ el._folha.desmontar(); el._folha = null; } if (!reaberto){ el.hidden = true; el.dispatchEvent(new CustomEvent('p-balao:fechou')); } pronto(); };
       timer = setTimeout(function(){ el._balaoFim(false); }, duracao(el));
     });
   }
+  function balaoLimpar(){
+    var el = balao.el;
+    balaoFechar(true).then(function(){ if (balao && balao.el === el) return; el.querySelectorAll('form').forEach(function(f){ f.reset(); }); el.dispatchEvent(new CustomEvent('p-balao:limpou', { bubbles: true })); });
+  }
   document.addEventListener('pointerdown', function(e){ balaoToqueDentro = !!balao && balao.el.contains(e.target); }, true);
+  document.addEventListener('click', function(e){ balaoCliqueDentro = !!balao && balao.el.contains(e.target); }, true);   // antes de a tela mexer: o item clicado pode sumir (× de um nome)
   document.addEventListener('click', function(e){
     if (!e.target.closest) return;
     var bt = e.target.closest('[data-abrir-balao]'), el = bt && document.getElementById(bt.getAttribute('data-abrir-balao'));
     if (el){ if (balao && balao.el === el) balaoFechar(true); else balaoAbrir(el, bt); return; }
-    if (!balao) return;
-    if (balao.el.contains(e.target)){ if (e.target.closest('[data-fechar-balao]')) balaoFechar(true); return; }
+    if (!balaoVivo() || janelaPorCima(e.target) || balao.bt.contains(e.target)) return;   // (botão que abre por código: quem alterna é a tela)
+    if (balaoCliqueDentro){ var fe = e.target.closest('[data-fechar-balao]'); if (fe){ if (fe.getAttribute('data-fechar-balao') === 'limpar') balaoLimpar(); else balaoFechar(true); } return; }
     if (balaoToqueDentro && e.detail) return;                             // o toque começou dentro (arrastar para selecionar texto, item que sumiu da lista)
     balaoFechar(!e.target.closest('button, input, select, textarea, a, summary, label'));
   });
   document.addEventListener('keydown', function(e){
-    if (e.key !== 'Escape' || !balao) return;
+    if (e.key !== 'Escape' || !balaoVivo() || [].some.call(document.querySelectorAll('dialog[open]'), janelaPorCima)) return;
     var lista = balao.el.querySelector('.p-combo-lista:not([hidden])'); if (lista) return;   // o 1º Esc fecha só a lista de busca
     balaoFechar(true);
   }, true);
   document.addEventListener('focusout', function(e){
-    var para = e.relatedTarget; if (balao && para && balao.el.contains(e.target) && !balao.el.contains(para) && !balao.bt.contains(para)) balaoFechar(false);
+    var para = e.relatedTarget; if (balao && para && balao.el.contains(e.target) && !balao.el.contains(para) && !balao.bt.contains(para) && !janelaPorCima(para)) balaoFechar(false);
   });
   var balaoLargura = window.innerWidth;
-  window.addEventListener('resize', function(){ var mudou = window.innerWidth !== balaoLargura; balaoLargura = window.innerWidth; if (balao){ if (!balao.bt.isConnected) balao = null; else if (!!balao.folha !== telaDeFolha()) balaoFechar(false); else balaoPosicionar(mudou); } });   // só a altura mudou = teclado do celular: não troca de lado
+  window.addEventListener('resize', function(){ var mudou = window.innerWidth !== balaoLargura; balaoLargura = window.innerWidth; if (balaoVivo()){ if (!!balao.folha !== telaDeFolha()) balaoFechar(false); else balaoPosicionar(mudou); } });   // só a altura mudou = teclado do celular: não troca de lado
 
   /* ---------- Menu de contexto (botão direito) ---------- */
   function fecharContexto(){ document.querySelectorAll('.p-contexto-menu:not([hidden])').forEach(function(m){ m.hidden = true; }); }
@@ -596,6 +623,8 @@
   }).observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ aplicarBuscas(); }); else aplicarBuscas();
 
+  document.addEventListener('reset', function(e){ var f = e.target; setTimeout(function(){ f.querySelectorAll('select[data-p-busca]').forEach(function(s){ if (s._pBusca){ s._pBusca.ass = null; buscaEmSelect(s); } }); }, 0); });   // formulário limpo: o campo de busca também
+
   /* ---------- Escolher data (calendário em português) ---------- */
   var SEMANA = ['Do', 'Se', 'Te', 'Qu', 'Qu', 'Se', 'Sá'];
   function iso(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -731,5 +760,5 @@
   function iniciar(raiz){ (raiz || document).querySelectorAll('form.p-questionario').forEach(iniciarQuestionario); (raiz || document).querySelectorAll('.p-conversa').forEach(iniciarConversa); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ iniciar(); }); else iniciar();
 
-  window.PainelUI = { aplicarBuscas: aplicarBuscas, toast: toast, mensagem: mensagem, confirmar: confirmar, anexo: anexo, fecharBalao: balaoFechar, fecharMenu: menuFechar, iniciar: iniciar };
+  window.PainelUI = { aplicarBuscas: aplicarBuscas, toast: toast, mensagem: mensagem, confirmar: confirmar, anexo: anexo, abrirBalao: balaoAbrir, fecharBalao: balaoFechar, balaoAberto: function(){ return balaoVivo() ? { el: balao.el, bt: balaoBotao() } : null; }, acertarBalao: function(){ if (balaoVivo()) balaoPosicionar(false); }, fecharMenu: menuFechar, iniciar: iniciar };
 })();

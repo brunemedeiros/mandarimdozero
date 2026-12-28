@@ -14,6 +14,7 @@ footer.app-footer{
   position:fixed; right:14px; bottom:14px; margin:0; z-index:var(--z-footer-credit); pointer-events:none;
 }
 footer.app-footer img{ height:40px; opacity:.85; }
+body:has(.p-balao-form--aberto) footer.app-footer{ visibility:hidden; } /* não passa por cima dos botões do balão dos painéis */
 
 /* Onda 1 (estrutura da lição): dentro de uma lição em andamento o conteúdo
    precisa começar logo -- objetivo e eyebrow somem (o título da unidade
