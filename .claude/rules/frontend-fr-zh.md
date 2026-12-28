@@ -31,6 +31,13 @@ paths:
 - Nunca re-renderizar um formulário inteiro por mudança de seleção/digitação (apaga o que a pessoa digitou):
   atualizar só o pedaço dependente via DOM. Re-render completo só no carregamento e depois de salvar.
 - `STATE.streak` só muda ao estudar: para exibir use `effectiveStreak()` (`shared/srs.js`).
+- **Janela da sequência (🔥) só ao SAIR da tela de resultado** (decisão da autora, 2026-12-26, todos os sites): atividade que conta para a sequência
+  chama `registerStudyToday()` e depois `maybeShowStreakCelebration()`; com uma tela de conclusão visível (`COMPLETION_SCREEN_SELECTOR`, `shared/toast.js`)
+  a janela espera até nenhuma estar visível (botão da tela, ✕ ou menu); sem tela de conclusão, abre 500 ms depois. A trilha segue a Etapa 6
+  (`showDeferredStreakCelebration` no Continuar/✕). Tela nova de resultado: entrar no `COMPLETION_SCREEN_SELECTOR` (ou `data-completion-screen`) e o
+  botão de sair dela precisa tirá-la da tela. Todo estudo terminado conta (refazer também; Desafios e Ditados desde 2026-12-26; prévia da admin não).
+  A comemoração não vista fica no aparelho (`localStorage` `pb-sequencia-pendente:<site>:<conta>`, só no mesmo dia) e volta ao abrir o site
+  (`streakPendingRestore`). Guarda: `tests/janela-sequencia/`.
 - Áudio: `speakFrench/speakChinese` = reprodução + `registerAudioPlay()` (analytics); `speakXAudioOnly`/
   `playAudioPreview` = só reprodução. Preview (`card.__isPreviewCard`) nunca conta analytics nem faz autoplay.
 - Service Worker do PWA cacheia: ao testar, bloquear SW; ao publicar, a versão é atualizada pelo `pwa.js`. O aviso "Nova versão

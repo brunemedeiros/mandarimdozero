@@ -377,12 +377,19 @@ async function fill(page, wrongIdx){
       await page.click('#cg-next');
       const r = await page.evaluate(() => ({ score: document.querySelector('.cg-score').textContent.replace(/\s/g, ''), review: document.querySelectorAll('.cg-review li').length }));
       check('resultado 9/10 com 1 frase para revisar', r.score === '9/10' && r.review === 1, r);
-      // 1ª partida do dia conta para a sequência: a janela 🔥 abre 0,5 s depois do resultado (maybeShowStreakCelebration).
-      // Esperar por ela e fechar (2026-12-28): sem isso, conforme a velocidade da máquina, ela abria por cima do clique seguinte e o teste falhava.
-      const streakOpen = await page.waitForFunction(() => document.getElementById('streak-modal-overlay').style.display === 'flex', null, { timeout: 3000 }).then(() => true, () => false);
-      check('partida terminada: janela da sequência aparece depois do resultado', streakOpen);
-      if (streakOpen) await page.click('#streak-modal-continue-btn');
+      // Janela da sequência (🔥) só ao SAIR do resultado (decisão da autora, 2026-12-26; antes abria 500 ms depois, por cima da nota):
+      // a 1ª partida do dia conta para a sequência, mas o resultado fica visível até a aluna sair dele. Guarda geral: tests/janela-sequencia/.
+      await page.waitForTimeout(1200);
+      const overResult = await page.evaluate(() => ({ modal: document.getElementById('streak-modal-overlay').style.display, pending: STATE.pendingStreakCelebration, result: !!document.querySelector('.cg-result') }));
+      check('janela da sequência NÃO cobre o resultado da 1ª partida do dia (fica pendente)', overResult.modal !== 'flex' && overResult.pending === true && overResult.result, overResult);
       await page.click('#cg-mistakes');
+      const streakOpen = await page.waitForFunction(() => getComputedStyle(document.getElementById('streak-modal-overlay')).display !== 'none', null, { timeout: 3000 }).then(() => true, () => false);
+      check('ao sair do resultado ("Revisar erros") a janela da sequência aparece', streakOpen);
+      if (streakOpen){
+        await page.click('#streak-modal-continue-btn');
+        await page.waitForTimeout(150);
+        check('Continuar fecha a janela da sequência', await page.evaluate(() => getComputedStyle(document.getElementById('streak-modal-overlay')).display === 'none'));
+      }
       const m = await page.evaluate(() => CONJ_GAMES_UI.state.order.map(x => x.id));
       check('"Praticar só os que errei" repete só a frase errada', m.length === 1 && m[0] === it0.id, m);
       await page.click('#conj-game-wrap .activity-exit-btn');

@@ -30,5 +30,10 @@ Procedimento de teste no navegador: skill `teste-navegador`. Para rodar regress�
   `tests/css-comum/test_sem_repeticao.js` (CSS igual de 30+ linhas no fr e no zh: levar para `shared/`) e `tests/pt-sem-trilha/test_gerador.js`
   (mudou o `fr/index.html` e não gerou o `pt/index.html`: `python3 scripts/gerar-pt-index.py` e `node scripts/csp-atualizar.js`). O nome do passo
   vermelho no GitHub diz qual foi; os três rodam mesmo que um falhe.
+- **Janela da sequência (🔥) só abre quando a aluna SAI da tela de resultado** da 1ª atividade do dia (desde 2026-12-26, `maybeShowStreakCelebration`,
+  `shared/core/gamificacao.js`): teste que segue clicando depois de um resultado (jogo, Revisão, Conjugação, Desafio, Ditado) e sai dele vai ver a janela
+  na tela seguinte. Ou espera a janela (`waitForFunction`, 3 s) e fecha pelo `#streak-modal-continue-btn`, ou começa com o dia já contado
+  (`STATE.lastStudyDay = todayStr()`, molde `tests/desafios-etapa-d/`), ou esconde por CSS (`tests/jogos-progresso/`); nunca "fecha se estiver
+  aberta" na hora (falha só em máquina lenta: `desafios-etapa-d` em 2026-12-15, `conjugacao` em 2026-12-24). Guarda do comportamento: `tests/janela-sequencia/`.
 - Biblioteca de terceiros no teste (sql.js, JSZip...) vem de `shared/vendor/`, nunca de pasta temporária (`/tmp`). Medir tamanho de janela com
   `offsetWidth` (o `getBoundingClientRect` pega a animação de entrada) e lembrar do fantasma `.mov-fantasma` (0,15 s) ao reabrir janela (2026-11-27).
