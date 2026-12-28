@@ -216,7 +216,7 @@
 .painel details.p-popover > summary::after{ display: none; }
 .painel .p-popover-corpo{ position: absolute; z-index: 30; top: calc(100% + .45rem); left: 0; min-width: 18rem; display: grid; gap: .75rem; padding: 1rem; border: 1px solid var(--p-linha); border-radius: 12px; background: var(--p-elevado); color: var(--p-tinta); box-shadow: var(--p-sombra), 0 8px 24px color-mix(in srgb, var(--p-tinta) 14%, transparent); }
 .painel details.p-popover[data-alinhar="fim"] .p-popover-corpo{ left: auto; right: 0; }
-.painel .p-popover-corpo > *{ margin: 0; }
+.painel .p-popover-corpo > *, .painel .p-popover-corpo > .p-rola > *{ margin: 0; }
 .painel .p-popover-corpo h3{ font-size: 1rem; }
 .painel .p-popover-corpo p{ color: var(--p-tinta-suave); font-size: .9rem; }
 /* .p-balao-form: formulário curto num balão preso ao botão (data-abrir-balao="id"; painel-ui.js posiciona, abre e fecha).
@@ -232,7 +232,7 @@
 .painel .p-balao-form [role="alert"]:empty{ display: none; }
 .painel .p-balao-form footer{ display: flex; justify-content: flex-end; gap: .6rem; padding: 0; border: 0; background: none; }
 .painel .p-balao-form footer button{ width: auto; margin: 0; }
-@media (max-width: 600px){ .painel .p-balao-form{ width: calc(100vw - 2rem); } .painel .p-balao-form :is(button, select, input){ min-height: 44px; font-size: 16px; } }
+@media (max-width: 600px){ .painel .p-balao-form:not(.p-folha){ width: calc(100vw - 2rem); } .painel .p-balao-form :is(button, select, input){ min-height: 44px; font-size: 16px; } }
 .painel .p-popover-linha{ display: grid; grid-template-columns: 7rem 1fr; gap: .75rem; align-items: center; }
 .painel .p-popover-linha label, .painel .p-popover-linha input{ margin: 0; }
 
@@ -384,9 +384,33 @@
 .painel details.p-menu > summary::after{ display: none; }
 .painel details.p-menu[data-alinhar="fim"] > .p-menu-lista{ left: auto; right: 0; }
 .painel details.p-menu[data-abre="acima"] > .p-menu-lista{ top: auto; bottom: calc(100% + .4rem); } /* posto pelo painel-ui.js quando não cabe embaixo */
+/* Aberto pelo painel-ui.js (p-menu e p-popover): .p-flut fica na camada de cima do navegador, preso ao botão, com mola e pontinha;
+   até 600 px é .p-folha, que sobe de baixo. Escolhas da autora (2026-12-28), só nos painéis da Professora e do Admin. */
+.painel :is(.p-menu-lista, .p-popover-corpo).p-flut{ box-sizing: border-box; position: fixed; right: auto; bottom: auto; margin: 0; overflow: visible; max-width: calc(100vw - 2rem); opacity: 0; transform: scale(var(--mov-balao-escala, .8)); transition: transform var(--mov-balao, 0s) var(--mov-mola, ease-out), opacity var(--mov-balao, 0s) var(--mov-mola, ease-out); }
+.painel .p-popover-corpo.p-flut{ width: 22rem; } .painel details[data-largura="botao"] > .p-popover-corpo.p-flut{ max-width: none; }
+.painel :is(.p-menu-lista, .p-popover-corpo).p-flut--aberto{ opacity: 1; transform: none; }
+.painel :is(.p-menu-lista, .p-popover-corpo).p-flut--rola{ overflow: auto; }
+.painel .p-popover-corpo:has(> .p-rola){ display: flex; flex-direction: column; }
+.painel .p-popover-corpo > .p-rola{ display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; min-height: 0; margin: -4px; padding: 4px; overflow-y: auto; overscroll-behavior: contain; } /* os 4 px deixam a borda e o contorno do foco aparecerem inteiros */
+/* Pontinha: um quadradinho virado, com a borda só do lado de fora; fica atrás do conteúdo e tapa a linha da caixa. */
+.painel :is(.p-flut, .p-balao-form):not(.p-folha)::before{ content: ""; position: absolute; z-index: -1; top: -8px; left: var(--seta-x, 50%); width: 14px; height: 14px; margin-left: -7px; border: solid var(--p-linha); border-width: 1px 0 0 1px; border-radius: 3px 0 0 0; background: var(--p-elevado); transform: rotate(45deg); }
+.painel details[data-abre="acima"] > .p-flut::before, .painel .p-balao-form[data-acima]:not(.p-folha)::before{ top: auto; bottom: -8px; border-width: 0 1px 1px 0; border-radius: 0 0 3px 0; }
+.painel :is(.p-menu-lista, .p-popover-corpo).p-folha{ box-sizing: border-box; position: fixed; top: auto; right: 0; bottom: 0; left: 0; width: 100%; min-width: 0; max-width: none; max-height: 85vh; margin: 0; padding: 0 1rem calc(1.2rem + env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: 20px 20px 0 0; overflow: auto; overscroll-behavior: contain; opacity: 1; transform: translateY(102%); transition: transform var(--mov-janela, 0s) var(--mov-ease-out, ease-out); }
+.painel :is(.p-menu-lista, .p-popover-corpo).p-folha--aberta{ transform: none; }
+.painel :is(.p-menu-lista, .p-popover-corpo).p-folha--puxando{ transition: none; }
+.painel .p-menu-lista.p-folha{ padding-inline: .6rem; } .painel .p-menu-lista.p-folha .p-menu-item{ padding-left: .9rem; font-size: 1rem; white-space: normal; }
+.painel .p-popover-corpo .p-rolagem label > small{ margin-top: 0; } /* o @ na linha de baixo não encosta no nome */
+.painel .p-popover-corpo > .p-puxador{ margin-bottom: -.75rem; }
+.painel .p-puxador{ position: sticky; top: 0; z-index: 2; flex: none; height: 26px; margin: 0; background: var(--p-elevado); cursor: grab; touch-action: none; }
+.painel .p-puxador::after{ content: ""; position: absolute; top: 11px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--p-borda-campo); }
+.painel .p-folha-topo{ display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; font-size: 1.05rem; } .painel .p-folha-topo button{ flex: none; width: auto; min-height: 44px; margin: 0; }
+.painel .p-folha :is(input:not([type=checkbox], [type=radio]), select){ min-height: 44px; font-size: 16px; }
+.painel .p-folha .p-combo-lista{ position: static; } /* a lista de busca empurra a folha para cima em vez de ficar cortada */
+.painel .p-veu{ position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--p-veu); opacity: 0; transition: opacity var(--mov-janela, 0s) ease; touch-action: none; }
+.painel .p-veu--aberto{ opacity: 1; }
 /* Celular: botão ⋯ e itens com 44 px (regra 1 de .claude/rules/menus-suspensos.md), inclusive o botão pequeno das linhas de tabela. */
 @media (max-width: 899px){
-  .painel details.p-menu > summary, .painel details.p-menu > summary.p-pequeno{ min-height: 44px; min-width: 44px; }
+  .painel details.p-menu > summary, .painel details.p-menu > summary.p-pequeno{ display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
   .painel .p-menu-lista .p-menu-item{ min-height: 44px; }
 }
 
