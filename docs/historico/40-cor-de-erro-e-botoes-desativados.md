@@ -338,3 +338,9 @@ Conjugação 332/344, Módulos e níveis 86/91.
   - `tests/banco-local.sh`: o banco de teste nasce em `C.UTF-8` (em `C`, `lower('É')` não muda e os testes de Deck público acusavam 8
     falhas que não existem: `k8` passou de 64/72 para 72/72). Um banco antigo em `C` é recriado sozinho.
   - Guarda `node tests/avisa-falha/test_run_sh.js` (12/12): todo run.sh liga o aviso e o aviso se comporta como descrito.
+- Mesmo dia, pedido da autora: a guarda `tests/avisa-falha/test_run_sh.js` virou o 4º passo da verificação obrigatória `campos-estado`
+  (`.github/workflows/guarda-campos-estado.yml`, ~1 s), então um run.sh novo sem o aviso deixa o PR vermelho no mesmo dia, sem esperar o domingo.
+- Mesmo dia, pedido da autora: T8 (`test_legacy_parity.js`, "portugues normal sem mídia") e T9 (`test_registry.js`, linha `mural.js`)
+  saíram da lista de falhas conhecidas da bateria (passo 3 de `docs/rotina-bateria-semanal/tarefa.txt`): as duas passam desde 04/12
+  (19/19 e 90/90 conferidos em 2026-12-28) e não apareceram em 20/12 nem em 27/12. A tarefa agendada recebeu o mesmo texto no mesmo dia;
+  se voltarem a falhar, contam como falha nova.

@@ -8,7 +8,10 @@ name: Guarda do progresso salvo
 #     (conserto: levar o trecho para um .css de shared/, ver docs/css-comum/plano.md);
 #   - tests/pt-sem-trilha/test_gerador.js: vermelho se o PR mudou o fr/index.html e não gerou o pt/index.html de novo
 #     (conserto: python3 scripts/gerar-pt-index.py e node scripts/csp-atualizar.js).
-# Os três passos rodam sempre, mesmo que um anterior falhe, e o nome do passo vermelho diz qual dos três foi.
+# Desde 2026-12-28 (pedido da autora, depois da bateria semanal de 27/12) também roda:
+#   - tests/avisa-falha/test_run_sh.js: vermelho se um tests/<tema>/run.sh não liga o tests/avisa-falha.sh na 2ª linha
+#     (sem ele, o run.sh imprime FALHA e termina "certo"; conserto: pôr na 2ª linha source "$(dirname "$0")/../avisa-falha.sh").
+# Os quatro passos rodam sempre, mesmo que um anterior falhe, e o nome do passo vermelho diz qual dos quatro foi.
 # Só lê o repositório: não publica nada, não usa segredo, não toca no Supabase. Grátis (repositório público).
 on:
   pull_request:
@@ -46,3 +49,6 @@ jobs:
       - name: pt/index.html em dia com o fr/index.html (gerador do /pt)
         if: ${{ !cancelled() }}
         run: node tests/pt-sem-trilha/test_gerador.js
+      - name: Roteiros de teste avisam quando a saída tem FALHA (avisa-falha)
+        if: ${{ !cancelled() }}
+        run: node tests/avisa-falha/test_run_sh.js
