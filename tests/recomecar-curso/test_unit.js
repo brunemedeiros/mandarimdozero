@@ -53,7 +53,7 @@ function makeSession({ db, withRc = true }){
   };
   const sb = { console: { error(){}, log(){}, warn(){} }, supabaseClient, URLSearchParams, Promise, Object, JSON, Number, String, Array, Math, Set, Map, WeakSet, Date,
     setTimeout: f => f(), location: { search: '', reload(){ reloads.push(1); } }, localStorage: { getItem(){ return null; }, setItem(){} }, sessionStorage: { getItem(){ return null; }, setItem(){}, removeItem(){} },
-    document: { getElementById: () => ({ addEventListener(){}, style: { removeProperty(){} }, classList: { add(){}, remove(){}, toggle(){}, contains(){ return false; } }, textContent: '' }), addEventListener(){}, querySelectorAll: () => [], visibilityState: 'visible', readyState: 'complete' },
+    document: { getElementById: () => ({ addEventListener(){}, setAttribute(){}, style: { removeProperty(){} }, classList: { add(){}, remove(){}, toggle(){}, contains(){ return false; } }, textContent: '' }), addEventListener(){}, querySelectorAll: () => [], visibilityState: 'visible', readyState: 'complete' },
     APP_KEY: 'frances', STATE, UNITS: [], ensurePeriodXp(){}, showToast: m => toasts.push(m), t: k => k, getUiLang: () => 'pt-BR', setUiLang: async l => l,
     trailGroups: () => [], moduleSaveFields: () => ({}), moduleLoadApply(){}, computeProgressSummary: () => ({ pct: 0 }), isCardLessonCompleted(){ return false; },
     CardVariants: { normalizeCardVariants: v => v || {} } };

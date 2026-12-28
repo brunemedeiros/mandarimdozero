@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # Ensaio do scripts/banco-artifact-atualizar.py (Etapa 4a do /pt) num Postgres LOCAL (nunca produção), com dados inventados.
 # Rodar: bash tests/banco-artifact-atualizar/run.sh
 set -e

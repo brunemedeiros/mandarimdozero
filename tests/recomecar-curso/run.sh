@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # 123 (recomeçar o curso do zero, cópia de 30 dias, desfazer, época) -- Postgres LOCAL (nunca produção).
 # Banco com 001..087 + 102 + 104 + 108 (mesma base de tests/sino-professora/run.sh), 123 aplicada duas vezes (idempotente),
 # depois test_123.sql em transação com ROLLBACK. Cluster em /tmp/pg:54329 (ver tests/perfil-privado/run.sh).
