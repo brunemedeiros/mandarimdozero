@@ -410,13 +410,13 @@ const BANK_STUB = (who, appKey) => {
       const altFechado = await ev(() => document.querySelector('.rb-item').offsetHeight);
       await page.locator('.rb-item').first().locator('.p-menu > summary').click();
       // 2026-12-10 (pedido da dona): o ⋯ é o "Menu de ações" do Design System: abre por cima, sem esticar o quadro do item
-      L('⋯: abre por cima (p-menu do Design System) sem esticar o quadro do item', await ev((h) => { const it = document.querySelector('.rb-item'); const l = it.querySelector('.p-menu-lista'); return it.querySelector('details.p-menu').open && getComputedStyle(l).position === 'absolute' && it.offsetHeight === h && !!it.closest('.rb') && !!l.closest('.painel'); }, altFechado));
+      L('⋯: abre por cima (p-menu do Design System) sem esticar o quadro do item', await ev((h) => { const it = document.querySelector('.rb-item'); const l = it.querySelector('.p-menu-lista'); return it.querySelector('details.p-menu').open && ['absolute', 'fixed'].includes(getComputedStyle(l).position) && it.offsetHeight === h && !!it.closest('.rb') && !!l.closest('.painel'); }, altFechado));
       L('⋯: o menu aberto cabe inteiro na largura da tela', await ev(() => { const r = document.querySelector('.rb-item .p-menu-lista').getBoundingClientRect(); return r.left >= 0 && r.right <= document.documentElement.clientWidth; }));
       L('⋯: Apagar fica em vermelho e separado dos outros', await ev(() => { const it = document.querySelector('.rb-item'); return !!it.querySelector('.p-menu-sep') && it.querySelector('.p-menu-item--perigo') && /Apagar|Delete/.test(it.querySelector('.p-menu-item--perigo').textContent); }));
       await shot('item-menu-aberto');
       await page.keyboard.press('ArrowDown');
       L('⋯: seta para baixo leva ao 1º item do menu', await ev(() => document.activeElement && document.activeElement.dataset.rb === 'item-edit'));
-      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape'); await page.waitForTimeout(600);
       L('⋯: Esc fecha e devolve o foco ao ⋯', await ev(() => !document.querySelector('.rb-item details.p-menu').open && document.activeElement.tagName === 'SUMMARY'));
 
       // caixas azuis: texto branco em negrito

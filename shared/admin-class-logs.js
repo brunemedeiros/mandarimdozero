@@ -810,11 +810,11 @@ async function renderAdminClassLogsView(){
         <span class="p-selo" id="admin-classlog-selection-counter">${selectionCountLabel}</span></summary>
       <div class="aulas-corpo">
         <p class="p-descricao">${t('admin.classLogs.pickStudentsHint')}</p>
-        <details class="p-popover aulas-quem-menu" data-classlog-who-menu>
+        <details class="p-popover aulas-quem-menu" data-classlog-who-menu data-largura="botao" data-titulo="${t('panel.classLog.forWhom')}">
           <summary role="button" class="aulas-quem-gatilho"><span data-classlog-who-trigger>${escapeHTML(classLogWhoTrigger())}</span></summary>
-          <div class="p-popover-corpo aulas-quem-corpo">
+          <div class="p-popover-corpo aulas-quem-corpo"><div class="p-rola">
         ${langFilterHTML}
-        <input type="search" id="admin-classlog-search" placeholder="${t('admin.common.searchPlaceholder')}" autocomplete="off" aria-label="${t('admin.common.searchPlaceholder')}">
+        <input type="search" id="admin-classlog-search" data-foco-inicial placeholder="${t('admin.common.searchPlaceholder')}" autocomplete="off" aria-label="${t('admin.common.searchPlaceholder')}">
         <h4 class="aulas-grupo-titulo">🧑‍🎓 ${t('admin.common.students')}</h4>
         <div class="aulas-atalhos">
           <a href="#" id="admin-classlog-select-all">${t('publicProfile.selectAll')}</a>
@@ -830,7 +830,7 @@ async function renderAdminClassLogsView(){
           <span>${escapeHTML(c.name)} <small class="p-ajuda">· ${STUDENT_LANGUAGE_LABELS[c.language_app_key] || c.language_app_key} · ${tp('panel.classLog.membersCount', c.members.length)}</small></span>
         </label>`).join('')}
         </div>` : ''}
-            <div class="aulas-quem-rodape"><button type="button" class="p-pequeno" data-classlog-who-done>${t('panel.classLog.labels.done')}</button></div>
+            </div><div class="aulas-quem-rodape"><button type="button" class="p-pequeno" data-classlog-who-done data-fechar-menu>${t('panel.classLog.labels.done')}</button></div>
           </div>
         </details>
       </div>
@@ -942,21 +942,7 @@ async function renderAdminClassLogsView(){
   });
 
   document.getElementById('admin-classlog-search').addEventListener('input', () => applyClassLogPickerFilters(wrap));
-  // Menu "Para quem": Pronto fecha e devolve o foco ao botão; abrir põe o foco na busca.
-  const whoMenu = wrap.querySelector('[data-classlog-who-menu]');
-  wrap.querySelector('[data-classlog-who-done]')?.addEventListener('click', () => { whoMenu.open = false; whoMenu.querySelector('summary').focus(); });
-  // A lista nunca passa do fim da tela nem fica atrás da barra de abas do celular (regra 2 de .claude/rules/menus-suspensos.md):
-  // com pouco espaço, rola a página para o botão subir; a altura da lista é o que sobra até a barra.
-  whoMenu?.addEventListener('toggle', () => {
-    const corpo = whoMenu.querySelector('.aulas-quem-corpo');
-    if (!whoMenu.open){ corpo.style.maxHeight = ''; return; }
-    const barra = document.getElementById('mais-btn')?.parentElement;
-    const fimUtil = () => { const r = barra && barra.getClientRects().length ? barra.getBoundingClientRect() : null; return (r && r.top > 0 && r.top < innerHeight ? r.top : innerHeight) - 12; };
-    let livre = fimUtil() - corpo.getBoundingClientRect().top;
-    if (livre < 320){ whoMenu.querySelector('summary').scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); livre = fimUtil() - corpo.getBoundingClientRect().top; }
-    corpo.style.maxHeight = Math.max(200, Math.floor(livre)) + 'px';
-    document.getElementById('admin-classlog-search')?.focus({ preventScroll: true });
-  });
+  // Menu "Para quem": abrir, fechar, altura e foco na busca vêm da peça comum (details.p-popover, shared/painel/painel-ui.js).
 
   document.getElementById('admin-create-class-log-form').addEventListener('submit', async (e) => {
     e.preventDefault();
