@@ -1,6 +1,7 @@
 // Menus suspensos, Etapa 1 (2026-11-29; regras em .claude/rules/menus-suspensos.md, auditoria em docs/auditoria-menus-suspensos.md).
-// fr e zh, no navegador real: teclado do "Mais" (celular e barra lateral), aria-expanded, letra de 16 px e 44 px nos menus
-// da Revisão e do idioma no celular (computador sem mudança) e menus pequenos abrindo pelo token --mov-menu-abre, que vale 200 ms (regra 5, movimento de 16/12; eram 150 ms).
+// fr, zh e pt, no navegador real: teclado do "Mais" (celular e barra lateral), aria-expanded, letra de 16 px e 44 px nos menus
+// da Revisão e do idioma no celular (computador sem mudança) e menus pequenos abrindo pelo token --mov-menu-abre, que vale 200 ms (regra 5, movimento de 16/12; eram 150 ms);
+// idioma, sino e balõezinhos 🔥 ⭐ também, abrindo em --mov-menu-abre e fechando em --mov-menu-fecha (150 ms).
 // Rodar: node tests/menus-suspensos/test_playwright.js
 const { abrir } = require('../painel-alunos/harness.js');
 let ok = 0, bad = 0;
@@ -9,10 +10,27 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Regra 5 de .claude/rules/menus-suspensos.md (Brune, 2026-12-16, "Movimento e resposta" do Design System): menu abre em 200 ms.
 // Se a autora mudar esse tempo, trocar aqui E em --mov-menu-abre (shared/movimento.css), junto com a regra 5.
 const MENU_ABRE_MS = 200;
+const MENU_FECHA_MS = 150;   // e fecha em 150 ms (--mov-menu-fecha), voltando para o botão
+const msDe = v => { v = String(v || '').split(',')[0].trim(); return v.endsWith('ms') ? parseFloat(v) : v.endsWith('s') ? parseFloat(v) * 1000 : NaN; };
+// /pt entrou nos três blocos por idioma em 2026-12-28 (paridade entre sites, pedido da autora).
+const SITES = ['fr', 'zh', 'pt'];
+// Lê, na página, a animação de um elemento e o TEXTO da regra CSS que a dá (a duração calculada já vem resolvida, "0.2s";
+// só o texto da regra mostra se ela usa o token ou um número escrito à mão). Entra em @media que vale para a tela atual.
+const LER_ANIM = sel => {
+  const el = document.querySelector(sel); if (!el) return null;
+  const c = getComputedStyle(el), anim = c.animationName.split(',')[0].trim();
+  let regra = null;
+  const varre = rs => { for (const r of rs) {
+    if (r.cssRules && r.conditionText !== undefined) { if (matchMedia(r.conditionText).matches) varre(r.cssRules); continue; }
+    if (r.selectorText && r.style && r.style.animation && r.style.animation.includes(anim)) { try { if (el.matches(r.selectorText)) regra = r.style.animation; } catch (e) {} }
+  } };
+  for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; } varre(rs); }
+  return { anim, dur: c.animationDuration, regra };
+};
 const aberto = (p, id) => p.evaluate(i => document.getElementById(i).classList.contains('open'), id);
 const foco = p => p.evaluate(() => { const a = document.activeElement; return a ? (a.id || a.dataset.tab || a.textContent.trim()) : null; });
 (async () => {
-  for (const lang of ['fr', 'zh']) {
+  for (const lang of SITES) {
     // ---- Celular: "Mais" da barra de baixo
     let h = await abrir({ lang, width: 390, height: 844 });
     let p = h.page;
@@ -42,8 +60,11 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
     L(`${lang} celular: menus da Revisão visíveis`, rev.length >= 3, rev);
     L(`${lang} celular: menus da Revisão com 16 px`, rev.every(r => r.fs >= 16), rev);
     L(`${lang} celular: menus da Revisão com 44 px ou mais`, rev.every(r => r.h >= 44), rev);
-    const idi = await p.evaluate(() => { const s = document.getElementById('ui-language-select'); const cs = getComputedStyle(s); return { fs: parseFloat(cs.fontSize), mh: parseFloat(cs.minHeight) }; });
-    L(`${lang} celular: "Idioma da interface" com 16 px e min 44 px`, idi.fs >= 16 && idi.mh >= 44, idi);
+    // O /pt não tem o seletor "Idioma da interface": lá o site só existe em inglês (scripts/gerar-pt-index.py).
+    if (lang !== 'pt') {
+      const idi = await p.evaluate(() => { const s = document.getElementById('ui-language-select'); const cs = getComputedStyle(s); return { fs: parseFloat(cs.fontSize), mh: parseFloat(cs.minHeight) }; });
+      L(`${lang} celular: "Idioma da interface" com 16 px e min 44 px`, idi.fs >= 16 && idi.mh >= 44, idi);
+    }
     L(`${lang} celular: sem erros de JS`, h.errors.length === 0, h.errors);
     await h.close();
 
@@ -80,6 +101,28 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
       Number.isFinite(durLat.tokenMs) && durLat.menuMs === durLat.tokenMs && /var\(--mov-menu-abre\)/.test(durLat.regra || ''), durLat);
     L(`${lang} computador: --mov-menu-abre vale ${MENU_ABRE_MS} ms (regra 5 do Design System)`,
       durLat.tokenMs === MENU_ABRE_MS, durLat);
+    // ---- Os outros menus pequenos com o mesmo tempo (shared/movimento.css, regras mov-menu-in e .mov-fantasma; prévia aprovada em 2026-12-28):
+    // idioma, sino e os balõezinhos 🔥 e ⭐. Cada um: abre pelo token de abrir e fecha (cópia .mov-fantasma) pelo token de fechar.
+    // Fora: o menu da conta (o botão dele fica escondido; no celular abre pelo "Mais" como gaveta, com outro tempo) e o ⋯ dos Decks
+    // (só existe com deck próprio; a trava dele está em tests/animacoes/test_movimento_banco_revisao.js).
+    const fechaTok = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--mov-menu-fecha').trim());
+    L(`${lang} computador: --mov-menu-fecha vale ${MENU_FECHA_MS} ms (regra 5 do Design System)`, msDe(fechaTok) === MENU_FECHA_MS, fechaTok);
+    for (const [nome, btn, menu, classe] of [
+      ['menu do idioma', 'lang-switcher-btn', 'lang-switcher-dropdown', 'lang-switcher-dropdown'],
+      ['sino', 'notifications-topbar-btn', 'notifications-dropdown', 'notifications-dropdown'],
+      ['balãozinho da sequência 🔥', 'streak-btn', 'streak-pop', 'tpop'],
+      ['balãozinho do XP ⭐', 'xp-week-btn', 'xp-week-pop', 'tpop']]) {
+      await p.evaluate(b => document.getElementById(b).click(), btn); await sleep(60);
+      const a = await p.evaluate(LER_ANIM, '#' + menu);
+      L(`${lang} computador: ${nome} abre pelo token --mov-menu-abre`,
+        !!a && a.anim === 'mov-menu-in' && msDe(a.dur) === durLat.tokenMs && /var\(--mov-menu-abre\)/.test(a.regra || ''), a);
+      // Fecha clicando de novo no botão (o mesmo gesto para os quatro): o Esc não fecha o sino hoje (achado em 2026-12-28, fora deste teste).
+      await p.evaluate(b => document.getElementById(b).click(), btn);
+      const f = await p.evaluate(LER_ANIM, '.mov-fantasma.' + classe);
+      L(`${lang} computador: ${nome} fecha pelo token --mov-menu-fecha`,
+        !!f && f.anim === 'mov-menu-out' && msDe(f.dur) === msDe(fechaTok) && /var\(--mov-menu-fecha\)/.test(f.regra || ''), f);
+      await p.mouse.click(5, 895); await sleep(300);   // garante fechado e espera a cópia sumir antes do próximo
+    }
     await p.mouse.move(700, 400); await sleep(300);
     await p.evaluate(() => openReviewSettingsModal()); await sleep(400);
     const fsPc = await p.evaluate(() => [...document.querySelectorAll('.review-settings-modal select')].filter(s => s.getClientRects().length).map(s => getComputedStyle(s).fontSize));
@@ -111,7 +154,7 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
     await h.close();
   }
   // ---- Menu de idioma do topo (bandeira): teclado
-  for (const lang of ['fr', 'zh']) {
+  for (const lang of SITES) {
     const h = await abrir({ lang, width: 1280, height: 900 }); const p = h.page;
     await p.focus('#lang-switcher-btn'); await p.keyboard.press('ArrowDown'); await sleep(100);
     const itens = await p.evaluate(() => [...document.querySelectorAll('#lang-switcher-dropdown .lang-switcher-item')].filter(i => i.getClientRects().length).length);
@@ -126,7 +169,7 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
     await h.close();
   }
   // ---- Menus do app perto do fim da tela abrem para cima (regra 2): ⋯ do cartão de amigo e ⋯ dos Decks, com o CSS real
-  for (const lang of ['fr', 'zh']) {
+  for (const lang of SITES) {
     const h = await abrir({ lang, width: 390, height: 700 }); const p = h.page;
     const r = await p.evaluate(() => {
       const caixa = document.createElement('div');
