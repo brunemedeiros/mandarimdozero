@@ -60,11 +60,11 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
     L(`${lang} celular: menus da Revisão visíveis`, rev.length >= 3, rev);
     L(`${lang} celular: menus da Revisão com 16 px`, rev.every(r => r.fs >= 16), rev);
     L(`${lang} celular: menus da Revisão com 44 px ou mais`, rev.every(r => r.h >= 44), rev);
-    // O /pt não tem o seletor "Idioma da interface": lá o site só existe em inglês (scripts/gerar-pt-index.py).
-    if (lang !== 'pt') {
-      const idi = await p.evaluate(() => { const s = document.getElementById('ui-language-select'); const cs = getComputedStyle(s); return { fs: parseFloat(cs.fontSize), mh: parseFloat(cs.minHeight) }; });
-      L(`${lang} celular: "Idioma da interface" com 16 px e min 44 px`, idi.fs >= 16 && idi.mh >= 44, idi);
-    }
+    // Seletor "Idioma da interface": se o site tem, ele precisa de 16 px e 44 px. Hoje o /pt não tem (o site dele só existe em inglês,
+    // scripts/gerar-pt-index.py); quando ganhar, a conferência passa a valer lá sozinha. Faltar no fr ou no zh é erro (2026-12-28).
+    const idi = await p.evaluate(() => { const s = document.getElementById('ui-language-select'); if (!s) return null; const cs = getComputedStyle(s); return { fs: parseFloat(cs.fontSize), mh: parseFloat(cs.minHeight) }; });
+    if (idi) L(`${lang} celular: "Idioma da interface" com 16 px e min 44 px`, idi.fs >= 16 && idi.mh >= 44, idi);
+    else L(`${lang} celular: sem seletor "Idioma da interface" só no /pt (hoje só em inglês)`, lang === 'pt');
     L(`${lang} celular: sem erros de JS`, h.errors.length === 0, h.errors);
     await h.close();
 
