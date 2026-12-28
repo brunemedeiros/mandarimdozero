@@ -112,9 +112,11 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
     // ---- Computador: barra lateral, pílula da conta, tempos e selects sem mudança
     h = await abrir({ lang, width: 1280, height: 900 });
     p = h.page;
+    L(`${lang} computador: "Mais" lateral começa com aria-expanded false`, (await p.getAttribute('#sidebar-mais-btn', 'aria-expanded')) === 'false');
     await p.focus('#sidebar-mais-btn'); await p.keyboard.press('ArrowDown'); await sleep(50);
     const lat = await p.evaluate(() => [...document.querySelectorAll('#sidebar-mais-menu [role="menuitem"]')].map(i => i.dataset.tab || i.id));
     L(`${lang} computador: seta no "Mais" abre e vai ao 1º item`, await aberto(p, 'sidebar-mais') && (await foco(p)) === lat[0], [await foco(p), lat]);
+    L(`${lang} computador: "Mais" lateral aberto põe aria-expanded true`, (await p.getAttribute('#sidebar-mais-btn', 'aria-expanded')) === 'true');
     await p.keyboard.press('ArrowDown');
     L(`${lang} computador: seta anda para o 2º item`, (await foco(p)) === lat[1]);
     await p.keyboard.press('ArrowDown');
@@ -123,6 +125,7 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
     L(`${lang} computador: End vai ao último`, (await foco(p)) === lat[lat.length - 1]);
     await p.keyboard.press('Escape'); await sleep(50);
     L(`${lang} computador: Esc fecha e foco volta`, !(await aberto(p, 'sidebar-mais')) && (await foco(p)) === 'sidebar-mais-btn');
+    L(`${lang} computador: Esc no "Mais" lateral volta aria-expanded a false`, (await p.getAttribute('#sidebar-mais-btn', 'aria-expanded')) === 'false');
     // (a pílula da conta fica escondida no computador: a barra lateral faz o papel dela)
     await p.hover('#sidebar-mais-btn'); await sleep(250);
     // Duas garantias separadas: (1) o menu usa o token --mov-menu-abre (shared/movimento.css) e (2) o token vale o da regra 5 (MENU_ABRE_MS).

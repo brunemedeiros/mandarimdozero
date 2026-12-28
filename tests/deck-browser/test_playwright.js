@@ -67,7 +67,7 @@ const STUB = `
 let passed = 0, failed = 0;
 const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FALHOU:', n, x !== undefined ? JSON.stringify(x) : ''); } };
 
-async function bootPage(browser, lang, port, theme, viewport){
+async function bootPage(browser, lang, port, theme, viewport, semTrilha){
   const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: viewport || { width: 1200, height: 900 }, colorScheme: theme || 'light' });
   const page = await ctx.newPage();
   const errors = [];
@@ -77,7 +77,8 @@ async function bootPage(browser, lang, port, theme, viewport){
   await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase|\/shared\/vendor\/supabase-js/, r => r.fulfill({ contentType: 'text/javascript', body: STUB }));
   await page.addInitScript(() => { try { sessionStorage.setItem('guest_mode', '1'); } catch (e) {} });
   await page.goto(`http://127.0.0.1:${port}/${lang}/index.html`);
-  await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false, null, { timeout: 15000 });
+  // O /pt não tem trilha (STATE.cards fica vazio): só espera o estado e o modo visitante.
+  await page.waitForFunction(ok => typeof STATE !== 'undefined' && STATE.cards && (ok || STATE.cards.length > 0) && CURRENT_USER === false, !!semTrilha, { timeout: 15000 });
   return { page, errors, ctx };
 }
 
@@ -656,6 +657,33 @@ const listRows = page => page.evaluate(() => Array.from(document.querySelectorAl
     await page.waitForFunction(() => typeof DECK_BROWSER !== 'undefined' && DECK_BROWSER.panelOpen, null, { timeout: 8000 }).catch(() => {});
     const reloaded = await page.evaluate(() => ({ open: DECK_BROWSER.panelOpen, node: DECK_BROWSER.panel && DECK_BROWSER.panel.nodeId, hash: location.hash, tab: document.getElementById('app').dataset.activeTab, modal: !!document.getElementById('deck-panel-modal') }));
     check(lang + ' F5 com o Painel: reabre o Painel', reloaded.open && reloaded.node === 'lang' && reloaded.hash === '#/review/decks/lang/panel' && reloaded.tab === 'review' && reloaded.modal, reloaded);
+    await ctx.close();
+  }
+
+  // /pt (só Revisão e cartões da professora, sem trilha): o ⋯ dos Decks é o mesmo de shared/deck-browser.js; aqui só a trava
+  // do teclado (2026-12-28), porque o resto deste teste depende das unidades da trilha. Com conta (o ⋯ só aparece logado).
+  {
+    const lang = 'pt';
+    console.log('== ' + lang + ' (só o ⋯ pelo teclado)');
+    const { page, errors, ctx } = await bootPage(browser, lang, port, 'light', null, true);
+    await page.evaluate(() => {
+      CURRENT_USER = { id: 'u-db' };
+      STATE.decks = [
+        { id: 9000, kind: 'root', name: 'Português', owner_id: 'u-db', language_app_key: APP_KEY, parent_deck_id: null },
+        { id: 9001, kind: 'personal_root', name: 'My Decks', owner_id: 'u-db', language_app_key: APP_KEY, parent_deck_id: 9000 },
+      ];
+    });
+    await stubOwn(page);
+    await page.evaluate(() => switchTab('review'));
+    await page.waitForSelector('#review-deck-topbar-home .deck-more-menu summary', { timeout: 8000 });
+    await page.focus('#review-deck-topbar-home .deck-more-menu summary'); await page.keyboard.press('ArrowDown');
+    const kb1 = await page.evaluate(() => ({ open: document.querySelector('#review-deck-topbar-home .deck-more-menu').open, foco: document.activeElement.hasAttribute('data-deck-import') }));
+    await page.keyboard.press('ArrowDown');
+    const kb2 = await page.evaluate(() => document.activeElement.hasAttribute('data-deck-export'));
+    await page.keyboard.press('Escape');
+    const kb3 = await page.evaluate(() => ({ open: document.querySelector('#review-deck-topbar-home .deck-more-menu').open, foco: document.activeElement.classList.contains('deck-topbar-more') }));
+    check(lang + ' menu ⋯: seta abre e vai a Importar, seta anda a Exportar, Esc fecha e devolve o foco', kb1.open && kb1.foco && kb2 && !kb3.open && kb3.foco, [kb1, kb2, kb3]);
+    check(lang + ' sem erro de página no ⋯', errors.length === 0, errors);
     await ctx.close();
   }
 
