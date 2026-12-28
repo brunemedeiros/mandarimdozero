@@ -134,6 +134,10 @@ async function fill(page, wrongIdx){
       return { letters: ks.map(k => k.textContent).join(''), rows: new Set(ks.map(k => Math.round(k.getBoundingClientRect().top))).size }; });
     L('teclado da Conjugação: só as letras que os verbos usam (2026-10-16), numa fileira só', keys.letters === 'âçéèêîû' && keys.rows === 1, keys);
 
+    // Verbo fixo na correção (2026-12-28): o "Começar prática" sorteia, e um verbo sem todas as pessoas (pleuvoir,
+    // falloir) deixava campos sem resposta e fazia o teste falhar de vez em quando. Os dados são conferidos em test_dados_verbos.js.
+    await page.evaluate(() => startConjSession(['finir'], ['presente']));
+    await page.waitForSelector('.conj-field input[data-idx]');
     await fill(page, 3);
     await page.click('#conj-verify-btn');
     await page.waitForSelector('.conj-field.wrong');
@@ -373,6 +377,11 @@ async function fill(page, wrongIdx){
       await page.click('#cg-next');
       const r = await page.evaluate(() => ({ score: document.querySelector('.cg-score').textContent.replace(/\s/g, ''), review: document.querySelectorAll('.cg-review li').length }));
       check('resultado 9/10 com 1 frase para revisar', r.score === '9/10' && r.review === 1, r);
+      // 1ª partida do dia conta para a sequência: a janela 🔥 abre 0,5 s depois do resultado (maybeShowStreakCelebration).
+      // Esperar por ela e fechar (2026-12-28): sem isso, conforme a velocidade da máquina, ela abria por cima do clique seguinte e o teste falhava.
+      const streakOpen = await page.waitForFunction(() => document.getElementById('streak-modal-overlay').style.display === 'flex', null, { timeout: 3000 }).then(() => true, () => false);
+      check('partida terminada: janela da sequência aparece depois do resultado', streakOpen);
+      if (streakOpen) await page.click('#streak-modal-continue-btn');
       await page.click('#cg-mistakes');
       const m = await page.evaluate(() => CONJ_GAMES_UI.state.order.map(x => x.id));
       check('"Praticar só os que errei" repete só a frase errada', m.length === 1 && m[0] === it0.id, m);

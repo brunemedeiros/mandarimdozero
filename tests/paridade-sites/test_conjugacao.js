@@ -14,7 +14,7 @@
 //  - aba Jogos (lista, selo com a trava ligada x desligada, janela Premium) e um jogo inteiro.
 // Rodar: node tests/paridade-sites/test_conjugacao.js   (REF padrão f22bda99; PARIDADE_5A_REF=<commit> para outro)
 const { chromium } = require(require.resolve('playwright', { paths: [process.env.NODE_PATH || '/opt/node22/lib/node_modules'] }));
-const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
+const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), vm = require('vm'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const { etapa7 } = require('./etapa7-neutro.js'); // Etapa 7 (2026-10-31): vocabulário aprovado pela dona
 const { semBlocker } = require('./plano-entrada-neutro.js'); // Plano de estudo na entrada (2026-12-12): campo novo studyGoal.blocker, aprovado pela autora
@@ -252,6 +252,15 @@ async function fingerprint(browser, root){
   try {
     wt = fs.mkdtempSync(path.join(os.tmpdir(), 'paridade-5a-'));
     execFileSync('git', ['worktree', 'add', '--detach', '-f', wt, REF], { cwd: ROOT, stdio: 'ignore' });
+    // Correção DE PROPÓSITO nos dados (2026-12-28, tests/conjugacao/test_dados_verbos.js): battre ("il bat" faltava), pleuvoir
+    // (formas na pessoa errada e "ai plundefined") e falloir ("ai faundefined"). O REF recebe os dados novos SÓ desses 3 verbos,
+    // para a comparação continuar provando que o MOTOR corrige igual em todos os 241 verbos.
+    {
+      const ctxDados = vm.createContext({});
+      vm.runInContext(fs.readFileSync(path.join(ROOT, 'fr/conjugation-data.js'), 'utf8') + ';this.V = CONJUGATION_VERBS;', ctxDados);
+      const novos = {}; ['battre', 'pleuvoir', 'falloir'].forEach(v => { novos[v] = ctxDados.V[v]; });
+      fs.appendFileSync(path.join(wt, 'fr/conjugation-data.js'), `\n;(function(p){ for (const v in p) CONJUGATION_VERBS[v] = p[v]; })(${JSON.stringify(novos)});\n`);
+    }
     const antes = await fingerprint(browser, wt);
     const depois = await fingerprint(browser, ROOT);
     check('a sequência rodou no fr de antes', Object.keys(antes).length > 60, Object.keys(antes).length);

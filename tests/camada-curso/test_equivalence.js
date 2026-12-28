@@ -82,7 +82,11 @@ for (const lang of ['fr', 'zh']){
   if (lang === 'fr'){
     const tail = t => t.slice(t.indexOf('const CONJUGATION_VERBS'));
     // Correção deliberada (Conjugação fase 1, 2026-10-13): s'asseoir tinha "assiss" no plural.
-    const fixes = t => t.split('assiss"').join('assis"');
+    // Correção deliberada (2026-12-28, tests/conjugacao/test_dados_verbos.js): battre, pleuvoir e falloir. O trecho desses 3 verbos
+    // vem do arquivo atual; o resto do arquivo continua comparado byte a byte com o original.
+    const bloco = (t, v) => { const i = t.indexOf('\n  "' + v + '": {'); const j = t.indexOf('\n  },', i + 1); return t.slice(i, j); };
+    const atual = fs.readFileSync(path.join(ROOT, 'fr/conjugation-data.js'), 'utf8');
+    const fixes = t => ['battre', 'pleuvoir', 'falloir'].reduce((s, v) => s.split(bloco(s, v)).join(bloco(atual, v)), t.split('assiss"').join('assis"'));
     ok(tail(fs.readFileSync(path.join(ROOT, 'fr/conjugation-data.js'), 'utf8')) === fixes(tail(origFile('fr', 'conjugation-data'))), 'fr: formas conjugadas (CONJUGATION_VERBS) byte a byte iguais ao original (com as correções deliberadas)');
   }
   // 5. as extras estão cobertas pela camada
