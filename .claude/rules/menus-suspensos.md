@@ -23,7 +23,7 @@ Decisão da autora (2026-11-29, a partir do vídeo "The perfect dropdown"). Vale
 5. **Tempo** (Brune, 2026-12-16, "Movimento e resposta" do Design System): menu e balãozinho abrem a partir do botão, de 95% a 100% em
    `var(--mov-menu-abre)` (200 ms, `--mov-ease-out`) e fecham em `var(--mov-menu-fecha)` (150 ms, `--mov-ease-in`), voltando para o botão; gaveta e janela
    em `var(--mov-janela)` (300 ms, decisão de 2026-12-15); "reduzir movimento" do aparelho zera tudo (global em `shared/movimento.css`). Nunca número solto.
-   O ⋯ (`details`) fecha na hora, sem a cópia de saída (só o que passa por `shared/janelas-movimento.js` fecha animado).
+   O ⋯ (`details`) fecha animado por `MenusSuspensos.fechar(caixa)` (`shared/menus.js`; classe `.mov-fechando` em `shared/movimento.css`, o `open` sai depois de 150 ms; com "reduzir movimento" fecha na hora). Menu novo feito com `details` usa essa função em vez de `m.open = false`. Conferido no Design System (Movimento e resposta, regra 8 e tabela, 2026-12-17).
 
 6. **Menu flutua, nunca estica o quadro** (2026-12-10, o ⋯ do Banco empurrava o item): a lista do menu é `position:absolute` por cima da tela.
    Não inventar menu novo: Painel e telas da professora usam o "Menu de ações" do Design System (`details.p-menu` + `.p-menu-lista` +
