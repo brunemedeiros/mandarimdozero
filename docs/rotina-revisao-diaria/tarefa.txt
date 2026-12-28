@@ -58,6 +58,7 @@ Ao falar de conteúdo, cite sempre a palavra/expressão junto do id (ex.: "avoir
 
 Revisão de DD/MM · N PRs, M sessões
 LINK EM TODA LINHA (decisão da autora, 2026-12-26, depois de 25/12, quando os 26 Leves vieram sem link): cada linha de Severo, Médio e Leve, nova ou antiga, tem o número P-NNN, a descrição curta e "Sessão: <link>" com o link inteiro da conversa de origem na própria linha. Não basta o link estar nos blocos para colar; não vale "Sessão: a do Banco", "link acima" nem só o título.
+LINK PELA SEÇÃO DO PENDENCIAS.MD (decisão da autora, 2026-12-28, depois de 26/12, quando as 6 pendências do #745 e do #749 foram para o bloco do "Cadastro de alunos" com o link dessa outra conversa): o link de cada pendência, no resumo e nos blocos para colar, é sempre o da seção "## Conversa ..." do pendencias.md novo em que ela está, e o bloco de uma conversa leva exatamente as pendências da(s) seção(ões) com aquele link. Nunca junte no mesmo bloco pendências de seções com links diferentes, mesmo com assunto parecido. Para uma pendência nova, ache o link pelo Passo 2 (texto do PR, depois os commits do PR), nunca por um título parecido de outra conversa.
 🔴 Severo (n) (TODOS os Severos abertos, novos e antigos, "já no ar" primeiro; antigo leva "P-NNN · há N dias"; decisão da autora, 2026-12-04: um Severo antigo nunca some do topo, e "Severo (0)" só quando não há nenhum aberto)
   [já no ar | corrigir antes de ligar] #NNN <título curto> · <problema em uma frase>. Sessão: <link ou branch>
 🟡 Médio (n)
