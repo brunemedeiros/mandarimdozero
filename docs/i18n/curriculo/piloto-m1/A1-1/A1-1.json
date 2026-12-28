@@ -594,7 +594,7 @@
      "opcoes": [
       "Vous allez bien ?",
       "Tu vas bien ?",
-      "Ça va ?"
+      "Salut, ça va ?"
      ],
      "resposta": "Vous allez bien ?",
      "traducao_do_painel": {
@@ -610,8 +610,8 @@
        "pt-BR": "<b>Tu vas bien ?</b> é informal. ",
        "en": null
       },
-      "Ça va ?": {
-       "pt-BR": "<b>Ça va ?</b> é informal. ",
+      "Salut, ça va ?": {
+       "pt-BR": "<b>Salut</b> é para amigos. ",
        "en": null
       }
      }
@@ -750,7 +750,7 @@
       "en": null
      },
      "explicacao": {
-      "pt-BR": "Cuidado com o pé da letra: <b>pas mal</b> quer dizer que a pessoa está bem.",
+      "pt-BR": "<b>Pas mal</b> é como o nosso \"nada mal\": quer dizer que a pessoa está bem.",
       "en": null
      }
     },
@@ -766,26 +766,26 @@
     {
      "id": "l2-ex-frase",
      "tipo": "complete",
-     "antes": "Je vais bien, et ",
-     "depois": " ?",
+     "antes": "Je ",
+     "depois": " bien, et toi ?",
      "traducao": {
       "pt-BR": "Estou bem, e você?",
       "en": null
      },
      "opcoes": [
-      "toa",
-      "toi"
+      "vais",
+      "va"
      ],
-     "resposta": "toi",
+     "resposta": "vais",
      "frase_completa": "Je vais bien, et toi ?",
      "distrator": "grafia",
      "explicacao": {
-      "pt-BR": "<b>Et toi ?</b> com amigos; <b>et vous ?</b> com senhor ou senhora.",
+      "pt-BR": "Com <b>je</b>, o verbo fica <b>vais</b>: <b>je vais bien</b>.",
       "en": null
      },
      "explicacao_erro": {
-      "toa": {
-       "pt-BR": "Você escreveu como se ouve! Em francês, <b>oi</b> se pronuncia /uá/. ",
+      "va": {
+       "pt-BR": "<b>Va</b> é do <b>ça va</b>. ",
        "en": null
       }
      }
@@ -865,7 +865,7 @@
    "id_novo": false,
    "titulo": {
     "publicado": "Cumprimentar informalmente e agradecer",
-    "pt-BR": "Fórmulas de cortesia",
+    "pt-BR": "Agradecer, pedir e pedir licença",
     "en": null,
     "a_confirmar": false,
     "decisao": 315
@@ -883,7 +883,7 @@
      "id": "l3-intro",
      "tipo": "abertura",
      "objetivo": {
-      "pt-BR": "Hoje vou te mostrar as palavrinhas mágicas: obrigado, de nada, por favor e com licença.",
+      "pt-BR": "Hoje vou te mostrar as palavrinhas mágicas: obrigado, de nada, por favor, com licença e desculpa.",
       "en": null
      }
     },
@@ -1002,7 +1002,7 @@
       "en": null
      },
      "explicacao": {
-      "pt-BR": "Com quem você não conhece, sempre <b>s'il vous plaît</b>.",
+      "pt-BR": "Com um desconhecido na rua, <b>s'il vous plaît</b>.",
       "en": null
      },
      "explicacao_erro": {
@@ -1098,7 +1098,7 @@
      "tipo": "vf",
      "fr": "Excuse-moi !",
      "afirmacao": {
-      "pt-BR": "Você diz isso para chamar o garçom.",
+      "pt-BR": "Você diz isso a um senhor no metrô, para passar.",
       "en": null
      },
      "resposta": false,
@@ -1192,7 +1192,7 @@
      },
      "explicacao_erro": {
       "Excusé-moi": {
-       "pt-BR": "O som está certo! Em francês, <b>-ez</b> final se pronuncia /ê/, como <b>é</b>. ",
+       "pt-BR": "O som está certo! Em francês, <b>-ez</b> final se pronuncia /ê/, o mesmo som do <b>é</b> francês. ",
        "en": null
       }
      }
@@ -1305,6 +1305,38 @@
      "cartao": "à bientôt"
     },
     {
+     "id": "l4-frase",
+     "tipo": "frase",
+     "frase": "Salut, à bientôt !"
+    },
+    {
+     "id": "l4-ex-frase",
+     "tipo": "complete",
+     "antes": "Salut, à ",
+     "depois": " !",
+     "traducao": {
+      "pt-BR": "Tchau, até breve!",
+      "en": null
+     },
+     "opcoes": [
+      "bientôt",
+      "bientô"
+     ],
+     "resposta": "bientôt",
+     "frase_completa": "Salut, à bientôt !",
+     "distrator": "grafia",
+     "explicacao": {
+      "pt-BR": "<b>À bientôt</b> é \"até breve\" e serve com qualquer pessoa.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "bientô": {
+       "pt-BR": "Você escreveu como se ouve! O <b>t</b> final de <b>bientôt</b> não se pronuncia. ",
+       "en": null
+      }
+     }
+    },
+    {
      "id": "l4-nota-plus",
      "tipo": "nota",
      "nota": "a-bientot-informal",
@@ -1364,38 +1396,6 @@
      }
     },
     {
-     "id": "l4-frase",
-     "tipo": "frase",
-     "frase": "Salut, à bientôt !"
-    },
-    {
-     "id": "l4-ex-frase",
-     "tipo": "complete",
-     "antes": "Salut, à ",
-     "depois": " !",
-     "traducao": {
-      "pt-BR": "Tchau, até breve!",
-      "en": null
-     },
-     "opcoes": [
-      "bientôt",
-      "bientô"
-     ],
-     "resposta": "bientôt",
-     "frase_completa": "Salut, à bientôt !",
-     "distrator": "grafia",
-     "explicacao": {
-      "pt-BR": "<b>À bientôt</b> é \"até breve\" e serve com qualquer pessoa.",
-      "en": null
-     },
-     "explicacao_erro": {
-      "bientô": {
-       "pt-BR": "Você escreveu como se ouve! O <b>t</b> final de <b>bientôt</b> não se pronuncia. ",
-       "en": null
-      }
-     }
-    },
-    {
      "id": "l4-ex-salut",
      "tipo": "vf",
      "fr": "Salut !",
@@ -1415,10 +1415,39 @@
      }
     },
     {
+     "id": "l4-montar",
+     "tipo": "montar",
+     "traducao": {
+      "pt-BR": "Tchau, senhora. Tenha uma boa noite!",
+      "en": null
+     },
+     "pecas": [
+      "journée",
+      "madame.",
+      "Au revoir,",
+      "soirée",
+      "Salut,",
+      "Bonne",
+      "!"
+     ],
+     "resposta": [
+      "Au revoir,",
+      "madame.",
+      "Bonne",
+      "soirée",
+      "!"
+     ],
+     "frase_completa": "Au revoir, madame. Bonne soirée !",
+     "explicacao": {
+      "pt-BR": "À noite, na despedida: <b>bonne soirée</b>. Com a senhora, <b>au revoir</b>.",
+      "en": null
+     }
+    },
+    {
      "id": "l4-fim",
      "tipo": "fim",
      "fala": {
-      "pt-BR": "Parabéns! Agora vamos aos diálogos.",
+      "pt-BR": "Parabéns! Você já sabe se despedir. Vamos aos diálogos!",
       "en": null
      }
     }
@@ -1896,7 +1925,7 @@
       {
        "outro": {
         "fr": "Bonjour ! Vous allez bien ?",
-        "pt-BR": "Bom dia! Você está bem?",
+        "pt-BR": "Bom dia! O senhor (a senhora) está bem?",
         "en": null
        }
       },
@@ -2208,7 +2237,7 @@
    "chave": "A1-1-p3",
    "id_rascunho": null,
    "fr": "Ça va bien, et toi ?",
-   "pt-BR": "Vou bem, e você?",
+   "pt-BR": "Tudo bem, e você?",
    "en": null,
    "ilustra": "nova: et toi ? / et vous ?",
    "papel": "essencial",
@@ -2376,7 +2405,7 @@
    "chave": "nova",
    "id_rascunho": "nova-repetir",
    "fr": "Pardon ? Vous pouvez répéter ?",
-   "pt-BR": "Desculpe? Pode repetir?",
+   "pt-BR": "Como? Pode repetir?",
    "en": null,
    "ilustra": "A1-1-v7",
    "papel": "so_exemplo",
@@ -2869,7 +2898,7 @@
    },
    "destino": "nota",
    "texto": {
-    "pt-BR": "Com amigos, a despedida mais usada no dia a dia é <strong>à plus</strong>, que por escrito vira <strong>A+</strong>. Atenção: aqui o <strong>s</strong> de <i>plus</i> se pronuncia. Com desconhecidos, fique com <strong>à bientôt</strong>.",
+    "pt-BR": "Com amigos, a despedida mais usada no dia a dia é <strong>à plus</strong>, que por escrito vira <strong>A+</strong>. Atenção: aqui o <strong>s</strong> de <i>plus</i> se pronuncia. Com quem você não conhece, use <strong>au revoir</strong> ou <strong>à bientôt</strong>.",
     "en": null
    },
    "exemplos": [
@@ -3341,7 +3370,7 @@
    {
     "id": "informal-agradecer",
     "antes": "lição 2 (salut, merci, de rien)",
-    "depois": "lição 3 \"Fórmulas de cortesia\"",
+    "depois": "lição 3 \"Agradecer, pedir e pedir licença\"",
     "efeito": "quem estava na lição 2 pula para a 3: os cartões da lição 2 nova (ça va e os 3 novos) entram na Revisão sem a lição"
    },
    {

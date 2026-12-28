@@ -74,6 +74,82 @@ function traducaoNaTela(t, idioma = 'pt-BR'){
   return `${tr} (${t.registro})` + (plural ? ` ${OU[idioma]} ${plural}` : '');
 }
 
+// ---------------------------------------------------------------- o primeiro exercício cobra o item novo
+// Revisão da unidade 1 com o Pierre (aprovada pela dona, 2026-12-28): não basta haver um exercício depois de cada cartão ou frase
+// nova (decisão 362); o primeiro exercício que vem depois precisa cobrar aquele item. "Cobrar" = a forma do cartão (ou uma das
+// formas do par, ou a frase) aparece na resposta, nas opções, no `fr`, na frase completa, nas peças ou na coluna em francês do
+// "Relacione". Cartão de uma palavra vale com artigo ou sem e com as formas geradas (plural, feminino, verbo regular conjugado:
+// formasGeradas, a mesma regra do validador de palavras vistas). Não contam como esse primeiro exercício: a nota e o V ou F logo
+// depois dela (cobra a nota, não o cartão) nem a tela de uma frase que usa o cartão (é o cartão em uso; o exercício seguinte cobra
+// os dois). Achado em que só o V ou F da nota vem antes do próximo item também é acusado.
+// Exceção nomeada no dado, na tela do exercício: `cobra_de_outro_jeito: "motivo"` (ex.: cobra o significado em português).
+const PV = require('./curriculo_palavras_vistas.js');
+const ARTIGO = /^(le|la|les|l'|un|une)$/;
+const tokensDoTexto = s => PV.tokenizar(s).flatMap(t => PV.partesDoToken(t.forma));
+const formasDoItem = t => (t.tipo === 'cartao' ? t.cartao : t.frase).split(' / ');
+// `forma` aparece no exercício `ex`? Reticências separam partes que vêm em ordem com algo no meio ("ne… pas", "moi, c'est…").
+function exercicioCobraForma(forma, ex){
+  const textos = [ex.resposta, ...(ex.opcoes || []), ex.fr, ex.frase_completa, ...(ex.pares || []).map(p => p[0])].filter(x => typeof x === 'string');
+  const partes = forma.split(/…|\.\.\./).map(tokensDoTexto).filter(p => p.length);
+  const plenas = partes.flat().filter(x => !ARTIGO.test(x));
+  if (partes.length === 1 && plenas.length === 1){
+    const formas = PV.formasGeradas(plenas[0]);
+    return textos.concat(ex.pecas || []).some(x => tokensDoTexto(x).some(tok => formas.has(tok)));
+  }
+  const emOrdem = seq => {
+    let i = 0;
+    for (const p of partes){
+      let achou = -1;
+      for (let k = i; k + p.length <= seq.length; k++) if (p.every((x, m) => seq[k + m] === x)){ achou = k; break; }
+      if (achou < 0) return false;
+      i = achou + p.length;
+    }
+    return true;
+  };
+  const pecas = (ex.pecas || []).flatMap(tokensDoTexto);
+  return textos.some(x => emOrdem(tokensDoTexto(x))) || (pecas.length > 0 && partes.flat().every(x => pecas.includes(x)));
+}
+// Frase "Na frase" do cartão (texto em francês), para reconhecer a tela da frase do próprio cartão.
+function fraseDoCartao(R, fr){
+  const c = (R.cartoes || []).find(x => x.fr === fr);
+  const f = c && c.frase_do_cartao && (R.frases_na_frase || []).find(x => (x.chave === 'nova' ? x.id_rascunho : x.chave) === c.frase_do_cartao);
+  return f ? f.fr : null;
+}
+const ehFraseDoProprioCartao = (R, item, t) => item.tipo === 'cartao' && t.tipo === 'frase' && t.frase === fraseDoCartao(R, item.cartao);
+// Tela de frase que usa o cartão (ex.: "Bonjour, madame !" depois de monsieur / madame): mostra o cartão em uso, não o cobra.
+const fraseUsaOCartao = (item, t) => item.tipo === 'cartao' && t.tipo === 'frase' && formasDoItem(item).some(f => exercicioCobraForma(f, { fr: t.frase }));
+// Itens cujo primeiro exercício não os cobra: [{ unidade, licao, tela, item, exercicio }]. Função pura.
+function primeiroExercicioSemOItem(R){
+  const achados = [];
+  for (const l of licoesComTelas(R).filter(l => l.tipo !== 'dialogos' && !ehGramatica(l))){
+    const telas = l.telas || [];
+    telas.forEach((t, k) => {
+      if (t.tipo !== 'cartao' && t.tipo !== 'frase') return;
+      let ex = null, vfDaNota = null;
+      for (let j = k + 1; j < telas.length; j++){
+        const x = telas[j];
+        if (x.tipo === 'cartao' || x.tipo === 'fim') break; // inclui a outra forma do par, que tem a sua conferência
+        if (x.tipo === 'frase'){ if (fraseUsaOCartao(t, x)) continue; break; }
+        if (x.tipo === 'vf' && telas[j - 1].tipo === 'nota'){ vfDaNota = vfDaNota || x; continue; }
+        if (EXERCICIOS.has(x.tipo)){ ex = x; break; }
+      }
+      const achado = exercicio => achados.push({ unidade: (R.unidade || {}).id || null, licao: l.id, tela: t.id, item: t.tipo === 'cartao' ? t.cartao : t.frase, exercicio });
+      // Só o V ou F da nota antes do próximo item: nenhum exercício cobrou o cartão (sem exercício nenhum, a decisão 362 já acusa).
+      if (!ex){ if (vfDaNota && !vfDaNota.cobra_de_outro_jeito) achado(`só o V ou F da nota, ${vfDaNota.id}`); return; }
+      if (!ex.cobra_de_outro_jeito && !formasDoItem(t).some(f => exercicioCobraForma(f, ex))) achado(ex.id);
+    });
+  }
+  return achados;
+}
+// PROVISÓRIO (nomeado): unidades aprovadas antes da regra, à espera da revisão de cada uma com o Pierre. Nelas a regra só avisa
+// (avisosDasTelas); nas outras, e em toda unidade nova, falha. A lista das telas está em tests/curriculo/test_licao_curta.js
+// (pendentes_revisao_pierre); ao revisar a unidade, corrigir as telas e tirar a unidade daqui.
+const PRIMEIRO_EXERCICIO_PENDENTES = new Set(['A1-2', 'A1-9', 'A1-3', 'A1-4']);
+const pendenteDeRevisao = R => PRIMEIRO_EXERCICIO_PENDENTES.has((R.unidade || {}).id);
+const textoDoAchado = a => `tela ${a.tela}: o primeiro exercício depois de "${a.item}" (${a.exercicio}) não cobra esse item (ou marque cobra_de_outro_jeito com o motivo)`;
+// Avisos que não falham: hoje, só a regra do primeiro exercício nas unidades pendentes de revisão.
+function avisosDasTelas(R){ return pendenteDeRevisao(R) ? primeiroExercicioSemOItem(R).map(textoDoAchado) : []; }
+
 // Devolve a lista de problemas (texto) das telas do rascunho R. Vazia = tudo certo.
 function conferirTelas(R){
   const problemas = [];
@@ -160,9 +236,11 @@ function conferirTelas(R){
     confere(telas[0].tipo === 'abertura' && telas[telas.length - 1].tipo === 'fim', `lição ${l.id}: começa sem abertura ou termina sem a tela final`);
     confere(!telas.some(t => 'tamanho' in t), `lição ${l.id}: a abertura não mostra o tamanho da lição (decisão 370)`);
     // Depois de cada palavra ou frase nova, um exercício antes do próximo item novo, ainda que fácil; nota não conta (decisão 362).
+    // A frase do próprio cartão logo depois dele não é outro item novo: é o cartão em uso (revisão do Pierre, unidade 1, 2026-12-28).
     let semExercicio = null;
     for (const t of telas){
       if (t.tipo === 'cartao' || t.tipo === 'frase'){
+        if (semExercicio && ehFraseDoProprioCartao(R, semExercicio, t)) continue;
         confere(!semExercicio, `lição ${l.id}: "${semExercicio && (semExercicio.cartao || semExercicio.frase)}" seguido de outro item novo sem exercício entre eles`);
         semExercicio = t;
       } else if (EXERCICIOS.has(t.tipo)) semExercicio = null;
@@ -261,6 +339,9 @@ function conferirTelas(R){
     else confere(n.destino === 'painel' && (n.paineis || []).length > 0 && n.paineis.every(telaComId), `nota "${n.id}": painel sem tela de exercício com explicação`);
   }
 
+  // O primeiro exercício depois de um item novo cobra aquele item (revisão do Pierre, unidade 1); nas unidades pendentes, só aviso.
+  if (!pendenteDeRevisao(R)) for (const a of primeiroExercicioSemOItem(R)) problemas.push(textoDoAchado(a));
+
   // Voz da professora calorosa, mas curta (decisão 352).
   for (const a of T.textosLongos(R)) problemas.push(`texto longo demais em ${a.onde} (${a.tipo}): ${a.tamanho} caracteres, limite ${a.limite}`);
   return problemas;
@@ -325,4 +406,4 @@ function textosDasTelas(R, M, mapa, unidadeId){
   return casos;
 }
 
-module.exports = { ETAPAS_DIALOGO, conferirTelas, diferencasDaResposta, embaralharIndices, embaralharPecas, ordemDaDireita, traducaoNaTela, posicaoNoFimDaLicao, textosDasTelas };
+module.exports = { ETAPAS_DIALOGO, PRIMEIRO_EXERCICIO_PENDENTES, avisosDasTelas, conferirTelas, primeiroExercicioSemOItem, exercicioCobraForma, diferencasDaResposta, embaralharIndices, embaralharPecas, ordemDaDireita, traducaoNaTela, posicaoNoFimDaLicao, textosDasTelas };

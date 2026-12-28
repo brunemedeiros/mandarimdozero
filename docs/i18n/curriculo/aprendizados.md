@@ -151,7 +151,10 @@ idioma que ela não fala, **quem pega é o revisor**, e o que ele não consegue 
 - Depois: depois de cada item novo vem um exercício, "ainda que muito fácil"; nota não conta; sem exceção. 18 exercícios novos nas unidades 2 e 3.
 - Por que mudou: porquê não registrado por escrito (a exceção "já não era usada", 362). O efeito: nenhum item passa sem o aluno usá-lo uma vez.
 - Princípio (qualquer idioma): ver não é praticar; cada item novo é usado antes do próximo.
-- Revisor pergunta: "Entre estes dois itens novos há um exercício?" Código: `conferirTelas` (item novo sem exercício). Checklist 5.
+- Depois (revisão da unidade 1 com o Pierre, 2026-12-28): não basta haver um exercício; o primeiro depois do item tem de cobrar aquele item.
+  *À bientôt* era seguido só da nota *À plus* e do V ou F dela: a frase *Salut, à bientôt !* e o seu exercício passaram para logo depois do cartão.
+- Revisor pergunta: "Entre estes dois itens novos há um exercício? O primeiro exercício depois do item usa esse item?" Código: `conferirTelas`
+  (item novo sem exercício; primeiro exercício que não cobra o item, `primeiroExercicioSemOItem`). Checklist 5.
 
 **E2. Uma só resposta defensável**
 - Decisões: 348, 366, 376, 377.
@@ -657,6 +660,7 @@ idioma que ela não fala, **quem pega é o revisor**, e o que ele não consegue 
 | Conferência | Ficha |
 |---|---|
 | Item novo sem exercício depois; nota não conta | E1 |
+| O primeiro exercício depois do item novo não cobra aquele item (a nota e o V ou F dela não contam; exceção `cobra_de_outro_jeito`) | E1 |
 | Explicação de gramática sem exercício logo depois | T4 |
 | Nota antes do gatilho | N1 |
 | Nota de conjugação: forma sem exemplo, exemplo sem forma (`formas`) | N4, N5 |

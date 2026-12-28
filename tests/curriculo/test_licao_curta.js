@@ -26,6 +26,7 @@ const base = {
       { id: 'c2', tipo: 'cartao', cartao: 'merci' },
       { id: 'x2', tipo: 'complete', antes: '', depois: ' !', opcoes: ['Merci', 'Salut'], resposta: 'Merci', frase_completa: 'Merci !', distrator: 'outra palavra', explicacao: pt('ok') },
       { id: 'f', tipo: 'frase', frase: 'Merci !' },
+      { id: 'fv', tipo: 'vf', fr: 'Merci !', afirmacao: pt('É para agradecer.'), resposta: true, frase_do_painel: 'Merci !', traducao_do_painel: pt('Obrigada!'), explicacao: pt('ok') },
       { id: 'o', tipo: 'ouvir_escolher', audio: 'gé', opcoes: ['G', 'J'], resposta: 'G', explicacao: pt('ok') },
       { id: 'd', tipo: 'digitar', audio: 'A, N, A', resposta: 'Ana', explicacao: pt('ok') },
       { id: 'z', tipo: 'fim' } ] },
@@ -89,6 +90,56 @@ check('resposta certa sempre na mesma posição é acusada (decisão 368)', acus
 check('abertura com a linha do tamanho é acusada (decisão 370)', acusa(r => { tela(r, 'a').tamanho = pt('4 cartões · cerca de 3 minutos'); }, 'não mostra o tamanho'));
 check('texto longo demais (decisão 352)', acusa(r => { tela(r, 'a').objetivo = pt('a'.repeat(121)); }, 'texto longo demais'));
 check('inclui_dialogo errado', acusa(r => { r.licoes[0].inclui_dialogo = true; }, 'inclui_dialogo não bate'));
+
+console.log('== o primeiro exercício depois de um item novo cobra aquele item (revisão da unidade 1 com o Pierre, 2026-12-28)');
+{
+  check('exercício seguinte sem a forma do cartão é acusado', acusa(r => { Object.assign(tela(r, 'x1'), { opcoes: ['Merci', 'Mersi'], resposta: 'Merci', frase_completa: 'Merci !' }); }, 'não cobra esse item'));
+  check('exercício seguinte sem a frase é acusado', acusa(r => { tela(r, 'fv').fr = 'Salut !'; }, 'depois de "Merci !"'));
+  check('só o V ou F da nota antes do próximo cartão é acusado (a nota não cobra o cartão)', acusa(r => {
+    const t = r.licoes[0].telas; t.splice(t.findIndex(x => x.id === 'x1'), 1, { id: 'vn', tipo: 'vf', fr: 'Salut !', afirmacao: pt('x'), resposta: true, frase_do_painel: 'Salut !', traducao_do_painel: pt('Oi!'), explicacao: pt('ok') }); }, 'só o V ou F da nota'));
+  check('exceção nomeada no exercício (cobra_de_outro_jeito) não é acusada', !acusa(r => { Object.assign(tela(r, 'x1'), { opcoes: ['Merci', 'Mersi'], resposta: 'Merci', frase_completa: 'Merci !', cobra_de_outro_jeito: 'cobra o significado em português' }); }, 'não cobra esse item'));
+  check('frase do próprio cartão logo depois dele: não é outro item novo, e o exercício seguinte cobra os dois', (() => {
+    const r = copia(base); r.cartoes[1].frase_do_cartao = 'nova-merci'; r.frases_na_frase[0] = { chave: 'nova', id_rascunho: 'nova-merci', fr: 'Merci !' };
+    const t = r.licoes[0].telas; const f = t.splice(t.findIndex(x => x.id === 'f'), 1)[0]; t.splice(t.findIndex(x => x.id === 'x2'), 0, f);
+    return problemas(r).length === 0;
+  })(), problemas(base));
+  check('outra frase logo depois do cartão continua acusada (decisão 362)', acusa(r => { const t = r.licoes[0].telas; const f = t.splice(t.findIndex(x => x.id === 'f'), 1)[0]; t.splice(t.findIndex(x => x.id === 'x2'), 0, f); }, 'sem exercício entre eles'));
+  check('forma com artigo, plural, verbo conjugado, reticências e peças', L.exercicioCobraForma('le frère', { fr: "J'ai deux frères." })
+    && L.exercicioCobraForma("l'étudiant", { frase_completa: 'Elle est étudiante.' }) && L.exercicioCobraForma('parler', { resposta: 'parle' })
+    && L.exercicioCobraForma("moi, c'est…", { opcoes: ["Moi, c'est Ana."] }) && L.exercicioCobraForma('Bonjour, madame !', { pecas: ['madame', 'Bonsoir,', '!', 'Bonjour,'] })
+    && !L.exercicioCobraForma('je vais bien', { frase_completa: 'Je vais mal.' }) && !L.exercicioCobraForma('le nom', { fr: 'Ana Dubois' }));
+  const R1 = require(path.join(ROOT, 'docs/i18n/curriculo/piloto-m1/A1-1/A1-1.json'));
+  check('unidade 1: todo item novo cobrado no primeiro exercício', L.primeiroExercicioSemOItem(R1).length === 0, L.primeiroExercicioSemOItem(R1));
+  check('unidade 1 na ordem antiga da lição 4 (frase de à bientôt depois da nota à plus) seria acusada', (() => {
+    const r = copia(R1); const t = r.licoes.find(l => l.id === 'despedir-se').telas;
+    const mover = t.splice(t.findIndex(x => x.id === 'l4-frase'), 2); t.splice(t.findIndex(x => x.id === 'l4-ex-salut'), 0, ...mover);
+    return L.conferirTelas(r).some(p => p.includes('tela l4-bientot') && p.includes('só o V ou F da nota'));
+  })());
+  // Unidades aprovadas antes da regra: a regra só avisa até a revisão de cada uma com o Pierre (PRIMEIRO_EXERCICIO_PENDENTES no
+  // script). Esta é a lista para levar à revisão: [unidade, tela do item, item não cobrado, exercício]. Corrigiu? Tire daqui e do script.
+  const pendentes_revisao_pierre = [
+    ['A1-2', 'u2-frase-comment', "Comment tu t'appelles ?", 'só o V ou F da nota, u2-ex-nota-tappelles'],
+    ['A1-2', 'u2-moicest', "moi, c'est…", 'só o V ou F da nota, u2-ex-nota-moi'],
+    ['A1-2', 'u2-nom', 'le nom', 'u2-ex-nom'],
+    ['A1-2', 'u2-epeler', 'épeler', 'u2-ex-gj'],
+    ['A1-2', 'u2-ecrit', "Ça s'écrit comment ?", 'u2-ex-acento'],
+    ['A1-2', 'u2-frase-ecrit', "Dubois ? Ça s'écrit comment ?", 'u2-l2-montar'],
+    ['A1-2', 'u2-etre', 'être', 'u2-ex-suis'],
+    ['A1-2', 'u2-frase-etre', 'Tu es français ?', 'só o V ou F da nota, u2-ex-nota-tes'],
+    ['A1-2', 'u2-francais', 'français / française', 'só o V ou F da nota, u2-ex-nota-fem'],
+    ['A1-9', 'u3-frase-rio', 'Je suis de Rio.', 'só o V ou F da nota, u3-ex-nota-cidade'],
+    ['A1-9', 'u3-frase-bresil', "J'habite au Brésil.", 'u3-l2-rel'],
+    ['A1-9', 'u3-frase-unpeu', 'Je parle portugais et un peu français.', 'u3-l3-rel'],
+    ['A1-3', 'u5-dixsept', 'dix-sept', 'só o V ou F da nota, u5-ex-nota-17'],
+    ['A1-4', 'u9-frase-p6', "J'ai deux frères et trois sœurs.", 'u9-ex-p6'],
+  ];
+  const unidades = ['A1-1', 'A1-2', 'A1-9', 'A1-g12', 'A1-3', 'A1-g1', 'A1-22', 'A1-g11', 'A1-4'];
+  const achados = unidades.flatMap(u => L.primeiroExercicioSemOItem(require(path.join(ROOT, `docs/i18n/curriculo/piloto-m1/${u}/${u}.json`))).map(a => [a.unidade, a.tela, a.item, a.exercicio]));
+  check(`unidades 1 a 9: o que a regra acusa é exatamente a lista pendentes_revisao_pierre (${pendentes_revisao_pierre.length})`, JSON.stringify(achados) === JSON.stringify(pendentes_revisao_pierre), achados);
+  check('só as unidades da lista ficam como aviso (PRIMEIRO_EXERCICIO_PENDENTES)', JSON.stringify([...L.PRIMEIRO_EXERCICIO_PENDENTES].sort()) === JSON.stringify([...new Set(pendentes_revisao_pierre.map(x => x[0]))].sort()));
+  check('nas unidades pendentes a regra avisa e não falha', unidades.every(u => { const R = require(path.join(ROOT, `docs/i18n/curriculo/piloto-m1/${u}/${u}.json`));
+    const n = pendentes_revisao_pierre.filter(x => x[0] === u).length; return L.avisosDasTelas(R).length === n && !L.conferirTelas(R).some(p => p.includes('não cobra esse item')); }));
+}
 
 console.log('== par informal / formal em duas telas e "Relacione os pares" (decisão 360)');
 {

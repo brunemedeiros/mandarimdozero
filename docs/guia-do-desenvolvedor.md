@@ -71,7 +71,12 @@ Regras de código: `.claude/rules/qualidade-de-codigo.md`. Regras por área: `.c
   telas (decisão 360): a mesma `frase`/`cartao` com `forma: 0` (informal, id original) e `forma: 1` (formal, id + `-formal`), cada uma com
   `traducao`, `registro` (`informal`|`formal`) e, na formal com *vous*, `traducao_plural` ("vocês"); a tradução da tela é montada por
   `traducaoNaTela` ("... (formal) ou ...", decisão 361). Rótulo "Pergunta" não existe (o "?" já diz; `conferirTelas` acusa);
-  depois de cada `cartao` ou `frase`, um exercício (`EXERCICIOS`) antes do próximo item novo, nota não conta (decisão 362; `conferirTelas` acusa);
+  depois de cada `cartao` ou `frase`, um exercício (`EXERCICIOS`) antes do próximo item novo, nota não conta (decisão 362; `conferirTelas` acusa;
+  a frase do próprio cartão logo depois dele não é outro item novo); e o primeiro exercício depois do item cobra aquele item: a forma aparece na
+  resposta, opções, `fr`, frase completa, peças ou "Relacione" (`primeiroExercicioSemOItem`; não contam a nota, o V ou F logo depois dela e a
+  frase que usa o cartão; exceção na tela do exercício: `cobra_de_outro_jeito: "motivo"`; revisão da unidade 1 com o Pierre, 2026-12-28);
+  PROVISÓRIO: nas unidades de `PRIMEIRO_EXERCICIO_PENDENTES` a regra só avisa (`avisosDasTelas`), com as telas em `pendentes_revisao_pierre`
+  (`tests/curriculo/test_licao_curta.js`); ao revisar a unidade, corrigir e tirar dos dois lugares;
   texto das notas: `<strong>` = francês (azul na tela, sem quebrar), `<b>` = português em destaque; pode ter `<ul>` (decisão 366);
   painel de erro do "Monte a frase": `diferencasDaResposta(certa, montada)` diz o que destacar (a maquete embute o código da função);
   a resposta certa dos exercícios de escolha muda de posição dentro da lição (`conferirTelas` acusa se ficar sempre na mesma; decisão 368);
