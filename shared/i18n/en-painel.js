@@ -1135,6 +1135,19 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'rb.endMoreHint': 'From any tab and earlier classes. Each card shows which class it is from.', // ALTA
   'rb.endSome': '{n} to go over again.', // ALTA
   'rb.endTitle': 'End of the round', // ALTA
+  'rb.pendOne': '1 grade waiting for the internet', // ALTA
+  'rb.pendMany': '{n} grades waiting for the internet', // ALTA
+  'rb.pendSaved': '✓ All saved', // ALTA
+  'rb.pendEndOne': '1 grade waiting for the internet. It will go through on its own when the connection is back.', // ALTA
+  'rb.pendEndMany': '{n} grades waiting for the internet. They will go through on their own when the connection is back.', // ALTA
+  'rb.pendRetry': 'Try now', // ALTA
+  'rb.pendCloseTitleOne': '1 grade has not been saved yet', // ALTA
+  'rb.pendCloseTitleMany': '{n} grades have not been saved yet', // ALTA
+  'rb.pendCloseTextOne': 'The internet went down. The grade is kept on this device and will go through on its own when the connection is back, even if you close class mode. Just do not switch devices or clear your browser data before that.', // ALTA
+  'rb.pendCloseTextMany': 'The internet went down. The grades are kept on this device and will go through on their own when the connection is back, even if you close class mode. Just do not switch devices or clear your browser data before that.', // ALTA
+  'rb.pendCloseRetry': 'Try saving now', // ALTA
+  'rb.pendCloseAnyway': 'Close anyway', // ALTA
+  'rb.pendDropped': 'A class mode grade could not be saved. Grade that card again.', // ALTA
   'rb.error': 'Could not finish.', // ALTA
   'rb.fAnswer': 'Correct form', // ALTA
   'rb.fCheck': 'To check (only for you)', // ALTA

@@ -48,6 +48,7 @@ async function rbcEnsureRecap(s){
 
 async function openReviewBankClass(studentId, mode){
   RBC.open = true; RBC.drawer = false; RBC.editing = false;
+  rbcFlush();
   await rbcLoadStudent(studentId, mode || 'recap');
   if (!document.getElementById('rb-class')){
     const el = document.createElement('div'); el.id = 'rb-class'; el.className = 'rb-class'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', rbt('openClass'));
@@ -68,7 +69,8 @@ async function rbcLoadStudent(sid, mode){
   Object.assign(RBC, { sid, mode, slides: rbcFilterCat(rbcItemsFor(s, mode)), idx: 0, shown: false, results: {}, reasonFor: null, done: false, more: false });
 }
 
-function rbcClose(){
+function rbcClose(force){
+  if (force !== true && rbcPendAsk()) return;
   RBC.open = false;
   const el = document.getElementById('rb-class'); if (el) el.remove();
   document.removeEventListener('keydown', rbcKey);
@@ -83,13 +85,14 @@ function rbcRender(){
   const modes = RBC_MODES;
   const bar = `<div class="rb-class-bar">
     <button class="rb-ico" data-c="drawer" aria-label="${rbH(rbt('chooseStudent'))}" aria-expanded="${RBC.drawer}">☰</button>
-    <span class="rb-class-who">${rbH(s.name)} <b>· ${rbH(rbt('openClass'))}</b></span><span class="rb-sp"></span>
+    <span class="rb-class-who">${rbH(s.name)} <b>· ${rbH(rbt('openClass'))}</b></span>${rbcPendHTML()}<span class="rb-sp"></span>
     <div class="rb-modes" role="group" aria-label="${rbH(rbt('modesAria'))}">${modes.map(m => { const n = rbcModeCount(s, m); return `<button data-c="mode" data-m="${m}" aria-pressed="${RBC.mode === m}"${n || RBC.mode === m ? '' : ' disabled'}>${rbH(rbt('mode.' + m))} (${n})</button>`; }).join('')}</div>
     <button class="rb-ico" data-c="fs" aria-label="${rbH(rbt('fullscreen'))}">⛶</button>
     <button class="rb-ico" data-c="close" aria-label="${rbH(rbt('backToPanel'))}">✕</button></div>`;
   const all = rbcItemsFor(s, RBC.mode);
   const chips = all.length ? `<div class="rb-cats" role="group" aria-label="${rbH(rbt('catAria'))}">${['tudo'].concat(RB_CATEGORIES).map(k => { const n = k === 'tudo' ? all.length : all.filter(i => rbItemCategory(i) === k).length; return (k === 'tudo' || n) ? `<button data-c="cat" data-k="${k}" aria-pressed="${RBC.cat === k}">${rbH(rbt('cat.' + k))} (${n})</button>` : ''; }).join('')}</div>` : '';
-  const dots = RBC.slides.length ? `<div class="rb-dots">${RBC.slides.map((it, k) => `<span class="rb-dot ${k === RBC.idx && !RBC.done ? 'is-cur' : (RBC.results[it.id] ? 'is-' + ({ acertou: 'ok', ajuda: 'help', errou: 'bad' }[RBC.results[it.id].outcome]) : '')}"></span>`).join('')}</div>` : '';
+  const waitIds = rbcPendWaiting() ? rbcPendItemIds() : new Set();
+  const dots = RBC.slides.length ? `<div class="rb-dots">${RBC.slides.map((it, k) => `<span data-id="${rbH(it.id)}" class="rb-dot ${waitIds.has(it.id) ? 'is-wait ' : ''}${k === RBC.idx && !RBC.done ? 'is-cur' : (RBC.results[it.id] ? 'is-' + ({ acertou: 'ok', ajuda: 'help', errou: 'bad' }[RBC.results[it.id].outcome]) : '')}"></span>`).join('')}</div>` : '';
   el.innerHTML = bar + chips + dots + `<main class="rb-stage" aria-live="polite">${rbcStageHTML(s)}</main>` + (RBC.drawer ? rbcDrawerHTML() : '') + (RBC.editing ? rbcEditHTML() : '');
   RBC.anim = null; // a animação vale só para o desenho logo depois do gesto (abrir a gaveta ou Editar não repete)
 }
@@ -200,7 +203,7 @@ function rbcEndHTML(){
   const help = RBC.slides.filter(i => RBC.results[i.id] && RBC.results[i.id].outcome === 'ajuda');
   const moreN = rbcMoreItems().length;
   const list = (arr, title) => arr.length ? `<h3 class="rb-h">${rbH(title)}</h3>${arr.map(i => `<div class="rb-enditem"><span class="rb-q">${i.wrong_form ? '✕ ' + rbH(i.wrong_form) : rbH(i.question)}</span><br><span class="rb-a" style="font-size:18px;">${rbH(i.answer)}</span>${RBC.results[i.id].reason ? ` <span class="rb-meta">· ${rbH(rbt('reason.' + RBC.results[i.id].reason))}</span>` : ''}</div>`).join('')}` : '';
-  return `<div class="rb-end"><div class="rb-kind">${rbH(rbt('endTitle'))}</div><div class="rb-score">${ok}/${RBC.slides.length}</div><div>${rbH(ok === RBC.slides.length ? rbt('endAll') : rbt('endSome', { n: wrong.length + help.length }))}</div>
+  return `<div class="rb-end"><div class="rb-kind">${rbH(rbt('endTitle'))}</div><div class="rb-score">${ok}/${RBC.slides.length}</div>${rbcPendEndHTML()}<div>${rbH(ok === RBC.slides.length ? rbt('endAll') : rbt('endSome', { n: wrong.length + help.length }))}</div>
     <div class="rb-endlist">${list(wrong, rbt('endMissed'))}${list(help, rbt('endHelped'))}</div>
     ${moreN ? `<div class="rb-meta rb-more-hint">${rbH(rbt('endMoreHint'))}</div>` : ''}<div class="rb-ctrl">${moreN ? `<button class="rb-big is-blue" data-c="more">${rbH(rbt('endMore', { n: moreN }))}</button>` : ''}${wrong.length ? `<button class="rb-big is-blue" data-c="redo">${rbH(rbt('endRedo'))}</button>` : ''}<button class="rb-big" data-c="close">${rbH(rbt('backToPanel'))}</button></div></div>`;
 }
@@ -211,24 +214,146 @@ function rbcDrawerHTML(){
 }
 
 // Mesmo FSRS do site (Revisão e Aluno > Revisão): a nota 0..3 da professora vira o estado de memória do item (112).
+// A nota nunca se perde (decisão da autora, 2026-12-28, opção A de docs/banco-revisao-modo-aula-falha-plano.md): ela entra numa
+// fila neste aparelho (localStorage, por professora), vale na tela na hora e é enviada em seguida; se a gravação falhar (sem
+// internet, servidor fora), fica na fila e é reenviada sozinha (internet de volta, a cada 20 s, ao voltar para a aba, ao abrir o
+// Modo aula). Sem repetir: o id da linha do histórico nasce aqui e o reenvio usa upsert com ignoreDuplicates; o item recebe
+// valores absolutos (reenviar dá o mesmo resultado). Histórico e item são marcados como feitos separadamente, e as notas vão na ordem.
 async function rbcSave(item, grade, reason){
   const s = rbStudentById(item.bank_student_id), today = todayStr();
   const sched = rbApplyGrade(item, grade, Date.now()), outcome = sched.outcome;
-  const rec = { item_id: item.id, teacher_id: CURRENT_USER.id, bank_student_id: item.bank_student_id, student_id: s.linked_student_id || null, language_app_key: s.language_app_key, outcome, reason: reason || null, source: 'modo_aula', mode: RBC.mode, review_date: today };
+  const id = rbcNewId();
+  const rec = { id, item_id: item.id, teacher_id: CURRENT_USER.id, bank_student_id: item.bank_student_id, student_id: s.linked_student_id || null, language_app_key: s.language_app_key, outcome, reason: reason || null, source: 'modo_aula', mode: RBC.mode, review_date: today };
   const cols = { level: sched.level, due_date: sched.due_date, last_result: outcome, last_review_date: today };
-  const send = (full) => Promise.all([
-    supabaseClient.from('review_bank_reviews').insert(full ? Object.assign({ grade, via: 'aula' }, rec) : rec).select().maybeSingle(),
-    supabaseClient.from('review_bank_items').update(full ? Object.assign({ fsrs: sched.fsrs, last_source: 'aula' }, cols) : cols).eq('id', item.id),
-  ]);
-  let [r1, r2] = await send(true);
-  // Banco ainda sem a migration 112 (colunas novas): grava só o formato antigo, para a aula nunca travar.
-  if ((r1.error || r2.error) && /column|schema cache|42703|PGRST204/i.test(String((r1.error || r2.error).message || '') + String((r1.error || r2.error).code || ''))){
-    [r1, r2] = await send(false);
-  }
-  if (r1.error || r2.error){ showToast(rbt('error') + ' ' + rbErrMsg(r1.error || r2.error)); return; }
+  rbcPendAdd({ id, item_id: item.id, sid: item.bank_student_id, rec, grade, cols, fsrs: sched.fsrs, h: 0, i: 0, tries: 0, at: Date.now() });
   Object.assign(item, cols, { fsrs: sched.fsrs, last_source: 'aula' });
-  (RB.reviewsBy[s.id] = RB.reviewsBy[s.id] || []).unshift(r1.data || rec);
+  (RB.reviewsBy[s.id] = RB.reviewsBy[s.id] || []).unshift(Object.assign({ grade, via: 'aula', created_at: new Date().toISOString() }, rec));
+  // Espera o envio só um pouco: com internet a nota sai antes do giro; sem internet a aula segue e o selo aparece.
+  await Promise.race([rbcFlush(), new Promise(r => setTimeout(r, RBC_PEND_WAIT_MS))]);
+  rbcPendPaint();
 }
+
+// ---------- Fila de notas do Modo aula ----------
+const RBC_PEND_KEY = 'rbc-notas-pendentes', RBC_PEND_WAIT_MS = 2500, RBC_PEND_EVERY_MS = 20000;
+const RBC_PEND_FATAL = ['23502', '23514', '22P02', '42501']; // erro que repetir não resolve (depois de 3 tentativas, desiste com aviso)
+let rbcPendMem = {}, rbcFlushing = null, rbcPendShown = false, rbcSavedTimer = null;
+function rbcNewId(){
+  try { if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+  const h = () => Math.floor(Math.random() * 65536).toString(16).padStart(4, '0');
+  return h() + h() + '-' + h() + '-4' + h().slice(1) + '-' + (8 + Math.floor(Math.random() * 4)).toString(16) + h().slice(1) + '-' + h() + h() + h();
+}
+function rbcPendKey(){ return RBC_PEND_KEY + ':' + ((typeof CURRENT_USER !== 'undefined' && CURRENT_USER && CURRENT_USER.id) || ''); }
+function rbcPendRead(){
+  const k = rbcPendKey();
+  try { const raw = localStorage.getItem(k); if (raw !== null){ const v = JSON.parse(raw); return Array.isArray(v) ? v : []; } } catch (e) {}
+  return (rbcPendMem[k] || []).slice();
+}
+function rbcPendWrite(list){
+  const k = rbcPendKey(); rbcPendMem[k] = list.slice();
+  try { if (list.length) localStorage.setItem(k, JSON.stringify(list)); else localStorage.removeItem(k); } catch (e) {}
+}
+function rbcPendAdd(entry){ const list = rbcPendRead(); list.push(entry); rbcPendWrite(list); }
+// Marca uma parte (h = histórico, i = item) de uma nota como feita, relendo a fila (outra nota pode ter entrado no meio).
+function rbcPendMark(id, patch){ const list = rbcPendRead(), e = list.find(x => x.id === id); if (e) Object.assign(e, patch); rbcPendWrite(list.filter(x => !(x.h && x.i))); }
+function rbcPendCount(){ return rbcPendRead().length; }
+function rbcPendItemIds(){ return new Set(rbcPendRead().map(e => e.item_id)); }
+
+const rbcIsColErr = (err) => /column|schema cache|42703|PGRST204/i.test(String(err.message || '') + String(err.code || ''));
+// 'ok' | 'retry' | 'drop' (desiste com aviso) | 'gone' (item apagado: desiste sem aviso)
+async function rbcSendPart(e, part){
+  const run = (full) => part === 'h'
+    ? supabaseClient.from('review_bank_reviews').upsert(full ? Object.assign({ grade: e.grade, via: 'aula' }, e.rec) : e.rec, { onConflict: 'id', ignoreDuplicates: true })
+    : supabaseClient.from('review_bank_items').update(full ? Object.assign({ fsrs: e.fsrs, last_source: 'aula' }, e.cols) : e.cols).eq('id', e.item_id);
+  let r;
+  try { r = await run(true); if (r && r.error && rbcIsColErr(r.error)) r = await run(false); } // banco sem a 112: formato antigo
+  catch (err) { r = { error: { message: String(err && err.message || err) } }; }
+  const err = r && r.error; if (!err) return 'ok';
+  if (String(err.code) === '23503') return 'gone';   // o item foi apagado: a nota não tem mais onde ficar
+  if (RBC_PEND_FATAL.includes(String(err.code)) && (e.tries || 0) >= 2) return 'drop';
+  return 'retry';
+}
+async function rbcFlushPass(){
+  const list = rbcPendRead();
+  for (const e of list){
+    for (const part of ['h', 'i']){
+      if (e[part]) continue;
+      const res = await rbcSendPart(e, part);
+      if (res === 'retry'){ rbcPendMark(e.id, { tries: (e.tries || 0) + 1 }); return false; } // para aqui: as notas seguintes esperam (ordem)
+      if (res === 'drop' || res === 'gone'){
+        rbcPendMark(e.id, { h: 1, i: 1 });
+        console.error('Modo aula: nota descartada', res, e);
+        if (res === 'drop') try { showToast(rbt('pendDropped')); } catch (x) {}
+        break;
+      }
+      rbcPendMark(e.id, { [part]: 1 });
+    }
+  }
+  return true;
+}
+function rbcFlush(){
+  if (rbcFlushing) return rbcFlushing;
+  if (typeof supabaseClient === 'undefined' || !supabaseClient || !rbcPendCount()) return Promise.resolve();
+  rbcFlushing = (async () => {
+    // Uma nota pode entrar enquanto a fila é enviada: repete até esvaziar (ou até uma falha).
+    for (let n = 0; n < 50 && rbcPendCount(); n++){ if (!(await rbcFlushPass())) break; }
+  })().catch(err => console.error('rbcFlush:', err)).finally(() => { rbcFlushing = null; rbcPendPaint(); });
+  return rbcFlushing;
+}
+
+// Selo do topo: só aparece quando uma nota falhou (com internet a nota sai sem a professora ver nada); vira "Tudo salvo" por 3 s.
+const RBC_CLOUD = '<svg class="rbc-pend-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 19a5 5 0 0 1-.6-9.96A6.5 6.5 0 0 1 18.8 9.5 4.75 4.75 0 0 1 18 19H7z"/></svg>';
+function rbcPendWaiting(){ const list = rbcPendRead(); return list.some(e => (e.tries || 0) > 0) ? list.length : 0; }
+function rbcPendText(n){ return n === 1 ? rbt('pendOne') : rbt('pendMany', { n }); }
+function rbcPendHTML(){
+  const n = rbcPendWaiting();
+  if (n){ rbcPendShown = true; return `<span class="rbc-pend" role="status">${RBC_CLOUD}<span>${rbH(rbcPendText(n))}</span></span>`; }
+  if (rbcSavedTimer) return `<span class="rbc-pend is-ok" role="status">${rbH(rbt('pendSaved'))}</span>`;
+  return '<span class="rbc-pend" role="status" hidden></span>';
+}
+function rbcPendEndHTML(){
+  const n = rbcPendWaiting(); if (!n) return '';
+  return `<div class="rbc-pend-end">${RBC_CLOUD}<span>${rbH(n === 1 ? rbt('pendEndOne') : rbt('pendEndMany', { n }))}</span><button class="rb-big is-blue" data-c="pend-retry">${rbH(rbt('pendRetry'))}</button></div>`;
+}
+function rbcPendPaint(){
+  const root = document.getElementById('rb-class'); if (!root) return;
+  if (rbcPendShown && !rbcPendWaiting() && !rbcPendCount()){
+    rbcPendShown = false; clearTimeout(rbcSavedTimer);
+    rbcSavedTimer = setTimeout(() => { rbcSavedTimer = null; rbcPendPaint(); }, 3000);
+  }
+  const pill = root.querySelector('.rbc-pend');
+  if (pill){ const tmp = document.createElement('div'); tmp.innerHTML = rbcPendHTML(); pill.replaceWith(tmp.firstChild); }
+  const ids = rbcPendWaiting() ? rbcPendItemIds() : new Set();
+  root.querySelectorAll('.rb-dot[data-id]').forEach(d => d.classList.toggle('is-wait', ids.has(d.dataset.id)));
+  const end = root.querySelector('.rbc-pend-end'), endNew = rbcPendEndHTML();
+  if (end && !endNew) end.remove();
+  else if (end){ const tmp = document.createElement('div'); tmp.innerHTML = endNew; end.replaceWith(tmp.firstChild); }
+  else if (endNew && RBC.done){ const sc = root.querySelector('.rb-end .rb-score'); if (sc) sc.insertAdjacentHTML('afterend', endNew); }
+  const dlg = root.querySelector('.rbc-pend-dlg');
+  if (dlg){ if (!rbcPendCount()) rbcClose(true); else dlg.outerHTML = rbcPendDialogHTML(); }
+}
+// Fechar com nota na fila: a janela explica e oferece tentar agora (sem fila: fecha direto).
+function rbcPendDialogHTML(){
+  const n = rbcPendCount();
+  return `<div class="rbc-pend-dlg" role="alertdialog" aria-modal="true" aria-labelledby="rbc-pend-t"><div class="rbc-pend-box">
+    <h3 id="rbc-pend-t">${rbH(n === 1 ? rbt('pendCloseTitleOne') : rbt('pendCloseTitleMany', { n }))}</h3>
+    <p>${rbH(n === 1 ? rbt('pendCloseTextOne') : rbt('pendCloseTextMany'))}</p>
+    <div class="rbc-pend-row"><button class="rb-big is-blue" data-c="pend-retry" id="rbc-pend-retry">${rbH(rbt('pendCloseRetry'))}</button><button class="rb-big" data-c="pend-close">${rbH(rbt('pendCloseAnyway'))}</button></div></div></div>`;
+}
+function rbcPendAsk(){
+  const root = document.getElementById('rb-class'); if (!root) return false;
+  if (!rbcPendCount()) return false;
+  if (!root.querySelector('.rbc-pend-dlg')){ root.insertAdjacentHTML('beforeend', rbcPendDialogHTML()); const b = root.querySelector('#rbc-pend-retry'); if (b) b.focus(); }
+  return true;
+}
+async function rbcPendRetryNow(btn){ if (btn) btn.disabled = true; await rbcFlush(); rbcPendPaint(); const b = document.querySelector('#rb-class [data-c="pend-retry"]'); if (b) b.disabled = false; }
+(function rbcPendWatch(){
+  if (typeof window === 'undefined' || !window.addEventListener) return;
+  const go = () => { if (rbcPendCount()) rbcFlush(); };
+  window.addEventListener('online', go);
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') go(); });
+  setInterval(go, RBC_PEND_EVERY_MS);
+  setTimeout(go, 3000);
+})();
 
 async function rbcRecord(grade, reason){
   const it = RBC.slides[RBC.idx]; if (!it || RBC.busy) return;
@@ -267,6 +392,8 @@ async function rbcClick(e){
   else if (c === 'edit-save'){ b.disabled = true; await rbcEditSave(); }
   else if (c === 'edit-cut'){ b.disabled = true; await rbcEditCut(); }
   else if (c === 'close') rbcClose();
+  else if (c === 'pend-retry') await rbcPendRetryNow(b);
+  else if (c === 'pend-close') rbcClose(true);
   else if (c === 'drawer'){ RBC.drawer = !RBC.drawer; rbcRender(); }
   else if (c === 'fs'){ try { const el = document.getElementById('rb-class'); if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen(); } catch (err) {} }
   else if (c === 'mode'){ await rbcLoadStudent(RBC.sid, b.dataset.m); rbcRender(); }
@@ -286,6 +413,8 @@ async function rbcClick(e){
 function rbcKey(e){
   if (!RBC.open) return;
   if (RBC.editing){ if (e.key === 'Escape'){ RBC.editing = false; rbcRender(); } return; }
+  const pendDlg = document.querySelector('#rb-class .rbc-pend-dlg');
+  if (pendDlg){ if (e.key === 'Escape'){ e.preventDefault(); pendDlg.remove(); } return; }
   const tag = (e.target && e.target.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
   if (e.key === 'Escape'){ if (RBC.drawer){ RBC.drawer = false; rbcRender(); } else rbcClose(); return; }

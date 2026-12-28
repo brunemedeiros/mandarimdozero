@@ -1,7 +1,7 @@
 # Modo aula: nota que se perde quando a gravação falha (auditoria, 2026-12-28)
 
 Pedido da dona: "Conserte o Modo aula para não perder a nota quando a gravação falhar, e me mostre a prévia antes."
-Prévia (página privada da autora): https://claude.ai/artifact/Gy66vaUN16T1ni1m3BiyFh. **Nada de código do site mudou ainda; aguarda a escolha da dona.**
+Prévia (página privada da autora): https://claude.ai/artifact/Gy66vaUN16T1ni1m3BiyFh. **Escolhida pela dona em 2026-12-28: opção A, sem janela de novidades, com os textos da prévia. Implementada (ver o fim).**
 
 ## O problema (conferido no código da `main`, commit `ac7b75d`)
 
@@ -10,7 +10,7 @@ Prévia (página privada da autora): https://claude.ai/artifact/Gy66vaUN16T1ni1m
 2. `update` em `review_bank_items` (nível, data, FSRS).
 
 Se qualquer um falha: `showToast` (some sozinho) e `return`; `rbcRecord` avança mesmo assim e a tela conta a nota (bolinha e placar).
-Teste que reproduz: `node tests/banco-revisao-modo-aula-falha/test_reproduz_perda.js` (Supabase de mentira) -> 9/9 comportamentos de perda confirmados.
+Na auditoria, um teste com Supabase de mentira confirmou 9/9 comportamentos de perda; ele virou a guarda `tests/banco-revisao-modo-aula-falha/test_fila.js` (exige o contrário).
 
 | Caso | O que acontece hoje |
 |---|---|
@@ -28,3 +28,20 @@ Teste que reproduz: `node tests/banco-revisao-modo-aula-falha/test_reproduz_perd
 - Futuro, à parte (precisa de migration e autorização): uma função do servidor que grava as duas coisas juntas (tudo ou nada).
 
 Grátis x Premium: tudo grátis (ferramenta da professora). Janela de novidades: sugestão de não ter (só aparece quando algo falha), a confirmar com a dona.
+
+## Implementação (2026-12-28, branch `claude/modo-aula-nota-sem-internet`, sem PR)
+
+- `shared/review-bank-class.js`: `rbcSave` põe a nota na fila (`localStorage` `rbc-notas-pendentes:<professora>`, com cópia em memória se o
+  navegador não deixar gravar), aplica no item e no histórico da tela na hora e espera o envio no máximo 2,5 s (com internet nada muda para a
+  professora). `rbcFlush` envia na ordem, histórico antes do item, e para na primeira falha (as notas seguintes esperam). Reenvio: evento
+  `online`, a cada 20 s, ao voltar para a aba, ao abrir o Modo aula e 3 s depois de carregar a página. Item apagado (23503): a nota sai da fila sem
+  aviso. Erro que repetir não resolve (permissão, dado inválido): 3 tentativas e desiste com o aviso `rb.pendDropped`.
+- Telas: selo no topo (só depois de uma falha; "Tudo salvo" verde por 3 s), bolinha tracejada, faixa no fim da rodada com "Tentar agora",
+  janela ao fechar com nota na fila (Esc fecha só a janela; "Fechar mesmo assim" fecha e a nota fica guardada). A nuvem é um desenho no próprio
+  selo (o emoji ☁ não existe na coleção Fluent do site). Cores `--rb-wait-*` nos 3 blocos de tema de `shared/review-bank.css`.
+- Textos `rb.pend*` em pt-BR e en (`shared/i18n/*-painel.js`).
+- Limite conhecido: se a internet cair de vez, o aviso comum "Você está sem internet" (`shared/sem-internet.js`) cobre o site até ela voltar;
+  a nota já está guardada e vai sozinha. O "a aula segue" vale para falhas curtas e erro do servidor.
+- Testes: `tests/banco-revisao-modo-aula-falha/test_fila.js` 28/28 (falha no código antigo); `tests/banco-revisao/test_playwright.js` 1122/1122
+  (a nota do Modo aula passou a ser reconhecida pela origem `modo_aula`, não pelo id do stub); navegador com a internet caindo, fr claro/escuro e
+  zh claro em 1280, 375 (iPhone SE) e 430 (iPhone 16 Pro Max): 135/135.

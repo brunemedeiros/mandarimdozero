@@ -520,7 +520,7 @@ const BANK_STUB = (who, appKey) => {
       L('espaço mostra a resposta com os 4 botões (Errei, Difícil, Bom, Fácil) e o intervalo de cada um', await ev(() => { const b = [...document.querySelectorAll('#rb-class .rb-ctrl .rb-big')]; return b.length === 4 && b.every(x => x.querySelector('small') && x.querySelector('small').textContent.trim()) && b.map(x => x.dataset.g).join() === '0,1,2,3'; }));
       L('Modo aula: os botões de nota mostram o número 1 a 4', await ev(() => [...document.querySelectorAll('#rb-class .rb-ctrl .rb-big .rb-kbd')].map(k => k.textContent).join('') === '1234'));
       await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('h'); await page.waitForTimeout(250);
-      L('Modo aula: setas e h não avaliam (só os números)', await ev(() => !document.querySelector('#rb-class .rb-reasons') && !!document.querySelector('#rb-class .rb-sa') && window.__DB.review_bank_reviews.filter(r => r.id.startsWith('u')).length === 0));
+      L('Modo aula: setas e h não avaliam (só os números)', await ev(() => !document.querySelector('#rb-class .rb-reasons') && !!document.querySelector('#rb-class .rb-sa') && window.__DB.review_bank_reviews.filter(r => r.source === 'modo_aula').length === 0));
       await page.click('#rb-class [data-g="0"]');
       await page.waitForSelector('#rb-class .rb-reasons');
       L('errou pede o motivo (os motivos do tipo do item + sem motivo)', await ev(() => (() => { const n = document.querySelectorAll('#rb-class .rb-reasons .chips button').length; const erro = !!document.querySelector('#rb-class .rb-sq.is-wrong'); return erro ? n === 3 : n === 5; })() && !!document.querySelector('#rb-class .chips .is-none')));
@@ -528,10 +528,11 @@ const BANK_STUB = (who, appKey) => {
       const chosenReason = await ev(() => document.querySelector('#rb-class .rb-reasons .chips button:not(.is-none)').dataset.r);
       await page.click('#rb-class .rb-reasons .chips button:not(.is-none)');
       L('Modo aula: dar a nota faz o cartão girar para fora (e esconde os botões até o próximo)', await ev(() => !!document.querySelector('#rb-class .rb-slide.mov-giro-sai') && !!document.querySelector('#rb-class .mov-escondido')));
-      await page.waitForFunction((rs) => window.__DB.review_bank_reviews.some(r => r.reason === rs && r.mode === 'recap' && r.id.startsWith('u')), chosenReason);
+      // A nota do Modo aula nasce com id do próprio aparelho (fila de 2026-12-28): reconhecida pela origem, não pelo id do stub.
+      await page.waitForFunction((rs) => window.__DB.review_bank_reviews.some(r => r.reason === rs && r.mode === 'recap' && r.source === 'modo_aula'), chosenReason);
       await page.waitForFunction(() => !RBC.busy); // o próximo cartão entra depois do giro (190 ms)
       L('Modo aula: o próximo cartão entra girando do outro lado (ou o placar aparece)', await ev(() => !!document.querySelector('#rb-class .rb-end') || (!!document.querySelector('#rb-class .rb-slide.mov-giro-chega') && !document.querySelector('#rb-class .mov-escondido'))));
-      const rv = await ev(() => window.__DB.review_bank_reviews.filter(r => r.id.startsWith('u')));
+      const rv = await ev(() => window.__DB.review_bank_reviews.filter(r => r.source === 'modo_aula'));
       L('resposta gravada com motivo, modo e data; aluno vinculado recebe o aluno_id', rv.length === 1 && rv[0].outcome === 'errou' && rv[0].student_id === 'S1' && rv[0].mode === 'recap' && /^\d{4}-\d\d-\d\d$/.test(rv[0].review_date), rv);
       L('Errei grava a nota 0 e a origem "aula"', rv[0].grade === 0 && rv[0].via === 'aula', rv[0]);
       const firstId = rv[0].item_id;
