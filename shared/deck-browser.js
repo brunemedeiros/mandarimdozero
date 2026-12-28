@@ -385,6 +385,11 @@ async function renderReviewDeckTable(){
   if (token !== DECK_BROWSER_RENDER_TOKEN) return;
   box.innerHTML = deckBrowserTableHTML();
   wireDeckBrowserTable(box);
+  const novo = DECK_BROWSER.movNovo;
+  DECK_BROWSER.movNovo = null;
+  if (novo && novo.antes && Date.now() - novo.quando < 3000 && typeof movListaDepois === 'function'){
+    movListaDepois(box, 'tbody > tr', movDecksLinha, novo.antes, 'mov-item-novo-luz');
+  }
   deckBrowserMaybeImportFromLink();
 }
 
@@ -478,12 +483,23 @@ function wireDeckBrowserTable(box){
   box.querySelectorAll('[data-deck-toggle]').forEach(btn => btn.addEventListener('click', () => {
     const id = btn.dataset.deckToggle;
     const set = deckBrowserLoadCollapsed() || deckBrowserDefaultCollapsed(deckBrowserDecks());
-    if (set.has(id)) set.delete(id); else set.add(id);
+    const abrindo = set.has(id);
+    if (abrindo) set.delete(id); else set.add(id);
     deckBrowserSaveCollapsed(set);
+    // Animação do + / − (movimento.js; aprovada pela autora em 2026-12-28): onde cada linha estava antes de redesenhar.
+    const antes = typeof movListaAntes === 'function' ? movListaAntes(box, 'tbody > tr', movDecksLinha) : null;
     box.innerHTML = deckBrowserTableHTML();
     wireDeckBrowserTable(box);
+    if (typeof movDecksGrupo === 'function') movDecksGrupo(box, id, antes, abrindo);
   }));
-  box.querySelectorAll('[data-deck-open]').forEach(btn => btn.addEventListener('click', () => openDeckDetail(Number(btn.dataset.deckOpen))));
+  box.querySelectorAll('[data-deck-open]').forEach(btn => btn.addEventListener('click', () => {
+    openDeckDetail(Number(btn.dataset.deckOpen));
+    // O Deck aberto entra deslizando da direita (movimento.js).
+    const wrap = document.getElementById('review-deck-wrap');
+    if (DECK_BROWSER.view === 'detail' && wrap && typeof movDeslizarNoQuadro === 'function'){
+      movDeslizarNoQuadro([wrap.querySelector('.deck-overview'), wrap.querySelector('.deck-overview-footer')], 'dir', wrap);
+    }
+  }));
   box.querySelector('[data-deck-create]')?.addEventListener('click', () => openCreateDeckForm(box.querySelector('[data-deck-create-box]'), null));
 }
 
@@ -523,6 +539,10 @@ function openCreateDeckForm(box, parentId){
     if (typeof MY_FLASHCARDS_STATE !== 'undefined') MY_FLASHCARDS_STATE._decks = STATE.decks;
     if (typeof showToast === 'function') showToast(t('review.deck.created', { name: res.deck.name }));
     box.innerHTML = '';
+    // Deck novo: a linha dele desce no lugar e acende a luz da marca quando a tabela for desenhada de novo (movimento.js).
+    const tabela = document.getElementById('review-decks-table');
+    DECK_BROWSER.movNovo = typeof movListaAntes === 'function' && tabela && tabela.getClientRects().length
+      ? { antes: movListaAntes(tabela, 'tbody > tr', movDecksLinha), quando: Date.now() } : null;
     deckBrowserRefresh();
   };
   box.querySelector('[data-deck-create-save]').addEventListener('click', save);
@@ -709,10 +729,17 @@ function renderDeckDetail(){
 }
 
 function backToDeckTable(){
+  const vinhaDoDeck = DECK_BROWSER.view === 'detail';
   DECK_BROWSER.view = 'home';
   DECK_BROWSER.nodeId = null;
   deckBrowserShow('home');
   if (typeof renderReviewModeSelect === 'function') renderReviewModeSelect();
+  // Voltar de um Deck: a tabela (e o que vem com ela) entra pela esquerda; o título e a barra de cima ficam parados (movimento.js).
+  if (vinhaDoDeck && typeof movDeslizarNoQuadro === 'function'){
+    const home = document.getElementById('review-mode-select-wrap');
+    if (home) movDeslizarNoQuadro(['review-today-widget', 'review-decks-table', 'review-mode-cards-praticar', 'review-week']
+      .map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length), 'esq', home);
+  }
   if (typeof routerNavigate === 'function') routerNavigate({ type: 'tab', tab: 'review' });
 }
 
