@@ -209,7 +209,9 @@ async function fingerprint(browser, root){
         Object.defineProperty(a(), 'paused', { configurable: true, get: () => !!window.__paused });
         window.__paused = true;
         document.getElementById('dictation-play-btn').click(); fire('play'); window.__paused = false;
-        r.push(document.getElementById('dictation-play-btn').outerHTML, window.__plays.slice(-1)[0]);
+        // Barrinhas do "tocando" (animação aprovada pela autora em 2026-12-28, só visual; o antes não tem): tiradas nos DOIS lados.
+        // Teste das barrinhas: tests/animacoes/test_decks_conj_ditados.js.
+        r.push(document.getElementById('dictation-play-btn').outerHTML.replace(/<span class="mov-eq"[^>]*>(<i><\/i>)*<\/span>/g, ''), window.__plays.slice(-1)[0]);
         a().currentTime = 40; document.getElementById('dictation-skip-back').click(); r.push(a().currentTime);
         document.getElementById('dictation-skip-fwd').click(); r.push(a().currentTime);
         fire('loadedmetadata'); fire('timeupdate');
