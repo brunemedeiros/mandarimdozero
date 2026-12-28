@@ -1,12 +1,12 @@
 // Saída animada das janelas, menus e gavetas (animações, itens 16 e 17; decisão da dona, 2026-11-25). Vale para todos os sites.
 // A ENTRADA é só CSS (shared/movimento.css): a animação roda sozinha quando a janela passa a aparecer.
 // A SAÍDA não pode atrasar quem fecha (Esc, X, tocar fora): a janela de verdade some na hora, como sempre, e no mesmo lugar fica
-// por 0,15 s uma cópia só de desenho (classe .mov-fantasma: sem id, inert, aria-hidden, sem clique) que esmaece e é apagada.
+// por 0,2 s uma cópia só de desenho (classe .mov-fantasma: sem id, inert, aria-hidden, sem clique) que esmaece e é apagada.
 // Assim nenhum código que abre ou fecha janela precisou mudar, e o foco, o Esc e os testes continuam olhando a janela real.
 // Com "menos movimento" no aparelho, nada disto roda.
 (function(){
   var ALVOS = '.app-modal-overlay, .manual-modal-overlay, .streak-modal-overlay, .tm-panel, .tm-backdrop, .tpop, .age-ack-overlay, .lang-switcher-dropdown, .user-dropdown, .mais-backdrop';
-  var DURACAO = 170;
+  var DURACAO = 200; // = --mov-janela-fecha (shared/movimento.css; autora, 2026-12-28): a cópia vive até a janela e a gaveta terminarem de fechar
   var aberto = new WeakMap();
 
   function reduzido(){ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }

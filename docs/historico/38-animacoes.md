@@ -418,3 +418,17 @@ A peça é uma só (`shared/painel/painel-ui.js`, `details.p-menu` e `details.p-
 (Popover API), então a tabela de Cartões não a corta e a folha passa por cima da barra de baixo. No computador, mola de 80% a 100% e pontinha no meio do botão; até 600 px,
 folha em 300 ms, com puxador (arrastar, tocar fora ou "Fechar"). Se a altura não basta, encolhe só a lista de nomes. "Vincular aluno" ganhou a pontinha e a folha.
 Navegador sem Popover API abre como antes. Testes: `tests/painel-ds/test_balao.js` (Chromium; WebKit com `PLAYWRIGHT_BROWSERS_PATH`) e as suítes de cada painel.
+
+## Sétima leva: site e Design System do artifact com os mesmos tempos (2026-12-28)
+
+A autora comparou, numa prévia visual (artifact "Design System: artifact x site, parte 1 (movimento)"), os 4 tempos em que o site e o
+Design System do artifact discordavam, com a linha do tempo das decisões de cada um. Escolhas dela:
+- Passar o mouse e trocar de cor: **160 ms** (vale o site; o artifact passou de 150 para 160).
+- Algo pequeno aparece (resposta, cartão novo, aba, balão): **250 ms** (vale o site; o artifact passou de 260 para 250).
+- Janela e gaveta: **300 ms para abrir e 200 ms para fechar** nos dois (opção C). No site só muda o fechar: o token novo
+  `--mov-janela-fecha` (200 ms) substitui os 170 ms da janela e os 200 ms soltos da gaveta (`.mov-fantasma`), a cópia de
+  `shared/janelas-movimento.js` vive 200 ms (antes 170, o que cortava o fim da gaveta) e a janela de novidades fecha em 200 ms
+  (antes 160; o JS espera 210). Fechar 33% mais rápido que abrir fica perto da regra 5 do artifact (20 a 30%).
+- Virar o cartão (a dúvida antiga do artifact, "300 a 400 ms" x "menos de 300"): **vale o site**, 190 ms para a frente sair
+  girando e 260 ms para o verso chegar, perspectiva de 1100 px, sem escurecer. O artifact registrou isso na regra 24 e fechou a dúvida.
+Mudança só de tempo: sem janela de novidades. Tudo grátis. Guarda: `tests/animacoes/test_duracoes.js` (+2 checagens).

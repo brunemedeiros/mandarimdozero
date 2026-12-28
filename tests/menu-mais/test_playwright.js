@@ -54,6 +54,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await p.evaluate(() => { window.__sai = 0; document.getElementById('logout-btn').addEventListener('click', (e) => { window.__sai++; e.stopImmediatePropagation(); }, true); });
     await p.hover('#sidebar-mais-btn'); await sleep(250); await p.click('#sidebar-logout-btn');
     L(tag + ': Sair aciona o logout existente', (await p.evaluate(() => window.__sai)) === 1);
+    // 6b. O menu fica POR CIMA do conteúdo da tela (2026-12-15: no Perfil, o cartão e as conquistas cobriam o menu, porque a
+    // sidebar é sticky e virava uma camada no nível 0; conserto: .sidebar com z-index:var(--z-sidebar)). Testa em várias abas.
+    for (const aba of ['profile', 'progress', 'review']) {
+      await p.mouse.move(700, 300); await sleep(300);
+      await p.evaluate(a => { const b = document.querySelector(`.sidebar [data-tab="${a}"]`); if (b) b.click(); }, aba); await sleep(300);
+      await p.hover('#sidebar-mais-btn'); await sleep(300);
+      const cob = await p.evaluate(() => {
+        const m = document.getElementById('sidebar-mais-menu'), R = m.getBoundingClientRect(), out = [];
+        for (let y = R.top + 8; y < R.bottom - 8; y += 8) for (let x = R.left + 8; x < R.right - 8; x += 16) { // 8 px: fora da curva do canto (raio 14)
+          const e = document.elementFromPoint(x, y); if (e && !m.contains(e)) out.push(String(e.className || e.tagName).slice(0, 40));
+        }
+        return [...new Set(out)];
+      });
+      L(`${tag}: menu "Mais" por cima do conteúdo (${aba})`, cob.length === 0, cob);
+    }
     // 7. Menu recolhido: ícones só, menu com rótulos e dentro da tela
     await p.mouse.move(700, 300); await sleep(300);
     await p.click('#sidebar-toggle-btn'); await sleep(250);
