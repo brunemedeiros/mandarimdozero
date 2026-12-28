@@ -189,6 +189,37 @@
   .g-mov9 .g-cartoes > div{ display: flex; justify-content: space-between; gap: .5rem; padding: .55rem .8rem; border: 1px solid var(--p-linha); border-radius: 12px; background: var(--p-elevado); font-size: .9rem; }
   .g-mov9 .g-cartoes span{ color: var(--p-tinta-suave); }
   .g-mov9 .lesson-progress-track{ height: 10px; border-radius: 999px; background: var(--p-linha); overflow: hidden; }
+  /* Decks, Conjugação e Ditados (2026-12-28) */
+  .g-mov10{ max-width: 26rem; display: grid; gap: .7rem; }
+  .g-mov10 .g-quadro{ display: grid; gap: .5rem; min-height: 13rem; align-content: start; }
+  .g-mov10 table{ width: 100%; border-collapse: collapse; font-size: .9rem; margin: 0; }
+  .g-mov10 td{ padding: .4rem .5rem; border-bottom: 1px solid var(--p-linha); background: var(--p-elevado); }
+  .g-mov10 td.n{ text-align: right; color: var(--p-tinta-suave); font-weight: 700; width: 3rem; }
+  .g-mov10 .deck-table-toggle{ display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; margin: 0 .3rem 0 0; padding: 0; border-radius: 6px; border: 1px solid var(--p-linha); background: var(--p-elevado); color: var(--p-tinta); font-weight: 800; line-height: 1; box-shadow: none; }
+  .g-mov10 .g-sub td:first-child{ padding-left: 2.2rem; }
+  .g-mov10 .deck-table-create-row td{ color: var(--brand-ink, var(--seal-red)); font-weight: 800; }
+  .g-mov10 .g-deck{ padding: .8rem; border: 1px solid var(--p-linha); border-radius: 12px; background: var(--p-elevado); display: grid; gap: .3rem; }
+  .g-mov10 .g-deck b{ font-size: 1.05rem; }
+  .g-mov10 .g-chips{ display: flex; gap: .35rem; flex-wrap: wrap; min-height: 2rem; }
+  .g-mov10 .conj-chip{ display: inline-flex; align-items: center; padding: .25rem .7rem; border-radius: 999px; background: var(--brand-fill); color: var(--on-brand-fill); font-weight: 800; font-size: .85rem; }
+  .g-mov10 .conj-verb-nav{ font-weight: 800; font-size: 1.05rem; }
+  .g-mov10 .conj-tense-grid{ display: grid; gap: .35rem; }
+  .g-mov10 .conj-field{ position: relative; display: flex; gap: .5rem; align-items: center; padding: .35rem .6rem; border: 1px solid var(--p-linha); border-radius: 10px; background: var(--p-elevado); font-size: .9rem; min-height: 2.2rem; }
+  .g-mov10 .conj-field > span:first-child{ width: 4.5rem; color: var(--p-tinta-suave); font-weight: 700; }
+  .g-mov10 .conj-field.ok{ border-color: var(--success); } .g-mov10 .conj-field.wrong{ border-color: var(--danger); }
+  .g-mov10 .conj-answer-view{ font-weight: 800; }
+  .g-mov10 .conj-ic{ position: absolute; right: .6rem; top: 50%; transform: translateY(-50%); font-weight: 900; }
+  .g-mov10 .ok .conj-ic{ color: var(--success); } .g-mov10 .wrong .conj-ic{ color: var(--danger); }
+  .g-mov10 .expected{ display: block; font-size: .8rem; color: var(--success); font-weight: 800; }
+  .g-mov10 .g-ditados{ display: grid; gap: .4rem; }
+  .g-mov10 .dictation-card{ padding: .55rem .8rem; border: 1px solid var(--p-linha); border-radius: 12px; background: var(--p-elevado); font-size: .9rem; display: flex; justify-content: space-between; }
+  .g-mov10 .dictation-audio-player{ display: grid; gap: .55rem; padding: .7rem; border: 1px solid var(--p-linha); border-radius: 12px; background: var(--p-elevado); }
+  .g-mov10 .dictation-play-btn{ justify-self: start; margin: 0; padding: .45rem .95rem; border-radius: 999px; border: 1px solid var(--brand-fill); background: color-mix(in srgb, var(--brand-fill) 10%, var(--p-elevado)); color: var(--p-tinta); font-weight: 800; box-shadow: none; }
+  .g-mov10 .dictation-progress-bar{ position: relative; height: 6px; border-radius: 999px; background: var(--p-linha); }
+  .g-mov10 .dictation-progress-fill{ height: 100%; border-radius: 999px; background: var(--brand-fill); }
+  .g-mov10 .dictation-speed-controls{ display: flex; gap: .3rem; margin: 0; }
+  .g-mov10 .dictation-speed-btn{ margin: 0; padding: .3rem .8rem; border-radius: 999px; font-size: .8rem; font-weight: 800; background: var(--p-elevado); color: var(--p-tinta); border: 1px solid var(--p-linha); box-shadow: none; }
+  .g-mov10 .dictation-speed-btn.active{ background: var(--brand-fill); color: var(--on-brand-fill); border-color: transparent; }
   .g-mov9 .lesson-progress-fill{ height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--seal-red), var(--imperial-gold, #E0A526)); transition: width var(--mov-revelar-janela) var(--mov-curva-entrar); }
   .g-mov9 .g-barra-topo{ display: flex; align-items: center; gap: .7rem; font-weight: 800; color: var(--p-tinta-suave); }
   .g-mov9 .g-barra-topo .lesson-progress-track{ flex: 1; }
@@ -525,9 +556,12 @@ var SECOES = [
   {t:'Aulas da aluna: Lista | Calendário, mês e dia', pico:false, uso:'Trocar de aba usa a peça comum dos menus de abas (logo abaixo, desde 2026-12-24): o destaque desliza, a Lista sai e o Calendário (à direita) entra pela direita; a volta, pela esquerda, 64 px em 0,3 s. As próximas aulas ficam paradas. O mês entra do lado da seta (28 px, 0,25 s); o dia tocado pula e as aulas dele descem. Na chegada, as aulas sobem em cascata (1ª vez da visita). Pelo código: as abas são um .leaderboard-tabs (nada a chamar); mês com movDeslizar(elementos, "dir" ou "esq") e dia com movClasseUmaVez.', gif:'aulas', html:'<div class="g-mov8" id="mov-aulas-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-aulas-de-novo">Ver de novo</button>'},
   {t:'Sugestões de amigos: adicionar e dispensar', pico:false, uso:'Na chegada, os cartões sobem em cascata (1ª vez da visita). "Adicionar" vira "✓ Pedido enviado!" verde (o ✓ carimba), fica 0,8 s à vista (--mov-mostrar-enviado) e o cartão sai da fileira: some (0,15 s) e o vão fecha (0,3 s), com os vizinhos deslizando para o lugar. O aviso de cima continua (decisão da autora). O ✕ faz o cartão sair do mesmo jeito. Pelo código: movSairDaFila(cartao, depois).', gif:'sugestoes-amigos', html:'<div class="g-mov8" id="mov-amigos-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-amigos-de-novo">Ver de novo</button>'},
   // Mural, Meus cartões, barra da lição e menus de abas (2026-12-24)
-  {t:'Menus de abas: o destaque desliza e o conteúdo troca', pico:false, uso:'Em todo menu de abas, o destaque (a pílula ou o sublinhado) desliza da aba antiga até a escolhida em 0,3 s (REVELAR janela), e o conteúdo troca em duas partes (opção B da autora): o antigo sai para o lado oposto e esmaece (0,15 s, 24 px) e o novo entra do lado da aba escolhida (0,3 s, 64 px). Aba à direita: o novo vem da direita; à esquerda, da esquerda. As abas em si não se mexem. Peça única, por delegação (nenhum menu chama nada): vale para os menus com uma destas classes: .deck-topbar (Aulas da professora e da aluna, painéis Admin, Professora e Aluno, subabas de Cartões), .leaderboard-tabs (Perfil, Progresso, Metas, Amigos, Ranking), .conj-modes (Conjugação), .p-abas (Analytics e abas do Design System, sublinhado), .rb-tabs (Banco de Revisão) e .side-ranking-tabs (Ranking da lateral). A aba escolhida é a que tem .is-active, .active, aria-selected="true", aria-current="page" ou aria-pressed="true". O menu pode ser redesenhado na troca, sumir e voltar depois da rede (Ranking) ou ser outro na tela nova (Perfil): a peça acha o menu à vista pela mesma classe e o mesmo aria-label. Ficam de fora a barra de baixo e as abas do topo, o menu lateral, o "Mais", as bandeiras e a barra da Revisão (botões de ação). Menu novo de abas: usar uma das classes acima; família nova entra em MOV_ABAS_MENUS (movimento.js).', gif:'abas', html:'<div class="g-mov9" id="mov-abas-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-abas-de-novo">Ver de novo</button>'},
+  {t:'Menus de abas: o destaque desliza e o conteúdo troca', pico:false, uso:'Em todo menu de abas, o destaque (a pílula ou o sublinhado) desliza da aba antiga até a escolhida em 0,3 s (REVELAR janela), e o conteúdo troca em duas partes (opção B da autora): o antigo sai para o lado oposto e esmaece (0,15 s, 24 px) e o novo entra do lado da aba escolhida (0,3 s, 64 px). Aba à direita: o novo vem da direita; à esquerda, da esquerda. As abas em si não se mexem. Peça única, por delegação (nenhum menu chama nada): vale para os menus com uma destas classes: .deck-topbar (Aulas da professora e da aluna, painéis Admin, Professora e Aluno, subabas de Cartões), .leaderboard-tabs (Perfil, Progresso, Metas, Amigos, Ranking), .conj-modes (Conjugação), .p-abas (Analytics e abas do Design System, sublinhado), .rb-tabs (Banco de Revisão) e .side-ranking-tabs (Ranking da lateral). A aba escolhida é a que tem .is-active, .active, aria-selected="true", aria-current="page" ou aria-pressed="true". O menu pode ser redesenhado na troca, sumir e voltar depois da rede (Ranking) ou ser outro na tela nova (Perfil): a peça acha o menu à vista pela mesma classe e o mesmo aria-label. Ficam de fora a barra de baixo e as abas do topo, o menu lateral, o "Mais", as bandeiras e a barra da Revisão (botões de ação). Menu novo de abas: usar uma das classes acima; família nova entra em MOV_ABAS_MENUS (movimento.js). Botões de escolha que não trocam conteúdo (a velocidade do ditado) entram em MOV_DESTAQUE_SO: só o destaque desliza.', gif:'abas', html:'<div class="g-mov9" id="mov-abas-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-abas-de-novo">Ver de novo</button>'},
   {t:'Mural: recado novo', pico:false, uso:'Ao publicar no Mural (da professora ou da aluna), o recado novo desce no topo (REVELAR, 0,25 s, 12 px) e os que já estavam deslizam para baixo abrindo o lugar, sem a lista sumir no "Carregando" no meio. Abrir o Mural não anima. Pelo código: const antes = movListaAntes(lista, ".mural-post", "data-post-id") antes de desenhar; movListaDepois(lista, ".mural-post", "data-post-id", antes, "mov-item-novo") depois (renderMuralFeed com { antes }).', gif:'mural', html:'<div class="g-mov9" id="mov-mural-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-mural-de-novo">Ver de novo</button>'},
   {t:'Meus cartões: cartão novo', pico:false, uso:'Ao criar um cartão em "Meus cartões", ele desce no topo da lista com o fundo tingido da cor da marca por um instante (desbota numa CENA, 1,2 s), os outros deslizam para dar lugar e o número de "Ativos" pula (REVELAR). Pelo código: movListaAntes/movListaDepois com a classe "mov-item-novo-luz" e movPularNumero(rotulo) (o 1º número do rótulo pula).', gif:'meus-cartoes', html:'<div class="g-mov9" id="mov-cartoes-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-cartoes-de-novo">Ver de novo</button>'},
+  {t:'Decks: abrir um grupo, Deck novo, abrir um Deck e voltar', pico:false, uso:'No + de um grupo da tabela de Decks, o sinal gira (REVELAR) e os subdecks descem em cascata; as linhas que já estavam deslizam até o lugar novo, e no − as de baixo sobem deslizando (exceção aprovada pela autora à regra "acordeões sem animação", só nos Decks). O Deck criado desce no lugar com a luz da marca (como em Meus cartões). Abrir um Deck: ele entra da direita; Voltar: a tabela entra pela esquerda (64 px, 0,3 s, como Lista | Calendário), recortado no próprio quadro para a página não ficar mais larga que a tela. Pelo código: movDecksGrupo(box, id, antes, abrindo) com antes = movListaAntes(box, "tbody > tr", movDecksLinha); movListaDepois(..., "mov-item-novo-luz"); movDeslizarNoQuadro(elementos, "dir" ou "esq", quadro).', gif:'decks', html:'<div class="g-mov10" id="mov-decks-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-decks-de-novo">Ver de novo</button>'},
+  {t:'Conjugação: verbo escolhido, correção e verbo seguinte', pico:false, uso:'O chip do verbo escolhido cai com um carimbo (o mesmo do ✓). Ao Verificar, cada campo corrigido aparece um depois do outro (--mov-correcao-passo, 70 ms), o ✓/✕ carimba e a forma certa desce; sem tremidinha. Verbo seguinte ou anterior: o verbo e a grade entram do lado para onde a pessoa foi. Pelo código: movClasseUmaVez(chip, "mov-chip-novo"); movConjCorrigiu(raiz) depois de desenhar a correção; movDeslizarNoQuadro([nav, grade], "dir" ou "esq", quadro).', gif:'conjugacao', html:'<div class="g-mov10" id="mov-conj-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-conj-de-novo">Ver de novo</button>'},
+  {t:'Ditados: lista, tocando e velocidade', pico:false, uso:'A lista de ditados chega em cascata na 1ª visita. Tocando, o botão ganha três barrinhas que dançam (--mov-eq, 0,9 s; escondidas do leitor de tela) e a barra de progresso anda lisa; pausar e terminar tiram as duas. Na velocidade, só o destaque desliza, pela peça dos menus de abas (família MOV_DESTAQUE_SO: botões de escolha que não trocam conteúdo). Pelo código: movCascataPrimeiraVez("ditados", lista, movCascataCartoes); movEqualizador(botao) e a classe mov-tocando no .dictation-audio-player; a velocidade é automática (.dictation-speed-controls).', gif:'ditados-player', html:'<div class="g-mov10" id="mov-ditados-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-ditados-de-novo">Ver de novo</button>'},
   {t:'Barra da lição: chegou a 100%', pico:false, uso:'Quando a barra do topo da lição chega a 100% (de menos que isso), depois de ela terminar de encher (0,3 s), um brilho passa por ela e ela dá um pulinho na altura, uma vez (CENA, 1,2 s). Já cheia, voltar a 100% não repete. Automático: movimento.js vigia o #step-progress-fill; a classe é mov-barra-cheia no .lesson-progress-track. As barras dos Desafios, Ditados e Revisão ficam como estão (o pedido foi só a da lição).', gif:'barra-licao', html:'<div class="g-mov9" id="mov-barra-demo"></div>\n<p></p>\n<button type="button" class="outline" id="mov-barra-de-novo">Ver de novo</button>'},
  ]},
  {id:'padroes', titulo:'Padrões de página', texto:'A mesma estrutura em toda tela: cabeçalho, alerta se houver, faixa de resumo, ferramentas e blocos. Isso é o que dá o ar de uma família só.', ex:[
@@ -919,6 +953,73 @@ montar();
         var lista = desenhaCartoes([['3', 'la boulangerie', 'a padaria']].concat(CARTOES));
         if(movListaDepois(lista, '[data-own-id]', 'data-own-id', antes, 'mov-item-novo-luz').length) movPularNumero(cartoesD.querySelector('[data-my-active-count]'));
       }, 400);
+    });
+  }
+  // Decks: + do grupo, Deck novo, abrir um Deck e voltar (2026-12-28)
+  var decksD = $('mov-decks-demo');
+  if(decksD){
+    var estDecks;
+    var tabelaDecks = function(){
+      var l = '<tr data-deck-row="1"><td><button type="button" class="deck-table-toggle" data-deck-toggle="1">' + (estDecks.aberto ? '−' : '+') + '</button>Meus Decks</td><td class="n">12</td></tr>';
+      if(estDecks.aberto){
+        l += '<tr class="g-sub" data-deck-row="2"><td>Verbos</td><td class="n">7</td></tr><tr class="g-sub" data-deck-row="3"><td>Comida</td><td class="n">5</td></tr>';
+        if(estDecks.novo) l += '<tr class="g-sub" data-deck-row="4"><td>Viagem</td><td class="n">0</td></tr>';
+      }
+      l += '<tr data-deck-row="5"><td>Curso</td><td class="n">30</td></tr><tr class="deck-table-create-row"><td colspan="2">+ Criar Deck</td></tr>';
+      return '<table><tbody>' + l + '</tbody></table>';
+    };
+    var desenhaDecks = function(){ decksD.innerHTML = '<div class="g-quadro">' + tabelaDecks() + '</div>'; return decksD.querySelector('.g-quadro'); };
+    estDecks = { aberto: false, novo: false }; desenhaDecks();
+    $('mov-decks-de-novo').addEventListener('click', function(){
+      estDecks = { aberto: false, novo: false }; desenhaDecks();
+      setTimeout(function(){ var q = decksD.querySelector('.g-quadro'), antes = movListaAntes(q, 'tbody > tr', movDecksLinha); estDecks.aberto = true; q = desenhaDecks(); movDecksGrupo(q, '1', antes, true); }, 400);
+      setTimeout(function(){ var q = decksD.querySelector('.g-quadro'), antes = movListaAntes(q, 'tbody > tr', movDecksLinha); estDecks.novo = true; q = desenhaDecks(); movListaDepois(q, 'tbody > tr', movDecksLinha, antes, 'mov-item-novo-luz'); }, 1400);
+      setTimeout(function(){ var q = decksD.querySelector('.g-quadro'); q.innerHTML = '<div class="g-deck"><small>← Decks</small><b>Verbos</b><span>7 cartões · 2 para hoje</span></div>'; movDeslizarNoQuadro([q.firstChild], 'dir', q); }, 3000);
+      setTimeout(function(){ var q = desenhaDecks(); movDeslizarNoQuadro([q.firstChild], 'esq', q); }, 3900);
+    });
+  }
+  // Conjugação: chip carimba, correção uma por uma, verbo seguinte (2026-12-28)
+  var conjD = $('mov-conj-demo');
+  if(conjD){
+    var PESSOAS = ['je', 'tu', 'il/elle', 'nous'];
+    var CERTO = { aller: ['vais', 'vas', 'va', 'allons'] }, RESP = ['vais', 'va', 'va', 'allons'];
+    var chipsConj = function(vs){ return '<div class="g-chips">' + vs.map(function(v){ return '<span class="conj-chip">' + v + '</span>'; }).join('') + '</div>'; };
+    var gradeConj = function(verbo, corrigido){
+      return '<div class="g-quadro"><span class="conj-verb-nav">' + verbo + ' · présent</span><div class="conj-tense-grid">' + PESSOAS.map(function(p, i){
+        if(!corrigido) return '<div class="conj-field"><span>' + p + '</span><span></span></div>';
+        var ok = RESP[i] === CERTO.aller[i];
+        return '<div class="conj-field ' + (ok ? 'ok' : 'wrong') + '"><span>' + p + '</span><span><span class="conj-answer-view">' + RESP[i] + '</span>' + (ok ? '' : '<span class="expected">' + CERTO.aller[i] + '</span>') + '</span><span class="conj-ic">' + (ok ? '✓' : '✕') + '</span></div>';
+      }).join('') + '</div></div>';
+    };
+    var desenhaConj = function(vs, verbo, corr){ conjD.innerHTML = chipsConj(vs) + gradeConj(verbo, corr); };
+    desenhaConj(['aller'], 'aller', false);
+    $('mov-conj-de-novo').addEventListener('click', function(){
+      desenhaConj(['aller'], 'aller', false);
+      setTimeout(function(){ desenhaConj(['aller', 'parler'], 'aller', false); var c = conjD.querySelectorAll('.conj-chip'); movClasseUmaVez(c[c.length - 1], 'mov-chip-novo'); }, 400);
+      setTimeout(function(){ desenhaConj(['aller', 'parler'], 'aller', true); movConjCorrigiu(conjD); }, 1200);
+      setTimeout(function(){ desenhaConj(['aller', 'parler'], 'parler', false); var q = conjD.querySelector('.g-quadro'); movDeslizarNoQuadro([q.querySelector('.conj-verb-nav'), q.querySelector('.conj-tense-grid')], 'dir', q); }, 2900);
+    });
+  }
+  // Ditados: lista em cascata, barrinhas tocando, destaque da velocidade (2026-12-28)
+  var ditD = $('mov-ditados-demo');
+  if(ditD){
+    var listaDit = function(){ return '<div class="g-ditados">' + [['Se apresentar', 'A1'], ['No café', 'A1'], ['O fim de semana', 'A2']].map(function(d){ return '<div class="dictation-card"><b>' + d[0] + '</b><span>' + d[1] + '</span></div>'; }).join('') + '</div>'; };
+    var player = '<div class="dictation-audio-player"><button type="button" class="dictation-play-btn">▶ Ouvir</button><div class="dictation-progress-bar"><div class="dictation-progress-fill" style="width:0%"></div></div>'
+      + '<div class="dictation-speed-controls"><button type="button" class="dictation-speed-btn" data-speed="0.75">0.75x</button><button type="button" class="dictation-speed-btn active" data-speed="1">1x</button><button type="button" class="dictation-speed-btn" data-speed="1.5">1.5x</button></div></div>';
+    var desenhaDit = function(){ ditD.innerHTML = listaDit() + player; };
+    // como no site: o toque na velocidade só troca o .active; o destaque desliza pela peça dos menus de abas (MOV_DESTAQUE_SO)
+    ditD.addEventListener('click', function(e){ var b = e.target.closest('.dictation-speed-btn'); if(!b) return; ditD.querySelectorAll('.dictation-speed-btn').forEach(function(x){ x.classList.toggle('active', x === b); }); });
+    desenhaDit();
+    $('mov-ditados-de-novo').addEventListener('click', function(){
+      desenhaDit(); var lista = ditD.querySelector('.g-ditados'); lista.style.visibility = 'hidden';
+      setTimeout(function(){ lista.style.visibility = ''; movCascataCartoes(lista); }, 300);
+      setTimeout(function(){
+        var b = ditD.querySelector('.dictation-play-btn'), f = ditD.querySelector('.dictation-progress-fill');
+        b.textContent = '⏸ Pausar'; movEqualizador(b); ditD.querySelector('.dictation-audio-player').classList.add('mov-tocando');
+        [1, 2, 3, 4, 5, 6, 7, 8].forEach(function(k){ setTimeout(function(){ f.style.width = (k * 8) + '%'; }, k * 250); });
+      }, 1100);
+      setTimeout(function(){ ditD.querySelector('.dictation-speed-btn[data-speed="1.5"]').click(); }, 2300);
+      setTimeout(function(){ var b = ditD.querySelector('.dictation-play-btn'); b.textContent = '▶ Ouvir'; ditD.querySelector('.dictation-audio-player').classList.remove('mov-tocando'); }, 3400);
     });
   }
   // Barra da lição: enche até 100% e então brilha e pula uma vez

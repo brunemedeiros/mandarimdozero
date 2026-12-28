@@ -436,4 +436,9 @@ inclusive a exceção do + / − dos Decks à regra "acordeões sem animação".
 - "Menos movimento" desliga tudo. Tokens novos no `:root` de `shared/movimento.css`: `--mov-correcao-passo`, `--mov-eq`.
 - Testes: `tests/animacoes/test_decks_conj_ditados.js` (novo, 205/205 no Chromium e no WebKit; iPhone SE, 16 Pro Max e computador, Decks no fr e no zh,
   "menos movimento", sem rolagem de lado). `tests/paridade-sites/test_ditados.js` passou a tirar as barrinhas do botão nos dois lados (807/807).
+- Guia do Design System (Movimento): três peças novas com demonstração ao vivo e GIF (`shared/painel/movimento-gifs/decks`, `conjugacao` e
+  `ditados-player`, gravados por `scripts/movimento-gifs.js`); a peça "Menus de abas" cita `MOV_DESTAQUE_SO`. Design System da marca (artifact,
+  `project/movimento-e-resposta.md`): linha nova na tabela "Durações e curvas" para botões de escolha que não trocam conteúdo.
+- `tests/paridade-sites/test_ditados_motor.js` travava 30 s no ✕ do player (a janela do 🔥 abria por cima desde 2026-12-26): começa com o dia já contado,
+  como `test_conjugacao_motor.js` (41/41).
 
