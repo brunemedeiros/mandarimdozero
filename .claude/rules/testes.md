@@ -40,4 +40,4 @@ Procedimento de teste no navegador: skill `teste-navegador`. Para rodar regress�
   (`STATE.lastStudyDay = todayStr()`, molde `tests/desafios-etapa-d/`), ou esconde por CSS (`tests/jogos-progresso/`); nunca "fecha se estiver
   aberta" na hora (falha só em máquina lenta: `desafios-etapa-d` em 2026-12-15, `conjugacao` em 2026-12-24). Guarda do comportamento: `tests/janela-sequencia/`.
 - Biblioteca de terceiros no teste (sql.js, JSZip...) vem de `shared/vendor/`, nunca de pasta temporária (`/tmp`). Medir tamanho de janela com
-  `offsetWidth` (o `getBoundingClientRect` pega a animação de entrada) e lembrar do fantasma `.mov-fantasma` (0,15 s) ao reabrir janela (2026-11-27).
+  `offsetWidth` (o `getBoundingClientRect` pega a animação de entrada) e lembrar do fantasma `.mov-fantasma` (0,2 s desde 2026-12-28) ao reabrir janela (2026-11-27).

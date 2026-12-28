@@ -235,7 +235,7 @@
         };
         var reduzido = false;
         try { reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-        if (reduzido) fim(); else setTimeout(fim, 170);
+        if (reduzido) fim(); else setTimeout(fim, 210); // a janela some em --mov-janela-fecha (200 ms, novidades.css)
       }
       function teclas(e){
         if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); fechar(); return; }

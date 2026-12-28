@@ -15,6 +15,8 @@ check('revelar = 250ms', tok('mov-revelar') === '250ms', tok('mov-revelar'));
 check('revelar janela = 300ms', tok('mov-revelar-janela') === '300ms', tok('mov-revelar-janela'));
 check('revelar tela = 700ms', tok('mov-revelar-tela') === '700ms', tok('mov-revelar-tela'));
 check('cena = 1200ms', tok('mov-cena') === '1200ms', tok('mov-cena'));
+check('janela e gaveta fecham em 200ms (autora, 2026-12-28)', tok('mov-janela-fecha') === '200ms', tok('mov-janela-fecha'));
+check('a cópia que fecha a janela usa o token, sem número solto', /\.mov-fantasma\{[^}]*var\(--mov-janela-fecha\)/.test(mov) && !/mov-(fundo|janela|gaveta)-out \d+ms/.test(mov));
 check('nomes antigos apontam para os novos', tok('mov-surgir') === 'var(--mov-revelar)' && tok('mov-entrar') === 'var(--mov-revelar)' && tok('mov-janela') === 'var(--mov-revelar-janela)');
 
 // Luz na borda = uma CENA (autora, 2026-12-15: encurtada de 1,85 s para 1,2 s; o Perfil ficou como estava).

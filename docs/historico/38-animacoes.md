@@ -410,3 +410,18 @@ Peça `.p-balao-form` (`p-balao` já era a bolha de conversa), `PainelUI.fecharB
 nunca fica atrás da barra de baixo. O bloco em volta vira a referência de posição (`position:relative`), porque a animação de entrada da tela mudava a referência no meio.
 Testes: `tests/painel-ds/test_balao.js` (Chromium e WebKit) e `tests/painel-alunos/test_playwright.js`. Do Design System da autora entram direto só movimento e balão;
 aparência (vidro, pontinha, folha no celular, cores) é opção: mostrar ao lado de outras duas antes de aplicar.
+
+## Sétima leva: site e Design System do artifact com os mesmos tempos (2026-12-28)
+
+A autora comparou, numa prévia visual (artifact "Design System: artifact x site, parte 1 (movimento)"), os 4 tempos em que o site e o
+Design System do artifact discordavam, com a linha do tempo das decisões de cada um. Escolhas dela:
+- Passar o mouse e trocar de cor: **160 ms** (vale o site; o artifact passou de 150 para 160).
+- Algo pequeno aparece (resposta, cartão novo, aba, balão): **250 ms** (vale o site; o artifact passou de 260 para 250).
+- Janela e gaveta: **300 ms para abrir e 200 ms para fechar** nos dois (opção C). No site só muda o fechar: o token novo
+  `--mov-janela-fecha` (200 ms) substitui os 170 ms da janela e os 200 ms soltos da gaveta (`.mov-fantasma`), a cópia de
+  `shared/janelas-movimento.js` vive 200 ms (antes 170, o que cortava o fim da gaveta) e a janela de novidades fecha em 200 ms
+  (antes 160; o JS espera 210). Fechar 33% mais rápido que abrir fica perto da regra 5 do artifact (20 a 30%).
+- Virar o cartão (a dúvida antiga do artifact, "300 a 400 ms" x "menos de 300"): **vale o site**, 190 ms para a frente sair
+  girando e 260 ms para o verso chegar, perspectiva de 1100 px, sem escurecer. O artifact registrou isso na regra 24 e fechou a dúvida.
+Mudança só de tempo: sem janela de novidades. Tudo grátis. Guarda: `tests/animacoes/test_duracoes.js` (+2 checagens).
+

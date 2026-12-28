@@ -14,6 +14,7 @@
   --mov-surgir: var(--mov-revelar);
   --mov-entrar: var(--mov-revelar);
   --mov-janela: var(--mov-revelar-janela);
+  --mov-janela-fecha: 200ms;    /* janela e gaveta FECHANDO (autora, 2026-12-28: 300 para abrir, 200 para fechar, igual no Design System do artifact; era 170 na janela) */
   --mov-menu: 150ms;            /* menu pequeno colado ao botão (regra 5 de .claude/rules/menus-suspensos.md); a autora manteve 150 ms em 2026-12-15 (não viu diferença para 250 ms) */
   --mov-curva-entrar: cubic-bezier(.2, .8, .2, 1);  /* começa rápido e assenta (a mesma do ranking) */
   /* Movimento e resposta (pedido da Brune, 2026-12-16; prévia aprovada: docs/movimento-banco-revisao-previa.html).
@@ -199,12 +200,12 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
   .user-dropdown.open:not(.notifications-dropdown), .tm-panel{ animation: mov-gaveta-in var(--mov-revelar-janela) var(--mov-curva-entrar); }
 }
 
-.mov-fantasma{ pointer-events:none !important; animation: mov-fundo-out 170ms var(--mov-curva-sair) forwards !important; }
+.mov-fantasma{ pointer-events:none !important; animation: mov-fundo-out var(--mov-janela-fecha) var(--mov-curva-sair) forwards !important; }
 .mov-fantasma *{ animation:none !important; transition:none !important; }
-.mov-fantasma > .app-modal, .mov-fantasma > .manual-modal, .mov-fantasma > .tpop{ animation: mov-janela-out 170ms var(--mov-curva-sair) forwards !important; }
+.mov-fantasma > .app-modal, .mov-fantasma > .manual-modal, .mov-fantasma > .tpop{ animation: mov-janela-out var(--mov-janela-fecha) var(--mov-curva-sair) forwards !important; }
 .mov-fantasma.tpop, .mov-fantasma.lang-switcher-dropdown, .mov-fantasma.user-dropdown, .mov-fantasma.tm-panel{ animation: mov-menu-out var(--mov-menu-fecha) var(--mov-ease-in) forwards !important; }
 @media (max-width: 899px){
-  .mov-fantasma.user-dropdown:not(.notifications-dropdown), .mov-fantasma.tm-panel{ animation: mov-gaveta-out 200ms var(--mov-curva-sair) forwards !important; }
+  .mov-fantasma.user-dropdown:not(.notifications-dropdown), .mov-fantasma.tm-panel{ animation: mov-gaveta-out var(--mov-janela-fecha) var(--mov-curva-sair) forwards !important; }
 }
 
 /* ---------- Menos movimento (ajuste do celular/computador) ----------
