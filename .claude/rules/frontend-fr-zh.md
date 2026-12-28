@@ -82,7 +82,9 @@ paths:
 - **Conjugação** (escolha, busca, prática, correção, teclado, resultado, abas Praticar | Jogos, selo dos Jogos, contadores das missões):
   motor comum em `shared/conjugacao.js` (CSS em `shared/conjugacao.css`, depois do `<style>`; jogos em `shared/conj-games.js`); o que é do
   idioma vai na config do site (`fr/conj-config.js`, `registerConjugation`). Nunca copiar para um `app.js`; o zh não carrega (não conjuga).
-  Guarda: `tests/paridade-sites/test_conjugacao*.js`.
+  Guarda: `tests/paridade-sites/test_conjugacao*.js`. Pessoa que o verbo não tem nos dados (`null`: falloir só "il", pleuvoir "il/ils", pouvoir sem
+  impératif) fica travada com "—" e o tempo sem nenhuma forma some para o verbo (`conjActiveMask(tempo, verbo)`, opção A da autora, 2026-12-28); verbo
+  novo assim entra em `DEFECTIVOS` de `tests/conjugacao/test_dados_verbos.js`, que confere as formas de todos os verbos.
 - **Ditados** (lista, linha "Revisão do A1" da trilha, player, correção, resultado, registro da tentativa): motor comum em
   `shared/ditados.js` (CSS em `shared/ditados.css`, depois do `<style>`); o que é do idioma (ditados, família latina, voz, teclado, mp3,
   abreviações, ganchos dos Desafios) vai em `fr/ditados-config.js` (`registerDictations`). Nunca copiar para um `app.js`; o zh não

@@ -234,6 +234,28 @@ async function fill(page, wrongIdx){
       border: getComputedStyle(f4.querySelector('.conj-answer-view')).borderTopColor }; });
     check('"prenéz": Quase, amarelo-escuro (#B7791F), com ~ e a etiqueta', /almost/.test(q2.s4) && q2.tag === 'Quase' && q2.ic === '~' && q2.border === 'rgb(183, 121, 31)', q2);
 
+    // Verbos que não têm todas as pessoas (opção A da autora, 2026-12-28): só a pessoa que existe fica aberta; as outras travadas
+    // com "—" (como no impératif); tempo que o verbo não tem nem aparece; verbo sem nenhum dos tempos escolhidos sai da fila.
+    await page.evaluate(() => startConjSession(['pleuvoir'], ['presente', 'passeCompose', 'imperatif']));
+    await page.waitForSelector('.conj-field input[data-idx]');
+    const imp1 = await page.evaluate(() => ({ boxes: Array.from(document.querySelectorAll('.conj-tense-box')).map(b => b.dataset.tense).join(),
+      open: Array.from(document.querySelectorAll('.conj-tense-box[data-tense="presente"] .conj-field input:not(:disabled)')).map(i => i.dataset.idx).join(),
+      locked: Array.from(document.querySelectorAll('.conj-tense-box[data-tense="presente"] .conj-field input:disabled')).map(i => i.placeholder).join() }));
+    check('pleuvoir: só "il" e "ils" abertos, o resto com "—"; sem a caixa do impératif', imp1.boxes === 'presente,passeCompose' && imp1.open === '2,5' && imp1.locked === '—,—,—,—', imp1);
+    await page.evaluate(() => { document.querySelectorAll('.conj-field input[data-idx]:not(:disabled)').forEach(inp => { inp.value = getConjForms('pleuvoir', inp.dataset.tense)[Number(inp.dataset.idx)]; }); });
+    await page.click('#conj-verify-btn');
+    const imp2 = await page.evaluate(() => ({ ok: document.querySelectorAll('.conj-field.ok').length, wrong: document.querySelectorAll('.conj-field.wrong').length, score: CONJ_STATE.score, total: CONJ_STATE.totalFields,
+      sem: Array.from(document.querySelectorAll('.conj-field .expected')).filter(e => /→\s*$/.test(e.textContent.replace(/🔊/g, '').trim())).length }));
+    check('pleuvoir certo: 4/4 (il pleut, ils pleuvent, il a plu, ils ont plu), nenhum "→" vazio', imp2.ok === 4 && imp2.wrong === 0 && imp2.score === 4 && imp2.total === 4 && imp2.sem === 0, imp2);
+    const fila = await page.evaluate(() => { startConjSession(['pouvoir', 'falloir', 'parler'], ['imperatif']); const q1 = CONJ_STATE.verbQueue.join();
+      startConjSession(['pouvoir'], ['presente', 'imperatif']); return { q1, boxes: Array.from(document.querySelectorAll('.conj-tense-box')).map(b => b.dataset.tense).join() }; });
+    check('só impératif: pouvoir e falloir saem da fila; pouvoir com présent + impératif mostra só o présent', fila.q1 === 'parler' && fila.boxes === 'presente', fila);
+    // Sorteio pelo "Começar prática" só com o impératif: nunca traz verbo sem impératif.
+    const sorteio = await page.evaluate(() => { const sel = CONJ_STATE.selectedTenses.slice(), size = CONJ_STATE.sessionSize, topN = CONJ_STATE.topN;
+      CONJ_STATE.selectedTenses = ['imperatif']; CONJ_STATE.sessionSize = 241; CONJ_STATE.topN = 10000; startConjFromSelection();
+      const q = CONJ_STATE.verbQueue.slice(); CONJ_STATE.selectedTenses = sel; CONJ_STATE.sessionSize = size; CONJ_STATE.topN = topN; return { n: q.length, sem: q.filter(v => ['pouvoir', 'falloir', 'pleuvoir'].includes(v)) }; });
+    check('sorteio só com impératif: nenhum de pouvoir, falloir e pleuvoir (238 verbos)', sorteio.sem.length === 0 && sorteio.n === 238, sorteio);
+
     // Subjonctif com "que".
     await page.evaluate(() => startConjSession(['parler', 'avoir'], ['subjPresente']));
     await page.waitForSelector('.conj-field label');

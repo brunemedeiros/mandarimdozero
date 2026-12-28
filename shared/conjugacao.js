@@ -23,7 +23,8 @@
 //   tenses               [{ key, label }] na ordem da tela
 //   persons              rótulos das pessoas (o número de campos de cada tempo)
 //   personLabel(i, formaEsperada, tempo)   rótulo da pessoa (fr: je -> j' antes de vogal, "que" no subjonctif)
-//   activeMask(tempo)    quais pessoas o tempo tem (fr: impératif só tu/nous/vous); padrão: todas
+//   activeMask(tempo)    quais pessoas o tempo tem (fr: impératif só tu/nous/vous); padrão: todas. O motor ainda trava a
+//                        pessoa que o verbo não tem nos dados (null): verbo impessoal e verbo sem o tempo (2026-12-28)
 //   pronounlessTenses    tempos sem pronome no áudio e na revisão do fim (fr: ['imperatif'])
 //   forms(verbo, tempo)  as formas (fr: futur proche montado na hora); padrão verbs[verbo].f[tempo]
 //   expectedInfo(verbo, tempo, i, simples)  formas aceitas além da do banco (fr: concordância com être)
@@ -149,10 +150,20 @@ function conjPersonLabel(personIdx, expectedForm, tenseKey){
   return c.personLabel ? c.personLabel(personIdx, expectedForm, tenseKey) : c.persons[personIdx];
 }
 
-// Quais pessoas o tempo tem (fr: impératif só tu / nous / vous).
-function conjActiveMask(tenseKey){
+// Quais pessoas o tempo tem (fr: impératif só tu / nous / vous). Com o verbo, também só as que o verbo TEM nos dados
+// (decisão da autora, 2026-12-28, opção A): verbo impessoal (falloir: só "il"; pleuvoir: "il" e "ils") e verbo sem um tempo
+// (pouvoir não tem impératif) mostram as outras pessoas travadas com "—", como as do impératif, e nunca um campo sem resposta.
+function conjActiveMask(tenseKey, verb){
   const c = conjCfg();
-  return c.activeMask ? c.activeMask(tenseKey) : c.persons.map(() => true);
+  const base = c.activeMask ? c.activeMask(tenseKey) : c.persons.map(() => true);
+  if (!verb) return base;
+  const forms = getConjForms(verb, tenseKey) || [];
+  return base.map((on, i) => on && typeof forms[i] === 'string' && forms[i].trim() !== '');
+}
+
+// Tempos da sessão que o verbo tem (pelo menos uma pessoa): o tempo que o verbo não tem nem aparece na página dele.
+function conjVerbTenses(verb, tenses){
+  return tenses.filter(k => conjActiveMask(k, verb).some(Boolean));
 }
 
 // As formas de um combo verbo+tempo (o idioma pode montar tempo que não está no banco, como o futur proche).
@@ -483,7 +494,7 @@ function startConjFromSelection(){
   }
 
   const rank = conjDerived().rank;
-  const eligibleVerbs = picked.length ? picked.slice() : Object.entries(conjCfg().verbs)
+  const eligibleVerbs = picked.length ? picked.filter(name => conjVerbTenses(name, CONJ_STATE.selectedTenses).length) : Object.entries(conjCfg().verbs)
     .filter(([name, v]) => CONJ_STATE.selectedGroups.includes(v.g))
     .filter(([name]) => rank[name] <= CONJ_STATE.topN)
     .filter(([name, v]) => {
@@ -491,7 +502,8 @@ function startConjFromSelection(){
       if (CONJ_STATE.regularity === 'irregular') return conjIrregularGroups().includes(v.g);
       return true;
     })
-    .map(([name]) => name);
+    .map(([name]) => name)
+    .filter(name => conjVerbTenses(name, CONJ_STATE.selectedTenses).length);
 
   if (!eligibleVerbs.length){
     showToast(t('toast.conjNoVerbs'));
@@ -508,7 +520,7 @@ function startConjFromSelection(){
 }
 
 function startConjSession(verbs, tenses){
-  CONJ_STATE.verbQueue = verbs;
+  CONJ_STATE.verbQueue = verbs.filter(v => conjVerbTenses(v, tenses).length);
   CONJ_STATE.sessionTenses = tenses;
   CONJ_STATE.verbIndex = 0;
   CONJ_STATE.score = 0;
@@ -567,7 +579,7 @@ function setConjMode(mode){
 // ---------- Prática
 function renderConjPracticeStep(){
   const contentEl = document.getElementById('conj-practice-content');
-  const tenses = CONJ_STATE.sessionTenses;
+  let tenses = CONJ_STATE.sessionTenses;
   // Barra do topo (progresso, ⚑, ⌨️, X; shared/activity-focus.js) vive dentro do conteúdo: pega antes de reescrever, recoloca depois.
   const lessonBar = typeof activityBarGrab === 'function' ? activityBarGrab('conj-practice-wrap') : null;
   const mountLessonBar = pct => {
@@ -583,6 +595,7 @@ function renderConjPracticeStep(){
 
   const verb = CONJ_STATE.verbQueue[CONJ_STATE.verbIndex];
   const verbInfo = conjCfg().verbs[verb];
+  tenses = conjVerbTenses(verb, tenses);
   const alreadyChecked = CONJ_STATE.checked.has(verb);
   const savedAnswers = CONJ_STATE.answers[verb] || {};
   const total = CONJ_STATE.verbQueue.length;
@@ -591,7 +604,7 @@ function renderConjPracticeStep(){
   const fieldHTML = (tenseKey, i) => {
     const expectedForms = getConjForms(verb, tenseKey);
     const label = conjPersonLabel(i, expectedForms[i], tenseKey);
-    if (!conjActiveMask(tenseKey)[i]) return `
+    if (!conjActiveMask(tenseKey, verb)[i]) return `
       <div class="conj-field" data-tense="${tenseKey}" data-idx="${i}">
         <label>${label}</label>
         <input type="text" disabled placeholder="—">
@@ -701,7 +714,7 @@ function renderConjPracticeStep(){
     tenses.forEach(tenseKey => {
       const tenseGiven = [];
       let tenseCorrect = 0;
-      conjActiveMask(tenseKey).forEach((active, i) => {
+      conjActiveMask(tenseKey, verb).forEach((active, i) => {
         if (!active) return;
         activeCount++;
         const given = (contentEl.querySelector(`input[data-tense="${tenseKey}"][data-idx="${i}"]`) || {}).value || '';
