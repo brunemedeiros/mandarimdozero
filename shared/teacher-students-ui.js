@@ -159,7 +159,7 @@ function tsuGeralHTML(rows, f, canLink, accounts, convite, x){
     ? `<select aria-label="${tsuEsc(t('students.filter.course.aria'))}" data-filtro-curso><option value="">${tsuEsc(t('students.filter.course.all'))}</option>${langs.map(k => `<option value="${tsuEsc(k)}"${f.curso === k ? ' selected' : ''}>${tsuLangLabel(k)}</option>`).join('')}</select>` : '';
   return `<div class="painel"><div class="p-pagina" data-tsu="geral">
     <header class="p-cabecalho"><div><h2>${tsuEsc(t('students.title'))}</h2><span class="p-subtitulo" data-roster-subtitulo>${tsuEsc(comRoster ? t('students.roster.subtitle', { conta: s.total, sem: rosterGroups().semConta.length }) : tsuTp('students.count', s.total))}</span></div>
-      <div class="p-acoes"><button type="button" class="outline" data-atualizar-alunos>${tsuEsc(t('students.refresh'))}</button>${linkBtn}${comRoster ? `<button type="button" data-novo-aluno>${tsuEsc(t('students.roster.new'))}</button>` : ''}</div></header>
+      <div class="p-acoes"><button type="button" class="outline" data-atualizar-alunos>${tsuEsc(t('students.refresh'))}</button>${linkBtn}${comRoster ? `<button type="button" data-novo-aluno aria-haspopup="dialog" aria-expanded="false">${tsuEsc(t('students.roster.new'))}</button>` : ''}</div></header>
     ${comRoster ? `<div data-roster-abas>${rosterTabsHTML(aba, s.total)}</div>` : ''}
     <div data-roster-so-conta${aba !== 'conta' ? ' hidden' : ''}>${failedNote}${alert}${convite || ''}</div>
     <div class="p-resumo" data-roster-so-conta${aba !== 'conta' ? ' hidden' : ''}>
@@ -190,7 +190,7 @@ function tsuLinkBalloonHTML(a){
       <label>${tsuEsc(t('admin.students.accountLabel'))}<select id="admin-student-username" data-p-busca><option value="" disabled selected>${tsuEsc(t('admin.students.selectAccount'))}</option>${a.options}</select></label>
       <small>${tsuEsc(t('students.dialog.hint'))}</small>
       <p class="profile-edit-error" id="admin-assign-student-error" role="alert"></p>
-      <footer><button type="button" class="secondary" data-fechar-balao>${tsuEsc(t('students.dialog.cancel'))}</button><button type="submit" id="admin-assign-student-btn">${tsuEsc(t('admin.students.link'))}</button></footer>
+      <footer><button type="button" class="secondary" data-fechar-balao="limpar">${tsuEsc(t('students.dialog.cancel'))}</button><button type="submit" id="admin-assign-student-btn">${tsuEsc(t('admin.students.link'))}</button></footer>
     </form></div>`;
 }
 
@@ -391,7 +391,7 @@ function tsuFichaHTML(st, canRemove){
     <header class="p-cabecalho"><div class="p-pessoa"><span class="p-avatar p-avatar--grande" aria-hidden="true">${tsuEsc(tsuInitials(name))}</span><div>
       <span class="p-sobretitulo">${tsuEsc(t('students.ficha.kicker', { lang: STUDENT_LANGUAGE_LABELS[link.language_app_key] || link.language_app_key, date: fmtDate(link.created_at) }))}</span>
       <h2>${tsuEsc(name)}</h2><span class="p-subtitulo">@${tsuEsc(link.username || '')}${lang && lang.progressSummary && lang.progressSummary.levelLabel ? ' · ' + tsuEsc(t('students.ficha.level', { level: lang.progressSummary.levelLabel, pct: tsuNum(lang.progressSummary.pct) })) : ''}</span></div></div>
-      <div class="p-acoes">${typeof rosterOpenForLink === 'function' && link.id ? `<button type="button" class="outline" data-editar-ficha-link="${tsuEsc(link.id)}">${tsuEsc(t('students.roster.editCard'))}</button>` : ''}<button type="button" class="outline" data-ir-secao="classlogs" data-aluno="${tsuEsc(link.student_id)}">${tsuEsc(t('students.act.class'))}</button><button type="button" data-ir-secao="flashcards">${tsuEsc(t('students.act.card'))}</button>
+      <div class="p-acoes">${typeof rosterOpenForLink === 'function' && link.id ? `<button type="button" class="outline" data-editar-ficha-link="${tsuEsc(link.id)}" aria-haspopup="dialog" aria-expanded="false">${tsuEsc(t('students.roster.editCard'))}</button>` : ''}<button type="button" class="outline" data-ir-secao="classlogs" data-aluno="${tsuEsc(link.student_id)}">${tsuEsc(t('students.act.class'))}</button><button type="button" data-ir-secao="flashcards">${tsuEsc(t('students.act.card'))}</button>
         ${canRemove ? `<details class="p-menu" data-alinhar="fim"><summary role="button" class="outline secondary">${tsuEsc(t('students.act.more'))}</summary><div class="p-menu-lista" role="menu"><button type="button" class="p-menu-item p-menu-item--perigo" role="menuitem" data-remover-vinculo="${tsuEsc(link.id)}">${tsuEsc(t('students.act.remove'))}</button></div></details>` : ''}</div></header>`;
   if (!ov || !Array.isArray(ov.languages)){
     return `<div class="painel"><div class="p-pagina" data-tsu="ficha">${head}<div class="p-alerta p-alerta--erro" role="alert"><span>${tsuEsc(t('students.overviewFailed'))}</span></div>

@@ -39,7 +39,7 @@ Movimento: cresce do botão, de 80% a 100%, com uma mola leve (440 ms); com "red
 | Badges (sem aba no Admin hoje) | "Editar badge" | do ⋯ do badge |
 
 - Quando sai do ⋯, o menu fecha e o balão abre preso ao mesmo botão.
-- Tocar fora sem querer não apaga o que foi digitado: ao abrir de novo, o texto está lá.
+- Tocar fora, Esc ou puxar a folha não apaga o que foi digitado: ao abrir de novo, o texto está lá. "Cancelar" apaga (também no "Vincular aluno").
 - "Salvar e convidar" do "+ Novo aluno" troca o conteúdo do mesmo balão pelo link de convite.
 
 ## Grupo C: continuam como janela
@@ -63,7 +63,8 @@ Movimento: cresce do botão, de 80% a 100%, com uma mola leve (440 ms); com "red
 
 **Decidido em 2026-12-28: Aparência 2, celular 2, "+ Novo aluno" 1.** Grupo A aprovado e publicado em 2026-12-28 (prévia do código real:
 `docs/paineis-baloes/previa-grupo-a.html`); depois vem o grupo B, começando pelo "+ Novo aluno"
-(prévia: `docs/paineis-baloes/previa-novo-aluno.html`, aguardando a aprovação dela).
+(prévia aprovada em 2026-12-28: `docs/paineis-baloes/previa-novo-aluno.html`; "Cancelar" limpa). "+ Novo aluno", "Editar", "Editar ficha" e
+"Convidar" feitos na branch, com o código real para ela ver em `docs/paineis-baloes/previa-ficha-e-convite.html`; publicar só com o "aprovado".
 
 | Escolha | 1 | 2 | 3 |
 |---|---|---|---|
