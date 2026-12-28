@@ -266,6 +266,8 @@ async function loadStateAndRender(){
   maybeSendStudyReminder();
   // Professora: novidade ainda não vista, com o botão "Ir para [menu]" (shared/novidades.js, 2026-12-15).
   if (window.Novidades && typeof window.Novidades.aoEntrar === 'function') window.Novidades.aoEntrar();
+  // Janela da sequência que ficou sem ver (a aluna fechou o site na tela de resultado), só no mesmo dia (shared/core/gamificacao.js).
+  if (typeof streakPendingRestore === 'function') streakPendingRestore();
   // +N da aba Aluno > Revisão (cartões da professora) já com o progresso carregado.
   if (typeof muralApplyBadges === 'function') muralApplyBadges();
   // Aba Metas: registro do dia do curso (banco, migration 186) e reenvio da fila do aparelho. Sem esperar: nunca atrasa a tela.
@@ -305,6 +307,8 @@ function registerStudyToday(){
   // pendente; maybeShowStreakCelebration() é quem decide o momento certo
   // (fim da atividade), chamada nas telas de "sessão concluída".
   STATE.pendingStreakCelebration = true;
+  // Fica guardada no aparelho até ser vista (só hoje): quem fecha o site antes vê a janela ao abrir de novo (2026-12-26).
+  if (typeof streakPendingRemember === 'function') streakPendingRemember();
 }
 
 function ensureDailyBucket(){
