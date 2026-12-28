@@ -1,7 +1,8 @@
 // Menus suspensos, Etapa 1 (2026-11-29; regras em .claude/rules/menus-suspensos.md, auditoria em docs/auditoria-menus-suspensos.md).
 // fr, zh e pt, no navegador real: teclado do "Mais" (celular e barra lateral), aria-expanded, letra de 16 px e 44 px nos menus
 // da Revisão e do idioma no celular (computador sem mudança) e menus pequenos abrindo pelo token --mov-menu-abre, que vale 200 ms (regra 5, movimento de 16/12; eram 150 ms);
-// idioma, sino e balõezinhos 🔥 ⭐ também, abrindo em --mov-menu-abre e fechando em --mov-menu-fecha (150 ms).
+// idioma, sino e balõezinhos 🔥 ⭐ também (computador e celular), abrindo em --mov-menu-abre e fechando em --mov-menu-fecha (150 ms);
+// gaveta do "Mais" no celular em --mov-revelar-janela (300 ms) e --mov-gaveta-fecha (200 ms); Esc e aria-expanded do sino.
 // Rodar: node tests/menus-suspensos/test_playwright.js
 const { abrir } = require('../painel-alunos/harness.js');
 let ok = 0, bad = 0;
@@ -11,6 +12,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Se a autora mudar esse tempo, trocar aqui E em --mov-menu-abre (shared/movimento.css), junto com a regra 5.
 const MENU_ABRE_MS = 200;
 const MENU_FECHA_MS = 150;   // e fecha em 150 ms (--mov-menu-fecha), voltando para o botão
+const GAVETA_ABRE_MS = 300;  // gaveta do celular abre em --mov-revelar-janela (300 ms, 2026-12-15)
+const GAVETA_FECHA_MS = 200; // e fecha em --mov-gaveta-fecha (200 ms, opção A da autora, 2026-12-28)
 const msDe = v => { v = String(v || '').split(',')[0].trim(); return v.endsWith('ms') ? parseFloat(v) : v.endsWith('s') ? parseFloat(v) * 1000 : NaN; };
 // /pt entrou nos três blocos por idioma em 2026-12-28 (paridade entre sites, pedido da autora).
 const SITES = ['fr', 'zh', 'pt'];
@@ -27,6 +30,29 @@ const LER_ANIM = sel => {
   for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; } varre(rs); }
   return { anim, dur: c.animationDuration, regra };
 };
+// Os menus pequenos com o tempo do token (shared/movimento.css, regras mov-menu-in e .mov-fantasma; prévias aprovadas em 2026-12-28):
+// idioma, sino e os balõezinhos 🔥 e ⭐, no computador e no celular. Cada um abre pelo token de abrir e fecha (cópia .mov-fantasma)
+// pelo token de fechar. Fora: o ⋯ dos Decks (só existe com deck próprio; trava em tests/animacoes/test_movimento_banco_revisao.js).
+// Fecha clicando de novo no botão (o mesmo gesto para os quatro; o Esc do sino tem conferência própria).
+async function confereMenus(p, lang, tela, abreMs){
+  const fechaTok = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--mov-menu-fecha').trim());
+  L(`${lang} ${tela}: --mov-menu-fecha vale ${MENU_FECHA_MS} ms (regra 5 do Design System)`, msDe(fechaTok) === MENU_FECHA_MS, fechaTok);
+  for (const [nome, btn, menu, classe] of [
+    ['menu do idioma', 'lang-switcher-btn', 'lang-switcher-dropdown', 'lang-switcher-dropdown'],
+    ['sino', 'notifications-topbar-btn', 'notifications-dropdown', 'notifications-dropdown'],
+    ['balãozinho da sequência 🔥', 'streak-btn', 'streak-pop', 'tpop'],
+    ['balãozinho do XP ⭐', 'xp-week-btn', 'xp-week-pop', 'tpop']]) {
+    await p.evaluate(b => document.getElementById(b).click(), btn); await sleep(60);
+    const a = await p.evaluate(LER_ANIM, '#' + menu);
+    L(`${lang} ${tela}: ${nome} abre pelo token --mov-menu-abre`,
+      !!a && a.anim === 'mov-menu-in' && msDe(a.dur) === abreMs && /var\(--mov-menu-abre\)/.test(a.regra || ''), a);
+    await p.evaluate(b => document.getElementById(b).click(), btn);
+    const f = await p.evaluate(LER_ANIM, '.mov-fantasma.' + classe);
+    L(`${lang} ${tela}: ${nome} fecha pelo token --mov-menu-fecha`,
+      !!f && f.anim === 'mov-menu-out' && msDe(f.dur) === msDe(fechaTok) && /var\(--mov-menu-fecha\)/.test(f.regra || ''), f);
+    await sleep(300);   // espera a cópia sumir antes do próximo
+  }
+}
 const aberto = (p, id) => p.evaluate(i => document.getElementById(i).classList.contains('open'), id);
 const foco = p => p.evaluate(() => { const a = document.activeElement; return a ? (a.id || a.dataset.tab || a.textContent.trim()) : null; });
 (async () => {
@@ -54,6 +80,21 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
     L(`${lang} celular: aria-expanded volta a false`, (await p.getAttribute('#mais-btn', 'aria-expanded')) === 'false');
     await p.click('#mais-btn'); await sleep(100); await p.click('body', { position: { x: 200, y: 120 } }); await sleep(100);
     L(`${lang} celular: clique fora ainda fecha`, !(await aberto(p, 'user-menu-dropdown')));
+    // ---- Celular: os mesmos menus pequenos, e a gaveta do "Mais" (menu da conta; a mesma regra de saída vale para o painel da lição no mapa da trilha)
+    const abreCel = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--mov-menu-abre').trim());
+    await confereMenus(p, lang, 'celular', msDe(abreCel));
+    const tokG = await p.evaluate(() => ['--mov-revelar-janela', '--mov-gaveta-fecha'].map(n => getComputedStyle(document.documentElement).getPropertyValue(n).trim()));
+    L(`${lang} celular: --mov-revelar-janela vale ${GAVETA_ABRE_MS} ms (gaveta abre)`, msDe(tokG[0]) === GAVETA_ABRE_MS, tokG);
+    L(`${lang} celular: --mov-gaveta-fecha vale ${GAVETA_FECHA_MS} ms (gaveta fecha)`, msDe(tokG[1]) === GAVETA_FECHA_MS, tokG);
+    await p.evaluate(() => document.getElementById('mais-btn').click()); await sleep(60);
+    const ga = await p.evaluate(LER_ANIM, '#user-menu-dropdown');
+    L(`${lang} celular: gaveta do "Mais" abre pelo token --mov-revelar-janela`,
+      !!ga && ga.anim === 'mov-gaveta-in' && msDe(ga.dur) === msDe(tokG[0]) && /var\(--mov-revelar-janela\)/.test(ga.regra || ''), ga);
+    await p.keyboard.press('Escape');
+    const gf = await p.evaluate(LER_ANIM, '.mov-fantasma.user-dropdown:not(.notifications-dropdown)');
+    L(`${lang} celular: gaveta do "Mais" fecha pelo token --mov-gaveta-fecha`,
+      !!gf && gf.anim === 'mov-gaveta-out' && msDe(gf.dur) === msDe(tokG[1]) && /var\(--mov-gaveta-fecha\)/.test(gf.regra || ''), gf);
+    await sleep(400);
     // Menus da Revisão e do idioma: 16 px e >= 44 px no celular
     await p.evaluate(() => openReviewSettingsModal()); await sleep(400);
     const rev = await p.evaluate(() => [...document.querySelectorAll('.review-settings-modal select')].filter(s => s.getClientRects().length).map(s => ({ id: s.id, fs: parseFloat(getComputedStyle(s).fontSize), h: s.getBoundingClientRect().height })));
@@ -101,28 +142,18 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
       Number.isFinite(durLat.tokenMs) && durLat.menuMs === durLat.tokenMs && /var\(--mov-menu-abre\)/.test(durLat.regra || ''), durLat);
     L(`${lang} computador: --mov-menu-abre vale ${MENU_ABRE_MS} ms (regra 5 do Design System)`,
       durLat.tokenMs === MENU_ABRE_MS, durLat);
-    // ---- Os outros menus pequenos com o mesmo tempo (shared/movimento.css, regras mov-menu-in e .mov-fantasma; prévia aprovada em 2026-12-28):
-    // idioma, sino e os balõezinhos 🔥 e ⭐. Cada um: abre pelo token de abrir e fecha (cópia .mov-fantasma) pelo token de fechar.
-    // Fora: o menu da conta (o botão dele fica escondido; no celular abre pelo "Mais" como gaveta, com outro tempo) e o ⋯ dos Decks
-    // (só existe com deck próprio; a trava dele está em tests/animacoes/test_movimento_banco_revisao.js).
-    const fechaTok = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--mov-menu-fecha').trim());
-    L(`${lang} computador: --mov-menu-fecha vale ${MENU_FECHA_MS} ms (regra 5 do Design System)`, msDe(fechaTok) === MENU_FECHA_MS, fechaTok);
-    for (const [nome, btn, menu, classe] of [
-      ['menu do idioma', 'lang-switcher-btn', 'lang-switcher-dropdown', 'lang-switcher-dropdown'],
-      ['sino', 'notifications-topbar-btn', 'notifications-dropdown', 'notifications-dropdown'],
-      ['balãozinho da sequência 🔥', 'streak-btn', 'streak-pop', 'tpop'],
-      ['balãozinho do XP ⭐', 'xp-week-btn', 'xp-week-pop', 'tpop']]) {
-      await p.evaluate(b => document.getElementById(b).click(), btn); await sleep(60);
-      const a = await p.evaluate(LER_ANIM, '#' + menu);
-      L(`${lang} computador: ${nome} abre pelo token --mov-menu-abre`,
-        !!a && a.anim === 'mov-menu-in' && msDe(a.dur) === durLat.tokenMs && /var\(--mov-menu-abre\)/.test(a.regra || ''), a);
-      // Fecha clicando de novo no botão (o mesmo gesto para os quatro): o Esc não fecha o sino hoje (achado em 2026-12-28, fora deste teste).
-      await p.evaluate(b => document.getElementById(b).click(), btn);
-      const f = await p.evaluate(LER_ANIM, '.mov-fantasma.' + classe);
-      L(`${lang} computador: ${nome} fecha pelo token --mov-menu-fecha`,
-        !!f && f.anim === 'mov-menu-out' && msDe(f.dur) === msDe(fechaTok) && /var\(--mov-menu-fecha\)/.test(f.regra || ''), f);
-      await p.mouse.click(5, 895); await sleep(300);   // garante fechado e espera a cópia sumir antes do próximo
-    }
+    // ---- Sino pelo teclado (regra 3; 2026-12-28): Enter abre, aria-expanded acompanha, Esc fecha e devolve o foco
+    // (tira o mouse de cima do "Mais" lateral, que abre com o mouse por cima e também fecha no Esc puxando o foco para ele)
+    await p.mouse.move(700, 400); await sleep(300);
+    L(`${lang} computador: sino começa com aria-expanded false`, (await p.getAttribute('#notifications-topbar-btn', 'aria-expanded')) === 'false');
+    await p.focus('#notifications-topbar-btn'); await p.keyboard.press('Enter'); await sleep(150);
+    L(`${lang} computador: Enter abre o sino e aria-expanded vira true`, await aberto(p, 'notifications-dropdown') && (await p.getAttribute('#notifications-topbar-btn', 'aria-expanded')) === 'true');
+    await p.keyboard.press('Escape'); await sleep(50);
+    L(`${lang} computador: Esc fecha o sino, devolve o foco e aria-expanded volta a false`,
+      !(await aberto(p, 'notifications-dropdown')) && (await foco(p)) === 'notifications-topbar-btn' && (await p.getAttribute('#notifications-topbar-btn', 'aria-expanded')) === 'false',
+      [await aberto(p, 'notifications-dropdown'), await foco(p), await p.getAttribute('#notifications-topbar-btn', 'aria-expanded')]);
+    await sleep(300);
+    await confereMenus(p, lang, 'computador', durLat.tokenMs);
     await p.mouse.move(700, 400); await sleep(300);
     await p.evaluate(() => openReviewSettingsModal()); await sleep(400);
     const fsPc = await p.evaluate(() => [...document.querySelectorAll('.review-settings-modal select')].filter(s => s.getClientRects().length).map(s => getComputedStyle(s).fontSize));

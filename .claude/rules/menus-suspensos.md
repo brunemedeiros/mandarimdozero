@@ -22,7 +22,8 @@ Decisão da autora (2026-11-29, a partir do vídeo "The perfect dropdown"). Vale
    Lista fixa e curta não precisa. Lista virtualizada só se uma lista medir lenta de verdade.
 5. **Tempo** (Brune, 2026-12-16, "Movimento e resposta" do Design System): menu e balãozinho abrem a partir do botão, de 95% a 100% em
    `var(--mov-menu-abre)` (200 ms, `--mov-ease-out`) e fecham em `var(--mov-menu-fecha)` (150 ms, `--mov-ease-in`), voltando para o botão; gaveta e janela
-   em `var(--mov-janela)` (300 ms, decisão de 2026-12-15); "reduzir movimento" do aparelho zera tudo (global em `shared/movimento.css`). Nunca número solto.
+   em `var(--mov-janela)` (300 ms, decisão de 2026-12-15); a gaveta do celular fecha em `var(--mov-gaveta-fecha)` (200 ms, mais rápido que abrir,
+   como os menus; opção A da autora, 2026-12-28, prévia em `docs/movimento-gaveta-fecha-previa.html`); "reduzir movimento" do aparelho zera tudo (global em `shared/movimento.css`). Nunca número solto.
    O ⋯ (`details`) fecha na hora, sem a cópia de saída (só o que passa por `shared/janelas-movimento.js` fecha animado).
 
 6. **Menu flutua, nunca estica o quadro** (2026-12-10, o ⋯ do Banco empurrava o item): a lista do menu é `position:absolute` por cima da tela.
