@@ -83,6 +83,8 @@ paths:
   motor comum em `shared/conjugacao.js` (CSS em `shared/conjugacao.css`, depois do `<style>`; jogos em `shared/conj-games.js`); o que é do
   idioma vai na config do site (`fr/conj-config.js`, `registerConjugation`). Nunca copiar para um `app.js`; o zh não carrega (não conjuga).
   Guarda: `tests/paridade-sites/test_conjugacao*.js`.
+  Pessoa que o verbo não tem (il faut) = forma `null` nos dados: a tela desativa o campo e tira do placar sozinha. Verbo impessoal novo entra em
+  `SEM_FORMA` de `tests/conjugacao/test_dados.js`, que barra "undefined" e forma faltando (rodar ao mexer em `fr/conjugation-data.js`).
 - **Ditados** (lista, linha "Revisão do A1" da trilha, player, correção, resultado, registro da tentativa): motor comum em
   `shared/ditados.js` (CSS em `shared/ditados.css`, depois do `<style>`); o que é do idioma (ditados, família latina, voz, teclado, mp3,
   abreviações, ganchos dos Desafios) vai em `fr/ditados-config.js` (`registerDictations`). Nunca copiar para um `app.js`; o zh não

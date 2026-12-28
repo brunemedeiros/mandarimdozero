@@ -22,11 +22,14 @@
 //   exampleTranslationLang  idioma do site em que a tradução do exemplo aparece (padrão 'pt-BR')
 //   tenses               [{ key, label }] na ordem da tela
 //   persons              rótulos das pessoas (o número de campos de cada tempo)
-//   personLabel(i, formaEsperada, tempo)   rótulo da pessoa (fr: je -> j' antes de vogal, "que" no subjonctif)
-//   activeMask(tempo)    quais pessoas o tempo tem (fr: impératif só tu/nous/vous); padrão: todas
+//   personLabel(i, formaEsperada, tempo, verbo)   rótulo da pessoa (fr: je -> j' antes de vogal, "que" no subjonctif, só "il" no impessoal)
+//   tenseNote(verbo, tempo)   nota embaixo do tempo depois de corrigir (fr: être x avoir em sortir); '' ou ausente = sem nota
+//   activeMask(tempo)    quais pessoas o tempo tem (fr: impératif só tu/nous/vous); padrão: todas. A pessoa que o VERBO
+//                        não tem (fr: il faut) não entra aqui: basta a forma ficar null nos dados (conjActiveMask)
 //   pronounlessTenses    tempos sem pronome no áudio e na revisão do fim (fr: ['imperatif'])
 //   forms(verbo, tempo)  as formas (fr: futur proche montado na hora); padrão verbs[verbo].f[tempo]
-//   expectedInfo(verbo, tempo, i, simples)  formas aceitas além da do banco (fr: concordância com être)
+//   expectedInfo(verbo, tempo, i, simples)  formas aceitas além da do banco (fr: concordância com être); com `constructions`
+//                        [{ display, accepted, uses }] a devolutiva e o áudio seguem a construção que a aluna usou (`uses`: regex no que ela escreveu; fr: est sorti x a sorti)
 //   regularGroups / irregularGroups        grupos dos filtros "Somente regulares/irregulares" (e do XP em dobro)
 //   topNOptions, sessionSizes, sessionSize, pickMax   números dos filtros (padrão: os do fr)
 //   fold(s)              dobra para a busca (padrão FamiliaLatina.dobrarBusca)
@@ -144,16 +147,21 @@ const CONJ_DAILY_MISSIONS = [
 
 // ---------- Formas e correção
 // Rótulo da pessoa (o idioma decide: no fr "je" vira "j'" antes de vogal e o subjonctif leva "que").
-function conjPersonLabel(personIdx, expectedForm, tenseKey){
+function conjPersonLabel(personIdx, expectedForm, tenseKey, verb){
   const c = conjCfg();
-  return c.personLabel ? c.personLabel(personIdx, expectedForm, tenseKey) : c.persons[personIdx];
+  return c.personLabel ? c.personLabel(personIdx, expectedForm, tenseKey, verb) : c.persons[personIdx];
 }
 
-// Quais pessoas o tempo tem (fr: impératif só tu / nous / vous).
-function conjActiveMask(tenseKey){
+// Quais pessoas entram na prática: as que o tempo tem (fr: impératif só tu / nous / vous) e, com o verbo informado, as
+// que o verbo tem (fr: falloir só "il faut"; pouvoir sem impératif). Sem forma = campo desativado, fora do placar e da dica.
+function conjActiveMask(tenseKey, verb){
   const c = conjCfg();
-  return c.activeMask ? c.activeMask(tenseKey) : c.persons.map(() => true);
+  const mask = c.activeMask ? c.activeMask(tenseKey) : c.persons.map(() => true);
+  if (!verb) return mask;
+  const forms = getConjForms(verb, tenseKey) || [];
+  return mask.map((on, i) => on && !!forms[i]);
 }
+const conjActiveCount = (verb, tenses) => tenses.reduce((n, k) => n + conjActiveMask(k, verb).filter(Boolean).length, 0);
 
 // As formas de um combo verbo+tempo (o idioma pode montar tempo que não está no banco, como o futur proche).
 function getConjForms(verb, tense){
@@ -176,7 +184,7 @@ function conjLoose(s){
 // Status de uma forma digitada: certa, só acento/maiúscula diferente, ou errada.
 function conjEvaluate(verb, tenseKey, idx, given){
   const info = conjExpectedInfo(verb, tenseKey, idx);
-  const g = (given || '').trim();
+  const g = (given || '').trim().replace(/[’ʼ]/g, "'"); // o teclado do iPhone põe o apóstrofo curvo: m’assois = m'assois
   let status = 'wrong', otherForm = null;
   if (info.accepted.includes(g)) status = 'ok';
   else if (info.accepted.some(f => conjLoose(g) === conjLoose(f))){
@@ -193,8 +201,17 @@ function conjEvaluate(verb, tenseKey, idx, given){
     : null;
   if (ptBr){ status = 'almost'; otherForm = null; }
   // Forma mais parecida com o que foi digitado, para marcar as letras.
-  const target = info.accepted.slice().sort((a, b) => conjAlign(g, a).cost - conjAlign(g, b).cost)[0] || '';
-  return Object.assign({ status, target, otherForm }, ptBr ? { ptBr } : {}, info);
+  const closest = forms => forms.slice().sort((a, b) => conjAlign(g, a).cost - conjAlign(g, b).cost)[0] || '';
+  const target = closest(info.accepted);
+  const ev = Object.assign({ status, target, otherForm, spoken: info.accepted[0] || '' }, ptBr ? { ptBr } : {}, info);
+  if (info.constructions){
+    // Mais de uma construção: vale a que a aluna usou; sem pista, a mais parecida; em branco, a principal.
+    const used = !g ? info.constructions[0] : info.constructions.find(c => c.uses && c.uses.test(g)) || info.constructions.find(c => c.accepted.includes(target));
+    ev.target = g ? closest(used.accepted) : used.accepted[0];
+    if (g) ev.display = used.display;
+    ev.spoken = used.accepted[0];
+  }
+  return ev;
 }
 
 // Palavra digitada que é, letra por letra, outra forma do mesmo verbo:
@@ -289,8 +306,10 @@ function updateConjSizeHint(){
   const el = document.getElementById('conj-size-hint');
   if (!el) return;
   const perVerb = CONJ_STATE.selectedTenses.reduce((n, k) => n + conjActiveMask(k).filter(Boolean).length, 0);
-  const verbs = CONJ_STATE.pickedVerbs.length || CONJ_STATE.sessionSize;
-  el.textContent = perVerb ? t('fr.conj.sessionForms', { n: perVerb * verbs }) : '';
+  // Verbos escolhidos: conta exata (verbo impessoal tem menos formas); sorteio: estimativa pelo tempo.
+  const picked = CONJ_STATE.pickedVerbs;
+  const n = picked.length ? picked.reduce((sum, v) => sum + conjActiveCount(v, CONJ_STATE.selectedTenses), 0) : perVerb * CONJ_STATE.sessionSize;
+  el.textContent = n ? t('fr.conj.sessionForms', { n }) : '';
 }
 
 // Frase de exemplo do tempo: [ ] marca o verbo, que vai em cor + negrito (mesma convenção do diálogo).
@@ -483,7 +502,7 @@ function startConjFromSelection(){
   }
 
   const rank = conjDerived().rank;
-  const eligibleVerbs = picked.length ? picked.slice() : Object.entries(conjCfg().verbs)
+  const candidates = picked.length ? picked.slice() : Object.entries(conjCfg().verbs)
     .filter(([name, v]) => CONJ_STATE.selectedGroups.includes(v.g))
     .filter(([name]) => rank[name] <= CONJ_STATE.topN)
     .filter(([name, v]) => {
@@ -492,6 +511,8 @@ function startConjFromSelection(){
       return true;
     })
     .map(([name]) => name);
+  // Verbo sem nenhuma forma nos tempos escolhidos (fr: pouvoir só no impératif) daria uma página sem campo para preencher.
+  const eligibleVerbs = candidates.filter(v => conjActiveCount(v, CONJ_STATE.selectedTenses) > 0);
 
   if (!eligibleVerbs.length){
     showToast(t('toast.conjNoVerbs'));
@@ -590,8 +611,8 @@ function renderConjPracticeStep(){
 
   const fieldHTML = (tenseKey, i) => {
     const expectedForms = getConjForms(verb, tenseKey);
-    const label = conjPersonLabel(i, expectedForms[i], tenseKey);
-    if (!conjActiveMask(tenseKey)[i]) return `
+    let label = conjPersonLabel(i, expectedForms[i], tenseKey, verb);
+    if (!conjActiveMask(tenseKey, verb)[i]) return `
       <div class="conj-field" data-tense="${tenseKey}" data-idx="${i}">
         <label>${label}</label>
         <input type="text" disabled placeholder="—">
@@ -606,7 +627,8 @@ function renderConjPracticeStep(){
         <div class="conj-side"></div>
       </div>`;
     const ev = conjEvaluate(verb, tenseKey, i, given);
-    const speak = audioBtnHTML(conjSpeakText(i, tenseKey, ev.accepted[0] || ''));
+    if (ev.constructions && i === 0) label = conjPersonLabel(i, ev.spoken, tenseKey); // je ou j', conforme a construção usada
+    const speak = audioBtnHTML(conjSpeakText(i, tenseKey, ev.spoken));
     const note = (ev.otherForm ? `<span class="conj-other-form">${escapeHTML(t('fr.conj.otherForm', { form: ev.otherForm.word, tense: conjTenseLabel(ev.otherForm.tenseKey) }))}</span>` : '')
       + (ev.ptBr ? typedPtBrNoteHTML(ev.ptBr) : '');
     // Certa: caixa verde + ✓, áudio ao lado. Quase/errada: caixa amarela ou
@@ -618,6 +640,12 @@ function renderConjPracticeStep(){
         <div class="conj-side">${ev.status === 'ok' ? speak : ''}</div>
         ${ev.status === 'ok' ? '' : `<div class="expected">${ev.status === 'almost' ? `<span class="conj-tag">${escapeHTML(t('fr.conj.almost'))}</span>` : ''}<span>→ ${escapeHTML(ev.display)}</span>${speak}${note}</div>`}
       </div>`;
+  };
+
+  // Nota do tempo só depois de corrigir, para não entregar a resposta.
+  const noteHTML = tenseKey => {
+    const note = alreadyChecked && conjCfg().tenseNote ? conjCfg().tenseNote(verb, tenseKey) : '';
+    return note ? `<p class="conj-tense-note">${escapeHTML(note)}</p>` : '';
   };
 
   contentEl.innerHTML = `
@@ -636,7 +664,7 @@ function renderConjPracticeStep(){
       ${tenses.map(tenseKey => `
         <div class="conj-tense-box" data-tense="${tenseKey}">
           <div class="conj-tense-title">${conjTenseLabel(tenseKey)}</div>
-          <div class="conj-grid">${conjCfg().persons.map((_, i) => fieldHTML(tenseKey, i)).join('')}</div>
+          <div class="conj-grid">${conjCfg().persons.map((_, i) => fieldHTML(tenseKey, i)).join('')}</div>${noteHTML(tenseKey)}
         </div>`).join('')}
     </div>
     ${alreadyChecked ? '' : `
@@ -680,7 +708,8 @@ function renderConjPracticeStep(){
     inputs.forEach(inputEl => {
       if (inputEl.value) return;
       const expected = (getConjForms(verb, inputEl.dataset.tense) || [])[Number(inputEl.dataset.idx)] || '';
-      inputEl.placeholder = conjHintPlaceholder(expected, CONJ_STATE.hintLevel);
+      // Com duas formas (m'assieds/m'assois), a dica é só da primeira: as duas juntas não cabem no campo do celular.
+      inputEl.placeholder = conjHintPlaceholder(acceptedForms(expected)[0] || '', CONJ_STATE.hintLevel);
     });
     if (CONJ_STATE.hintLevel === 1){
       this.textContent = t('fr.conj.hintMore');
@@ -699,9 +728,11 @@ function renderConjPracticeStep(){
     let correctCount = 0, activeCount = 0, earnedXP = 0;
     const answersForVerb = {};
     tenses.forEach(tenseKey => {
+      const mask = conjActiveMask(tenseKey, verb);
+      if (!mask.some(Boolean)) return; // o verbo não tem esse tempo: não conta como tempo praticado
       const tenseGiven = [];
       let tenseCorrect = 0;
-      conjActiveMask(tenseKey).forEach((active, i) => {
+      mask.forEach((active, i) => {
         if (!active) return;
         activeCount++;
         const given = (contentEl.querySelector(`input[data-tense="${tenseKey}"][data-idx="${i}"]`) || {}).value || '';

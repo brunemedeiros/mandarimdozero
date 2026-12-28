@@ -3092,20 +3092,20 @@ const CONJUGATION_VERBS = {
         "tombaient"
       ],
       "passeCompose": [
-        "ai tombé",
-        "as tombé",
-        "a tombé",
-        "avons tombé",
-        "avez tombé",
-        "ont tombé"
+        "suis tombé",
+        "es tombé",
+        "est tombé",
+        "sommes tombés",
+        "êtes tombé",
+        "sont tombés"
       ],
       "plusQueParfait": [
-        "avais tombé",
-        "avais tombé",
-        "avait tombé",
-        "avions tombé",
-        "aviez tombé",
-        "avaient tombé"
+        "étais tombé",
+        "étais tombé",
+        "était tombé",
+        "étions tombés",
+        "étiez tombé",
+        "étaient tombés"
       ],
       "futurSimple": [
         "tomberai",
@@ -4058,20 +4058,20 @@ const CONJUGATION_VERBS = {
         "retournaient"
       ],
       "passeCompose": [
-        "ai retourné",
-        "as retourné",
-        "a retourné",
-        "avons retourné",
-        "avez retourné",
-        "ont retourné"
+        "suis retourné",
+        "es retourné",
+        "est retourné",
+        "sommes retournés",
+        "êtes retourné",
+        "sont retournés"
       ],
       "plusQueParfait": [
-        "avais retourné",
-        "avais retourné",
-        "avait retourné",
-        "avions retourné",
-        "aviez retourné",
-        "avaient retourné"
+        "étais retourné",
+        "étais retourné",
+        "était retourné",
+        "étions retournés",
+        "étiez retourné",
+        "étaient retournés"
       ],
       "futurSimple": [
         "retournerai",
@@ -11648,20 +11648,20 @@ const CONJUGATION_VERBS = {
         "sortaient"
       ],
       "passeCompose": [
-        "ai sorti",
-        "as sorti",
-        "a sorti",
-        "avons sorti",
-        "avez sorti",
-        "ont sorti"
+        "suis sorti",
+        "es sorti",
+        "est sorti",
+        "sommes sortis",
+        "êtes sorti",
+        "sont sortis"
       ],
       "plusQueParfait": [
-        "avais sorti",
-        "avais sorti",
-        "avait sorti",
-        "avions sorti",
-        "aviez sorti",
-        "avaient sorti"
+        "étais sorti",
+        "étais sorti",
+        "était sorti",
+        "étions sortis",
+        "étiez sorti",
+        "étaient sortis"
       ],
       "futurSimple": [
         "sortirai",
@@ -14049,7 +14049,7 @@ const CONJUGATION_VERBS = {
       "presente": [
         "bats",
         "bats",
-        null,
+        "bat",
         "battons",
         "battez",
         "battent"
@@ -14477,20 +14477,20 @@ const CONJUGATION_VERBS = {
         "descendaient"
       ],
       "passeCompose": [
-        "ai descendu",
-        "as descendu",
-        "a descendu",
-        "avons descendu",
-        "avez descendu",
-        "ont descendu"
+        "suis descendu",
+        "es descendu",
+        "est descendu",
+        "sommes descendus",
+        "êtes descendu",
+        "sont descendus"
       ],
       "plusQueParfait": [
-        "avais descendu",
-        "avais descendu",
-        "avait descendu",
-        "avions descendu",
-        "aviez descendu",
-        "avaient descendu"
+        "étais descendu",
+        "étais descendu",
+        "était descendu",
+        "étions descendus",
+        "étiez descendu",
+        "étaient descendus"
       ],
       "futurSimple": [
         "descendrai",
@@ -16340,20 +16340,20 @@ const CONJUGATION_VERBS = {
         null
       ],
       "passeCompose": [
-        "ai faundefined",
-        "as faundefined",
-        "a faundefined",
-        "avons faundefined",
-        "avez faundefined",
-        "ont faundefined"
+        null,
+        null,
+        "a fallu",
+        null,
+        null,
+        null
       ],
       "plusQueParfait": [
-        "avais faundefined",
-        "avais faundefined",
-        "avait faundefined",
-        "avions faundefined",
-        "aviez faundefined",
-        "avaient faundefined"
+        null,
+        null,
+        "avait fallu",
+        null,
+        null,
+        null
       ],
       "futurSimple": [
         null,
@@ -16393,60 +16393,60 @@ const CONJUGATION_VERBS = {
     "g": "g3oir",
     "f": {
       "presente": [
+        null,
+        null,
         "pleut",
-        "pleuvent",
         null,
         null,
-        null,
-        null
+        "pleuvent"
       ],
       "imparfait": [
+        null,
+        null,
         "pleuvait",
-        "pleuvaient",
         null,
         null,
-        null,
-        null
+        "pleuvaient"
       ],
       "passeCompose": [
-        "ai plundefined",
-        "as plundefined",
-        "a plundefined",
-        "avons plundefined",
-        "avez plundefined",
-        "ont plundefined"
+        null,
+        null,
+        "a plu",
+        null,
+        null,
+        null
       ],
       "plusQueParfait": [
-        "avais plundefined",
-        "avais plundefined",
-        "avait plundefined",
-        "avions plundefined",
-        "aviez plundefined",
-        "avaient plundefined"
+        null,
+        null,
+        "avait plu",
+        null,
+        null,
+        null
       ],
       "futurSimple": [
+        null,
+        null,
         "pleuvra",
-        "pleuvront",
         null,
         null,
-        null,
-        null
+        "pleuvront"
       ],
       "condPresente": [
+        null,
+        null,
         "pleuvrait",
-        "pleuvraient",
         null,
         null,
-        null,
-        null
+        "pleuvraient"
       ],
       "subjPresente": [
+        null,
+        null,
         "pleuve",
-        "pleuvent",
         null,
         null,
-        null,
-        null
+        "pleuvent"
       ],
       "imperatif": [
         null,
@@ -16531,20 +16531,20 @@ const CONJUGATION_VERBS = {
     "g": "g3oir",
     "f": {
       "presente": [
-        "m'assieds/assois",
-        "t'assieds/assois",
-        "s'assied/assoit",
-        "nous asseyons/assoyons",
-        "vous asseyez/assoyez",
-        "s'asseyent/assoient"
+        "m'assieds/m'assois",
+        "t'assieds/t'assois",
+        "s'assied/s'assoit",
+        "nous asseyons/nous assoyons",
+        "vous asseyez/vous assoyez",
+        "s'asseyent/s'assoient"
       ],
       "imparfait": [
-        "m'asseyais/assoyais",
-        "t'asseyais/assoyais",
-        "s'asseyait/assoyait",
-        "nous asseyions/assoyions",
-        "vous asseyiez/assoyiez",
-        "s'asseyaient/assoyaient"
+        "m'asseyais/m'assoyais",
+        "t'asseyais/t'assoyais",
+        "s'asseyait/s'assoyait",
+        "nous asseyions/nous assoyions",
+        "vous asseyiez/vous assoyiez",
+        "s'asseyaient/s'assoyaient"
       ],
       "passeCompose": [
         "me suis assis",
@@ -16563,35 +16563,35 @@ const CONJUGATION_VERBS = {
         "s'étaient assis"
       ],
       "futurSimple": [
-        "m'assiérai/asseyerai/assoirai",
-        "t'assiéras/asseyeras/assoiras",
-        "s'assiéra/asseyera/assoira",
-        "nous assiérons/asseyerons/assoirons",
-        "vous assiérez/asseyerez/assoirez",
-        "s'assiéront/asseyeront/assoiront"
+        "m'assiérai/m'assoirai",
+        "t'assiéras/t'assoiras",
+        "s'assiéra/s'assoira",
+        "nous assiérons/nous assoirons",
+        "vous assiérez/vous assoirez",
+        "s'assiéront/s'assoiront"
       ],
       "condPresente": [
-        "m'assiérais/asseyerais/assoirais",
-        "t'assiérais/asseyerais/assoirais",
-        "s'assiérait/asseyerait/assoirait",
-        "nous assiérions/asseyerions/assoirions",
-        "vous assiériez/asseyeriez/assoiriez",
-        "s'assiéraient/asseyeraient/assoiraient"
+        "m'assiérais/m'assoirais",
+        "t'assiérais/t'assoirais",
+        "s'assiérait/s'assoirait",
+        "nous assiérions/nous assoirions",
+        "vous assiériez/vous assoiriez",
+        "s'assiéraient/s'assoiraient"
       ],
       "subjPresente": [
-        "m'asseye/assoie",
-        "t'asseyes/assoies",
-        "s'asseye/assoie",
-        "nous asseyions/assoyions",
-        "vous asseyiez/assoyiez",
-        "s'asseyent/assoient"
+        "m'asseye/m'assoie",
+        "t'asseyes/t'assoies",
+        "s'asseye/s'assoie",
+        "nous asseyions/nous assoyions",
+        "vous asseyiez/vous assoyiez",
+        "s'asseyent/s'assoient"
       ],
       "imperatif": [
         null,
-        "t'assieds/assois",
+        "assieds-toi/assois-toi",
         null,
-        "nous asseyons/assoyons",
-        "vous asseyez/assoyez",
+        "asseyons-nous/assoyons-nous",
+        "asseyez-vous/assoyez-vous",
         null
       ]
     }

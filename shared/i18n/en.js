@@ -863,6 +863,7 @@ window.I18N_CATALOG['en'] = {
   'fr.conj.practiceMistakes': 'Practice only the ones I missed', // ALTA
   'fr.conj.almost': 'Almost', // ALTA
   'fr.conj.otherForm': '"{form}" is the {tense} form.', // ALTA
+  'fr.conj.auxNote': 'With no direct object, use être: {etre}. With a direct object, use avoir: {avoir}.', // ALTA
   'fr.conj.sel.verbs': 'Verbs', // ALTA
   'fr.conj.sel.searchLabel': 'Practice specific verbs (in French or Portuguese)', // ALTA
   'fr.conj.sel.searchPh': 'manger, être, aller...', // ALTA

@@ -131,3 +131,21 @@ Testes antigos ajustados de propósito (a Conjugação mudou de arquivo, não de
 - `shared/conj-games.js` ainda põe um espaço inquebrável antes de `? ! : ;` (tipografia francesa): só age onde já há
   espaço antes do sinal, então não muda texto em português; rever quando houver jogos do pt.
 - Bandeira sem desenho em `SCENARIO_FLAG_SVG` (ex.: a dos EUA, para a busca em inglês do /pt) aparece como emoji.
+
+## Formas quebradas e verbos impessoais (2026-12-26)
+
+- Dados: "faundefined"/"plundefined" (falloir e pleuvoir, passé composé e plus-que-parfait), pleuvoir com il/ils nas posições de je/tu e
+  battre sem "bat" vinham do gerador original. Corrigidos; nenhum áudio gravado tinha o texto errado (a voz do navegador lia na hora).
+- Tela: `conjActiveMask(tempo, verbo)` desativa a pessoa sem forma (campo, dica, áudio, placar, XP, revisão do fim, conta de formas). Verbo sem
+  forma nenhuma nos tempos escolhidos (pouvoir só no impératif) fica fora da sessão.
+- Guarda: `tests/conjugacao/test_dados.js`. O teste do navegador passou a usar sorteio fixo e a neutralizar a janela da sequência, que
+  cobria o botão do jogo (falha intermitente reproduzida antes do conserto).
+- Decisões da dona (2026-12-26): falloir e pleuvoir continuam no sorteio; no impessoal o rótulo é só "il"/"qu'il"; tomber com être; sortir,
+  descendre e retourner mostram être e aceitam avoir (particípio sem concordar), com a nota `fr.conj.auxNote` depois de corrigir (`tenseNote`
+  em `fr/conj-config.js`); impératif assieds-toi, asseyons-nous, asseyez-vous (assois-toi etc. também valem). Sem janela de novidades.
+- Conferido sem problema: jogos, trilha, ditados, áudios gravados e Desafios em produção (só leitura).
+- passer, rentrer e s'asseoir (decisão da dona, 2026-12-26): passer e rentrer entram em `DUAS_CONSTRUCOES` (`fr/conj-config.js`) com sortir,
+  descendre e retourner. As duas construções valem, cada uma com a sua concordância; a devolutiva, o pronome (je / j') e o áudio seguem a
+  que a aluna usou, reconhecida pelo auxiliar escrito (`constructions[].uses`). A prática não tem frase, então quem ensina a diferença
+  é a nota. s'asseoir: cada variante inteira, com o pronome (m'assieds/m'assois); a terceira variante do futuro e do condicional
+  (asseyerai, asseyerais) saiu, por não ser das duas conjugações. O apóstrofo curvo do iPhone (m’assois) vale em toda a Conjugação.

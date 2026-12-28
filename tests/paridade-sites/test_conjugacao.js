@@ -300,6 +300,9 @@ async function fingerprint(browser, root){
       if (k === 'erros') continue;
       if (k === 'correcao'){ // um resultado por verbo
         for (const verb of Object.keys(antes.correcao)){
+          // Formas corrigidas de propósito em 2026-12-26 ("faundefined", "pleut" em je, battre sem "bat", tomber com avoir...): têm de ter mudado;
+          // o valor certo de cada uma é conferido em tests/conjugacao/test_dados.js.
+          if (['battre', 'falloir', 'pleuvoir', 'tomber', 'retourner', 'sortir', 'descendre', 'passer', 'rentrer', "s'asseoir"].includes(verb)){ check('formas corrigidas mudaram: ' + verb, antes.correcao[verb] !== (depois.correcao || {})[verb]); continue; }
           total++;
           if (antes.correcao[verb] === (depois.correcao || {})[verb]){ iguais++; passed++; continue; }
           check('correção igual: ' + verb, false, { antes: antes.correcao[verb].slice(0, 300) });
