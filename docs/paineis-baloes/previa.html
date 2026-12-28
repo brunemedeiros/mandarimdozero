@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-curso="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Prévia: balões nos painéis da Professora e do Admin</title>
+<!-- Só prévia: nada daqui está no site. Nomes inventados. Lista: docs/paineis-baloes/lista.md -->
+<link rel="stylesheet" href="../../shared/fonts/nunito.css">
+<link rel="stylesheet" href="../../shared/painel/guia-paletas.css">
+<link rel="stylesheet" href="../../shared/painel/vendor/pico.painel.css">
+<link rel="stylesheet" href="../../shared/painel/painel-tokens.css">
+<link rel="stylesheet" href="../../shared/painel/painel-componentes.css">
+<link rel="stylesheet" href="../../shared/movimento.css">
+<link rel="stylesheet" href="../../shared/teacher-roster.css">
+<style>
+  :root{ --lento:1; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:'Nunito',sans-serif; }
+  .topo{ max-width:1180px; margin:0 auto; padding:16px; }
+  .topo h1{ margin:0 0 4px; font-size:1.4rem; font-weight:900; } .topo p{ margin:0 0 12px; color:var(--ink-soft); }
+  .linha{ display:flex; flex-wrap:wrap; gap:8px 16px; margin-bottom:10px; }
+  fieldset.op{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin:0; padding:0; border:0; min-width:0; }
+  .op legend{ float:left; margin-right:6px; padding:0; font-size:13px; font-weight:800; color:var(--ink-soft); }
+  .op label{ position:relative; cursor:pointer; } .op input{ position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; }
+  .op span{ display:block; padding:7px 11px; border:1px solid var(--paper-line); border-radius:10px; background:var(--paper); font-size:14px; font-weight:700; }
+  .op input:checked + span{ background:var(--brand-fill); border-color:var(--brand-fill); color:var(--on-brand-fill); }
+  .op input:focus-visible + span{ outline:3px solid var(--ink-soft); outline-offset:2px; }
+  .escolhas{ display:grid; gap:10px; padding:12px; margin-bottom:12px; border:1px solid var(--paper-line); border-radius:14px; background:var(--paper-warm); }
+  .escolhas h2{ margin:0; font-size:1rem; font-weight:900; } .escolhas .op legend{ min-width:9.5rem; color:var(--ink); }
+  .escolhas .op em{ font-style:normal; font-weight:600; opacity:.85; }
+  .resumo{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:14px; } .resumo button{ padding:8px 14px; border:1px solid var(--paper-line); border-radius:999px; background:var(--paper); color:var(--ink); font:800 14px 'Nunito',sans-serif; cursor:pointer; }
+  .palco{ padding:0 16px 40px; }
+  .aparelho{ position:relative; box-sizing:border-box; max-width:1120px; height:760px; margin:0 auto; overflow:hidden; border:1px solid var(--paper-line); border-radius:18px; background:var(--paper); }
+  .aparelho.cel{ max-width:390px; height:720px; border-radius:30px; }
+  .rola{ height:100%; overflow:auto; overscroll-behavior:contain; box-sizing:border-box; padding:20px 16px 90px; }
+  .cel .p-oculta-movel{ display:none; } .cel .p-cabecalho{ display:grid; gap:12px; } .cel .p-acoes{ display:flex; flex-wrap:wrap; justify-content:flex-start; }
+  .cel :is(button,select,input:not([type=checkbox]),textarea,.g-b){ min-height:44px; font-size:16px; } .cel .roster-duas{ grid-template-columns:1fr; }
+  .item{ display:flex; gap:12px; align-items:center; justify-content:space-between; margin:0 0 10px; padding:12px 14px; border:1px solid var(--p-linha); border-radius:14px; background:var(--p-elevado); }
+  .item p, .item h3{ margin:0; } .item small{ color:var(--p-tinta-suave); } .item > button{ flex:none; width:auto; margin:0; }
+  .rola h2{ margin:0; } .bloco{ margin:18px 0 8px; font-weight:800; }
+
+  /* Camada que flutua por cima da tela do aparelho */
+  .veu{ position:absolute; inset:0; z-index:20; background:rgba(6,17,29,.45); opacity:0; pointer-events:none; transition:opacity calc(var(--mov-janela) * var(--lento)) ease; }
+  .veu.on{ opacity:1; pointer-events:auto; }
+  .flut{ box-sizing:border-box; position:absolute; z-index:30; display:flex; flex-direction:column; color:var(--p-tinta); --fundo:var(--p-elevado); --borda:var(--p-linha); }
+  .flut[hidden]{ display:none; }
+  .flut::before{ content:''; position:absolute; inset:0; z-index:-1; border:1px solid var(--borda); border-radius:inherit; background:var(--fundo); box-shadow:var(--p-sombra), 0 8px 24px color-mix(in srgb, var(--p-tinta) 14%, transparent); }
+  .flut{ border-radius:14px; }
+  .miolo{ overflow:auto; padding:1rem; display:grid; gap:.75rem; min-height:0; }
+  .miolo > *, .miolo form > *, .miolo label > select, .miolo label > input, .miolo label > textarea{ margin-bottom:0; }
+  .miolo h3{ margin:0; font-size:1.05rem; font-weight:800; } .miolo form{ display:grid; gap:.75rem; margin:0; } .miolo p{ margin:0; }
+  .miolo footer{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.6rem; padding:0; border:0; background:none; } .miolo footer button{ width:auto; margin:0; }
+  .miolo:focus{ outline:none !important; box-shadow:none !important; } .miolo .roster-agenda small{ display:block; margin-top:.4rem; } .miolo .roster-duas label > select, .miolo label > *{ margin-bottom:0 !important; }
+  .aparelho .miolo form footer button[type=submit]{ width:auto; } .cel .miolo .roster-duas{ gap:.75rem; }
+  .miolo .roster-agenda, .miolo .roster-mais{ margin:0; }
+  .menu .miolo{ padding:.3rem; gap:1px; } .menu .mi{ display:block; width:100%; margin:0; padding:.5rem .8rem; border:0; border-radius:8px; background:none; color:var(--p-tinta); font-weight:600; text-align:left; box-shadow:none; }
+  .menu .mi:is(:hover,:focus-visible){ background:color-mix(in srgb, var(--p-tinta) 8%, transparent); } .menu .mi.perigo{ color:var(--p-erro-texto, var(--p-erro)); } .menu hr{ margin:.25rem .4rem; }
+  /* balão */
+  .balao{ opacity:0; transform:scale(.8); transition:transform calc(var(--mov-balao) * var(--lento)) var(--mov-mola), opacity calc(var(--mov-balao) * var(--lento)) var(--mov-mola); }
+  .balao.on{ opacity:1; transform:none; }
+  .hoje.menu, .hoje.pessoas{ transition:none; transform:none; }
+  /* pontinha: triângulo com a borda por fora e o fundo por dentro */
+  .seta{ display:none; position:absolute; width:22px; height:11px; margin-left:-11px; background:var(--borda-seta, var(--borda)); clip-path:polygon(50% 0, 100% 100%, 0 100%); }
+  .seta::after{ content:''; position:absolute; inset:1.5px 1.5px -1px; background:var(--p-elevado); clip-path:polygon(50% 0, 100% 100%, 0 100%); }
+  .balao[data-lado=baixo] .seta{ bottom:calc(100% - 1px); } .balao[data-lado=cima] .seta{ top:calc(100% - 1px); transform:scaleY(-1); }
+  .com-ponta .balao:not(.hoje) .seta{ display:block; }
+  .vidro .flut:not(.hoje):not(.janela):not(.lateral){ --fundo:color-mix(in srgb, var(--p-elevado) 80%, transparent); }
+  .vidro .flut:not(.hoje):not(.janela):not(.lateral)::before{ -webkit-backdrop-filter:blur(24px) saturate(170%); backdrop-filter:blur(24px) saturate(170%); }
+  @media (prefers-reduced-transparency:reduce){ .vidro .flut{ --fundo:var(--p-elevado) !important; } }
+  /* janela no centro (hoje) */
+  .janela{ left:50%; top:50%; width:min(30rem, calc(100% - 32px)); max-height:calc(100% - 32px); opacity:0; transform:translate(-50%,-50%) scale(.96); transition:transform calc(var(--mov-janela) * var(--lento)) var(--mov-ease-out), opacity calc(var(--mov-janela) * var(--lento)) ease; }
+  .janela.on{ opacity:1; transform:translate(-50%,-50%); }
+  /* folha de baixo e painel do lado */
+  .folha{ left:0; right:0; bottom:0; max-height:85%; border-radius:20px 20px 0 0; transform:translateY(102%); transition:transform calc(var(--mov-janela) * var(--lento)) var(--mov-ease-out); touch-action:pan-y; }
+  .folha.on, .lateral.on{ transform:none; } .folha.puxando{ transition:none; }
+  .puxador{ display:none; flex:none; height:26px; cursor:grab; touch-action:none; } .folha .puxador{ display:block; } .puxador::after{ content:''; display:block; width:40px; height:4px; margin:11px auto; border-radius:4px; background:color-mix(in srgb, var(--p-tinta) 30%, transparent); }
+  .folha .miolo{ padding-top:0; padding-bottom:1.4rem; } .folha.menu .miolo{ padding:0 .6rem 1.2rem; }
+  .lateral{ top:0; right:0; bottom:0; width:min(400px,100%); border-radius:20px 0 0 20px; transform:translateX(102%); transition:transform calc(var(--mov-janela) * var(--lento)) var(--mov-ease-out); }
+  .toast{ position:absolute; left:50%; bottom:22px; z-index:60; transform:translateX(-50%); width:max-content; max-width:calc(100% - 40px); padding:12px 18px; border-radius:12px; background:var(--ink); color:var(--paper); font-weight:800; pointer-events:none; } .toast[hidden]{ display:none; }
+  @media (max-width:599px){ .palco{ padding:0 8px 24px; } .aparelho.cel{ max-width:none; height:min(720px, calc(100vh - 24px)); border-radius:22px; } .so-largo{ display:none !important; } .escolhas .op legend{ float:none; width:100%; margin-bottom:4px; } .op span{ padding:11px 12px; } }
+</style></head><body>
+<div class="topo">
+  <h1>Balões nos painéis da Professora e do Admin</h1>
+  <p>Só prévia, com nomes inventados. Clique nos botões da tela abaixo e compare "Hoje" com "Proposta".</p>
+  <div class="linha" id="controles">
+    <fieldset class="op"><legend>Ver</legend><label><input type="radio" name="ver" value="hoje"><span>Hoje</span></label><label><input type="radio" name="ver" value="novo" checked><span>Proposta</span></label></fieldset>
+    <fieldset class="op so-largo"><legend>Tela</legend><label><input type="radio" name="tela" value="pc" checked><span>Computador</span></label><label><input type="radio" name="tela" value="cel"><span>Celular</span></label></fieldset>
+    <fieldset class="op"><legend>Velocidade</legend><label><input type="radio" name="vel" value="1" checked><span>Normal</span></label><label><input type="radio" name="vel" value="5"><span>Câmera lenta</span></label></fieldset>
+    <fieldset class="op"><legend>Tema</legend><label><input type="radio" name="tema" value="light" checked><span>Claro</span></label><label><input type="radio" name="tema" value="dark"><span>Escuro</span></label></fieldset>
+    <fieldset class="op"><legend>Site</legend><label><input type="radio" name="curso" value="fr" checked><span>Francês</span></label><label><input type="radio" name="curso" value="zh"><span>Mandarim</span></label></fieldset>
+  </div>
+  <div class="escolhas" id="escolhas"><h2>Suas três escolhas (valem para "Proposta")</h2>
+    <fieldset class="op"><legend>Aparência</legend><label><input type="radio" name="cara" value="1" checked><span>1. Como hoje <em>(recomendo)</em></span></label><label><input type="radio" name="cara" value="2"><span>2. Com pontinha</span></label><label><input type="radio" name="cara" value="3"><span>3. Vidro e pontinha</span></label></fieldset>
+    <fieldset class="op"><legend>No celular</legend><label><input type="radio" name="mobile" value="1" checked><span>1. Balão <em>(recomendo)</em></span></label><label><input type="radio" name="mobile" value="2"><span>2. Folha que sobe</span></label><label><input type="radio" name="mobile" value="3"><span>3. Janela no centro</span></label></fieldset>
+    <fieldset class="op"><legend>"+ Novo aluno"</legend><label><input type="radio" name="novo" value="1" checked><span>1. Balão <em>(recomendo)</em></span></label><label><input type="radio" name="novo" value="2"><span>2. Painel do lado</span></label><label><input type="radio" name="novo" value="3"><span>3. Janela de hoje</span></label></fieldset>
+    <div class="resumo"><b id="resumo"></b><button type="button" id="copiar">Copiar minhas escolhas</button></div>
+  </div>
+  <div class="linha"><fieldset class="op" id="telas"><legend>Tela do painel</legend></fieldset></div>
+</div>
+<div class="palco"><div class="aparelho painel" id="ap"><div class="rola" id="rola"></div><div class="veu" id="veu"></div><div class="toast" id="toast" role="status" hidden></div></div></div>
+<script>
+(function(){
+  var $ = function(s, r){ return (r || document).querySelector(s); }, ap = $('#ap'), rola = $('#rola'), veu = $('#veu'), pilha = [], feitos = {};
+  function op(n){ return $('input[name="' + n + '"]:checked').value; }
+  function cel(){ return ap.classList.contains('cel'); }
+  function b(rotulo, chave, cls){ return '<button type="button" class="g-b ' + (cls || '') + '" data-abre="' + chave + '" aria-haspopup="true" aria-expanded="false">' + rotulo + '</button>'; }
+  var AC = 'outline secondary p-pequeno';
+  function cab(t, sub, acoes){ return '<header class="p-cabecalho"><div><h2>' + t + '</h2><span class="p-subtitulo">' + sub + '</span></div><div class="p-acoes">' + (acoes || '') + '</div></header>'; }
+  function item(t, sub, acao){ return '<div class="item"><div><h3>' + t + '</h3><small>' + sub + '</small></div>' + acao + '</div>'; }
+  function linhas(n, f){ var h = ''; for (var i = 0; i < n; i++) h += f(i); return h; }
+
+  var TELAS = {
+    Alunos: function(){ return cab('Alunos', '4 com conta · 3 ainda sem conta', b('Vincular aluno', 'vincular') + b('+ Novo aluno', 'novo')) + '<p class="bloco">Ainda sem conta</p>' + ['Aluna Um', 'Aluno Dois', 'Aluna Três', 'Aluno Quatro', 'Aluna Cinco', 'Aluno Seis'].map(function(n, i){ return item(n, i % 2 ? 'Mandarim' : 'Francês', '<div class="p-acoes">' + b('Editar ficha', 'ficha', AC) + b('Convidar', 'convite', AC) + '</div>'); }).join(''); },
+    Ficha: function(){ return cab('Aluna Um', '@aluna.um · Francês · A1, 40%', b('Editar ficha', 'ficha', 'outline') + b('Mais', 'maisficha', 'outline secondary')) + '<p class="bloco">Aulas</p>' + item('12 aulas feitas', 'Próxima: terça, 19h', '') + item('Presença', '92% nos últimos 3 meses', ''); },
+    Cartões: function(){ return cab('Cartões', 'Novo cartão e cartões enviados', '') + '<div class="item"><div><h3>Para quem</h3><small>Ninguém escolhido ainda</small></div>' + b('Escolher pessoas', 'pessoas', 'outline p-pequeno') + '</div><p class="bloco">Enviados</p>' + ['la boulangerie', 'avoir le cafard', 'faire la grasse matinée', 'un coup de main', 'il pleut des cordes', 'tout à fait', 'ça marche'].map(function(f){ return item(f, 'Aluna Um · Deck Aulas', b('Ações', 'cartao', AC)); }).join(''); },
+    Aulas: function(){ return cab('Aulas', 'Registrar e conferir', '') + '<div class="item"><div><h3>Para quem</h3><small>Quem teve a aula</small></div>' + b('Escolher alunos ou turma', 'pessoas', 'outline p-pequeno') + '</div>' + item('Google Agenda', 'Conectado · 2 aulas para conferir', b('⋯', 'google', AC)) + item('Notion', 'Conectado · atualizado hoje', b('⋯', 'notion', AC)); },
+    Materiais: function(){ return cab('Materiais', 'Enviar e acompanhar', '') + '<div class="item"><div><h3>Quem vai receber</h3><small>Ninguém escolhido ainda</small></div>' + b('Escolher pessoas', 'pessoas', 'outline p-pequeno') + '</div><p class="bloco">Enviados</p>' + ['Lista de verbos', 'Áudio da aula 8', 'Cardápio para ler', 'Mapa do metrô', 'Texto da semana'].map(function(m){ return item(m, 'Enviado para 3 pessoas', b('Ações', 'material', AC)); }).join(''); },
+    'Banco de Revisão': function(){ return cab('Banco de Revisão', 'Aluna Um · 24 itens', '') + ['se débrouiller', 'quand même', 'un truc', 'du coup', 'ça dépend', 'n’importe quoi', 'pas mal'].map(function(m){ return item(m, 'Vocabulário · aprovado', b('⋯', 'banco', AC)); }).join(''); },
+    'Admin: avisos': function(){ return cab('Notificações', 'Textos que o site envia', '') + ['Sua sequência está em risco', 'Cartões para hoje', 'Sentimos sua falta', 'Missões do dia', 'Meta da semana'].map(function(m){ return item(m, 'No site · Francês · Ativo', b('Ações', 'aviso', AC)); }).join(''); },
+    'Admin: badges': function(){ return cab('Badges', 'Esta aba não aparece no Admin hoje', '') + ['Primeira aula', 'Fundadora', 'Clube do livro'].map(function(m){ return item(m, '3 pessoas', b('Ações', 'badge', AC)); }).join(''); }
+  };
+  Object.keys(TELAS).forEach(function(n, i){ $('#telas').insertAdjacentHTML('beforeend', '<label><input type="radio" name="cena" value="' + n + '"' + (i ? '' : ' checked') + '><span>' + n + '</span></label>'); });
+
+  function mi(r, vai, perigo){ return '<button type="button" class="mi' + (perigo ? ' perigo' : '') + '" role="menuitem" data-vai="' + (vai || '') + '">' + r + '</button>'; }
+  var fim = function(ok, cancelar){ return '<footer><button type="button" class="secondary" data-fecha>' + (cancelar || 'Cancelar') + '</button><button type="submit">' + ok + '</button></footer></form>'; };
+  function form(t, corpo, ok, dica){ return '<h3>' + t + '</h3>' + (dica ? '<p class="p-subtitulo">' + dica + '</p>' : '') + '<form>' + corpo + fim(ok); }
+  var IDIOMAS = '<option>Francês</option><option>Mandarim</option><option>Português</option>';
+  var fichaCampos = function(nome, extra){ return '<label>Nome<input type="text" value="' + nome + '" autocomplete="off"></label><div class="roster-duas"><label>Idioma que estuda<select>' + IDIOMAS + '</select></label><label>Língua das explicações<select><option>Inglês</option><option>Português</option><option>Francês</option></select></label></div><fieldset class="roster-agenda"><legend>Nomes na agenda (Google Agenda e Notion)</legend><input type="text" placeholder="Acrescentar um nome e apertar Enter" aria-label="Nome na agenda"><small>Escreva como o nome aparece no título do evento ou na coluna de aluno do Notion.</small></fieldset>' + (extra || '') + '<details class="roster-mais"><summary>Mais opções (caderno e atualização automática)</summary><label>Caderno do aluno (Google Doc, opcional)<input type="text" placeholder="https://docs.google.com/document/d/..."></label><label><input type="checkbox" role="switch"> Atualizar automaticamente (a rotina da madrugada lê o caderno)</label></details>'; };
+  var CONVITE = '<h3>Convidar Aluna Nova</h3><p class="p-subtitulo">Mande este link para ele. Ele cria a conta (ou entra) e aceita o convite.</p><input readonly value="https://exemplo.com/convite" aria-label="Link do convite"><div class="p-acoes" style="justify-content:flex-start"><button type="button" data-diz="Link copiado">Copiar link</button><button type="button" class="outline" data-diz="Aqui abre a gaveta de compartilhar de hoje">Compartilhar</button></div><div class="p-alerta p-alerta--info"><span>Quando Aluna Nova aceitar, a conta se liga sozinha a esta ficha.</span></div><footer><button type="button" class="secondary" data-fecha>Fechar</button></footer>';
+  var C = {
+    vincular: ['form', function(){ return form('Vincular aluno', '<label>Idioma<select>' + IDIOMAS + '</select></label><label>Conta do aluno<select><option>@ana.teste</option><option>@bruno.teste</option></select></label><small>O vínculo vale para um curso. A mesma pessoa pode ser vinculada em outro curso depois.</small>', 'Vincular'); }],
+    novo: ['form', function(){ return '<h3>Novo aluno</h3><form data-depois="convite">' + fichaCampos('', '') + '<div class="p-alerta p-alerta--info"><span>Ao salvar, os eventos do Google Agenda e as linhas do Notion com esses nomes saem de "Para conferir" e ficam guardados até ele ter conta.</span></div><footer><button type="button" class="secondary" data-fecha>Cancelar</button><button type="button" class="outline" data-fecha data-diz="Ficha salva">Só salvar</button><button type="submit">Salvar e convidar</button></footer></form>'; }],
+    ficha: ['form', function(){ return form('Editar ficha', fichaCampos('Aluna Um', '<label>Situação<select><option>Ativo</option><option>Ex-aluno (arquivado)</option></select></label>'), 'Salvar'); }],
+    convite: ['form', function(){ return CONVITE; }],
+    mover: ['form', function(){ return form('Mover cartão', '<label>Para o Deck<select><option>Aulas</option><option>Expressões</option></select></label>', 'Mover', 'la boulangerie'); }],
+    edmaterial: ['form', function(){ return form('Editar material', '<div class="p-alerta p-alerta--info"><span>Este material foi enviado para 3 pessoas. A mudança vale para todas.</span></div><label>Título<input type="text" value="Lista de verbos"></label><label>Descrição<textarea rows="3">Leia antes da aula.</textarea></label><label>Link<input type="url" placeholder="https://..."></label>', 'Salvar'); }],
+    edaviso: ['form', function(){ return form('Editar variante', '<label>Título<input type="text" value="Cartões para hoje"></label><label>Ícone<input type="text" value="🔔"></label><label>Texto<textarea rows="3">Você tem cartões para revisar hoje.</textarea></label>', 'Salvar alterações'); }],
+    edbadge: ['form', function(){ return form('Editar badge', '<label>Nome<input type="text" value="Primeira aula"></label><div class="p-grade-2" style="gap:.75rem"><label>Ícone<input type="text" value="🎓"></label><label>Identificador<input type="text" value="primeira-aula"></label></div><label>Descrição<input type="text" value="Fez a primeira aula"></label>', 'Salvar alterações'); }],
+    pessoas: ['pessoas', function(){ return '<h3>Escolher pessoas</h3><input type="search" placeholder="Buscar aluno" aria-label="Buscar aluno"><fieldset class="p-rolagem" style="max-height:12rem;overflow:auto;margin:0">' + ['Aluna Um', 'Aluno Dois', 'Aluna Três', 'Aluno Quatro', 'Aluna Cinco', 'Aluno Seis', 'Aluna Sete', 'Aluno Oito'].map(function(n){ return '<label data-nome="' + n.toLowerCase() + '"><input type="checkbox"> ' + n + '</label>'; }).join('') + '</fieldset>'; }],
+    maisficha: ['menu', function(){ return mi('Remover vínculo', '!apagar', 1); }],
+    cartao: ['menu', function(){ return mi('Ver prévia') + mi('Editar', '!editarcartao') + mi('Mover para outro Deck', 'mover') + '<hr>' + mi('Apagar', '!apagar', 1); }],
+    material: ['menu', function(){ return mi('Editar', 'edmaterial') + '<hr>' + mi('Apagar', '!apagar', 1); }],
+    banco: ['menu', function(){ return mi('Editar') + mi('Ver prévia') + mi('Mover para outra ficha') + '<hr>' + mi('Apagar', '!apagar', 1); }],
+    google: ['menu', function(){ return mi('Atualizar a lista') + mi('Conectar de novo') + '<hr>' + mi('Desconectar', '!apagar', 1); }],
+    notion: ['menu', function(){ return mi('Mudar as colunas') + mi('Escolher outra base') + mi('Conectar de novo') + '<hr>' + mi('Desconectar', '!apagar', 1); }],
+    aviso: ['menu', function(){ return mi('Editar', 'edaviso') + mi('Desativar') + '<hr>' + mi('Apagar', '!apagar', 1); }],
+    badge: ['menu', function(){ return mi('Editar', 'edbadge') + '<hr>' + mi('Apagar', '!apagar', 1); }],
+    '!apagar': ['fixa', function(){ return '<h3>Tem certeza?</h3><p class="p-subtitulo">Não dá para desfazer. Esta janela continua no centro: ela precisa parar você antes de algo sem volta.</p><footer><button type="button" class="secondary" data-fecha>Cancelar</button><button type="button" class="p-perigo" data-fecha>Apagar</button></footer>'; }],
+    '!editarcartao': ['fixa', function(){ return '<h3>Editar cartão</h3><p class="p-subtitulo">Continua como janela: é um formulário longo, com foto e áudio, e não fecha ao tocar fora.</p><form><label>Frente<textarea rows="3">la boulangerie</textarea></label><label>Verso<textarea rows="3">a padaria</textarea></label>' + fim('Salvar'); }]
+  };
+
+  function jeito(chave){   // que peça abre agora: balao, janela, folha ou lateral
+    var tipo = C[chave][0], hoje = op('ver') === 'hoje';
+    if (tipo === 'fixa') return 'janela';
+    if (hoje) return tipo === 'form' && chave !== 'vincular' ? 'janela' : 'balao';
+    if (chave === 'novo' && op('novo') !== '1') return op('novo') === '3' ? 'janela' : cel() ? 'folha' : 'lateral';
+    if (cel() && op('mobile') === '2') return 'folha';
+    if (cel() && op('mobile') === '3' && tipo === 'form') return 'janela';
+    return 'balao';
+  }
+  function posicionar(o, medir){
+    if (o.jeito !== 'balao') return;
+    var a = ap.getBoundingClientRect(), x0 = a.left + ap.clientLeft, y0 = a.top + ap.clientTop, W = ap.clientWidth, H = ap.clientHeight, b = o.bt.getBoundingClientRect(), el = o.el, menu = C[o.chave][0] === 'menu';
+    var bx = b.left - x0, by = b.top - y0, margem = cel() ? 12 : 16, vao = op('cara') === '1' || el.classList.contains('hoje') ? 8 : 14;
+    if (medir){
+      el.style.width = menu ? '' : cel() ? (W - margem * 2) + 'px' : (o.chave === 'novo' || o.chave === 'ficha' ? '27rem' : '22rem'); el.style.minWidth = menu ? '14rem' : ''; el.style.maxHeight = '';
+      var alt = el.offsetHeight, baixo = H - (by + b.height) - vao - margem, cima = by - vao - margem;
+      o.cima = alt > baixo && cima > baixo; el.style.maxHeight = Math.max(160, o.cima ? cima : baixo) + 'px';
+      if (o.chave === 'novo' || o.chave === 'ficha' || C[o.chave][0] === 'form'){ var falta = Math.min(alt - (o.cima ? cima : baixo), by - margem); if (!o.cima && falta > 0){ rola.scrollTop += falta; return posicionar(o, rola._parou === rola.scrollTop ? false : (rola._parou = rola.scrollTop, true)); } }
+    }
+    var l = el.offsetWidth, h = el.offsetHeight, meio = bx + b.width / 2, x = Math.max(margem, Math.min(menu ? bx + b.width - l : meio - l / 2, W - margem - l)), y = o.cima ? by - vao - h : by + b.height + vao;
+    el.style.left = x + 'px'; el.style.top = y + 'px'; el.dataset.lado = o.cima ? 'cima' : 'baixo';
+    var px = Math.max(24, Math.min(meio - x, l - 24)); el.style.transformOrigin = (meio - x) + 'px ' + (o.cima ? h + vao : -vao) + 'px'; $('.seta', el).style.left = px + 'px';
+  }
+  function criar(chave){
+    if (feitos[chave]) return feitos[chave];
+    var el = document.createElement('div'); el.hidden = true; el.innerHTML = '<i class="seta"></i><div class="puxador"></div><div class="miolo"></div>'; $('.miolo', el).innerHTML = C[chave][1](); $('.miolo', el).tabIndex = -1;
+    ap.insertBefore(el, $('#toast')); el.setAttribute('role', C[chave][0] === 'menu' ? 'menu' : 'dialog'); var h = $('h3', el); if (h) el.setAttribute('aria-label', h.textContent);
+    el.addEventListener('submit', function(e){ e.preventDefault(); if (e.target.dataset.depois){ var o = pilha[pilha.length - 1]; $('.miolo', el).innerHTML = CONVITE; feitos[chave] = null; posicionar(o, true); $('button', el).focus({ preventScroll:true }); return; } diz('✓ Salvo'); fechar(); });
+    el.addEventListener('input', function(e){ if (e.target.type !== 'search') return; var q = e.target.value.toLowerCase(); el.querySelectorAll('[data-nome]').forEach(function(l){ l.hidden = l.dataset.nome.indexOf(q) < 0; l.style.display = l.hidden ? 'none' : ''; }); });
+    var p0 = null; $('.puxador', el).addEventListener('pointerdown', function(e){ p0 = e.clientY; el.classList.add('puxando'); this.setPointerCapture(e.pointerId); });
+    $('.puxador', el).addEventListener('pointermove', function(e){ if (p0 !== null) el.style.transform = 'translateY(' + Math.max(0, e.clientY - p0) + 'px)'; });
+    ['pointerup', 'pointercancel'].forEach(function(n){ $('.puxador', el).addEventListener(n, function(e){ if (p0 === null) return; var d = e.clientY - p0; p0 = null; el.classList.remove('puxando'); el.style.transform = ''; if (d > 80) fechar(); }); });
+    return feitos[chave] = el;
+  }
+  function abrir(chave, bt){
+    var el = criar(chave), o = { chave: chave, el: el, bt: bt, jeito: jeito(chave), cima: false };
+    clearTimeout(el._t); el.className = 'flut ' + o.jeito + ' ' + C[chave][0] + (op('ver') === 'hoje' && C[chave][0] !== 'form' ? ' hoje' : '') + (el.classList.contains('on') ? ' on' : '');
+    el.removeAttribute('style'); el.hidden = false; el.inert = false; bt.setAttribute('aria-expanded', 'true'); pilha.push(o); rola._parou = null; posicionar(o, true);
+    void el.offsetWidth; el.classList.add('on'); veu.classList.toggle('on', o.jeito !== 'balao');
+    var f = C[chave][0] === 'fixa' ? $('[data-fecha]', el) : C[chave][0] === 'form' && !cel() ? $('input:not([readonly]),select,button', el) : $('.mi', el) || $('.miolo', el); if (f) f.focus({ preventScroll: true });
+  }
+  function fechar(sem){
+    var o = pilha.pop(); if (!o) return; o.el.classList.remove('on'); o.el.inert = true; o.bt.setAttribute('aria-expanded', 'false'); veu.classList.remove('on'); if (!sem) o.bt.focus({ preventScroll: true });
+    var d = getComputedStyle(o.el).transitionDuration.split(',').reduce(function(m, v){ return Math.max(m, parseFloat(v) || 0); }, 0);
+    o.el._t = setTimeout(function(){ o.el.hidden = true; if (feitos[o.chave] !== o.el) o.el.remove(); }, d * 1000);
+  }
+  function diz(t){ var x = $('#toast'); x.textContent = t; x.hidden = false; clearTimeout(x._t); x._t = setTimeout(function(){ x.hidden = true; }, 2200); }
+  var dentro = false; document.addEventListener('pointerdown', function(e){ var o = pilha[pilha.length - 1]; dentro = !!o && o.el.contains(e.target); }, true);
+  ap.addEventListener('click', function(e){
+    var o = pilha[pilha.length - 1], bt = e.target.closest('[data-abre]');
+    if (bt){ var era = o && o.bt === bt; if (o) fechar(true); if (!era) abrir(bt.dataset.abre, bt); else bt.focus({ preventScroll:true }); return; }
+    if (!o) return;
+    var it = e.target.closest('.mi'); if (it){ var vai = it.dataset.vai, dono = o.bt; fechar(!!vai); if (vai) abrir(vai, dono); else diz('"' + it.textContent + '": igual a hoje'); return; }
+    var di = e.target.closest('[data-diz]'); if (di) diz('✓ ' + di.dataset.diz);
+    if (e.target.closest('[data-fecha]')) return fechar();
+    if (!o.el.contains(e.target) && !(dentro && e.detail) && o.chave !== '!editarcartao') fechar();
+  });
+  document.addEventListener('keydown', function(e){
+    var o = pilha[pilha.length - 1]; if (!o) return; if (e.key === 'Escape'){ fechar(); return; }
+    var m = Array.prototype.slice.call(o.el.querySelectorAll('.mi')), i = m.indexOf(document.activeElement); if (!m.length || ['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(e.key) < 0) return;
+    e.preventDefault(); m[e.key === 'Home' ? 0 : e.key === 'End' ? m.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + m.length) % m.length].focus();
+  });
+  rola.addEventListener('scroll', function(){ pilha.forEach(function(o){ posicionar(o, false); }); });
+  function cena(){ while (pilha.length) fechar(true); rola.innerHTML = '<div class="p-pagina">' + TELAS[op('cena')]() + '</div>'; rola.scrollTop = 0; }
+  function aplicar(e){
+    var d = document.documentElement; d.dataset.theme = op('tema'); d.dataset.curso = op('curso'); d.style.setProperty('--lento', op('vel'));
+    var n = e && e.target.name; if (n && ['ver', 'tela', 'cara', 'mobile', 'novo'].indexOf(n) >= 0) while (pilha.length) fechar(true);
+    if (n === 'mobile' && op('tela') !== 'cel' && innerWidth >= 600) $('input[name=tela][value=cel]').checked = true;
+    if (n === 'novo'){ $('input[name=cena][value=Alunos]').checked = true; } if (['cara', 'mobile', 'novo'].indexOf(n) >= 0) $('input[name=ver][value=novo]').checked = true;
+    ap.classList.toggle('cel', innerWidth < 600 || op('tela') === 'cel'); ap.classList.toggle('com-ponta', op('cara') !== '1'); ap.classList.toggle('vidro', op('cara') === '3');
+    $('#resumo').textContent = 'Aparência ' + op('cara') + ', no celular ' + op('mobile') + ', "+ Novo aluno" ' + op('novo'); if (!e || n === 'cena' || n === 'novo' || n === 'tela' || n === 'mobile') cena();
+  }
+  $('.topo').addEventListener('change', aplicar); addEventListener('resize', function(){ ap.classList.toggle('cel', innerWidth < 600 || op('tela') === 'cel'); pilha.forEach(function(o){ posicionar(o, false); }); });
+  $('#copiar').addEventListener('click', function(){ var t = 'Minhas escolhas dos balões: ' + $('#resumo').textContent + '.', eu = this; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ eu.textContent = '✓ Copiado'; }, function(){ eu.textContent = 'Não deu para copiar: escreva os números na conversa'; }); setTimeout(function(){ eu.textContent = 'Copiar minhas escolhas'; }, 2600); });
+  aplicar();
+})();
+</script></body></html>
