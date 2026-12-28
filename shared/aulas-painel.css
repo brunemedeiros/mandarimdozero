@@ -117,7 +117,8 @@
 .painel .aulas-quem-menu > summary.aulas-quem-gatilho > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .painel .aulas-quem-menu > summary.aulas-quem-gatilho::after { display: inline; content: "\2304"; color: var(--p-tinta-suave); background: none; width: auto; height: auto; transform: none; margin: 0; }
 .painel .aulas-quem-menu > summary.aulas-quem-gatilho:hover, .painel .aulas-quem-menu[open] > summary.aulas-quem-gatilho { border-color: var(--p-marca-escura); }
-.painel .aulas-quem-menu .aulas-quem-corpo { left: 0; right: 0; min-width: 0; max-height: min(70vh, 34rem); overflow-y: auto; }
+.painel .aulas-quem-menu .aulas-quem-corpo { left: 0; right: 0; min-width: 0; max-height: min(70vh, 34rem); }
+.painel .aulas-quem-menu .aulas-quem-corpo.p-folha { max-height: 85vh; }
 .painel .aulas-quem-corpo .aulas-lista { max-height: none; overflow: visible; }
 .painel .aulas-quem-rodape { display: flex; justify-content: flex-end; position: sticky; bottom: -1rem; margin: 0 -1rem -1rem; padding: .6rem 1rem; background: var(--p-elevado); border-top: 1px solid var(--p-linha); }
 .painel .aulas-quem-rodape button { width: auto; margin: 0; }

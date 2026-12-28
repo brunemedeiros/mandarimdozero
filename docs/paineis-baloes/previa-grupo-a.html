@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-curso="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Prévia do grupo A: menus da Professora e do Admin</title>
+<!-- Prévia feita com o código REAL dos menus (shared/painel/painel-ui.js e CSS). Nomes inventados. A tela do painel roda num quadro (iframe srcdoc com
+     esta mesma página), para a largura de celular valer de verdade. Arquivo único: scripts inline montados fora do repositório. -->
+<link rel="stylesheet" href="../../shared/fonts/nunito.css">
+<link rel="stylesheet" href="../../shared/painel/guia-paletas.css">
+<link rel="stylesheet" href="../../shared/painel/vendor/pico.painel.css">
+<link rel="stylesheet" href="../../shared/painel/painel-tokens.css">
+<link rel="stylesheet" href="../../shared/painel/painel-componentes.css">
+<link rel="stylesheet" href="../../shared/movimento.css">
+<link rel="stylesheet" href="../../shared/aulas-painel.css">
+<style>
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:'Nunito',sans-serif; }
+  #casca{ max-width:1200px; margin:0 auto; padding:16px; } #casca h1{ margin:0 0 4px; font-size:1.35rem; font-weight:900; } #casca p{ margin:0 0 12px; color:var(--ink-soft); }
+  .linha{ display:flex; flex-wrap:wrap; gap:8px 18px; margin-bottom:10px; } .op{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin:0; padding:0; border:0; min-width:0; } .op legend{ float:left; margin-right:6px; padding:0; font-size:13px; font-weight:800; color:var(--ink-soft); }
+  .op label{ position:relative; cursor:pointer; } .op input{ position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; } .op span{ display:block; padding:9px 12px; border:1px solid var(--paper-line); border-radius:10px; font-size:14px; font-weight:700; }
+  .op input:checked + span{ background:var(--brand-fill); border-color:var(--brand-fill); color:var(--on-brand-fill); } .op input:focus-visible + span{ outline:3px solid var(--ink-soft); outline-offset:2px; }
+  iframe{ display:block; width:100%; height:740px; margin:0 auto; border:1px solid var(--paper-line); border-radius:18px; background:var(--paper); } iframe.cel{ max-width:390px; border-radius:30px; }
+  #tela[hidden], #casca[hidden]{ display:none; } #tela .p-pagina{ padding:18px 16px 120px; max-width:1100px; margin:0 auto; }
+  .item{ display:flex; gap:12px; align-items:center; justify-content:space-between; margin:0 0 10px; padding:12px 14px; border:1px solid var(--p-linha); border-radius:14px; background:var(--p-elevado); } .item h3, .item h4{ margin:0; } .item small{ color:var(--p-tinta-suave); }
+  .item .txt{ min-width:0; } .item button{ flex:none; width:auto; margin:0; } #tela .bloco{ margin:26px 0 10px; font-size:1.2rem; }
+  @media (max-width:640px){ .so-largo{ display:none !important; } #casca{ padding:12px 8px; } iframe{ height:calc(100vh - 24px); } }
+</style></head><body>
+<div id="casca" hidden>
+  <h1>Menus com mola, pontinha e folha no celular</h1><p>Só prévia, com nomes inventados. Clique em cada "Ações", "Mais", ⋯ e "Escolher pessoas".</p>
+  <div class="linha" id="ops">
+    <fieldset class="op so-largo"><legend>Tela</legend><label><input type="radio" name="tela" value="pc" checked><span>Computador</span></label><label><input type="radio" name="tela" value="cel"><span>Celular</span></label></fieldset>
+    <fieldset class="op"><legend>Velocidade</legend><label><input type="radio" name="vel" value="1" checked><span>Normal</span></label><label><input type="radio" name="vel" value="5"><span>Câmera lenta</span></label></fieldset>
+    <fieldset class="op"><legend>Tema</legend><label><input type="radio" name="tema" value="light" checked><span>Claro</span></label><label><input type="radio" name="tema" value="dark"><span>Escuro</span></label></fieldset>
+    <fieldset class="op"><legend>Site</legend><label><input type="radio" name="curso" value="fr" checked><span>Francês</span></label><label><input type="radio" name="curso" value="zh"><span>Mandarim</span></label></fieldset>
+  </div>
+  <div id="quadro"></div>
+</div>
+<main id="tela" class="painel" hidden><div class="p-pagina" id="pag"></div></main>
+<script src="../../shared/painel/painel-ui.js"></script>
+<script>
+(function(){
+  var $ = function(s){ return document.querySelector(s); }, d = document.documentElement;
+  if (!window.TELA){   // casca: controles e o quadro com a tela
+    var html = '<!doctype html><script>window.TELA=1<\/script>' + d.outerHTML, f = document.createElement('iframe'); f.title = 'Painel de exemplo'; f.srcdoc = html; $('#quadro').appendChild(f); $('#casca').hidden = false;
+    var v = function(n){ return $('input[name="' + n + '"]:checked').value; };
+    var aplicar = function(){ var i = f.contentDocument && f.contentDocument.documentElement; f.className = v('tela') === 'cel' ? 'cel' : ''; [d, i].forEach(function(x){ if (!x) return; x.dataset.theme = v('tema'); x.dataset.curso = v('curso'); }); if (i){ var l = +v('vel'); i.style.setProperty('--mov-balao', 440 * l + 'ms'); i.style.setProperty('--mov-janela', 300 * l + 'ms'); } };
+    $('#ops').addEventListener('change', aplicar); f.addEventListener('load', aplicar); return;
+  }
+  function menu(rot, itens, risco){ return '<details class="p-menu" data-alinhar="fim"><summary role="button" class="outline secondary p-pequeno"' + (rot === '⋯' ? ' aria-label="Mais ações"' : '') + '>' + rot + '</summary><div class="p-menu-lista" role="menu">' + itens.map(function(i){ return '<button type="button" class="p-menu-item" role="menuitem">' + i + '</button>'; }).join('') + (itens.length ? '<div class="p-menu-sep" role="separator"></div>' : '') + '<button type="button" class="p-menu-item p-menu-item--perigo" role="menuitem">' + risco + '</button></div></details>'; }
+  var NOMES = ['Aluna Um', 'Aluno Dois', 'Aluna Três', 'Aluno Quatro', 'Aluna Cinco', 'Aluno Seis', 'Aluna Sete'];
+  function nomes(){ return NOMES.map(function(n){ return '<label data-nome="' + n.toLowerCase() + '"><input type="checkbox" value="' + n + '"> ' + n + ' <small>Francês</small></label>'; }).join(''); }
+  function pessoas(){ return '<details class="p-popover" style="margin:0"><summary role="button" class="outline p-pequeno">Escolher pessoas</summary><div class="p-popover-corpo"><small>Escolha uma pessoa, ou várias.</small><input type="search" placeholder="Buscar por nome" aria-label="Buscar por nome"><fieldset class="p-rolagem" style="max-height:12rem;overflow:auto">' + nomes() + '</fieldset></div></details>'; }
+  function item(t, s, a){ return '<div class="item"><div class="txt"><h4>' + t + '</h4><small>' + s + '</small></div>' + a + '</div>'; }
+  function b(t){ return '<h3 class="bloco">' + t + '</h3>'; }
+  $('#pag').innerHTML = b('Alunos') + '<div class="item"><div class="txt"><h4>Vincular aluno</h4><small>Já no ar; ganha a pontinha e a folha</small></div><button type="button" data-abrir-balao="bv" aria-haspopup="dialog" aria-expanded="false">Vincular aluno</button><div id="bv" class="p-popover-corpo p-balao-form" role="dialog" aria-label="Vincular aluno" hidden><h3>Vincular aluno</h3><form onsubmit="return false"><label>Idioma<select><option>Francês</option><option>Mandarim</option></select></label><label>Conta do aluno<select data-p-busca><option value="" disabled selected>Escolha uma conta</option>' + NOMES.concat('Aluno Oito', 'Aluna Nove', 'Aluno Dez', 'Aluna Onze', 'Aluno Doze').map(function(n){ return '<option>' + n + '</option>'; }).join('') + '</select></label><small>O vínculo vale para um curso.</small><footer><button type="button" class="secondary" data-fechar-balao>Cancelar</button><button type="button" data-fechar-balao>Vincular</button></footer></form></div></div>'
+    + item('Ficha da Aluna Um', 'Francês · A1', menu('Mais', [], 'Remover vínculo'))
+    + b('Cartões') + item('Para quem <span data-quem></span>', 'Quem recebe o cartão', pessoas()) + ['la boulangerie', 'avoir le cafard', 'ça marche'].map(function(x){ return item(x, 'Aluna Um · Deck Aulas', menu('Ações', ['Visualizar', 'Editar', 'Mover para outro Deck'], 'Apagar')); }).join('')
+    + b('Aulas') + '<details class="p-popover aulas-quem-menu" data-largura="botao" data-titulo="Para quem" style="margin-bottom:12px"><summary role="button" class="aulas-quem-gatilho"><span>Escolher alunos ou turma</span></summary><div class="p-popover-corpo aulas-quem-corpo"><div class="p-rola"><input type="search" data-foco-inicial placeholder="Buscar por nome" aria-label="Buscar por nome"><div class="aulas-lista">' + NOMES.map(function(n){ return '<label class="aulas-opcao" data-nome="' + n.toLowerCase() + '"><input type="checkbox"><span>' + n + '</span></label>'; }).join('') + '</div></div><div class="aulas-quem-rodape"><button type="button" class="p-pequeno" data-fechar-menu>Pronto</button></div></div></details>'
+    + item('Google Agenda', 'Conectado', menu('⋯', ['Atualizar lista de agendas', 'Conectar de novo'], 'Desconectar')) + item('Notion', 'Conectado', menu('⋯', ['Mudar as colunas', 'Escolher outra base', 'Conectar de novo'], 'Desconectar'))
+    + b('Materiais') + item('Quem vai receber', 'Quem recebe o material', pessoas()) + item('Lista de verbos', 'Enviado para 3 pessoas', menu('Ações', ['Editar'], 'Apagar'))
+    + b('Banco de Revisão') + item('se débrouiller', 'Vocabulário', menu('⋯', ['Editar', 'Visualizar', 'Mover'], 'Apagar')) + b('Admin') + item('Cartões para hoje', 'Aviso no site', menu('Ações', ['Editar', 'Desativar'], 'Apagar'));
+  document.addEventListener('input', function(e){ if (e.target.type !== 'search') return; var q = e.target.value.toLowerCase(); e.target.closest('.p-popover-corpo').querySelectorAll('[data-nome]').forEach(function(l){ l.style.display = l.dataset.nome.indexOf(q) < 0 ? 'none' : ''; }); });
+  document.addEventListener('click', function(e){ var i = e.target.closest('.p-menu-item'); if (i) PainelUI.toast({ titulo: '"' + i.textContent + '"', detalhe: 'No site, faz o mesmo de hoje.', duracao: 2200 }); });
+  $('#tela').hidden = false; PainelUI.aplicarBuscas(document);
+})();
+</script></body></html>
