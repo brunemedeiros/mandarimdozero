@@ -406,3 +406,11 @@ Peça `.p-balao-form` (`p-balao` já era a bolha de conversa), `PainelUI.fecharB
 nunca fica atrás da barra de baixo. O bloco em volta vira a referência de posição (`position:relative`), porque a animação de entrada da tela mudava a referência no meio.
 Testes: `tests/painel-ds/test_balao.js` (Chromium e WebKit) e `tests/painel-alunos/test_playwright.js`. Do Design System da autora entram direto só movimento e balão;
 aparência (vidro, pontinha, folha no celular, cores) é opção: mostrar ao lado de outras duas antes de aplicar.
+
+## 2026-12-28: grupo A dos balões (menus de ações e de escolher pessoas dos painéis)
+
+Escolhas da autora: aparência 2 (fundo cheio com pontinha), celular 2 (folha que sobe de baixo), "+ Novo aluno" 1 (balão, na próxima leva). Sem janela de novidades.
+A peça é uma só (`shared/painel/painel-ui.js`, `details.p-menu` e `details.p-popover`, menos o calendário): ao abrir, a lista vai para a camada de cima do navegador
+(Popover API), então a tabela de Cartões não a corta e a folha passa por cima da barra de baixo. No computador, mola de 80% a 100% e pontinha no meio do botão; até 600 px,
+folha em 300 ms, com puxador (arrastar, tocar fora ou "Fechar"). Se a altura não basta, encolhe só a lista de nomes. "Vincular aluno" ganhou a pontinha e a folha.
+Navegador sem Popover API abre como antes. Testes: `tests/painel-ds/test_balao.js` (Chromium; WebKit com `PLAYWRIGHT_BROWSERS_PATH`) e as suítes de cada painel.

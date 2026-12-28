@@ -26,7 +26,7 @@ async function abrirCartoes(opts){
     await p.waitForSelector('[data-tcc="pagina"]');
     const cards = () => p.evaluate(() => window.__cards.map(c => ({ id: c.id, s: c.student_id, deck: c.deck_id, st: c.status, rev: c.revision, front: c.front, back: c.back_trans, tags: c.tags })));
     const linhas = () => p.$$eval('[data-cards-lista] tbody tr', trs => trs.map(tr => tr.innerText.replace(/\s+/g, ' ').trim()));
-    const abrirPicker = async () => { if (!(await p.evaluate(() => document.querySelector('[data-cards-pane="criar"] details.p-popover').open))) await p.click('[data-cards-pane="criar"] details.p-popover > summary'); };
+    const abrirPicker = async () => { await p.waitForFunction(() => { const m = document.querySelector('[data-cards-pane="criar"] details.p-popover')._menu; return !(m && m.saindo); }); if (!(await p.evaluate(() => document.querySelector('[data-cards-pane="criar"] details.p-popover').open))) await p.click('[data-cards-pane="criar"] details.p-popover > summary'); };
     const marcar = async (sid) => { await abrirPicker(); await p.check(`[data-student-checkbox][value="${sid}"]`); };
 
     // ---- quadro e abas ----

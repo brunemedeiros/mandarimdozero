@@ -152,6 +152,7 @@
   --pico-dropdown-color: var(--p-tinta);
   --pico-dropdown-hover-background-color: var(--p-linha);
 
+  --p-veu: rgba(6, 17, 29, .45); /* fundo escurecido atrás da folha do celular */
   --pico-modal-overlay-background-color: color-mix(in srgb, var(--p-bg) 78%, transparent);
   --pico-progress-background-color: var(--p-linha);
   --pico-progress-color: var(--p-marca-escura);
