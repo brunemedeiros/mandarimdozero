@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # 156: confirmação da ligação do Google Agenda / Notion pela sessão logada.
 # 1) peças puras e código (Node); 2) migration no Postgres LOCAL (banco aulas94 de tests/aulas-presenca/run.sh, com 117 e 128).
 set -e

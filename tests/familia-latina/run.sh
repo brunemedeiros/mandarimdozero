@@ -1,4 +1,5 @@
 #!/bin/sh
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # Família latina (shared/core/familias/): paridade com o fr/app.js + exemplos reais do pt e do fr.
 cd "$(dirname "$0")/../.." || exit 1
 fail=0

@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # Postgres LOCAL (nunca produção): banco até 080 + 086 + 102 (amigos em dupla).
 # Uso: bash tests/amigos-dupla/run.sh
 set -e

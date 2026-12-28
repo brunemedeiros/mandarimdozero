@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # Postgres LOCAL (nunca produção): schema mínimo (auth/storage stubs) + migration 073 + test_073.sql.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT="$HERE/../.."

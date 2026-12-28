@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # 166 (links da aula) -- Postgres LOCAL: banco com as migrations até 165 (as que dependem de cron/vault falham e são puladas) + 165 duas vezes.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT="$HERE/../.."; MIG="$ROOT/shared/supabase_migrations"

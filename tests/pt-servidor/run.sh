@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # E6 mínima do português no servidor (migration 105). Postgres LOCAL (nunca Staging/produção), cluster em /tmp/pg:54329.
 # Banco até 080 + 086 + 102 + 104; o test_105.sql aplica a 105 DENTRO de uma transação (duas vezes) e termina em ROLLBACK.
 # Depois roda o teste Node do cron/cliente. Uso: bash tests/pt-servidor/run.sh

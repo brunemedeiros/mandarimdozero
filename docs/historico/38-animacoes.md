@@ -257,6 +257,10 @@ nas seis famílias que você recomendou". Tudo grátis; só visual, sem janela d
   sobra depois da troca, cópia sem classe nem marcação, página sem ficar mais larga durante a troca, "menos movimento", fr, zh e pt em 375,
   430 e 1280 px): 202/202. `tests/animacoes/test_tres_telas.js` atualizado
   (as verificações da troca Lista | Calendário agora conferem a peça comum: destaque, cópia que sai e calendário que entra): 185/185.
+- **Publicado pelo PR #747** (2026-12-24): `campos-estado` verde, publicação do GitHub verde e site ao vivo conferido (`shared/movimento.js`
+  com `movDestaqueDeslizar`, `movCopiaDesenhada` e `movVigiarBarraDaLicao`; `shared/movimento.css` com `mov-barra-cheia` e `mov-destaque-menu`;
+  `mural.js` e `my-flashcards.js` novos; GIFs `abas` e `barra-licao` no ar). Regressão antes de mesclar: painel-professora 943/943,
+  analytics 174/174, banco-revisao 1110/1110, os 12 testes de `tests/animacoes/` verdes.
 
 ## Décima leva: cadastro, Aulas da aluna e sugestões de amigos (2026-12-19)
 

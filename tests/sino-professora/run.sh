@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # 108 (sino da professora) -- Postgres LOCAL (nunca produção): banco com 001..087 + 102 + 104, avisos ANTIGOS gravados
 # antes da 108 (para provar a migração dos antigos), depois a 108 duas vezes (idempotente) e o teste em transação
 # com ROLLBACK. Uso: bash tests/sino-professora/run.sh
