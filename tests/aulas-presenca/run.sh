@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # 094 (Presença, Competências, aula de turma) -- Postgres LOCAL (nunca produção): banco com 001..092 + 094 (duas vezes:
 # idempotente) e o teste. Cluster em /tmp/pg:54329 (ver tests/perfil-privado/run.sh).
 set -e

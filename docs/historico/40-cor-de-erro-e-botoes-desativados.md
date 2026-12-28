@@ -321,3 +321,20 @@ Conjugação 332/344, Módulos e níveis 86/91.
 - Mudança: esses dois já rodam no lote com `timeout 600` (`docs/rotina-bateria-semanal/tarefa.txt`, passo 2), e a tarefa agendada
   `trig_01DwzMF8pwB5srrdCMQ6UQC5` recebeu o mesmo texto no mesmo dia. Custo: alguns minutos a mais na rodada. A autora pediu só o de
   Desafios; o `test_desafios_css.js` entrou junto porque estourou pelo mesmo motivo na mesma rodada.
+
+## Bateria semanal de 2026-12-27: 4 testes desatualizados consertados e falha escondida passa a aparecer (2026-12-28, pedido da autora)
+
+- Rodada de 27/12: 387 arquivos, 381 passaram, 4 falharam (todos testes desatualizados, nada no site), 2 pulados; os dois de paridade de
+  Desafios passaram de primeira no lote com os 600 s.
+- Consertos (só nos testes):
+  - `tests/planos-permissoes/test_playwright.js`: o cartão do jogo é `.cg-game-card` desde a reforma da lista de jogos (novembro); 105/105.
+  - `tests/recomecar-curso/test_unit.js`: a página simulada ganhou `setAttribute` (o menu "Mais" marca `aria-expanded` desde 29/11); 30/30.
+  - `tests/k8/run.sh` e `tests/perfil-privado/run.sh`: aplicam a `169_public_note_native_portugues` antes do `test_media_independence`
+    (que cobra o resultado dela desde 04/12); 48/48 nos dois.
+- Proteções novas:
+  - `tests/avisa-falha.sh`, ligado na 2ª linha dos 36 `tests/*/run.sh`: se a saída tem `FALHA`/`FALHOU`, `RESULTADO N/M` com N diferente
+    de M ou `falhou=N`, o run.sh termina com erro. Antes, `k8` e `perfil-privado` mostravam a falha no meio do texto e terminavam "certo".
+    Prova: o `k8` sem a 169 terminou com 1 e o aviso mostrou a linha. Os 36 rodados com o aviso ligado: todos verdes, nenhum alarme falso.
+  - `tests/banco-local.sh`: o banco de teste nasce em `C.UTF-8` (em `C`, `lower('É')` não muda e os testes de Deck público acusavam 8
+    falhas que não existem: `k8` passou de 64/72 para 72/72). Um banco antigo em `C` é recriado sozinho.
+  - Guarda `node tests/avisa-falha/test_run_sh.js` (12/12): todo run.sh liga o aviso e o aviso se comporta como descrito.

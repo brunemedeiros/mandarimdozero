@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # Etapa 3b (080) -- Postgres LOCAL (nunca produção): banco com 001..079 + 080 (duas vezes: idempotente),
 # roda o teste da 080 e as suítes que dependem de perfis (amigos 073/074). Cluster em /tmp/pg:54329.
 set -e
@@ -21,6 +22,8 @@ echo "--- 165 (selos dados à mão seguem a privacidade do perfil; aplicada duas
 $P perfilpriv -f "$MIG/165_badge_grants_private_read.sql" >/dev/null && $P perfilpriv -f "$MIG/165_badge_grants_private_read.sql" >/dev/null
 psql -h /tmp/pg -p 54329 -U pguser perfilpriv -q -At -f "$HERE/test_165.sql" 2>&1 | grep -v '^\s*$'
 echo "--- Deck público com a 080 ---"
+# 169 (2026-12-04, português com idioma estudado 'pt'): o test_media_independence cobra o resultado dela (bateria de 2026-12-27).
+$P perfilpriv -f "$MIG/169_public_note_native_portugues.sql" >/dev/null 2>&1 || { echo "FALHA ao aplicar 169"; exit 1; }
 for t in test_public_deck test_media_independence test_hardening test_071 test_duplicates test_duplicates_hjk; do
   psql -h /tmp/pg -p 54329 -U pguser perfilpriv -q -f "$ROOT/tests/fase-public-deck/$t.sql" 2>&1 | grep -E "RESULTADO|FALHA"
 done

@@ -17,6 +17,9 @@ Procedimento de teste no navegador: skill `teste-navegador`. Para rodar regress�
 - Teste com mais de uma parte (um `run.sh` que imprime vários resultados, ex.: `RESULTADO 137` e `RESULTADO 145`): relatar o número de CADA parte,
   nunca só a última linha, e procurar `FALHA`/`falhou` na saída inteira (pedido da autora, 2026-12-10, depois do P-106).
 - Ao mudar comportamento de propósito, atualizar o teste antigo e dizer qual e por quê.
+- **Todo `tests/<tema>/run.sh` liga `tests/avisa-falha.sh` na 2ª linha** (bateria de 2026-12-27: `k8` e `perfil-privado` imprimiam
+  `FALHA|...` e `RESULTADO 47/48` e terminavam com 0): com `FALHA`/`FALHOU`, `RESULTADO N/M` diferente ou `falhou=N`, o run.sh termina com 1.
+  O banco local nasce em `C.UTF-8` (`tests/banco-local.sh`; em `C`, `lower('É')` não muda e dá falha falsa). Guarda: `node tests/avisa-falha/test_run_sh.js`.
 - **Campo novo no progresso salvo da aluna** (pedido da autora, 2026-12-12; o `studyGoal.blocker` deixou 4 testes vermelhos de 10/12 a 12/12
   sem ninguém ver): quem acrescenta, renomeia ou tira um campo do estado salvo (`STATE`/`progress.data`, ex.: `studyGoal`, `reminders`,
   `studySettings`) roda NO MESMO PR os testes "antes x depois" de `tests/paridade-sites/` (`test_desafios`, `test_ditados`, `test_conjugacao`,
