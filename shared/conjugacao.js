@@ -392,6 +392,9 @@ function pickConjVerb(verb){
   input.value = '';
   renderConjSearchList();
   renderConjPicked();
+  // O chip do verbo escolhido cai com um carimbo (movimento.js/.css; autora, 2026-12-28).
+  const chips = document.querySelectorAll('#conj-picked .conj-chip');
+  if (typeof movClasseUmaVez === 'function') movClasseUmaVez(chips[chips.length - 1], 'mov-chip-novo');
   input.focus();
 }
 
@@ -725,19 +728,27 @@ function renderConjPracticeStep(){
     CONJ_STATE.totalFields += activeCount;
     if (earnedXP > 0){ addXP(earnedXP); CONJ_STATE.xp = (CONJ_STATE.xp || 0) + earnedXP; }
     renderConjPracticeStep();
+    if (typeof movConjCorrigiu === 'function') movConjCorrigiu(contentEl); // as correções aparecem uma de cada vez
     document.getElementById('conj-next-verb-btn')?.focus();
   });
+  // Verbo anterior/seguinte: o verbo novo e a grade entram deslizando do lado para onde a pessoa foi (movimento.js).
+  const deslizarVerbo = (lado) => {
+    if (typeof movDeslizarNoQuadro !== 'function' || CONJ_STATE.verbIndex >= CONJ_STATE.verbQueue.length) return;
+    movDeslizarNoQuadro([contentEl.querySelector('.conj-verb-nav'), contentEl.querySelector('.conj-tense-grid')], lado, contentEl);
+  };
 
   document.getElementById('conj-prev-verb-btn').addEventListener('click', () => {
     if (CONJ_STATE.verbIndex > 0){
       CONJ_STATE.verbIndex -= 1;
       renderConjPracticeStep();
+      deslizarVerbo('esq');
     }
   });
 
   document.getElementById('conj-next-verb-btn').addEventListener('click', () => {
     CONJ_STATE.verbIndex += 1;
     renderConjPracticeStep();
+    deslizarVerbo('dir');
   });
 
   // Foca o primeiro campo ativo e vazio, pra já poder digitar direto.

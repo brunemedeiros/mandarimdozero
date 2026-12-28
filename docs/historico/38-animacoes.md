@@ -48,7 +48,7 @@ Números = itens da lista entregue à dona.
 
 ## Não feito
 - 4 (barras de progresso por escala em vez de largura): 6 pontos do código e testes, sem ganho visível. Recomendação: deixar.
-- De propósito sem animação: sidebar, pulso no nó atual do mapa, acordeões, troca de tema.
+- De propósito sem animação: sidebar, pulso no nó atual do mapa, acordeões, troca de tema. Exceção aprovada em 2026-12-28: o + / − dos grupos da tabela de Decks (ver a leva de 2026-12-28 no fim).
 
 Prévia (privada): https://claude.ai/artifact/VWz2PXPd3Z1VVaGu2muVYw
 
@@ -421,9 +421,41 @@ Navegador sem Popover API abre como antes. Testes: `tests/painel-ds/test_balao.j
 
 ## 2026-12-28: grupo B, 1ª leva ("+ Novo aluno", "Editar", "Editar ficha" e "Convidar")
 
-Prévia aprovada pela autora, com "Cancelar limpa". As quatro janelas viraram balão preso ao botão (folha no celular); "Salvar e convidar" troca o conteúdo do mesmo
+Prévia aprovada pela autora, com "Cancelar limpa". Código real visto e aprovado por ela em 2026-12-28. As quatro janelas viraram balão preso ao botão (folha no celular); "Salvar e convidar" troca o conteúdo do mesmo
 balão pelo link. Tocar fora, Esc ou puxar a folha guarda um rascunho por ficha, só do que mudou, até recarregar a página; Cancelar e Salvar apagam. O Cancelar do
 "Vincular aluno" passou a limpar também. Continua janela só a ficha aberta pelo atalho do Banco sem botão na tela (turma). Gravações no banco iguais.
 Peça comum: `PainelUI.abrirBalao/balaoAberto/acertarBalao`, `p-balao-form--largo` + `p-balao-corpo` (só o miolo rola, com esmaecido e linha quando há mais), janela por cima não fecha o balão,
 balão segue o botão quando a lista é redesenhada. A marca @prof.brune do canto some enquanto um balão está aberto (passava por cima do botão de salvar).
 Testes: `tests/painel-alunos/test_ficha_em_balao.js` (`MOTOR=webkit` para o motor do Safari) e `test_roster_playwright.js`.
+
+## 2026-12-28: Decks, Conjugação e Ditados (as 9 da prévia aprovadas)
+
+Prévia "animação em Decks, Conjugação e Ditados" (artifact privado, código de verdade do site, com GIFs). Decisão da autora: "Aprovo todas as 9",
+inclusive a exceção do + / − dos Decks à regra "acordeões sem animação". Tudo grátis; só visual, sem janela de novidades nem artigo.
+
+- **D1, abrir um Deck e voltar**: o Deck entra da direita e a tabela volta pela esquerda (64 px, 0,3 s, como Lista | Calendário); o título e a barra
+  de cima ficam parados. Recortado no próprio quadro (`movDeslizarNoQuadro`), para a página nunca ficar mais larga que a tela.
+- **D2, + / − de um grupo**: o sinal gira (`mov-gira-abre`/`mov-gira-fecha`), os subdecks descem em cascata (`.mov-cartao`) e as linhas que já estavam
+  deslizam até o lugar novo; ao fechar, as linhas de baixo sobem deslizando. Diferença da prévia: as linhas que somem não esmaecem, porque a tabela
+  é desenhada de novo na hora (o estado muda no mesmo instante, para teclado e leitor de tela) e esconder com atraso deixaria linhas "fantasmas".
+  `movDecksGrupo` em `shared/movimento.js`.
+- **D3, Deck novo**: a linha dele desce no lugar com a luz da marca (`mov-item-novo-luz`, a mesma de "Meus cartões") e as outras deslizam.
+- **C1, verbo escolhido**: o chip cai com um carimbo (`mov-chip-novo`, o mesmo `mov-check-carimbo` do ✓).
+- **C2, Verificar**: cada campo corrigido aparece um depois do outro (`--mov-correcao-passo`, 70 ms), o ✓/✕ carimba e a forma certa desce. Sem tremidinha.
+  `movConjCorrigiu`.
+- **C3, verbo seguinte/anterior**: o verbo e a grade entram do lado para onde a pessoa foi; no último verbo, o resultado abre normal.
+- **T1, lista de ditados**: cartões em cascata na 1ª visita (`movCascataPrimeiraVez('ditados', ...)`).
+- **T2, tocando**: três barrinhas no botão Pausar (`movEqualizador`, escondidas do leitor de tela, `--mov-eq` 0,9 s) e a barra de progresso anda lisa
+  (`.mov-tocando` no player). Pausar e terminar tiram as duas.
+- **T3, velocidade**: só o destaque desliza, pela peça dos menus de abas, numa família nova `MOV_DESTAQUE_SO` (`.dictation-speed-controls`): botões
+  de escolha que não trocam conteúdo.
+- `movListaAntes`/`movListaDepois` aceitam uma função como chave (as linhas de Decks usam `data-deck-row`, e a linha "+ Criar Deck" vira `criar`).
+- "Menos movimento" desliga tudo. Tokens novos no `:root` de `shared/movimento.css`: `--mov-correcao-passo`, `--mov-eq`.
+- Testes: `tests/animacoes/test_decks_conj_ditados.js` (novo, 205/205 no Chromium e no WebKit; iPhone SE, 16 Pro Max e computador, Decks no fr e no zh,
+  "menos movimento", sem rolagem de lado). `tests/paridade-sites/test_ditados.js` passou a tirar as barrinhas do botão nos dois lados (807/807).
+- Guia do Design System (Movimento): três peças novas com demonstração ao vivo e GIF (`shared/painel/movimento-gifs/decks`, `conjugacao` e
+  `ditados-player`, gravados por `scripts/movimento-gifs.js`); a peça "Menus de abas" cita `MOV_DESTAQUE_SO`. Design System da marca (artifact,
+  `project/movimento-e-resposta.md`): linha nova na tabela "Durações e curvas" para botões de escolha que não trocam conteúdo.
+- `tests/paridade-sites/test_ditados_motor.js` travava 30 s no ✕ do player (a janela do 🔥 abria por cima desde 2026-12-26): começa com o dia já contado,
+  como `test_conjugacao_motor.js` (41/41).
+

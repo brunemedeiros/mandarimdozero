@@ -64,7 +64,7 @@ Movimento: cresce do botão, de 80% a 100%, com uma mola leve (440 ms); com "red
 **Decidido em 2026-12-28: Aparência 2, celular 2, "+ Novo aluno" 1.** Grupo A aprovado e publicado em 2026-12-28 (prévia do código real:
 `docs/paineis-baloes/previa-grupo-a.html`); depois vem o grupo B, começando pelo "+ Novo aluno"
 (prévia aprovada em 2026-12-28: `docs/paineis-baloes/previa-novo-aluno.html`; "Cancelar" limpa). "+ Novo aluno", "Editar", "Editar ficha" e
-"Convidar" feitos na branch, com o código real para ela ver em `docs/paineis-baloes/previa-ficha-e-convite.html`; publicar só com o "aprovado".
+"Convidar" com o código real vistos em `docs/paineis-baloes/previa-ficha-e-convite.html` e aprovados para publicar em 2026-12-28.
 
 | Escolha | 1 | 2 | 3 |
 |---|---|---|---|

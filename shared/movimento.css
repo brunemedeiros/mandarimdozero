@@ -596,3 +596,43 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
 .mov-destaque{ position:absolute; left:0; top:0; z-index:0; pointer-events:none; box-sizing:border-box; }
 .mov-destaque-menu > :not(.mov-destaque){ position:relative; z-index:1; background-color:transparent !important; background-image:none !important;
   transition:none !important; }
+
+/* ==========================================================================
+   Decks, Conjugação e Ditados (autora, 2026-12-28; prévia "animação em Decks, Conjugação e Ditados", as 9 aprovadas,
+   com a exceção do + dos Decks à regra "acordeões sem animação"). JS em movimento.js (movDeslizarNoQuadro, movDecksGrupo,
+   movConjCorrigiu, movEqualizador, MOV_DESTAQUE_SO). Só visual: sem janela de novidades. Registro: docs/historico/38-animacoes.md.
+   ========================================================================== */
+:root{
+  --mov-correcao-passo: 70ms;   /* Conjugação: espera entre uma correção e a próxima ao Verificar */
+  --mov-eq: 900ms;              /* Ditados: uma volta das barrinhas do botão enquanto o áudio toca */
+}
+/* D2. O + de um grupo de Decks gira até virar − (e o − volta a +). Os subdecks que aparecem usam .mov-cartao. */
+.deck-table-toggle.mov-gira-abre{ animation: mov-gira-abre var(--mov-revelar) var(--mov-curva-entrar); }
+.deck-table-toggle.mov-gira-fecha{ animation: mov-gira-fecha var(--mov-revelar) var(--mov-curva-entrar); }
+@keyframes mov-gira-abre{ from{ rotate:-90deg; } }
+@keyframes mov-gira-fecha{ from{ rotate:90deg; } }
+/* C1. Verbo escolhido: o chip cai com um carimbo. */
+.conj-chip.mov-chip-novo{ animation: mov-check-carimbo var(--mov-revelar-janela) var(--mov-curva-entrar) both; }
+/* C2. Verificar: cada resposta aparece uma depois da outra (--mov-i), o ✓/~/✕ carimba e a forma certa desce. Sem tremidinha. */
+.conj-tense-grid.mov-corrigindo .conj-answer-view{ animation: mov-resposta-aparece var(--mov-revelar) var(--mov-curva-entrar) both;
+  animation-delay: calc(var(--mov-i, 0) * var(--mov-correcao-passo)); }
+.conj-tense-grid.mov-corrigindo .conj-ic{ animation: mov-check-carimbo var(--mov-revelar-janela) var(--mov-curva-entrar) both;
+  animation-delay: calc(var(--mov-i, 0) * var(--mov-correcao-passo) + var(--mov-menu)); }
+.conj-tense-grid.mov-corrigindo .expected{ animation: mov-desce var(--mov-revelar) var(--mov-curva-entrar) both;
+  animation-delay: calc(var(--mov-i, 0) * var(--mov-correcao-passo) + var(--mov-toque)); }
+@keyframes mov-resposta-aparece{ from{ opacity:.35; scale:.97; } }
+/* T2. Ditado tocando: três barrinhas dançam no botão e a barra de progresso anda lisa entre um aviso de tempo e outro. */
+.mov-eq{ display:inline-flex; gap:2px; align-items:flex-end; height:12px; margin-left:8px; vertical-align:middle; }
+.mov-eq > i{ display:block; width:3px; height:12px; border-radius:2px; background:currentColor; transform-origin:bottom;
+  animation: mov-eq var(--mov-eq) ease-in-out infinite; }
+.mov-eq > i:nth-child(2){ animation-delay: calc(var(--mov-eq) / -3); }
+.mov-eq > i:nth-child(3){ animation-delay: calc(var(--mov-eq) / -1.5); }
+@keyframes mov-eq{ 0%, 100%{ scale:1 .3; } 25%{ scale:1 1; } 50%{ scale:1 .5; } 75%{ scale:1 .9; } }
+.dictation-audio-player.mov-tocando .dictation-progress-fill{ transition: width var(--mov-revelar) linear; }
+.dictation-audio-player.mov-tocando .dictation-progress-handle{ transition: left var(--mov-revelar) linear; }
+@media (prefers-reduced-motion: reduce){
+  .deck-table-toggle.mov-gira-abre, .deck-table-toggle.mov-gira-fecha, .conj-chip.mov-chip-novo,
+  .conj-tense-grid.mov-corrigindo .conj-answer-view, .conj-tense-grid.mov-corrigindo .conj-ic, .conj-tense-grid.mov-corrigindo .expected{ animation:none !important; }
+  .mov-eq{ display:none; }
+  .dictation-audio-player.mov-tocando .dictation-progress-fill, .dictation-audio-player.mov-tocando .dictation-progress-handle{ transition:none; }
+}
