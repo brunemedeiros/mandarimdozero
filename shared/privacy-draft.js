@@ -43,6 +43,10 @@ const PRIVACY_DRAFT = {
  ],
  [
   "li",
+  "Registro diário da meta: para cada curso e cada dia, quais lições contaram para a sua meta, se a revisão do dia conta como feita, a maior meta escolhida naquele dia e o horário da última atualização. Guardamos também a última semana completa que o site comemorou com você em cada curso e o horário em que isso foi registrado. Usamos esses dados para mostrar a sua semana e a meta de hoje na aba Metas, comemorar a semana completa e estimar quando você termina o seu plano. Esse registro não vai para o Google Analytics. Se você estudar sem internet, o que ainda não foi enviado fica no seu aparelho só por um tempo, à espera da conexão. Quando o site sincroniza, essa cópia temporária é apagada do aparelho."
+ ],
+ [
+  "li",
   "Vida social no site: amizades e convites, cutucadas, parabéns, missões em dupla, posição no ranking e, no Mural, os textos e arquivos que você enviar."
  ],
  [
@@ -135,6 +139,10 @@ const PRIVACY_DRAFT = {
  ],
  [
   "p",
+  "Sobre as suas lições e a sua meta: a professora vê quantas lições você fez em cada dia, porque esse número faz parte do seu progresso de estudo. O registro diário da meta (seção 2.1) é separado do progresso, e o site não dá à professora acesso a ele."
+ ],
+ [
+  "p",
   "A professora usa essas informações para escolher o que revisar nas aulas e que dever de casa passar. Quando o vínculo termina, ela deixa de ver novas respostas suas. [CONFIRMAR: o que ela continua vendo do histórico depois do fim do vínculo]"
  ],
  [
@@ -186,12 +194,20 @@ const PRIVACY_DRAFT = {
   "Os dados ficam enquanto a conta existir. Quem é aluna ou usuária pode excluir a própria conta em Configurações, na aba Geral (função em teste): isso apaga o progresso, os cartões, os registros que a professora tem sobre ela (aulas, cartões e itens do Banco de Revisão), as fotos e os arquivos. Pedidos de ajuda enviados antes ficam sem o e-mail e sem a captura de tela. Contas de professora e de administradora ainda não podem ser excluídas por conta própria. Fora isso, o site só apaga uma coisa sozinho: o que você digitou ao errar um cartão da professora some depois de 180 dias (a marcação de certo ou errado continua). [CONFIRMAR: prazos por tipo de dado, exclusão de contas de professora e o que a lei exige guardar]"
  ],
  [
+  "p",
+  "O registro diário da meta não tem prazo automático: fica guardado enquanto a conta existir. Se você recomeçar um curso, os dias de antes deixam de aparecer na aba Metas, mas não são apagados: continuam guardados. Se você excluir a conta, o registro é apagado do banco de dados do site junto com ela. [CONFIRMAR: se existem cópias de segurança do banco de dados, por quanto tempo elas guardam dados já apagados e se guardar o registro da meta enquanto a conta existir é adequado]"
+ ],
+ [
   "h",
   "8. Seus direitos"
  ],
  [
   "p",
   "Pela LGPD, você pode pedir: confirmação de que tratamos seus dados, acesso a eles, correção, anonimização ou exclusão, portabilidade, informação sobre com quem compartilhamos e a revogação de consentimento. Escreva para contato@profbrune.com.br. Você também pode ajustar o perfil público ou privado e as notificações nas Configurações."
+ ],
+ [
+  "p",
+  "Esses direitos valem também para o registro diário da meta. Ainda não existe um botão no site para pedir só esse registro, mas isso não limita os seus direitos: escreva para o mesmo endereço. [CONFIRMAR com o advogado: como atendemos esse pedido e em quanto tempo]"
  ],
  [
   "h",
@@ -248,6 +264,13 @@ const PRIVACY_DRAFT = {
      "Tabela de progresso no Supabase",
      "Você; a professora vinculada vê o resumo e os cartões dela",
      "Enquanto a conta existir"
+    ],
+    [
+     "Registro diário da meta (lições que contaram, revisão, maior meta do dia, última semana completa comemorada e horário da última atualização)",
+     "Quando você estuda, revisa ou troca a meta",
+     "Banco de dados do site, no Supabase; sem internet, uma cópia temporária no seu aparelho até sincronizar",
+     "Você; quem administra o banco de dados tem acesso técnico. A professora não tem acesso",
+     "Enquanto a conta existir; recomeçar o curso não apaga [CONFIRMAR: cópias de segurança]"
     ],
     [
      "Estatísticas de uso",
@@ -401,6 +424,10 @@ const PRIVACY_DRAFT = {
  [
   "li",
   "Estatísticas de uso com tipo de aparelho e identificador de sessão: base legal e aviso sobre o armazenamento local do navegador."
+ ],
+ [
+  "li",
+  "Registro diário da meta (no ar desde 26/12/2026): base legal; se guardar enquanto a conta existir é adequado; se existem cópias de segurança e por quanto tempo; como atender pedidos de cópia, correção ou exclusão só desse registro. Recomeçar o curso não apaga os dias anteriores, só deixa de mostrar: avaliar se isso basta."
  ],
  [
   "li",
