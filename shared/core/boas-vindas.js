@@ -122,6 +122,8 @@ function renderWelcomeCardA(u, contentEl, nextBtn){
   // Acessibilidade: o foco vai para o título (leitor de tela anuncia o cartão).
   const h = contentEl.querySelector('#bv-a-title');
   if (h) try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); }
+  // A foto carimba e o resto sobe, só quando o cartão aparece (repintura não anima de novo; prévia 4A, 2026-12-29).
+  if (first && typeof movRecado === 'function') movRecado(contentEl.querySelector('.bv-a'));
 }
 
 // "Começar a lição →" no cartão A: segue para a 1ª palavra. Devolve true se tratou o clique.

@@ -53,6 +53,9 @@ function speedOptionText(btn){
   return Array.from(btn.childNodes).filter(n => n !== hint && !(n.contains && n.contains(hint))).map(n => n.textContent).join('');
 }
 
+// Pausa antes da pergunta seguinte da Revisão rápida (autora, 2026-12-29): no erro a pessoa precisa de mais tempo para ver a
+// resposta certa (1,2 s); no acerto continua 0,7 s.
+const SPEED_PAUSA_ACERTO = 700, SPEED_PAUSA_ERRO = 1200;
 function answerSpeedQuestion(isCorrect, el, chosenIdx){
   if (SPEED_STATE.answered) return;
   // A3: sessão já encerrada (a aluna saiu) nunca grava nota.
@@ -111,7 +114,7 @@ function answerSpeedQuestion(isCorrect, el, chosenIdx){
     SPEED_STATE.advanceHandle = null;
     if (!SPEED_STATE.active || SPEED_STATE.session !== session) return;
     renderSpeedReview();
-  }, 700);
+  }, isCorrect ? SPEED_PAUSA_ACERTO : SPEED_PAUSA_ERRO);
 }
 
 function onMatchTileClick(btn){
@@ -282,6 +285,8 @@ function renderLessonCompleteScreen(u, lesson, { challengesBefore, xpEarned, sco
   // Etapa 6: na 1ª lição do curso o bloco "Recado da Prof. Brune" já explica o XP; os avisos "+N XP" dos últimos
   // exercícios saem da tela para não ficarem por cima do título.
   if (welcomeB){ const layer = document.getElementById('toast-layer'); if (layer) layer.querySelectorAll('.toast').forEach(el => el.remove()); }
+  // Recado da Prof. Brune na tela de conclusão: a foto carimba e o resto sobe (shared/movimento.js; prévia 4A, 2026-12-29).
+  if (welcomeB && typeof movRecado === 'function') movRecado(contentEl.querySelector('.bv-b'));
 
   if (!trackHistory){
     nextBtn.textContent = t('common.continueArrow');

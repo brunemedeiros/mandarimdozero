@@ -226,7 +226,7 @@ function notionReviewHTML(){
   const segBtn = (key, label) => lists[key].length ? `<button type="button" data-notion-tab="${key}" aria-pressed="${tab === key}">${label}</button>` : '';
   return `<section class="notion-revisao" aria-label="${escapeHTML(t('panel.notion.reviewTitle'))}">
     <div class="notion-revisao-topo">
-      <div class="p-seg" role="toolbar" aria-label="${escapeHTML(t('panel.notion.reviewTitle'))}">
+      <div class="p-seg" data-abas role="toolbar" aria-label="${escapeHTML(t('panel.notion.reviewTitle'))}">
         ${segBtn('approval', t('panel.notion.tabApproval', { n: lists.approval.length }))}${segBtn('review', t('panel.notion.tabReview', { n: lists.review.length }))}${segBtn('no_account', t('panel.notion.tabWaiting', { n: lists.no_account.length }))}
       </div>
       ${tab === 'approval' ? `<button type="button" class="p-pequeno" data-notion-approve-all>${t('panel.notion.approveAll', { n: list.length })}</button>` : ''}

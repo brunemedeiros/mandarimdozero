@@ -125,6 +125,7 @@ window.I18N_CATALOG['pt-BR'] = {
   'courses.confirm.p3': 'Sua sequência de dias e suas conquistas continuam as mesmas.',
   'courses.confirm.stay': 'Continuar estudando',
   'courses.confirm.go': 'Ir para {course}',
+  'courses.switching': 'Indo para o {lang}…', // tela na cor do curso ao trocar (troca-curso.js); {lang} já vem em minúsculo
   'courses.confirm.newTitle': 'Pronto para uma nova jornada?',
   'courses.confirm.backTitle': 'Voltar para {course}?',
   'courses.confirm.newIntro': 'Você está prestes a começar o curso:',

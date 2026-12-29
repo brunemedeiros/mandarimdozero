@@ -317,6 +317,7 @@ function renderReviewViewInner(){
 
 function renderSpeedReview(){
   const el = document.getElementById('speed-review-content');
+  if (typeof movSomeGuardar === 'function') movSomeGuardar(el.querySelector(':scope > .speed-prompt') ? el : null, SPEED_STATE.index); // Some e sobe
   clearKeyboardOptions(); // telas sem pergunta (vazia, fim, game over) não têm atalhos; a pergunta religa os seus abaixo
 
   // Projeto "Reorganização da experiência de revisão e prática": Speed
@@ -441,6 +442,7 @@ function renderSpeedReview(){
     </div>
   `;
 
+  if (typeof movSomeChegar === 'function') movSomeChegar(el, SPEED_STATE.index, ':scope > .speed-prompt, :scope > .speed-options');
   if (typeof movPlacarRapido === 'function') movPlacarRapido(el, SPEED_STATE); // placar pula, coração perdido apaga (movimento.js)
 
   el.querySelectorAll('.speed-option').forEach(btn => {
@@ -676,6 +678,9 @@ function renderExerciseStep(){
   stopExerciseAudio();
   clearKeyboardOptions();
   const contentEl = document.getElementById('step-content');
+  // Some e sobe (shared/movimento.js): a pergunta respondida sai e a nova sobe; só quando a posição na fila mudou.
+  const movChave = () => [STEP_STATE.currentStep, STEP_STATE.checkpointPhase, STEP_STATE.exerciseIndex, STEP_STATE.exerciseList.length].join(':');
+  if (typeof movSomeGuardar === 'function') movSomeGuardar(contentEl.querySelector(':scope > .exercise-wrap'), movChave());
   const nextBtn = document.getElementById('step-next-btn');
   const total = STEP_STATE.exerciseList.length;
 
@@ -736,4 +741,5 @@ function renderExerciseStep(){
   } else {
     renderMultipleChoiceExercise(ex, contentEl, nextBtn, total);
   }
+  if (typeof movSomeChegar === 'function') movSomeChegar(contentEl.querySelector(':scope > .exercise-wrap'), movChave());
 }

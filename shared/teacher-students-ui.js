@@ -398,7 +398,7 @@ function tsuFichaHTML(st, canRemove){
       ${tsuClassesBlockHTML(st, link)}<article data-bloco-criados><header><h3>${tsuEsc(t('students.block.created'))}</h3></header>${tsuCreatedHTML(st.metrics, name, st.bare)}</article>${tsuDecksBlockHTML(st)}</div></div>`;
   }
   const switcher = langs.length > 1
-    ? `<div class="p-seg" role="toolbar" aria-label="${tsuEsc(t('students.lang.switch.aria'))}">${langs.map(l => `<button type="button" data-ficha-idioma="${tsuEsc(l.key)}" aria-pressed="${lang && l.key === lang.key ? 'true' : 'false'}">${tsuLangLabel(l.key)}</button>`).join('')}</div>` : '';
+    ? `<div class="p-seg" data-abas role="toolbar" aria-label="${tsuEsc(t('students.lang.switch.aria'))}">${langs.map(l => `<button type="button" data-ficha-idioma="${tsuEsc(l.key)}" aria-pressed="${lang && l.key === lang.key ? 'true' : 'false'}">${tsuLangLabel(l.key)}</button>`).join('')}</div>` : '';
   const note = !langs.some(l => l.key === link.language_app_key) && langs.length
     ? `<div class="p-alerta p-alerta--info"><span>${tsuEsc(t('students.otherSite', { lang: linkedLabel.replace(/<[^>]*>/g, ''), others: langs.map(l => tsuLangLabel(l.key)).join(', ') }))}</span></div>` : '';
   if (!lang){

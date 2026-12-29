@@ -116,10 +116,23 @@ paths:
 - **Botão desativado** (decisão da autora, 2026-11-27): cinza sólido `var(--disabled-fill)` + texto `var(--on-disabled-fill)`, nunca
   transparência. Botão que só depende de marcar uma caixinha fica LIGADO e, ao tocar, explica o que falta e marca a caixinha em vermelho;
   ação sem volta (Excluir conta, Recomeçar) fica desativada com uma linha `.btn-motivo` embaixo. Texto de erro: `--error-red-text`. `docs/historico/40-*`.
-- **Menus de abas** (autora, 2026-12-24, opção B): o destaque desliza e o conteúdo troca por uma peça única de `shared/movimento.js`, por
-  delegação, nos menus `.deck-topbar`, `.leaderboard-tabs`, `.conj-modes`, `.p-abas`, `.rb-tabs` e `.side-ranking-tabs` (aba escolhida = `.is-active`,
-  `.active`, `aria-selected`, `aria-current` ou `aria-pressed`). Menu novo de abas usa uma dessas classes e nunca anima a troca por conta própria;
-  família nova entra em `MOV_ABAS_MENUS`; botões de escolha que não trocam conteúdo (velocidade do ditado) entram em `MOV_DESTAQUE_SO` (só o destaque desliza). Guarda: `tests/animacoes/test_mural_cartoes_abas.js`; peça e GIF no guia do Design System (Movimento).
+- **Menus de abas** (autora, 2026-12-24, opção B; padrão de TODO menu de abas desde 2026-12-29): o destaque desliza e o conteúdo desliza junto por uma peça única
+  de `shared/movimento.js`, por delegação, nos menus de `MOV_ABAS_MENUS` (`.deck-topbar`, `.leaderboard-tabs`, `.conj-modes`, `.p-abas`, `.rb-tabs`, `.rb-modes`,
+  `.side-ranking-tabs`, `.cfg-abas`, `.trail-view-toggle`, `.gcal-tabs`, `.aov-janela` e qualquer menu com `data-abas`; aba escolhida = `.is-active`, `.active`,
+  `aria-selected`, `aria-current` ou `aria-pressed`). Menu novo de abas usa uma dessas classes ou `data-abas` e nunca anima a troca por conta própria. Botões que só
+  filtram ou escolhem sem trocar a vista (velocidade do ditado, `.p-seg`, filtros dos Desafios e do Banco, "Eu falo...") ficam em `MOV_DESTAQUE_SO` (só o destaque);
+  se um menu cair nas duas listas, `MOV_ABAS_MENUS` vale. Barra de baixo e abas do topo (`MOV_TELA_MENUS`): o destaque e a TELA deslizam. Menu lateral fica de
+  fora (outra conversa decide). Guarda: `tests/animacoes/test_mural_cartoes_abas.js` e `tests/animacoes/test_some_sobe_tela_troca.js`; peça e GIF no guia do Design System (Movimento).
+- **Passar para a próxima pergunta = "some e sobe"** (autora, 2026-12-29; lição, Ponto de verificação, Hanzi, Revisão rápida): `movSomeGuardar(tela, chave)` no começo
+  do desenho e `movSomeChegar(tela, chave, partes)` no fim (`shared/movimento.js`). Quem avança a fila antes de desenhar não precisa fazer nada: a chave do desenho de
+  antes fica no elemento (`data-mov-some`). Exercício novo que passa de pergunta usa essas duas, nunca animação própria. Revisão rápida: 0,7 s depois do acerto, 1,2 s
+  depois do erro (`SPEED_PAUSA_*`).
+- **Troca de curso pela bandeira** (autora, 2026-12-29): tela na cor do curso de destino com frase curta no idioma do site de destino (`courses.switching`),
+  `shared/troca-curso.js` + `.css`, ligados logo depois do `anti-moldura.js` em cada `index.html` (precisa estar antes do resto, para cobrir a página nova antes
+  do 1º desenho). Site novo liga os dois e ganha a cor em `--troca-curso-<curso>` e no mapa `CORES` do JS.
+- **Animação de filtro (CSS `filter`)** nunca passa por `filter:none` num `@keyframes`: use a função neutra (`grayscale(0)`, `saturate(1)`) e dê o filtro em todos
+  os quadros, inclusive 0% e 100%. `none -> grayscale(1)` derruba a página no WebKit (o motor do Safari), achado em 2026-12-29 no coração da Revisão rápida.
+  Guarda: `tests/animacoes/test_filtro_webkit.js` (a parte do WebKit com `MOTOR=webkit`).
 - Enter dentro de campo de resposta pertence ao campo (não aciona o atalho global de "Continuar").
 - Todo botão que avança depois da resposta precisa de `id` e de entrar em `findEnterAdvanceTarget` (`shared/core/licao-base.js`), senão o Enter para ali;
   campo travado depois de responder: `blur()` antes de `disabled = true`. Guarda: `tests/teclado-licao/` (2026-12-26).

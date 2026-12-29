@@ -56,6 +56,11 @@ const DEMOS = [
   { nome: 'desafios', alvo: '#mov-desafios-demo', dur: 3000, antes: 300, depois: 1000, acao: () => document.getElementById('mov-desafios-de-novo').click() },
   { nome: 'conjugacao-busca', alvo: '#mov-conjbusca-demo', dur: 2600, antes: 300, depois: 1000, acao: () => document.getElementById('mov-conjbusca-de-novo').click() },
   { nome: 'metas', alvo: '#mov-metas-demo', dur: 2000, antes: 300, depois: 1200, acao: () => document.getElementById('mov-metas-de-novo').click() },
+  // Some e sobe, barra de baixo, troca de curso e recado (2026-12-29)
+  { nome: 'some-e-sobe', alvo: '#mov-somesobe-demo', dur: 3900, antes: 300, depois: 1000, acao: () => document.getElementById('mov-somesobe-de-novo').click() },
+  { nome: 'barra-de-baixo', alvo: '#mov-barrabaixo-demo', dur: 2800, antes: 300, depois: 1000, acao: () => document.getElementById('mov-barrabaixo-de-novo').click() },
+  { nome: 'troca-de-curso', alvo: '#mov-troca-demo', dur: 2800, antes: 300, depois: 1000, acao: () => document.getElementById('mov-troca-de-novo').click() },
+  { nome: 'recado', alvo: '#mov-recado-demo', dur: 1400, antes: 300, depois: 1200, acao: () => document.getElementById('mov-recado-de-novo').click() },
 ];
 // Só alguns: SO=ranking,sino node scripts/movimento-gifs.js
 const SO = (process.env.SO || '').split(',').filter(Boolean);

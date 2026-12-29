@@ -2101,6 +2101,9 @@ function renderHanziStudyStep(){
   const lesson = currentHanziLesson();
   const contentEl = document.getElementById('hanzi-study-content');
   const nextBtn = document.getElementById('hanzi-next-btn');
+  // Some e sobe (shared/movimento.js): o cartão anterior sai e o novo sobe; só quando a posição na lição mudou.
+  const S = HANZI_STUDY_STATE, movChave = () => [S.phase, S.charIndex, S.charSubPhase, S.testIndex].join(':');
+  if (typeof movSomeGuardar === 'function') movSomeGuardar(contentEl.querySelector('.hanzi-study-card'), movChave());
 
   renderHanziProgress();
 
@@ -2114,6 +2117,7 @@ function renderHanziStudyStep(){
   } else {
     renderHanziTestStep(contentEl, nextBtn);
   }
+  if (typeof movSomeChegar === 'function') movSomeChegar(contentEl.querySelector('.hanzi-study-card'), movChave());
 }
 
 // ---------- Sub-fase: Ver o caractere ----------

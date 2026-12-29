@@ -697,6 +697,7 @@ function renderExamQuestion(contentEl, ex, index, total, prefix, onScore, onNext
 function renderCheckpointQuizStep(){
   stopExerciseAudio();
   const contentEl = document.getElementById('step-content');
+  if (typeof movSomeGuardar === 'function') movSomeGuardar(contentEl.querySelector(':scope > .gram-exercise') ? contentEl : null, CHECKPOINT_STATE.index); // Some e sobe
   const nextBtn = document.getElementById('step-next-btn');
   const module = trailModules().find(m => m.id === CHECKPOINT_STATE.moduleId);
   const total = CHECKPOINT_STATE.queue.length;
@@ -726,6 +727,7 @@ function renderCheckpointQuizStep(){
   renderExamQuestion(contentEl, ex, CHECKPOINT_STATE.index, total, 'checkpoint',
     (score) => { CHECKPOINT_STATE.score += score; },
     () => { CHECKPOINT_STATE.index += 1; renderCheckpointQuizStep(); });
+  if (typeof movSomeChegar === 'function') movSomeChegar(contentEl, CHECKPOINT_STATE.index);
 }
 
 // ---------- Teste de Nível (prova final, cobre o nível inteiro) ----------
