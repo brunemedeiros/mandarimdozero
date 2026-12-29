@@ -11,7 +11,10 @@ name: Guarda do progresso salvo
 # Desde 2026-12-28 (pedido da autora, depois da bateria semanal de 27/12) também roda:
 #   - tests/avisa-falha/test_run_sh.js: vermelho se um tests/<tema>/run.sh não liga o tests/avisa-falha.sh na 2ª linha
 #     (sem ele, o run.sh imprime FALHA e termina "certo"; conserto: pôr na 2ª linha source "$(dirname "$0")/../avisa-falha.sh").
-# Os quatro passos rodam sempre, mesmo que um anterior falhe, e o nome do passo vermelho diz qual dos quatro foi.
+# Desde 2026-12-29 (pedido da autora: título de janela transparente por cima do conteúdo) também roda:
+#   - tests/css-comum/test_fixo_sem_fundo.js: vermelho se uma barra que fica fixa na rolagem (position:sticky) está com fundo
+#     transparente (conserto: cor cheia, a mesma da janela; o teste diz o arquivo e a linha).
+# Os cinco passos rodam sempre, mesmo que um anterior falhe, e o nome do passo vermelho diz qual dos cinco foi.
 # Só lê o repositório: não publica nada, não usa segredo, não toca no Supabase. Grátis (repositório público).
 on:
   pull_request:
@@ -52,3 +55,6 @@ jobs:
       - name: Roteiros de teste avisam quando a saída tem FALHA (avisa-falha)
         if: ${{ !cancelled() }}
         run: node tests/avisa-falha/test_run_sh.js
+      - name: Barra fixa na rolagem com fundo cheio (título de janela não fica transparente)
+        if: ${{ !cancelled() }}
+        run: node tests/css-comum/test_fixo_sem_fundo.js

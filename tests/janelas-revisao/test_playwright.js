@@ -160,6 +160,11 @@ const parse = (c) => { let m = c.match(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?
   m = c.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], m[3] === undefined ? 1 : m[3]]; };
 const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
 const ratio = (linha, fundo) => { const l = parse(linha), f = parse(fundo); const mix = [0, 1, 2].map(i => l[i] * l[3] + f[i] * (1 - l[3])); const x = lum(mix), y = lum(f); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+// O cabeçalho da janela fica fixo na rolagem: fundo cheio, senão o conteúdo aparece por baixo do título (2026-12-29).
+// Guarda do CSS inteiro: tests/css-comum/test_fixo_sem_fundo.js.
+const cabecalhos = (page) => page.evaluate(() => [...document.querySelectorAll('.app-modal .app-modal-header')]
+  .filter(h => getComputedStyle(h).position === 'sticky').map(h => ({ janela: h.closest('.app-modal').className + ' / ' + h.textContent.trim().slice(0, 30), fundo: getComputedStyle(h).backgroundColor })));
+const semFundoCheio = (lista) => lista.filter(h => parse(h.fundo)[3] < 1);
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const port = server.address().port;
@@ -178,6 +183,8 @@ const ratio = (linha, fundo) => { const l = parse(linha), f = parse(fundo); cons
     // A janela entra crescendo de 96% para 100% em 0,24 s (animações, 2026-11-25): mede o tamanho final, não o do meio da entrada.
     const x = await page.evaluate(() => { document.querySelectorAll('.app-modal-overlay, .app-modal').forEach(el => el.getAnimations().forEach(a => a.finish())); const b = document.querySelector('.review-settings-modal .app-modal-close').getBoundingClientRect(); return [b.width, b.height]; });
     check(L + ': X com área de toque ' + (mobile ? '44px' : 'normal') + ' ' + x, mobile ? (x[0] >= 44 && x[1] >= 44) : x[0] >= 32);
+    const cabConf = await cabecalhos(page); // pega também todas as janelas fixas da página, abertas ou não
+    check(L + ': cabeçalho de todas as janelas com fundo cheio (Configurar aberta)', cabConf.length > 10 && semFundoCheio(cabConf).length === 0, semFundoCheio(cabConf));
     await page.evaluate(() => closeReviewSettingsModal());
     // Adicionar
     await page.evaluate(() => openDeckDetail(9004));
@@ -190,6 +197,12 @@ const ratio = (linha, fundo) => { const l = parse(linha), f = parse(fundo); cons
     check(L + ': campo sem a ficha pautada e com borda', add.pauta === 'none' && add.borda === 'solid', add);
     check(L + ': Criar cartão em pílula', parseFloat(add.criar) >= 20, add);
     check(L + ': sem rolagem para o lado', add.over <= 0, add);
+    // Rola a janela: o título continua no topo e com fundo cheio, com os campos passando por baixo.
+    await page.click('#add-card-modal [data-field-add]');
+    const rol = await page.evaluate(() => { const m = document.querySelector('#add-card-modal .app-modal'); m.scrollTop = 220; const h = m.querySelector('.app-modal-header');
+      return { rolou: m.scrollTop, topo: Math.round(h.getBoundingClientRect().top - m.getBoundingClientRect().top), fundo: getComputedStyle(h).backgroundColor, janela: getComputedStyle(m).backgroundColor }; });
+    check(L + ': título de Adicionar cobre os campos ao rolar', rol.rolou > 100 && rol.topo <= 2 && parse(rol.fundo)[3] === 1 && rol.fundo === rol.janela, rol);
+    if (process.env.SHOT_DIR) await shot(page, `adicionar-rolado-${lang}-${theme}-${mobile || 'pc'}`);
     await page.evaluate(() => document.querySelector('#add-card-modal [data-add-card-close]').click());
     await page.evaluate(() => switchTab('review'));
     // Painel
@@ -206,6 +219,8 @@ const ratio = (linha, fundo) => { const l = parse(linha), f = parse(fundo); cons
     await page.evaluate(() => { switchTab('review'); document.querySelector('#review-deck-topbar-home .deck-more-menu').open = true; document.querySelector('#review-deck-topbar-home [data-deck-export]').click(); });
     await page.waitForFunction(() => { const m = document.getElementById('my-flashcards-export-modal'); return m && getComputedStyle(m).display !== 'none'; });
     check(L + ': Exportar no painel', await page.evaluate(() => document.querySelector('#my-flashcards-export-modal .app-modal').classList.contains('painel')));
+    const cabExp = await cabecalhos(page);
+    check(L + ': cabeçalho de Exportar com fundo cheio', semFundoCheio(cabExp).length === 0, semFundoCheio(cabExp));
     check(L + ': sem erros na página', errors.length === 0, errors);
     await ctx.close();
   }

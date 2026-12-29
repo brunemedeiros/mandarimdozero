@@ -373,7 +373,8 @@
    valendo para o que não é redesenhado aqui. */
 /* Janela */
 .app-modal.deck-window.painel{ background:var(--p-elevado); color:var(--p-tinta); border:1px solid var(--p-linha); border-radius:var(--p-raio); box-shadow:var(--p-sombra), 0 16px 48px color-mix(in srgb, var(--p-tinta) 18%, transparent); font-family:var(--font-body); }
-.deck-window.painel :is(.app-modal-header, .deck-panel-head){ background:transparent; border-bottom:1px solid var(--p-linha); padding:1rem 1.25rem; gap:.75rem; }
+/* O cabeçalho fica fixo na rolagem (.app-modal-header é sticky): fundo cheio, nunca transparente (guarda: tests/css-comum/test_fixo_sem_fundo.js). */
+.deck-window.painel :is(.app-modal-header, .deck-panel-head){ background:var(--p-elevado); border-bottom:1px solid var(--p-linha); padding:1rem 1.25rem; gap:.75rem; }
 .deck-window.painel :is(.app-modal-header, .deck-panel-head) h3{ margin:0; font-size:1.1rem; font-weight:800; color:var(--p-tinta); }
 .deck-window.painel .app-modal-body{ padding:1.1rem 1.25rem 1.25rem; }
 /* Fechar: X discreto, como o rel=prev do Pico */

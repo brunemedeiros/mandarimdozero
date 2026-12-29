@@ -29,11 +29,12 @@ Procedimento de teste no navegador: skill `teste-navegador`. Para rodar regress�
   `node tests/paridade-sites/test_campos_estado.js` falha dizendo o NOME do campo novo ou removido; roda sozinha em todo PR no GitHub
   (`.github/workflows/guarda-campos-estado.yml`, "Guarda do progresso salvo"; desde 2026-12-15 a `main` só aceita PR com ela verde, ver `CLAUDE.md`).
   Registro: `docs/historico/40-*`.
-- **A verificação obrigatória `campos-estado` tem 4 passos** (desde 2026-12-24, P-208; o 4º desde 2026-12-28): além dos campos do progresso salvo, roda
+- **A verificação obrigatória `campos-estado` tem 5 passos** (desde 2026-12-24, P-208; o 4º desde 2026-12-28; o 5º desde 2026-12-29): além dos campos do progresso salvo, roda
   `tests/css-comum/test_sem_repeticao.js` (CSS igual de 30+ linhas no fr e no zh: levar para `shared/`) e `tests/pt-sem-trilha/test_gerador.js`
   (mudou o `fr/index.html` e não gerou o `pt/index.html`: `python3 scripts/gerar-pt-index.py` e `node scripts/csp-atualizar.js`) e
-  `tests/avisa-falha/test_run_sh.js` (um `tests/<tema>/run.sh` sem o `avisa-falha.sh` na 2ª linha). O nome do passo vermelho no GitHub
-  diz qual foi; os quatro rodam mesmo que um falhe.
+  `tests/avisa-falha/test_run_sh.js` (um `tests/<tema>/run.sh` sem o `avisa-falha.sh` na 2ª linha) e
+  `tests/css-comum/test_fixo_sem_fundo.js` (barra fixa na rolagem com fundo transparente). O nome do passo vermelho no GitHub
+  diz qual foi; os cinco rodam mesmo que um falhe.
 - **Janela da sequência (🔥) só abre quando a aluna SAI da tela de resultado** da 1ª atividade do dia (desde 2026-12-26, `maybeShowStreakCelebration`,
   `shared/core/gamificacao.js`): teste que segue clicando depois de um resultado (jogo, Revisão, Conjugação, Desafio, Ditado) e sai dele vai ver a janela
   na tela seguinte. Ou espera a janela (`waitForFunction`, 3 s) e fecha pelo `#streak-modal-continue-btn`, ou começa com o dia já contado

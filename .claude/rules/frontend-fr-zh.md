@@ -5,6 +5,7 @@ paths:
   - "pt/**"
   - "index.html"
   - "shared/*.js"
+  - "shared/*.css"
 ---
 
 # Front-end fr/zh/pt (app.js, index.html, CSS)
@@ -22,6 +23,8 @@ paths:
   `--error-red`/`--jade` usa `--on-vivid`. Cor nova vira token definido nos 3 blocos de tema (`:root`,
   `@media (prefers-color-scheme: dark)` com `:root:not([data-theme="light"])`, e `:root[data-theme="dark"]`).
 - Toda cor de fundo nova: screenshot Playwright em fr claro, fr escuro, zh claro, zh escuro, pt claro, pt escuro (skill `teste-navegador`).
+- **Barra fixa na rolagem (`position:sticky`, ex.: `.app-modal-header`) tem sempre fundo cheio** (2026-12-29; já deu errado em Editar perfil e em
+  Adicionar cartão): a cor da própria janela (`var(--p-elevado)` no painel, `var(--paper)` fora), nunca `transparent`. Guarda: `tests/css-comum/test_fixo_sem_fundo.js`.
 - Alvos de toque >= 44px no celular (só em `@media`), sem rolagem horizontal em 375px (iPhone SE de 2022, a tela mais estreita testada).
 - Texto vindo de usuário/autor: sempre `escapeHTML()` (escapa aspas; usado em atributos também).
 - URL de mídia de cartão (imagem/áudio) no HTML: sempre `safeMediaUrl()`/`flashcardImageHTML()` (`shared/core/midia-segura.js`), nunca crua. Guarda: `tests/revisao-seguranca/`.
