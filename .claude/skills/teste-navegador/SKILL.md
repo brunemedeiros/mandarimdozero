@@ -29,8 +29,9 @@ Toda mudança visual roda no **Chromium e no WebKit**. O WebKit não substitui o
 
 - **Instalar quando necessário** (a sessão é temporária, então o WebKit some quando a conversa acaba):
   `bash .claude/skills/teste-navegador/instalar-webkit.sh <pasta-temporária>`. O script instala numa pasta
-  separada, nunca em `/opt/pw-browsers` (onde está o Chromium, que continua sendo o padrão), instala as bibliotecas
-  do sistema e abre uma página de prova. A última linha diz `WEBKIT OK <pasta>` ou `WEBKIT INDISPONIVEL: <motivo>`.
+  separada, nunca em `/opt/pw-browsers` (onde está o Chromium, que continua sendo o padrão), abre uma página de prova
+  e, se ela não abrir, instala as bibliotecas do sistema e tenta de novo (2026-12-29: antes ele pulava as bibliotecas
+  quando o WebKit já estava baixado). A última linha diz `WEBKIT OK <pasta>` ou `WEBKIT INDISPONIVEL: <motivo>`.
 - **Rodar**: os testes importam `{ chromium }`. Fazer uma cópia temporária ao lado do original trocando
   `{ chromium }` por `{ webkit: chromium }` (por exemplo `wk_<teste>.js`, na mesma pasta, para os caminhos
   relativos continuarem valendo) e rodar com `PLAYWRIGHT_BROWSERS_PATH=<pasta> NODE_PATH=/opt/node-tools/node_modules`.
