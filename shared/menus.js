@@ -1,7 +1,7 @@
 /* Menus suspensos do app (fr, zh e os próximos sites): o que todo menu feito à mão precisa e se repetia em cada peça.
    Regras: .claude/rules/menus-suspensos.md. Auditoria: docs/auditoria-menus-suspensos.md.
    - MenusSuspensos.setas(e, itens): ↑ ↓ Home End andam entre os itens visíveis (volta ao começo no fim). Devolve true se tratou a tecla.
-   - MenusSuspensos.abrirAcima(caixa, gatilho, lista): se a lista não cabe embaixo e cabe em cima, marca data-abre="acima" na caixa
+   - MenusSuspensos.abrirAcima(caixa, gatilho, lista): se a lista não cabe embaixo (até a barra fixa de baixo do celular) e cabe em cima, marca data-abre="acima" na caixa
      (o CSS de cada menu decide como abrir para cima); senão tira a marca. Chamar logo depois de mostrar a lista.
    Só existe window.MenusSuspensos (sem let/const global, ver .claude/rules/frontend-fr-zh.md). */
 (function(){
@@ -23,12 +23,22 @@
     lista[prox].focus();
     return true;
   }
+  // Fim da tela para um menu: o topo da barra fixa de baixo do celular, quando ela aparece (regra 2: nada escondido atrás de barra fixa;
+  // 2026-12-29, o ⋯ a 70-110 px da barra abria para baixo e o último item ficava atrás dela). Na lição e no computador a barra some.
+  function fimDaTela(){
+    var fim = window.innerHeight, barra = document.querySelector('.bottom-nav');
+    if (barra && barra.getClientRects().length && getComputedStyle(barra).position === 'fixed'){
+      var topo = barra.getBoundingClientRect().top;
+      if (topo > 0 && topo < fim) fim = topo;
+    }
+    return fim;
+  }
   function abrirAcima(caixa, gatilho, lista){
     if (!caixa || !gatilho || !lista) return;
     caixa.removeAttribute('data-abre');
     var r = lista.getBoundingClientRect(), g = gatilho.getBoundingClientRect();
     if (r.height === 0) return;
-    var faltaEmbaixo = r.bottom > window.innerHeight - FOLGA, cabeEmCima = g.top - r.height - FOLGA >= FOLGA;
+    var faltaEmbaixo = r.bottom > fimDaTela() - FOLGA, cabeEmCima = g.top - r.height - FOLGA >= FOLGA;
     if (faltaEmbaixo && cabeEmCima) caixa.setAttribute('data-abre', 'acima');
   }
   // fechar(caixa): fecha um menu feito com <details> devolvendo-o ao botão em --mov-menu-fecha (150 ms, ease-in; Design System, Movimento e

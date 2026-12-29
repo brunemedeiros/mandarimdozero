@@ -15,6 +15,8 @@ Decisão da autora (2026-11-29, a partir do vídeo "The perfect dropdown"). Vale
 1. **Gatilho óbvio**: no celular (só em `@media`), alvo >= 44 px e letra >= 16 px em `<select>`/campo (com menos, o iPhone dá zoom
    ao tocar); seta ou ícone visível; estado de hover e de foco. No computador, 40 px basta.
 2. **Vira na borda**: menu perto do fim da tela abre para cima; nunca cortar o último item. Gaveta que sobe do rodapé já cumpre.
+   No celular, o "fim da tela" é o topo da barra fixa de baixo (`MenusSuspensos.abrirAcima` desconta a barra; 2026-12-29). Guarda: ⋯ dos Decks de verdade
+   a 12 e 90 px da barra em `tests/deck-browser/` e cópias do ⋯ em `tests/menus-suspensos/`.
 3. **Teclado**: setas andam entre os itens (Home/End nas pontas), Enter escolhe, Esc fecha e devolve o foco ao botão que abriu;
    `aria-expanded` no botão. Painel: `.p-menu` em `shared/painel/painel-ui.js`; app: `MenusSuspensos.setas` e `.abrirAcima`
    (`shared/menus.js` + `shared/menus.css`), nunca código próprio de setas/posição em cada menu.

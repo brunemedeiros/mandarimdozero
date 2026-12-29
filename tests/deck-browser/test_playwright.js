@@ -162,18 +162,20 @@ async function stubOwn(page){
 // ⋯ dos Decks DE VERDADE no celular, perto do fim da tela (regras 1 e 2 de .claude/rules/menus-suspensos.md; 2026-12-29):
 // empurra a barra de Decks para logo acima da barra fixa de baixo, toca no ⋯ e confere que a lista abre para cima, cabe inteira
 // acima da barra de baixo (nada escondido atrás dela) e que cada item tem 44 px. Antes só havia o teste com uma cópia do ⋯.
-async function confereMaisDecksCelular(page, lang){
-  const pos = await page.evaluate(() => {
+// Duas alturas: 12 px e 90 px da barra (a 70-110 px a lista abria para baixo e o último item ficava atrás da barra; 2026-12-29).
+async function confereMaisDecksCelular(page, lang, folga){
+  const pos = await page.evaluate(gap => {
     const barra = document.querySelector('#review-deck-topbar-home');
     const sum = barra.querySelector('.deck-more-menu > summary');
     const nav = document.getElementById('app-bottom-nav');
     const navTop = nav && nav.getClientRects().length ? nav.getBoundingClientRect().top : innerHeight;
     const esp = document.createElement('div'); esp.id = 'teste-espaco-mais'; esp.style.height = '2000px';
     barra.parentNode.insertBefore(esp, barra);
-    window.scrollBy(0, sum.getBoundingClientRect().bottom - (navTop - 12));
+    window.scrollBy(0, sum.getBoundingClientRect().bottom - (navTop - gap));
     return { navTop, sumBottom: sum.getBoundingClientRect().bottom };
-  });
-  check(lang + ' celular: ⋯ dos Decks ficou logo acima da barra de baixo (preparação)', Math.abs(pos.sumBottom - (pos.navTop - 12)) <= 2, pos);
+  }, folga);
+  const q = ` (${folga} px acima da barra de baixo)`;
+  check(lang + ' celular: ⋯ dos Decks posto' + q + ' (preparação)', Math.abs(pos.sumBottom - (pos.navTop - folga)) <= 2, pos);
   await page.click('#review-deck-topbar-home .deck-more-menu > summary');
   await page.waitForTimeout(320);   // a lista cresce em --mov-menu-abre (200 ms)
   const r = await page.evaluate(() => {
@@ -184,9 +186,9 @@ async function confereMaisDecksCelular(page, lang){
     return { open: m.open, abre: m.getAttribute('data-abre'), top: Math.round(lr.top), bottom: Math.round(lr.bottom), navTop: Math.round(navTop),
       alt: [...l.querySelectorAll('[role="menuitem"]')].map(b => b.offsetHeight) };
   });
-  check(lang + ' celular: ⋯ dos Decks de verdade abre para cima perto do fim da tela', r.open && r.abre === 'acima', r);
-  check(lang + ' celular: lista do ⋯ inteira na tela e acima da barra de baixo', r.top >= 0 && r.bottom <= r.navTop, r);
-  check(lang + ' celular: itens do ⋯ dos Decks com 44 px', r.alt.length >= 2 && r.alt.every(x => x >= 44), r.alt);
+  check(lang + ' celular: ⋯ dos Decks de verdade abre para cima' + q, r.open && r.abre === 'acima', r);
+  check(lang + ' celular: lista do ⋯ inteira na tela e acima da barra de baixo' + q, r.top >= 0 && r.bottom <= r.navTop, r);
+  check(lang + ' celular: itens do ⋯ dos Decks com 44 px' + q, r.alt.length >= 2 && r.alt.every(x => x >= 44), r.alt);
   await page.keyboard.press('Escape'); await page.waitForTimeout(260);
   await page.evaluate(() => { document.getElementById('teste-espaco-mais')?.remove(); window.scrollTo(0, 0); });
 }
@@ -733,7 +735,7 @@ const listRows = page => page.evaluate(() => Array.from(document.querySelectorAl
     await stubOwn(page);
     await page.evaluate(() => switchTab('review'));
     await page.waitForSelector('#review-deck-topbar-home .deck-more-menu summary', { timeout: 8000 });
-    await confereMaisDecksCelular(page, lang);
+    for (const folga of [12, 90]) await confereMaisDecksCelular(page, lang, folga);
     check(lang + ' celular: sem erro de página no ⋯', errors.length === 0, errors);
     await ctx.close();
   }
@@ -769,7 +771,7 @@ const listRows = page => page.evaluate(() => Array.from(document.querySelectorAl
     await setup(page); await stubOwn(page);
     await page.evaluate(() => switchTab('review'));
     await page.waitForSelector('#review-decks-table table.deck-table');
-    await confereMaisDecksCelular(page, lang);
+    for (const folga of [12, 90]) await confereMaisDecksCelular(page, lang, folga);
     const ov = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, win: window.innerWidth }));
     check(lang + ' celular: tela inicial sem rolagem horizontal', ov.doc <= ov.win + 1, ov);
     await shot(page, `deck-home-${lang}-mobile`);

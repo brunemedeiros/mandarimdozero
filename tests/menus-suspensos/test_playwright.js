@@ -232,6 +232,26 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
     L(`${lang}: ⋯ do amigo abre para cima e cabe`, r.f[0] === 'acima' && r.f[1] >= 0 && r.f[2] <= r.vh, r.f);
     L(`${lang}: ⋯ dos Decks abre para cima e cabe`, r.d[0] === 'acima' && r.d[1] >= 0 && r.d[2] <= r.vh, r.d);
     L(`${lang}: itens do ⋯ do amigo com 44 px no celular`, r.alt.every(x => x >= 44), r.alt);
+    // A 90 px da barra fixa de baixo (2026-12-29): a lista cabia na tela, mas o último item ficava atrás da barra.
+    const b = await p.evaluate(() => {
+      // o ⋯ do amigo é mais baixo: a 30 px da barra é que a lista dele entra atrás dela; o ⋯ dos Decks, a 90 px
+      const nav = document.getElementById('app-bottom-nav'), navTop = nav.getBoundingClientRect().top, base = innerHeight - navTop + 90, baseAmigo = innerHeight - navTop + 30;
+      const caixa = document.createElement('div');
+      caixa.innerHTML = `<div class="friend-card" style="position:fixed;left:10px;right:10px;bottom:${baseAmigo}px;height:40px"><button type="button" class="friend-card-more" data-friend-menu="x">⋯</button><div class="friend-card-menu" role="menu"><button>Um</button><button>Dois</button></div></div>
+        <details class="deck-more-menu" open style="position:fixed;right:10px;bottom:${base}px"><summary>⋯</summary><div class="deck-more-menu-list" role="menu"><button role="menuitem">A</button><button role="menuitem">B</button></div></details>`;
+      document.body.appendChild(caixa);
+      const fm = caixa.querySelector('.friend-card-menu'), dm = caixa.querySelector('.deck-more-menu');
+      fm.style.display = 'block';
+      const antes = { f: fm.getBoundingClientRect().bottom, d: dm.querySelector('.deck-more-menu-list').getBoundingClientRect().bottom };
+      MenusSuspensos.abrirAcima(fm, caixa.querySelector('.friend-card-more'), fm);
+      MenusSuspensos.abrirAcima(dm, dm.querySelector('summary'), dm.querySelector('.deck-more-menu-list'));
+      const fr = fm.getBoundingClientRect(), dr = dm.querySelector('.deck-more-menu-list').getBoundingClientRect();
+      const out = { vh: innerHeight, navTop, antes, f: [fm.getAttribute('data-abre'), fr.top, fr.bottom], d: [dm.getAttribute('data-abre'), dr.top, dr.bottom] };
+      caixa.remove(); return out;
+    });
+    L(`${lang}: perto da barra de baixo, a lista cabia na tela mas entrava atrás da barra (preparação)`, b.antes.f <= b.vh && b.antes.f > b.navTop && b.antes.d <= b.vh && b.antes.d > b.navTop, b);
+    L(`${lang}: ⋯ do amigo a 30 px da barra de baixo abre para cima, acima da barra`, b.f[0] === 'acima' && b.f[1] >= 0 && b.f[2] <= b.navTop, b.f);
+    L(`${lang}: ⋯ dos Decks a 90 px da barra de baixo abre para cima, acima da barra`, b.d[0] === 'acima' && b.d[1] >= 0 && b.d[2] <= b.navTop, b.d);
     L(`${lang}: sem erros de JS (menus do app)`, h.errors.length === 0, h.errors);
     await h.close();
   }
