@@ -366,8 +366,12 @@ async function renderChallengeCategories(){
   const reviewCard = document.getElementById('challenges-review-card');
   if (reviewCard) reviewCard.addEventListener('click', openChallengeReviewQueue);
   wrap.querySelectorAll('.challenge-category-card[data-category]').forEach(card => {
-    card.addEventListener('click', () => renderChallengesList(card.dataset.category));
+    card.addEventListener('click', () => {
+      renderChallengesList(card.dataset.category);
+      if (typeof movDesafiosDeslizar === 'function') movDesafiosDeslizar('challenges-list-wrap', 'dir'); // 2B (autora, 2026-12-29)
+    });
   });
+  if (typeof movDesafiosCategorias === 'function') movDesafiosCategorias(wrap); // 2A: cascata na 1ª vez da visita
   const dictCard = document.getElementById('challenges-dictation-card');
   if (dictCard) dictCard.addEventListener('click', () => {
     pendingDictationModuleFilter = challengesModuleFilter;
