@@ -99,18 +99,18 @@ function tntRuleHTML(rule){
     </form></article>`;
 }
 
-function tntEditDialogHTML(tpl, labelOf){
-  return `<dialog id="dlg-editar-variante" class="p-dialogo" aria-labelledby="dlg-editar-variante-t"><article>
-    <header><button type="button" rel="prev" aria-label="${tntEsc(t('common.close'))}" data-fechar-dialogo></button><h3 id="dlg-editar-variante-t">${tntEsc(t('admin.modal.editTemplate.title'))}</h3></header>
-    <form id="form-editar-variante" data-id="${tntEsc(tpl.id)}" novalidate>
+// "Editar variante": caixa do PainelUI.abrirCaixa (balão no botão "Ações", folha no celular).
+function tntEditBox(tpl, labelOf){
+  return { id: 'dlg-editar-variante', titulo: t('admin.modal.editTemplate.title'), largo: true, html: `
+    <form id="form-editar-variante" data-id="${tntEsc(tpl.id)}" novalidate><div class="p-balao-corpo">
       <p class="p-subtitulo" style="margin:0"><b>${tntEsc(labelOf(tpl.event_type))}</b> · ${tntEsc(tntChannelLabel(tpl.channel))} · ${tntEsc(tntLangLabel(tpl.language_app_key))}</p>
       <small>${tntEsc(t('notifications.edit.fixed'))}</small>
       <label>${tntEsc(t('admin.notifications.new.titleLabel'))}<input id="editar-vtitulo" maxlength="60" value="${tntEsc(tpl.title || '')}" autocomplete="off"></label>
       <label>${tntEsc(t('admin.notifications.new.icon'))}<input id="editar-vicone" maxlength="8" value="${tntEsc(tpl.icon || '')}" autocomplete="off"></label>
-      <label>${tntEsc(t('admin.notifications.new.body'))}<textarea id="editar-vtexto" maxlength="300" rows="3">${tntEsc(tpl.body || '')}</textarea></label>
+      <label>${tntEsc(t('admin.notifications.new.body'))}<textarea id="editar-vtexto" maxlength="300" rows="3">${tntEsc(tpl.body || '')}</textarea></label></div>
       <p class="profile-edit-error" id="editar-verro" role="alert"></p>
-      <footer><button type="button" class="secondary" data-fechar-dialogo>${tntEsc(t('notifications.edit.cancel'))}</button><button type="submit">${tntEsc(t('admin.modal.saveChanges'))}</button></footer>
-    </form></article></dialog>`;
+      <footer><button type="button" class="secondary" data-caixa-cancelar>${tntEsc(t('notifications.edit.cancel'))}</button><button type="submit">${tntEsc(t('admin.modal.saveChanges'))}</button></footer>
+    </form>` };
 }
 
 function tntLoadingHTML(){

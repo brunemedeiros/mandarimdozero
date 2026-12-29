@@ -177,7 +177,7 @@ async function abrirCartoes(opts){
     L('abrir o cartão antigo e fechar sem salvar não converte nada no banco', (await p.evaluate(() => window.__cards.find(c => c.front === 'la maison').fields)) === null);
 
     // ---- ações: mover ----
-    await p.fill('[data-cards-busca]', 'le chat noir'); await p.click('[data-card-row] summary'); await p.click('[data-move-flashcard]');
+    await p.fill('[data-cards-busca]', 'le chat noir'); await p.click('[data-card-row] summary'); await p.click('[data-move-flashcard]'); await p.waitForSelector('#dlg-mover-cartao');
     const md = p.locator('#dlg-mover-cartao');
     L('mover: janela com os outros Decks da Marina', await md.isVisible() && (await p.$$eval('#mover-cartao-deck option', o => o.map(x => x.textContent.trim()))).includes('Verbos'));
     await p.selectOption('#mover-cartao-deck', { label: 'Verbos' }); await p.click('#form-mover-cartao button[type=submit]');

@@ -93,7 +93,7 @@ check('lista: 10 por página, página 3 tem 5', (run('tccListBodyHTML(L, f, 25, 
 check('lista: página fora do limite volta para a última', (run('tccListBodyHTML(L, f, 25, 99, k)', { L: muitos, f: { status: 'active' }, k: ctxLista }).match(/data-card-row=/g) || []).length === 5);
 
 // ---- diálogos ----
-const mv = run('tccMoveDialogHTML(c, "<option value=\\"9\\">Verbos</option>")', { c: card(5) });
+const mv = run('tccMoveBox(c, "<option value=\\"9\\">Verbos</option>").html', { c: card(5) });
 check('mover: janela com o id do cartão e a opção', mv.includes('data-card-id="5"') && mv.includes('Verbos') && mv.includes('id="mover-cartao-deck"'));
 
 console.log(`painel-cartoes (peças de tela): ${pass}/${pass + fail} checks`);

@@ -154,19 +154,19 @@ function tmtFormHTML(links, selectedKeys){
     </form></article>`;
 }
 
-function tmtEditDialogHTML(g){
+// "Editar material": caixa do PainelUI.abrirCaixa (balão no botão "Ações", folha no celular).
+function tmtEditBox(g){
   const n = g.rows.length;
-  return `<dialog id="dlg-editar-material" class="p-dialogo" aria-labelledby="dlg-editar-material-t"><article>
-    <header><button type="button" rel="prev" aria-label="${tmtEsc(t('common.close'))}" data-fechar-dialogo></button><h3 id="dlg-editar-material-t">${tmtEsc(t('materials.edit.title'))}</h3></header>
-    <form id="form-editar-material" data-gid="${tmtEsc(g.gid)}" novalidate>
+  return { id: 'dlg-editar-material', titulo: t('materials.edit.title'), largo: true, html: `
+    <form id="form-editar-material" data-gid="${tmtEsc(g.gid)}" novalidate><div class="p-balao-corpo">
       ${n > 1 ? `<div class="p-alerta p-alerta--info"><span>${tmtEsc(tsuTp('materials.edit.group', n))}</span></div>` : ''}
       <label>${tmtEsc(t('materials.form.titleLabel'))}<input id="editar-titulo" value="${tmtEsc(g.title)}" autocomplete="off"></label>
       <label>${tmtEsc(t('materials.form.desc'))}<textarea id="editar-desc" rows="3">${tmtEsc(g.description || '')}</textarea></label>
       <label>${tmtEsc(t('materials.form.link'))}<input type="url" id="editar-link" value="${tmtEsc(g.link_url || '')}" autocomplete="off" placeholder="https://..."></label>
-      ${g.file_url ? `<small>${tmtEsc(t('materials.edit.fileKept', { name: g.file_name || t('materials.card.fileNoName') }))}</small>` : ''}
+      ${g.file_url ? `<small>${tmtEsc(t('materials.edit.fileKept', { name: g.file_name || t('materials.card.fileNoName') }))}</small>` : ''}</div>
       <p class="profile-edit-error" id="editar-erro" role="alert"></p>
-      <footer><button type="button" class="secondary" data-fechar-dialogo>${tmtEsc(t('materials.edit.cancel'))}</button><button type="submit">${tmtEsc(t('materials.edit.save'))}</button></footer>
-    </form></article></dialog>`;
+      <footer><button type="button" class="secondary" data-caixa-cancelar>${tmtEsc(t('materials.edit.cancel'))}</button><button type="submit">${tmtEsc(t('materials.edit.save'))}</button></footer>
+    </form>` };
 }
 
 function tmtLoadingHTML(){

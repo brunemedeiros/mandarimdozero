@@ -221,25 +221,21 @@ async function notificationsSaveRule(){
   showToast(t('admin.notifications.toast.ruleSaved'));
 }
 
-function notificationsOpenEdit(id){
-  const tpl = NOTIF_VIEW.templates.find(x => String(x.id) === String(id));
-  const wrap = notificationsWrap(); if (!tpl || !wrap) return;
-  const old = document.getElementById('dlg-editar-variante'); if (old) old.remove();
-  (wrap.querySelector('.painel') || wrap).insertAdjacentHTML('beforeend', tntEditDialogHTML(tpl, notificationTemplateEventLabel));
-  const d = document.getElementById('dlg-editar-variante');
-  d.addEventListener('close', () => d.remove());
-  d.showModal();
+function notificationsOpenEdit(id, onde){
+  const tpl = NOTIF_VIEW.templates.find(x => String(x.id) === String(id)); if (!tpl) return;
+  const d = PainelUI.abrirCaixa(tntEditBox(tpl, notificationTemplateEventLabel), onde);
+  PainelUI.rascunho(d, 'variante:' + tpl.id);
+  d.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); notificationsSaveEdit(d, id, onde); });
 }
 
-async function notificationsSaveEdit(form){
-  const errorEl = document.getElementById('editar-verro'); errorEl.textContent = '';
-  const result = await updateNotificationTemplate(form.dataset.id, {
-    title: document.getElementById('editar-vtitulo').value, icon: document.getElementById('editar-vicone').value, body: document.getElementById('editar-vtexto').value,
-  });
+async function notificationsSaveEdit(d, id, onde){
+  const errorEl = d.querySelector('#editar-verro'), val = (c) => d.querySelector('#' + c).value; errorEl.textContent = '';
+  const result = await updateNotificationTemplate(id, { title: val('editar-vtitulo'), icon: val('editar-vicone'), body: val('editar-vtexto') });
   if (!result.ok){ errorEl.textContent = result.error; return; }
-  document.getElementById('dlg-editar-variante').close();
+  d._rascunho.apagar(); d._fechar();
   showToast(t('admin.notifications.toast.updated'));
   await notificationsReload();
+  PainelUI.focoDeVolta(onde);
 }
 
 async function notificationsToggle(id){
@@ -266,7 +262,7 @@ function notificationsBind(wrap){
   const V = NOTIF_VIEW;
   wrap.addEventListener('click', (e) => {
     let el;
-    if ((el = e.target.closest('[data-editar-variante]'))){ el.closest('details')?.removeAttribute('open'); return notificationsOpenEdit(el.dataset.editarVariante); }
+    if ((el = e.target.closest('[data-editar-variante]'))){ const id = el.dataset.editarVariante; return PainelUI.doMenu(el, `[data-editar-variante="${id}"]`, onde => notificationsOpenEdit(id, onde)); }
     if ((el = e.target.closest('[data-alternar-variante]'))){ el.closest('details')?.removeAttribute('open'); return notificationsToggle(el.dataset.alternarVariante); }
     if ((el = e.target.closest('[data-apagar-variante]'))){ el.closest('details')?.removeAttribute('open'); return notificationsDelete(el.dataset.apagarVariante); }
   });
@@ -279,6 +275,5 @@ function notificationsBind(wrap){
   wrap.addEventListener('submit', (e) => {
     if (e.target.id === 'form-variante'){ e.preventDefault(); notificationsCreate(e.target); }
     else if (e.target.id === 'form-regra-xp'){ e.preventDefault(); notificationsSaveRule(); }
-    else if (e.target.id === 'form-editar-variante'){ e.preventDefault(); notificationsSaveEdit(e.target); }
   });
 }

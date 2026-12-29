@@ -65,6 +65,9 @@ Movimento: cresce do botão, de 80% a 100%, com uma mola leve (440 ms); com "red
 `docs/paineis-baloes/previa-grupo-a.html`); depois vem o grupo B, começando pelo "+ Novo aluno"
 (prévia aprovada em 2026-12-28: `docs/paineis-baloes/previa-novo-aluno.html`; "Cancelar" limpa). "+ Novo aluno", "Editar", "Editar ficha" e
 "Convidar" com o código real vistos em `docs/paineis-baloes/previa-ficha-e-convite.html` e aprovados para publicar em 2026-12-28.
+"Mover cartão", "Editar material" e "Editar variante": prévia com o código real em `docs/paineis-baloes/previa-cartoes-materiais-admin.html`
+(2026-12-29), aguardando a autora. "Editar badge" fica de fora: não tem aba no Admin hoje. Peça comum: `PainelUI.abrirCaixa`, `rascunho` e
+`doMenu` (`shared/painel/painel-ui.js`), usada também pelo cadastro de alunos; teste `tests/painel-ds/test_balao_do_menu.js`.
 
 | Escolha | 1 | 2 | 3 |
 |---|---|---|---|

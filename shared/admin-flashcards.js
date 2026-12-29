@@ -875,28 +875,28 @@ function adminOpenCardEditor(cardId, opts){
   if (legacy) wireFlashcardEditForm(c, d); else wireFlashcardNativeEditForm(c, S.editingNativeState, d);
 }
 
-function adminOpenMoveDialog(cardId){
-  const S = ADMIN_FLASHCARDS_STATE, wrap = adminCardsWrap();
+function adminOpenMove(cardId, onde){
+  const S = ADMIN_FLASHCARDS_STATE;
   const c = S._cardsCache.find(x => x.id === Number(cardId));
-  if (!c || !wrap) return;
-  const old = document.getElementById('dlg-mover-cartao'); if (old) old.remove();
+  if (!c) return;
   const options = adminCardMoveTargets(c).map(({ deck, depth }) => `<option value="${deck.id}">${'  '.repeat(depth)}${escapeHTML(teacherDeckLabel(deck))}</option>`).join('');
-  (wrap.querySelector('.painel') || wrap).insertAdjacentHTML('beforeend', tccMoveDialogHTML(c, options));
-  const d = document.getElementById('dlg-mover-cartao');
-  d.addEventListener('close', () => d.remove());
-  d.showModal();
+  const d = PainelUI.abrirCaixa(tccMoveBox(c, options), onde);
+  PainelUI.rascunho(d, 'mover-cartao:' + c.id);
+  d.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); adminMoveCard(d, onde); });
 }
 
-async function adminMoveCard(form){
+async function adminMoveCard(d, onde){
+  const form = d.querySelector('form');
   const S = ADMIN_FLASHCARDS_STATE;
   const card = S._cardsCache.find(c => c.id === Number(form.dataset.cardId));
   const list = card ? (S.decksByLang[card.language_app_key] || []) : [];
-  const destination = getDeckById(list, Number(document.getElementById('mover-cartao-deck').value));
+  const destination = getDeckById(list, Number(form.querySelector('select').value));
   const res = card ? await setTeacherFlashcardDeck({ note: card, destination, decks: list }) : { ok: false, error: t('admin.flashcards.move.notFound') };
   if (!res.ok){ showToast(res.error || t('admin.flashcards.move.failed')); return; }
-  document.getElementById('dlg-mover-cartao').close();
+  d._rascunho.apagar(); d._fechar();
   showToast(t('admin.flashcards.move.moved'));
   await adminCardsAfterChange();
+  PainelUI.focoDeVolta(onde);
 }
 
 async function adminDeleteCard(cardId){
@@ -1081,7 +1081,7 @@ function adminCardsBind(wrap){
       openFlashcardPreviewFromRow(card, { appKey: card.language_app_key, origin: 'teacher' }); return;
     }
     if ((el = q('[data-edit-flashcard]'))){ closeMenu(el); adminOpenCardEditor(el.dataset.editFlashcard); return; }
-    if ((el = q('[data-move-flashcard]'))){ closeMenu(el); adminOpenMoveDialog(el.dataset.moveFlashcard); return; }
+    if ((el = q('[data-move-flashcard]'))){ const id = el.dataset.moveFlashcard; PainelUI.doMenu(el, `[data-move-flashcard="${id}"]`, onde => adminOpenMove(id, onde)); return; }
     if ((el = q('[data-toggle-flashcard]'))){ closeMenu(el); setFlashcardStatus(el.dataset.toggleFlashcard, el.dataset.nextStatus).then(() => adminCardsAfterChange()); return; }
     if ((el = q('[data-delete-flashcard]'))){ closeMenu(el); adminDeleteCard(el.dataset.deleteFlashcard); return; }
   });
@@ -1105,7 +1105,6 @@ function adminCardsBind(wrap){
   }, true);
   wrap.addEventListener('submit', (e) => {
     if (e.target.id === 'admin-create-flashcard-form'){ e.preventDefault(); adminCreateCards(); }
-    else if (e.target.id === 'form-mover-cartao'){ e.preventDefault(); adminMoveCard(e.target); }
   });
   // Enter dentro da busca de pessoas não envia o formulário de criação.
   wrap.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'admin-flashcard-search') e.preventDefault(); });

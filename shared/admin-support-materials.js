@@ -131,29 +131,26 @@ async function materialsSend(form){
   materialsRefreshForm();
 }
 
-function materialsOpenEdit(gid){
-  const g = MATERIALS_VIEW.groups.find(x => String(x.gid) === String(gid));
-  const wrap = materialsWrap(); if (!g || !wrap) return;
-  const old = document.getElementById('dlg-editar-material'); if (old) old.remove();
-  const holder = wrap.querySelector('.painel') || wrap;
-  holder.insertAdjacentHTML('beforeend', tmtEditDialogHTML(g));
-  const d = document.getElementById('dlg-editar-material');
-  d.addEventListener('close', () => d.remove());
-  d.showModal();
+function materialsOpenEdit(gid, onde){
+  const g = MATERIALS_VIEW.groups.find(x => String(x.gid) === String(gid)); if (!g) return;
+  const d = PainelUI.abrirCaixa(tmtEditBox(g), onde);
+  PainelUI.rascunho(d, 'material:' + g.gid);
+  d.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); materialsSaveEdit(d, gid, onde); });
 }
 
-async function materialsSaveEdit(form){
-  const g = MATERIALS_VIEW.groups.find(x => String(x.gid) === String(form.dataset.gid));
-  const errorEl = document.getElementById('editar-erro'); errorEl.textContent = '';
+async function materialsSaveEdit(d, gid, onde){
+  const g = MATERIALS_VIEW.groups.find(x => String(x.gid) === String(gid));
+  const errorEl = d.querySelector('#editar-erro'), val = (id) => d.querySelector('#' + id).value; errorEl.textContent = '';
   if (!g) return;
-  const body = { title: document.getElementById('editar-titulo').value, description: document.getElementById('editar-desc').value, linkUrl: document.getElementById('editar-link').value };
+  const body = { title: val('editar-titulo'), description: val('editar-desc'), linkUrl: val('editar-link') };
   if (!body.description.trim() && !body.linkUrl.trim() && !g.file_url){ errorEl.textContent = t('teacherMaterials.err.needContent'); return; }
   const results = await Promise.all(g.rows.map(m => updateSupportMaterial(m.id, body)));
   const bad = results.find(r => !r.ok);
   if (bad){ errorEl.textContent = bad.error; return; }
-  document.getElementById('dlg-editar-material').close();
+  d._rascunho.apagar(); d._fechar();
   showToast(t('admin.materials.updated'));
   await materialsReload();
+  PainelUI.focoDeVolta(onde);
 }
 
 async function materialsDelete(gid){
@@ -175,7 +172,7 @@ function materialsBind(wrap){
   const V = MATERIALS_VIEW;
   wrap.addEventListener('click', (e) => {
     let el;
-    if ((el = e.target.closest('[data-editar-material]'))){ el.closest('details')?.removeAttribute('open'); return materialsOpenEdit(el.dataset.editarMaterial); }
+    if ((el = e.target.closest('[data-editar-material]'))){ const gid = el.dataset.editarMaterial; return PainelUI.doMenu(el, `[data-editar-material="${CSS.escape(gid)}"]`, onde => materialsOpenEdit(gid, onde)); }
     if ((el = e.target.closest('[data-apagar-material]'))){ el.closest('details')?.removeAttribute('open'); return materialsDelete(el.dataset.apagarMaterial); }
     if ((el = e.target.closest('[data-tirar-pessoa]'))){
       V.selected.delete(el.dataset.tirarPessoa);
@@ -202,6 +199,5 @@ function materialsBind(wrap){
   wrap.addEventListener('reset', () => setTimeout(() => { materialsRefreshForm(); materialsShowFile(); }, 0));
   wrap.addEventListener('submit', (e) => {
     if (e.target.id === 'form-material'){ e.preventDefault(); materialsSend(e.target); }
-    else if (e.target.id === 'form-editar-material'){ e.preventDefault(); materialsSaveEdit(e.target); }
   });
 }

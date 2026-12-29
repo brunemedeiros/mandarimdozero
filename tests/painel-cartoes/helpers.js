@@ -38,7 +38,7 @@ async function goTab(page, tab){ await fecharSequencia(page); await clicar(page,
 async function moveCardUI(page, cardId, deckId){
   await goTab(page, 'lista');
   await page.click(`[data-card-row="${cardId}"] summary`);
-  await page.click(`[data-move-flashcard="${cardId}"]`);
+  await page.click(`[data-move-flashcard="${cardId}"]`); await page.waitForSelector('#dlg-mover-cartao');
   await page.selectOption('#mover-cartao-deck', String(deckId));
   await page.click('#form-mover-cartao button[type=submit]');
   await page.waitForSelector('#dlg-mover-cartao', { state: 'detached' });
@@ -50,10 +50,10 @@ async function moveOptions(page, cardId){
   const has = await page.$(`[data-move-flashcard="${cardId}"]`);
   let opts = [];
   if (has){
-    await page.click(`[data-move-flashcard="${cardId}"]`);
+    await page.click(`[data-move-flashcard="${cardId}"]`); await page.waitForSelector('#dlg-mover-cartao');
     opts = await page.$$eval('#mover-cartao-deck option', o => o.map(x => x.value).filter(Boolean));
     await page.keyboard.press('Escape');
-    await page.evaluate(() => { const d = document.getElementById('dlg-mover-cartao'); if (d) d.remove(); });
+    await page.waitForSelector('#dlg-mover-cartao', { state: 'detached' });
   } else await page.keyboard.press('Escape');
   await goTab(page, 'criar');
   return opts;

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-curso="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Prévia: Mover cartão, Editar material e Editar variante em balão</title>
+<!-- Prévia feita com o código REAL (telas de Cartões, Materiais e Notificações, painel-ui.js e CSS); só o banco é de mentira. Nomes inventados. A tela do painel roda num quadro (iframe srcdoc com
+     esta mesma página), para a largura de celular valer de verdade. Arquivo único: scripts inline montados fora do repositório. -->
+<link rel="stylesheet" href="../../shared/fonts/nunito.css">
+<link rel="stylesheet" href="../../shared/painel/guia-paletas.css">
+<link rel="stylesheet" href="../../shared/painel/vendor/pico.painel.css">
+<link rel="stylesheet" href="../../shared/painel/painel-tokens.css">
+<link rel="stylesheet" href="../../shared/painel/painel-componentes.css">
+<link rel="stylesheet" href="../../shared/movimento.css">
+<style>
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:'Nunito',sans-serif; }
+  #casca{ max-width:1200px; margin:0 auto; padding:16px; } #casca h1{ margin:0 0 4px; font-size:1.35rem; font-weight:900; } #casca p{ margin:0 0 12px; color:var(--ink-soft); }
+  .linha{ display:flex; flex-wrap:wrap; gap:8px 18px; margin-bottom:10px; } .op{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin:0; padding:0; border:0; min-width:0; } .op legend{ float:left; margin-right:6px; padding:0; font-size:13px; font-weight:800; color:var(--ink-soft); }
+  .op label{ position:relative; cursor:pointer; } .op input{ position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; } .op span{ display:block; padding:9px 12px; border:1px solid var(--paper-line); border-radius:10px; font-size:14px; font-weight:700; }
+  .op input:checked + span{ background:var(--brand-fill); border-color:var(--brand-fill); color:var(--on-brand-fill); } .op input:focus-visible + span{ outline:3px solid var(--ink-soft); outline-offset:2px; }
+  iframe{ display:block; width:100%; height:740px; margin:0 auto; border:1px solid var(--paper-line); border-radius:18px; background:var(--paper); } iframe.cel{ max-width:390px; border-radius:30px; }
+  #tela[hidden], #casca[hidden]{ display:none; } #tela .p-pagina{ padding:18px 16px 120px; max-width:1100px; margin:0 auto; }
+  .item{ display:flex; gap:12px; align-items:center; justify-content:space-between; margin:0 0 10px; padding:12px 14px; border:1px solid var(--p-linha); border-radius:14px; background:var(--p-elevado); } .item h3, .item h4{ margin:0; } .item small{ color:var(--p-tinta-suave); }
+  .item .txt{ min-width:0; } .item button{ flex:none; width:auto; margin:0; } #tela [hidden]{ display:none !important; } #abas{ display:flex; gap:6px; justify-content:center; padding:14px 8px 0; } #abas button{ width:auto; margin:0; padding:8px 14px; font-size:.95rem; }
+  @media (max-width:640px){ .so-largo{ display:none !important; } #casca{ padding:12px 8px; } iframe{ height:calc(100vh - 24px); } }
+</style></head><body>
+<div id="casca" hidden>
+  <h1>"Mover cartão", "Editar material" e "Editar variante" em balão</h1><p>Só prévia, com nomes inventados: nada é gravado. Em cada aba, clique em "Ações" e depois em "Mover" ou "Editar". Mude algo e toque fora (fica guardado); depois use o Cancelar (limpa).</p>
+  <div class="linha" id="ops">
+    <fieldset class="op so-largo"><legend>Tela</legend><label><input type="radio" name="tela" value="pc" checked><span>Computador</span></label><label><input type="radio" name="tela" value="cel"><span>Celular</span></label></fieldset>
+    <fieldset class="op"><legend>Velocidade</legend><label><input type="radio" name="vel" value="1" checked><span>Normal</span></label><label><input type="radio" name="vel" value="5"><span>Câmera lenta</span></label></fieldset>
+    <fieldset class="op"><legend>Tema</legend><label><input type="radio" name="tema" value="light" checked><span>Claro</span></label><label><input type="radio" name="tema" value="dark"><span>Escuro</span></label></fieldset>
+    <fieldset class="op"><legend>Site</legend><label><input type="radio" name="curso" value="fr" checked><span>Francês</span></label><label><input type="radio" name="curso" value="zh"><span>Mandarim</span></label></fieldset>
+  </div>
+  <div id="quadro"></div>
+</div>
+<main id="tela" hidden><nav id="abas" class="painel"><button type="button" data-ir="cartoes">Cartões</button><button type="button" class="outline" data-ir="materiais">Materiais</button><button type="button" class="outline" data-ir="avisos">Notificações</button></nav>
+<div id="admin-flashcards-content" data-aba="cartoes"></div><div id="admin-materials-content" data-aba="materiais" hidden></div><div id="admin-notifications-content" data-aba="avisos" hidden></div></main>
+<script src="../../shared/i18n/pt-BR.js"></script>
+<script src="../../shared/i18n/pt-BR-painel.js"></script>
+<script src="../../languages/registry.js"></script>
+<script src="../../shared/painel/painel-ui.js"></script>
+<script>
+// Só o banco e a rede são de mentira.
+var DIC = Object.assign({}, window.I18N_CATALOG['pt-BR'], window.I18N_CATALOG_PAINEL['pt-BR']);
+function t(k, p){ var v = DIC[k]; if (v && v.other) v = p && p.n === 1 ? v.one : v.other; return String(v == null ? k : v).replace(/\{(\w+)\}/g, function(m, x){ return p && p[x] != null ? p[x] : m; }); }
+function tp(k, n, p){ return t(k, Object.assign({}, p, { n: n })); }
+function escapeHTML(x){ return String(x).replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; }); }
+function fmtDate(d, o){ return new Date(d).toLocaleDateString('pt-BR', o); } function todayStr(){ return new Date().toISOString().slice(0, 10); } function effectiveStreakFor(){ return 5; }
+function showToast(m){ PainelUI.toast({ titulo: m, duracao: 2600 }); }
+var STUDENT_LANGUAGE_LABELS = { frances: 'Francês', mandarim: 'Chinês', portugues: 'Português' }, CURRENT_USER = { id: 'prof' }, NOTIFICATION_RULES_CACHE = null;
+function studentPanelLangLabel(k){ return STUDENT_LANGUAGE_LABELS[k] || k; }
+function createNativeNoteEditorState(){ return {}; } var CARD_TYPE_UI_META = [{ id: 'normal', label: 'Normal' }]; function isAdminUser(){ return true; } function isTeacherUser(){ return true; }
+var ALUNOS = [['s1', 'Aluna Um', 'aluna.um', 'frances'], ['s2', 'Aluno Dois', 'aluno.dois', 'frances'], ['s3', 'Aluna Três', 'aluna.tres', 'mandarim']].map(function(a){ return { id: a[0], student_id: a[0], display_name: a[1], username: a[2], language_app_key: a[3] }; });
+function espera(v){ return new Promise(function(r){ setTimeout(function(){ r(v); }, 200); }); }
+function fetchMyStudents(){ return Promise.resolve(ALUNOS); }
+var MATS = [[1, 's1', 'Resumo do passé composé', 'Leia antes da aula.', 'https://exemplo.com/resumo', '2026-12-20'], [2, 's1', 'Lista de vocabulário', '', null, '2026-12-12', 'vocabulario.pdf'], [3, 's2', 'Lista de vocabulário', '', null, '2026-12-12', 'vocabulario.pdf'], [4, 's3', 'Os quatro tons', 'Ouça e repita três vezes.', 'https://exemplo.com/tons', '2026-11-28']]
+  .map(function(m){ return { id: m[0], student_id: m[1], language_app_key: m[1] === 's3' ? 'mandarim' : 'frances', title: m[2], description: m[3] || null, link_url: m[4], file_name: m[6] || null, file_url: m[6] ? 'exemplo/' + m[6] : null, created_at: m[5] + 'T15:00:00Z' }; });
+function fetchAllSupportMaterials(){ return espera({ rows: MATS.map(function(m){ return Object.assign({}, m); }), truncated: false }); }
+function isHttpUrl(u){ return /^https?:\/\//i.test(String(u || '').trim()); }
+function updateSupportMaterial(id, b){
+  if (!b.title.trim()) return espera({ ok: false, error: t('teacherMaterials.err.titleRequired') });
+  if (b.linkUrl.trim() && !isHttpUrl(b.linkUrl)) return espera({ ok: false, error: t('teacherMaterials.err.badLink') });
+  Object.assign(MATS.find(function(m){ return m.id === id; }), { title: b.title.trim(), description: b.description.trim() || null, link_url: b.linkUrl.trim() || null }); return espera({ ok: true });
+}
+function deleteSupportMaterial(id){ MATS = MATS.filter(function(m){ return m.id !== id; }); return espera({ ok: true }); }
+var AVISOS = [['user_inactive_3', '🥺', null, 'Sentimos sua falta'], ['xp_earned', '⭐', 'Boa!', 'Você ganhou {{amount}} XP'], ['xp_earned', '🎉', null, 'Mais {{amount}} XP para você'], ['streak_completed', '🔥', 'Sequência!', '{{days}} dias seguidos']]
+  .map(function(a, i){ return { id: i + 1, event_type: a[0], icon: a[1], title: a[2], body: a[3], channel: 'in_app', language_app_key: 'frances', active: true }; });
+var supabaseClient = { from: function(n){ var op = 'select', v, id, q = {}; ['select', 'order', 'single'].forEach(function(k){ q[k] = function(){ return q; }; });
+  q.eq = function(c, x){ if (c === 'id') id = x; return q; }; q.update = function(x){ op = 'update'; v = x; return q; }; q.delete = function(){ op = 'delete'; return q; }; q.maybeSingle = function(){ return espera({ data: null, error: null }); };
+  q.then = function(ok, no){ var a = AVISOS.find(function(x){ return String(x.id) === String(id); }); if (op === 'update') Object.assign(a, v); if (op === 'delete') AVISOS.splice(AVISOS.indexOf(a), 1); return espera({ data: op === 'select' ? AVISOS.map(function(x){ return Object.assign({}, x); }) : a, error: null }).then(ok, no); }; return q; } };
+</script>
+<script src="../../shared/teacher-students-ui.js"></script>
+<script src="../../shared/teacher-cards-ui.js"></script>
+<script src="../../shared/admin-flashcards.js"></script>
+<script src="../../shared/teacher-materials-ui.js"></script>
+<script src="../../shared/admin-support-materials.js"></script>
+<script src="../../shared/admin-notifications-ui.js"></script>
+<script src="../../shared/admin-notifications.js"></script>
+<script>
+(function(){
+  var $ = function(s){ return document.querySelector(s); }, d = document.documentElement;
+  if (!window.TELA){   // casca: controles e o quadro com a tela
+    var html = '<!doctype html><script>window.TELA=1<\/script>' + d.outerHTML, f = document.createElement('iframe'); f.title = 'Painel de exemplo'; f.srcdoc = html; $('#quadro').appendChild(f); $('#casca').hidden = false;
+    var v = function(n){ return $('input[name="' + n + '"]:checked').value; };
+    var aplicar = function(){ var i = f.contentDocument && f.contentDocument.documentElement; f.className = v('tela') === 'cel' ? 'cel' : ''; [d, i].forEach(function(x){ if (!x) return; x.dataset.theme = v('tema'); x.dataset.curso = v('curso'); }); if (i){ var l = +v('vel'); i.style.setProperty('--mov-balao', 440 * l + 'ms'); i.style.setProperty('--mov-janela', 300 * l + 'ms'); } };
+    $('#ops').addEventListener('change', aplicar); f.addEventListener('load', aplicar); f.addEventListener('load', function(){ f.contentDocument.addEventListener('click', function(){ if (innerWidth <= 640) f.scrollIntoView({ block: 'center' }); }); }); return;
+  }
+  // Cartões: a lista e o "Mover" são os do site; Decks e cartões são de exemplo.
+  var S = ADMIN_FLASHCARDS_STATE, DECKS = [[1, 'Cartões da professora'], [2, 'Verbos do dia a dia'], [3, 'Viagem'], [4, 'Comidas']].map(function(x){ return { id: x[0], name: x[1] }; });
+  S._studentsCache = ALUNOS; S.decksByLang = { frances: DECKS, mandarim: DECKS }; S.filtros = { aluno: '', status: 'active', busca: '' }; S.page = 1;
+  S._cardsCache = [['le chat', 'o gato', 1, 's1'], ['manger', 'comer', 2, 's1'], ['la gare', 'a estação de trem', 1, 's2'], ['voyager', 'viajar', 3, 's2'], ['猫', 'gato', 1, 's3']].map(function(c, i){ var al = ALUNOS.find(function(a){ return a.student_id === c[3]; }); return { id: i + 1, front: c[0], back_trans: c[1], deck_id: c[2], student_id: c[3], language_app_key: al.language_app_key, __student: al, status: 'active', tags: [], created_at: '2026-12-1' + i + 'T12:00:00Z' }; });
+  window.teacherDeckLabel = function(k){ return k.name; }; window.getDeckById = function(l, id){ return l.find(function(k){ return k.id === id; }); };
+  window.adminCardMoveTargets = function(c){ return DECKS.filter(function(k){ return k.id !== c.deck_id; }).map(function(k){ return { deck: k, depth: 0 }; }); };
+  window.setTeacherFlashcardDeck = function(o){ o.note.deck_id = o.destination.id; return espera({ ok: true }); };
+  var W = $('#admin-flashcards-content'), ctx = { deckLabel: function(c){ return getDeckById(DECKS, c.deck_id).name; }, canMove: function(){ return true; } };
+  function lista(){ var b = W.querySelector('[data-cards-lista]'); b.innerHTML = tccListBodyHTML(S._cardsCache, S.filtros, S._cardsCache.length, 1, ctx); return Promise.resolve(); }
+  window.adminCardsAfterChange = lista;
+  W.innerHTML = '<div class="painel"><div class="p-pagina"><header class="p-cabecalho"><div><h2>' + t('cards.tab.list') + '</h2></div></header><div data-cards-lista></div></div></div>'; lista();
+  W.addEventListener('click', function(e){ var m = e.target.closest('[data-move-flashcard]'), o = e.target.closest('[data-preview-flashcard],[data-edit-flashcard],[data-delete-flashcard]');
+    if (m){ var id = m.dataset.moveFlashcard; PainelUI.doMenu(m, '[data-move-flashcard="' + id + '"]', function(onde){ adminOpenMove(id, onde); }); } else if (o) showToast('No site, continua como hoje'); });
+  $('#abas').addEventListener('click', function(e){ var b = e.target.closest('[data-ir]'); if (!b) return; document.querySelectorAll('[data-ir]').forEach(function(x){ x.classList.toggle('outline', x !== b); }); document.querySelectorAll('[data-aba]').forEach(function(x){ x.hidden = x.dataset.aba !== b.dataset.ir; }); });
+  Promise.all([renderAdminSupportMaterialsView(), renderAdminNotificationsView()]).then(function(){ $('#tela').hidden = false; });
+})();
+</script></body></html>

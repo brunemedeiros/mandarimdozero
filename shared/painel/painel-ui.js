@@ -257,7 +257,8 @@
   document.addEventListener('click', function(e){
     if (!e.target.closest) return;
     var sm = e.target.closest('summary'), d = sm && sm.parentElement;
-    if (d && d.matches(MENU)){ e.preventDefault(); if (d.open && !(d._menu && d._menu.saindo)) menuFechar(d, true); else menuAbrir(d); return; }
+    if (d && d.matches(MENU)){ e.preventDefault(); if (balaoVivo() && balao.bt === sm){ balaoFechar(true); return; }   // formulário aberto a partir deste menu: tocar de novo fecha
+      if (d.open && !(d._menu && d._menu.saindo)) menuFechar(d, true); else menuAbrir(d); return; }
     var x = e.target.closest('[data-fechar-menu]'); if (x) menuFechar(x.closest(MENU), true);
   });
   // Aberto ou fechado por outro caminho (código que mexe no `open`): acerta a camada. O evento toggle não borbulha, por isso a captura.
@@ -393,7 +394,7 @@
   var balao = null, balaoToqueDentro = false, balaoCliqueDentro = false;   // { el, bt, achar, cima, folha }
   function balaoVivo(){ if (balao && !balao.el.isConnected){ if (balao.lugar) balao.lugar.remove(); balao = null; } return balao; }   // a tela foi refeita com ele aberto
   function balaoBotao(){
-    if (!balao.bt.isConnected && balao.achar){ var n = balao.achar(); if (n){ balao.bt = n; n.setAttribute('aria-haspopup', 'dialog'); n.setAttribute('aria-expanded', 'true'); } }
+    if (!balao.bt.isConnected && balao.achar){ var n = balao.achar(); if (n){ balao.bt = n; if (n.tagName !== 'SUMMARY') n.setAttribute('aria-haspopup', 'dialog'); n.setAttribute('aria-expanded', 'true'); } }
     return balao.bt;
   }
   function janelaPorCima(no){ var j = no && no.closest && no.closest('dialog'); return !!j && !j.contains(balao.el); }
@@ -446,7 +447,8 @@
     if (!balaoVivo()) return Promise.resolve();
     var el = balao.el, bt = balaoBotao(); if (balao.obs) balao.obs.disconnect(); balao = null;
     if (devolverFoco) bt.focus({ preventScroll: true });
-    el.inert = true; bt.setAttribute('aria-expanded', 'false'); el.classList.remove('p-balao-form--aberto'); if (el._folha) el._folha.mostrar(false);
+    el.inert = true; if (bt.tagName === 'SUMMARY') bt.removeAttribute('aria-expanded'); else bt.setAttribute('aria-expanded', 'false');   // no "Ações", quem diz se está aberto é o próprio menu
+    el.classList.remove('p-balao-form--aberto'); if (el._folha) el._folha.mostrar(false);
     return new Promise(function(pronto){
       var timer = null;
       el._balaoFim = function(reaberto){ clearTimeout(timer); el._balaoFim = null; if (el._lugar){ el._lugar.remove(); el._lugar = null; } if (el._folha){ el._folha.desmontar(); el._folha = null; } if (!reaberto){ el.hidden = true; el.dispatchEvent(new CustomEvent('p-balao:fechou')); } pronto(); };
@@ -478,6 +480,77 @@
   });
   var balaoLargura = window.innerWidth;
   window.addEventListener('resize', function(){ var mudou = window.innerWidth !== balaoLargura; balaoLargura = window.innerWidth; if (balaoVivo()){ if (!!balao.folha !== telaDeFolha()) balaoFechar(false); else balaoPosicionar(mudou); } });   // só a altura mudou = teclado do celular: não troca de lado
+
+  /* ---------- Formulário montado por código: balão no botão (folha no celular), ou janela quando não há botão na tela ---------- */
+  // PainelUI.abrirCaixa({ id, titulo, html, classe, largo }, onde) devolve o elemento da caixa, com _fechar(). `onde()` devolve o botão de agora
+  // (a lista pode ser redesenhada com o balão aberto). O balão fica no bloco da página, fora da tabela, para ela não o cortar.
+  // No mesmo botão, troca o conteúdo. [data-caixa-cancelar] apaga o rascunho e fecha.
+  function esc(v){ var d = document.createElement('div'); d.textContent = v == null ? '' : v; return d.innerHTML; }
+  function caixaAbrir(caixa, onde){
+    var bt = onde ? onde() : null, pagina = bt && bt.closest('.p-pagina');
+    var troca = pagina && balaoVivo() && balaoBotao() === bt && balao.el.matches('[data-caixa-balao]') ? balao.el : null;
+    if (!troca) document.querySelectorAll('[data-caixa-balao], [data-caixa-janela]').forEach(function(el){ if (el._balaoFim) el._balaoFim(false); el.remove(); });
+    var titulo = '<h3 id="' + caixa.id + '-t" tabindex="-1">' + esc(caixa.titulo) + '</h3>', d;
+    if (!pagina){
+      var host = document.createElement('div'); host.className = 'painel'; host.setAttribute('data-caixa-janela', '');
+      host.innerHTML = '<dialog id="' + caixa.id + '" class="p-dialogo" aria-labelledby="' + caixa.id + '-t"><article><header><button type="button" rel="prev" data-fechar-dialogo></button>' + titulo + '</header>' + caixa.html + '</article></dialog>';
+      host.querySelector('[rel="prev"]').setAttribute('aria-label', typeof window.t === 'function' ? window.t('common.close') : 'Fechar');
+      document.body.appendChild(host);                                    // fora da aba: redesenhar a lista não apaga a janela aberta
+      d = host.querySelector('dialog'); d._fechar = function(){ d.close(); return Promise.resolve(); };
+      d.addEventListener('close', function(){ host.remove(); });
+      caixaCancelar(d); d.showModal();
+      (d.querySelector('[data-foco-inicial]') || d.querySelector('input,button')).focus();
+      return d;
+    }
+    var el = troca || document.createElement('div');
+    d = document.createElement('div'); d.id = caixa.id; d.className = 'p-balao-caixa ' + (caixa.classe || ''); d.innerHTML = titulo + caixa.html;
+    d._fechar = function(){ return balaoVivo() && balao.el === el ? balaoFechar(true) : Promise.resolve(); };
+    el.setAttribute('aria-labelledby', caixa.id + '-t'); caixaCancelar(d);
+    if (troca){ el.querySelector('.p-balao-caixa').remove(); el.appendChild(d); d.querySelector('h3').focus({ preventScroll: true }); balaoPosicionar(false); return d; }
+    el.className = 'p-popover-corpo p-balao-form' + (caixa.largo ? ' p-balao-form--largo' : ''); el.setAttribute('data-caixa-balao', ''); el.setAttribute('role', 'dialog'); el.hidden = true;
+    el.appendChild(d); pagina.appendChild(el);
+    el.addEventListener('p-balao:fechou', function(){ el.remove(); });
+    balaoAbrir(el, bt, { achar: onde });
+    return d;
+  }
+  function caixaCancelar(d){ d.addEventListener('click', function(e){ if (!e.target.closest('[data-caixa-cancelar]')) return; if (d._rascunho) d._rascunho.apagar(); d._fechar(); }); }
+
+  // Rascunho (decisão da autora, 2026-12-28): tocar fora, Esc ou puxar a folha guarda o que foi escrito, por item (chave), até recarregar a
+  // página; Cancelar e Salvar apagam. Guarda só o que difere do que foi mostrado ao abrir: o resto vem sempre do dado de agora.
+  // PainelUI.rascunho(d, chave, { ler, aplicar }) logo depois de abrir; sem ler/aplicar, vale para todo campo com id. chave pode ser função.
+  var RASCUNHOS = {};
+  function camposLer(d){ var o = {}; d.querySelectorAll('input[id], select[id], textarea[id]').forEach(function(c){ o[c.id] = c.type === 'checkbox' ? c.checked : c.value; }); return o; }
+  function camposAplicar(d, dif){
+    Object.keys(dif).forEach(function(k){
+      var c = d.querySelector('#' + k); if (!c) return;
+      if (c.type === 'checkbox') c.checked = dif[k];
+      else if (c.tagName !== 'SELECT' || [].some.call(c.options, function(o){ return o.value === dif[k]; })) c.value = dif[k];   // opção que não existe mais: fica a de agora
+    });
+  }
+  function rascunho(d, chave, op){
+    var ler = op && op.ler || camposLer, aplicar = op && op.aplicar || camposAplicar, base = ler(d), fim = false;
+    function k(){ return typeof chave === 'function' ? chave() : chave; }
+    d._rascunho = {
+      guardar: function(){
+        if (fim) return; var agora = ler(d), dif = {};
+        Object.keys(agora).forEach(function(c){ if (agora[c] !== base[c]) dif[c] = agora[c]; });
+        if (Object.keys(dif).length) RASCUNHOS[k()] = dif; else delete RASCUNHOS[k()];
+      },
+      apagar: function(continua){ if (!continua) fim = true; delete RASCUNHOS[k()]; }   // continua = a caixa segue aberta e pode ser editada de novo
+    };
+    if (RASCUNHOS[k()]) aplicar(d, RASCUNHOS[k()]);
+    ['input', 'change'].forEach(function(ev){ d.addEventListener(ev, function(){ d._rascunho.guardar(); }); });
+  }
+  // Item de um menu "Ações" que abre um formulário: espera o menu sair e abre preso ao mesmo botão. seletor = o do item, para achar o
+  // "Ações" de agora depois que a lista for redesenhada.
+  function doMenu(item, seletor, abrir){
+    var raiz = item.closest('.painel');
+    var onde = function(){ var i = raiz.querySelector(seletor), d = i && i.closest('details'); return d ? d.querySelector(':scope > summary') : null; };
+    menuFechar(item.closest('details'), true).then(function(){ setTimeout(function(){ abrir(onde); }, 0); });
+  }
+
+  // A lista foi redesenhada depois de salvar e o foco caiu no corpo da página: volta para o botão novo.
+  function focoDeVolta(onde){ var b = document.activeElement === document.body && onde && onde(); if (b) b.focus({ preventScroll: true }); }
 
   /* ---------- Menu de contexto (botão direito) ---------- */
   function fecharContexto(){ document.querySelectorAll('.p-contexto-menu:not([hidden])').forEach(function(m){ m.hidden = true; }); }
@@ -760,5 +833,5 @@
   function iniciar(raiz){ (raiz || document).querySelectorAll('form.p-questionario').forEach(iniciarQuestionario); (raiz || document).querySelectorAll('.p-conversa').forEach(iniciarConversa); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ iniciar(); }); else iniciar();
 
-  window.PainelUI = { aplicarBuscas: aplicarBuscas, toast: toast, mensagem: mensagem, confirmar: confirmar, anexo: anexo, abrirBalao: balaoAbrir, fecharBalao: balaoFechar, balaoAberto: function(){ return balaoVivo() ? { el: balao.el, bt: balaoBotao() } : null; }, acertarBalao: function(){ if (balaoVivo()) balaoPosicionar(false); }, fecharMenu: menuFechar, iniciar: iniciar };
+  window.PainelUI = { aplicarBuscas: aplicarBuscas, toast: toast, mensagem: mensagem, confirmar: confirmar, anexo: anexo, abrirBalao: balaoAbrir, fecharBalao: balaoFechar, balaoAberto: function(){ return balaoVivo() ? { el: balao.el, bt: balaoBotao() } : null; }, acertarBalao: function(){ if (balaoVivo()) balaoPosicionar(false); }, fecharMenu: menuFechar, abrirCaixa: caixaAbrir, rascunho: rascunho, doMenu: doMenu, focoDeVolta: focoDeVolta, iniciar: iniciar };
 })();

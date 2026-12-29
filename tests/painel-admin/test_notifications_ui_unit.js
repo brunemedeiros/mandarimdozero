@@ -51,7 +51,7 @@ check('regra do XP: valores do banco', /id="regra-minxp"[^>]*value="5"/.test(rf)
 const rv = run('tntRuleHTML(null)');
 check('regra do XP: sem regra usa 15 min, 5 por dia e piso vazio', /id="regra-minxp"[^>]*value=""/.test(rv) && /id="regra-intervalo"[^>]*value="15"/.test(rv) && /id="regra-maximo"[^>]*value="5"/.test(rv));
 check('regra do XP: zero é valor válido (não vira o padrão)', /id="regra-intervalo"[^>]*value="0"/.test(run('tntRuleHTML(r)', { r: { min_xp_amount: 0, cooldown_minutes: 0, daily_cap: 0 } })));
-const ed = run('tntEditDialogHTML(v, labelOf)', { v: tpl(7, 'xp_earned', { title: 'T"1', body: '<x>', channel: 'email' }), labelOf });
+const ed = run('tntEditBox(v, labelOf).html', { v: tpl(7, 'xp_earned', { title: 'T"1', body: '<x>', channel: 'email' }), labelOf });
 check('edição: valores escapados, evento/canal só leitura', ed.includes('value="T&quot;1"') && ed.includes('&lt;x&gt;') && ed.includes('XP ganho') && ed.includes('e-mail') && ed.includes('não mudam'));
 const pagina = run('tntPageHTML(s)', { s: { templates: T, filtros: {}, rule: null, labelOf, hintOf: () => '', knownEvents: { xp_earned: 1, achievement_unlocked: 1 } } });
 check('página: lista, formulário novo e regra, tudo sob .painel', pagina.startsWith('<div class="painel">') && pagina.includes('data-notif-lista') && pagina.includes('id="form-variante"') && pagina.includes('id="form-regra-xp"'));

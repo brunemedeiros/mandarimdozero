@@ -73,8 +73,8 @@ function instalarBanco(seed){
 }
 
 // Abre o app como admin e já na aba pedida do Painel de Admin ('overview', 'premium', 'notifications', 'reports', 'analytics', 'privacy').
-async function abrirAdmin({ lang = 'fr', scheme = 'light', width = 1280, height = 1000, aba = 'premium', seed = {}, antes } = {}){
-  const h = await abrir({ lang, scheme, width, height });
+async function abrirAdmin({ lang = 'fr', scheme = 'light', width = 1280, height = 1000, aba = 'premium', seed = {}, antes, motor } = {}){
+  const h = await abrir({ lang, scheme, width, height, motor });
   const p = h.page;
   await p.evaluate(instalarBanco, seed);
   if (antes) await p.evaluate(antes);

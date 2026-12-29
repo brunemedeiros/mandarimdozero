@@ -110,7 +110,7 @@ async function abrirMateriais(opts){
     L('depois de enviar o campo de arquivo volta', !(await p.$eval('[data-material-arquivo]', e => e.hidden)) && (await p.$$eval('[data-material-anexo] .p-anexo', l => l.length)) === 0);
 
     // ---- editar (grupo) ----
-    await p.click('[data-material] summary >> nth=0'); await p.click('[data-editar-material]');
+    await p.click('[data-material] summary >> nth=0'); await p.click('[data-editar-material]'); await p.waitForSelector('#dlg-editar-material');
     const dlg = p.locator('#dlg-editar-material');
     L('editar: janela com aviso de que vale para as duas pessoas e o arquivo fica', await dlg.isVisible() && (await dlg.innerText()).includes('2 pessoas') && (await dlg.innerText()).includes('gabarito.pdf'));
     await p.fill('#editar-titulo', ''); await p.click('#form-editar-material button[type=submit]'); L('editar: título vazio dá erro e a janela fica', (await p.textContent('#editar-erro')).includes('título') && await dlg.isVisible());
@@ -118,7 +118,7 @@ async function abrirMateriais(opts){
     await p.fill('#editar-link', 'https://exemplo.com/gabarito');
     await p.click('#form-editar-material button[type=submit]'); await p.waitForSelector('#dlg-editar-material', { state: 'detached' });
     L('editar: as duas linhas mudaram e a lista atualizou', (await rows()).filter(x => x.title === 'Gabarito da lição 3' && x.link === 'https://exemplo.com/gabarito').length === 2 && (await cards())[0].includes('Gabarito da lição 3'));
-    await p.click('[data-material] summary >> nth=0'); await p.click('[data-editar-material]'); await p.click('#dlg-editar-material [data-fechar-dialogo] >> nth=1'); await p.waitForSelector('#dlg-editar-material', { state: 'detached' });
+    await p.click('[data-material] summary >> nth=0'); await p.click('[data-editar-material]'); await p.click('#dlg-editar-material [data-caixa-cancelar]'); await p.waitForSelector('#dlg-editar-material', { state: 'detached' });
     L('editar: cancelar não muda nada', (await rows()).filter(x => x.title === 'Gabarito da lição 3').length === 2);
 
     // ---- apagar (grupo) ----

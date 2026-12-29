@@ -239,10 +239,10 @@ function tccEditDialogHTML(c, innerHTML, legacy){
     <div data-cartao-editor>${innerHTML}</div></article></dialog>`;
 }
 
-function tccMoveDialogHTML(c, optionsHTML){
-  return `<dialog id="dlg-mover-cartao" class="p-dialogo" aria-labelledby="dlg-mover-cartao-t"><article>
-    <header><button type="button" rel="prev" aria-label="${tccEsc(t('common.close'))}" data-fechar-dialogo></button><h3 id="dlg-mover-cartao-t">${tccEsc(t('cards.move.title'))}</h3>
-      <p>${tccEsc(tccSummary(c).front)}</p></header>
+// "Mover cartão": caixa do PainelUI.abrirCaixa (balão no botão "Ações", folha no celular).
+function tccMoveBox(c, optionsHTML){
+  return { id: 'dlg-mover-cartao', titulo: t('cards.move.title'), html: `
+    <p class="p-subtitulo">${tccEsc(tccSummary(c).front)}</p>
     <form id="form-mover-cartao" data-card-id="${tccEsc(c.id)}"><label>${tccEsc(t('cards.move.to'))}<select id="mover-cartao-deck">${optionsHTML}</select></label>
-      <footer><button type="button" class="secondary" data-fechar-dialogo>${tccEsc(t('cards.edit.cancel'))}</button><button type="submit">${tccEsc(t('cards.move.confirm'))}</button></footer></form></article></dialog>`;
+      <footer><button type="button" class="secondary" data-caixa-cancelar>${tccEsc(t('cards.edit.cancel'))}</button><button type="submit">${tccEsc(t('cards.move.confirm'))}</button></footer></form>` };
 }

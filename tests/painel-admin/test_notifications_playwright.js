@@ -89,7 +89,7 @@ const SEED = {
     L('erro ao alternar: nada muda no banco', (await tabela('notification_templates')).find(r => r.id === 3).active === true);
 
     // ---- editar em janela ----
-    await p.click('[data-variante="3"] summary'); await p.click('[data-editar-variante="3"]');
+    await p.click('[data-variante="3"] summary'); await p.click('[data-editar-variante="3"]'); await p.waitForSelector('#dlg-editar-variante');
     const ed = p.locator('#dlg-editar-variante');
     L('editar: janela com o texto atual e evento, canal e idioma só para leitura', await ed.isVisible() && (await p.inputValue('#editar-vtexto')) === 'Você ganhou {{amount}} XP' && (await ed.innerText()).includes('XP ganho') && (await ed.innerText()).includes('não mudam'));
     await p.fill('#editar-vtexto', '   '); await p.click('#form-editar-variante button[type=submit]'); L('editar: texto vazio dá erro e a janela fica', (await p.textContent('#editar-verro')).includes('texto') && await ed.isVisible());
@@ -97,7 +97,7 @@ const SEED = {
     await p.click('#form-editar-variante button[type=submit]'); await p.waitForSelector('#dlg-editar-variante', { state: 'detached' });
     const e3 = (await tabela('notification_templates')).find(r => r.id === 3);
     L('editar: grava texto, título e emoji; evento e canal intactos; lista atualiza', e3.body === 'Texto novo {{amount}}' && e3.title === 'Uau' && e3.icon === '🏆' && e3.event_type === 'xp_earned' && (await cards()).some(c => c.includes('Uau') && c.includes('Texto novo')));
-    await p.click('[data-variante="3"] summary'); await p.click('[data-editar-variante="3"]'); await p.click('#dlg-editar-variante [data-fechar-dialogo] >> nth=1'); await p.waitForSelector('#dlg-editar-variante', { state: 'detached' });
+    await p.click('[data-variante="3"] summary'); await p.click('[data-editar-variante="3"]'); await p.click('#dlg-editar-variante [data-caixa-cancelar]'); await p.waitForSelector('#dlg-editar-variante', { state: 'detached' });
     L('editar: cancelar não muda nada', (await tabela('notification_templates')).find(r => r.id === 3).body === 'Texto novo {{amount}}');
 
     // ---- apagar ----

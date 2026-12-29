@@ -88,9 +88,9 @@ const form = run('tmtFormHTML(K, S)', { K: links, S: new Set() });
 check('formulário: desligado sem ninguém', /id="material-enviar" disabled/.test(form));
 check('formulário: 4 pessoas no seletor, campo de arquivo e lista de anexos', (form.match(/data-escolher-pessoa/g) || []).length === 4 && form.includes('id="material-arquivo"') && form.includes('data-material-anexo'));
 check('formulário: ligado com alguém', !/id="material-enviar" disabled/.test(run('tmtFormHTML(K, S)', { K: links, S: new Set(['s1|frances']) })));
-const dlg = run('tmtEditDialogHTML(g)', { g: { gid: 5, title: 'T "q"', description: 'D', link_url: 'https://a', file_url: 'https://f', file_name: 'f.pdf', rows: [{}, {}] } });
+const dlg = run('tmtEditBox(g).html', { g: { gid: 5, title: 'T "q"', description: 'D', link_url: 'https://a', file_url: 'https://f', file_name: 'f.pdf', rows: [{}, {}] } });
 check('edição: valores escapados nos atributos, aviso de grupo, arquivo mantido', dlg.includes('value="T &quot;q&quot;"') && dlg.includes('2 pessoas') && dlg.includes('f.pdf'));
-check('edição: um só destinatário não mostra aviso de grupo', !run('tmtEditDialogHTML(g)', { g: { gid: 5, title: 'T', rows: [{}] } }).includes('p-alerta'));
+check('edição: um só destinatário não mostra aviso de grupo', !run('tmtEditBox(g).html', { g: { gid: 5, title: 'T', rows: [{}] } }).includes('p-alerta'));
 check('sem alunos: atalho para Alunos', run('tmtNoStudentsHTML()').includes('data-ir-secao="students"'));
 check('página: lista e formulário', (() => { const h = run('tmtPageHTML(s)', { s: { links, groups: [], filtros: {}, selected: new Set() } }); return h.includes('data-materiais-lista') && h.includes('id="form-material"'); })());
 

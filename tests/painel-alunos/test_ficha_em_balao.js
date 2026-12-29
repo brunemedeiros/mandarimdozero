@@ -6,7 +6,7 @@ const { abrir } = require('./harness.js'), { MONTAR } = require('./fichas_em_mem
 const OUT = process.env.SHOT_DIR || null, MOTOR = process.env.MOTOR || 'chromium';
 let ok = 0, ruim = 0;
 const check = (n, c, x) => { if (c) ok++; else { ruim++; console.log('  FALHOU:', n, x !== undefined ? JSON.stringify(x).slice(0, 400) : ''); } };
-const BAL = '[data-roster-balao]', FORM = '#dlg-ficha-aluno', CONV = '#dlg-convite-ficha';
+const BAL = '[data-caixa-balao]', FORM = '#dlg-ficha-aluno', CONV = '#dlg-convite-ficha';
 
 async function rodar(lang, scheme, width, height){
   const R = `${MOTOR}/${lang}/${scheme}/${width}`, L = (n, c, x) => check(`[${R}] ${n}`, c, x), folha = width <= 600;
@@ -16,13 +16,13 @@ async function rodar(lang, scheme, width, height){
   await p.click('[data-atualizar-alunos]'); await p.waitForSelector('[data-alunos-aba="semconta"]');
   const parado = async () => { await p.waitForTimeout(120); await p.waitForFunction(() => !document.getAnimations().some(a => a.effect.target && a.effect.target.closest && a.effect.target.closest('.p-balao-form, .p-veu'))); await p.waitForTimeout(80); };
   const abre = async (sel, caixa = FORM) => { await p.click(sel); await p.waitForSelector(caixa); await parado(); };
-  const some = async () => { await p.waitForFunction(() => !document.querySelector('[data-roster-balao]')); };
+  const some = async () => { await p.waitForFunction(() => !document.querySelector('[data-caixa-balao]')); };
   const fora = async () => { if (folha) await p.mouse.click(width / 2, 12); else await p.mouse.click(4, 4); await some(); };
   const nome = () => p.inputValue(`${FORM} [data-rf=name]`);
   const foto = async n => { if (OUT) await p.screenshot({ path: path.join(OUT, `balao-${n}-${MOTOR}-${lang}-${scheme}-${width}.png`) }); };
   // Dentro da tela, preso ao botão, e todos os botões do rodapé visíveis (nada por cima, nada cortado pela tabela)
   const geo = (sel) => ev(([sel, folha]) => {
-    const el = document.querySelector('[data-roster-balao]'), bt = document.querySelector(sel); if (!el) return { ok: false, semBalao: true };
+    const el = document.querySelector('[data-caixa-balao]'), bt = document.querySelector(sel); if (!el) return { ok: false, semBalao: true };
     const r = el.getBoundingClientRect(), b = bt.getBoundingClientRect(), tela = document.documentElement.clientWidth;
     const livres = [...el.querySelectorAll('footer button, h3')].every(x => { const q = x.getBoundingClientRect(), t = document.elementFromPoint(q.x + Math.min(q.width / 2, 40), q.y + q.height / 2); return t && el.contains(t); });
     const perto = folha ? Math.abs(r.bottom - innerHeight) < 1.5 && Math.abs(r.left) < 1 && Math.abs(tela - r.right) < 1 : Math.min(Math.abs(r.top - b.bottom - 12), Math.abs(b.top - r.bottom - 12)) < 2 && r.left >= 15 && tela - r.right >= 15;

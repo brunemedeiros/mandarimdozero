@@ -30,7 +30,7 @@
   .painel .roster-acoes button { min-height: 44px; }
 }
 /* No balão (.roster-caixa) os espaços são os do p-balao-form. */
-.painel .roster-caixa, .painel .roster-caixa .roster-mais[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+.painel .roster-caixa .roster-mais[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
 .painel .roster-caixa .roster-duas { gap: .75rem 1rem; align-items: end; }
 .painel .roster-caixa :is(.roster-duas label, .roster-mais > *) { margin: 0; }
 .painel .roster-caixa :is(.roster-agenda, .roster-mais) { margin: 0; }

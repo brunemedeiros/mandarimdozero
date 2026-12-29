@@ -225,8 +225,9 @@
 .painel .p-balao-form.p-balao-form--aberto{ opacity: 1; transform: none; }
 .painel .p-balao-form[hidden]{ display: none; }
 .painel .p-balao-form h3{ font-size: 1.05rem; font-weight: 800; }
-.painel .p-balao-form form{ display: grid; gap: .75rem; }
+.painel .p-balao-form form, .painel .p-balao-caixa{ display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
 .painel .p-balao-form form > *, .painel .p-balao-form select{ margin: 0; }
+.painel .p-balao-caixa > p{ margin: -.6rem 0 0; } /* do que se trata, logo abaixo do título */
 .painel .p-balao-form form > .p-busca-select{ margin-top: -.45rem; }
 .painel .p-balao-form .p-combo{ max-width: none; }
 .painel .p-balao-form [role="alert"]:empty{ display: none; }
@@ -241,7 +242,7 @@
 .painel .p-balao-form .p-balao-corpo[data-mais]{ -webkit-mask-image: linear-gradient(var(--p-tinta) calc(100% - 56px), transparent); mask-image: linear-gradient(var(--p-tinta) calc(100% - 56px), transparent); }
 .painel .p-balao-corpo[data-mais] ~ footer{ box-shadow: 0 -1px 0 var(--p-linha); }
 .painel .p-balao-form form > .p-balao-corpo{ margin: -4px; }
-.painel .p-balao-corpo > *, .painel .p-balao-corpo label > :is(input, select){ margin-bottom: 0; }
+.painel .p-balao-corpo > *, .painel .p-balao-corpo label > :is(input, select, textarea){ margin-bottom: 0; }
 .painel .p-balao-form--largo footer{ flex-wrap: wrap; padding-top: .6rem; } /* altura igual com ou sem a linha de "tem mais" */
 .painel .p-balao-form h3:focus{ outline: none; }
 .painel .p-balao-form input[role="switch"]{ min-height: 0; font-size: 1rem; } /* os 44 px do celular deformavam o interruptor */

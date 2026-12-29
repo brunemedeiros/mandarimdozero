@@ -124,24 +124,14 @@ function rosterFreeAccounts(lang){
   return (STUDENT_VIEW.links || []).filter(l => l.language_app_key === lang && !taken.has(l.student_id));
 }
 
-// Rascunho (decisão da autora, 2026-12-28): tocar fora, Esc ou puxar a folha guarda o que foi escrito, por ficha, até recarregar a
-// página; Cancelar e Salvar apagam. Guarda só o que difere da ficha aberta: o resto vem sempre da ficha de agora.
-const ROSTER_DRAFTS = {};
-const rosterDraftKey = (f) => (f && f.id) || 'nova';
+// Rascunho por ficha (regra e peça comum: PainelUI.rascunho). Os nomes na agenda não são um campo: entram à parte.
+const rosterDraftKey = (f) => 'ficha:' + ((f && f.id) || 'nova');
 function rosterFields(d){
   const o = { novoNome: d.querySelector('[data-roster-novo-nome]').value, nomes: JSON.stringify(d._form.agenda_names) };
   d.querySelectorAll('[data-rf]').forEach(el => { o[el.dataset.rf] = el.type === 'checkbox' ? el.checked : el.value; });
   return o;
 }
-function rosterDraftSave(d){
-  if (d._semRascunho) return;
-  const now = rosterFields(d), dif = {};
-  Object.keys(now).forEach(k => { if (now[k] !== d._base[k]) dif[k] = now[k]; });
-  if (Object.keys(dif).length) ROSTER_DRAFTS[rosterDraftKey(d._form)] = dif; else delete ROSTER_DRAFTS[rosterDraftKey(d._form)];
-}
-function rosterDraftDrop(d, f){ d._semRascunho = true; delete ROSTER_DRAFTS[rosterDraftKey(f)]; }
-function rosterDraftApply(d){
-  const dif = ROSTER_DRAFTS[rosterDraftKey(d._form)]; if (!dif) return;
+function rosterDraftApply(d, dif){
   Object.keys(dif).forEach(k => {
     if (k === 'novoNome') d.querySelector('[data-roster-novo-nome]').value = dif[k];
     else if (k === 'nomes'){ d._form.agenda_names = JSON.parse(dif[k]); rosterDrawNames(d); }
@@ -191,40 +181,8 @@ function rosterFormBox(){
     </form>` };
 }
 
-// Abre a caixa { id, titulo, html } e devolve o elemento dela, com _fechar(). `onde()` devolve o botão de agora (a lista pode ser
-// redesenhada com o balão aberto). O balão fica no bloco da página, fora da tabela, para ela não o cortar. No mesmo botão, troca o conteúdo.
-function rosterOpenBox(caixa, onde){
-  const bt = onde && window.PainelUI && PainelUI.abrirBalao ? onde() : null, pagina = bt && bt.closest('.p-pagina');
-  const aberto = pagina && PainelUI.balaoAberto(), troca = aberto && aberto.bt === bt && aberto.el.matches('[data-roster-balao]') ? aberto.el : null;
-  if (!troca) document.querySelectorAll('[data-roster-balao], [data-roster-janela]').forEach(el => { if (el._balaoFim) el._balaoFim(false); el.remove(); });
-  const titulo = `<h3 id="${caixa.id}-t" tabindex="-1">${tsuEsc(caixa.titulo)}</h3>`;
-  if (!pagina){
-    const host = document.createElement('div'); host.className = 'painel'; host.setAttribute('data-roster-janela', '');
-    host.innerHTML = `<dialog id="${caixa.id}" class="p-dialogo" aria-labelledby="${caixa.id}-t"><article>
-      <header><button type="button" rel="prev" aria-label="${tsuEsc(t('common.close'))}" data-fechar-dialogo></button>${titulo}</header>${caixa.html}</article></dialog>`;
-    document.body.appendChild(host);   // fora da aba: redesenhar a lista não apaga a janela aberta
-    const d = host.querySelector('dialog');
-    d._fechar = () => d.close();
-    d.addEventListener('close', () => host.remove());
-    d.showModal();
-    (d.querySelector('[data-foco-inicial]') || d.querySelector('input,button')).focus();
-    return d;
-  }
-  const el = troca || document.createElement('div'), d = document.createElement('div');
-  d.id = caixa.id; d.className = 'roster-caixa'; d.innerHTML = titulo + caixa.html;
-  d._fechar = () => { const a = PainelUI.balaoAberto(); return a && a.el === el ? PainelUI.fecharBalao(true) : Promise.resolve(); };
-  el.setAttribute('aria-labelledby', caixa.id + '-t');
-  if (troca){
-    el.querySelector('.roster-caixa').remove(); el.appendChild(d);
-    d.querySelector('h3').focus({ preventScroll: true }); PainelUI.acertarBalao();
-  } else {
-    el.className = 'p-popover-corpo p-balao-form p-balao-form--largo'; el.setAttribute('data-roster-balao', ''); el.setAttribute('role', 'dialog'); el.hidden = true;
-    el.appendChild(d); pagina.appendChild(el);
-    el.addEventListener('p-balao:fechou', () => el.remove());
-    PainelUI.abrirBalao(el, bt, { achar: onde });
-  }
-  return d;
-}
+// Balão preso ao botão (folha no celular); a peça comum está em painel-ui.js.
+function rosterOpenBox(caixa, onde){ return PainelUI.abrirCaixa(Object.assign({ classe: 'roster-caixa', largo: true }, caixa), onde); }
 // O botão que abriu o balão, achado de novo pelo atributo dele (a linha da tabela pode ter sido redesenhada).
 function rosterBtn(attr, valor){
   return () => { const w = studentViewWrap(); return w ? [...w.querySelectorAll(`[${attr}]`)].find(b => !valor || b.getAttribute(attr) === String(valor)) || null : null; };
@@ -239,8 +197,7 @@ function rosterToggleOff(bt){
 function rosterOpenForm(f, onde){
   ROSTER.form = rosterFormFrom(f); ROSTER.pedido = (ROSTER.pedido || 0) + 1;   // um convite que ainda estava vindo não abre por cima
   const d = rosterOpenBox(rosterFormBox(), onde);
-  d._form = ROSTER.form; d._onde = onde; d._base = rosterFields(d);
-  rosterDraftApply(d);
+  d._form = ROSTER.form; d._onde = onde; PainelUI.rascunho(d, () => rosterDraftKey(d._form), { ler: rosterFields, aplicar: rosterDraftApply });
   rosterWireForm(d);
 }
 
@@ -262,20 +219,19 @@ function rosterDrawNames(d){ d.querySelector('[data-roster-nomes]').innerHTML = 
 function rosterWireForm(d){
   if (!d) return;
   d.addEventListener('keydown', (e) => {
-    if (e.target.matches('[data-roster-novo-nome]') && e.key === 'Enter'){ e.preventDefault(); rosterAddName(d); rosterDraftSave(d); }
+    if (e.target.matches('[data-roster-novo-nome]') && e.key === 'Enter'){ e.preventDefault(); rosterAddName(d); d._rascunho.guardar(); }
   });
-  ['input', 'change'].forEach(ev => d.addEventListener(ev, (e) => {
+  d.addEventListener('input', (e) => {
     if (e.target.matches('[data-rf="name"]') && e.target.value.trim()) d.querySelector('[data-roster-erro]').textContent = '';
-    rosterDraftSave(d);
-  }));
+  });
   d.addEventListener('click', async (e) => {
     const tirar = e.target.closest('[data-roster-tirar-nome]');
     if (tirar){ 
-      d._form.agenda_names.splice(Number(tirar.dataset.rosterTirarNome), 1); rosterDrawNames(d); rosterDraftSave(d);
+      d._form.agenda_names.splice(Number(tirar.dataset.rosterTirarNome), 1); rosterDrawNames(d); d._rascunho.guardar();
       if (!e.detail) d.querySelector('[data-roster-novo-nome]').focus();   // pelo teclado: o × sumiu, o foco vai para o campo
       return;
     }
-    if (e.target.closest('[data-roster-cancelar]')){ rosterDraftDrop(d, d._form); d._fechar(); return; }
+    if (e.target.closest('[data-roster-cancelar]')){ d._rascunho.apagar(); d._fechar(); return; }
     const so = e.target.closest('[data-roster-salvar="so"]');
     if (so && so.type === 'button'){ e.preventDefault(); await rosterSave(d, false); return; }
     const apagar = e.target.closest('[data-roster-apagar]');
@@ -327,7 +283,7 @@ async function rosterSave(d, thenInvite){
     if (error){
       // P-129: a ficha foi salva, mas a conta não se ligou; diz na janela em vez de mostrar "Ficha salva".
       console.error('Erro ao ligar a conta à ficha:', error);
-      f.id = r.data.id; delete ROSTER_DRAFTS[rosterDraftKey(f)];
+      f.id = r.data.id; d._rascunho.apagar(true);
       err.textContent = t('students.roster.err.link');
       d.querySelectorAll('button').forEach(b => { b.disabled = false; });
       await rosterLoad(); rosterRerender();
@@ -338,7 +294,7 @@ async function rosterSave(d, thenInvite){
   const rw = await supabaseClient.rpc('teacher_refresh_waiting');
   const rwErr = rw.error || (rw.data && rw.data.error);
   if (rwErr) console.error('Erro ao reler as aulas guardadas:', rwErr);
-  rosterDraftDrop(d, f);
+  d._rascunho.apagar();
   const noBalao = d.classList.contains('roster-caixa');
   if (!noBalao || !thenInvite) d._fechar();   // balão com "Salvar e convidar": fica aberto e o convite entra no lugar da ficha
   await rosterLoad();
@@ -362,7 +318,7 @@ async function rosterDelete(d, id){
   if (!ok) return;
   const r = await supabaseClient.rpc('delete_review_bank_student', { p_bank_student_id: id });
   if (r.error){ showToast(t('students.roster.err.save')); return; }
-  rosterDraftDrop(d, f); d._fechar();
+  d._rascunho.apagar(); d._fechar();
   await rosterLoad();
   showToast(t('students.roster.deleted', { name: f.name }));
   rosterRerender();
