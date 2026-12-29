@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # 185 (estudo antes de trazer) -- Postgres LOCAL (nunca produção): mesma base do teste da 112 + 112, 127, 143, 166, 168 e a 184 (duas vezes, idempotente).
 # Cluster em /tmp/pg:54329 (ver tests/perfil-privado/run.sh).
 set -e

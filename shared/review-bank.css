@@ -344,8 +344,6 @@
 .rb-acoes-menu details.p-menu[open] > summary.rb-btn{ background:var(--paper-warm, var(--paper)); }
 .rb-acoes-menu .p-menu-lista{ z-index:40; min-width:11rem; }
 .rb-acoes-menu .rb-menu-nota{ padding-left:.7rem; max-width:14rem; white-space:normal; font-weight:700; }
-/* Onde os botões do item ficam em linha, embaixo (celular), o ⋯ fica à esquerda: o menu abre para a direita, para não sair da tela */
-@media (max-width:640px){ .rb .rb-acoes-menu details.p-menu[data-alinhar="fim"] > .p-menu-lista{ left:0; right:auto; } }
 .rb-line input[type=date]{ flex:0 0 auto; width:190px; }
 
 /* Etapa 3 (143): o que foi digitado ao errar e itens com erros seguidos. Vermelho = --rb-wrong/--rb-bad (iguais no fr e no zh). */

@@ -1821,6 +1821,9 @@ function renderHanziReviewView(){
       sub: tp('zh.hanzi.sessionReviewed', STATE.hanziReviewQueue.length === 1 ? 1 : 2, { n: STATE.hanziReviewQueue.length }),
       actions: [{ id: 'hanzi-review-again', label: t('zh.hanzi.backToLessons') }] });
     document.getElementById('hanzi-review-again').addEventListener('click', () => {
+      // Igual ao "Voltar" do topo (hanzi-review-back-btn): esconde a sessão. Antes a caixa "Sessão concluída" ficava na tela junto da
+      // lista de lições, e a janela da sequência (que espera o resultado sair da tela, 2026-12-26) nunca aparecia.
+      document.getElementById('hanzi-review-wrap').style.display = 'none';
       renderHanziLessonsGrid();
     });
     renderProgressView();

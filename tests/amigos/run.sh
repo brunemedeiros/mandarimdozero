@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # Postgres LOCAL (nunca produção): reconstrói o banco com 001..071 e aplica a 073, 074, 086 e 091.
 # Uso: bash tests/amigos/run.sh
 set -e

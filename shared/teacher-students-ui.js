@@ -154,12 +154,12 @@ function tsuGeralHTML(rows, f, canLink, accounts, convite, x){
     ? `<div class="p-alerta" role="status"><span>${tsuEsc(tsuTp('students.alert.stopped', s.stopped))}</span><button type="button" class="outline p-pequeno" data-ver-parados>${tsuEsc(t('students.alert.see'))}</button></div>` : '';
   const failedNote = s.failed
     ? `<div class="p-alerta p-alerta--info" role="status"><span>${tsuEsc(tsuTp('students.error.partial', s.failed))}</span></div>` : '';
-  const linkBtn = canLink ? `<button type="button" data-abrir-dialogo="dlg-vincular-aluno">${tsuEsc(t('students.link.btn'))}</button>` : '';
+  const linkBtn = canLink ? `<button type="button" data-abrir-balao="balao-vincular-aluno" aria-haspopup="dialog" aria-expanded="false" aria-controls="balao-vincular-aluno">${tsuEsc(t('students.link.btn'))}</button>` : '';
   const courseSelect = langs.length > 1
     ? `<select aria-label="${tsuEsc(t('students.filter.course.aria'))}" data-filtro-curso><option value="">${tsuEsc(t('students.filter.course.all'))}</option>${langs.map(k => `<option value="${tsuEsc(k)}"${f.curso === k ? ' selected' : ''}>${tsuLangLabel(k)}</option>`).join('')}</select>` : '';
   return `<div class="painel"><div class="p-pagina" data-tsu="geral">
     <header class="p-cabecalho"><div><h2>${tsuEsc(t('students.title'))}</h2><span class="p-subtitulo" data-roster-subtitulo>${tsuEsc(comRoster ? t('students.roster.subtitle', { conta: s.total, sem: rosterGroups().semConta.length }) : tsuTp('students.count', s.total))}</span></div>
-      <div class="p-acoes"><button type="button" class="outline" data-atualizar-alunos>${tsuEsc(t('students.refresh'))}</button>${linkBtn}${comRoster ? `<button type="button" data-novo-aluno>${tsuEsc(t('students.roster.new'))}</button>` : ''}</div></header>
+      <div class="p-acoes"><button type="button" class="outline" data-atualizar-alunos>${tsuEsc(t('students.refresh'))}</button>${linkBtn}${comRoster ? `<button type="button" data-novo-aluno aria-haspopup="dialog" aria-expanded="false">${tsuEsc(t('students.roster.new'))}</button>` : ''}</div></header>
     ${comRoster ? `<div data-roster-abas>${rosterTabsHTML(aba, s.total)}</div>` : ''}
     <div data-roster-so-conta${aba !== 'conta' ? ' hidden' : ''}>${failedNote}${alert}${convite || ''}</div>
     <div class="p-resumo" data-roster-so-conta${aba !== 'conta' ? ' hidden' : ''}>
@@ -176,21 +176,22 @@ function tsuGeralHTML(rows, f, canLink, accounts, convite, x){
     <article class="p-tabela" data-tabela-alunos data-roster-so-conta${aba !== 'conta' ? ' hidden' : ''}>${tsuTableHTML(filtered, f)}</article>
     ${comRoster ? `<article class="p-tabela roster-corpo" data-roster-corpo${aba === 'conta' ? ' hidden' : ''}>${aba !== 'conta' ? rosterTableHTML(aba, f.busca || '') : ''}</article>` : ''}
     <p class="p-subtitulo" style="margin:0" data-roster-so-conta${aba !== 'conta' ? ' hidden' : ''}>${tsuEsc(t('students.situation.rule'))}</p>
-    ${canLink ? tsuLinkDialogHTML(accounts || { options: '', languages: '' }) : ''}
+    ${canLink ? tsuLinkBalloonHTML(accounts || { options: '', languages: '' }) : ''}
   </div></div>`;
 }
 
-function tsuLinkDialogHTML(a){
-  return `<dialog id="dlg-vincular-aluno" class="p-dialogo" aria-labelledby="dlg-vincular-aluno-t"><article>
-    <header><button type="button" rel="prev" aria-label="${tsuEsc(t('common.close'))}" data-fechar-dialogo></button><h3 id="dlg-vincular-aluno-t">${tsuEsc(t('admin.students.linkTitle'))}</h3></header>
+function tsuLinkBalloonHTML(a){
+  // Balão preso ao botão (aprovado pela autora, 2026-12-28; antes era uma janela no meio da tela). Peça p-balao-form de shared/painel/.
+  return `<div id="balao-vincular-aluno" class="p-popover-corpo p-balao-form" role="dialog" aria-labelledby="balao-vincular-aluno-t" hidden>
+    <h3 id="balao-vincular-aluno-t">${tsuEsc(t('admin.students.linkTitle'))}</h3>
     <form id="admin-assign-student-form">
       <!-- Idioma primeiro (pedido da autora, 2026-12-24): a lista de contas já vem filtrada pelo idioma escolhido. -->
       <label>${tsuEsc(t('fieldEditor.field.language'))}<select id="admin-student-language">${a.languages}</select></label>
       <label>${tsuEsc(t('admin.students.accountLabel'))}<select id="admin-student-username" data-p-busca><option value="" disabled selected>${tsuEsc(t('admin.students.selectAccount'))}</option>${a.options}</select></label>
       <small>${tsuEsc(t('students.dialog.hint'))}</small>
       <p class="profile-edit-error" id="admin-assign-student-error" role="alert"></p>
-      <footer><button type="button" class="secondary" data-fechar-dialogo>${tsuEsc(t('students.dialog.cancel'))}</button><button type="submit" id="admin-assign-student-btn">${tsuEsc(t('admin.students.link'))}</button></footer>
-    </form></article></dialog>`;
+      <footer><button type="button" class="secondary" data-fechar-balao="limpar">${tsuEsc(t('students.dialog.cancel'))}</button><button type="submit" id="admin-assign-student-btn">${tsuEsc(t('admin.students.link'))}</button></footer>
+    </form></div>`;
 }
 
 // Faixa de carregamento do quadro geral.
@@ -390,7 +391,7 @@ function tsuFichaHTML(st, canRemove){
     <header class="p-cabecalho"><div class="p-pessoa"><span class="p-avatar p-avatar--grande" aria-hidden="true">${tsuEsc(tsuInitials(name))}</span><div>
       <span class="p-sobretitulo">${tsuEsc(t('students.ficha.kicker', { lang: STUDENT_LANGUAGE_LABELS[link.language_app_key] || link.language_app_key, date: fmtDate(link.created_at) }))}</span>
       <h2>${tsuEsc(name)}</h2><span class="p-subtitulo">@${tsuEsc(link.username || '')}${lang && lang.progressSummary && lang.progressSummary.levelLabel ? ' · ' + tsuEsc(t('students.ficha.level', { level: lang.progressSummary.levelLabel, pct: tsuNum(lang.progressSummary.pct) })) : ''}</span></div></div>
-      <div class="p-acoes">${typeof rosterOpenForLink === 'function' && link.id ? `<button type="button" class="outline" data-editar-ficha-link="${tsuEsc(link.id)}">${tsuEsc(t('students.roster.editCard'))}</button>` : ''}<button type="button" class="outline" data-ir-secao="classlogs" data-aluno="${tsuEsc(link.student_id)}">${tsuEsc(t('students.act.class'))}</button><button type="button" data-ir-secao="flashcards">${tsuEsc(t('students.act.card'))}</button>
+      <div class="p-acoes">${typeof rosterOpenForLink === 'function' && link.id ? `<button type="button" class="outline" data-editar-ficha-link="${tsuEsc(link.id)}" aria-haspopup="dialog" aria-expanded="false">${tsuEsc(t('students.roster.editCard'))}</button>` : ''}<button type="button" class="outline" data-ir-secao="classlogs" data-aluno="${tsuEsc(link.student_id)}">${tsuEsc(t('students.act.class'))}</button><button type="button" data-ir-secao="flashcards">${tsuEsc(t('students.act.card'))}</button>
         ${canRemove ? `<details class="p-menu" data-alinhar="fim"><summary role="button" class="outline secondary">${tsuEsc(t('students.act.more'))}</summary><div class="p-menu-lista" role="menu"><button type="button" class="p-menu-item p-menu-item--perigo" role="menuitem" data-remover-vinculo="${tsuEsc(link.id)}">${tsuEsc(t('students.act.remove'))}</button></div></details>` : ''}</div></header>`;
   if (!ov || !Array.isArray(ov.languages)){
     return `<div class="painel"><div class="p-pagina" data-tsu="ficha">${head}<div class="p-alerta p-alerta--erro" role="alert"><span>${tsuEsc(t('students.overviewFailed'))}</span></div>

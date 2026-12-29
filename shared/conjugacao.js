@@ -355,6 +355,7 @@ function renderConjSearchList(){
   const input = document.getElementById('conj-search-input');
   const list = document.getElementById('conj-search-list');
   const q = input.value;
+  const estavaFechada = list.hidden;
   const hits = conjSearchVerbs(q);
   const L = conjSearchLangs(), translations = conjCfg().translations || {};
   CONJ_STATE.searchHits = hits;
@@ -370,6 +371,8 @@ function renderConjSearchList(){
       ${conjFlagHTML(h.lang)}<span class="conj-opt-word" ${h.lang === L.target ? `lang="${L.target}"` : ''}>${escapeHTML(h.word)}${other ? ` <span class="conj-opt-other" ${h.lang === L.translation ? `lang="${L.target}"` : ''}>(${escapeHTML(other)})</span>` : ''}</span></li>`;
   }).join('') : `<li class="conj-search-empty" role="presentation">${t('fr.conj.sel.noMatch')}</li>`;
   list.hidden = false;
+  // 3A (autora, 2026-12-29): a lista abre a partir do campo, como os menus; digitar com ela aberta só troca os verbos.
+  if (estavaFechada && typeof movClasseUmaVez === 'function') movClasseUmaVez(list, 'mov-lista-abre');
   input.setAttribute('aria-expanded', 'true');
   if (hits.length) input.setAttribute('aria-activedescendant', 'conj-opt-0'); else input.removeAttribute('aria-activedescendant');
 }
@@ -392,6 +395,9 @@ function pickConjVerb(verb){
   input.value = '';
   renderConjSearchList();
   renderConjPicked();
+  // O chip do verbo escolhido cai com um carimbo (movimento.js/.css; autora, 2026-12-28).
+  const chips = document.querySelectorAll('#conj-picked .conj-chip');
+  if (typeof movClasseUmaVez === 'function') movClasseUmaVez(chips[chips.length - 1], 'mov-chip-novo');
   input.focus();
 }
 
@@ -451,7 +457,12 @@ function renderConjSelectScreen(){
       } else {
         CONJ_STATE.selectedTenses = CONJ_STATE.selectedTenses.filter(t => t !== key);
       }
+      const dica = document.getElementById('conj-size-hint');
+      const antes = dica ? parseInt((dica.textContent.match(/\d+/) || [])[0], 10) : NaN;
       updateConjSizeHint();
+      // 3C (autora, 2026-12-29): a caixinha carimba e o total conta até o número novo (shared/movimento.js).
+      if (cb.checked && typeof movClasseUmaVez === 'function') movClasseUmaVez(cb, 'mov-caixa-marca');
+      if (typeof movContarDeAte === 'function') movContarDeAte(dica, antes);
     });
   });
 
@@ -725,19 +736,27 @@ function renderConjPracticeStep(){
     CONJ_STATE.totalFields += activeCount;
     if (earnedXP > 0){ addXP(earnedXP); CONJ_STATE.xp = (CONJ_STATE.xp || 0) + earnedXP; }
     renderConjPracticeStep();
+    if (typeof movConjCorrigiu === 'function') movConjCorrigiu(contentEl); // as correções aparecem uma de cada vez
     document.getElementById('conj-next-verb-btn')?.focus();
   });
+  // Verbo anterior/seguinte: o verbo novo e a grade entram deslizando do lado para onde a pessoa foi (movimento.js).
+  const deslizarVerbo = (lado) => {
+    if (typeof movDeslizarNoQuadro !== 'function' || CONJ_STATE.verbIndex >= CONJ_STATE.verbQueue.length) return;
+    movDeslizarNoQuadro([contentEl.querySelector('.conj-verb-nav'), contentEl.querySelector('.conj-tense-grid')], lado, contentEl);
+  };
 
   document.getElementById('conj-prev-verb-btn').addEventListener('click', () => {
     if (CONJ_STATE.verbIndex > 0){
       CONJ_STATE.verbIndex -= 1;
       renderConjPracticeStep();
+      deslizarVerbo('esq');
     }
   });
 
   document.getElementById('conj-next-verb-btn').addEventListener('click', () => {
     CONJ_STATE.verbIndex += 1;
     renderConjPracticeStep();
+    deslizarVerbo('dir');
   });
 
   // Foca o primeiro campo ativo e vazio, pra já poder digitar direto.

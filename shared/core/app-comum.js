@@ -700,6 +700,8 @@ function wireStepNavButtons(){
         const block = acq.blocks[acq.blockIdx];
         if (acq.introIdx < block.length - 1){
           acq.introIdx += 1;
+          // 1B (autora, 2026-12-29): o cartão atual é guardado para sair como na pilha da Revisão (shared/movimento.js).
+          if (typeof movLicaoPalavraSai === 'function') movLicaoPalavraSai(document.getElementById('step-content'));
           renderStep();
         } else {
           finishBlockIntro();

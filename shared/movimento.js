@@ -529,17 +529,20 @@ function movSairDaFila(card, depois){
 // chave, ex.: data-post-id) ANTES de a lista ser desenhada de novo; movListaDepois, logo depois de desenhar, faz os que já
 // estavam deslizarem do lugar antigo até o novo e o item novo (chave que não existia) entrar com a classe dada.
 // Devolve os itens novos. Quem pediu menos movimento: movListaAntes devolve null e nada anima.
+// A chave de cada item: o nome de um atributo (ex.: 'data-post-id') ou uma função que recebe o item e devolve a chave.
+function movChaveDe(el, chave){ return typeof chave === 'function' ? chave(el) : el.getAttribute(chave); }
 function movListaAntes(lista, sel, chave){
   if (!lista || movCalmo()) return null;
   const m = new Map();
-  lista.querySelectorAll(sel).forEach(el => { const k = el.getAttribute(chave); if (k != null) m.set(k, el.getBoundingClientRect().top); });
+  lista.querySelectorAll(sel).forEach(el => { const k = movChaveDe(el, chave); if (k != null) m.set(k, el.getBoundingClientRect().top); });
   return m;
 }
 function movListaDepois(lista, sel, chave, antes, classeNovo){
   if (!lista || !antes || movCalmo()) return [];
   const novos = [], dur = movMs('--mov-revelar', 250), curva = movCurva();
   lista.querySelectorAll(sel).forEach(el => {
-    const k = el.getAttribute(chave);
+    const k = movChaveDe(el, chave);
+    if (k == null) return;
     if (!antes.has(k)){ novos.push(el); return; }
     const d = antes.get(k) - el.getBoundingClientRect().top;
     if (Math.abs(d) >= 1 && typeof el.animate === 'function') el.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: dur, easing: curva });
@@ -597,6 +600,8 @@ else movVigiarBarraDaLicao();
    Fora: barra de baixo e abas do topo (trocam a tela inteira), menu lateral, "Mais" e bandeiras (decisão da autora).
    ========================================================================== */
 const MOV_ABAS_MENUS = '.deck-topbar, .leaderboard-tabs, .conj-modes, .p-abas, .rb-tabs, .side-ranking-tabs';
+// Botões de escolha que ficam lado a lado e não trocam nenhum conteúdo (velocidade do ditado, 2026-12-28): só o destaque desliza.
+const MOV_DESTAQUE_SO = '.dictation-speed-controls';
 const MOV_ABA_ATIVA = '.is-active, .active, [aria-selected="true"], [aria-current="page"], [aria-pressed="true"]';
 function movAbasDoMenu(menu){ return [...menu.children].filter(el => /^(BUTTON|A)$/.test(el.tagName)); }
 function movAbaAtiva(menu){ return movAbasDoMenu(menu).find(el => el.matches(MOV_ABA_ATIVA)) || null; }
@@ -652,9 +657,9 @@ function movCopiaDesenhada(orig, alto){
   c.classList.add('mov-aba-copia'); c.setAttribute('aria-hidden', 'true'); c.setAttribute('inert', '');
   return c;
 }
-function movAbaFotografar(menu, aba){
+function movAbaFotografar(menu, aba, soDestaque){
   if (menu.__movDestaqueFim) menu.__movDestaqueFim(); // toque rápido: a peça anterior sai antes de ler as cores das abas
-  const vista = movConteudoDaAba(menu);
+  const vista = soDestaque ? null : movConteudoDaAba(menu);
   if (vista) vista.pai.querySelectorAll(':scope > .mov-aba-copia').forEach(c => c.remove()); // e as cópias que ainda saíam
   const copias = [];
   if (vista){
@@ -668,14 +673,14 @@ function movAbaFotografar(menu, aba){
     });
   }
   return { menu, classe: movClasseDoMenu(menu), rotulo: menu.getAttribute('aria-label') || '', indice: movAbasDoMenu(menu).indexOf(aba),
-    rect: aba.getBoundingClientRect(), cor: getComputedStyle(aba).color, vista, copias, quando: Date.now() };
+    rect: aba.getBoundingClientRect(), cor: getComputedStyle(aba).color, vista, copias, quando: Date.now(), soDestaque: !!soDestaque };
 }
 // O menu de antes pode ter sido redesenhado (ou ser outro, na tela nova, como no Perfil): acha o que está à vista pela mesma
 // classe (sem as marcas de animação mov-*) e o mesmo rótulo.
 function movClasseDoMenu(m){ return [...m.classList].filter(c => !c.startsWith('mov-')).sort().join(' '); }
 function movMenuDeNovo(f){
   if (f.menu.isConnected && f.menu.getClientRects().length) return f.menu;
-  return [...document.querySelectorAll(MOV_ABAS_MENUS)].find(m => movClasseDoMenu(m) === f.classe && (m.getAttribute('aria-label') || '') === f.rotulo && m.getClientRects().length) || null;
+  return [...document.querySelectorAll(MOV_ABAS_MENUS + ', ' + MOV_DESTAQUE_SO)].find(m => movClasseDoMenu(m) === f.classe && (m.getAttribute('aria-label') || '') === f.rotulo && m.getClientRects().length) || null;
 }
 function movDestaqueDeslizar(menu, f, nova){
   const dur = movMs('--mov-revelar-janela', 300), curva = movCurva();
@@ -768,20 +773,156 @@ function movAbaTrocou(f){
   if (i === f.indice) return false;
   const lado = i > f.indice ? 1 : -1;
   movDestaqueDeslizar(menu, f, nova);
-  movConteudoTrocar(f, menu, lado);
+  if (!f.soDestaque) movConteudoTrocar(f, menu, lado);
   return true;
 }
 document.addEventListener('click', (e) => {
   if (movCalmo() || typeof Element.prototype.animate !== 'function') return;
   const aba = e.target && e.target.closest ? e.target.closest('button, a') : null;
   const menu = aba && aba.parentElement;
-  if (!menu || !menu.matches(MOV_ABAS_MENUS) || aba.matches(MOV_ABA_ATIVA)) return;
+  if (!menu || aba.matches(MOV_ABA_ATIVA)) return;
+  const soDestaque = menu.matches(MOV_DESTAQUE_SO);
+  if (!soDestaque && !menu.matches(MOV_ABAS_MENUS)) return;
   if (menu.querySelector('[data-topbar-decks]')) return; // barra da Revisão: botões de ação (abrem janelas), não abas
   const antiga = movAbaAtiva(menu);
   if (!antiga) return;
-  const f = movAbaFotografar(menu, antiga);
+  const f = movAbaFotografar(menu, antiga, soDestaque);
   // Espera a troca: no quadro seguinte ou até ~1,5 s depois (menu que some enquanto busca dados, como o do Ranking).
   let quadros = 0;
   const olhar = () => { if (movAbaTrocou(f) || ++quadros > 90) return; requestAnimationFrame(olhar); };
   requestAnimationFrame(olhar);
 }, true);
+
+/* ==========================================================================
+   Decks, Conjugação e Ditados (autora, 2026-12-28; prévia aprovada com as 9 animações, inclusive a exceção do + dos Decks
+   à regra "acordeões sem animação"). Desenho em movimento.css. Só visual: sem janela de novidades.
+   Registro: docs/historico/38-animacoes.md. O destaque da velocidade do ditado (T3) é a peça dos menus de abas (MOV_DESTAQUE_SO).
+   ========================================================================== */
+// Conteúdo que troca dentro da mesma tela (abrir um Deck e voltar, verbo seguinte/anterior): desliza 64 px como a troca
+// Lista | Calendário, recortado no próprio quadro para a página não ficar mais larga que a tela nem por um instante.
+function movDeslizarNoQuadro(els, lado, quadro){
+  if (movCalmo()) return;
+  if (quadro){
+    if (quadro.__movRecorteQ == null) quadro.__movRecorteQ = quadro.style.overflowX;
+    quadro.style.overflowX = 'clip'; quadro.style.overflowClipMargin = '8px';
+    clearTimeout(quadro.__movRecorteQT);
+    quadro.__movRecorteQT = setTimeout(() => { quadro.style.overflowX = quadro.__movRecorteQ; quadro.style.overflowClipMargin = ''; quadro.__movRecorteQ = null; },
+      movMs('--mov-revelar-janela', 300) + 100);
+  }
+  movDeslizar(els, lado, 'aba');
+}
+// Linhas da tabela de Decks: a chave é o id do Deck (o "+ Criar Deck" também entra, para deslizar junto).
+function movDecksLinha(tr){
+  return tr.getAttribute('data-deck-row') || (tr.classList.contains('deck-table-create-row') ? 'criar' : null);
+}
+// D2. Abrir ou fechar um grupo de Decks (+ / −), depois de a tabela ser desenhada de novo: o sinal gira, os subdecks que
+// apareceram descem em cascata (.mov-cartao) e as linhas que já estavam deslizam do lugar antigo até o novo.
+// `antes` vem de movListaAntes(box, 'tbody > tr', movDecksLinha), tirado antes de redesenhar.
+function movDecksGrupo(box, id, antes, abrindo){
+  if (!box || !antes || movCalmo()) return;
+  const sinal = box.querySelector(`[data-deck-toggle="${id}"]`);
+  movClasseUmaVez(sinal, abrindo ? 'mov-gira-abre' : 'mov-gira-fecha');
+  const dur = movMs('--mov-revelar', 250), curva = movCurva(), novos = [];
+  box.querySelectorAll('tbody > tr').forEach(tr => {
+    const k = movDecksLinha(tr);
+    if (k == null) return;
+    if (!antes.has(k)){ novos.push(tr); return; }
+    const d = antes.get(k) - tr.getBoundingClientRect().top;
+    if (Math.abs(d) >= 1 && typeof tr.animate === 'function') tr.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: dur, easing: curva });
+  });
+  if (!abrindo) return;
+  novos.slice(0, MOV_CARTAO_MAX).forEach((tr, i) => { tr.style.setProperty('--mov-i', i); tr.classList.add('mov-cartao'); });
+  setTimeout(() => novos.forEach(tr => { tr.classList.remove('mov-cartao'); tr.style.removeProperty('--mov-i'); }), movMs('--mov-cartao', 240) + 40 * 5 + 150);
+}
+// C2. Conjugação, depois de Verificar (a tela já foi desenhada com as correções): cada campo corrigido aparece um depois do outro.
+function movConjCorrigiu(raiz){
+  const grade = raiz && raiz.querySelector('.conj-tense-grid');
+  if (!grade || movCalmo()) return;
+  const campos = [...grade.querySelectorAll('.conj-field')].filter(f => f.querySelector('.conj-answer-view'));
+  campos.forEach((f, i) => f.style.setProperty('--mov-i', i));
+  movClassePorUmTempo(grade, 'mov-corrigindo', campos.length * movMs('--mov-correcao-passo', 70) + movMs('--mov-revelar-janela', 300) + movMs('--mov-menu', 150) + 100);
+}
+// T2. Ditado tocando: três barrinhas no botão (só desenho, escondidas do leitor de tela). O botão troca o próprio texto ao
+// pausar e ao terminar, e isso já tira as barrinhas; aqui só se põem.
+function movEqualizador(btn){
+  if (!btn || btn.querySelector('.mov-eq')) return;
+  const eq = document.createElement('span');
+  eq.className = 'mov-eq'; eq.setAttribute('aria-hidden', 'true');
+  eq.innerHTML = '<i></i><i></i><i></i>';
+  btn.append(eq);
+}
+
+
+/* ---------- Lição, Desafios, Conjugação e Metas (autora, 2026-12-29; prévia "animações da lição, Desafios, Conjugação e Metas",
+   escolhidas 1B, 1D, 2A, 2B, 3A, 3C, 4A, 4B e 4C). Só visual: sem janela de novidades. Registro: docs/historico/38-animacoes.md. ---------- */
+// 1B. Lição, cartão da palavra nova: ao tocar em "Próxima palavra" o cartão é guardado (movLicaoPalavraSai, antes de desenhar a
+// próxima) e o novo chega como na pilha da Revisão (o velho sai para a esquerda girando). A frase de exemplo sobe logo depois e a
+// bolinha da palavra nova carimba. A 1ª palavra (nada guardado) chega parada, como antes.
+function movLicaoPalavraSai(conteudo){
+  if (conteudo) movPilhaGuardar(conteudo.querySelector(':scope > .vocab-card'));
+}
+function movLicaoPalavraChega(conteudo){
+  if (!conteudo || movCalmo()) return;
+  if (!movPilhaChegar(conteudo.querySelector(':scope > .vocab-card'))) return;
+  const frase = conteudo.querySelector(':scope > .vocab-phrase-example');
+  if (frase) movClasseUmaVez(frase, 'mov-frase-sobe');
+  const acesas = conteudo.querySelectorAll('.vocab-card-counter .vc-dot.on');
+  if (acesas.length) movClasseUmaVez(acesas[acesas.length - 1], 'mov-ponto-carimba');
+}
+// 2A. Desafios: na 1ª vez que as categorias aparecem na visita, os cartões chegam um depois do outro (como os Ditados).
+// A chave só é gasta com os cartões na tela (a lista desenhada escondida não conta).
+function movDesafiosCategorias(caixa){
+  if (!caixa || MOV_CASCATA_VISTAS.has('desafios:categorias') || !caixa.getClientRects().length) return;
+  MOV_CASCATA_VISTAS.add('desafios:categorias');
+  movCascataCartoes(caixa);
+}
+// 2B. Desafios: abrir uma categoria desliza a lista da direita; "Voltar às categorias" desliza as categorias da esquerda (como os Decks).
+function movDesafiosDeslizar(id, lado){
+  const el = document.getElementById(id);
+  if (el) movDeslizarNoQuadro([el], lado, document.getElementById('view-challenges'));
+}
+// 3C. Conjugação, ao marcar ou desmarcar um tempo: o total "≈ N formas" conta do número anterior até o novo e acende na cor
+// da marca. O número de verdade fica no texto (leitor de tela e testes leem o valor final na hora); só o desenho conta.
+function movContarDeAte(el, de){
+  if (!el || movCalmo()) return;
+  const m = /^(\D*?)(\d{1,6})(?![.,]?\d)(\D.*)?$/s.exec(el.textContent);
+  if (!m) return;
+  const para = Number(m[2]);
+  if (!Number.isFinite(de) || de === para) return;
+  el.textContent = '';
+  if (m[1]) el.append(m[1]);
+  const num = document.createElement('span');
+  num.className = 'mov-num mov-num-js';
+  const real = document.createElement('span');
+  real.className = 'mov-num-real';
+  real.textContent = m[2];
+  num.append(real);
+  el.append(num);
+  if (m[3]) el.append(m[3]);
+  const dur = movMs('--mov-conta-total', 600), ini = performance.now();
+  num.dataset.movVer = String(de);
+  const passo = () => {
+    if (!num.isConnected) return; // o texto foi trocado de novo (outro tempo marcado): a contagem nova assume
+    const p = Math.min(1, Math.max(0, (performance.now() - ini) / dur));
+    num.dataset.movVer = String(Math.round(de + (para - de) * (1 - Math.pow(1 - p, 3))));
+    if (p < 1) requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+  movClasseUmaVez(el, 'mov-numero-acende');
+}
+// 4A, 4B e 4C. Metas: ao abrir a aba (movMetasPedir, em renderGoalsView), o próximo desenho do cartão (movMetasDesenhou, no fim
+// de renderStudyPlanCard) enche o anel da semana com o número contando, carimba as bolinhas dos dias estudados uma de cada vez
+// e enche a barra de "Meta de hoje", com o ícone de cada etapa feita carimbando. Redesenho depois disso (tocar num dia, o banco
+// responder) não anima de novo. Conta nova, sem nada feito: nada se mexe.
+let MOV_METAS_PEDIDO = false;
+function movMetasPedir(){ MOV_METAS_PEDIDO = true; }
+function movMetasDesenhou(corpo){
+  if (!MOV_METAS_PEDIDO){ if (corpo) corpo.classList.remove('mov-metas-abre'); return; } // redesenho logo depois (tocar num dia): parado
+  MOV_METAS_PEDIDO = false;
+  if (!corpo || movCalmo()) return;
+  const num = corpo.querySelector('.mj-anel .mj-anel-num');
+  if (num && window.CSS && typeof CSS.registerProperty === 'function') movEmbrulharNumero(num, 0);
+  corpo.querySelectorAll('.mj-semana .mj-dia:not(.is-futuro):not(.is-vazio) .mj-dot').forEach((d, i) => d.style.setProperty('--mov-i', i));
+  corpo.querySelectorAll('.mj-hoje .mj-etapa.ok > span:first-child').forEach((s, i) => s.style.setProperty('--mov-i', i));
+  movClassePorUmTempo(corpo, 'mov-metas-abre', 2000);
+}

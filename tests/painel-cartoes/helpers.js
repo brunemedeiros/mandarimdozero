@@ -11,6 +11,7 @@ async function clicar(page, sel){
 }
 async function openPicker(page){
   await fecharSequencia(page);
+  await page.waitForFunction(() => { const d = document.querySelector('[data-cards-pane="criar"] details.p-popover'); return !(d && d._menu && d._menu.saindo); });   // espera o balão terminar de fechar
   const aberto = await page.evaluate(() => { const d = document.querySelector('[data-cards-pane="criar"] details.p-popover'); return !!d && d.open; });
   if (!aberto) await clicar(page, '[data-cards-pane="criar"] details.p-popover > summary');
 }

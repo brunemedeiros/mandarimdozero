@@ -504,6 +504,7 @@ function renderStudyPlanCard(){
       <button class="btn btn-primary btn-block mj-cta" id="study-plan-cta-btn">${metasEsc(t('metas.noGoal.cta'))}</button>`;
     document.getElementById('study-plan-cta-btn').addEventListener('click', () => openStudyPlanModal('plan'));
     metasLigarDias(bodyEl);
+    if (typeof movMetasDesenhou === 'function') movMetasDesenhou(bodyEl);
     maybeShowJornadaNovidade();
     return;
   }
@@ -525,6 +526,7 @@ function renderStudyPlanCard(){
   bodyEl.querySelectorAll('[data-mj-acao]').forEach(b => b.addEventListener('click', () => metasAcao(b.getAttribute('data-mj-acao'))));
   bodyEl.querySelectorAll('[data-mj-editar]').forEach(b => b.addEventListener('click', () => openStudyPlanModal(b.getAttribute('data-mj-editar'))));
   metasLigarDias(bodyEl);
+  if (typeof movMetasDesenhou === 'function') movMetasDesenhou(bodyEl); // 4A a 4C: só no 1º desenho depois de abrir a aba
   metasTalvezComemorar(r, bodyEl);
   maybeShowJornadaNovidade();
 }

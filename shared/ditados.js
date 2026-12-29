@@ -403,6 +403,8 @@ function renderDictationList(){
       openDictationPlayer(card.dataset.dictId);
     });
   });
+  // Os cartões chegam em cascata, só na 1ª visita (como a tabela de Decks; movimento.js).
+  if (typeof movCascataPrimeiraVez === 'function') movCascataPrimeiraVez('ditados', cardsWrap, movCascataCartoes);
 }
 
 function openDictationPlayer(id){
@@ -550,17 +552,23 @@ function openDictationPlayer(id){
     return `${m}:${String(s).padStart(2, '0')}`;
   }
 
+  // Tocando: três barrinhas no botão e a barra de progresso anda lisa (movimento.js/.css; autora, 2026-12-28).
+  const playerEl = content.querySelector('.dictation-audio-player');
   dictationAudioEl.addEventListener('play', () => {
     playBtn.textContent = dictT('dict.pause');
     playBtn.classList.add('speaking');
+    if (typeof movEqualizador === 'function') movEqualizador(playBtn);
+    if (playerEl) playerEl.classList.add('mov-tocando');
   });
   dictationAudioEl.addEventListener('pause', () => {
     playBtn.textContent = dictT('dict.play');
     playBtn.classList.remove('speaking');
+    if (playerEl) playerEl.classList.remove('mov-tocando');
   });
   dictationAudioEl.addEventListener('ended', () => {
     playBtn.textContent = dictT('dict.play');
     playBtn.classList.remove('speaking');
+    if (playerEl) playerEl.classList.remove('mov-tocando');
   });
   // Usa o próprio elemento do evento (e.target), não a variável global: ao
   // sair do ditado, stopDictationAudio() faz pause() e zera a global, mas o
@@ -824,6 +832,9 @@ function renderDictationResult(d, userText){
   const xpGain = dictationXP(score, firstAttempt);
   if (xpGain > 0 && typeof addXP === 'function') addXP(xpGain, { quiet: true }); // o resultado já mostra o XP (a tela de conclusão cobre o aviso)
   if (score >= 90) STATE.dictationsAced = (STATE.dictationsAced || 0) + 1; // conquistas: trilha Ditado
+  // Todo ditado terminado (refazer também) conta para a sequência (decisão da autora, 2026-12-26); a janela do 🔥 aparece ao
+  // sair do resultado (maybeShowStreakCelebration, shared/core/gamificacao.js, chamada logo depois de o resultado ser escrito).
+  if (typeof registerStudyToday === 'function') registerStudyToday();
   saveState();
 
   const wordsHtml = merged.map(x => {
@@ -886,6 +897,7 @@ function renderDictationResult(d, userText){
       playDictationSentence(d, n, sentences[n - 1], btn);
     });
   });
+  if (typeof maybeShowStreakCelebration === 'function') maybeShowStreakCelebration(); // 🔥 ao sair do resultado (2026-12-26)
 
   document.getElementById('dictation-check-btn').style.display = 'none';
   document.getElementById('dictation-retry-btn').style.display = 'inline-flex';

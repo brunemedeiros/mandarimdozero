@@ -1,7 +1,7 @@
 // ---------- Cadastro de alunos na aba Alunos (173; pedido da autora 2026-12-06, proposta docs/alunos-cadastro/proposta.md) ----------
 // A "ficha" do aluno é a mesma de antes (review_bank_students); o Banco de Revisão fica só com os cartões.
 // Abas internas da aba Alunos: Com conta (quadro de sempre) | Ainda sem conta | Ex-alunos.
-//   * "+ Novo aluno" e "Editar": janela com nome, idioma, língua das explicações, nomes na agenda e "Mais opções"
+//   * "+ Novo aluno" e "Editar": balão no botão (folha no celular) com nome, idioma, língua das explicações, nomes na agenda e "Mais opções"
 //     (caderno, atualização automática, última leitura). Salvar relê o Google Agenda e o Notion (teacher_refresh_waiting).
 //   * "Convidar": link só daquele aluno (teacher_card_invite_link); ao aceitar, a conta se liga sozinha à ficha.
 //   * Decisões da autora (A e A): aluno com conta ganha a ficha na primeira vez que a professora abre "Editar ficha";
@@ -83,8 +83,8 @@ function rosterTableHTML(aba, busca){
       ? (f.linked_student_id ? t('students.roster.sub.formerAccount') : t('students.roster.sub.formerNoAccount')) + (Number(f.lessons) ? ' · ' + t('students.roster.sub.lessons', { n: Number(f.lessons) }) : '')
       : t('students.roster.sub.noAccount') + (f.agent_managed ? ' · ' + t('students.roster.sub.agent') : '');
     const actions = aba === 'ex'
-      ? `<button type="button" class="outline secondary p-pequeno" data-roster-editar="${tsuEsc(f.id)}">${tsuEsc(t('students.roster.edit'))}</button>`
-      : `<button type="button" class="p-pequeno" data-roster-convidar="${tsuEsc(f.id)}">${tsuEsc(t('students.roster.invite'))}</button><button type="button" class="outline secondary p-pequeno" data-roster-editar="${tsuEsc(f.id)}">${tsuEsc(t('students.roster.edit'))}</button>`;
+      ? `<button type="button" class="outline secondary p-pequeno" data-roster-editar="${tsuEsc(f.id)}" aria-haspopup="dialog" aria-expanded="false">${tsuEsc(t('students.roster.edit'))}</button>`
+      : `<button type="button" class="p-pequeno" data-roster-convidar="${tsuEsc(f.id)}" aria-haspopup="dialog" aria-expanded="false">${tsuEsc(t('students.roster.invite'))}</button><button type="button" class="outline secondary p-pequeno" data-roster-editar="${tsuEsc(f.id)}" aria-haspopup="dialog" aria-expanded="false">${tsuEsc(t('students.roster.edit'))}</button>`;
     // P-128 (181) / P-141 (183): o link desta ficha foi aceito por uma conta que já está em outra ficha; a ficha continua sem conta.
     // O aviso diz qual é a outra ficha e resolve ali mesmo: juntar as duas ou "Não é a mesma pessoa" (tira o aviso).
     const c = aba !== 'ex' ? f.invite_conflict : null;
@@ -100,7 +100,7 @@ function rosterTableHTML(aba, busca){
     <th scope="col">${tsuEsc(t('students.roster.col.agenda'))}</th>${aba === 'ex' ? '' : `<th scope="col">${tsuEsc(t('students.roster.col.waiting'))}</th>`}<th scope="col"><span class="p-so-leitor">${tsuEsc(t('students.roster.col.actions'))}</span></th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-// ---------- Janela da ficha ----------
+// ---------- Ficha e convite: balão preso ao botão (folha no celular); janela só quando não há botão na tela ----------
 function rosterFormFrom(f){
   return {
     id: f ? f.id : null, name: f ? f.name : '', language_app_key: f ? f.language_app_key : rosterDefaultLang(),
@@ -124,15 +124,44 @@ function rosterFreeAccounts(lang){
   return (STUDENT_VIEW.links || []).filter(l => l.language_app_key === lang && !taken.has(l.student_id));
 }
 
-function rosterDialogHTML(){
+// Rascunho (decisão da autora, 2026-12-28): tocar fora, Esc ou puxar a folha guarda o que foi escrito, por ficha, até recarregar a
+// página; Cancelar e Salvar apagam. Guarda só o que difere da ficha aberta: o resto vem sempre da ficha de agora.
+const ROSTER_DRAFTS = {};
+const rosterDraftKey = (f) => (f && f.id) || 'nova';
+function rosterFields(d){
+  const o = { novoNome: d.querySelector('[data-roster-novo-nome]').value, nomes: JSON.stringify(d._form.agenda_names) };
+  d.querySelectorAll('[data-rf]').forEach(el => { o[el.dataset.rf] = el.type === 'checkbox' ? el.checked : el.value; });
+  return o;
+}
+function rosterDraftSave(d){
+  if (d._semRascunho) return;
+  const now = rosterFields(d), dif = {};
+  Object.keys(now).forEach(k => { if (now[k] !== d._base[k]) dif[k] = now[k]; });
+  if (Object.keys(dif).length) ROSTER_DRAFTS[rosterDraftKey(d._form)] = dif; else delete ROSTER_DRAFTS[rosterDraftKey(d._form)];
+}
+function rosterDraftDrop(d, f){ d._semRascunho = true; delete ROSTER_DRAFTS[rosterDraftKey(f)]; }
+function rosterDraftApply(d){
+  const dif = ROSTER_DRAFTS[rosterDraftKey(d._form)]; if (!dif) return;
+  Object.keys(dif).forEach(k => {
+    if (k === 'novoNome') d.querySelector('[data-roster-novo-nome]').value = dif[k];
+    else if (k === 'nomes'){ d._form.agenda_names = JSON.parse(dif[k]); rosterDrawNames(d); }
+    else {
+      const el = d.querySelector(`[data-rf="${k}"]`); if (!el) return;
+      if (el.type === 'checkbox') el.checked = dif[k];
+      else if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === dif[k])) el.value = dif[k];
+      const mais = el.closest('details'); if (mais) mais.open = true;
+    }
+  });
+}
+
+function rosterFormBox(){
   const f = ROSTER.form, edit = !!f.id;
   const langs = rosterLangs();
   const refs = ['en', 'pt', 'fr'];
   const accounts = edit && !f.linked_student_id && !f.classroom_id ? rosterFreeAccounts(f.language_app_key) : [];
   const linkedLink = f.linked_student_id ? (STUDENT_VIEW.links || []).find(l => l.student_id === f.linked_student_id && l.language_app_key === f.language_app_key) : null;
-  return `<dialog id="dlg-ficha-aluno" class="p-dialogo" aria-labelledby="dlg-ficha-aluno-t"><article>
-    <header><button type="button" rel="prev" aria-label="${tsuEsc(t('common.close'))}" data-fechar-dialogo></button><h3 id="dlg-ficha-aluno-t">${tsuEsc(edit ? t('students.roster.f.editTitle', { name: f.name }) : t('students.roster.f.newTitle'))}</h3></header>
-    <form id="roster-form" data-roster-form>
+  return { id: 'dlg-ficha-aluno', titulo: edit ? t('students.roster.f.editTitle', { name: f.name }) : t('students.roster.f.newTitle'), html: `
+    <form id="roster-form" data-roster-form><div class="p-balao-corpo">
       <label>${tsuEsc(t('students.roster.f.name'))}<input type="text" data-rf="name" value="${tsuEsc(f.name)}" autocomplete="off" data-foco-inicial></label>
       <div class="roster-duas">
         <label>${tsuEsc(t('students.roster.f.lang'))}<select data-rf="language_app_key"${edit ? ' disabled' : ''}>${langs.map(k => `<option value="${k}"${f.language_app_key === k ? ' selected' : ''}>${tsuLangLabel(k)}</option>`).join('')}</select></label>
@@ -151,33 +180,67 @@ function rosterDialogHTML(){
         <label><input type="checkbox" role="switch" data-rf="agent_managed"${f.agent_managed ? ' checked' : ''}> ${tsuEsc(t('students.roster.f.agent'))}</label>
         ${edit ? `<label>${tsuEsc(t('students.roster.f.lastRead'))}<input type="date" data-rf="last_entry_read" value="${tsuEsc(f.last_entry_read || '')}"></label><small>${tsuEsc(t('students.roster.f.lastReadHint'))}</small>` : ''}
       </details>
-      ${edit ? '' : `<div class="p-alerta p-alerta--info"><span>${tsuEsc(t('students.roster.f.newNote'))}</span></div>`}
+      ${edit ? '' : `<div class="p-alerta p-alerta--info"><span>${tsuEsc(t('students.roster.f.newNote'))}</span></div>`}</div>
       <p class="profile-edit-error" data-roster-erro role="alert"></p>
       <footer>
         ${edit ? `<button type="button" class="outline secondary p-perigo-texto" data-roster-apagar="${tsuEsc(f.id)}">${tsuEsc(t('students.roster.f.delete'))}</button>` : ''}
-        <button type="button" class="secondary" data-fechar-dialogo>${tsuEsc(t('students.dialog.cancel'))}</button>
+        <button type="button" class="secondary" data-roster-cancelar>${tsuEsc(t('students.dialog.cancel'))}</button>
         ${edit ? '' : `<button type="button" class="outline" data-roster-salvar="so">${tsuEsc(t('students.roster.f.saveOnly'))}</button>`}
         <button type="submit" data-roster-salvar="${edit ? 'so' : 'convidar'}">${tsuEsc(edit ? t('students.roster.f.save') : t('students.roster.f.saveInvite'))}</button>
       </footer>
-    </form></article></dialog>`;
+    </form>` };
 }
 
-function rosterOpenDialog(html){
-  document.getElementById('dlg-ficha-aluno')?.remove();
-  document.getElementById('dlg-convite-ficha')?.remove();
-  const host = document.createElement('div'); host.className = 'painel'; host.innerHTML = html;
-  document.body.appendChild(host);   // fora da aba: redesenhar a lista não apaga a janela aberta
-  const d = host.querySelector('dialog');
-  if (d && d.showModal) d.showModal();
-  const foco = d && (d.querySelector('[data-foco-inicial]') || d.querySelector('input,button'));
-  if (foco) foco.focus();
-  d && d.addEventListener('close', () => host.remove());
+// Abre a caixa { id, titulo, html } e devolve o elemento dela, com _fechar(). `onde()` devolve o botão de agora (a lista pode ser
+// redesenhada com o balão aberto). O balão fica no bloco da página, fora da tabela, para ela não o cortar. No mesmo botão, troca o conteúdo.
+function rosterOpenBox(caixa, onde){
+  const bt = onde && window.PainelUI && PainelUI.abrirBalao ? onde() : null, pagina = bt && bt.closest('.p-pagina');
+  const aberto = pagina && PainelUI.balaoAberto(), troca = aberto && aberto.bt === bt && aberto.el.matches('[data-roster-balao]') ? aberto.el : null;
+  if (!troca) document.querySelectorAll('[data-roster-balao], [data-roster-janela]').forEach(el => { if (el._balaoFim) el._balaoFim(false); el.remove(); });
+  const titulo = `<h3 id="${caixa.id}-t" tabindex="-1">${tsuEsc(caixa.titulo)}</h3>`;
+  if (!pagina){
+    const host = document.createElement('div'); host.className = 'painel'; host.setAttribute('data-roster-janela', '');
+    host.innerHTML = `<dialog id="${caixa.id}" class="p-dialogo" aria-labelledby="${caixa.id}-t"><article>
+      <header><button type="button" rel="prev" aria-label="${tsuEsc(t('common.close'))}" data-fechar-dialogo></button>${titulo}</header>${caixa.html}</article></dialog>`;
+    document.body.appendChild(host);   // fora da aba: redesenhar a lista não apaga a janela aberta
+    const d = host.querySelector('dialog');
+    d._fechar = () => d.close();
+    d.addEventListener('close', () => host.remove());
+    d.showModal();
+    (d.querySelector('[data-foco-inicial]') || d.querySelector('input,button')).focus();
+    return d;
+  }
+  const el = troca || document.createElement('div'), d = document.createElement('div');
+  d.id = caixa.id; d.className = 'roster-caixa'; d.innerHTML = titulo + caixa.html;
+  d._fechar = () => { const a = PainelUI.balaoAberto(); return a && a.el === el ? PainelUI.fecharBalao(true) : Promise.resolve(); };
+  el.setAttribute('aria-labelledby', caixa.id + '-t');
+  if (troca){
+    el.querySelector('.roster-caixa').remove(); el.appendChild(d);
+    d.querySelector('h3').focus({ preventScroll: true }); PainelUI.acertarBalao();
+  } else {
+    el.className = 'p-popover-corpo p-balao-form p-balao-form--largo'; el.setAttribute('data-roster-balao', ''); el.setAttribute('role', 'dialog'); el.hidden = true;
+    el.appendChild(d); pagina.appendChild(el);
+    el.addEventListener('p-balao:fechou', () => el.remove());
+    PainelUI.abrirBalao(el, bt, { achar: onde });
+  }
   return d;
 }
+// O botão que abriu o balão, achado de novo pelo atributo dele (a linha da tabela pode ter sido redesenhada).
+function rosterBtn(attr, valor){
+  return () => { const w = studentViewWrap(); return w ? [...w.querySelectorAll(`[${attr}]`)].find(b => !valor || b.getAttribute(attr) === String(valor)) || null : null; };
+}
+// Clicar de novo no botão do balão aberto fecha.
+function rosterToggleOff(bt){
+  const a = window.PainelUI && PainelUI.balaoAberto && PainelUI.balaoAberto();
+  if (!a || a.bt !== bt) return false;
+  PainelUI.fecharBalao(true); return true;
+}
 
-function rosterOpenForm(f){
-  ROSTER.form = rosterFormFrom(f);
-  const d = rosterOpenDialog(rosterDialogHTML());
+function rosterOpenForm(f, onde){
+  ROSTER.form = rosterFormFrom(f); ROSTER.pedido = (ROSTER.pedido || 0) + 1;   // um convite que ainda estava vindo não abre por cima
+  const d = rosterOpenBox(rosterFormBox(), onde);
+  d._form = ROSTER.form; d._onde = onde; d._base = rosterFields(d);
+  rosterDraftApply(d);
   rosterWireForm(d);
 }
 
@@ -190,19 +253,29 @@ function rosterNotebookId(v){
 
 function rosterAddName(d){
   const inp = d.querySelector('[data-roster-novo-nome]'), v = inp ? inp.value.trim() : '';
-  if (v && !ROSTER.form.agenda_names.some(n => rosterNorm(n) === rosterNorm(v))) ROSTER.form.agenda_names.push(v);
+  if (v && !d._form.agenda_names.some(n => rosterNorm(n) === rosterNorm(v))) d._form.agenda_names.push(v);
   if (inp) inp.value = '';
-  d.querySelector('[data-roster-nomes]').innerHTML = rosterAgendaChipsHTML(ROSTER.form.agenda_names);
+  rosterDrawNames(d);
 }
+function rosterDrawNames(d){ d.querySelector('[data-roster-nomes]').innerHTML = rosterAgendaChipsHTML(d._form.agenda_names); }
 
 function rosterWireForm(d){
   if (!d) return;
   d.addEventListener('keydown', (e) => {
-    if (e.target.matches('[data-roster-novo-nome]') && e.key === 'Enter'){ e.preventDefault(); rosterAddName(d); }
+    if (e.target.matches('[data-roster-novo-nome]') && e.key === 'Enter'){ e.preventDefault(); rosterAddName(d); rosterDraftSave(d); }
   });
+  ['input', 'change'].forEach(ev => d.addEventListener(ev, (e) => {
+    if (e.target.matches('[data-rf="name"]') && e.target.value.trim()) d.querySelector('[data-roster-erro]').textContent = '';
+    rosterDraftSave(d);
+  }));
   d.addEventListener('click', async (e) => {
     const tirar = e.target.closest('[data-roster-tirar-nome]');
-    if (tirar){ ROSTER.form.agenda_names.splice(Number(tirar.dataset.rosterTirarNome), 1); d.querySelector('[data-roster-nomes]').innerHTML = rosterAgendaChipsHTML(ROSTER.form.agenda_names); return; }
+    if (tirar){ 
+      d._form.agenda_names.splice(Number(tirar.dataset.rosterTirarNome), 1); rosterDrawNames(d); rosterDraftSave(d);
+      if (!e.detail) d.querySelector('[data-roster-novo-nome]').focus();   // pelo teclado: o × sumiu, o foco vai para o campo
+      return;
+    }
+    if (e.target.closest('[data-roster-cancelar]')){ rosterDraftDrop(d, d._form); d._fechar(); return; }
     const so = e.target.closest('[data-roster-salvar="so"]');
     if (so && so.type === 'button'){ e.preventDefault(); await rosterSave(d, false); return; }
     const apagar = e.target.closest('[data-roster-apagar]');
@@ -216,7 +289,7 @@ function rosterWireForm(d){
 }
 
 async function rosterSave(d, thenInvite){
-  const f = ROSTER.form, err = d.querySelector('[data-roster-erro]');
+  const f = d._form, err = d.querySelector('[data-roster-erro]');
   const val = (k) => { const el = d.querySelector(`[data-rf="${k}"]`); return el ? (el.type === 'checkbox' ? el.checked : el.value) : undefined; };
   rosterAddName(d);   // nome digitado e não confirmado com Enter também entra
   const name = String(val('name') || '').trim();
@@ -254,7 +327,7 @@ async function rosterSave(d, thenInvite){
     if (error){
       // P-129: a ficha foi salva, mas a conta não se ligou; diz na janela em vez de mostrar "Ficha salva".
       console.error('Erro ao ligar a conta à ficha:', error);
-      f.id = r.data.id;
+      f.id = r.data.id; delete ROSTER_DRAFTS[rosterDraftKey(f)];
       err.textContent = t('students.roster.err.link');
       d.querySelectorAll('button').forEach(b => { b.disabled = false; });
       await rosterLoad(); rosterRerender();
@@ -265,11 +338,15 @@ async function rosterSave(d, thenInvite){
   const rw = await supabaseClient.rpc('teacher_refresh_waiting');
   const rwErr = rw.error || (rw.data && rw.data.error);
   if (rwErr) console.error('Erro ao reler as aulas guardadas:', rwErr);
-  d.close();
+  rosterDraftDrop(d, f);
+  const noBalao = d.classList.contains('roster-caixa');
+  if (!noBalao || !thenInvite) d._fechar();   // balão com "Salvar e convidar": fica aberto e o convite entra no lugar da ficha
   await rosterLoad();
   showToast(rwErr ? t('students.roster.err.refreshSave', { name }) : t('students.roster.saved', { name }));
-  if (thenInvite) await rosterOpenInvite(r.data.id);
+  const outro = noBalao && PainelUI.balaoAberto(), livre = !outro || outro.el.contains(d);   // a professora já abriu outro balão: não troca
+  if (thenInvite && livre && !(await rosterOpenInvite(r.data.id, false, noBalao ? d._onde : null)) && noBalao) d._fechar();
   rosterRerender();
+  if (noBalao && document.activeElement === document.body) d._onde()?.focus({ preventScroll: true });   // a linha foi redesenhada: o foco volta para o botão novo
 }
 
 async function rosterDelete(d, id){
@@ -285,40 +362,43 @@ async function rosterDelete(d, id){
   if (!ok) return;
   const r = await supabaseClient.rpc('delete_review_bank_student', { p_bank_student_id: id });
   if (r.error){ showToast(t('students.roster.err.save')); return; }
-  d.close();
+  rosterDraftDrop(d, f); d._fechar();
   await rosterLoad();
   showToast(t('students.roster.deleted', { name: f.name }));
   rosterRerender();
 }
 
 // ---------- Convite da ficha ----------
-async function rosterOpenInvite(id, reset){
-  const f = ROSTER.list.find(x => x.id === id); if (!f) return;
+// Devolve true se abriu. Só vale o último pedido (dois cliques seguidos, ou outro balão aberto enquanto o link vinha).
+async function rosterOpenInvite(id, reset, onde){
+  const f = ROSTER.list.find(x => x.id === id); if (!f) return false;
+  const pedido = ROSTER.pedido = (ROSTER.pedido || 0) + 1;
   const { data, error } = await supabaseClient.rpc('teacher_card_invite_link', { p_bank: id, p_reset: !!reset });
-  if (error || !data || !data.code){ showToast(t('students.roster.err.invite')); return; }
+  if (error || !data || !data.code){ showToast(t('students.roster.err.invite')); return false; }
+  if (pedido !== ROSTER.pedido) return true;
   const url = teacherInviteURL(data.code, f.language_app_key);
   const msg = t('tinvite.link.whatsText', { lang: tinviteLangWord(f.language_app_key), url });
-  const d = rosterOpenDialog(`<dialog id="dlg-convite-ficha" class="p-dialogo" aria-labelledby="dlg-convite-ficha-t"><article>
-    <header><button type="button" rel="prev" aria-label="${tsuEsc(t('common.close'))}" data-fechar-dialogo></button><h3 id="dlg-convite-ficha-t">${tsuEsc(t('students.roster.inv.title', { name: f.name }))}</h3></header>
-    <p class="p-subtitulo">${tsuEsc(t('students.roster.inv.text'))}</p>
+  const d = rosterOpenBox({ id: 'dlg-convite-ficha', titulo: t('students.roster.inv.title', { name: f.name }), html: `
+    <div class="p-balao-corpo"><p class="p-subtitulo">${tsuEsc(t('students.roster.inv.text'))}</p>
     <input readonly value="${tsuEsc(url)}" data-roster-link aria-label="${tsuEsc(t('tinvite.link.title'))}">
     <div class="p-acoes" style="justify-content:flex-start"><button type="button" data-roster-copiar>${tsuEsc(t('tinvite.link.copy'))}</button>
       <button type="button" class="outline" data-roster-compartilhar>${tsuEsc(t('share.button'))}</button></div>
-    <div class="p-alerta p-alerta--info"><span>${tsuEsc(t('students.roster.inv.after', { name: f.name }))}</span></div>
-    <footer><button type="button" class="outline secondary" data-roster-novo-link="${tsuEsc(id)}">${tsuEsc(t('tinvite.link.reset'))}</button><button type="button" class="secondary" data-fechar-dialogo>${tsuEsc(t('common.close'))}</button></footer>
-  </article></dialog>`);
+    <div class="p-alerta p-alerta--info"><span>${tsuEsc(t('students.roster.inv.after', { name: f.name }))}</span></div></div>
+    <footer><button type="button" class="outline secondary" data-roster-novo-link="${tsuEsc(id)}">${tsuEsc(t('tinvite.link.reset'))}</button><button type="button" class="secondary" data-roster-fechar>${tsuEsc(t('common.close'))}</button></footer>` }, onde);
   d.addEventListener('click', async (e) => {
-    if (e.target.closest('[data-roster-copiar]')){
+    if (e.target.closest('[data-roster-fechar]')) d._fechar();
+    else if (e.target.closest('[data-roster-copiar]')){
       try { await navigator.clipboard.writeText(url); showToast(t('tinvite.link.copied')); }
       catch (err) { const el = d.querySelector('[data-roster-link]'); el.focus(); el.select(); }
     } else if (e.target.closest('[data-roster-compartilhar]')){
-      // Gaveta de compartilhar comum (2026-12-19): abre por cima desta janela (é um <dialog> também).
+      // Gaveta de compartilhar comum (2026-12-19): abre por cima do balão (é um <dialog>).
       window.Compartilhar?.abrir({ url, texto: msg, titulo: t('students.roster.inv.title', { name: f.name }) });
     } else if (e.target.closest('[data-roster-novo-link]')){
       const ok = await PainelUI.confirmar({ titulo: t('tinvite.link.resetConfirm'), confirmar: t('tinvite.link.reset'), cancelar: t('students.dialog.cancel') });
-      if (ok){ d.close(); rosterOpenInvite(id, true); }
+      if (ok) rosterOpenInvite(id, true, onde);
     }
   });
+  return true;
 }
 
 // ---------- Aluno com conta: "Editar ficha" (cria a ficha na primeira vez, decisão A) ----------
@@ -340,7 +420,7 @@ function rosterFichasSemContaPara(link){
     && !x.classroom_id && [x.name].concat(x.agenda_names || []).some(bate));
 }
 
-async function rosterOpenForLink(link){
+async function rosterOpenForLink(link, onde){
   if (!ROSTER.loaded) await rosterLoad();
   let f = ROSTER.list.find(x => x.linked_student_id === link.student_id && x.language_app_key === link.language_app_key);
   // P-115 (revisão diária, 2026-12-10): quem foi cadastrado sem conta e entrou pelo link geral (ou por turma) já tem uma ficha
@@ -371,7 +451,7 @@ async function rosterOpenForLink(link){
     await rosterLoad();
     f = ROSTER.list.find(x => x.id === r.data.id) || r.data;
   }
-  rosterOpenForm(f);
+  rosterOpenForm(f, onde);
 }
 
 // P-141 (183): juntar a ficha sem conta com a ficha onde a conta já está (fica a ficha com a conta; nada se perde, migration 145).
@@ -426,6 +506,7 @@ function rosterRerender(){
   if (box && STUDENT_VIEW.aba && STUDENT_VIEW.aba !== 'conta') box.innerHTML = rosterTableHTML(STUDENT_VIEW.aba, STUDENT_VIEW.filtros.busca || '');
   const sub = wrap.querySelector('[data-roster-subtitulo]');
   if (sub) sub.textContent = t('students.roster.subtitle', { conta: (STUDENT_VIEW.rows || []).length, sem: rosterGroups().semConta.length });
+  if (window.PainelUI && PainelUI.acertarBalao) PainelUI.acertarBalao();   // balão aberto segue o botão da lista nova
 }
 
 // Mostra a aba interna escolhida sem refazer a página (a busca continua com o que foi digitado).
@@ -442,14 +523,20 @@ function rosterBind(wrap){
   wrap.addEventListener('click', async (e) => {
     let el;
     if ((el = e.target.closest('[data-alunos-aba]'))) return rosterShowTab(el.dataset.alunosAba);
-    if (e.target.closest('[data-novo-aluno]')) return rosterOpenForm(null);
-    if ((el = e.target.closest('[data-roster-editar]'))){ const f = ROSTER.list.find(x => x.id === el.dataset.rosterEditar); if (f) rosterOpenForm(f); return; }
-    if ((el = e.target.closest('[data-roster-convidar]'))) return rosterOpenInvite(el.dataset.rosterConvidar);
+    if ((el = e.target.closest('[data-novo-aluno]'))) return rosterToggleOff(el) || rosterOpenForm(null, rosterBtn('data-novo-aluno'));
+    if ((el = e.target.closest('[data-roster-editar]'))){
+      const id = el.dataset.rosterEditar, f = ROSTER.list.find(x => x.id === id);
+      if (f && !rosterToggleOff(el)) rosterOpenForm(f, rosterBtn('data-roster-editar', id));
+      return;
+    }
+    if ((el = e.target.closest('[data-roster-convidar]'))) return rosterToggleOff(el) || rosterOpenInvite(el.dataset.rosterConvidar, false, rosterBtn('data-roster-convidar', el.dataset.rosterConvidar));
     if ((el = e.target.closest('[data-roster-juntar]'))) return rosterMergeConflict(el.dataset.rosterJuntar, el);
     if ((el = e.target.closest('[data-roster-nao-e]'))) return rosterDismissConflict(el.dataset.rosterNaoE, el);
     if ((el = e.target.closest('[data-editar-ficha-link]'))){
       const link = (STUDENT_VIEW.links || []).find(l => String(l.id) === String(el.dataset.editarFichaLink));
-      if (link) await rosterOpenForLink(link);
+      if (!link || rosterToggleOff(el) || ROSTER.abrindo) return;
+      ROSTER.abrindo = true;   // dois cliques seguidos não criam duas fichas
+      try { await rosterOpenForLink(link, rosterBtn('data-editar-ficha-link', link.id)); } finally { ROSTER.abrindo = false; }
     }
   });
   wrap.addEventListener('input', (e) => {
@@ -459,12 +546,22 @@ function rosterBind(wrap){
   });
 }
 
-// Abre a aba Alunos já com a janela de uma ficha (atalho do Banco de Revisão).
+// Abre a aba Alunos já com a ficha aberta no botão dela, ou em janela se não houver botão, como na ficha de turma (atalho do Banco de Revisão).
 async function rosterOpenFromElsewhere(id){
   if (typeof switchTeacherPanelSection === 'function') switchTeacherPanelSection('students');
   // Espera a aba Alunos terminar de carregar (ela também carrega as fichas).
   for (let i = 0; i < 60 && !(studentViewWrap() && studentViewWrap().querySelector('[data-tsu="geral"]')); i++) await new Promise(r => setTimeout(r, 100));
   if (!ROSTER.loaded) await rosterLoad();
   const f = ROSTER.list.find(x => x.id === id);
-  if (f) rosterOpenForm(f); else rosterOpenForm(null);
+  if (!f) return rosterOpenForm(null, rosterBtn('data-novo-aluno'));
+  const aba = f.status === 'arquivado' ? 'ex' : !f.linked_student_id && !f.classroom_id ? 'semconta' : null;
+  const link = !aba && (STUDENT_VIEW.links || []).find(l => l.student_id === f.linked_student_id && l.language_app_key === f.language_app_key);
+  let onde = null;
+  if (aba){ rosterShowTab(aba); onde = rosterBtn('data-roster-editar', f.id); }
+  else if (link){
+    onde = rosterBtn('data-editar-ficha-link', link.id);
+    openStudentFicha(link.id);   // a página do aluno segue carregando os blocos; basta o cabeçalho
+    for (let i = 0; i < 60 && !onde(); i++) await new Promise(r => setTimeout(r, 100));
+  }
+  rosterOpenForm(f, onde);
 }

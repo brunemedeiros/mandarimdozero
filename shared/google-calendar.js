@@ -369,8 +369,6 @@ function wireGoogleCalendarBox(root){
   });
   host.addEventListener('click', async (e) => {
     if (GCAL_STATE.busy) return;
-    const menu = e.target.closest('.p-menu-item') && e.target.closest('details.p-menu');
-    if (menu) menu.open = false;
     const tabBtn = e.target.closest('[data-gcal-tab]');
     if (tabBtn){ GCAL_STATE.tab = tabBtn.dataset.gcalTab; GCAL_STATE.shown = GCAL_PAGE; gcalRepaint(); return; }
     if (e.target.closest('[data-gcal-more]')){ GCAL_STATE.shown += GCAL_PAGE; gcalRepaint(); return; }

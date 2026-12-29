@@ -148,7 +148,12 @@ function challengeProgressHTML(done, total){
 function markChallengeCompleted(id){
   STATE.completedChallenges[id] = true;
   trackEvent('lesson_complete', 'challenge', { challengeId: id });
+  // Todo Desafio concluído (refazer também) conta para a sequência (decisão da autora, 2026-12-26); a janela do 🔥 aparece
+  // ao sair da tela de conclusão (maybeShowStreakCelebration, shared/core/gamificacao.js). A prévia da admin não conta.
+  const studied = !challengePreviewMode && typeof registerStudyToday === 'function';
+  if (studied) registerStudyToday();
   saveState();
+  if (studied && typeof maybeShowStreakCelebration === 'function') maybeShowStreakCelebration();
   // Sem notificação aqui de propósito: "Missão concluída" é só pras 3
   // Missões do dia (ver checkDailyMissionCompletions em addXP()) -- estes
   // são os desafios de conteúdo (Expressões/Ouça e traduza/Acentuação/Complete a frase; o XP é pago antes, no
@@ -361,8 +366,12 @@ async function renderChallengeCategories(){
   const reviewCard = document.getElementById('challenges-review-card');
   if (reviewCard) reviewCard.addEventListener('click', openChallengeReviewQueue);
   wrap.querySelectorAll('.challenge-category-card[data-category]').forEach(card => {
-    card.addEventListener('click', () => renderChallengesList(card.dataset.category));
+    card.addEventListener('click', () => {
+      renderChallengesList(card.dataset.category);
+      if (typeof movDesafiosDeslizar === 'function') movDesafiosDeslizar('challenges-list-wrap', 'dir'); // 2B (autora, 2026-12-29)
+    });
   });
+  if (typeof movDesafiosCategorias === 'function') movDesafiosCategorias(wrap); // 2A: cascata na 1ª vez da visita
   const dictCard = document.getElementById('challenges-dictation-card');
   if (dictCard) dictCard.addEventListener('click', () => {
     pendingDictationModuleFilter = challengesModuleFilter;
