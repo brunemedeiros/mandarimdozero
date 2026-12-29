@@ -33,12 +33,21 @@
     }
     return fim;
   }
+  // Começo da tela: o pé do topo parado (🔥 ⭐ sino), que fica por cima ao rolar; abrir para cima só se a lista não entrar atrás dele.
+  function inicioDaTela(){
+    var topo = document.querySelector('.topbar');
+    if (!topo || !topo.getClientRects().length) return 0;
+    var pos = getComputedStyle(topo).position;
+    if (pos !== 'sticky' && pos !== '-webkit-sticky' && pos !== 'fixed') return 0;
+    var pe = topo.getBoundingClientRect().bottom;
+    return pe > 0 && pe < window.innerHeight ? pe : 0;
+  }
   function abrirAcima(caixa, gatilho, lista){
     if (!caixa || !gatilho || !lista) return;
     caixa.removeAttribute('data-abre');
     var r = lista.getBoundingClientRect(), g = gatilho.getBoundingClientRect();
     if (r.height === 0) return;
-    var faltaEmbaixo = r.bottom > fimDaTela() - FOLGA, cabeEmCima = g.top - r.height - FOLGA >= FOLGA;
+    var faltaEmbaixo = r.bottom > fimDaTela() - FOLGA, cabeEmCima = g.top - r.height - FOLGA >= inicioDaTela() + FOLGA;
     if (faltaEmbaixo && cabeEmCima) caixa.setAttribute('data-abre', 'acima');
   }
   // fechar(caixa): fecha um menu feito com <details> devolvendo-o ao botão em --mov-menu-fecha (150 ms, ease-in; Design System, Movimento e
