@@ -83,6 +83,7 @@ function wireChallengesScreen(){
   document.getElementById('challenges-list-back-btn').addEventListener('click', () => {
     challengeQueueContext = null;
     renderChallengeCategories();
+    if (typeof movDesafiosDeslizar === 'function') movDesafiosDeslizar('challenges-categories-wrap', 'esq'); // 2B (autora, 2026-12-29)
   });
   document.getElementById('challenge-back-to-list').addEventListener('click', () => {
     if (challengePreviewMode){

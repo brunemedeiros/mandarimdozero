@@ -852,3 +852,77 @@ function movEqualizador(btn){
   btn.append(eq);
 }
 
+
+/* ---------- Lição, Desafios, Conjugação e Metas (autora, 2026-12-29; prévia "animações da lição, Desafios, Conjugação e Metas",
+   escolhidas 1B, 1D, 2A, 2B, 3A, 3C, 4A, 4B e 4C). Só visual: sem janela de novidades. Registro: docs/historico/38-animacoes.md. ---------- */
+// 1B. Lição, cartão da palavra nova: ao tocar em "Próxima palavra" o cartão é guardado (movLicaoPalavraSai, antes de desenhar a
+// próxima) e o novo chega como na pilha da Revisão (o velho sai para a esquerda girando). A frase de exemplo sobe logo depois e a
+// bolinha da palavra nova carimba. A 1ª palavra (nada guardado) chega parada, como antes.
+function movLicaoPalavraSai(conteudo){
+  if (conteudo) movPilhaGuardar(conteudo.querySelector(':scope > .vocab-card'));
+}
+function movLicaoPalavraChega(conteudo){
+  if (!conteudo || movCalmo()) return;
+  if (!movPilhaChegar(conteudo.querySelector(':scope > .vocab-card'))) return;
+  const frase = conteudo.querySelector(':scope > .vocab-phrase-example');
+  if (frase) movClasseUmaVez(frase, 'mov-frase-sobe');
+  const acesas = conteudo.querySelectorAll('.vocab-card-counter .vc-dot.on');
+  if (acesas.length) movClasseUmaVez(acesas[acesas.length - 1], 'mov-ponto-carimba');
+}
+// 2A. Desafios: na 1ª vez que as categorias aparecem na visita, os cartões chegam um depois do outro (como os Ditados).
+// A chave só é gasta com os cartões na tela (a lista desenhada escondida não conta).
+function movDesafiosCategorias(caixa){
+  if (!caixa || MOV_CASCATA_VISTAS.has('desafios:categorias') || !caixa.getClientRects().length) return;
+  MOV_CASCATA_VISTAS.add('desafios:categorias');
+  movCascataCartoes(caixa);
+}
+// 2B. Desafios: abrir uma categoria desliza a lista da direita; "Voltar às categorias" desliza as categorias da esquerda (como os Decks).
+function movDesafiosDeslizar(id, lado){
+  const el = document.getElementById(id);
+  if (el) movDeslizarNoQuadro([el], lado, document.getElementById('view-challenges'));
+}
+// 3C. Conjugação, ao marcar ou desmarcar um tempo: o total "≈ N formas" conta do número anterior até o novo e acende na cor
+// da marca. O número de verdade fica no texto (leitor de tela e testes leem o valor final na hora); só o desenho conta.
+function movContarDeAte(el, de){
+  if (!el || movCalmo()) return;
+  const m = /^(\D*?)(\d{1,6})(?![.,]?\d)(\D.*)?$/s.exec(el.textContent);
+  if (!m) return;
+  const para = Number(m[2]);
+  if (!Number.isFinite(de) || de === para) return;
+  el.textContent = '';
+  if (m[1]) el.append(m[1]);
+  const num = document.createElement('span');
+  num.className = 'mov-num mov-num-js';
+  const real = document.createElement('span');
+  real.className = 'mov-num-real';
+  real.textContent = m[2];
+  num.append(real);
+  el.append(num);
+  if (m[3]) el.append(m[3]);
+  const dur = movMs('--mov-conta-total', 600), ini = performance.now();
+  num.dataset.movVer = String(de);
+  const passo = () => {
+    if (!num.isConnected) return; // o texto foi trocado de novo (outro tempo marcado): a contagem nova assume
+    const p = Math.min(1, Math.max(0, (performance.now() - ini) / dur));
+    num.dataset.movVer = String(Math.round(de + (para - de) * (1 - Math.pow(1 - p, 3))));
+    if (p < 1) requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+  movClasseUmaVez(el, 'mov-numero-acende');
+}
+// 4A, 4B e 4C. Metas: ao abrir a aba (movMetasPedir, em renderGoalsView), o próximo desenho do cartão (movMetasDesenhou, no fim
+// de renderStudyPlanCard) enche o anel da semana com o número contando, carimba as bolinhas dos dias estudados uma de cada vez
+// e enche a barra de "Meta de hoje", com o ícone de cada etapa feita carimbando. Redesenho depois disso (tocar num dia, o banco
+// responder) não anima de novo. Conta nova, sem nada feito: nada se mexe.
+let MOV_METAS_PEDIDO = false;
+function movMetasPedir(){ MOV_METAS_PEDIDO = true; }
+function movMetasDesenhou(corpo){
+  if (!MOV_METAS_PEDIDO){ if (corpo) corpo.classList.remove('mov-metas-abre'); return; } // redesenho logo depois (tocar num dia): parado
+  MOV_METAS_PEDIDO = false;
+  if (!corpo || movCalmo()) return;
+  const num = corpo.querySelector('.mj-anel .mj-anel-num');
+  if (num && window.CSS && typeof CSS.registerProperty === 'function') movEmbrulharNumero(num, 0);
+  corpo.querySelectorAll('.mj-semana .mj-dia:not(.is-futuro):not(.is-vazio) .mj-dot').forEach((d, i) => d.style.setProperty('--mov-i', i));
+  corpo.querySelectorAll('.mj-hoje .mj-etapa.ok > span:first-child').forEach((s, i) => s.style.setProperty('--mov-i', i));
+  movClassePorUmTempo(corpo, 'mov-metas-abre', 2000);
+}

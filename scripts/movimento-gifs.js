@@ -51,6 +51,11 @@ const DEMOS = [
   { nome: 'decks', alvo: '#mov-decks-demo', dur: 4400, antes: 300, depois: 1000, acao: () => document.getElementById('mov-decks-de-novo').click() },
   { nome: 'conjugacao', alvo: '#mov-conj-demo', dur: 3500, antes: 300, depois: 1000, acao: () => document.getElementById('mov-conj-de-novo').click() },
   { nome: 'ditados-player', alvo: '#mov-ditados-demo', dur: 3700, antes: 300, depois: 1000, acao: () => document.getElementById('mov-ditados-de-novo').click() },
+  // Lição, Desafios, Conjugação e Metas (2026-12-29)
+  { nome: 'licao-palavra', alvo: '#mov-licao-demo', dur: 2000, antes: 300, depois: 1000, acao: () => document.getElementById('mov-licao-de-novo').click() },
+  { nome: 'desafios', alvo: '#mov-desafios-demo', dur: 3000, antes: 300, depois: 1000, acao: () => document.getElementById('mov-desafios-de-novo').click() },
+  { nome: 'conjugacao-busca', alvo: '#mov-conjbusca-demo', dur: 2600, antes: 300, depois: 1000, acao: () => document.getElementById('mov-conjbusca-de-novo').click() },
+  { nome: 'metas', alvo: '#mov-metas-demo', dur: 2000, antes: 300, depois: 1200, acao: () => document.getElementById('mov-metas-de-novo').click() },
 ];
 // Só alguns: SO=ranking,sino node scripts/movimento-gifs.js
 const SO = (process.env.SO || '').split(',').filter(Boolean);

@@ -80,6 +80,7 @@ function renderBlockIntroCard(u, contentEl, nextBtn){
   wireAudioButtons(contentEl);
   LANG_HOOKS.wireIntroCard(contentEl);
   wireKnowButtons(contentEl);
+  if (typeof movLicaoPalavraChega === 'function') movLicaoPalavraChega(contentEl); // 1B: troca de palavra como a pilha da Revisão
 
   if (LANG_HOOKS.canSpeak(LANG_HOOKS.textOf(v))){
     const mainAudioBtn = contentEl.querySelector('.vocab-card .audio-btn');

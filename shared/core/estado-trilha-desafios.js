@@ -31,6 +31,7 @@ function wireKnowButtons(container){
       const cardId = btn.dataset.cardId;
       const card = STATE.cards.find(c => c.id === cardId);
       if (!card) return;
+      const sabiaAntes = btn.classList.contains('known');
       // K2-E: "já sei" é da PALAVRA. O botão grada/reseta o card A (o do id
       // recebido); se a palavra só tem evidência via a irmã B, não há o que
       // desmarcar em A -- avisa em vez de reescrever o histórico de B.
@@ -70,6 +71,8 @@ function wireKnowButtons(container){
       const wordKnown = studyWordHasEvidence(siblings);
       btn.classList.toggle('known', wordKnown);
       btn.textContent = wordKnown ? t('zh.path.knownDone') : t('zh.path.knownAsk');
+      // 1D (autora, 2026-12-29): virou "✓ Já sei" agora: carimbo (shared/movimento.css). O cartão não muda de palavra.
+      if (wordKnown && !sabiaAntes && typeof movClasseUmaVez === 'function') movClasseUmaVez(btn, 'mov-ja-sei');
 
       saveState();
       checkUnitCompletion(STATE.currentUnitId);
@@ -1241,6 +1244,7 @@ function checkUnitCompletion(explicitUnitId){
 // RENDER: Progresso / gamificação
 // ============================================================
 function renderGoalsView(){
+  if (typeof movMetasPedir === 'function') movMetasPedir(); // 4A a 4C: ao abrir a aba, o cartão enche (shared/movimento.js)
   renderStudyPlanCard();
 }
 

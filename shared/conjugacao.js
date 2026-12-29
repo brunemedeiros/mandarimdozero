@@ -355,6 +355,7 @@ function renderConjSearchList(){
   const input = document.getElementById('conj-search-input');
   const list = document.getElementById('conj-search-list');
   const q = input.value;
+  const estavaFechada = list.hidden;
   const hits = conjSearchVerbs(q);
   const L = conjSearchLangs(), translations = conjCfg().translations || {};
   CONJ_STATE.searchHits = hits;
@@ -370,6 +371,8 @@ function renderConjSearchList(){
       ${conjFlagHTML(h.lang)}<span class="conj-opt-word" ${h.lang === L.target ? `lang="${L.target}"` : ''}>${escapeHTML(h.word)}${other ? ` <span class="conj-opt-other" ${h.lang === L.translation ? `lang="${L.target}"` : ''}>(${escapeHTML(other)})</span>` : ''}</span></li>`;
   }).join('') : `<li class="conj-search-empty" role="presentation">${t('fr.conj.sel.noMatch')}</li>`;
   list.hidden = false;
+  // 3A (autora, 2026-12-29): a lista abre a partir do campo, como os menus; digitar com ela aberta só troca os verbos.
+  if (estavaFechada && typeof movClasseUmaVez === 'function') movClasseUmaVez(list, 'mov-lista-abre');
   input.setAttribute('aria-expanded', 'true');
   if (hits.length) input.setAttribute('aria-activedescendant', 'conj-opt-0'); else input.removeAttribute('aria-activedescendant');
 }
@@ -454,7 +457,12 @@ function renderConjSelectScreen(){
       } else {
         CONJ_STATE.selectedTenses = CONJ_STATE.selectedTenses.filter(t => t !== key);
       }
+      const dica = document.getElementById('conj-size-hint');
+      const antes = dica ? parseInt((dica.textContent.match(/\d+/) || [])[0], 10) : NaN;
       updateConjSizeHint();
+      // 3C (autora, 2026-12-29): a caixinha carimba e o total conta até o número novo (shared/movimento.js).
+      if (cb.checked && typeof movClasseUmaVez === 'function') movClasseUmaVez(cb, 'mov-caixa-marca');
+      if (typeof movContarDeAte === 'function') movContarDeAte(dica, antes);
     });
   });
 

@@ -459,3 +459,31 @@ inclusive a exceção do + / − dos Decks à regra "acordeões sem animação".
 - `tests/paridade-sites/test_ditados_motor.js` travava 30 s no ✕ do player (a janela do 🔥 abria por cima desde 2026-12-26): começa com o dia já contado,
   como `test_conjugacao_motor.js` (41/41).
 
+
+## 2026-12-29: Lição, Desafios, Conjugação e Metas (1B, 1D, 2A, 2B, 3A, 3C, 4A, 4B e 4C)
+
+Prévia "animação na Lição, Desafios, Conjugação e Metas" (artifact privado, código de verdade do site, várias opções por tela, com GIFs).
+Decisão da autora: "1B, 1D, 2A, 2B, 3A, 3C, 4A, B e C". Tudo grátis; só visual, sem janela de novidades nem artigo.
+
+- **1B, próxima palavra da lição**: o cartão sai como a pilha da Revisão (`movPilhaGuardar`/`movPilhaChegar`) e o novo cresce no lugar; a frase de exemplo
+  sobe logo depois (`--mov-frase-espera`, 0,12 s) e a bolinha da palavra nova carimba. A 1ª palavra chega parada. `movLicaoPalavraSai` (em `app-comum.js`,
+  antes do `renderStep()`) e `movLicaoPalavraChega` (em `renderBlockIntroCard`, `trilha-licao.js`). Vale no fr, zh e pt.
+- **1D, "Já sei?"**: só o botão carimba ao virar "✓ Já sei" (`mov-ja-sei`, `--mov-carimbo` 0,36 s); desmarcar não anima. `wireKnowButtons`.
+- **2A e 2B, Desafios**: categorias em cascata na 1ª vez da visita (`movDesafiosCategorias`, chave `desafios:categorias`); abrir uma categoria entra pela
+  direita e "Voltar às categorias" pela esquerda, recortado no quadro (`movDesafiosDeslizar`).
+- **3A, busca de verbos**: a lista nasce do campo, 95% a 100% em 0,2 s (regra dos menus suspensos), só quando estava fechada. Fechar continua na hora
+  (é uma lista de sugestões que some ao escolher ou sair do campo). Classe genérica `.mov-lista-abre`.
+- **3C, marcar um tempo**: a caixinha carimba (`input.mov-caixa-marca`) e o "≈ N formas para preencher" conta do número anterior até o novo
+  (`movContarDeAte`, `--mov-conta-total` 0,6 s) e fica na cor da marca por um instante (`.mov-numero-acende`, `--mov-total-acende` 0,9 s). O texto já é o
+  valor final (leitor de tela e testes). Desmarcar conta para baixo, sem carimbo.
+- **4A, 4B e 4C, Metas**: ao abrir a aba, o anel enche e o número conta (`@property --pct`, `--mov-metas-enche` 0,9 s), os dias estudados carimbam um de cada
+  vez (`--mov-metas-passo` 0,11 s) e a barra de "Meta de hoje" enche (`--mov-metas-barra` 0,7 s) com o ícone de cada etapa feita carimbando; tudo começa
+  0,15 s depois (`--mov-metas-espera`). `movMetasPedir()` em `renderGoalsView` e `movMetasDesenhou(corpo)` no fim de `renderStudyPlanCard` (`shared/wizard.js`):
+  redesenhar sem pedido (tocar num dia) fica parado.
+- "Menos movimento" desliga tudo. Tokens novos no `:root` de `shared/movimento.css`: `--mov-carimbo`, `--mov-frase-espera`, `--mov-conta-total`,
+  `--mov-total-acende`, `--mov-metas-enche`, `--mov-metas-barra`, `--mov-metas-passo`, `--mov-metas-espera`.
+- Testes: `tests/animacoes/test_licao_desafios_conj_metas.js` (novo, 199/199 no Chromium e no WebKit; iPhone SE, 16 Pro Max e computador; lição no fr e no zh,
+  Metas no fr e no zh, "menos movimento", sem rolagem de lado, redesenho parado).
+- Guia do Design System (Movimento): quatro peças novas com demonstração ao vivo e GIF (`shared/painel/movimento-gifs/licao-palavra`, `desafios`,
+  `conjugacao-busca` e `metas`, gravados por `scripts/movimento-gifs.js`). Design System da marca (artifact, `project/movimento-e-resposta.md`): seção nova
+  "Exemplos no site (GIFs)" com os quatro GIFs (grupo de imagens `movimento-site`) e três linhas na tabela "Durações e curvas".
