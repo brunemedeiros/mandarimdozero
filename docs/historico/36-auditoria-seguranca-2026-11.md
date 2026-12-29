@@ -632,3 +632,5 @@ não mexeu nela); o mesmo teste deu igual ao Staging e as 3 agendas reais seguir
   pede vários passos; é provavelmente o maior obstáculo, mais do que o lugar do convite.
 - O site ainda não registra se o convite apareceu, se a aluna clicou ou se o navegador recusou (fica só no aparelho). Proposta à autora:
   gravar esses passos em `usage_events` (sem dado pessoal) para a próxima contagem deixar de ser estimativa.
+- Conferido de novo em 2026-12-28 (só leitura na produção): continuam os mesmos 2 aparelhos, os 2 da autora. A anotação acima nasceu no
+  branch `claude/sharp-brown-u65c45` sem PR e foi levada para a `main` por outra conversa, a pedido da autora (2026-12-29).
