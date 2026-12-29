@@ -16,7 +16,9 @@ Decisão da autora (2026-11-29, a partir do vídeo "The perfect dropdown"). Vale
    ao tocar); seta ou ícone visível; estado de hover e de foco. No computador, 40 px basta.
 2. **Vira na borda**: menu perto do fim da tela abre para cima; nunca cortar o último item. Gaveta que sobe do rodapé já cumpre.
    No celular, o "fim da tela" é o topo da barra fixa de baixo (`MenusSuspensos.abrirAcima` desconta a barra; 2026-12-29). Guarda: ⋯ dos Decks de verdade
-   a 12 e 90 px da barra em `tests/deck-browser/` e cópias do ⋯ em `tests/menus-suspensos/`.
+   a 12 e 90 px da barra em `tests/deck-browser/`, ⋯ do amigo de verdade em `tests/amigos/` e cópias do ⋯ em `tests/menus-suspensos/`.
+   Também não abre para cima se a lista entrar atrás do topo parado (🔥 ⭐ sino). O "para cima" de cada menu sai do BOTÃO, não do pé do
+   cartão (o ⋯ do amigo fica no alto do cartão; o `bottom:40px` antigo, da lista de linhas baixas, deixava a lista atrás da barra).
 3. **Teclado**: setas andam entre os itens (Home/End nas pontas), Enter escolhe, Esc fecha e devolve o foco ao botão que abriu;
    `aria-expanded` no botão. Painel: `.p-menu` em `shared/painel/painel-ui.js`; app: `MenusSuspensos.setas` e `.abrirAcima`
    (`shared/menus.js` + `shared/menus.css`), nunca código próprio de setas/posição em cada menu.

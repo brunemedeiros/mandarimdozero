@@ -2,7 +2,10 @@
    Carregado depois do <style> de cada index.html. A marca data-abre="acima" é posta por shared/menus.js (MenusSuspensos.abrirAcima). */
 
 /* Regra 2: sem espaço embaixo, abre para cima. */
-.friend-card-menu[data-abre="acima"]{ top:auto; bottom:40px; }
+/* ⋯ do amigo: o botão fica no ALTO do cartão (a 4 px do topo; no celular, a 0 px), então "para cima" é acima do topo do cartão.
+   Antes era bottom:40px, feito para a lista antiga de linhas baixas: no cartão alto de hoje a lista caía embaixo do botão e
+   entrava atrás da barra de baixo do celular (2026-12-29, S23 Ultra da autora). */
+.friend-card-menu[data-abre="acima"]{ top:auto; bottom:calc(100% + 2px); }
 .deck-more-menu[data-abre="acima"] > .deck-more-menu-list{ top:auto; bottom:calc(100% + 6px); }
 .deck-more-menu[data-abre="acima"] > .deck-more-menu-list, .friend-card-menu[data-abre="acima"]{ transform-origin: bottom right; }
 

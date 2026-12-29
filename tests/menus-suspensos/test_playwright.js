@@ -252,6 +252,22 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
     L(`${lang}: perto da barra de baixo, a lista cabia na tela mas entrava atrás da barra (preparação)`, b.antes.f <= b.vh && b.antes.f > b.navTop && b.antes.d <= b.vh && b.antes.d > b.navTop, b);
     L(`${lang}: ⋯ do amigo a 30 px da barra de baixo abre para cima, acima da barra`, b.f[0] === 'acima' && b.f[1] >= 0 && b.f[2] <= b.navTop, b.f);
     L(`${lang}: ⋯ dos Decks a 90 px da barra de baixo abre para cima, acima da barra`, b.d[0] === 'acima' && b.d[1] >= 0 && b.d[2] <= b.navTop, b.d);
+    // Topo parado (🔥 ⭐ sino): abrir para cima só se a lista não entrar atrás dele (2026-12-29). Lista alta perto da barra de baixo
+    // cabe acima do botão só contando a área atrás do topo: então fica para baixo, como antes da regra.
+    const t = await p.evaluate(() => {
+      const topoPe = document.querySelector('.topbar').getBoundingClientRect().bottom;
+      const caixa = document.createElement('div');
+      caixa.innerHTML = `<details class="deck-more-menu" open style="position:fixed;right:10px;top:0"><summary>⋯</summary><div class="deck-more-menu-list" role="menu" style="height:330px"><button role="menuitem">A</button></div></details>`;
+      document.body.appendChild(caixa);
+      const dm = caixa.querySelector('.deck-more-menu'), sum = dm.querySelector('summary'), l = dm.querySelector('.deck-more-menu-list');
+      const h = l.getBoundingClientRect().height;
+      dm.style.top = Math.round(topoPe + h - 40) + 'px';   // em cima, a lista só cabe contando os 40 px atrás do topo
+      MenusSuspensos.abrirAcima(dm, sum, l);
+      const lr = l.getBoundingClientRect();
+      const out = { topoPe: Math.round(topoPe), gTop: Math.round(sum.getBoundingClientRect().top), h: Math.round(lr.height), abre: dm.getAttribute('data-abre'), nav: Math.round(document.getElementById('app-bottom-nav').getBoundingClientRect().top) };
+      caixa.remove(); return out;
+    });
+    L(`${lang}: lista que só caberia em cima atrás do topo parado não abre para cima`, t.abre === null && t.gTop - t.h - 8 >= 8 && t.gTop - t.h - 8 < t.topoPe + 8 && t.gTop + 40 + t.h > t.nav, t);
     L(`${lang}: sem erros de JS (menus do app)`, h.errors.length === 0, h.errors);
     await h.close();
   }
