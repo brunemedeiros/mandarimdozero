@@ -169,6 +169,42 @@ async function setup(page, opts){
   }, opts || {});
 }
 
+// ⋯ do amigo DE VERDADE no celular perto da barra de baixo (regra 2 de .claude/rules/menus-suspensos.md; 2026-12-29, S23 Ultra
+// da autora: a lista abria cortada atrás da barra). O botão fica no alto do cartão; "para cima" tem de terminar acima dele.
+async function confereMaisAmigoCelular(browser, lang, port){
+  const { page, errors, ctx } = await bootPage(browser, lang, port, 'light', { width: 384, height: 824 });
+  await setup(page);
+  await page.evaluate(() => switchTab('profile'));
+  await page.waitForSelector('.profile-subnav [data-tab="friends"]');
+  await page.click('#profile-content .profile-subnav [data-tab="friends"]');
+  await page.waitForSelector('#friends-list [data-friend-menu="caio"]');
+  await page.waitForTimeout(900);   // os cartões entram com animação; antes disso o toque não chega ao ⋯
+  for (const folga of [10, 40, 90]){
+    const navTop = await page.evaluate(g => {
+      const btn = document.querySelector('[data-friend-menu="caio"]'), nav = document.getElementById('app-bottom-nav');
+      const navTop = nav.getBoundingClientRect().top;
+      window.scrollBy(0, btn.getBoundingClientRect().bottom - (navTop - g));
+      return navTop;
+    }, folga);
+    await page.click('[data-friend-menu="caio"]');
+    await page.waitForTimeout(300);
+    const r = await page.evaluate(() => {
+      const m = document.querySelector('[data-friend-row="caio"] .friend-card-menu'), b = m.getBoundingClientRect();
+      const g = document.querySelector('[data-friend-menu="caio"]').getBoundingClientRect();
+      const topo = document.querySelector('.topbar').getBoundingClientRect().bottom;
+      return { abre: m.getAttribute('data-abre'), top: Math.round(b.top), bottom: Math.round(b.bottom), btnTop: Math.round(g.top), topo: Math.round(topo),
+        alt: [...m.querySelectorAll('button')].map(x => x.offsetHeight) };
+    });
+    const q = ` (${folga} px acima da barra de baixo)`;
+    check(`${lang} celular: ⋯ do amigo de verdade abre para cima` + q, r.abre === 'acima', r);
+    check(`${lang} celular: lista do ⋯ do amigo acima do botão, da barra de baixo e abaixo do topo` + q, r.bottom <= r.btnTop && r.bottom <= navTop && r.top >= r.topo, { ...r, navTop });
+    check(`${lang} celular: itens do ⋯ do amigo com 44 px` + q, r.alt.length >= 2 && r.alt.every(x => x >= 44), r.alt);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(250);
+  }
+  check(`${lang} celular: sem erro de página no ⋯ do amigo`, errors.length === 0, errors);
+  await ctx.close();
+}
+
 async function run(browser, lang, port){
   const { page, errors, ctx } = await bootPage(browser, lang, port);
   const L = lang;
@@ -494,7 +530,7 @@ async function visual(browser, lang, port){
   const port = server.address().port;
   const browser = await chromium.launch();
   try {
-    for (const lang of ['fr', 'zh']){ await run(browser, lang, port); await runNew(browser, lang, port); await visual(browser, lang, port); }
+    for (const lang of ['fr', 'zh']){ await run(browser, lang, port); await runNew(browser, lang, port); await visual(browser, lang, port); await confereMaisAmigoCelular(browser, lang, port); }
   } finally { await browser.close(); server.close(); }
   console.log(`\nAmigos: ${passed} ok, ${failed} falhas`);
   process.exit(failed ? 1 : 0);
