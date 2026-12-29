@@ -157,6 +157,11 @@ button.lesson:hover{border-color:var(--brand)}
 .who.on{outline:3px solid var(--brand);outline-offset:2px}
 .play-big{display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);color:var(--brand-dark);border-radius:16px;padding:16px;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;width:100%}
 .play-big svg{width:26px;height:26px}
+/* Ouvir devagar (ideia da dona, revisão da unidade 2): ao lado do Ouvir, o mesmo áudio mais lento; tartaruga em SVG, sem emoji. */
+.ouvir-linha{display:flex;gap:10px;align-items:stretch}
+.ouvir-linha .play-big{flex:1;min-height:48px}
+.ouvir-linha .play-devagar{flex:0 0 auto;width:auto;padding:12px 16px;font-size:.95rem;gap:8px}
+.play-devagar svg{width:30px;height:30px}
 .linhas{display:grid;gap:8px}
 .linhas .opt{text-align:left;font-size:1rem}
 .vez{font-weight:800;color:var(--ink-soft);font-size:.9rem;margin:0}
@@ -275,12 +280,15 @@ function speak(text){
 // Diálogo com duas vozes (decisão da dona, 2026-10-15): no app, Achernar (feminina) e Charon (masculina);
 // na maquete, a voz do navegador com tom mais agudo ou mais grave.
 let fila=0;
-function falar(text, voz, onend){
+// `ritmo`: velocidade da fala (padrão .9); o botão "devagar" usa RITMO_DEVAGAR.
+const RITMO_NORMAL=.9, RITMO_DEVAGAR=.55;
+function falar(text, voz, onend, ritmo){
+  const r=ritmo||RITMO_NORMAL;
   let feito=false; const fim=()=>{ if(!feito){ feito=true; onend&&onend(); } };
   try{
     if(!('speechSynthesis' in window)) return setTimeout(fim,300);
     speechSynthesis.cancel(); // a fala nova interrompe a anterior: nunca duas ao mesmo tempo
-    const u=new SpeechSynthesisUtterance((SAY[text]||text).replace(/à plus\b/gi,'à plusse')); u.lang='fr-FR'; u.rate=.9;
+    const u=new SpeechSynthesisUtterance((SAY[text]||text).replace(/à plus\b/gi,'à plusse')); u.lang='fr-FR'; u.rate=r;
     const vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));
     const masc=vs.find(v=>/thomas|paul|henri|nicolas|daniel|male|homme/i.test(v.name)&&!/female/i.test(v.name));
     if(vs.length) u.voice = voz==='m' ? (masc||vs[0]) : (vs.find(v=>v!==masc)||vs[0]);
@@ -288,7 +296,7 @@ function falar(text, voz, onend){
     u.onend=fim; u.onerror=fim;
     speechSynthesis.speak(u);
   }catch(e){}
-  setTimeout(fim, 1500+text.length*120); // sem evento de fim (alguns navegadores), segue assim mesmo
+  setTimeout(fim, (1500+text.length*120)*RITMO_NORMAL/r); // sem evento de fim (alguns navegadores), segue assim mesmo
 }
 function tocarFalas(d, idxs, aCada, noFim){
   const eu=++fila; try{ speechSynthesis.cancel(); }catch(e){}
@@ -298,6 +306,10 @@ function tocarFalas(d, idxs, aCada, noFim){
   passo();
 }
 function pararFalas(){ fila++; try{ speechSynthesis.cancel(); }catch(e){} }
+// Tartaruga (botão "devagar"): casco, cabeça, patas e rabo, no traço da cor do botão.
+const TARTARUGA='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20c0-6 4.5-10 10-10s10 4 10 10z" fill="currentColor" fill-opacity=".18"/><path d="M10 20l2-5 3 5 3-5 2 5M12 15l3-4 3 4"/><path d="M25 18c1.5-.5 3-1.8 3-3.6 0-1.2-.9-2-2-2s-1.8.8-1.8 1.8"/><circle cx="26.3" cy="13.6" r=".5" fill="currentColor"/><path d="M8 20v3.5M13 20v3.5M18 20v3.5M23 20v3.5M5 20l-2 1.5"/></svg>';
+// Ouvir + ouvir devagar (telas de ouvir e digitar): o mesmo áudio, na velocidade normal ou mais lenta.
+const botoesOuvir=()=>`<div class="ouvir-linha"><button class="play-big" id="ouvir">${PLAY}<span>Ouvir</span></button><button class="play-big play-devagar" id="ouvir-devagar" aria-label="Ouvir devagar">${TARTARUGA}<span>devagar</span></button></div>`;
 const PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // Títulos: o francês vem entre {chaves} no dado e aparece em itálico (decisão 391, ficha V7; mesma convenção do painel único).
@@ -366,7 +378,7 @@ const WHY={
  "l2-ex-ettoi-formal": {"titulo": "O que você diz? (formal)", "texto": "<p>Decisão 360: depois da forma formal, a aluna escolhe o que dizer numa situação formal. As opções erradas são a forma informal e outra frase já vista.</p>"},
  "l3-ex-svp-formal": {"titulo": "O que você diz? (formal)", "texto": "<p>Decisão 360: depois da forma formal, a aluna escolhe o que dizer numa situação formal. As opções erradas são a forma informal e outra frase já vista.</p>"},
  "l3-ex-excuse-formal": {"titulo": "O que você diz? (formal)", "texto": "<p>Decisão 360: depois da forma formal, a aluna escolhe o que dizer numa situação formal. As opções erradas são a forma informal e outra frase já vista.</p>"},
- "u2-ex-vous": {"titulo": "O que você diz? (vous = vocês)", "texto": "<p>Decisão 360: depois da forma <i>vous</i>, a aluna usa o outro sentido dela, o \"vocês\" para duas pessoas. Substitui o V/F que vinha depois da nota.</p>"},
+ "u2-ex-vous": {"titulo": "O que você diz? (vous formal)", "texto": "<p>Revisão do Pierre (unidade 2): depois da forma formal, a aluna usa o <i>vous</i> com uma senhora de 70 anos, a Sra. Dubois da unidade 1. O \"vocês\" continua no \"Complete\" depois da nota.</p>"},
  "u3-ex-nat-formal": {"titulo": "O que você diz? (formal)", "texto": "<p>Decisão 360: depois da forma formal, a aluna escolhe o que dizer numa situação formal. As opções erradas são a forma informal e outra frase já vista.</p>"},
  "u3-ex-dou-formal": {"titulo": "O que você diz? (formal)", "texto": "<p>Decisão 360: depois da forma formal, a aluna escolhe o que dizer numa situação formal. As opções erradas são a forma informal e outra frase já vista.</p>"},
  "u3-ex-habites-formal": {"titulo": "O que você diz? (formal)", "texto": "<p>Decisão 360: depois da forma formal, a aluna escolhe o que dizer numa situação formal. As opções erradas são a forma informal e outra frase já vista.</p>"},
@@ -434,10 +446,14 @@ const WHY={
  "u2-ex-je": {"titulo": "\"Complete\" com erro de grafia", "texto": "<p><i>m'apelle</i>: o erro de quem escreve de ouvido.</p>"},
  "u2-ex-enchante": {"titulo": "Pergunta de função", "texto": "<p><i>Enchanté</i> e <i>enchantée</i> soam igual: a escolha depende de quem fala.</p>"},
  "u2-nota-alfabeto": {"titulo": "A grade do alfabeto", "texto": "<p>Decisões 327 e 329: as 26 letras, cada uma com o nome escrito em francês e o áudio, sem IPA. Toque nas letras.</p>"},
- "u2-ex-gj": {"titulo": "Ouça e escolha: G ou J", "texto": "<p>A prática de pronúncia prevista para esta lição (decisão 330), no formato curto: ouvir a letra e escolher entre duas.</p>"},
- "u2-ex-u": {"titulo": "Ouça e escolha: I ou U", "texto": "<p>O U do francês, o \"i\" com biquinho.</p>"},
+ "u2-ex-gj": {"titulo": "Ouça e escolha: G ou J", "texto": "<p>Revisão do Pierre (unidade 2): a 1ª das três letras que enganam (G ou J, E ou U, X ou S), logo depois da grade, com a letra solta. Tem o botão \"devagar\".</p>"},
+ "u2-ex-u": {"titulo": "Ouça e escolha: E ou U", "texto": "<p>O U do francês, o \"i\" com biquinho, contra o E curto de lábios arredondados (era I ou U).</p>"},
+ "u2-ex-comment": {"titulo": "O que você diz? (a pergunta do nome)", "texto": "<p>Revisão do Pierre (unidade 2): o primeiro exercício depois da frase cobra a frase, antes da nota.</p>"},
+ "u2-ex-epeler": {"titulo": "V ou F logo depois do cartão", "texto": "<p>Revisão do Pierre (unidade 2): o primeiro exercício depois de <i>épeler</i> cobra o cartão, antes da grade do alfabeto.</p>"},
+ "u2-ex-x": {"titulo": "Ouça e escolha: X ou S", "texto": "<p>O nome do X se escreve <i>ixe</i>, mas soa \"iks\". A grade continua na escrita francesa.</p>"},
+ "u2-ex-xavier": {"titulo": "Nome soletrado com X", "texto": "<p>Revisão do Pierre (unidade 2): os nomes soletrados ao longo da lição (<i>Xavier</i>, <i>Hélène</i>, <i>Girard</i>) põem em prática as letras que enganam.</p>"},
  "u2-ex-acento": {"titulo": "Acento só de reconhecimento", "texto": "<p>Decisão 330: ouvir o nome soletrado com o acento e escolher a grafia, sem pedir para dizer o nome do acento. Faz as vezes do V/F da nota.</p>"},
- "u2-ex-digitar": {"titulo": "Ouça e escreva", "texto": "<p>Ouvir um sobrenome soletrado e digitar (decisão 330). Maiúscula e minúscula não contam.</p>"},
+ "u2-ex-digitar": {"titulo": "Ouça e escreva", "texto": "<p>Revisão do Pierre (unidade 2): um sobrenome que a aluna ainda não viu escrito (<i>Girard</i>; o <i>Dubois</i> aparecia três telas antes). Maiúscula e minúscula não contam. O botão \"devagar\" toca a soletração mais lenta.</p>"},
  "u2-l3-intro": {"titulo": "Lição 3: a nacionalidade", "texto": "<p>6 cartões (exceção aceita, decisões 327 e 329), uns 4 minutos.</p>"},
  "u2-frase-etre": {"titulo": "Pergunta como cartão, antes do cartão français", "texto": "<p><i>Tu es français ?</i> vem antes do cartão <i>français</i>, com a tradução à vista (regra 11). É o gatilho da nota <i>t'es</i>.</p>"},
  "u2-ex-pays": {"titulo": "\"Complete\" com erro de grafia", "texto": "<p><i>pais</i>: a grafia do português.</p>"},
@@ -447,10 +463,10 @@ const WHY={
  "u2-d1-cena": {"titulo": "Lição 4: conhecer alguém", "texto": "<p>O diálogo publicado (falas A1-2-d0 a d2 ficam), com título = frase da cena e mais duas falas no fim (<i>Enchanté, Ana ! / Enchantée !</i>), para fechar a unidade.</p>"},
  "u2-d1-montar": {"titulo": "Monte a conversa pelo áudio", "texto": "<p>Distratores de registro (<i>vous</i> no lugar de <i>tu</i>) e de grafia (<i>m'apelle</i>, <i>fransais</i>, <i>brésiliène</i>, <i>anchanté</i>).</p>"},
  "u2-d1-lacuna": {"titulo": "Lacuna: o s que soa z", "texto": "<p><i>française</i> x <i>françaize</i>: o som \"z\" se escreve com <b>s</b>.</p>"},
- "u2-d1-papel": {"titulo": "Sua vez", "texto": "<p>No exercício, a aluna se chama <b>Sam</b> (nome neutro) e não diz a própria nacionalidade, para não supor o gênero de quem estuda. Ela pergunta o nome, diz o dela e pergunta a nacionalidade da Ana.</p>"},
- "u2-d2-cena": {"titulo": "Lição 5: diálogo formal novo", "texto": "<p>Decisão 356: um diálogo formal novo, no hotel, porque soletrar o sobrenome na recepção é a situação real mais comum. Usa <i>Comment vous appelez-vous ?</i>, <i>Pardon ?</i> da unidade 1, soletrar, a negação e <i>enchanté / enchantée</i>.</p>"},
+ "u2-d1-papel": {"titulo": "Sua vez", "texto": "<p>Em outra situação que a do diálogo (um curso de dança, como na unidade 1). No exercício, a aluna se chama <b>Sam</b> (nome neutro) e não diz a própria nacionalidade, para não supor o gênero de quem estuda. Ela pergunta o nome, diz o dela e pergunta a nacionalidade da Ana.</p>"},
+ "u2-d2-cena": {"titulo": "Lição 5: diálogo formal novo", "texto": "<p>Decisão 356, com a cena trocada na revisão do Pierre: numa escola de francês, a secretária conhece um aluno novo, e o <i>enchantée</i> faz sentido (no hotel, a recepcionista não estava sendo apresentada). Usa <i>Comment vous appelez-vous ?</i>, <i>Pardon ?</i> da unidade 1, soletrar, a negação e <i>enchanté / enchantée</i>.</p>"},
  "u2-d2-lacuna": {"titulo": "Lacuna: a ligação", "texto": "<p><i>vous êtes</i> soa /vu zét/: o <b>s</b> de <i>vous</i> se liga ao <i>êtes</i>.</p>"},
- "u2-d2-papel": {"titulo": "Sua vez no formal", "texto": "<p>A aluna (Sam Moreau no exercício) diz o nome, soletra o sobrenome e se despede no formal.</p>"},
+ "u2-d2-papel": {"titulo": "Sua vez no formal", "texto": "<p>Em outra situação: por telefone, com a Claire. A aluna (Sam Moreau no exercício) diz o nome, soletra o sobrenome e se despede no formal.</p>"},
  "l1-intro": {
   "chip": "Início",
   "titulo": "Abertura com o objetivo",
@@ -918,12 +934,12 @@ function render(){
   }
   if(s.type==='ouvir'){
     h=`<span class="tag">Ouça e escolha</span><div class="grow ex"><p class="q">${esc(s.q)}</p>
-      <button class="play-big" id="ouvir">${PLAY}<span>Ouvir</span></button>
+      ${botoesOuvir()}
       <div class="opts${s.opts.length>2?'':' two'}">${s.opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;
   }
   if(s.type==='digitar'){
     h=`<span class="tag">Ouça e escreva</span><div class="grow ex"><p class="q">${esc(s.q)}</p>
-      <button class="play-big" id="ouvir">${PLAY}<span>Ouvir</span></button>
+      ${botoesOuvir()}
       <input class="campo" id="campo" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Sua resposta">
     </div><button class="btn" id="check" disabled>Verificar</button>`;
   }
@@ -1038,7 +1054,7 @@ function bind(s){
     screen.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>tocar('d',b));
   }
   if(s.type==='ouvir'||s.type==='digitar'){
-    const toca=()=>falar(s.audio,'f'); $('ouvir').onclick=toca; setTimeout(()=>{ if(S[i]===s) toca(); },300);
+    const toca=()=>falar(s.audio,'f'); $('ouvir').onclick=toca; $('ouvir-devagar').onclick=()=>falar(s.audio,'f',null,RITMO_DEVAGAR); setTimeout(()=>{ if(S[i]===s) toca(); },300);
   }
   if(s.type==='ouvir'){
     screen.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ const ok=b.dataset.o===s.answer;

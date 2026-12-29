@@ -144,7 +144,7 @@ function primeiroExercicioSemOItem(R){
 // PROVISÓRIO (nomeado): unidades aprovadas antes da regra, à espera da revisão de cada uma com o Pierre. Nelas a regra só avisa
 // (avisosDasTelas); nas outras, e em toda unidade nova, falha. A lista das telas está em tests/curriculo/test_licao_curta.js
 // (pendentes_revisao_pierre); ao revisar a unidade, corrigir as telas e tirar a unidade daqui.
-const PRIMEIRO_EXERCICIO_PENDENTES = new Set(['A1-2', 'A1-9', 'A1-3', 'A1-4']);
+const PRIMEIRO_EXERCICIO_PENDENTES = new Set(['A1-9', 'A1-3', 'A1-4']);
 const pendenteDeRevisao = R => PRIMEIRO_EXERCICIO_PENDENTES.has((R.unidade || {}).id);
 const textoDoAchado = a => `tela ${a.tela}: o primeiro exercício depois de "${a.item}" (${a.exercicio}) não cobra esse item (ou marque cobra_de_outro_jeito com o motivo)`;
 // Avisos que não falham: hoje, só a regra do primeiro exercício nas unidades pendentes de revisão.

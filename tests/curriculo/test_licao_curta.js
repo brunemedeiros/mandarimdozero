@@ -118,15 +118,6 @@ console.log('== o primeiro exercício depois de um item novo cobra aquele item (
   // Unidades aprovadas antes da regra: a regra só avisa até a revisão de cada uma com o Pierre (PRIMEIRO_EXERCICIO_PENDENTES no
   // script). Esta é a lista para levar à revisão: [unidade, tela do item, item não cobrado, exercício]. Corrigiu? Tire daqui e do script.
   const pendentes_revisao_pierre = [
-    ['A1-2', 'u2-frase-comment', "Comment tu t'appelles ?", 'só o V ou F da nota, u2-ex-nota-tappelles'],
-    ['A1-2', 'u2-moicest', "moi, c'est…", 'só o V ou F da nota, u2-ex-nota-moi'],
-    ['A1-2', 'u2-nom', 'le nom', 'u2-ex-nom'],
-    ['A1-2', 'u2-epeler', 'épeler', 'u2-ex-gj'],
-    ['A1-2', 'u2-ecrit', "Ça s'écrit comment ?", 'u2-ex-acento'],
-    ['A1-2', 'u2-frase-ecrit', "Dubois ? Ça s'écrit comment ?", 'u2-l2-montar'],
-    ['A1-2', 'u2-etre', 'être', 'u2-ex-suis'],
-    ['A1-2', 'u2-frase-etre', 'Tu es français ?', 'só o V ou F da nota, u2-ex-nota-tes'],
-    ['A1-2', 'u2-francais', 'français / française', 'só o V ou F da nota, u2-ex-nota-fem'],
     ['A1-9', 'u3-frase-rio', 'Je suis de Rio.', 'só o V ou F da nota, u3-ex-nota-cidade'],
     ['A1-9', 'u3-frase-bresil', "J'habite au Brésil.", 'u3-l2-rel'],
     ['A1-9', 'u3-frase-unpeu', 'Je parle portugais et un peu français.', 'u3-l3-rel'],
@@ -139,6 +130,12 @@ console.log('== o primeiro exercício depois de um item novo cobra aquele item (
   check('só as unidades da lista ficam como aviso (PRIMEIRO_EXERCICIO_PENDENTES)', JSON.stringify([...L.PRIMEIRO_EXERCICIO_PENDENTES].sort()) === JSON.stringify([...new Set(pendentes_revisao_pierre.map(x => x[0]))].sort()));
   check('nas unidades pendentes a regra avisa e não falha', unidades.every(u => { const R = require(path.join(ROOT, `docs/i18n/curriculo/piloto-m1/${u}/${u}.json`));
     const n = pendentes_revisao_pierre.filter(x => x[0] === u).length; return L.avisosDasTelas(R).length === n && !L.conferirTelas(R).some(p => p.includes('não cobra esse item')); }));
+  // Unidade 2 revista pelo Pierre (2026-12-29): saiu da lista; a regra agora falha nela (não só avisa).
+  check('unidade 2 revista: sem a exceção cobra_de_outro_jeito no u2-ex-suis, a regra falha (não é mais só aviso)', (() => {
+    const r = JSON.parse(JSON.stringify(require(path.join(ROOT, 'docs/i18n/curriculo/piloto-m1/A1-2/A1-2.json'))));
+    for (const l of r.licoes) for (const t of l.telas || []) if (t.id === 'u2-ex-suis') delete t.cobra_de_outro_jeito;
+    return !L.PRIMEIRO_EXERCICIO_PENDENTES.has('A1-2') && L.conferirTelas(r).some(p => p.includes('tela u2-etre') && p.includes('não cobra esse item'));
+  })());
 }
 
 console.log('== par informal / formal em duas telas e "Relacione os pares" (decisão 360)');

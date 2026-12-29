@@ -76,7 +76,10 @@ async function main() {
     switch (t.type) {
       case 'intro': case 'item': case 'nota': case 'd_cena': case 'd_ler': case 'd_fim': case 'fim':
         return botao('go');
-      case 'complete': case 'funcao': case 'classificar': case 'vf': case 'd_vf': case 'd_lacuna': case 'ouvir':
+      case 'ouvir':
+        await botao('ouvir-devagar'); // o botão "devagar" existe e toca sem erro (revisão da unidade 2)
+        await opcao('o', t.answer); return continuar();
+      case 'complete': case 'funcao': case 'classificar': case 'vf': case 'd_vf': case 'd_lacuna':
         await opcao('o', t.answer); return continuar();
       case 'd_ouvir': case 'd_entendeu':
         await opcao('k', t.answer); return continuar();
@@ -87,6 +90,7 @@ async function main() {
         await botao('check'); return continuar();
       }
       case 'digitar':
+        await botao('ouvir-devagar');
         await page.fill('#campo', t.answer); await botao('check'); return continuar();
       case 'relacionar':
         for (let k = 0; k < t.pares.length; k++) {

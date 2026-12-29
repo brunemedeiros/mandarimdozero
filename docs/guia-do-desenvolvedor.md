@@ -100,6 +100,12 @@ Regras de código: `.claude/rules/qualidade-de-codigo.md`. Regras por área: `.c
   Laboratório de áudio para ouvir a voz do site antes de decidir: Action "Áudio TTS" (`fr/scripts/audio_lab.py`, modos `entonacao` e `ligacao`; artefato `laboratorio-audio`).
   Maquete clicável gerada dos rascunhos (lista `RASCUNHOS` do `docs/i18n/curriculo/maquete-licao-curta/gerar.js`; unidade nova = uma linha ali; `fonte.html`
   tem só o desenho e os comentários `WHY`; tela sem comentário mostra o nome do tipo).
+  Botão "devagar" (ideia da dona, revisão da unidade 2, 2026-12-29): nas telas `ouvir` e `digitar` da maquete (`ouvir_escolher` e `digitar` no
+  rascunho: letras, nomes soletrados, masculino ou feminino), `botoesOuvir()` em `fonte.html` põe ao lado do "Ouvir" um botão com uma tartaruga
+  em SVG (`TARTARUGA`, sem emoji) e o texto "devagar" (`aria-label="Ouvir devagar"`), que toca o mesmo áudio por `falar(texto, voz, fim, ritmo)` com
+  `RITMO_DEVAGAR` (0.55; o normal é `RITMO_NORMAL`, 0.9). Cores dos tokens do `.play-big` (claro e escuro), alvo de 48px. Não mexe no site:
+  lá o botão 🐢 dos Desafios e Ditados usa `SLOW_AUDIO_RATE` (0.65) em `fr/app.js`; levar à trilha junto com a implementação da lição curta.
+  O `andar.js` toca o "devagar" em toda tela `ouvir` e `digitar` antes de responder (falha se o botão sumir).
   Teste de navegador da maquete: `node tests/curriculo/maquete/andar.js <unidade> [--tema=] [--largura=] [--fotos=] [--telas=]` percorre todas as lições respondendo certo e conta telas e erros de JS (`tests/curriculo/maquete/LEIA-ME.md`); tipo de tela novo na maquete = caso novo em `agir()`.
   Voz da professora (todo texto que fala com o aluno): `docs/voz-da-professora.md`.
 - **Como mudar:** texto de tela ou nota só no rascunho (nunca no `index.html`, que é gerado); depois `node .../maquete-licao-curta/gerar.js`

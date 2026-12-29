@@ -1,7 +1,7 @@
 {
  "_doc": "Rascunho da unidade A1-2 'Dizer o nome e a nacionalidade' (módulo 'Apresentar-se', A1-m1), desenhada pelas decisões 326 a 328 e ajustada pela 330 do docs/i18n/curriculo/12-decisoes-apos-maquete-m1.md, no modelo do piloto A1-1. Só pt-BR: os campos 'en' ficam null até a aprovação da dona (decisão 81). Nada daqui está em fr/content.js nem na camada courses/fr-pt-BR/layer.js. Chave estável: a publicada em fr/published_ids.json; item novo = 'nova' (a chave definitiva sai de node fr/scripts/congelar_chaves.js). Ordem dos cartões, lições, notas (com exemplos) e diálogo: dados/mapa.json (fonte única; o validar.js confere). Leitura para a dona: A1-2.md. Validação: node docs/i18n/curriculo/piloto-m1/A1-2/validar.js.",
- "status": "aprovado; pedido de mudança das decisões 330 a 332 aplicado (2026-11-09)",
- "versao": "2026-11-09",
+ "status": "aprovado; revisão do Pierre aprovada pela dona e aplicada (2026-12-29); pedido de mudança das decisões 330 a 332 aplicado (2026-11-09)",
+ "versao": "2026-12-29",
  "unidade": {
   "id": "A1-2",
   "id_funcao": "dizer-o-nome-e-a-nacionalidade",
@@ -338,30 +338,30 @@
      "id": "u2-ex-vous",
      "tipo": "funcao",
      "pergunta": {
-      "pt-BR": "Você fala com dois amigos ao mesmo tempo. Como diz \"vocês\"?",
+      "pt-BR": "Você vai falar com a Sra. Dubois, uma senhora de 70 anos. Para perguntar se ela está bem, o que você diz?",
       "en": null
      },
      "opcoes": [
-      "vous",
-      "tu",
-      "je"
+      "Tu vas bien ?",
+      "Je vais bien.",
+      "Vous allez bien ?"
      ],
-     "resposta": "vous",
+     "resposta": "Vous allez bien ?",
      "traducao_do_painel": {
-      "pt-BR": "vocês",
+      "pt-BR": "A senhora está bem?",
       "en": null
      },
      "explicacao": {
-      "pt-BR": "<b>Vous</b> também é \"vocês\": com duas pessoas ou mais, sempre <b>vous</b>.",
+      "pt-BR": "Com uma pessoa mais velha, o formal: <b>vous allez bien ?</b>",
       "en": null
      },
      "explicacao_erro": {
-      "tu": {
-       "pt-BR": "<b>Tu</b> é para uma pessoa só. ",
+      "Tu vas bien ?": {
+       "pt-BR": "<b>Tu</b> é para colegas, amigos, família e jovens da sua idade. ",
        "en": null
       },
-      "je": {
-       "pt-BR": "<b>Je</b> é \"eu\". ",
+      "Je vais bien.": {
+       "pt-BR": "<b>Je vais bien</b> é a resposta: \"eu vou bem\". ",
        "en": null
       }
      }
@@ -432,6 +432,38 @@
      "frase": "Comment tu t'appelles ?"
     },
     {
+     "id": "u2-ex-comment",
+     "tipo": "funcao",
+     "pergunta": {
+      "pt-BR": "Numa festa, você quer saber o nome de uma pessoa da sua idade. O que você diz?",
+      "en": null
+     },
+     "opcoes": [
+      "Comment tu t'appelles ?",
+      "Tu vas bien ?",
+      "Je m'appelle Léo."
+     ],
+     "resposta": "Comment tu t'appelles ?",
+     "traducao_do_painel": {
+      "pt-BR": "Como você se chama?",
+      "en": null
+     },
+     "explicacao": {
+      "pt-BR": "Com alguém da sua idade, <b>tu</b>: <b>Comment tu t'appelles ?</b> pergunta o nome.",
+      "en": null
+     },
+     "explicacao_erro": {
+      "Tu vas bien ?": {
+       "pt-BR": "<b>Tu vas bien ?</b> pergunta se a pessoa está bem. ",
+       "en": null
+      },
+      "Je m'appelle Léo.": {
+       "pt-BR": "<b>Je m'appelle</b> é para dizer o seu nome. ",
+       "en": null
+      }
+     }
+    },
+    {
      "id": "u2-nota-tappelles",
      "tipo": "nota",
      "nota": "tu-tappelles-comment"
@@ -451,7 +483,7 @@
       "en": null
      },
      "explicacao": {
-      "pt-BR": "É o jeito mais comum na fala do dia a dia, e quer dizer o mesmo que <b>Comment tu t'appelles ?</b>",
+      "pt-BR": "É muito comum na fala do dia a dia, e quer dizer o mesmo que <b>Comment tu t'appelles ?</b>",
       "en": null
      }
     },
@@ -518,7 +550,8 @@
      "explicacao": {
       "pt-BR": "<b>Moi</b> é o \"eu\" com destaque: <b>moi, c'est</b> e o nome.",
       "en": null
-     }
+     },
+     "cobra_de_outro_jeito": "o V ou F da nota cobra o cartão na frase dele, Moi, c'est Ana. (revisão do Pierre, unidade 2)"
     },
     {
      "id": "u2-enchante",
@@ -567,7 +600,7 @@
       ],
       [
        "vous",
-       "o senhor, a senhora / vocês (formal)"
+       "o senhor, a senhora (formal) / vocês"
       ],
       [
        "je",
@@ -587,26 +620,26 @@
      "id": "u2-l1-montar",
      "tipo": "montar",
      "traducao": {
-      "pt-BR": "Prazer, eu sou a Ana.",
+      "pt-BR": "Prazer, eu sou o Léo.",
       "en": null
      },
      "pecas": [
       "c'est",
-      "Enchantée,",
-      "Ana.",
+      "Enchanté,",
+      "Léo.",
       "moi,",
       "je",
-      "Enchanté,"
+      "Enchantée,"
      ],
      "resposta": [
-      "Enchantée,",
+      "Enchanté,",
       "moi,",
       "c'est",
-      "Ana."
+      "Léo."
      ],
-     "frase_completa": "Enchantée, moi, c'est Ana.",
+     "frase_completa": "Enchanté, moi, c'est Léo.",
      "explicacao": {
-      "pt-BR": "Quem fala é a Ana: <b>enchantée</b>, e <b>moi, c'est</b> para dizer o nome.",
+      "pt-BR": "Quem fala é o Léo: <b>enchanté</b>, sem <b>e</b> no fim, e <b>moi, c'est</b> para dizer o nome.",
       "en": null
      }
     },
@@ -702,12 +735,32 @@
      "explicacao": {
       "pt-BR": "<b>Ana</b> é o <i>prénom</i> (o primeiro nome); <b>Dubois</b> é o <i>nom</i> (o sobrenome).",
       "en": null
-     }
+     },
+     "cobra_de_outro_jeito": "cobra o sentido de nom (o sobrenome) contra prénom no nome Ana Dubois; o painel mostra Mon nom, c'est Dubois. (revisão do Pierre, unidade 2)"
     },
     {
      "id": "u2-epeler",
      "tipo": "cartao",
      "cartao": "épeler"
+    },
+    {
+     "id": "u2-ex-epeler",
+     "tipo": "vf",
+     "fr": "épeler",
+     "afirmacao": {
+      "pt-BR": "<i>Épeler</i> quer dizer \"soletrar\".",
+      "en": null
+     },
+     "resposta": true,
+     "frase_do_painel": "Vous pouvez épeler, s'il vous plaît ?",
+     "traducao_do_painel": {
+      "pt-BR": "O senhor pode soletrar, por favor?",
+      "en": null
+     },
+     "explicacao": {
+      "pt-BR": "<b>Épeler</b> é \"soletrar\": dizer as letras de uma palavra, uma por uma.",
+      "en": null
+     }
     },
     {
      "id": "u2-nota-alfabeto",
@@ -718,7 +771,7 @@
      "id": "u2-ex-gj",
      "tipo": "ouvir_escolher",
      "pergunta": {
-      "pt-BR": "Ouça a letra e escolha.",
+      "pt-BR": "Que letra você ouviu?",
       "en": null
      },
      "audio": "gé",
@@ -728,7 +781,7 @@
      ],
      "resposta": "G",
      "explicacao": {
-      "pt-BR": "<b>G</b> soa \"gê\" e <b>J</b> soa \"ji\": o contrário do que parece.",
+      "pt-BR": "<b>G</b> soa \"gê\", como o nosso; <b>J</b> soa \"ji\". Os dois começam com o mesmo som, por isso confundem.",
       "en": null
      }
     },
@@ -736,17 +789,53 @@
      "id": "u2-ex-u",
      "tipo": "ouvir_escolher",
      "pergunta": {
-      "pt-BR": "Ouça a letra e escolha.",
+      "pt-BR": "Que letra você ouviu?",
       "en": null
      },
      "audio": "u",
      "opcoes": [
-      "I",
+      "E",
       "U"
      ],
      "resposta": "U",
      "explicacao": {
-      "pt-BR": "O <b>U</b> é o \"i\" com biquinho; o <b>I</b> é o nosso \"i\".",
+      "pt-BR": "<b>U</b> é o \"i\" com biquinho. O <b>E</b> é um som curto, de lábios arredondados.",
+      "en": null
+     }
+    },
+    {
+     "id": "u2-ex-x",
+     "tipo": "ouvir_escolher",
+     "pergunta": {
+      "pt-BR": "Que letra você ouviu?",
+      "en": null
+     },
+     "audio": "ixe",
+     "opcoes": [
+      "X",
+      "S"
+     ],
+     "resposta": "X",
+     "explicacao": {
+      "pt-BR": "O nome do <b>X</b> se escreve <b>ixe</b> e soa \"iks\".",
+      "en": null
+     }
+    },
+    {
+     "id": "u2-ex-xavier",
+     "tipo": "ouvir_escolher",
+     "pergunta": {
+      "pt-BR": "Ouça o nome soletrado e escolha a grafia.",
+      "en": null
+     },
+     "audio": "X, A, V, I, E, R",
+     "opcoes": [
+      "Javier",
+      "Xavier"
+     ],
+     "resposta": "Xavier",
+     "explicacao": {
+      "pt-BR": "<b>X</b> é <b>ixe</b>, com som de \"iks\"; o <b>J</b> seria \"ji\".",
       "en": null
      }
     },
@@ -776,19 +865,20 @@
      "explicacao": {
       "pt-BR": "<i>Accent aigu</i> é o agudo: <b>é</b>. <i>Accent grave</i> é o de <b>è</b>: <b>Hélène</b>.",
       "en": null
-     }
+     },
+     "cobra_de_outro_jeito": "responde ao Ça s'écrit comment ?: a aluna entende o nome soletrado que a pergunta pede; a pergunta é montada em u2-l2-montar (revisão do Pierre, unidade 2)"
     },
     {
      "id": "u2-ex-digitar",
      "tipo": "digitar",
      "pergunta": {
-      "pt-BR": "Ouça o sobrenome soletrado e escreva.",
+      "pt-BR": "Você trabalha na recepção de um hotel. Um cliente soletra o sobrenome dele. Escreva.",
       "en": null
      },
-     "audio": "D, U, B, O, I, S",
-     "resposta": "Dubois",
+     "audio": "G, I, R, A, R, D",
+     "resposta": "Girard",
      "explicacao": {
-      "pt-BR": "<b>Dubois</b>: D, U, B, O, I, S. Repare no <b>U</b> com biquinho.",
+      "pt-BR": "<b>Girard</b>: G, I, R, A, R, D. O <b>G</b> é \"gê\"; não confunda com o <b>J</b>, \"ji\".",
       "en": null
      }
     },
@@ -822,13 +912,14 @@
      "explicacao": {
       "pt-BR": "Para pedir que alguém soletre: <b>Ça s'écrit comment ?</b>",
       "en": null
-     }
+     },
+     "cobra_de_outro_jeito": "monta a pergunta da frase, Ça s'écrit comment ?; o nome Dubois da frase é só o contexto (revisão do Pierre, unidade 2)"
     },
     {
      "id": "u2-l2-fim",
      "tipo": "fim",
      "fala": {
-      "pt-BR": "Ótimo! Agora você já soletra o seu nome em francês.",
+      "pt-BR": "Ótimo! Agora você já entende um nome soletrado em francês.",
       "en": null
      }
     }
@@ -893,7 +984,8 @@
        "pt-BR": "Você escreveu como se ouve! ",
        "en": null
       }
-     }
+     },
+     "cobra_de_outro_jeito": "cobra être pela forma je suis (irregular: a conferência não liga suis a être) (revisão do Pierre, unidade 2)"
     },
     {
      "id": "u2-frase-etre",
@@ -922,7 +1014,8 @@
      "explicacao": {
       "pt-BR": "<b>T'es</b> é da fala e das mensagens entre amigos. Por escrito, <b>tu es</b>.",
       "en": null
-     }
+     },
+     "cobra_de_outro_jeito": "o V ou F da nota contrasta T'es français ? com a frase do cartão, Tu es français ?, que o painel mostra (revisão do Pierre, unidade 2)"
     },
     {
      "id": "u2-pays",
@@ -983,7 +1076,8 @@
      "explicacao": {
       "pt-BR": "No feminino, o <b>e</b> faz o <b>s</b> soar como \"z\": <b>française</b>.",
       "en": null
-     }
+     },
+     "cobra_de_outro_jeito": "o V ou F da nota cobra a forma française do cartão, pelo som do feminino (revisão do Pierre, unidade 2)"
     },
     {
      "id": "u2-bresilien",
@@ -1067,7 +1161,7 @@
      "frase_completa": "Tu es américaine ?",
      "distrator": "par",
      "explicacao": {
-      "pt-BR": "Para uma mulher, <b>américaine</b>: o fim deixa de ser nasal e soa \"éne\".",
+      "pt-BR": "Para uma mulher, <b>américaine</b>: o fim fica menos nasal e o <b>n</b> soa: \"éne\".",
       "en": null
      },
      "explicacao_erro": {
@@ -1142,24 +1236,24 @@
      "id": "u2-l3-montar",
      "tipo": "montar",
      "traducao": {
-      "pt-BR": "Eu sou americana.",
+      "pt-BR": "O Rafael diz: Eu sou brasileiro.",
       "en": null
      },
      "pecas": [
       "suis",
       "Je",
-      "américaine.",
-      "américain.",
+      "brésilien.",
+      "brésilienne.",
       "ne"
      ],
      "resposta": [
       "Je",
       "suis",
-      "américaine."
+      "brésilien."
      ],
-     "frase_completa": "Je suis américaine.",
+     "frase_completa": "Je suis brésilien.",
      "explicacao": {
-      "pt-BR": "Quem fala é mulher: <b>américaine</b>, com <b>-e</b> no fim, e o <b>n</b> soa.",
+      "pt-BR": "Quem fala é o Rafael: <b>brésilien</b>, sem o <b>-ne</b> do feminino.",
       "en": null
      }
     },
@@ -1338,7 +1432,7 @@
      "tipo": "dialogo_papel",
      "dialogo": "Numa festa, Ana conhece o Léo.",
      "situacao": {
-      "pt-BR": "Agora é você: numa festa, você conhece a Ana. No exercício, o seu nome é Sam.",
+      "pt-BR": "Agora é você: num curso de dança, você conhece a Ana. No exercício, o seu nome é Sam.",
       "en": null
      },
      "outro_falante": "A",
@@ -1470,7 +1564,7 @@
     {
      "id": "u2-d2-cena",
      "tipo": "dialogo_cena",
-     "dialogo": "No hotel, a recepcionista Claire atende o Sr. Costa.",
+     "dialogo": "Numa escola de francês, a secretária Claire recebe um aluno novo, o Sr. Costa.",
      "foco": {
       "pt-BR": "Ouça com atenção: repare em como eles se tratam e em como ele soletra o sobrenome.",
       "en": null
@@ -1479,7 +1573,7 @@
     {
      "id": "u2-d2-ouvir",
      "tipo": "dialogo_ouvir",
-     "dialogo": "No hotel, a recepcionista Claire atende o Sr. Costa.",
+     "dialogo": "Numa escola de francês, a secretária Claire recebe um aluno novo, o Sr. Costa.",
      "pergunta": {
       "pt-BR": "Eles se falam de um jeito formal ou informal?",
       "en": null
@@ -1503,12 +1597,12 @@
     {
      "id": "u2-d2-ler",
      "tipo": "dialogo_ler",
-     "dialogo": "No hotel, a recepcionista Claire atende o Sr. Costa."
+     "dialogo": "Numa escola de francês, a secretária Claire recebe um aluno novo, o Sr. Costa."
     },
     {
      "id": "u2-d2-vf",
      "tipo": "dialogo_vf",
-     "dialogo": "No hotel, a recepcionista Claire atende o Sr. Costa.",
+     "dialogo": "Numa escola de francês, a secretária Claire recebe um aluno novo, o Sr. Costa.",
      "fala": 2,
      "afirmacao": {
       "pt-BR": "Aqui, a Claire pede que ele soletre o sobrenome.",
@@ -1523,7 +1617,7 @@
     {
      "id": "u2-d2-montar",
      "tipo": "dialogo_montar",
-     "dialogo": "No hotel, a recepcionista Claire atende o Sr. Costa.",
+     "dialogo": "Numa escola de francês, a secretária Claire recebe um aluno novo, o Sr. Costa.",
      "distratores": {
       "0": {
        "texto": "Bonsoir, monsieur. Comment tu t'appelles ?",
@@ -1566,7 +1660,7 @@
     {
      "id": "u2-d2-lacuna",
      "tipo": "dialogo_lacuna",
-     "dialogo": "No hotel, a recepcionista Claire atende o Sr. Costa.",
+     "dialogo": "Numa escola de francês, a secretária Claire recebe um aluno novo, o Sr. Costa.",
      "fala": 4,
      "antes": "Merci. Vous ",
      "depois": " français ?",
@@ -1583,7 +1677,7 @@
     {
      "id": "u2-d2-ordenar",
      "tipo": "dialogo_ordenar",
-     "dialogo": "No hotel, a recepcionista Claire atende o Sr. Costa.",
+     "dialogo": "Numa escola de francês, a secretária Claire recebe um aluno novo, o Sr. Costa.",
      "explicacao": {
       "pt-BR": "Nome, soletrar o sobrenome, nacionalidade e o prazer de se conhecer.",
       "en": null
@@ -1592,7 +1686,7 @@
     {
      "id": "u2-d2-entendeu",
      "tipo": "dialogo_entendeu",
-     "dialogo": "No hotel, a recepcionista Claire atende o Sr. Costa.",
+     "dialogo": "Numa escola de francês, a secretária Claire recebe um aluno novo, o Sr. Costa.",
      "pergunta": {
       "pt-BR": "O Sr. Costa é francês?",
       "en": null
@@ -1620,9 +1714,9 @@
     {
      "id": "u2-d2-papel",
      "tipo": "dialogo_papel",
-     "dialogo": "No hotel, a recepcionista Claire atende o Sr. Costa.",
+     "dialogo": "Numa escola de francês, a secretária Claire recebe um aluno novo, o Sr. Costa.",
      "situacao": {
-      "pt-BR": "Agora é você: na recepção, a Claire atende você. No exercício, o seu nome é Sam Moreau.",
+      "pt-BR": "Agora é você: você liga para a escola de francês, e a Claire atende. No exercício, o seu nome é Sam Moreau.",
       "en": null
      },
      "outro_falante": "A",
@@ -1630,7 +1724,7 @@
       {
        "outro": {
         "fr": "Bonjour ! Comment vous appelez-vous ?",
-        "pt-BR": "Bom dia! Como você se chama?",
+        "pt-BR": "Bom dia! Como o senhor (a senhora) se chama?",
         "en": null
        }
       },
@@ -1705,7 +1799,7 @@
        "certa": 1,
        "dicas": {
         "Salut, à plus !": {
-         "pt-BR": "Com a recepcionista, no formal: <b>au revoir</b>.",
+         "pt-BR": "Com a Claire, no formal: <b>au revoir</b>.",
          "en": null
         },
         "De rien, madame.": {
@@ -1723,7 +1817,7 @@
     {
      "id": "u2-d2-fim",
      "tipo": "dialogo_fim",
-     "dialogo": "No hotel, a recepcionista Claire atende o Sr. Costa.",
+     "dialogo": "Numa escola de francês, a secretária Claire recebe um aluno novo, o Sr. Costa.",
      "fala": {
       "pt-BR": "Parabéns! Você se apresentou no formal e soletrou o sobrenome.",
       "en": null
@@ -1825,7 +1919,7 @@
   },
   {
    "titulo": {
-    "pt-BR": "No hotel, a recepcionista Claire atende o Sr. Costa.",
+    "pt-BR": "Numa escola de francês, a secretária Claire recebe um aluno novo, o Sr. Costa.",
     "en": null
    },
    "registro": "formal",
@@ -1866,7 +1960,7 @@
      "chave": "nova",
      "falante": "B",
      "fr": "Ça s'écrit C, O, S, T, A.",
-     "pt-BR": "Escreve-se C, O, S, T, A.",
+     "pt-BR": "Se escreve C, O, S, T, A.",
      "en": null
     },
     {
@@ -1898,7 +1992,7 @@
      "en": null
     }
    ],
-   "muda": "novo (decisão 356): o diálogo formal da unidade, com vous, soletrar o sobrenome, a negação e enchanté / enchantée"
+   "muda": "novo (decisão 356): o diálogo formal da unidade, com vous, soletrar o sobrenome, a negação e enchanté / enchantée; revisão do Pierre (2026-12-29): a cena sai do hotel (lá a recepcionista não está sendo apresentada, e o \"enchantée, monsieur\" soava pouco natural) e vai para uma escola de francês, onde a secretária conhece um aluno novo; as falas ficam"
   }
  ],
  "frases_na_frase": [
@@ -2122,7 +2216,7 @@
    },
    "destino": "nota",
    "texto": {
-    "pt-BR": "Você já usou <strong>tu</strong> e <strong>vous</strong> em <i>Tu vas bien ?</i> e <i>Vous allez bien ?</i>. <strong>Tu</strong> é para amigos, família, crianças e gente da mesma idade. <strong>Vous</strong> é para quem você não conhece, pessoas mais velhas e o trabalho. E <strong>vous</strong> também é \"vocês\": com duas pessoas ou mais, sempre <strong>vous</strong>. Na dúvida, use <strong>vous</strong>.",
+    "pt-BR": "Você já usou <strong>tu</strong> e <strong>vous</strong> em <i>Tu vas bien ?</i> e <i>Vous allez bien ?</i>. <strong>Tu</strong> é para colegas, amigos, família, crianças e jovens da sua idade. <strong>Vous</strong> é para quem você não conhece, pessoas mais velhas e situações formais. E <strong>vous</strong> também é \"vocês\": com duas pessoas ou mais, sempre <strong>vous</strong>. Na dúvida, use <strong>vous</strong>.",
     "en": null
    },
    "exemplos": [
@@ -2178,7 +2272,7 @@
    },
    "destino": "nota",
    "texto": {
-    "pt-BR": "Na fala do dia a dia, a pergunta costuma terminar com <strong>comment</strong>: <strong>Tu t'appelles comment ?</strong> quer dizer o mesmo que <i>Comment tu t'appelles ?</i>. Com quem você trata por <strong>vous</strong>, pergunte <strong>Comment vous appelez-vous ?</strong>.",
+    "pt-BR": "Na fala do dia a dia, é comum a pergunta terminar com <strong>comment</strong>: <strong>Tu t'appelles comment ?</strong> quer dizer o mesmo que <i>Comment tu t'appelles ?</i>. Com quem você trata por <strong>vous</strong>, pergunte <strong>Comment vous appelez-vous ?</strong>.",
     "en": null
    },
    "exemplos": [
@@ -2206,7 +2300,7 @@
      },
      "resposta": false,
      "porque": {
-      "pt-BR": "É a forma mais comum na fala do dia a dia, e quer dizer o mesmo que <b>Comment tu t'appelles ?</b>.",
+      "pt-BR": "É muito comum na fala do dia a dia, e quer dizer o mesmo que <b>Comment tu t'appelles ?</b>.",
       "en": null
      }
     }
@@ -2236,7 +2330,7 @@
    },
    "destino": "nota",
    "texto": {
-    "pt-BR": "Lembra do <strong>et toi ?</strong>? Esse <strong>toi</strong> é o \"você\" com destaque. O \"eu\" com destaque é <strong>moi</strong>: <i>Moi, c'est Ana.</i> Ele também reforça o <i>je</i>: <i>Moi, je m'appelle Léo.</i> Para o \"eu\", depois de <i>et</i> vem <strong>moi</strong>, nunca <i>je</i>: <i>Et moi ?</i> E o <strong>vous</strong> não muda: <i>Et vous ?</i>",
+    "pt-BR": "Na unidade 1, você viu <strong>et toi ?</strong>. Esse <strong>toi</strong> é o \"você\" com destaque. O \"eu\" com destaque é <strong>moi</strong>: <i>Moi, c'est Ana.</i> Ele também reforça o <i>je</i>: <i>Moi, je m'appelle Léo.</i> Para o \"eu\", depois de <i>et</i> vem <strong>moi</strong>, nunca <i>je</i>: <i>Et moi ?</i> E o <strong>vous</strong> não muda: <i>Et vous ?</i>",
     "en": null
    },
    "exemplos": [
@@ -2386,7 +2480,7 @@
     ],
     [
      "Q",
-     "ku"
+     "qu"
     ],
     [
      "R",
@@ -2966,6 +3060,12 @@
   "accent circonflexe",
   "cédille",
   "tréma",
+  "Vous allez bien ?",
+  "Enchanté, moi, c'est Léo.",
+  "Je suis brésilien.",
+  "ixe",
+  "X, A, V, I, E, R",
+  "G, I, R, A, R, D",
   "as 26 letras (nome em francês: a, bé, cé ... zède)"
  ],
  "camadas_a_mexer_quando_aprovado": [

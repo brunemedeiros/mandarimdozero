@@ -127,7 +127,7 @@ Se uma regra deste arquivo ficar específica de uma pasta, mova-a para `.claude/
   verificação e Desafios; `07` + maquete preservados); explorar gravação de apresentação/diálogo/habilidade como recurso geral;
   corretor de pronúncia (API) no futuro. Entonação pergunta x afirmação no TTS fr: testada e aprovada (decisão 366).
 - Pendência (decisão 291): curso de **Pronúncia do Francês** (futuro; letras mudas e exceções, nasais, ligação, *oi* = "uá"); comparação com a Duolingo em `docs/i18n/curriculo/dados/comparacao-duolingo-x-regras-fr.md`.
-- Regra "o primeiro exercício cobra o item novo" (`fr/scripts/curriculo_licao_curta.js`): só aviso, provisório, nas unidades 2, 3, 5 e 9 até a revisão de cada uma com o Pierre (`PRIMEIRO_EXERCICIO_PENDENTES`; telas em `pendentes_revisao_pierre`, `tests/curriculo/test_licao_curta.js`).
+- Regra "o primeiro exercício cobra o item novo" (`fr/scripts/curriculo_licao_curta.js`): só aviso, provisório, nas unidades 3, 5 e 9 até a revisão de cada uma com o Pierre (a 1 e a 2 já revistas) (`PRIMEIRO_EXERCICIO_PENDENTES`; telas em `pendentes_revisao_pierre`, `tests/curriculo/test_licao_curta.js`).
 - Voz da professora em todo o site (`docs/voz-da-professora.md`, tabela de áreas): trilha feita só nos rascunhos das unidades 1 a 8 do fr (`piloto-m1/A1-1`, `A1-2`, `A1-9`, as gramáticas `A1-g12`, `A1-g1` e `A1-g11`, `A1-3` e `A1-22`, lição curta, nada publicado); pendentes: microtextos da interface, Revisão, Desafios, Ditados, Conjugação, avisos/push, texto dos e-mails, zh e pt.
 - Pendências da autora: layout do áudio nas opções do checkpoint do zh; módulos/aba de Desafios do chinês;
   diálogos com personagens nomeados (placeholders de perfil); Stripe. País dos alunos: já preenchido nos 13 alunos (conferido 2026-10-14).
