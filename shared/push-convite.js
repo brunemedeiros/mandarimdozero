@@ -10,6 +10,12 @@
 //      e a regra de 7 dias e 3 vezes é uma só. Na revisão dos cartões da professora o texto fala dos cartões dela.
 //      No computador (opção B), o convite explica como receber no celular: "Entendi" é o botão principal e
 //      "Ativar neste computador" fica como segunda opção (ativar no computador liga os alertas do computador, não do celular).
+//   A3) (opção B da autora, 2026-12-29, prévia em docs/push-convite-previa-iphone-e-medicao.html) No iPhone, os 3 passos da Tela de
+//      Início ganham desenho do botão a tocar e o 1º passo muda conforme o navegador (Safari ou Chrome). Na 1ª vez que a aluna abre o
+//      site pelo ícone da Tela de Início, o convite "Ativar lembretes" aparece na hora (fora da regra de 7 dias e 3 vezes). Sem janela de novidades.
+//   M) Medição (mesma decisão): o convite grava em usage_events (tipo 'push_invite', trackEvent de shared/analytics.js; a conta
+//      da admin fica de fora como em todo o registro): 'shown' (onde, versão, vez), 'click' (botão), 'result' (o que o navegador
+//      respondeu) e 'home_open' (abriu pelo ícone da Tela de Início, 1 vez por conta e aparelho). Nada vai para o Google Analytics.
 // O pedido de permissão do navegador só sai de um clique (regra da seção 11 da arquitetura de notificações).
 // Tudo grátis. Vale para todos os sites (código comum; textos em shared/i18n, pt-BR e en).
 //
@@ -33,6 +39,18 @@ function pushPlatform(){
   if (/Android/i.test(ua)) return 'android';
   return 'desktop';
 }
+// Navegador do iPhone, para o 1º passo da Tela de Início: o Compartilhar fica embaixo no Safari e em cima no Chrome.
+function pushIosBrowser(){
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+  if (/CriOS/.test(ua)) return 'chrome';
+  if (/FxiOS|EdgiOS|OPiOS|OPT\//.test(ua)) return 'other';
+  return 'safari';
+}
+// Medição do convite (M): nunca atrapalha a tela se o registro falhar.
+function pushTrack(name, meta){
+  try { if (typeof trackEvent === 'function') trackEvent('push_invite', name, meta || null); } catch (e) { /* só medição */ }
+}
+function pushTrackPlatform(){ const p = pushPlatform(); return p === 'ios' ? 'ios-' + pushIosBrowser() : p; }
 function pushIsStandalone(){
   try { return !!(navigator.standalone || window.matchMedia('(display-mode: standalone)').matches); } catch (e) { return false; }
 }
@@ -81,8 +99,50 @@ async function pushEnvMode(){
   return sub ? null : 'push';
 }
 
-function pushStepsHTML(keys){
-  return `<ol class="push-help-steps">${keys.map(k => `<li><span>${t(k)}</span></li>`).join('')}</ol>`;
+function pushStepsHTML(keys, figs){
+  return `<ol class="push-help-steps">${keys.map((k, i) => `<li><div><span>${t(k)}</span>${figs && figs[i] ? figs[i] : ''}</div></li>`).join('')}</ol>`;
+}
+
+// Desenhos dos passos do iPhone (A3): imitam os botões do aparelho; o botão a tocar e o ícone do site levam a cor da marca.
+// Textos dentro do desenho vêm do t() (escapados); o resto é fixo. aria-hidden: a frase do passo já diz o mesmo.
+function pushFigSvg(h, body){
+  return `<svg class="push-fig" viewBox="0 0 260 ${h}" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect width="260" height="${h}" fill="#eef2f6"/>${body}</svg>`;
+}
+function pushFigBar(browser){
+  const ring = '<circle r="17" fill="none" class="push-fig-mark" stroke-width="3"/>';
+  if (browser === 'chrome'){
+    return pushFigSvg(70, `<rect x="10" y="12" width="240" height="46" rx="23" fill="#fff" stroke="#d6e4ef"/>
+      <text x="110" y="40" font-size="12" text-anchor="middle" fill="#4d5d6b">app.profbrune.com.br</text>
+      <g transform="translate(224 35)">${ring}<path d="M0 -9 L0 4 M-5 -4 L0 -9 L5 -4" class="push-fig-ico" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M-6 0 V8 H6 V0" class="push-fig-ico" stroke-width="2.4" fill="none" stroke-linejoin="round"/></g>`);
+  }
+  return pushFigSvg(70, `<rect x="10" y="12" width="240" height="50" rx="25" fill="#fff" stroke="#d6e4ef"/>
+    <text x="34" y="43" font-size="18" fill="#9aa8b5">‹</text>
+    <text x="120" y="42" font-size="12" text-anchor="middle" fill="#4d5d6b">app.profbrune.com.br</text>
+    <g transform="translate(222 37)">${ring}<circle cx="-6" r="2.2" class="push-fig-dot"/><circle r="2.2" class="push-fig-dot"/><circle cx="6" r="2.2" class="push-fig-dot"/></g>`);
+}
+function pushFigSheet(){
+  const esc = (k) => (typeof escapeHTML === 'function' ? escapeHTML(t(k)) : t(k));
+  return pushFigSvg(104, `<rect x="10" y="8" width="240" height="90" rx="12" fill="#fff"/>
+    <text x="24" y="30" font-size="12" fill="#4d5d6b">${esc('push.help.ios.fig.favorites')}</text>
+    <rect x="16" y="40" width="228" height="34" rx="8" fill="#e9f4fb" class="push-fig-mark" stroke-width="2.5"/>
+    <text x="26" y="62" font-size="12.5" font-weight="800" fill="#14202b">${esc('push.help.ios.fig.addHome')}</text>
+    <rect x="216" y="47" width="20" height="20" rx="5" fill="none" stroke="#14202b" stroke-width="1.6"/><path d="M226 51 v12 M220 57 h12" stroke="#14202b" stroke-width="1.6"/>
+    <text x="24" y="92" font-size="11" fill="#7d8b97">${esc('push.help.ios.fig.scroll')}</text>`);
+}
+function pushFigHome(){
+  const cores = ['#f3a76a', '#7cc8a4', '#9db4f0', '#f0d36a', '#c9a3e8', '#f29393', null, '#b8c4cf'];
+  return pushFigSvg(120, `<rect width="260" height="120" fill="#2f4a63"/>` + cores.map((c, i) => {
+    const x = 22 + (i % 4) * 58, y = 14 + Math.floor(i / 4) * 52;
+    return c ? `<rect x="${x}" y="${y}" width="40" height="40" rx="10" fill="${c}"/>`
+      : `<rect x="${x}" y="${y}" width="40" height="40" rx="10" class="push-fig-app"/><text x="${x + 20}" y="${y + 26}" font-size="14" font-weight="800" text-anchor="middle" class="push-fig-app-txt">PB</text><rect x="${x - 5}" y="${y - 5}" width="50" height="50" rx="14" fill="none" class="push-fig-mark" stroke-width="3"/>`;
+  }).join(''));
+}
+
+// Os 3 passos da Tela de Início (A3): o 1º muda com o navegador; navegador desconhecido fica sem o desenho do 1º passo.
+function pushIosStepsHTML(){
+  const b = pushIosBrowser();
+  return pushStepsHTML(['push.help.ios.' + b + '.step1', 'push.help.ios.step2', 'push.help.ios.step3'],
+    [b === 'other' ? '' : pushFigBar(b), pushFigSheet(), pushFigHome()]);
 }
 
 // Caixa de ajuda (B). kind: 'ios' | 'blocked'. Na tela de Configurações leva "Já liberei, tentar de novo".
@@ -91,7 +151,7 @@ function pushHelpHTML(kind, { retry = true } = {}){
     return `<div class="push-help" data-push-help="ios" role="note">
       <h4><span aria-hidden="true">📱</span> ${t('push.help.ios.title')}</h4>
       <p>${t('push.help.ios.intro')}</p>
-      ${pushStepsHTML(['push.help.ios.step1', 'push.help.ios.step2', 'push.help.ios.step3'])}
+      ${pushIosStepsHTML()}
     </div>`;
   }
   const platform = pushPlatform();
@@ -171,11 +231,37 @@ async function loadPushInvite(where, context){
   const slot = document.createElement('div');
   slot.id = place.id;
   slot.className = 'push-invite-slot';
+  slot.dataset.pushWhere = context || where;
+  pushTrack('shown', { where: context || where, mode, platform: pushTrackPlatform(), nth: state.shown });
   slot.innerHTML = pushLessonInviteHTML(mode, context || where);
   if (where === 'lesson') host.insertBefore(slot, host.querySelector('.lesson-recap'));
   else host.appendChild(slot);
   // Luz que dá uma volta na borda do "Ativar avisos", uma vez por dia (shared/movimento.js; autora, 2026-12-12).
   if (typeof movLuzDoDia === 'function') movLuzDoDia(slot.querySelector('[data-push-invite-lesson="enable"]'), 'avisos', where);
+}
+
+// A3: 1ª abertura pelo ícone da Tela de Início no iPhone (uma vez por conta neste aparelho). Registra 'home_open' e,
+// se dá para ativar, mostra o convite na hora, flutuando embaixo da tela, sem contar nas 3 vezes nem mexer nos 7 dias.
+// Chamado por shared/core/estado-trilha-desafios.js depois de carregar o progresso.
+async function pushHomeScreenOpen(){
+  if (typeof CURRENT_USER === 'undefined' || !CURRENT_USER) return;
+  if (pushPlatform() !== 'ios' || !pushIsStandalone()) return;
+  const state = pushInviteState();
+  if (state.homeOpened) return;
+  state.homeOpened = Date.now();
+  pushInviteSave(state);
+  const mode = state.done ? null : await pushEnvMode();
+  pushTrack('home_open', { mode: mode || 'none', platform: pushTrackPlatform() });
+  if (mode !== 'push' || document.getElementById('push-home-invite')) return;
+  const slot = document.createElement('div');
+  slot.id = 'push-home-invite';
+  slot.className = 'push-invite-slot push-invite-flutua';
+  slot.dataset.pushWhere = 'home';
+  slot.setAttribute('role', 'dialog');
+  slot.setAttribute('aria-label', t('push.invite.title'));
+  slot.innerHTML = pushLessonInviteHTML('push', 'home');
+  document.body.appendChild(slot);
+  pushTrack('shown', { where: 'home', mode, platform: pushTrackPlatform(), nth: 0 });
 }
 
 function pushLessonInviteClose(btn){
@@ -196,11 +282,16 @@ async function pushEnableHere(){
 }
 
 async function pushInviteLessonAction(action, btn){
+  const slot = btn && btn.closest ? btn.closest('.push-invite-slot') : document.getElementById('push-lesson-invite');
+  const where = (slot && slot.dataset.pushWhere) || '';
+  // "Entendi" e "Agora não" usam o mesmo botão 'later'; o texto visível diz qual foi.
+  const label = action === 'later' && btn && btn.textContent ? (btn.textContent.trim() === t('push.invite.ok') ? 'ok' : 'later') : action;
+  pushTrack('click', { where, action: label, platform: pushTrackPlatform() });
   if (action === 'later'){ pushLessonInviteClose(btn); return; }
   if (action !== 'enable') return;
   if (btn) btn.disabled = true;
   const res = await pushEnableHere();
-  const slot = btn && btn.closest ? btn.closest('.push-invite-slot') : document.getElementById('push-lesson-invite');
+  pushTrack('result', { where, result: res.ok ? 'enabled' : (res.reason || 'error'), platform: pushTrackPlatform() });
   if (res.ok){
     showToast(t('notif.pref.toast.pushOn'));
     pushLessonInviteClose(btn);
@@ -239,5 +330,5 @@ if (typeof document !== 'undefined'){
 }
 
 if (typeof module !== 'undefined' && module.exports){
-  module.exports = { pushLessonInviteDue, PUSH_INVITE_MIN_LESSONS, PUSH_INVITE_EVERY_DAYS, PUSH_INVITE_MAX_SHOWS };
+  module.exports = { pushIosBrowser, pushLessonInviteDue, PUSH_INVITE_MIN_LESSONS, PUSH_INVITE_EVERY_DAYS, PUSH_INVITE_MAX_SHOWS };
 }

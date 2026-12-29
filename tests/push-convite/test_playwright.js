@@ -48,6 +48,8 @@ const STUB = `
 let passed = 0, failed = 0;
 const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FALHOU:', n, x !== undefined ? JSON.stringify(x) : ''); } };
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.7 Mobile/15E148 Safari/604.1';
+const IPHONE_CHROME_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1';
+const IPHONE_FIREFOX_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/133.0 Mobile/15E148 Safari/605.1.15';
 const ANDROID_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const PHONE = { width: 390, height: 844 };
 
@@ -78,6 +80,7 @@ async function setup(page, push, perm = 'default'){
     window.__subscribed = 0; window.__setAll = [];
     subscribeToPush = async () => { window.__subscribed++; return window.__subResult || { ok: true }; };
     setAllCategoriesChannel = async (...a) => { window.__setAll.push(a); };
+    window.__tracks = []; trackEvent = (type, name, meta) => { window.__tracks.push({ type, name, meta }); }; // medição do convite (M)
     try { Object.keys(localStorage).filter(k => k.startsWith('pushLessonInvite')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
   }, { push, perm });
 }
@@ -217,6 +220,39 @@ async function run(browser, port, lang){
   await shot(page, `${L}-b-iphone-bloqueado`);
   check(`${L}: sem erros (B4b)`, errors.length === 0, errors);
   await ctx.close();
+
+  // B4c. Passos do iPhone com desenho (A3, 2026-12-29): o 1º passo muda com o navegador
+  const iosSteps = async (ua) => {
+    const r = await boot(browser, lang, port, { ua });
+    await setup(r.page, 'none', 'default');
+    await openNotifSettings(r.page);
+    const out = await r.page.evaluate(() => {
+      const s = document.getElementById('notif-pref-push-help');
+      const lis = [...s.querySelectorAll('.push-help-steps li')];
+      const fig = s.querySelector('.push-fig-mark');
+      return { n: lis.length, figs: lis.map(li => li.querySelectorAll('svg.push-fig').length), first: lis[0] ? lis[0].innerText.replace(/\s+/g, ' ').trim() : '',
+        text: s.innerText.replace(/\s+/g, ' ').trim(), mark: fig ? getComputedStyle(fig).stroke : '', brand: getComputedStyle(document.documentElement).getPropertyValue('--brand-fill').trim(),
+        hidden: [...s.querySelectorAll('svg.push-fig')].every(v => v.getAttribute('aria-hidden') === 'true'),
+        wide: document.documentElement.scrollWidth > window.innerWidth };
+    });
+    return { ...r, out };
+  };
+  let st = await iosSteps(IPHONE_UA);
+  check(`${L}: iPhone Safari: 3 passos, cada um com desenho, 1º passo embaixo da tela`, st.out.n === 3 && st.out.figs.join() === '1,1,1' && /embaixo da tela/.test(st.out.first) && /⋯/.test(st.out.first), st.out);
+  check(`${L}: iPhone: 3º passo diz que o convite aparece sozinho e o intro fala em 3 toques`, /aparece sozinho/.test(st.out.text) && /3 toques/.test(st.out.text) && !/Configurações → Notificações/.test(st.out.text), st.out.text);
+  check(`${L}: desenhos escondidos do leitor de tela e marca na cor do site`, st.out.hidden && st.out.mark !== '' && st.out.mark !== 'none', st.out);
+  check(`${L}: iPhone: sem rolagem para o lado`, !st.out.wide);
+  await st.page.evaluate(() => document.getElementById('notif-pref-push-help').scrollIntoView({ block: 'start' }));
+  await shot(st.page, `${L}-b-iphone-desenhos`);
+  check(`${L}: sem erros (B4c Safari)`, st.errors.length === 0, st.errors);
+  await st.ctx.close();
+  st = await iosSteps(IPHONE_CHROME_UA);
+  check(`${L}: iPhone Chrome: 1º passo em cima, com desenho`, st.out.figs.join() === '1,1,1' && /em cima/.test(st.out.first) && !/⋯/.test(st.out.first), st.out);
+  check(`${L}: sem erros (B4c Chrome)`, st.errors.length === 0, st.errors);
+  await st.ctx.close();
+  st = await iosSteps(IPHONE_FIREFOX_UA);
+  check(`${L}: iPhone outro navegador: 1º passo pelo menu, sem desenho no 1º`, st.out.figs.join() === '0,1,1' && /menu do navegador/.test(st.out.first), st.out);
+  await st.ctx.close();
 
   // B5. Já ativado aqui: sem caixa, mesmo com a permissão "denied" de outro jeito
   ({ page, errors, ctx } = await boot(browser, lang, port));
@@ -374,6 +410,73 @@ async function run(browser, port, lang){
   check(`${L}: sem erros (A2 computador)`, errors.length === 0, errors);
   await ctx.close();
 
+  // ---------- M: medição do convite (2026-12-29) ----------
+  ({ page, errors, ctx } = await boot(browser, lang, port, { ua: ANDROID_UA }));
+  await setup(page, 'off', 'default');
+  await setInvite(page, { lessons: 2, shown: 0, last: 0 });
+  await renderDone(page);
+  await page.click('#push-lesson-invite [data-push-invite-lesson="enable"]');
+  await page.waitForTimeout(300);
+  let tr = await page.evaluate(() => window.__tracks.filter(x => x.type === 'push_invite'));
+  check(`${L}: medição: apareceu (onde, versão, vez), tocou em Ativar e o navegador ligou`,
+    tr.length === 3 && tr[0].name === 'shown' && tr[0].meta.where === 'lesson' && tr[0].meta.mode === 'push' && tr[0].meta.platform === 'android' && tr[0].meta.nth === 1
+    && tr[1].name === 'click' && tr[1].meta.action === 'enable' && tr[1].meta.where === 'lesson'
+    && tr[2].name === 'result' && tr[2].meta.result === 'enabled', tr);
+  check(`${L}: medição: nada de dado pessoal no registro`, !JSON.stringify(tr).match(/me@|Eu Mesma|http/), tr);
+  await setInvite(page, { lessons: 5, shown: 0, last: 0 });
+  await page.evaluate(() => { window.__tracks = []; window.__subResult = { ok: false, reason: 'denied' }; });
+  await renderReviewDone(page, { classReview: true });
+  await page.click('#push-review-invite [data-push-invite-lesson="enable"]');
+  await page.waitForTimeout(300);
+  tr = await page.evaluate(() => window.__tracks.filter(x => x.type === 'push_invite'));
+  check(`${L}: medição: recusado pelo celular, nos cartões da professora`, tr.length === 3 && tr[0].meta.where === 'classReview' && tr[2].meta.result === 'denied' && tr[2].meta.where === 'classReview', tr);
+  await page.evaluate(() => { window.__tracks = []; });
+  await page.click('#push-review-invite [data-push-invite-lesson="later"]');
+  tr = await page.evaluate(() => window.__tracks.filter(x => x.type === 'push_invite'));
+  check(`${L}: medição: Entendi depois da recusa conta como "ok"`, tr.length === 1 && tr[0].name === 'click' && tr[0].meta.action === 'ok', tr);
+  await setInvite(page, { lessons: 5, shown: 0, last: 0 });
+  await page.evaluate(() => { window.__tracks = []; window.__subResult = null; switchTab('path'); });
+  await renderDone(page);
+  await page.click('#push-lesson-invite [data-push-invite-lesson="later"]');
+  tr = await page.evaluate(() => window.__tracks.filter(x => x.type === 'push_invite'));
+  check(`${L}: medição: Agora não`, tr.length === 2 && tr[1].meta.action === 'later', tr);
+  check(`${L}: sem erros (M)`, errors.length === 0, errors);
+  await ctx.close();
+
+  // iPhone pelo ícone da Tela de Início (A3): convite na hora, 1 vez, fora da regra de 7 dias e 3 vezes
+  ({ page, errors, ctx } = await boot(browser, lang, port, { ua: IPHONE_UA }));
+  await setup(page, 'off', 'default');
+  await setInvite(page, { lessons: 0, shown: 3, last: Date.now() });
+  await page.evaluate(async () => { pushIsStandalone = () => true; await pushHomeScreenOpen(); });
+  await page.waitForTimeout(200);
+  let home = await page.evaluate(() => {
+    const s = document.getElementById('push-home-invite');
+    const r = s && s.getBoundingClientRect();
+    return { visible: !!s && s.getClientRects().length > 0, text: s ? s.innerText.replace(/\s+/g, ' ').trim() : '', inView: !!r && r.bottom <= innerHeight && r.top >= 0,
+      st: JSON.parse(localStorage.getItem('pushLessonInvite:me') || '{}'), tr: window.__tracks.filter(x => x.type === 'push_invite') };
+  });
+  check(`${L}: ícone da Tela de Início: convite na hora, mesmo depois das 3 vezes`, home.visible && home.inView && /Ativar lembretes/.test(home.text) && home.st.shown === 3 && !!home.st.homeOpened, home);
+  check(`${L}: ícone da Tela de Início: mede home_open e shown`, home.tr.length === 2 && home.tr[0].name === 'home_open' && home.tr[0].meta.platform === 'ios-safari' && home.tr[1].name === 'shown' && home.tr[1].meta.where === 'home', home.tr);
+  await shot(page, `${L}-a3-icone`);
+  await page.click('#push-home-invite [data-push-invite-lesson="enable"]');
+  await page.waitForTimeout(300);
+  home = await page.evaluate(() => ({ gone: !document.getElementById('push-home-invite'), sub: window.__subscribed, st: JSON.parse(localStorage.getItem('pushLessonInvite:me') || '{}'),
+    res: window.__tracks.filter(x => x.type === 'push_invite' && x.name === 'result') }));
+  check(`${L}: ícone: Ativar liga, fecha e marca feito`, home.gone && home.sub === 1 && home.st.done === true && home.res.length === 1 && home.res[0].meta.where === 'home', home);
+  await page.evaluate(async () => { window.__tracks = []; await pushHomeScreenOpen(); });
+  check(`${L}: ícone: só na 1ª abertura`, (await page.evaluate(() => window.__tracks.length === 0 && !document.getElementById('push-home-invite'))));
+  // já ativado antes: mede a abertura, sem convite
+  await setInvite(page, { done: true });
+  await page.evaluate(async () => { window.__tracks = []; await pushHomeScreenOpen(); });
+  home = await page.evaluate(() => ({ inv: !!document.getElementById('push-home-invite'), tr: window.__tracks }));
+  check(`${L}: ícone com alertas já ligados: mede, sem convite`, !home.inv && home.tr.length === 1 && home.tr[0].meta.mode === 'none', home);
+  // Safari fora da Tela de Início: nada
+  await setInvite(page, {});
+  await page.evaluate(async () => { pushIsStandalone = () => false; window.__tracks = []; await pushHomeScreenOpen(); });
+  check(`${L}: Safari fora da Tela de Início: nada acontece`, await page.evaluate(() => window.__tracks.length === 0 && !document.getElementById('push-home-invite')));
+  check(`${L}: sem erros (A3)`, errors.length === 0, errors);
+  await ctx.close();
+
   // Site em inglês: textos em inglês (nada em português)
   ({ page, errors, ctx } = await boot(browser, lang, port, { ua: ANDROID_UA }));
   await setup(page, 'off', 'denied');
@@ -390,6 +493,8 @@ async function run(browser, port, lang){
   const port = server.address().port;
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   const browser = await chromium.launch();
+  // A abertura do site chama a peça da Tela de Início depois de carregar o progresso.
+  check('a abertura do site chama pushHomeScreenOpen', /pushHomeScreenOpen\(\)/.test(fs.readFileSync(path.join(ROOT, 'shared/core/estado-trilha-desafios.js'), 'utf8')));
   try { for (const lang of ['fr', 'zh']) await run(browser, port, lang); }
   catch (e) { failed++; console.log('  ERRO:', e && e.stack || e); }
   await browser.close(); server.close();

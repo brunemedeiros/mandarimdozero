@@ -271,6 +271,8 @@ async function loadStateAndRender(){
   if (window.Novidades && typeof window.Novidades.aoEntrar === 'function') window.Novidades.aoEntrar();
   // Janela da sequência que ficou sem ver (a aluna fechou o site na tela de resultado), só no mesmo dia (shared/core/gamificacao.js).
   if (typeof streakPendingRestore === 'function') streakPendingRestore();
+  // 1ª abertura pelo ícone da Tela de Início no iPhone: mede e já convida para os lembretes (shared/push-convite.js, A3).
+  if (typeof pushHomeScreenOpen === 'function') pushHomeScreenOpen();
   // +N da aba Aluno > Revisão (cartões da professora) já com o progresso carregado.
   if (typeof muralApplyBadges === 'function') muralApplyBadges();
   // Aba Metas: registro do dia do curso (banco, migration 186) e reenvio da fila do aparelho. Sem esperar: nunca atrasa a tela.
