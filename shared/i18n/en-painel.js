@@ -41,6 +41,7 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'admin.classLogs.deleted': '✓ Record deleted.', // ALTA
   'admin.classLogs.updated': '✓ Class updated.', // ALTA
   'admin.classLogs.targetLabel': 'Whose lesson is it', // ALTA
+  'admin.classLogs.updatedJoined': 'Lesson updated. There was already a lesson that day, so the two became one.', // ALTA
   'admin.classLogs.moveTitle': 'Change whose lesson this is?', // ALTA
   'admin.classLogs.moveText': 'The lesson moves from "{from}" to "{to}". Its Board notice moves too, and nobody gets a notification.', // ALTA
   'admin.classLogs.moveConfirm': 'Change', // ALTA

@@ -96,10 +96,11 @@ function notionLinkQuestion(name, who, others, target){
   const base = t('panel.notion.linkConfirmText', { name, who });
   return String(target || '').startsWith('classroom|') || notionNamesAlike(name, others) ? base : `${base} ${t('panel.notion.linkConfirmDiff')}`;
 }
-function notionConfirmLink(name, sel){
+// extra: quantas aulas já gravadas mudam junto (189).
+function notionConfirmLink(name, sel, extra){
   const o = sel && sel.options[sel.selectedIndex];
   const who = o ? o.textContent.trim() : '?';
-  return PainelUI.confirmar({ titulo: t('panel.notion.linkConfirmTitle'), descricao: notionLinkQuestion(name, who, [who.split(' · ')[0], o && o.dataset.aka], sel && sel.value),
+  return PainelUI.confirmar({ titulo: t('panel.notion.linkConfirmTitle'), descricao: `${notionLinkQuestion(name, who, [who.split(' · ')[0], o && o.dataset.aka], sel && sel.value)}${extra ? ` ${extra}` : ''}`,
     confirmar: t('panel.notion.link'), cancelar: t('panel.notion.cancel') });
 }
 
@@ -481,13 +482,23 @@ function wireNotionBox(root){
       if (act === 'link'){
         const tg = target(); if (!tg) return;
         // 187: a ligação vale para todas as aulas desse nome, de agora em diante: confirma antes.
-        if (!await notionConfirmLink(name, li.querySelector('[data-notion-target]'))) return;
+        // 189: aluno ou turma levam junto as aulas já gravadas com esse nome; a pergunta diz quantas.
+        const leva = tg.kind === 'student' || tg.kind === 'classroom';
+        const { data: pre } = leva ? await supabaseClient.rpc('notion_link_preview', { p_name: name, p_student: tg.kind === 'student' ? tg.id : null,
+          p_classroom: tg.kind === 'classroom' ? Number(tg.id) : null, p_lang: tg.lang }) : {};
+        const n = (pre && pre.lessons) || 0;
+        if (!await notionConfirmLink(name, li.querySelector('[data-notion-target]'), n ? tp('panel.notion.relinkMoves', n) : '')) return;
+        if (leva){
+          const res = await setClassTarget('notion_link_and_move', { p_name: name }, `${tg.kind}|${tg.id}|${tg.lang}`);
+          if (!res.cancelled) await notionAfter(Promise.resolve(res.ok ? {} : { error: 'link' }), t('panel.notion.linked'), li);
+          return;
+        }
         if (tg.kind === 'former'){
           await notionAfter(supabaseClient.rpc('notion_link_former', { p_name: name, p_student: tg.id, p_lang: tg.lang }), t('panel.notion.linked'), li);
           return;
         }
-        await notionAfter(supabaseClient.rpc('notion_link_name', { p_name: name, p_action: tg.kind, p_student: tg.kind === 'student' ? tg.id : null,
-          p_classroom: tg.kind === 'classroom' ? Number(tg.id) : null, p_bank: tg.kind === 'bank_student' ? tg.id : null, p_lang: tg.lang }), t('panel.notion.linked'), li);
+        await notionAfter(supabaseClient.rpc('notion_link_name', { p_name: name, p_action: tg.kind, p_student: null,
+          p_classroom: null, p_bank: tg.id, p_lang: tg.lang }), t('panel.notion.linked'), li);
         return;
       }
       await notionAfter(supabaseClient.rpc('notion_link_name', { p_name: name, p_action: 'ignore' }), t('panel.notion.linked'), li);

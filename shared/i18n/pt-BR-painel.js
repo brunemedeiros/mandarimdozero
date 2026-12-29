@@ -41,6 +41,7 @@ window.I18N_CATALOG_PAINEL['pt-BR'] = {
   'admin.classLogs.deleted': '✓ Registro apagado.',
   'admin.classLogs.updated': '✓ Aula atualizada.',
   'admin.classLogs.targetLabel': 'De quem é a aula',
+  'admin.classLogs.updatedJoined': 'Aula atualizada. Já havia uma aula nesse dia, e as duas viraram uma só.',
   'admin.classLogs.moveTitle': 'Mudar de quem é esta aula?',
   'admin.classLogs.moveText': 'A aula sai de "{from}" e vai para "{to}". O aviso no Mural vai junto e ninguém recebe notificação.',
   'admin.classLogs.moveConfirm': 'Mudar',

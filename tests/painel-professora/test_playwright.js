@@ -73,6 +73,10 @@ const PANEL_STUB = (who) => {
     if (name === 'notion_relink_name'){ (window.__relink = window.__relink || []).push(args); return { data: args.p_confirm ? { ok: true, moved: 4 } : { needs_confirm: true, comments: 2 }, error: null }; }
     if (name === 'notion_unlink_name'){ window.__unlink = args; return { data: { ok: true }, error: null }; }
     if (name === 'class_log_set_target'){ window.__setTarget = args; return { data: { ok: true, moved: true }, error: null }; }
+    // 189
+    if (name === 'notion_link_preview') return { data: { ok: true, lessons: 3, comments: 1 }, error: null };
+    if (name === 'notion_link_and_move'){ (window.__ligar = window.__ligar || []).push(args); return { data: args.p_confirm ? { ok: true, moved: 3 } : { needs_confirm: true, comments: 1 }, error: null }; }
+    if (name === 'class_log_join_same_day'){ window.__juntar = { args, salvou: window.__salvo === 'Salvo antes de juntar' }; return { data: { ok: true, joined: true, id: args.p_log }, error: null }; }
     if (name === 'notion_link_name'){ window.__notionLink = args; return { data: { ok: true, n: 1 }, error: null }; }
     if (name === 'notion_save_source'){ window.__notionSave = args; return { data: { ok: true }, error: null }; }
     if (name === 'my_calendar_feed_token') return { data: (args && args.p_regenerate ? 'b' : 'a').repeat(16), error: null };
@@ -350,12 +354,15 @@ const PANEL_STUB = (who) => {
         await ev(() => document.querySelector('dialog.p-dialogo--alerta[open] footer button:first-child').click());
         await page.waitForTimeout(80);
         L('lápis (187): Cancelar não muda nada', await ev(() => !window.__setTarget));
+        await ev((i) => { const o = window.updateClassLog; window.updateClassLog = (a, c) => { window.__salvo = c.topic; window.updateClassLog = o; return o(a, Object.assign({}, c, { topic: window.__antes })); };
+          window.__antes = document.getElementById('edit-class-log-topic-' + i).value; document.getElementById('edit-class-log-topic-' + i).value = 'Salvo antes de juntar'; }, id);
         await troca();
         await page.waitForSelector('dialog.p-dialogo--alerta[open]');
         await ev(() => document.querySelector('dialog.p-dialogo--alerta[open] footer button:last-child').click());
         await page.waitForFunction(() => !!window.__setTarget);
         L('lápis (187): confirmar manda a aula, a turma e o idioma', await ev((i) => { const a = window.__setTarget; return String(a.p_log) === i && a.p_classroom === 501 && a.p_student === null && !!a.p_lang; }, id));
         await page.waitForFunction((q) => !document.querySelector(q), f);
+        L('lápis (189): junta com a aula do mesmo dia só depois de salvar o formulário, e avisa', await ev((i) => String(window.__juntar.args.p_log) === i && window.__juntar.salvou && /viraram uma só/.test(document.body.textContent), id));
       }
       L('painel: abas Alunos, Cartões, Mural, Aulas e Materiais; Aulas ativa', await ev(() => [...document.querySelectorAll('[data-teacher-section]')].map(b => b.dataset.teacherSection).join() === 'students,flashcards,mural,classlogs,materials' && document.querySelector('[data-teacher-section="classlogs"]').classList.contains('is-active') && document.getElementById('admin-mural-shell').style.display === 'none' && document.getElementById('admin-materials-content').style.display === 'none'));
       await ev(() => { document.querySelector('[data-classlog-who]').open = true; document.querySelector('[data-classlog-who-menu]').open = true; }); await page.waitForTimeout(600);
@@ -621,11 +628,15 @@ const PANEL_STUB = (who) => {
       await ev(() => { const sel = document.querySelector('[data-notion-item="503"] [data-notion-target]'); sel.value = [...sel.options].find(o => o.value.startsWith('student|')).value; });
       await ev(() => document.querySelector('[data-notion-item="503"] [data-notion-do="link"]').click());
       await page.waitForSelector('dialog.p-dialogo--alerta[open]');
-      L('notion (187): ligar pergunta antes, com o nome, a pessoa e o aviso de nomes diferentes', await ev(() => { const d = document.querySelector('dialog.p-dialogo--alerta[open]').textContent; return !window.__notionLink && d.includes('Fred') && /nomes são diferentes/.test(d); }));
+      L('notion (187): ligar pergunta antes, com o nome, a pessoa e o aviso de nomes diferentes', await ev(() => { const d = document.querySelector('dialog.p-dialogo--alerta[open]').textContent; return !window.__ligar && d.includes('Fred') && /nomes são diferentes/.test(d); }));
+      L('notion (189): a pergunta diz quantas aulas já gravadas mudam', await ev(() => /3 aulas já gravadas mudam junto/.test(document.querySelector('dialog.p-dialogo--alerta[open]').textContent)));
       if (SHOTS) await shot('notion-ligar-confirma');
       await ev(() => document.querySelector('dialog.p-dialogo--alerta[open] footer button:last-child').click());
-      await page.waitForFunction(() => !!window.__notionLink);
-      L('notion: ligar o nome manda o nome do Notion, o aluno e o idioma', await ev(() => window.__notionLink.p_name === 'Fred 🇧🇷' && window.__notionLink.p_action === 'student' && !!window.__notionLink.p_student && !!window.__notionLink.p_lang));
+      await page.waitForFunction(() => /1 comentário/.test((document.querySelector('dialog.p-dialogo--alerta[open]') || {}).textContent || ''));
+      L('notion (189): com comentário no Mural, pergunta antes e nada foi confirmado', await ev(() => window.__ligar.length === 1 && !window.__ligar[0].p_confirm));
+      await ev(() => document.querySelector('dialog.p-dialogo--alerta[open] footer button:last-child').click());
+      await page.waitForFunction(() => (window.__ligar || []).length === 2);
+      L('notion: ligar o nome manda o nome do Notion, o aluno e o idioma', await ev(() => { const a = window.__ligar[1]; return a.p_name === 'Fred 🇧🇷' && a.p_confirm === true && !!a.p_student && a.p_classroom === null && !!a.p_lang && !window.__notionLink; }));
       // 132: linha sem nome tem "Ligar esta aula" e "Descartar"; ex-aluna aparece no grupo "só para o histórico"
       await page.waitForSelector('[data-notion-item="504"] [data-notion-do="assign"]');
       L('notion (132): linha sem nome com Ligar esta aula e Descartar', await ev(() => { const li = document.querySelector('[data-notion-item="504"]'); return !!li.querySelector('[data-notion-do="assign"]') && !!li.querySelector('[data-notion-do="discard"]') && !li.querySelector('[data-notion-do="link"]'); }));

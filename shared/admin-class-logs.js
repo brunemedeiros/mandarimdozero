@@ -463,6 +463,7 @@ function wireClassLogsListBox(listBox){
       errorEl.textContent = '';
       // De quem é a aula: troca primeiro (o aviso do Mural vai junto), depois salva o resto.
       const alvo = form.querySelector('[data-class-log-target]');
+      let trocou = form.dataset.trocou === '1';
       if (alvo.value && alvo.value !== alvo.dataset.antes){
         const de = Array.from(alvo.options).find(o => o.value === alvo.dataset.antes) || alvo.querySelector('option[value=""]');
         const ok = await PainelUI.confirmar({ titulo: t('admin.classLogs.moveTitle'), confirmar: t('admin.classLogs.moveConfirm'), cancelar: t('myFlashcards.edit.cancel'),
@@ -472,6 +473,7 @@ function wireClassLogsListBox(listBox){
         if (moved.cancelled) return;
         if (!moved.ok){ errorEl.textContent = t('admin.classLogs.moveFailed'); return; }
         alvo.dataset.antes = alvo.value;
+        trocou = true; form.dataset.trocou = '1'; // se salvar falhar agora, o próximo "Salvar" ainda junta
       }
       const result = await updateClassLog(id, {
         classDate: document.getElementById(`edit-class-log-date-${id}`).value,
@@ -485,8 +487,16 @@ function wireClassLogsListBox(listBox){
         ...readClassLogExtras(form, `edit-${id}`),
       });
       if (!result.ok){ errorEl.textContent = result.error; return; }
+      // 189: a pessoa certa já tinha aula nesse dia e as duas se completam = viram uma. Só depois de salvar o formulário,
+      // para um campo vazio dele não apagar o que veio da outra aula.
+      let juntou = false;
+      if (trocou){
+        const { data, error } = await supabaseClient.rpc('class_log_join_same_day', { p_log: Number(id) });
+        if (error) console.error('Erro ao juntar aulas do mesmo dia:', error);
+        juntou = !!(data && data.joined);
+      }
       ADMIN_CLASS_LOGS_STATE.editingId = null;
-      showToast(t('admin.classLogs.updated'));
+      showToast(t(juntou ? 'admin.classLogs.updatedJoined' : 'admin.classLogs.updated'));
       await refreshClassLogsListBox(listBox);
     });
   });
