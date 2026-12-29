@@ -576,6 +576,7 @@ window.I18N_CATALOG['en'] = {
   'myFlashcards.export.hint': 'Download a .json file to give to another student to import, or copy the share link. Both have the same content.', // ALTA
   'myFlashcards.export.download': '⬇️ Download .json', // ALTA
   'myFlashcards.export.copyLink': '🔗 Copy link', // ALTA
+  'myFlashcards.export.shareText': 'Flashcards to import on Prof. Brune’s site. Just tap the link:', // ALTA
   'myFlashcards.export.linkCopied': '✓ Link copied!', // ALTA
   'myFlashcards.export.leftOut': { one: '{n} Fill-in-the-blank card was left out: this format only carries front and back.', other: '{n} Fill-in-the-blank cards were left out: this format only carries front and back.' }, // ALTA
   'myFlashcards.import.confirmCut': { one: 'The file has {total} card, but only the first {kept} fit in the free plan. Import those {kept}?', other: 'The file has {total} cards, but only the first {kept} fit in the free plan. Import those {kept}?' }, // ALTA
@@ -2428,13 +2429,6 @@ window.I18N_CATALOG['en'] = {
   'friends.error.daily_congrats_limit': 'You already sent 20 cheers today. More tomorrow!', // ALTA
   'friends.error.target_not_found': 'This milestone is no longer available.', // ALTA
   'friends.pref.notify_congrats': 'Notify me when a friend congratulates or thanks me', // ALTA
-  'friends.qr.btn': 'Show QR code', // ALTA
-  'friends.qr.title': 'Your invite QR code', // ALTA
-  'friends.qr.text': 'Show it to someone next to you: they point their phone camera at it, open the site and can add you right away.', // ALTA
-  'friends.qr.alt': 'QR code of your invite link', // ALTA
-  'friends.qr.close': 'Close', // ALTA
-  'friends.qr.noLink': 'Couldn\'t create your link right now.', // ALTA
-  'friends.qr.error': 'Couldn\'t show the QR code right now.', // ALTA
   // Share panel (shared/compartilhar.js, 2026-12-19)
   'share.title': 'Share', // ALTA
   'share.button': 'Share', // ALTA
@@ -2444,7 +2438,8 @@ window.I18N_CATALOG['en'] = {
   'share.more': 'More options', // ALTA
   'share.cancel': 'Cancel', // ALTA
   'share.copied': 'Link copied!', // ALTA
-  'share.copyPrompt': 'Copy the link:', // ALTA
+  'share.copyManualTouch': 'Couldn’t copy it automatically. Press and hold the link, then choose “Copy”.', // ALTA
+  'share.copyManualKeys': 'Couldn’t copy it automatically. The link is already selected: press Ctrl+C (⌘+C on a Mac).', // ALTA
   'share.qrAlt': 'QR code for the link', // ALTA
   'share.qrHint': 'Point your camera at the code', // ALTA
   'share.qrError': 'Couldn\'t show the QR code right now.', // ALTA
@@ -2951,7 +2946,6 @@ window.I18N_CATALOG['en'] = {
   'tinvite.link.hint': 'Anyone who opens this link and accepts becomes your student right away. Good for WhatsApp or your class group.', // ALTA
   'tinvite.link.copy': 'Copy link', // ALTA
   'tinvite.link.copied': 'Link copied!', // ALTA
-  'tinvite.link.whatsapp': 'Send on WhatsApp', // ALTA
   'tinvite.link.reset': 'Make a new link', // ALTA
   'tinvite.link.resetConfirm': 'Make a new link? The old link stops working right away.', // ALTA
   'tinvite.link.whatsText': 'Hi! Here is my invite to the {lang} classes. Just open it and accept: {url}', // ALTA

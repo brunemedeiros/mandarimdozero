@@ -65,6 +65,7 @@ LINK PELA SEÇÃO DO PENDENCIAS.MD (decisão da autora, 2026-12-28, depois de 26
   ...
 ⚪ Leve (n)
   #NNN <título curto> · <problema em uma frase>. Sessão: <link> (TODOS os Leves, cada um na sua linha; proibido agrupar como "#517 (5 itens)"; decisão da autora, 2026-11-25 e 26). Também proibido (decisão da autora, 2026-12-19, depois de 18 e 19/12): faixas ou listas de números ("P-107 a P-113", "P-184, P-185, P-186") e linha só com o número; cada pendência, nova ou antiga, de qualquer gravidade, tem a sua linha com o problema em uma frase.
+LEVES EM LISTA CORRIDA (decisão da autora, 2026-12-29, depois de 29/12, quando os 34 Leves vieram agrupados por conversa, com o link só no título de cada grupo): no resumo, Severo, Médio e Leve são listas corridas, sem subtítulo por conversa, e cada linha termina com o seu próprio "Sessão: <link inteiro>", mesmo que a linha de cima tenha o mesmo link. Agrupar por conversa só vale nos blocos "Para colar nas sessões".
 ✅ Sem problema: #NNN, #NNN
 (Só é achado o que tem um problema concreto. "Nada errado" vai para ✅, nunca para Leve.)
 Resolvido desde ontem: uma linha por pendência, "P-NNN <descrição curta do que foi resolvido> (#PR que resolveu)". Proibido listar só os números (decisão da autora, 2026-12-26, depois de 25/12: "P-190, P-191, P-192...").

@@ -83,6 +83,29 @@
     return d;
   }
 
+  // Quando o navegador não deixa copiar sozinho (navegador antigo, site aberto por dentro do Instagram ou do Facebook): a gaveta continua
+  // aberta, o link aparece inteiro num campo já selecionado e uma frase diz o que fazer (opção B da autora, 2026-12-24; antes era a
+  // caixinha do navegador, window.prompt). No celular a frase fala em segurar o dedo; no computador, em Ctrl+C.
+  function copiarAMao(d, url){
+    var box = d.querySelector('#cmp-copiar');
+    if (!box){
+      var toque = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      box = document.createElement('div');
+      box.id = 'cmp-copiar';
+      box.className = 'cmp-copiar';
+      box.innerHTML = '<input id="cmp-copiar-campo" class="cmp-copiar-campo" type="text" readonly aria-label="' + esc(tr('share.copy')) + '" aria-describedby="cmp-copiar-aviso">'
+        + '<p id="cmp-copiar-aviso" class="cmp-copiar-aviso" role="status">' + esc(tr(toque ? 'share.copyManualTouch' : 'share.copyManualKeys')) + '</p>';
+      var linha = d.querySelector('.cmp-link');
+      if (linha){ linha.parentNode.insertBefore(box, linha); linha.hidden = true; }
+      else d.insertBefore(box, d.querySelector('.cmp-opcoes'));
+      var campo0 = box.querySelector('input');
+      campo0.value = url;
+      campo0.addEventListener('focus', function(){ try { campo0.setSelectionRange(0, campo0.value.length); } catch (e) {} });
+    }
+    var campo = box.querySelector('input');
+    try { campo.focus({ preventScroll: true }); campo.select(); campo.setSelectionRange(0, campo.value.length); } catch (e) {}
+  }
+
   async function abrir(op){
     op = op || {};
     if (aberta && aberta.isConnected && aberta.open) return;
@@ -129,7 +152,7 @@
         else if (qual === 'whats') setTimeout(fechar, 0);   // o link abre o WhatsApp em outra aba/app
         else if (qual === 'copiar'){
           try { await navigator.clipboard.writeText(url); avisar(tr('share.copied')); fechar(); }
-          catch (err) { window.prompt(tr('share.copyPrompt'), url); }
+          catch (err) { copiarAMao(d, url); }
         } else if (qual === 'qr'){
           var box = d.querySelector('#cmp-qr');
           if (!box.hidden){ box.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }

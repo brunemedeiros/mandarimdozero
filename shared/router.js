@@ -123,8 +123,8 @@ function hashToRoute(hash){
     if (publicId) return { type: 'publicDeck', publicId };
   }
   // "Meus Cartões" saiu do app (tudo mora na Revisão agora); endereços
-  // antigos e links de cartões compartilhados (#import=...) abrem a Revisão.
-  if (parts[0] === 'my-flashcards' || parts[0].startsWith('import=')) return { type: 'tab', tab: 'review' };
+  // antigos e links de cartões compartilhados (#import=... e o espremido #importz=...) abrem a Revisão.
+  if (parts[0] === 'my-flashcards' || /^importz?=/.test(parts[0])) return { type: 'tab', tab: 'review' };
   return { type: 'tab', tab: tabFromUrlName(parts[0]) };
 }
 
