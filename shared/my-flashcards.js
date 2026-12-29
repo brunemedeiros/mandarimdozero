@@ -1058,13 +1058,54 @@ function myFlashcardsExportPayload(cardsToExport){
   return { languageAppKey: APP_KEY, cards };
 }
 
+// Link de cartões compartilhados, espremido (pedido da autora, 2026-12-26: "Espremer o link"). Os cartões vão compactados (como um
+// .zip, formato deflate-raw) em "#importz=", com letras seguras para endereço (base64url): 10 cartões caem de ~2.000 para ~540 letras
+// e o QR code volta a caber até uns 25 cartões. Navegador sem CompressionStream, ou lote em que espremer não encurta, usa o formato
+// antigo "#import=" (base64 do JSON), que continua sendo lido para sempre (links já enviados).
+function myFlashcardsBytesToB64Url(bytes){
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function myFlashcardsB64UrlToBytes(s){
+  const b64 = String(s).replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function myFlashcardsShareHash(payload){
+  const json = JSON.stringify(payload);
+  const antigo = 'import=' + btoa(unescape(encodeURIComponent(json)));
+  if (typeof CompressionStream !== 'function') return antigo;
+  try {
+    const stream = new Blob([new TextEncoder().encode(json)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    const novo = 'importz=' + myFlashcardsBytesToB64Url(new Uint8Array(await new Response(stream).arrayBuffer()));
+    return novo.length < antigo.length ? novo : antigo;
+  } catch (e) { return antigo; }
+}
+// Lê "#import=..." (antigo) ou "#importz=..." (espremido) de um endereço; devolve o objeto dos cartões, null se não houver link,
+// e lança erro se o link estiver quebrado (ou o navegador, muito antigo, não souber desespremer).
+function myFlashcardsShareParam(hash){
+  const m = String(hash || '').match(/[#&](importz?)=([^&]+)/);
+  return m ? { z: m[1] === 'importz', v: m[2] } : null;
+}
+async function myFlashcardsDecodeShare(param){
+  if (!param) return null;
+  if (!param.z) return JSON.parse(decodeURIComponent(escape(atob(param.v))));
+  const stream = new Blob([myFlashcardsB64UrlToBytes(param.v)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return JSON.parse(await new Response(stream).text());
+}
+
 function openMyFlashcardsExportModal(cardsToExport){
   if (!cardsToExport.length){ showToast(t('myFlashcards.export.noneActive')); return; }
   const payload = myFlashcardsExportPayload(cardsToExport);
   if (!payload.cards.length){ showToast(t('myFlashcards.export.noneFits')); return; }
   const json = JSON.stringify(payload, null, 2);
-  const base64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-  const shareUrl = `${location.origin}${location.pathname}#import=${base64}`;
+  // O link espremido fica pronto em milésimos (bem antes de qualquer toque); os botões esperam por ele se ainda não estiver.
+  const shareUrlP = myFlashcardsShareHash(payload).then(h => `${location.origin}${location.pathname}#${h}`);
+  let shareUrl = null;
+  shareUrlP.then(u => { shareUrl = u; });
 
   let modal = document.getElementById('my-flashcards-export-modal');
   if (!modal){
@@ -1107,15 +1148,18 @@ function openMyFlashcardsExportModal(cardsToExport){
     URL.revokeObjectURL(url);
   };
   // Gaveta de compartilhar comum (shared/compartilhar.js, 2026-12-19); o link leva os cartões, então o QR code some se não couber.
-  document.getElementById('my-flashcards-export-share').onclick = () => {
-    window.Compartilhar?.abrir({ url: shareUrl, texto: '', titulo: t('myFlashcards.export.modalTitle', { n: payload.cards.length }).replace(/^[^\p{L}]+/u, '') });
+  // Uma frase antes do link, para quem recebe entender o que é (pedido da autora, 2026-12-24: "passa mais confiança").
+  document.getElementById('my-flashcards-export-share').onclick = async () => {
+    const url = shareUrl || await shareUrlP;
+    window.Compartilhar?.abrir({ url, texto: t('myFlashcards.export.shareText'), titulo: t('myFlashcards.export.modalTitle', { n: payload.cards.length }).replace(/^[^\p{L}]+/u, '') });
   };
   document.getElementById('my-flashcards-export-copy-link').onclick = async () => {
+    const url = shareUrl || await shareUrlP;
     try {
-      await navigator.clipboard.writeText(shareUrl);
+      await navigator.clipboard.writeText(url);
       document.getElementById('my-flashcards-export-feedback').textContent = t('myFlashcards.export.linkCopied');
     } catch {
-      document.getElementById('my-flashcards-export-feedback').textContent = shareUrl;
+      document.getElementById('my-flashcards-export-feedback').textContent = url;
     }
   };
 }
@@ -1133,12 +1177,11 @@ async function handleMyFlashcardsImportFile(file){
   }
 }
 
-function maybeAutoImportFromUrl(){
-  const hash = location.hash || '';
-  const match = hash.match(/[#&]import=([^&]+)/);
-  if (!match) return;
+async function maybeAutoImportFromUrl(){
+  const param = myFlashcardsShareParam(location.hash);
+  if (!param) return;
   try {
-    const payload = JSON.parse(decodeURIComponent(escape(atob(match[1]))));
+    const payload = await myFlashcardsDecodeShare(param);
     const errorEl = document.getElementById('my-flashcards-import-error');
     confirmAndImportMyFlashcards(payload, errorEl);
   } catch {

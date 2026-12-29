@@ -211,6 +211,41 @@ const listRows = page => page.evaluate(() => Array.from(document.querySelectorAl
     const gone = await page.evaluate(() => ({ btn: !!document.getElementById('review-my-flashcards-btn'), route: hashToRoute('#/my-flashcards'), imp: hashToRoute('#import=abc') }));
     check(lang + ' sem botão Meus Cartões; endereço antigo abre a Revisão', !gone.btn && gone.route.tab === 'review' && gone.imp.tab === 'review', gone);
 
+    // ---- 0b) Link de cartões espremido (#importz=, pedido da autora, 2026-12-26) e o antigo (#import=) continuando a abrir ----
+    const zip = await page.evaluate(async () => {
+      const cards = Array.from({ length: 10 }, (_, i) => ({ front: 'la boulangère ' + i + ' 你好', frontPinyin: i % 2 ? 'nǐ hǎo' : null, backTrans: 'a padeira ' + i + ' ção',
+        note: i % 3 ? null : 'Usado no dia a dia.', frontIsTargetLanguage: true, tags: ['unidade-3'] }));
+      const payload = { languageAppKey: APP_KEY, cards };
+      const h = await myFlashcardsShareHash(payload);
+      const volta = await myFlashcardsDecodeShare(myFlashcardsShareParam('#' + h));
+      const antigoH = 'import=' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const antigo = await myFlashcardsDecodeShare(myFlashcardsShareParam('#' + antigoH));
+      let quebrado = false;
+      try { await myFlashcardsDecodeShare(myFlashcardsShareParam('#importz=nao-e-um-link-de-verdade')); } catch (e) { quebrado = true; }
+      return { espremido: h.startsWith('importz='), seguro: /^importz=[A-Za-z0-9_-]+$/.test(h), curto: h.length, longo: antigoH.length,
+        igual: JSON.stringify(volta) === JSON.stringify(payload), antigoIgual: JSON.stringify(antigo) === JSON.stringify(payload),
+        quebrado, rota: hashToRoute('#importz=abc').tab, nada: myFlashcardsShareParam('#/review') };
+    });
+    check(lang + ' link de cartões sai espremido (#importz=, só letras seguras para endereço)', zip.espremido && zip.seguro, zip);
+    check(lang + ' link espremido bem menor que o antigo (10 cartões)', zip.curto < zip.longo / 2, zip);
+    check(lang + ' link espremido volta exatamente aos mesmos cartões (acento, hanzi, pinyin)', zip.igual, zip);
+    check(lang + ' link antigo (#import=) continua abrindo', zip.antigoIgual, zip);
+    check(lang + ' link espremido quebrado dá erro (vira o aviso de link corrompido)', zip.quebrado, zip);
+    check(lang + ' #importz= abre a Revisão; endereço sem link não é link', zip.rota === 'review' && zip.nada === null, zip);
+    const abre = await page.evaluate(async () => {
+      const orig = window.confirmAndImportMyFlashcards, hashAntes = location.hash;
+      let recebido = null;
+      window.confirmAndImportMyFlashcards = (p) => { recebido = p; };
+      const h = await myFlashcardsShareHash({ languageAppKey: APP_KEY, cards: [{ front: 'bonjour', frontPinyin: null, backTrans: 'bom dia', note: null, frontIsTargetLanguage: true, tags: [] }] });
+      history.replaceState(null, '', location.pathname + '#' + h);
+      await maybeAutoImportFromUrl();
+      const limpo = !/import/.test(location.hash);
+      window.confirmAndImportMyFlashcards = orig;
+      history.replaceState(null, '', location.pathname + hashAntes);
+      return { frente: recebido && recebido.cards[0].front, limpo, formato: h.split('=')[0] };
+    });
+    check(lang + ' abrir o site com o link espremido entrega os cartões para importar e limpa o endereço', abre.frente === 'bonjour' && abre.limpo, abre);
+
     // ---- 1) Tabela + barra do topo ----
     await page.evaluate(() => switchTab('review'));
     await page.waitForSelector('#review-decks-table table.deck-table', { timeout: 8000 });

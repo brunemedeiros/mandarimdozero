@@ -43,6 +43,13 @@
 .cmp-op[aria-expanded="true"] .cmp-bola{ border-color:var(--cmp-icone); }
 
 /* QR code: sempre em fundo branco (as câmeras leem melhor), também no tema escuro. */
+/* Não deu para copiar sozinho (opção B da autora, 2026-12-24): o link inteiro num campo já selecionado, no lugar da linha do link. */
+.cmp-copiar{ margin-bottom:14px; }
+.cmp-link[hidden]{ display:none; }
+.cmp-copiar-campo{ display:block; width:100%; box-sizing:border-box; min-height:44px; margin:0; padding:8px 10px; border:2px solid var(--cmp-icone);
+  border-radius:12px; background:var(--paper); color:var(--ink); font:inherit; font-size:16px; }
+.cmp-copiar-campo:focus-visible{ outline:2px solid var(--seal-red-dark); outline-offset:2px; }
+.cmp-copiar-aviso{ margin:6px 2px 0; font-size:13px; line-height:1.4; color:var(--ink-soft, var(--ink)); }
 .cmp-qr{ display:grid; place-items:center; gap:8px; margin-top:14px; padding:14px; border-radius:16px; background:#fff; }
 .cmp-qr[hidden]{ display:none; }
 .cmp-qr svg{ width:min(200px, 60vw); height:auto; display:block; }
