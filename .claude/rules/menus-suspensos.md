@@ -22,7 +22,8 @@ Decisão da autora (2026-11-29, a partir do vídeo "The perfect dropdown"). Vale
    Lista fixa e curta não precisa. Lista virtualizada só se uma lista medir lenta de verdade.
 5. **Tempo** (Brune, 2026-12-16, "Movimento e resposta" do Design System): menu e balãozinho abrem a partir do botão, de 95% a 100% em
    `var(--mov-menu-abre)` (200 ms, `--mov-ease-out`) e fecham em `var(--mov-menu-fecha)` (150 ms, `--mov-ease-in`), voltando para o botão; gaveta e janela
-   em `var(--mov-janela)` (300 ms, decisão de 2026-12-15); "reduzir movimento" do aparelho zera tudo (global em `shared/movimento.css`). Nunca número solto.
+   em `var(--mov-janela)` (300 ms, decisão de 2026-12-15); a gaveta do celular fecha em `var(--mov-gaveta-fecha)` (200 ms, mais rápido que abrir,
+   como os menus; opção A da autora, 2026-12-28, prévia em `docs/movimento-gaveta-fecha-previa.html`); "reduzir movimento" do aparelho zera tudo (global em `shared/movimento.css`). Nunca número solto.
    O ⋯ (`details`) fecha animado por `MenusSuspensos.fechar(caixa)` (`shared/menus.js`; classe `.mov-fechando` em `shared/movimento.css`, o `open` sai depois de 150 ms; com "reduzir movimento" fecha na hora). Menu novo feito com `details` usa essa função em vez de `m.open = false`. Conferido no Design System (Movimento e resposta, regra 8 e tabela, 2026-12-17).
    **Exceção, só nos painéis da Professora e do Admin** (autora, 2026-12-28): o balão com formulário (`.p-balao-form`, `data-abrir-balao`, `painel-ui.js`) abre e
    fecha com mola, de 80% a 100%, em `--mov-balao`/`--mov-mola`. Também os menus `details.p-menu` e `details.p-popover` (grupo A), com pontinha no computador; até 600 px

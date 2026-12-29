@@ -486,5 +486,19 @@ function wireNotificationBell(){
       dropdown.classList.remove('open');
     }
   });
+  // Regra 3 de .claude/rules/menus-suspensos.md (2026-12-28): Esc fecha e devolve o foco ao sino, e o botão diz se a lista
+  // está aberta (aria-expanded). O sino fecha em vários lugares (clique fora, outro menu, clique num aviso), então o
+  // aria-expanded acompanha a própria classe .open em vez de cada um desses lugares.
+  const dropdown = document.getElementById('notifications-dropdown');
+  if (!dropdown) return;
+  const marcar = () => btn.setAttribute('aria-expanded', dropdown.classList.contains('open') ? 'true' : 'false');
+  marcar();
+  new MutationObserver(marcar).observe(dropdown, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !dropdown.classList.contains('open')) return;
+    const tinhaFoco = dropdown.contains(document.activeElement) || document.activeElement === btn;
+    dropdown.classList.remove('open');
+    if (tinhaFoco) btn.focus();
+  });
 }
 wireNotificationBell();
