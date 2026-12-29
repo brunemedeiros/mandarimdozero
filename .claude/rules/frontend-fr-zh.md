@@ -113,6 +113,10 @@ paths:
   `node scripts/csp-atualizar.js` e faça commit (a publicação também roda, mas o teste `tests/csp/` falha até lá). Endereço externo novo (script,
   fetch, áudio): entra no script, nunca à mão no `<meta>`. Teste que simula Supabase/mídia usa o endereço real do projeto, não um inventado. Nada de
   `onclick=`/`onerror=` em HTML montado por JS (a lista bloqueia). Página nova: `shared/anti-moldura.js` no começo do `<head>`.
+- **Abertura primeiro** (dona, 2026-12-29): a tela de abertura (`#login-screen`) é a 1ª coisa do `<body>` e `shared/abertura.css` o 1º CSS (no `<head>`, depois do
+  anti-moldura e do tema salvo); o resto do CSS vem DEPOIS dela, no `<body>`, buscado cedo pela lista "busque já" (`as="style"`, `scripts/csp-atualizar.js`). Nada de CSS
+  antes da abertura; estilo que script põe no `<head>` vai para depois do CSS da página (`shared/abertura-estilos.js`). Cores da abertura = `--paper`/`--paper-line`/`--shadow-lift`
+  de cada site (mudou lá, mude em `abertura.css`). Guarda: `tests/abertura/` (`docs/historico/52-abertura-primeiro.md`).
 - **Botão desativado** (decisão da autora, 2026-11-27): cinza sólido `var(--disabled-fill)` + texto `var(--on-disabled-fill)`, nunca
   transparência. Botão que só depende de marcar uma caixinha fica LIGADO e, ao tocar, explica o que falta e marca a caixinha em vermelho;
   ação sem volta (Excluir conta, Recomeçar) fica desativada com uma linha `.btn-motivo` embaixo. Texto de erro: `--error-red-text`. `docs/historico/40-*`.
