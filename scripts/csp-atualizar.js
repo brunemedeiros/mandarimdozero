@@ -70,17 +70,24 @@ const META_RE = /<meta http-equiv="Content-Security-Policy" content="[^"]*" data
 // celular a abertura foi de ~6 s para ~30 s. Um <link rel="preload"> por script, logo depois do <meta>, devolve a busca em
 // paralelo sem tirar a proteção (a ordem de execução continua a dos <script>). Só arquivos do próprio site, sem lacre (SRI).
 const PRELOAD_RE = /<!-- preload:scripts\/csp-atualizar\.js -->\n[\s\S]*?<!-- \/preload -->\n/;
+// CSS também (2026-12-29, abertura primeiro): a tela de abertura vem antes do CSS da página (tests/abertura/), então os
+// <link rel="stylesheet"> ficam no <body> e, sem o "preload scanner", o navegador só descobria cada um ao chegar nele (a
+// abertura do app chegou a 7-14 s no ensaio). Com um preload as="style" por arquivo, todos são buscados logo no começo, em
+// paralelo. Ordem da lista = ordem da página (anti-moldura, CSS da abertura, supabase-js, CSS da página, scripts do fim).
 function preloadBlock(html){
-  const srcs = [];
-  const re = /<script\s[^>]*\bsrc="([^"]+)"[^>]*>/gi;
+  const itens = [], vistos = new Set();
+  const re = /<script\s[^>]*\bsrc="([^"]+)"[^>]*>|<link\b[^>]*\brel="stylesheet"[^>]*>/gi;
   let m;
   while ((m = re.exec(html))){
-    const tag = m[0], src = m[1];
-    if (/^(https?:)?\/\//i.test(src) || /\sintegrity=/i.test(tag) || srcs.includes(src)) continue;
-    srcs.push(src);
+    const tag = m[0], ehScript = !!m[1];
+    const url = ehScript ? m[1] : (/\bhref="([^"]+)"/i.exec(tag) || [])[1];
+    if (!url || /^(https?:)?\/\//i.test(url) || /\sintegrity=/i.test(tag) || (!ehScript && /\smedia=/i.test(tag))) continue;
+    const as = ehScript ? 'script' : 'style';
+    if (vistos.has(as + ' ' + url)) continue;
+    vistos.add(as + ' ' + url); itens.push(`<link rel="preload" as="${as}" href="${url}">\n`);
   }
-  if (!srcs.length) return '';
-  return '<!-- preload:scripts/csp-atualizar.js -->\n' + srcs.map(u => `<link rel="preload" as="script" href="${u}">\n`).join('') + '<!-- /preload -->\n';
+  if (!itens.length) return '';
+  return '<!-- preload:scripts/csp-atualizar.js -->\n' + itens.join('') + '<!-- /preload -->\n';
 }
 
 function render(page){

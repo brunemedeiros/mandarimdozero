@@ -1,0 +1,58 @@
+/* Tela de abertura (logo animado "duas cobrinhas" enquanto o site carrega e confere o login), comum a todos os sites.
+   PRIMEIRO CSS da página (2026-12-29, pedido da dona: o logo aparece desde o primeiro instante): este arquivo vem no <head>,
+   logo depois do tema salvo, e a marcação de #login-screen é a primeira coisa do <body>, antes do resto do CSS da página.
+   Assim o navegador desenha o logo sem esperar os outros ~56 arquivos de CSS (antes o logo só aparecia ~2,5 s depois, no
+   celular). Por isso este arquivo não pode depender de nada do CSS da página: tem as próprias cores (iguais às do :root de
+   cada site, conferidas por tests/abertura/) e usa as do site quando elas já chegaram. Guarda: tests/abertura/.
+   As cores: padrão = família latina (fr e pt); data-paleta="zh" no #login-screen = papel de arroz do zh. */
+#login-screen{
+  --ab-papel: #FAF5EA; --ab-linha: #E1D6C0; --ab-sombra: 0 8px 24px rgba(33,23,20,0.14);
+  --ab-brilho-1: rgba(227,107,202,0.11); --ab-brilho-2: rgba(52,152,214,0.10);
+}
+#login-screen[data-paleta="zh"]{
+  --ab-papel: #FBF4E8; --ab-linha: #E2CFA6;
+  --ab-brilho-1: rgba(192,35,31,0.07); --ab-brilho-2: rgba(212,160,23,0.09);
+}
+/* Escuro: o tema salvo já foi aplicado no <html> pelo script do <head> (data-theme), antes deste desenho. */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) #login-screen{ --ab-papel: #17121F; --ab-linha: #362C42; --ab-sombra: 0 8px 24px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.05); }
+  :root:not([data-theme="light"]) #login-screen[data-paleta="zh"]{ --ab-papel: #1B1512; --ab-linha: #3C2F27; }
+}
+:root[data-theme="dark"] #login-screen{ --ab-papel: #17121F; --ab-linha: #362C42; --ab-sombra: 0 8px 24px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.05); }
+:root[data-theme="dark"] #login-screen[data-paleta="zh"]{ --ab-papel: #1B1512; --ab-linha: #3C2F27; }
+
+#login-screen, #login-screen *{ box-sizing: border-box; }
+#login-screen{
+  position: fixed; inset: 0; z-index: var(--z-fullscreen-screen, 500); display: flex; align-items: center; justify-content: center;
+  background: var(--paper, var(--ab-papel));
+  background-image:
+    radial-gradient(circle at 15% 15%, var(--ab-brilho-1) 0%, transparent 40%),
+    radial-gradient(circle at 85% 85%, var(--ab-brilho-2) 0%, transparent 45%);
+  padding: 20px;
+}
+#login-screen .login-card{
+  max-width: 380px; width: 100%; background: var(--paper, var(--ab-papel)); border: 1px solid var(--paper-line, var(--ab-linha));
+  border-radius: 20px; padding: 36px 28px; text-align: center; box-shadow: var(--shadow-lift, var(--ab-sombra));
+}
+/* Tela de abertura (dona, 2026-11-24): logo animado enquanto o site confere o login; antes dizia "Redirecionando..." sempre, em português. */
+#login-screen .login-card-wait{ display: flex; flex-direction: column; align-items: center; padding: 32px 28px 30px; }
+#login-screen .login-anim{ width: 132px; height: auto; display: block; }
+/* "Abrindo o site..." só para o leitor de tela (o .sr-only do site ainda não chegou no primeiro desenho). */
+#login-screen .sr-only{
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* Logo da abertura animado por CSS (dona, 2026-11-27): a animação embutida no desenho (SMIL) só começava quando a
+   página terminava de carregar; a de CSS começa na hora. Parado (antes de começar, ou com menos movimento) = B completo. */
+.login-anim .la-azul{ animation: la-azul 3.85s linear -2.7s infinite; }
+.login-anim .la-rosa{ animation: la-rosa 3.85s linear -2.7s infinite; }
+.login-anim .la-tudo{ animation: la-some 3.85s linear -2.7s infinite; }
+@keyframes la-azul{ 0%{ stroke-dashoffset:1; animation-timing-function:cubic-bezier(.3,0,.6,.6); } 32.978%{ stroke-dashoffset:0; } 100%{ stroke-dashoffset:0; } }
+@keyframes la-rosa{ 0%{ stroke-dashoffset:1; stroke-opacity:0; } 32.977%{ stroke-dashoffset:1; stroke-opacity:0; } 32.978%{ stroke-dashoffset:1; stroke-opacity:1; animation-timing-function:cubic-bezier(.4,.4,.7,1); } 67.532%{ stroke-dashoffset:0; stroke-opacity:1; } 100%{ stroke-dashoffset:0; stroke-opacity:1; } }
+@keyframes la-some{ 0%{ opacity:1; } 90.909%{ opacity:1; } 100%{ opacity:0; } }
+@media (prefers-reduced-motion: reduce){ .login-anim .la-azul, .login-anim .la-rosa, .login-anim .la-tudo{ animation:none; } }
+
+/* Imagem vazia e invisível da abertura: o Safari só desenha uma página nova depois que ela tem texto ou imagem (o logo é
+   SVG e não conta); sem ela, no iPhone a tela ficava parada até o site abrir. Não ocupa lugar nem recebe toque. */
+#login-screen .ab-sinal{ position: absolute; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
