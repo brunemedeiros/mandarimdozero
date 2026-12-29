@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia: quadrinho do convite dos alertas</title>
+<meta name="claude:search" content="Prévia de um quadrinho para a Visão Geral do Painel de Admin que mostra quantas alunas viram o convite para ligar os alertas no celular, quantas tocaram em Ativar e quantas ligaram, separado por celular Android, iPhone e computador. Três desenhos lado a lado com números de exemplo.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fb,#0f1720);--card:light-dark(#fff,#17222e);--line:light-dark(#dde6ee,#2b3a4a);--ink:light-dark(#14202b,#eaf1f7);--soft:light-dark(#5a6977,#a9b8c6);--brand:#3498D6;--brand-dk:light-dark(#1f6fa3,#7cc2ee);--ok:light-dark(#1f8a4c,#5fd394);--warn:light-dark(#b26a00,#f0b85a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--brand);color:#fff;padding:26px 16px}
+header div,main{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,4.6vw,40px);line-height:1.1;margin:0 0 8px}
+header p{margin:0;max-width:72ch}
+main{padding:22px 16px 48px}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.op{display:flex;flex-direction:column;gap:10px}
+.tag{align-self:flex-start;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px;background:var(--line)}
+.rec .tag{background:var(--brand);color:#fff}
+.op>p{margin:0;font-size:15px;color:var(--soft)}
+article{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.rec article{border:2.5px solid var(--brand)}
+article h3{margin:0 0 10px;font-size:17px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--bg);border-radius:10px;padding:8px 10px}
+.kpi b{display:block;font-size:24px;line-height:1.1}
+.kpi small{color:var(--soft);font-size:13px}
+.linha{margin:8px 0}
+.topo{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.barra{display:block;height:10px;border-radius:6px;background:var(--line);margin-top:4px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--brand)}
+.barra i.ok{background:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--soft);font-weight:600}
+.nota{font-size:13px;color:var(--soft);margin:10px 0 0}
+.alerta{font-size:14px;background:var(--bg);border-left:4px solid var(--warn);padding:8px 10px;border-radius:8px;margin-top:10px}
+.amostra{font-size:13px;color:var(--soft);margin:0 0 14px}
+section{margin-top:28px}
+h2{font-size:clamp(20px,3vw,26px);margin:0 0 8px}
+ul{margin:6px 0 0;padding-left:20px}li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Um quadrinho na Visão Geral para o convite dos alertas</h1>
+<p>Ele ficaria no Painel de Admin, junto dos outros blocos, só para você. Os números saem do registro que o site começa a gravar quando o PR do convite for publicado. Por isso o quadrinho fica vazio até as alunas verem o convite.</p>
+</div></header>
+<main>
+<p class="amostra">Números de exemplo, só para ver o desenho.</p>
+<div class="ops">
+  <div class="op rec">
+    <span class="tag">A · recomendada: funil com as três etapas</span>
+    <article>
+      <h3>Convite dos alertas no celular</h3>
+      <div class="kpis">
+        <div class="kpi"><b>6</b><small>alunas viram</small></div>
+        <div class="kpi"><b>3</b><small>tocaram em Ativar</small></div>
+        <div class="kpi"><b>1</b><small>ligaram</small></div>
+      </div>
+      <div class="linha"><span class="topo"><span>Viram o convite</span><span>6</span></span><span class="barra"><i style="width:100%"></i></span></div>
+      <div class="linha"><span class="topo"><span>Tocaram em Ativar</span><span>3 (50%)</span></span><span class="barra"><i style="width:50%"></i></span></div>
+      <div class="linha"><span class="topo"><span>O celular ligou os alertas</span><span>1 (17%)</span></span><span class="barra"><i class="ok" style="width:17%"></i></span></div>
+      <div class="alerta">No iPhone: 4 viram os passos da Tela de Início e 1 abriu o site pelo ícone novo.</div>
+      <p class="nota">Conta cada aluna uma vez, no período escolhido no alto da Visão Geral. Sua conta fica de fora.</p>
+    </article>
+    <p>Responde de uma vez em qual passo as alunas param. A linha do iPhone aparece só quando alguma aluna usa iPhone.</p>
+  </div>
+
+  <div class="op">
+    <span class="tag">B · tabela por aparelho</span>
+    <article>
+      <h3>Convite dos alertas no celular</h3>
+      <table>
+        <thead><tr><th>Aparelho</th><th>Viram</th><th>Ativar</th><th>Ligaram</th></tr></thead>
+        <tbody>
+          <tr><td>iPhone</td><td>4</td><td>1</td><td>1</td></tr>
+          <tr><td>Android</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td>Computador</td><td>2</td><td>2</td><td>0</td></tr>
+        </tbody>
+      </table>
+      <p class="nota">No iPhone, "Ativar" só aparece depois de abrir pelo ícone novo (1 aluna).</p>
+    </article>
+    <p>Mostra a diferença entre os aparelhos com mais detalhe, mas é mais difícil de ler de relance.</p>
+  </div>
+
+  <div class="op">
+    <span class="tag">C · só os números</span>
+    <article>
+      <h3>Convite dos alertas no celular</h3>
+      <div class="kpis">
+        <div class="kpi"><b>6</b><small>alunas viram</small></div>
+        <div class="kpi"><b>1</b><small>ligaram</small></div>
+        <div class="kpi"><b>2</b><small>aparelhos com alertas</small></div>
+      </div>
+      <p class="nota">Aparelhos com alertas: todos, inclusive os seus.</p>
+    </article>
+    <p>O mais enxuto, mas não diz onde as alunas param.</p>
+  </div>
+</div>
+
+<section>
+<h2>Como funcionaria</h2>
+<ul>
+<li><b>Sem mudança no banco:</b> sua conta já pode ler o registro de uso, então não precisa de migration.</li>
+<li><b>Período:</b> segue o filtro de dias que já existe no alto da Visão Geral.</li>
+<li><b>Sem nomes:</b> só números. Saber quem é cada aluna fica para a próxima contagem, se você quiser.</li>
+<li><b>Vazio:</b> enquanto ninguém viu o convite, o quadrinho mostra "Nenhuma aluna viu o convite neste período".</li>
+<li><b>Grátis x Premium:</b> é do Painel de Admin, então não se aplica às alunas.</li>
+<li><b>Novidades:</b> sem janela, porque só você vê.</li>
+</ul>
+</section>
+</main>
+</body>
+</html>

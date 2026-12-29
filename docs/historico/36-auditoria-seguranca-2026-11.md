@@ -654,3 +654,7 @@ Prévia aprovada: `docs/push-convite-previa-iphone-e-medicao.html` (opção B; a
   WebKit indisponível neste ambiente (faltam bibliotecas do sistema); nada foi conferido num iPhone de verdade (a autora não tem iPhone).
 - Consulta para a próxima contagem (só leitura): `select event_name, meta->>'where', meta->>'platform', meta->>'action', meta->>'result',
   count(*), count(distinct user_id) from usage_events where event_type = 'push_invite' group by 1,2,3,4,5 order by 1;`
+- Publicado pelo PR #778 (2026-12-29; Deploy verde e `shared/push-convite.js` novo conferido no ar). Contagem com os números novos agendada
+  para 2027-01-12 às 10h17 (Brasília), lembrete desta conversa (`trig_01Ny98GuaxiVUw7syNqB6nFK`, dispara uma vez). Quadrinho na Visão Geral
+  do Painel de Admin (funil viram, tocaram em Ativar, ligaram; linha do iPhone): prévia com 3 opções em
+  `docs/push-convite-previa-quadrinho-visao-geral.html`, aguardando a autora; a admin já lê `usage_events` (regra `usage_events_admin_read`), sem migration.
