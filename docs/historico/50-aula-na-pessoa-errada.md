@@ -24,3 +24,16 @@ As outras aulas foram conferidas por hash; a leitura do Notion das 17:07 UTC nã
 ## Testes
 `tests/aulas-presenca/test_187.sql` 32/32 (e o `run.sh` inteiro), painel-professora 1012/1012 (novo: `COMBO=fr-light` roda um pedaço),
 painel-alunos 308/308, aulas 101/101, novidades 116/116, Ajuda 990/990, i18n 2339/2339.
+
+## Pendências da revisão diária (2026-12-29): `189_aula_trocar_juntar_e_ligar`
+Conferido na produção (só leitura): as 4 aulas consertadas não ficaram duplicadas nem presas a evento do Google; nada a consertar nos dados.
+- **P-218**: a aula trocada se junta com a que a pessoa certa já tinha no mesmo dia e idioma, quando as duas se completam (`_class_log_join_twin`).
+  Fica o horário do Google e o assunto do Notion; anotações se somam. Continuam separadas: assuntos diferentes, duas do Google, duas do Notion,
+  mais de 2 horas de distância. No lápis, a tela salva o formulário e só depois pede para juntar (`class_log_join_same_day`).
+- **P-219**: "Trocar" um nome não leva a aula cujo evento do Google é de outra pessoa: a linha do Notion vira aula da pessoa certa. O que a
+  professora escreveu à mão (anotações, observações) fica na aula do Google. O lápis continua levando a aula inteira.
+- **P-220**: "Ligar" leva as aulas já gravadas com o nome (`notion_link_and_move`), diz antes quantas mudam (`notion_link_preview`).
+- **P-221**: trocar só o idioma também avisa dos comentários do Mural. **P-222**: a notificação guarda o número da aula (`params.class_log_id`).
+- **P-225**: "já tem vínculo com você em {language}" no lugar de "já é sua aluna".
+- Situação: NÃO aplicada em nenhum banco ainda. Contém `delete` dentro das funções: se a ferramenta não aplicar, `docs/rollout-sql/189_sql_editor.sql`.
+  Aplicar antes do site. Testes: `test_189.sql` 35/35 e o `run.sh` inteiro; painel-professora 1036/1036.
