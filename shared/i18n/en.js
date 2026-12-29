@@ -298,10 +298,15 @@ window.I18N_CATALOG['en'] = {
   'notif.pref.push.error': 'Could not turn on right now. Please try again.', // ALTA
   // Ajuda e convite para ativar os alertas no celular (plano B e A, 2026-11-25, shared/push-convite.js)
   'push.help.ios.title': 'On iPhone, one more step', // ALTA
-  'push.help.ios.intro': 'Apple only sends alerts from sites on your Home Screen. It takes 10 seconds:', // ALTA
-  'push.help.ios.step1': 'Tap ⬆️ <strong>Share</strong> in the Safari toolbar', // ALTA
-  'push.help.ios.step2': 'Scroll and tap <strong>Add to Home Screen</strong> → <strong>Add</strong>', // ALTA
-  'push.help.ios.step3': 'Open the site from the <strong>new icon</strong> and turn on alerts in Settings → Notifications', // ALTA
+  'push.help.ios.intro': 'Apple only sends alerts from sites on your Home Screen. It takes 3 taps:', // ALTA
+  'push.help.ios.safari.step1': 'Tap <strong>⋯</strong> or ⬆️ <strong>Share</strong> at the bottom of the screen', // MÉDIA
+  'push.help.ios.chrome.step1': 'Tap ⬆️ <strong>Share</strong> at the end of the address bar, at the top', // MÉDIA
+  'push.help.ios.other.step1': 'Open the browser menu and tap ⬆️ <strong>Share</strong>', // ALTA
+  'push.help.ios.step2': 'Scroll and tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>', // ALTA
+  'push.help.ios.step3': 'Open the site from the <strong>new icon</strong>: the invite to turn on reminders shows up on its own', // ALTA
+  'push.help.ios.fig.favorites': 'Add to Favorites', // ALTA
+  'push.help.ios.fig.addHome': 'Add to Home Screen', // ALTA
+  'push.help.ios.fig.scroll': 'scroll the list if you don\'t see it', // ALTA
   'push.help.blocked.title': 'Your phone blocked alerts from this site', // ALTA
   'push.help.blocked.titleDesktop': 'Your browser blocked alerts from this site', // ALTA
   'push.help.blocked.intro': 'The site can\'t ask again. Just allow it there, once:', // ALTA

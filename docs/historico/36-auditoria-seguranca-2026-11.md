@@ -634,3 +634,23 @@ não mexeu nela); o mesmo teste deu igual ao Staging e as 3 agendas reais seguir
   gravar esses passos em `usage_events` (sem dado pessoal) para a próxima contagem deixar de ser estimativa.
 - Conferido de novo em 2026-12-28 (só leitura na produção): continuam os mesmos 2 aparelhos, os 2 da autora. A anotação acima nasceu no
   branch `claude/sharp-brown-u65c45` sem PR e foi levada para a `main` por outra conversa, a pedido da autora (2026-12-29).
+
+## Passos do iPhone com desenho e medição do convite (opção B da autora, 2026-12-29)
+
+Prévia aprovada: `docs/push-convite-previa-iphone-e-medicao.html` (opção B; a autora pediu sem janela de novidades).
+
+- **Passos da Tela de Início** (`shared/push-convite.js`, `pushIosStepsHTML`): cada um dos 3 passos ganhou um desenho do botão a tocar
+  (SVG com as cores do aparelho; o botão e o ícone do site levam `--brand-fill`). O 1º passo muda com o navegador: Safari ("⋯ ou
+  ⬆️ Compartilhar, embaixo da tela", por causa do iOS 26), Chrome (CriOS: "no fim da barra de endereço, em cima") e outro navegador
+  (pelo menu, sem desenho). O 3º passo agora diz que o convite aparece sozinho ao abrir pelo ícone novo. Textos em pt-BR e en
+  (chaves `push.help.ios.*`; a antiga `push.help.ios.step1` saiu).
+- **Convite na 1ª abertura pelo ícone** (`pushHomeScreenOpen`, chamado em `shared/core/estado-trilha-desafios.js` depois de carregar o
+  progresso): no iPhone com o site na Tela de Início, uma vez por conta e aparelho (`homeOpened` no `localStorage` do convite), o convite
+  "Ativar lembretes" flutua embaixo da tela, fora da regra de 7 dias e 3 vezes.
+- **Medição** (`pushTrack` → `trackEvent('push_invite', ...)`, tabela `usage_events`, sem migration; a admin fica de fora como em todo o
+  registro; nada vai para o GA4): `shown` (where: lesson, review, classReview ou home; mode; platform: android, desktop, ios-safari,
+  ios-chrome, ios-other; nth), `click` (action: enable, later, ok), `result` (enabled, denied, blocked, error...) e `home_open` (mode).
+- Testes: `tests/push-convite/test_playwright.js` 133/133 (claro e escuro, fr e zh), i18n 2332/2332, paridade e guardas da `campos-estado` ok.
+  WebKit indisponível neste ambiente (faltam bibliotecas do sistema); nada foi conferido num iPhone de verdade (a autora não tem iPhone).
+- Consulta para a próxima contagem (só leitura): `select event_name, meta->>'where', meta->>'platform', meta->>'action', meta->>'result',
+  count(*), count(distinct user_id) from usage_events where event_type = 'push_invite' group by 1,2,3,4,5 order by 1;`
