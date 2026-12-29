@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR" data-curso="fr" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prévia: Vincular aluno como balão</title>
+<!-- Só prévia (2026-12-24): nada aqui é usado pelo site. Contas inventadas. O movimento "animate-ui" foi refeito a partir da
+     descrição da documentação deles (cresce de 80%, mola de rigidez 400 e amortecimento 29); nenhum código deles foi copiado. -->
+<link rel="stylesheet" href="../../shared/fonts/nunito.css">
+<link rel="stylesheet" href="../../shared/painel/guia-paletas.css">
+<link rel="stylesheet" href="../../shared/painel/vendor/pico.painel.css">
+<link rel="stylesheet" href="../../shared/painel/painel-tokens.css">
+<link rel="stylesheet" href="../../shared/painel/painel-componentes.css">
+<style>
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:'Nunito',sans-serif; }
+  .controles{ display:flex; flex-wrap:wrap; gap:10px 18px; padding:12px 16px; border-bottom:1px solid var(--paper-line); background:var(--paper-warm); }
+  .controles fieldset{ display:flex; align-items:center; gap:4px; margin:0; padding:0; border:0; }
+  .controles legend{ float:left; margin-right:6px; padding:0; font-size:13px; font-weight:800; color:var(--ink-soft); }
+  .controles label{ position:relative; cursor:pointer; }
+  .controles input{ position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; }
+  .controles span{ display:block; padding:7px 12px; border:1px solid var(--paper-line); border-radius:10px; background:var(--paper); font-size:14px; font-weight:700; }
+  .controles input:checked + span{ background:var(--brand-fill); border-color:var(--brand-fill); color:var(--on-brand-fill); }
+  .controles input:focus-visible + span{ outline:3px solid var(--ink-soft); outline-offset:2px; }
+  .opcoes{ margin:0; } .opcoes > summary{ padding:12px 16px; font-weight:800; cursor:pointer; background:var(--paper-warm); }
+  @media (min-width:600px){ .opcoes > summary{ display:none; } }
+  .moldura{ position:relative; box-sizing:border-box; max-width:1080px; min-height:640px; margin:0 auto; padding:24px 16px 60px; }
+  .moldura.celular{ max-width:390px; }
+  .moldura.celular.simulado{ margin:20px auto; border:1px solid var(--paper-line); border-radius:28px; }
+  .celular .p-oculta-movel{ display:none; }
+  .celular .p-cabecalho{ display:grid; gap:12px; }
+  .celular .p-acoes{ display:flex; flex-wrap:wrap; justify-content:flex-start; }
+  .celular :is(button, select, input[type=text], input[type=search]){ min-height:44px; font-size:16px; }
+
+  /* O balão: caixa do Design System (.p-popover-corpo), solta por cima da tela, sem empurrar nada */
+  #balao{ box-sizing:border-box; position:absolute; top:0; left:0; right:auto; z-index:40; width:22rem; min-width:0; will-change:transform,opacity; }
+  #balao[hidden]{ display:none; }
+  .celular #balao{ width:calc(100% - 32px); }
+  #balao h3{ margin:0; font-size:1.05rem; font-weight:800; }
+  #balao form{ display:grid; gap:.75rem; margin:0; }
+  #balao form > *{ margin:0; }
+  #balao select{ margin-bottom:0; }
+  #balao form > .p-busca-select{ margin-top:-.45rem; }
+  #balao footer{ display:flex; justify-content:flex-end; gap:.6rem; padding:0; background:none; border:0; }
+  #balao footer button{ width:auto; margin:0; }
+  .erro{ margin:0; color:var(--p-erro-texto, var(--p-erro)) !important; font-size:.85rem; font-weight:700; }
+  .erro:empty{ display:none; }
+  [data-abre-vincular]{ position:relative; }
+  #toast{ position:fixed; left:50%; bottom:24px; z-index:99; transform:translateX(-50%); padding:12px 18px; border-radius:12px; background:var(--ink); color:var(--paper); font-weight:800; }
+  #toast[hidden]{ display:none; }
+</style></head><body>
+
+<details class="opcoes" open><summary>Opções da prévia</summary><div class="controles">
+  <fieldset><legend>Formato</legend><label><input type="radio" name="formato" value="balao" checked><span>Balão (novo)</span></label><label><input type="radio" name="formato" value="janela"><span>Janela (hoje)</span></label></fieldset>
+  <fieldset><legend>Movimento do balão</legend><label><input type="radio" name="mov" value="mola" checked><span>animate-ui</span></label><label><input type="radio" name="mov" value="site"><span>Padrão do site</span></label></fieldset>
+  <fieldset><legend>Velocidade</legend><label><input type="radio" name="vel" value="1" checked><span>Normal</span></label><label><input type="radio" name="vel" value="5"><span>Câmera lenta</span></label></fieldset>
+  <fieldset data-so-largo><legend>Tela</legend><label><input type="radio" name="tela" value="pc" checked><span>Computador</span></label><label><input type="radio" name="tela" value="celular"><span>Celular</span></label></fieldset>
+  <fieldset><legend>Tema</legend><label><input type="radio" name="tema" value="light" checked><span>Claro</span></label><label><input type="radio" name="tema" value="dark"><span>Escuro</span></label></fieldset>
+  <fieldset><legend>Site</legend><label><input type="radio" name="curso" value="fr" checked><span>Francês</span></label><label><input type="radio" name="curso" value="zh"><span>Mandarim</span></label></fieldset>
+</div></details>
+
+<div class="moldura painel" id="moldura"><div class="p-pagina">
+  <header class="p-cabecalho"><div><h2>Alunos</h2><span class="p-subtitulo">4 com conta · 2 ainda sem conta</span></div>
+    <div class="p-acoes"><button type="button" class="outline">Atualizar dados</button><button type="button" data-abre-vincular aria-haspopup="dialog" aria-expanded="false" aria-controls="balao">Vincular aluno</button><button type="button">+ Novo aluno</button></div></header>
+  <div class="p-ferramentas"><input class="p-cresce" type="search" placeholder="Buscar aluno" aria-label="Buscar aluno"></div>
+  <article class="p-tabela"><table class="striped"><thead><tr><th>Aluno</th><th class="p-oculta-movel">Curso</th><th>Último estudo</th><th class="p-oculta-movel">Sequência</th></tr></thead><tbody>
+    <tr><td><strong>Aluna Um</strong></td><td class="p-oculta-movel">Francês</td><td>hoje</td><td class="p-oculta-movel">12 dias</td></tr>
+    <tr><td><strong>Aluno Dois</strong></td><td class="p-oculta-movel">Mandarim</td><td>ontem</td><td class="p-oculta-movel">3 dias</td></tr>
+    <tr><td><strong>Aluna Três</strong></td><td class="p-oculta-movel">Francês</td><td>há 4 dias</td><td class="p-oculta-movel">0 dias</td></tr>
+    <tr><td><strong>Aluno Quatro</strong></td><td class="p-oculta-movel">Português</td><td>hoje</td><td class="p-oculta-movel">7 dias</td></tr>
+  </tbody></table></article></div>
+  <div id="balao" class="p-popover-corpo" role="dialog" aria-labelledby="balao-t" tabindex="-1" hidden><h3 id="balao-t">Vincular aluno</h3></div>
+  <dialog id="janela" class="p-dialogo" aria-labelledby="janela-t"><article><header><button type="button" rel="prev" aria-label="Fechar" data-fechar-dialogo></button><h3 id="janela-t">Vincular aluno</h3></header></article></dialog>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<template id="modelo"><form novalidate>
+  <label>Idioma<select data-idioma><option>Francês</option><option>Mandarim</option><option>Português</option></select></label>
+  <label>Conta do aluno<select data-conta data-p-busca></select></label>
+  <small>O vínculo vale para um curso. A mesma pessoa pode ser vinculada em outro curso depois.</small>
+  <p class="erro" role="alert"></p>
+  <footer><button type="button" class="secondary" data-cancelar>Cancelar</button><button type="submit">Vincular</button></footer>
+</form></template>
+
+<script>window.t = function(k){ return k === 'painel.busca.vazio' ? 'Nenhum resultado' : k; };</script>
+<script src="../../shared/painel/painel-ui.js"></script>
+<script>
+(function(){
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var balao = $('#balao'), janela = $('#janela'), moldura = $('#moldura'), botao = $('[data-abre-vincular]'), aberto = false, animacao = null;
+  // Contas inventadas -> idiomas em que a pessoa já é aluna
+  var CONTAS = { 'ana.teste': ['Francês'], 'bruno.teste': [], 'carla.teste': ['Mandarim'], 'davi.teste': [], 'elisa.teste': [], 'fabio.teste': ['Português'], 'gina.teste': [], 'hugo.teste': [], 'iris.teste': [], 'joao.teste': [], 'karen.teste': [], 'leo.teste': [], 'mila.teste': [], 'nina.teste': [] };
+  function opcao(nome){ var r = $('input[name="' + nome + '"]:checked'); return r && r.value; }
+
+  /* ---------- Formulário (o mesmo nos dois formatos) ---------- */
+  function encher(f){
+    var idioma = $('[data-idioma]', f).value;
+    $('[data-conta]', f).innerHTML = '<option value="" disabled selected>Selecione uma conta...</option>' + Object.keys(CONTAS).filter(function(c){ return CONTAS[c].indexOf(idioma) < 0; }).map(function(c){ return '<option value="' + c + '">@' + c + '</option>'; }).join('');
+  }
+  function montar(destino, fechar){
+    destino.appendChild($('#modelo').content.cloneNode(true));
+    var f = $('form', destino), conta = $('[data-conta]', f), erro = $('.erro', f); encher(f);
+    $('[data-idioma]', f).addEventListener('change', function(){
+      var antes = conta.value; encher(f); erro.textContent = '';
+      if (!antes) return;
+      if (Array.prototype.some.call(conta.options, function(o){ return o.value === antes; })) conta.value = antes;
+      else erro.textContent = '@' + antes + ' já é sua aluna em ' + this.value + '. Escolha outra conta ou outro idioma.';
+    });
+    conta.addEventListener('change', function(){ erro.textContent = ''; });
+    $('[data-cancelar]', f).addEventListener('click', fechar);
+    f.addEventListener('submit', function(e){
+      e.preventDefault();
+      if (!conta.value){ erro.textContent = 'Escolha uma conta.'; return; }
+      var tt = $('#toast'); tt.textContent = '✓ @' + conta.value + ' vinculado como aluno.'; tt.hidden = false; setTimeout(function(){ tt.hidden = true; }, 2600);
+      f.reset(); encher(f); fechar();
+    });
+  }
+  montar(balao, function(){ fechar(true); });
+  montar($('article', janela), function(){ janela.close(); });
+
+  /* ---------- Onde o balão abre: embaixo do botão; em cima se embaixo não couber; nunca fora da tela ---------- */
+  function posicionar(){
+    var b = botao.getBoundingClientRect(), m = moldura.getBoundingClientRect(), l = balao.offsetWidth, a = balao.offsetHeight, vao = 8, margem = 16;
+    var emCima = b.bottom + vao + a > window.innerHeight && b.top - vao - a >= 0;
+    var x = b.left + b.width / 2 - l / 2;
+    x = Math.max(m.left + margem, Math.min(x, m.right - margem - l));
+    var y = emCima ? b.top - vao - a : b.bottom + vao;
+    balao.style.left = (x - m.left - moldura.clientLeft) + 'px'; balao.style.top = (y - m.top - moldura.clientTop) + 'px';
+    balao.style.transformOrigin = (b.left + b.width / 2 - x) + 'px ' + (emCima ? a + vao : -vao) + 'px';   // cresce a partir do botão
+    balao.dataset.lado = emCima ? 'cima' : 'baixo';
+  }
+
+  /* ---------- Movimento ---------- */
+  function mola(t){ var w = 20, z = 29 / 40, d = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + z * w / d * Math.sin(d * t)); }  // rigidez 400, amortecimento 29
+  function mover(abrir, fim){
+    var cs = getComputedStyle(balao), agora = animacao ? { e: cs.transform === 'none' ? 1 : new DOMMatrix(cs.transform).a, o: +cs.opacity } : null;
+    var tipo = opcao('mov'), min = tipo === 'mola' ? .8 : .95, lento = +opcao('vel'), quadros, op;
+    var de = agora || (abrir ? { e: min, o: 0 } : { e: 1, o: 1 }), para = abrir ? { e: 1, o: 1 } : { e: min, o: 0 };
+    if (animacao) animacao.cancel();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches){ quadros = [{ opacity: de.o }, { opacity: para.o }]; op = { duration: 120, easing: 'linear' }; }
+    else if (tipo === 'mola'){
+      quadros = []; for (var i = 0; i <= 44; i++){ var p = i === 44 ? 1 : mola(i / 100); quadros.push({ transform: 'scale(' + (de.e + (para.e - de.e) * p) + ')', opacity: Math.max(0, Math.min(1, de.o + (para.o - de.o) * p)) }); }
+      op = { duration: 440 * lento, easing: 'linear' };
+    } else {
+      quadros = [{ transform: 'scale(' + de.e + ')', opacity: de.o }, { transform: 'scale(' + para.e + ')', opacity: para.o }];
+      op = { duration: (abrir ? 200 : 150) * lento, easing: abrir ? 'cubic-bezier(.32,.72,0,1)' : 'cubic-bezier(.55,0,1,.45)' };
+    }
+    op.fill = 'both';
+    var an = animacao = balao.animate(quadros, op);
+    an.onfinish = function(){ if (animacao !== an) return; if (fim) fim(); an.cancel(); animacao = null; };
+  }
+
+  function abrir(){
+    if (aberto) return; aberto = true;
+    balao.hidden = false; balao.inert = false; botao.setAttribute('aria-expanded', 'true');
+    posicionar(); mover(true);
+    $('[data-idioma]', balao).focus({ preventScroll: true });
+  }
+  function fechar(devolverFoco){
+    if (!aberto) return; aberto = false;
+    if (devolverFoco) botao.focus({ preventScroll: true });
+    balao.inert = true; botao.setAttribute('aria-expanded', 'false');
+    mover(false, function(){ balao.hidden = true; });
+  }
+
+  botao.addEventListener('click', function(){
+    if (opcao('formato') === 'janela'){ janela.showModal(); $('[data-idioma]', janela).focus(); return; }
+    aberto ? fechar(true) : abrir();
+  });
+  // Fecha no toque completo (não ao rolar a tela com o dedo) e só se o toque também começou fora do balão.
+  var comecouDentro = false;
+  document.addEventListener('pointerdown', function(e){ comecouDentro = balao.contains(e.target); });
+  document.addEventListener('click', function(e){
+    if (!aberto || comecouDentro || balao.contains(e.target) || botao.contains(e.target) || e.target.closest('.opcoes')) return;
+    fechar(!e.target.closest('button, input, select, a'));
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape' || !aberto) return;
+    var lista = $('.p-combo-lista', balao); if (lista && !lista.hidden) return;   // o 1º Esc fecha só a lista de contas
+    fechar(true);
+  }, true);
+  balao.addEventListener('focusout', function(e){ if (aberto && e.relatedTarget && !balao.contains(e.relatedTarget) && e.relatedTarget !== botao && !e.relatedTarget.closest('.opcoes')) fechar(false); });
+
+  /* ---------- Opções da prévia ---------- */
+  function tela(){
+    var estreita = window.innerWidth < 600; $('[data-so-largo]').hidden = estreita; $('[data-so-largo]').style.display = estreita ? 'none' : '';
+    moldura.classList.toggle('celular', estreita || opcao('tela') === 'celular'); moldura.classList.toggle('simulado', !estreita);
+    if (aberto) posicionar();
+  }
+  document.querySelector('.controles').addEventListener('change', function(e){
+    document.documentElement.dataset.theme = opcao('tema'); document.documentElement.dataset.curso = opcao('curso');
+    if (e.target.name === 'formato' && aberto) fechar(false);
+    tela();
+  });
+  window.addEventListener('resize', tela); if (window.innerWidth < 600) $('.opcoes').open = false; tela();
+})();
+</script></body></html>

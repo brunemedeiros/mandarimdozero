@@ -16,7 +16,7 @@ const PAGINA = `<!doctype html><html><head><meta charset="utf-8">
 <details class="deck-more-menu" id="menu"><summary>⋯</summary><div class="deck-more-menu-list">item</div></details>
 <div class="user-dropdown open mov-fantasma" id="fantasma">x</div>
 <div class="rb-slide mov-giro-sai" id="sai">a</div><div class="rb-slide mov-giro-chega" id="chega">b</div>
-<script src="/shared/movimento.js"></script></body></html>`;
+<script src="/shared/movimento.js"></script><script src="/shared/menus.js"></script></body></html>`;
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p === '/t.html'){ res.writeHead(200, { 'content-type': 'text/html' }); return res.end(PAGINA); }
@@ -114,6 +114,21 @@ const EASE_OUT = 'cubic-bezier(0.32, 0.72, 0, 1)', EASE_IN = 'cubic-bezier(0.55,
     const f = await page.evaluate(LER, '#fantasma');
     if (!calmo) check(`${tag}: menu fecha em 150 ms com ease-in`, f.name === 'mov-menu-out' && f.dur === '0.15s' && f.fn === EASE_IN, f);
     if (!calmo) check(`${tag}: cópia de saída do menu fecha pelo token --mov-menu-fecha`, f.dur === f.fecha && /var\(--mov-menu-fecha\)/.test(f.regra || ''), f);
+
+    // O ⋯ fecha animado, voltando ao botão (MenusSuspensos.fechar)
+    const fe = await page.evaluate(() => new Promise(ok => {
+      const m = document.getElementById('menu'); m.open = true; const lista = m.querySelector('.deck-more-menu-list');
+      MenusSuspensos.fechar(m);
+      const c0 = getComputedStyle(lista);
+      const r = { fechando: m.classList.contains('mov-fechando'), abertoLogo: m.open, name: c0.animationName, dur: c0.animationDuration, fn: c0.animationTimingFunction, origem: c0.transformOrigin };
+      setTimeout(() => { r.aos60 = m.open; }, 60);
+      setTimeout(() => { r.aoFim = m.open; r.limpou = !m.classList.contains('mov-fechando'); ok(r); }, 330);
+    }));
+    if (!calmo){
+      check(`${tag}: ⋯ continua aberto durante a saída e a animação é a de fechar`, fe.fechando && fe.abertoLogo && fe.aos60 === true && fe.name === 'mov-menu-out', fe);
+      check(`${tag}: ⋯ fecha em 150 ms com ease-in, voltando ao botão (origem no canto de cima, à direita)`, fe.dur === '0.15s' && fe.fn === EASE_IN && /^\d+(\.\d+)?px 0px$/.test(fe.origem), fe);
+      check(`${tag}: ⋯ acaba fechado e sem a marca`, fe.aoFim === false && fe.limpou === true, fe);
+    } else check(`${tag}: ⋯ fecha na hora (sem animação)`, fe.abertoLogo === false && fe.fechando === false, fe);
 
     // Giro do cartão (Modo aula): como estava
     if (!calmo){

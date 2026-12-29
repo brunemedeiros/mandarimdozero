@@ -44,8 +44,8 @@ let ok = 0, ruim = 0; const check = (n, c, x) => { if (process.env.V) console.lo
     const caixa = await corpo.boundingBox(), gat = await pop.locator('summary').boundingBox();
     check(`[${rot}] popover abre logo abaixo do botão`, caixa && gat && caixa.y > gat.y + gat.height - 2 && caixa.y < gat.y + gat.height + 30, [caixa, gat]);
     await pop.locator('input').first().fill('80%'); check(`[${rot}] popover: campo dentro aceita texto sem fechar`, await pop.evaluate(d => d.open));
-    await page.keyboard.press('Escape'); check(`[${rot}] popover: Esc fecha`, !(await pop.evaluate(d => d.open)));
-    await pop.locator('summary').click(); await page.mouse.click(5, 450); check(`[${rot}] popover: clique fora fecha`, !(await pop.evaluate(d => d.open)));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(550); check(`[${rot}] popover: Esc fecha`, !(await pop.evaluate(d => d.open)));
+    await pop.locator('summary').click(); await page.mouse.click(5, 450); await page.waitForTimeout(550); check(`[${rot}] popover: clique fora fecha`, !(await pop.evaluate(d => d.open)));
 
     // ---- Área de rolagem ----
     const rol = await page.locator('#rolagem .p-rolagem').evaluate(e => { const c = getComputedStyle(e); return { rola: e.scrollHeight > e.clientHeight, ovy: c.overflowY, fina: c.scrollbarWidth, tab: e.tabIndex }; });
@@ -226,12 +226,12 @@ let ok = 0, ruim = 0; const check = (n, c, x) => { if (process.env.V) console.lo
     check(`[${rot}] menu de ações: abre com título de grupo, 3 atalhos e 2 separadores`, await ma.locator('.p-menu-lista').isVisible() && (await ma.locator('.p-menu-rotulo').count()) === 1 && (await ma.locator('.p-menu-atalho').count()) === 4 && (await ma.locator('.p-menu-sep').count()) === 2);
     const perigo = await ma.locator('.p-menu-item--perigo').evaluate(e => getComputedStyle(e).color), erroTok = await ma.evaluate(e => { const t = document.createElement('i'); t.style.color = 'var(--p-erro)'; e.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; });
     check(`[${rot}] menu de ações: item de risco usa a cor de erro`, perigo === erroTok, [perigo, erroTok]);
-    await page.keyboard.press('Escape'); check(`[${rot}] menu de ações: Esc fecha`, !(await ma.evaluate(d => d.open)));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(550); check(`[${rot}] menu de ações: Esc fecha`, !(await ma.evaluate(d => d.open)));
     await ma.locator('summary').focus(); await page.keyboard.press('ArrowDown');
     check(`[${rot}] menu de ações: seta para baixo abre e foca o primeiro item`, await ma.evaluate(d => d.open) && (await page.evaluate(() => document.activeElement.textContent)).includes('Perfil'));
     await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown');
     check(`[${rot}] menu de ações: as setas pulam o item desabilitado`, !(await page.evaluate(() => document.activeElement.textContent)).includes('API'), await page.evaluate(() => document.activeElement.textContent));
-    await page.keyboard.press('Enter'); check(`[${rot}] menu de ações: Enter no item fecha o menu`, !(await ma.evaluate(d => d.open)));
+    await page.keyboard.press('Enter'); await page.waitForTimeout(550); check(`[${rot}] menu de ações: Enter no item fecha o menu`, !(await ma.evaluate(d => d.open)));
 
     // ---- Tecla (KBD) ----
     const kb = await page.locator('#tecla kbd').first().evaluate(k => { const c = getComputedStyle(k); return { fs: c.fontSize, bb: c.borderBottomWidth, r: c.borderTopLeftRadius, mono: /mono|courier/i.test(c.fontFamily), h: Math.round(k.getBoundingClientRect().height) }; });

@@ -48,7 +48,7 @@ Números = itens da lista entregue à dona.
 
 ## Não feito
 - 4 (barras de progresso por escala em vez de largura): 6 pontos do código e testes, sem ganho visível. Recomendação: deixar.
-- De propósito sem animação: sidebar, pulso no nó atual do mapa, acordeões, troca de tema.
+- De propósito sem animação: sidebar, pulso no nó atual do mapa, acordeões, troca de tema. Exceção aprovada em 2026-12-28: o + / − dos grupos da tabela de Decks (ver a leva de 2026-12-28 no fim).
 
 Prévia (privada): https://claude.ai/artifact/VWz2PXPd3Z1VVaGu2muVYw
 
@@ -257,6 +257,10 @@ nas seis famílias que você recomendou". Tudo grátis; só visual, sem janela d
   sobra depois da troca, cópia sem classe nem marcação, página sem ficar mais larga durante a troca, "menos movimento", fr, zh e pt em 375,
   430 e 1280 px): 202/202. `tests/animacoes/test_tres_telas.js` atualizado
   (as verificações da troca Lista | Calendário agora conferem a peça comum: destaque, cópia que sai e calendário que entra): 185/185.
+- **Publicado pelo PR #747** (2026-12-24): `campos-estado` verde, publicação do GitHub verde e site ao vivo conferido (`shared/movimento.js`
+  com `movDestaqueDeslizar`, `movCopiaDesenhada` e `movVigiarBarraDaLicao`; `shared/movimento.css` com `mov-barra-cheia` e `mov-destaque-menu`;
+  `mural.js` e `my-flashcards.js` novos; GIFs `abas` e `barra-licao` no ar). Regressão antes de mesclar: painel-professora 943/943,
+  analytics 174/174, banco-revisao 1110/1110, os 12 testes de `tests/animacoes/` verdes.
 
 ## Décima leva: cadastro, Aulas da aluna e sugestões de amigos (2026-12-19)
 
@@ -391,3 +395,67 @@ Perfil 2,10 s x 1,15 s). Decisão da autora: "Encurte a luz para 1,2 s e mantenh
 - Guia do Design System: a luz saiu da lista de exceções e a peça "Luz na borda" diz que dura uma cena; `luz.gif` regravado (1,25 s).
 - Guarda: `tests/animacoes/test_duracoes.js` confere que a luz termina junto com `--mov-cena` e que `MOV_LUZ_MS` fica entre 1200 e 1500
   (9/9); `tests/animacoes/test_luz_cascata_numeros.js` confere no navegador 0,15 s + 1,05 s em fr, zh e pt (63/63).
+
+## 2026-12-17: o ⋯ fecha animado (150 ms, voltando ao botão)
+
+Conferido no Design System ("Movimento e resposta", regra 8 e tabela): menu e balãozinho nascem do botão a 95%, entram em ease-out (`--motion-duration-md`, 200 ms), saem em ease-in em `--motion-duration-md-out` (150 ms) e "ao fechar, voltam para ele".
+O ⋯ (`details`) fechava na hora porque o navegador esconde o conteúdo no mesmo instante. Agora `MenusSuspensos.fechar` (`shared/menus.js`) põe `.mov-fechando` (animação `mov-menu-out`, `shared/movimento.css`) e só tira o `open` depois de `--mov-menu-fecha`; vale para toque no botão, fora, Esc e item escolhido (`shared/deck-browser.js`). Testes: `tests/animacoes/test_movimento_banco_revisao.js` (40/40); `tests/deck-browser` (esperam o fim da saída) e `tests/menus-suspensos` (o "Mais" lateral abre em 200 ms desde o PR 704; o teste ainda esperava 150) atualizados.
+
+## 2026-12-28: balão com mola nos painéis ("Vincular aluno")
+
+A autora aprovou a prévia (`docs/alunos-cadastro/previa-vincular-popover.html`): "Vincular aluno" deixa de ser janela no meio da tela e abre num balão preso ao botão,
+com o movimento do Popover da animate-ui (mola de rigidez 400 e amortecimento 29, 80% a 100%, 440 ms; código nosso, em CSS `linear()`). Só a admin vê esse botão; sem
+janela de novidades, a pedido dela. Contraria a regra "sem mola em menu" de 2026-12-16: vale só para os painéis da Professora e do Admin.
+Peça `.p-balao-form` (`p-balao` já era a bolha de conversa), `PainelUI.fecharBalao()`; respeita as barras fixas, vira para cima quando falta espaço e a lista de contas
+nunca fica atrás da barra de baixo. O bloco em volta vira a referência de posição (`position:relative`), porque a animação de entrada da tela mudava a referência no meio.
+Testes: `tests/painel-ds/test_balao.js` (Chromium e WebKit) e `tests/painel-alunos/test_playwright.js`. Do Design System da autora entram direto só movimento e balão;
+aparência (vidro, pontinha, folha no celular, cores) é opção: mostrar ao lado de outras duas antes de aplicar.
+
+## 2026-12-28: grupo A dos balões (menus de ações e de escolher pessoas dos painéis)
+
+Escolhas da autora: aparência 2 (fundo cheio com pontinha), celular 2 (folha que sobe de baixo), "+ Novo aluno" 1 (balão, na próxima leva). Sem janela de novidades.
+A peça é uma só (`shared/painel/painel-ui.js`, `details.p-menu` e `details.p-popover`, menos o calendário): ao abrir, a lista vai para a camada de cima do navegador
+(Popover API), então a tabela de Cartões não a corta e a folha passa por cima da barra de baixo. No computador, mola de 80% a 100% e pontinha no meio do botão; até 600 px,
+folha em 300 ms, com puxador (arrastar, tocar fora ou "Fechar"). Se a altura não basta, encolhe só a lista de nomes. "Vincular aluno" ganhou a pontinha e a folha.
+Navegador sem Popover API abre como antes. Testes: `tests/painel-ds/test_balao.js` (Chromium; WebKit com `PLAYWRIGHT_BROWSERS_PATH`) e as suítes de cada painel.
+
+## 2026-12-28: grupo B, 1ª leva ("+ Novo aluno", "Editar", "Editar ficha" e "Convidar")
+
+Prévia aprovada pela autora, com "Cancelar limpa". Código real visto e aprovado por ela em 2026-12-28. As quatro janelas viraram balão preso ao botão (folha no celular); "Salvar e convidar" troca o conteúdo do mesmo
+balão pelo link. Tocar fora, Esc ou puxar a folha guarda um rascunho por ficha, só do que mudou, até recarregar a página; Cancelar e Salvar apagam. O Cancelar do
+"Vincular aluno" passou a limpar também. Continua janela só a ficha aberta pelo atalho do Banco sem botão na tela (turma). Gravações no banco iguais.
+Peça comum: `PainelUI.abrirBalao/balaoAberto/acertarBalao`, `p-balao-form--largo` + `p-balao-corpo` (só o miolo rola, com esmaecido e linha quando há mais), janela por cima não fecha o balão,
+balão segue o botão quando a lista é redesenhada. A marca @prof.brune do canto some enquanto um balão está aberto (passava por cima do botão de salvar).
+Testes: `tests/painel-alunos/test_ficha_em_balao.js` (`MOTOR=webkit` para o motor do Safari) e `test_roster_playwright.js`.
+
+## 2026-12-28: Decks, Conjugação e Ditados (as 9 da prévia aprovadas)
+
+Prévia "animação em Decks, Conjugação e Ditados" (artifact privado, código de verdade do site, com GIFs). Decisão da autora: "Aprovo todas as 9",
+inclusive a exceção do + / − dos Decks à regra "acordeões sem animação". Tudo grátis; só visual, sem janela de novidades nem artigo.
+
+- **D1, abrir um Deck e voltar**: o Deck entra da direita e a tabela volta pela esquerda (64 px, 0,3 s, como Lista | Calendário); o título e a barra
+  de cima ficam parados. Recortado no próprio quadro (`movDeslizarNoQuadro`), para a página nunca ficar mais larga que a tela.
+- **D2, + / − de um grupo**: o sinal gira (`mov-gira-abre`/`mov-gira-fecha`), os subdecks descem em cascata (`.mov-cartao`) e as linhas que já estavam
+  deslizam até o lugar novo; ao fechar, as linhas de baixo sobem deslizando. Diferença da prévia: as linhas que somem não esmaecem, porque a tabela
+  é desenhada de novo na hora (o estado muda no mesmo instante, para teclado e leitor de tela) e esconder com atraso deixaria linhas "fantasmas".
+  `movDecksGrupo` em `shared/movimento.js`.
+- **D3, Deck novo**: a linha dele desce no lugar com a luz da marca (`mov-item-novo-luz`, a mesma de "Meus cartões") e as outras deslizam.
+- **C1, verbo escolhido**: o chip cai com um carimbo (`mov-chip-novo`, o mesmo `mov-check-carimbo` do ✓).
+- **C2, Verificar**: cada campo corrigido aparece um depois do outro (`--mov-correcao-passo`, 70 ms), o ✓/✕ carimba e a forma certa desce. Sem tremidinha.
+  `movConjCorrigiu`.
+- **C3, verbo seguinte/anterior**: o verbo e a grade entram do lado para onde a pessoa foi; no último verbo, o resultado abre normal.
+- **T1, lista de ditados**: cartões em cascata na 1ª visita (`movCascataPrimeiraVez('ditados', ...)`).
+- **T2, tocando**: três barrinhas no botão Pausar (`movEqualizador`, escondidas do leitor de tela, `--mov-eq` 0,9 s) e a barra de progresso anda lisa
+  (`.mov-tocando` no player). Pausar e terminar tiram as duas.
+- **T3, velocidade**: só o destaque desliza, pela peça dos menus de abas, numa família nova `MOV_DESTAQUE_SO` (`.dictation-speed-controls`): botões
+  de escolha que não trocam conteúdo.
+- `movListaAntes`/`movListaDepois` aceitam uma função como chave (as linhas de Decks usam `data-deck-row`, e a linha "+ Criar Deck" vira `criar`).
+- "Menos movimento" desliga tudo. Tokens novos no `:root` de `shared/movimento.css`: `--mov-correcao-passo`, `--mov-eq`.
+- Testes: `tests/animacoes/test_decks_conj_ditados.js` (novo, 205/205 no Chromium e no WebKit; iPhone SE, 16 Pro Max e computador, Decks no fr e no zh,
+  "menos movimento", sem rolagem de lado). `tests/paridade-sites/test_ditados.js` passou a tirar as barrinhas do botão nos dois lados (807/807).
+- Guia do Design System (Movimento): três peças novas com demonstração ao vivo e GIF (`shared/painel/movimento-gifs/decks`, `conjugacao` e
+  `ditados-player`, gravados por `scripts/movimento-gifs.js`); a peça "Menus de abas" cita `MOV_DESTAQUE_SO`. Design System da marca (artifact,
+  `project/movimento-e-resposta.md`): linha nova na tabela "Durações e curvas" para botões de escolha que não trocam conteúdo.
+- `tests/paridade-sites/test_ditados_motor.js` travava 30 s no ✕ do player (a janela do 🔥 abria por cima desde 2026-12-26): começa com o dia já contado,
+  como `test_conjugacao_motor.js` (41/41).
+

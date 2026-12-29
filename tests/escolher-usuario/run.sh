@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # Postgres LOCAL (nunca produção): até 080 + 110 + 111 (escolher o @ uma vez) + 113 (conferir o @ no cadastro).
 # Uso: bash tests/escolher-usuario/run.sh
 set -e

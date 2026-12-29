@@ -180,13 +180,14 @@ const foco = p => p.evaluate(() => { const a = document.activeElement; return a 
     L(`guia ${w}: seção "Menu suspenso: as 5 regras" existe`, (await p.locator('#menu-suspenso li').count()) === 5);
     const sum = p.locator('#menu-acoes details.p-menu > summary').first();
     await sum.evaluate(el => { const r = el.getBoundingClientRect(); window.scrollBy(0, r.top - (innerHeight - r.height - 24)); }); await sleep(200);
-    await sum.click(); await sleep(200);
+    await sum.click(); await sleep(600);
     const pos = await p.evaluate(() => { const d = document.querySelector('#menu-acoes details.p-menu'), r = d.querySelector('.p-menu-lista').getBoundingClientRect(); return { abre: d.getAttribute('data-abre'), top: r.top, bottom: r.bottom, vh: innerHeight }; });
-    L(`guia ${w}: perto do fim, abre para cima e cabe na tela`, pos.abre === 'acima' && pos.top >= 0 && pos.bottom <= pos.vh, pos);
-    await p.keyboard.press('Escape'); await sleep(100);
+    if (w <= 600) L(`guia ${w}: no celular é uma folha encostada embaixo, inteira na tela`, pos.abre === null && pos.top >= 0 && Math.abs(pos.bottom - pos.vh) < 2, pos);   // escolha da autora, 2026-12-28
+    else L(`guia ${w}: perto do fim, abre para cima e cabe na tela`, pos.abre === 'acima' && pos.top >= 0 && pos.bottom <= pos.vh, pos);
+    await p.keyboard.press('Escape'); await sleep(600);
     L(`guia ${w}: ao fechar, a marca some`, await p.evaluate(() => !document.querySelector('#menu-acoes details.p-menu').hasAttribute('data-abre')));
     await sum.evaluate(el => { const r = el.getBoundingClientRect(); window.scrollBy(0, r.top - 300); }); await sleep(200);
-    await sum.click(); await sleep(200);
+    await sum.click(); await sleep(600);
     L(`guia ${w}: com espaço embaixo, abre para baixo como antes`, await p.evaluate(() => !document.querySelector('#menu-acoes details.p-menu').hasAttribute('data-abre')));
     if (w < 500){
       const alt = await p.evaluate(() => { const d = document.querySelector('#menu-acoes details.p-menu'); return { s: d.querySelector('summary').getBoundingClientRect().height, i: [...d.querySelectorAll('.p-menu-item')].filter(x => x.getClientRects().length).map(x => x.getBoundingClientRect().height) }; });

@@ -1,4 +1,5 @@
 #!/bin/bash
+source "$(dirname "$0")/../avisa-falha.sh"  # termina com erro se a saída tiver FALHA (tests/avisa-falha.sh)
 # Postgres LOCAL (nunca produção): avisos gravados pelo banco no idioma de quem recebe (102 Amigos, 104 Mural/professora)
 # e modelos de aviso do português em inglês, inativos (106).
 # Uso: bash tests/avisos-idioma/run.sh
