@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia: alertas no iPhone e medição do convite</title>
+<meta name="claude:search" content="Prévia de duas mudanças no convite para ligar os alertas no celular: três jeitos de explicar no iPhone como pôr o site na Tela de Início, com desenhos dos botões, e a lista do que o site passaria a registrar sobre o convite. Telas de celular desenhadas lado a lado, com a opção recomendada marcada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--paper:light-dark(#f3f8fc,#17222e);--line:light-dark(#d6e4ef,#2b3a4a);--ink:light-dark(#14202b,#eaf1f7);--soft:light-dark(#4d5d6b,#a9b8c6);--brand:#3498D6;--brand-dk:light-dark(#1f6fa3,#7cc2ee);--pink:#E36BCA;--ok:#1f8a4c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--brand);color:#fff;padding:28px 16px 30px}
+header div,main{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:0 0 10px;font-weight:800}
+header p{margin:0;max-width:70ch;font-size:17px}
+main{padding:0 16px 48px}
+section{padding:28px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:0 0 8px}
+h3{font-size:18px;margin:0 0 6px}
+p.lead{color:var(--soft);max-width:72ch;margin:0 0 18px}
+.opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.op{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.op.rec{border:2.5px solid var(--brand)}
+.tag{align-self:flex-start;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px;background:var(--line);color:var(--ink)}
+.op.rec .tag{background:var(--brand);color:#fff}
+.op p{margin:0;font-size:15px;color:var(--soft)}
+.fone{background:#fff;color:#14202b;border-radius:22px;border:6px solid #1c2630;padding:14px 12px;margin:0 auto;width:100%;max-width:300px}
+.fone h4{margin:0 0 4px;font-size:15px}
+.fone .intro{font-size:13px;color:#4d5d6b;margin:0 0 10px}
+.fone ol{list-style:none;margin:0;padding:0;counter-reset:p}
+.fone li{counter-increment:p;display:grid;grid-template-columns:24px 1fr;gap:8px;font-size:13.5px;line-height:1.4;margin-bottom:10px}
+.fone li::before{content:counter(p);width:24px;height:24px;border-radius:50%;background:#3498D6;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+.fone li svg{grid-column:2;width:100%;height:auto;margin-top:4px;border-radius:8px}
+.fone .bt{display:block;width:100%;border:0;border-radius:12px;padding:11px;font:800 15px Nunito,sans-serif;background:#3498D6;color:#fff;margin-top:6px}
+.fone .bt2{background:#e8eef3;color:#14202b}
+.passo{display:none}.passo.on{display:block}
+.passo svg{width:100%;height:auto;border-radius:10px;margin:6px 0 8px}
+.passo p{font-size:14px;color:#14202b;margin:0 0 4px}
+.pontos{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.pontos i{width:8px;height:8px;border-radius:50%;background:#cfd9e2}.pontos i.on{background:#3498D6}
+.nav{display:flex;gap:8px}.nav button{flex:1}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.aba{display:flex;gap:6px;margin:0 0 10px}
+.aba button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px Nunito,sans-serif}
+.aba button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.extra{background:var(--paper);border-left:5px solid var(--pink);border-radius:10px;padding:14px 16px;margin-top:18px}
+.extra p{margin:4px 0 0}
+.eventos{display:grid;gap:10px;margin-top:6px}
+.ev{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;background:var(--paper);border-radius:12px;padding:12px 14px}
+.ev b.n{width:44px;height:44px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:20px}
+.ev h3{margin:0}
+.ev p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.ev code{font-size:13px;background:var(--bg);padding:1px 5px;border-radius:5px}
+ul.lista{margin:8px 0 0;padding-left:20px}ul.lista li{margin-bottom:4px}
+.conf{font-size:14px;color:var(--soft);margin-top:10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Alertas no celular: nenhuma aluna ligou ainda</h1>
+<p>Na contagem de 26/12, o convite apareceu para umas 4 alunas e ninguém ativou. Todas que estudam no celular usam iPhone, onde o alerta só funciona com o site na Tela de Início. Esta prévia mostra duas propostas: explicar melhor esses passos e medir o que acontece com o convite. Nada disso foi programado ainda.</p>
+</div></header>
+<main>
+
+<section>
+<h2>1. Como explicar a Tela de Início no iPhone</h2>
+<p class="lead">É a caixa que a aluna vê no fim da lição ou da revisão, no iPhone. Os desenhos imitam os botões do iPhone. A troca entre Safari e Chrome mostra o que muda nas opções B e C: o site já sabe qual navegador a aluna usa.</p>
+<div class="aba" role="group" aria-label="Navegador do iPhone">
+<button type="button" id="nav-safari" aria-pressed="true">No Safari</button>
+<button type="button" id="nav-chrome" aria-pressed="false">No Chrome</button>
+</div>
+<div class="opcoes">
+  <article class="op">
+    <span class="tag">A · como está hoje</span>
+    <div class="fone">
+      <h4>📱 No iPhone, falta um passo</h4>
+      <p class="intro">A Apple só manda alertas de sites que estão na Tela de Início. Leva 10 segundos:</p>
+      <ol>
+        <li><span>Toque em ⬆️ <b>Compartilhar</b>, na barra do Safari</span></li>
+        <li><span>Role e toque em <b>Adicionar à Tela de Início</b> → <b>Adicionar</b></span></li>
+        <li><span>Abra o site pelo <b>ícone novo</b> e ligue os alertas em Configurações → Notificações</span></li>
+      </ol>
+      <button class="bt bt2" type="button">Entendi</button>
+    </div>
+    <p>Só texto. Fala sempre em "barra do Safari", mas uma das alunas usa o Chrome no iPhone, onde o botão fica em outro lugar. O 3º passo manda procurar as Configurações sozinha.</p>
+  </article>
+
+  <article class="op rec">
+    <span class="tag">B · recomendada: os mesmos passos com desenho</span>
+    <div class="fone">
+      <h4>📱 No iPhone, falta um passo</h4>
+      <p class="intro">A Apple só manda alertas de sites que estão na Tela de Início. São 3 toques:</p>
+      <ol id="b-passos"></ol>
+      <button class="bt bt2" type="button">Entendi</button>
+    </div>
+    <p>Cada passo ganha um desenho pequeno do botão a tocar, e o texto muda conforme o navegador. No 3º passo, o próprio site mostra o convite logo que ela abrir pelo ícone novo. Cabe na tela sem mudar o resto do convite.</p>
+  </article>
+
+  <article class="op">
+    <span class="tag">C · um passo por vez</span>
+    <div class="fone">
+      <h4>📱 Passo <span id="c-num">1</span> de 3</h4>
+      <div id="c-passos"></div>
+      <div class="pontos" id="c-pontos"><i class="on"></i><i></i><i></i></div>
+      <div class="nav">
+        <button class="bt bt2" type="button" id="c-volta">Voltar</button>
+        <button class="bt" type="button" id="c-vai">Próximo</button>
+      </div>
+    </div>
+    <p>Desenho grande e uma instrução de cada vez, como num tutorial. Fica mais claro, mas pede mais toques e ocupa mais a tela de conclusão. Se a aluna sair no meio, perde o fio.</p>
+  </article>
+</div>
+
+<div class="extra">
+<h3>Junto com B ou C: o convite aparece assim que ela abrir pelo ícone novo</h3>
+<p>Hoje, depois que o convite aparece, ele só volta 7 dias depois. Então a aluna que seguiu os passos e abriu pelo ícone novo não vê nada, e precisa achar sozinha Configurações → Notificações. A proposta é que, na 1ª vez que ela abrir pelo ícone, o convite "Ativar lembretes" apareça na hora, sem esperar os 7 dias e sem contar nas 3 vezes.</p>
+</div>
+<p class="conf">Confiança nos desenhos: <b>média</b>. A Apple mudou o Safari no iOS 26: em alguns iPhones, o ⬆️ Compartilhar fica dentro do botão <b>⋯</b>. Por isso o texto do Safari cita os dois. Antes de publicar, confiro os passos num iPhone de verdade (o seu, se puder) e ajusto os desenhos.</p>
+</section>
+
+<section>
+<h2>2. O que o site passaria a registrar sobre o convite</h2>
+<p class="lead">Hoje isso fica só no aparelho da aluna, e por isso a contagem de 26/12 foi uma estimativa. A proposta grava quatro momentos no registro de uso que o site já tem (o mesmo das lições e revisões). Sua conta fica de fora, como já acontece nesse registro.</p>
+<div class="eventos">
+  <div class="ev"><b class="n">1</b><div><h3>O convite apareceu</h3><p>Onde (lição, revisão ou cartões da professora), qual versão (celular, computador ou passos do iPhone) e se é a 1ª, 2ª ou 3ª vez.</p></div></div>
+  <div class="ev"><b class="n">2</b><div><h3>A aluna tocou num botão</h3><p>Qual: "Ativar lembretes", "Agora não", "Entendi" ou "Ativar neste computador".</p></div></div>
+  <div class="ev"><b class="n">3</b><div><h3>O que o navegador respondeu</h3><p>Ligou, a aluna recusou na pergunta do aparelho, ou deu erro.</p></div></div>
+  <div class="ev"><b class="n">4</b><div><h3>Abriu pelo ícone da Tela de Início</h3><p>Só no iPhone, uma vez. Mostra quem conseguiu fazer os passos, mesmo que ainda não tenha ligado o alerta.</p></div></div>
+</div>
+<ul class="lista">
+<li><b>Sem dado pessoal novo:</b> o registro já guarda a conta, o tipo de aparelho e o navegador. Não entra nome, e-mail nem endereço da página.</li>
+<li><b>Sem mudança no banco:</b> a tabela já aceita tipos novos. Não precisa de migration.</li>
+<li><b>Google Analytics:</b> esses quatro ficam de fora (a lista do que vai para o Google é fechada).</li>
+<li><b>Como você vê:</b> na próxima contagem eu leio esses números. Um quadrinho na Visão Geral do Painel de Admin pode vir depois, se você quiser.</li>
+</ul>
+</section>
+
+<section>
+<h2>Grátis x Premium</h2>
+<p class="lead">Tudo grátis: os alertas, os passos do iPhone e a medição.</p>
+<h2>Novidades</h2>
+<p class="lead">A minha sugestão é não abrir janela de novidades: a mudança é dentro de um convite que já existe. A decisão é sua.</p>
+</section>
+</main>
+
+<script>
+{
+const ic = {
+  share: '<path d="M0 -9 L0 4 M-5 -4 L0 -9 L5 -4" stroke="#3498D6" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M-6 0 V8 H6 V0" stroke="#3498D6" stroke-width="2.4" fill="none" stroke-linejoin="round"/>',
+  dots: '<circle cx="-6" cy="0" r="2.2" fill="#3498D6"/><circle cx="0" cy="0" r="2.2" fill="#3498D6"/><circle cx="6" cy="0" r="2.2" fill="#3498D6"/>',
+  ring: '<circle r="17" fill="none" stroke="#E36BCA" stroke-width="3"/>'
+};
+const barraSafari = (h) => `<svg viewBox="0 0 260 ${h ? 120 : 70}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Barra de baixo do Safari com o botão marcado">
+  <rect width="260" height="${h ? 120 : 70}" fill="#eef2f6"/>
+  ${h ? '<rect x="14" y="10" width="232" height="40" rx="8" fill="#fff"/><text x="130" y="35" font-size="12" text-anchor="middle" fill="#4d5d6b" font-family="Nunito,sans-serif">app.profbrune.com.br</text>' : ''}
+  <g transform="translate(0 ${h ? 56 : 8})">
+  <rect x="10" y="4" width="240" height="50" rx="25" fill="#fff" stroke="#d6e4ef"/>
+  <text x="34" y="35" font-size="18" fill="#9aa8b5" font-family="sans-serif">‹</text>
+  <text x="120" y="34" font-size="12" text-anchor="middle" fill="#4d5d6b" font-family="Nunito,sans-serif">profbrune.com.br</text>
+  <g transform="translate(222 29)">${ic.ring}${ic.dots}</g>
+  </g></svg>`;
+const barraChrome = (h) => `<svg viewBox="0 0 260 ${h ? 120 : 70}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Barra de cima do Chrome com o botão marcado">
+  <rect width="260" height="${h ? 120 : 70}" fill="#eef2f6"/>
+  <rect x="10" y="12" width="240" height="46" rx="23" fill="#fff" stroke="#d6e4ef"/>
+  <text x="110" y="40" font-size="12" text-anchor="middle" fill="#4d5d6b" font-family="Nunito,sans-serif">app.profbrune.com.br</text>
+  <g transform="translate(224 35)">${ic.ring}${ic.share}</g>
+  ${h ? '<rect x="14" y="70" width="232" height="10" rx="5" fill="#dfe7ee"/><rect x="14" y="88" width="170" height="10" rx="5" fill="#dfe7ee"/>' : ''}
+  </svg>`;
+const folha = (h) => `<svg viewBox="0 0 260 ${h ? 170 : 104}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lista do Compartilhar com Adicionar à Tela de Início marcado">
+  <rect width="260" height="${h ? 170 : 104}" fill="#eef2f6"/>
+  <rect x="10" y="8" width="240" height="${h ? 154 : 90}" rx="12" fill="#fff"/>
+  ${h ? '<text x="24" y="32" font-size="12" fill="#4d5d6b" font-family="Nunito,sans-serif">Copiar</text><line x1="24" x2="236" y1="42" y2="42" stroke="#e4ebf1"/><text x="24" y="64" font-size="12" fill="#4d5d6b" font-family="Nunito,sans-serif">Adicionar aos Favoritos</text><line x1="24" x2="236" y1="74" y2="74" stroke="#e4ebf1"/>' : '<text x="24" y="30" font-size="12" fill="#4d5d6b" font-family="Nunito,sans-serif">Adicionar aos Favoritos</text>'}
+  <rect x="16" y="${h ? 82 : 40}" width="228" height="34" rx="8" fill="#e9f4fb" stroke="#E36BCA" stroke-width="2.5"/>
+  <text x="26" y="${h ? 104 : 62}" font-size="12.5" font-weight="800" fill="#14202b" font-family="Nunito,sans-serif">Adicionar à Tela de Início</text>
+  <rect x="216" y="${h ? 89 : 47}" width="20" height="20" rx="5" fill="none" stroke="#14202b" stroke-width="1.6"/><path d="M226 ${h ? 93 : 51} v12 M220 ${h ? 99 : 57} h12" stroke="#14202b" stroke-width="1.6"/>
+  ${h ? '<text x="24" y="146" font-size="12" fill="#4d5d6b" font-family="Nunito,sans-serif">Imprimir</text>' : '<text x="24" y="94" font-size="11" fill="#9aa8b5" font-family="Nunito,sans-serif">role a lista se não aparecer</text>'}
+  </svg>`;
+const inicio = (h) => {
+  const cores = ['#f3a76a','#7cc8a4','#9db4f0','#f0d36a','#c9a3e8','#f29393','#8fd3e0','#b8c4cf'];
+  let g = '';
+  for (let i = 0; i < 8; i++){
+    const x = 22 + (i % 4) * 58, y = 14 + Math.floor(i / 4) * 52;
+    g += i === 6
+      ? `<rect x="${x}" y="${y}" width="40" height="40" rx="10" fill="#3498D6"/><text x="${x+20}" y="${y+26}" font-size="14" font-weight="800" text-anchor="middle" fill="#fff" font-family="Nunito,sans-serif">PB</text><rect x="${x-5}" y="${y-5}" width="50" height="50" rx="14" fill="none" stroke="#E36BCA" stroke-width="3"/>`
+      : `<rect x="${x}" y="${y}" width="40" height="40" rx="10" fill="${cores[i]}"/>`;
+  }
+  return `<svg viewBox="0 0 260 ${h ? 150 : 120}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tela de Início com o ícone novo do site marcado">
+  <rect width="260" height="${h ? 150 : 120}" fill="#2f4a63"/>${g}
+  ${h ? '<rect x="40" y="122" width="180" height="20" rx="10" fill="#fff"/><text x="130" y="136" font-size="11" text-anchor="middle" fill="#14202b" font-family="Nunito,sans-serif">🔔 Ativar lembretes aparece sozinho</text>' : ''}
+  </svg>`;
+};
+const textos = {
+  safari: ['Toque em <b>⋯</b> ou em <b>⬆️ Compartilhar</b>, embaixo da tela', 'Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>', 'Abra o site pelo <b>ícone novo</b>: o convite para ativar os lembretes aparece sozinho'],
+  chrome: ['Toque em <b>⬆️ Compartilhar</b>, no fim da barra de endereço, em cima', 'Role e toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>', 'Abra o site pelo <b>ícone novo</b>: o convite para ativar os lembretes aparece sozinho']
+};
+let nav = 'safari', passo = 0;
+const $ = (i) => document.getElementById(i);
+function desenha(){
+  const barra = nav === 'safari' ? barraSafari : barraChrome;
+  const fig = [barra, folha, inicio];
+  $('b-passos').innerHTML = textos[nav].map((t, i) => `<li><span>${t}</span>${fig[i](false)}</li>`).join('');
+  $('c-passos').innerHTML = textos[nav].map((t, i) => `<div class="passo${i === passo ? ' on' : ''}">${fig[i](true)}<p>${t}</p></div>`).join('');
+  $('c-num').textContent = passo + 1;
+  [...$('c-pontos').children].forEach((p, i) => p.classList.toggle('on', i === passo));
+  $('c-volta').style.visibility = passo ? 'visible' : 'hidden';
+  $('c-vai').textContent = passo === 2 ? 'Entendi' : 'Próximo';
+}
+$('nav-safari').addEventListener('click', () => { nav = 'safari'; $('nav-safari').setAttribute('aria-pressed', 'true'); $('nav-chrome').setAttribute('aria-pressed', 'false'); desenha(); });
+$('nav-chrome').addEventListener('click', () => { nav = 'chrome'; $('nav-chrome').setAttribute('aria-pressed', 'true'); $('nav-safari').setAttribute('aria-pressed', 'false'); desenha(); });
+$('c-vai').addEventListener('click', () => { passo = passo === 2 ? 0 : passo + 1; desenha(); });
+$('c-volta').addEventListener('click', () => { if (passo) passo--; desenha(); });
+desenha();
+}
+</script>
+</body>
+</html>
