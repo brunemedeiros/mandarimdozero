@@ -5,24 +5,98 @@
 // declare a função no app.js dele com o mesmo nome e um comentário explicando (a declaração do app.js, carregada depois, vence).
 // Carregado antes do app.js em fr/index.html e zh/index.html.
 
+// ---------- Janela da sequência só ao SAIR da tela de resultado (decisão da autora, 2026-12-26) ----------
+// Antes ela abria 500 ms depois, POR CIMA da tela de resultado (Jogos e prática da Conjugação, Revisão, Revisão rápida, Combinar,
+// História e Revisão de hanzi do zh) e a aluna mal via a nota. Agora, se há uma tela de conclusão visível (COMPLETION_SCREEN_SELECTOR,
+// shared/toast.js), a janela espera e aparece quando NENHUMA tela de conclusão está mais visível: botão da própria tela ("Voltar",
+// "Jogar de novo", "Revisar erros"...), ✕ ou menu. Sem tela de conclusão (trilha depois do Continuar, Desafio avulso que volta à
+// lista), aparece como antes, 500 ms depois. A comemoração pendente também fica guardada no aparelho até o fim do dia: quem fecha o
+// site sem ver a janela a vê ao abrir de novo (streakPendingRestore). Guarda: tests/janela-sequencia/.
+let STREAK_LEAVE_WATCH = null;
+
 function maybeShowStreakCelebration(){
   if (!STATE.pendingStreakCelebration) return;
-  STATE.pendingStreakCelebration = false;
-  // Nem todo lugar que chama registerStudyToday() (que muda STATE.streak)
-  // também chama renderTopbarStats() logo em seguida -- vários caminhos só
-  // chegam até aqui, no momento em que a comemoração de fato aparece.
-  // Centralizar a atualização do pill aqui garante que ele nunca fique
-  // mostrando um número velho enquanto a tela de sequência já mostra o novo.
+  // Nem todo lugar que chama registerStudyToday() (que muda STATE.streak) também chama renderTopbarStats() logo em seguida:
+  // atualizar o 🔥 do topo aqui garante que ele nunca mostre um número velho.
   renderTopbarStats();
-  // showStreakCelebration() é sempre chamada ANTES do innerHTML da tela de
-  // conclusão (lição/unidade/sessão) ser escrito, no mesmo call site -- como
-  // as duas coisas rodam na mesma volta síncrona, o navegador só pinta UM
-  // quadro final, com o overlay de sequência já por cima, escondendo a tela
-  // de conclusão atrás dele até a pessoa fechar o modal. Resultado relatado:
-  // a tela de sequência parecia aparecer ANTES da tela de "Lição concluída",
-  // quando devia ser o contrário. Um pequeno atraso garante que o quadro da
-  // tela de conclusão pinte primeiro, e só depois o modal aparece por cima.
-  setTimeout(showStreakCelebration, 500);
+  if (STREAK_LEAVE_WATCH) return; // já esperando a aluna sair da tela de resultado
+  STREAK_LEAVE_WATCH = { observer: null, queued: false };
+  // Os chamadores escrevem a tela de conclusão logo depois desta chamada, na mesma volta: só olha depois que ela existe.
+  setTimeout(streakLeaveWatchStart, 0);
+}
+
+function streakCompletionScreenVisible(){
+  return (typeof completionScreenVisible === 'function') && completionScreenVisible();
+}
+
+function streakLeaveWatchStart(){
+  const w = STREAK_LEAVE_WATCH;
+  if (!w) return;
+  if (!streakCompletionScreenVisible()){
+    // Sem tela de resultado na frente: comportamento de sempre (o atraso deixa a tela nova pintar primeiro).
+    STREAK_LEAVE_WATCH = null;
+    setTimeout(streakShowPendingNow, 500);
+    return;
+  }
+  const check = () => {
+    w.queued = false;
+    if (STREAK_LEAVE_WATCH !== w || streakCompletionScreenVisible()) return;
+    if (w.observer) w.observer.disconnect();
+    STREAK_LEAVE_WATCH = null;
+    // Saiu: a janela aparece por cima da tela seguinte, logo que ela é desenhada.
+    requestAnimationFrame(() => setTimeout(streakShowPendingNow, 60));
+  };
+  w.observer = new MutationObserver(() => { if (!w.queued){ w.queued = true; requestAnimationFrame(check); } });
+  w.observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+}
+
+function streakShowPendingNow(){
+  if (!STATE.pendingStreakCelebration) return;
+  STATE.pendingStreakCelebration = false;
+  streakPendingForget();
+  renderTopbarStats();
+  showStreakCelebration();
+}
+
+// ---- Comemoração pendente guardada no aparelho (B, decisão da autora, 2026-12-26) ----
+// Só no mesmo dia (no dia seguinte a janela já estaria desatualizada) e só neste aparelho (localStorage, por site e por conta;
+// fica fora do progresso salvo de propósito, ver .claude/rules/testes.md sobre campos novos do estado).
+function streakPendingKey(){
+  const site = (typeof LANG_ID !== 'undefined' && LANG_ID) ? LANG_ID : 'site';
+  const uid = (typeof CURRENT_USER !== 'undefined' && CURRENT_USER && CURRENT_USER.id) ? CURRENT_USER.id : 'convidado';
+  return 'pb-sequencia-pendente:' + site + ':' + uid;
+}
+function streakPendingRemember(){
+  try { localStorage.setItem(streakPendingKey(), todayStr()); } catch (e) { /* sem armazenamento: só não lembra */ }
+}
+function streakPendingForget(){
+  try { localStorage.removeItem(streakPendingKey()); } catch (e) {}
+}
+function streakBusyElsewhere(){
+  if (document.body.dataset.activityFocus) return true;                       // no meio de uma atividade
+  const app = document.getElementById('app');
+  if (app && app.classList.contains('lesson-focus')) return true;             // no meio de uma lição
+  if (document.getElementById('novidades-overlay')) return true;
+  const dialogs = document.querySelectorAll('.app-modal-overlay, .manual-modal-overlay, .streak-modal-overlay, .age-ack-overlay, [role="dialog"][aria-modal="true"]');
+  for (const el of dialogs){ if (el.getClientRects().length) return true; }  // outra janela aberta
+  return false;
+}
+// Chamada ao abrir o site, depois de carregar o progresso (estado-trilha-desafios.js). Espera as outras janelas da entrada
+// (idade, novidades, boas-vindas) e nunca abre no meio de uma atividade; se a aluna já entrou numa, o fim dela mostra a janela.
+function streakPendingRestore(){
+  let day = null;
+  try { day = localStorage.getItem(streakPendingKey()); } catch (e) {}
+  if (!day) return;
+  const today = todayStr();
+  if (day !== today || STATE.lastStudyDay !== today){ streakPendingForget(); return; }
+  STATE.pendingStreakCelebration = true;
+  let tries = 0;
+  const attempt = () => {
+    if (!STATE.pendingStreakCelebration || STREAK_LEAVE_WATCH) return;
+    if (streakBusyElsewhere() || streakCompletionScreenVisible()){ if (++tries < 60) setTimeout(attempt, 1000); return; }
+    streakShowPendingNow();
+  };
+  setTimeout(attempt, 1200);
 }
 
 // Etapa 6 ("Voz da Prof. Brune", decisão da dona de 2026-10-26): as telas de conclusão da trilha (Lição concluída,
@@ -62,6 +136,15 @@ function buildStreakWeekData(now){
   return days;
 }
 
+// Dias da janela depois da lição com o indicador (kind). Sem TopPopCalc (não deve acontecer), cai no ✓ de antes.
+function escapeHtmlSafe(x){ return String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function streakWeekWithKinds(now){
+  const days = buildStreakWeekData(now).map(d => Object.assign({}, d, { future: d.isFuture }));
+  const n = typeof effectiveStreak === 'function' ? effectiveStreak() : (Number(STATE.streak) || 0);
+  if (typeof window !== 'undefined' && window.TopPopCalc && window.TopPopCalc.markStreakDays) return window.TopPopCalc.markStreakDays(days, n, STATE.lastStudyDay);
+  return days.map(d => Object.assign(d, { kind: d.isFuture ? 'vazio' : (d.done ? 'check' : 'vazio') }));
+}
+
 function showStreakCelebration(){
   // Fase 1 do sistema de notificações.
   fireNotificationEvent('streak_completed', 'streak', { days: STATE.streak });
@@ -86,10 +169,13 @@ function showStreakCelebration(){
       { const u = document.getElementById('streak-days-unit'); if (u) u.textContent = n === 1 ? 'dia' : 'dias'; }
     }
   }
-  document.getElementById('streak-week-row').innerHTML = buildStreakWeekData().map(d => `
-    <div class="streak-day-item ${d.done ? 'done' : ''} ${d.isToday ? 'today' : ''} ${d.isFuture ? 'future' : ''}">
-      <div class="streak-day-circle">${d.done ? '✓' : ''}</div>
-      <div class="streak-day-label">${d.label}</div>
+  // 🔥 = dia da sequência atual, ✓ = estudou fora dela, vazio = sem estudo: mesma conta da janela do 🔥 do topo
+  // (TopPopCalc.markStreakDays, shared/janelas-topo.js), com a sequência efetiva de sempre (effectiveStreak, shared/srs.js).
+  document.getElementById('streak-week-row').innerHTML = streakWeekWithKinds().map(d => `
+    <div class="streak-day-item is-${d.kind} ${d.done ? 'done' : ''} ${d.isToday ? 'today' : ''} ${d.isFuture ? 'future' : ''}" data-kind="${d.kind}">
+      <div class="streak-day-circle" aria-hidden="true">${d.kind === 'fogo' ? '🔥' : (d.kind === 'check' ? '✓' : '')}</div>
+      <div class="streak-day-label" aria-hidden="true">${d.label}</div>
+      <span class="sr-only">${escapeHtmlSafe(d.kind === 'fogo' ? t('streakPop.dayInStreak', { day: d.label }) : (d.kind === 'check' ? t('streakPop.dayStudied', { day: d.label }) : t(d.isFuture ? 'streakPop.dayFuture' : 'streakPop.dayNoStudy', { day: d.label })))}</span>
     </div>
   `).join('');
   // Avisos "+N XP" que ainda estavam na tela não ficam empilhados por cima da janela (Etapa 6).

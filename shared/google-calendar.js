@@ -338,7 +338,11 @@ async function gcalDeleteLesson(id, li, confirmed){
   }
   if (d.needs_confirm){
     // P-162 (184): comentário de aluna no aviso do Mural também apaga; a pergunta diz quantos.
-    const texto = t('panel.gcal.deleteLessonText') + (Number(d.comments) > 0 ? ' ' + t('panel.gcal.deleteLessonComments', { n: Number(d.comments) }) : '');
+    // P-184: só comentário no Mural (nada registrado na aula) tem pergunta própria; servidor antigo sem has_content = texto de sempre.
+    const nCom = Number(d.comments) || 0;
+    const texto = (d.has_content === false && nCom > 0)
+      ? t(nCom === 1 ? 'panel.gcal.deleteLessonOnlyCommentsOne' : 'panel.gcal.deleteLessonOnlyComments', { n: nCom })
+      : t('panel.gcal.deleteLessonText') + (nCom > 0 ? ' ' + t(nCom === 1 ? 'panel.gcal.deleteLessonCommentsOne' : 'panel.gcal.deleteLessonComments', { n: nCom }) : '');
     const ok = (window.PainelUI && PainelUI.confirmar)
       ? await PainelUI.confirmar({ titulo: t('panel.gcal.deleteLessonTitle'), descricao: texto,
           confirmar: t('panel.gcal.deleteLesson'), cancelar: t('students.dialog.cancel'), perigo: true })
@@ -365,8 +369,6 @@ function wireGoogleCalendarBox(root){
   });
   host.addEventListener('click', async (e) => {
     if (GCAL_STATE.busy) return;
-    const menu = e.target.closest('.p-menu-item') && e.target.closest('details.p-menu');
-    if (menu) menu.open = false;
     const tabBtn = e.target.closest('[data-gcal-tab]');
     if (tabBtn){ GCAL_STATE.tab = tabBtn.dataset.gcalTab; GCAL_STATE.shown = GCAL_PAGE; gcalRepaint(); return; }
     if (e.target.closest('[data-gcal-more]')){ GCAL_STATE.shown += GCAL_PAGE; gcalRepaint(); return; }

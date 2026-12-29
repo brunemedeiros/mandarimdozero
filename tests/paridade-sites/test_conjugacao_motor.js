@@ -128,6 +128,8 @@ const PT_CONFIG = `({
     await page.goto(`http://127.0.0.1:${port}/fr/index.html`);
     await page.waitForFunction(() => typeof STATE !== 'undefined' && CURRENT_USER === false, null, { timeout: 20000 });
     const L = (n, c, x) => check(theme + ' pt de mentira: ' + n, c, x);
+    // A janela do 🔥 abre ao sair do resultado da 1ª atividade do dia (decisão da autora, 2026-12-26) e cobriria o X; este teste não é sobre ela: começa com o dia já contado. Guarda: tests/janela-sequencia/.
+    await page.evaluate(() => { STATE.lastStudyDay = todayStr(); STATE.pendingStreakCelebration = false; });
     // a seção fica VAZIA (como num index.html novo) e o site só fornece dados + regras
     const montou = await page.evaluate((cfgSrc) => {
       const old = document.getElementById('view-conjugaison');

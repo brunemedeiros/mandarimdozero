@@ -67,7 +67,7 @@ const STUB = `
 let passed = 0, failed = 0;
 const check = (n, c, x) => { if (c) passed++; else { failed++; console.log('  FALHOU:', n, x !== undefined ? JSON.stringify(x) : ''); } };
 
-async function bootPage(browser, lang, port, theme, viewport){
+async function bootPage(browser, lang, port, theme, viewport, semTrilha){
   const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: viewport || { width: 1200, height: 900 }, colorScheme: theme || 'light' });
   const page = await ctx.newPage();
   const errors = [];
@@ -77,7 +77,8 @@ async function bootPage(browser, lang, port, theme, viewport){
   await page.route(/cdn\.jsdelivr\.net\/npm\/@supabase|\/shared\/vendor\/supabase-js/, r => r.fulfill({ contentType: 'text/javascript', body: STUB }));
   await page.addInitScript(() => { try { sessionStorage.setItem('guest_mode', '1'); } catch (e) {} });
   await page.goto(`http://127.0.0.1:${port}/${lang}/index.html`);
-  await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false, null, { timeout: 15000 });
+  // O /pt não tem trilha (STATE.cards fica vazio): só espera o estado e o modo visitante.
+  await page.waitForFunction(ok => typeof STATE !== 'undefined' && STATE.cards && (ok || STATE.cards.length > 0) && CURRENT_USER === false, !!semTrilha, { timeout: 15000 });
   return { page, errors, ctx };
 }
 
@@ -156,6 +157,40 @@ async function stubOwn(page){
       return { ok: true, deck };
     };
   });
+}
+
+// ⋯ dos Decks DE VERDADE no celular, perto do fim da tela (regras 1 e 2 de .claude/rules/menus-suspensos.md; 2026-12-29):
+// empurra a barra de Decks para logo acima da barra fixa de baixo, toca no ⋯ e confere que a lista abre para cima, cabe inteira
+// acima da barra de baixo (nada escondido atrás dela) e que cada item tem 44 px. Antes só havia o teste com uma cópia do ⋯.
+// Duas alturas: 12 px e 90 px da barra (a 70-110 px a lista abria para baixo e o último item ficava atrás da barra; 2026-12-29).
+async function confereMaisDecksCelular(page, lang, folga){
+  const pos = await page.evaluate(gap => {
+    const barra = document.querySelector('#review-deck-topbar-home');
+    const sum = barra.querySelector('.deck-more-menu > summary');
+    const nav = document.getElementById('app-bottom-nav');
+    const navTop = nav && nav.getClientRects().length ? nav.getBoundingClientRect().top : innerHeight;
+    const esp = document.createElement('div'); esp.id = 'teste-espaco-mais'; esp.style.height = '2000px';
+    barra.parentNode.insertBefore(esp, barra);
+    window.scrollBy(0, sum.getBoundingClientRect().bottom - (navTop - gap));
+    return { navTop, sumBottom: sum.getBoundingClientRect().bottom };
+  }, folga);
+  const q = ` (${folga} px acima da barra de baixo)`;
+  check(lang + ' celular: ⋯ dos Decks posto' + q + ' (preparação)', Math.abs(pos.sumBottom - (pos.navTop - folga)) <= 2, pos);
+  await page.click('#review-deck-topbar-home .deck-more-menu > summary');
+  await page.waitForTimeout(320);   // a lista cresce em --mov-menu-abre (200 ms)
+  const r = await page.evaluate(() => {
+    const m = document.querySelector('#review-deck-topbar-home .deck-more-menu'), l = m.querySelector('.deck-more-menu-list');
+    const nav = document.getElementById('app-bottom-nav');
+    const navTop = nav && nav.getClientRects().length ? nav.getBoundingClientRect().top : innerHeight;
+    const lr = l.getBoundingClientRect();
+    return { open: m.open, abre: m.getAttribute('data-abre'), top: Math.round(lr.top), bottom: Math.round(lr.bottom), navTop: Math.round(navTop),
+      alt: [...l.querySelectorAll('[role="menuitem"]')].map(b => b.offsetHeight) };
+  });
+  check(lang + ' celular: ⋯ dos Decks de verdade abre para cima' + q, r.open && r.abre === 'acima', r);
+  check(lang + ' celular: lista do ⋯ inteira na tela e acima da barra de baixo' + q, r.top >= 0 && r.bottom <= r.navTop, r);
+  check(lang + ' celular: itens do ⋯ dos Decks com 44 px' + q, r.alt.length >= 2 && r.alt.every(x => x >= 44), r.alt);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(260);
+  await page.evaluate(() => { document.getElementById('teste-espaco-mais')?.remove(); window.scrollTo(0, 0); });
 }
 
 const listRows = page => page.evaluate(() => Array.from(document.querySelectorAll('#deck-panel-modal [data-panel-open-note]')).map(r => r.dataset.panelOpenNote));
@@ -517,6 +552,7 @@ const listRows = page => page.evaluate(() => Array.from(document.querySelectorAl
     await page.keyboard.press('ArrowDown');
     const kb2 = await page.evaluate(() => document.activeElement.hasAttribute('data-deck-export'));
     await page.keyboard.press('Escape');
+    await page.waitForTimeout(260); // o ⋯ fecha animado, voltando ao botão (150 ms; 2026-12-17)
     const kb3 = await page.evaluate(() => ({ open: document.querySelector('#review-deck-topbar-home .deck-more-menu').open, foco: document.activeElement.classList.contains('deck-topbar-more') }));
     check(lang + ' menu ⋯: seta abre e vai a Importar, seta anda a Exportar, Esc fecha e devolve o foco', kb1.open && kb1.foco && kb2 && !kb3.open && kb3.foco, [kb1, kb2, kb3]);
 
@@ -694,6 +730,51 @@ const listRows = page => page.evaluate(() => Array.from(document.querySelectorAl
     await ctx.close();
   }
 
+  // /pt (só Revisão e cartões da professora, sem trilha): o ⋯ dos Decks é o mesmo de shared/deck-browser.js; aqui só a trava
+  // do teclado (2026-12-28), porque o resto deste teste depende das unidades da trilha. Com conta (o ⋯ só aparece logado).
+  {
+    const lang = 'pt';
+    console.log('== ' + lang + ' (só o ⋯ pelo teclado)');
+    const { page, errors, ctx } = await bootPage(browser, lang, port, 'light', null, true);
+    await page.evaluate(() => {
+      CURRENT_USER = { id: 'u-db' };
+      STATE.decks = [
+        { id: 9000, kind: 'root', name: 'Português', owner_id: 'u-db', language_app_key: APP_KEY, parent_deck_id: null },
+        { id: 9001, kind: 'personal_root', name: 'My Decks', owner_id: 'u-db', language_app_key: APP_KEY, parent_deck_id: 9000 },
+      ];
+    });
+    await stubOwn(page);
+    await page.evaluate(() => switchTab('review'));
+    await page.waitForSelector('#review-deck-topbar-home .deck-more-menu summary', { timeout: 8000 });
+    await page.focus('#review-deck-topbar-home .deck-more-menu summary'); await page.keyboard.press('ArrowDown');
+    const kb1 = await page.evaluate(() => ({ open: document.querySelector('#review-deck-topbar-home .deck-more-menu').open, foco: document.activeElement.hasAttribute('data-deck-import') }));
+    await page.keyboard.press('ArrowDown');
+    const kb2 = await page.evaluate(() => document.activeElement.hasAttribute('data-deck-export'));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(260); // o ⋯ fecha animado, voltando ao botão (150 ms; 2026-12-17)
+    const kb3 = await page.evaluate(() => ({ open: document.querySelector('#review-deck-topbar-home .deck-more-menu').open, foco: document.activeElement.classList.contains('deck-topbar-more') }));
+    check(lang + ' menu ⋯: seta abre e vai a Importar, seta anda a Exportar, Esc fecha e devolve o foco', kb1.open && kb1.foco && kb2 && !kb3.open && kb3.foco, [kb1, kb2, kb3]);
+    check(lang + ' sem erro de página no ⋯', errors.length === 0, errors);
+    await ctx.close();
+  }
+  {
+    const lang = 'pt';
+    const { page, errors, ctx } = await bootPage(browser, lang, port, 'light', { width: 390, height: 844 }, true);
+    await page.evaluate(() => {
+      CURRENT_USER = { id: 'u-db' };
+      STATE.decks = [
+        { id: 9000, kind: 'root', name: 'Português', owner_id: 'u-db', language_app_key: APP_KEY, parent_deck_id: null },
+        { id: 9001, kind: 'personal_root', name: 'My Decks', owner_id: 'u-db', language_app_key: APP_KEY, parent_deck_id: 9000 },
+      ];
+    });
+    await stubOwn(page);
+    await page.evaluate(() => switchTab('review'));
+    await page.waitForSelector('#review-deck-topbar-home .deck-more-menu summary', { timeout: 8000 });
+    for (const folga of [12, 90]) await confereMaisDecksCelular(page, lang, folga);
+    check(lang + ' celular: sem erro de página no ⋯', errors.length === 0, errors);
+    await ctx.close();
+  }
+
   // Tema escuro
   for (const lang of ['fr', 'zh']){
     const { page, ctx } = await bootPage(browser, lang, port, 'dark');
@@ -725,6 +806,7 @@ const listRows = page => page.evaluate(() => Array.from(document.querySelectorAl
     await setup(page); await stubOwn(page);
     await page.evaluate(() => switchTab('review'));
     await page.waitForSelector('#review-decks-table table.deck-table');
+    for (const folga of [12, 90]) await confereMaisDecksCelular(page, lang, folga);
     const ov = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, win: window.innerWidth }));
     check(lang + ' celular: tela inicial sem rolagem horizontal', ov.doc <= ov.win + 1, ov);
     await shot(page, `deck-home-${lang}-mobile`);

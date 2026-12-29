@@ -54,6 +54,8 @@ async function boot(browser, port, { lang, theme, vw, vh }){
   await page.addInitScript(([th, lg]) => { try { sessionStorage.setItem('guest_mode', '1'); localStorage.setItem('theme', th); localStorage.setItem('ui-language', lg); } catch (e) {} try { document.documentElement.dataset.theme = th; } catch (e) {} }, [theme, lang]);
   await page.goto(`http://127.0.0.1:${port}/fr/index.html`);
   await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false, null, { timeout: 15000 });
+  // Desafios contam para a sequência desde 2026-12-26 (decisão da autora) e a janela do 🔥 abre ao sair do resultado; este teste não é sobre ela: começa com o dia já contado. Guarda: tests/janela-sequencia/.
+  await page.evaluate(() => { STATE.lastStudyDay = todayStr(); STATE.pendingStreakCelebration = false; });
   await page.evaluate(() => { window.CHALLENGES_I18N = window.CHALLENGES_I18N || {}; window.CHALLENGES_I18N.en = Object.assign(window.CHALLENGES_I18N.en || {}, { 'ch-e1': { meaning: 'To be hungry.' }, 'ch-e2': { meaning: 'It is going well.' } }); });
   await page.evaluate(() => { CURRENT_USER = { id: 'u-t' }; progressLoadedOk = true; ensureProfileLoaded = async () => ({ plan_tier: 'premium' }); window.__sounds = []; window.__plays = []; playPregeneratedAudio = (f, b, a, r) => { window.__plays.push({ f, auto: !!a }); }; const ps = playFeedbackSound; playFeedbackSound = v => { window.__sounds.push(v); return ps(v); }; switchTab('challenges'); });
   await page.waitForSelector('#challenges-categories .challenge-category-card', { timeout: 8000 });

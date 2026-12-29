@@ -249,3 +249,14 @@ Tudo em `shared/review-bank-student.js` (lado da aluna; vale para todos os sites
 - Tarefa agendada `trig_01Ta2vz9PGZktySgX5qMxQj9` atualizada em 2026-12-10 e cópia `docs/rotina-banco/tarefa-nova-producao.txt` igual.
 - Enquanto os três não forem arquivados no artifact, a rotina antiga ("Recap dos alunos") também lê o caderno deles (cada uma grava no seu Banco).
 - Vincent: sem estudo de casa no artifact (confirmado pela autora), não precisa do "Trazer meu progresso" antes de arquivar.
+
+## Arquivamento no artifact e 1º lembrete real (2026-12-29)
+
+- Conferido no banco do artifact (só leitura): Micho e Vincent arquivados em 2026-12-09, Justin em 2026-12-10. Os três seguem com a
+  atualização automática ligada no site; a rotina da madrugada leu as aulas do Micho até 28/12 (87 itens novos desde 11/12); Vincent sem
+  aula nova na agenda desde 09/12.
+- Justin: último acesso ao site em 27/10 e sem o curso de português na conta; os cartões dele (208) esperam no site.
+- 1º "Escrever lembrete" real do site (Visão Geral > Meus alunos > faixa "Nenhum"): Justin, português, texto C, enviado pela autora em
+  2026-12-29 (status `sent`). O e-mail usa o nome que o aluno escolheu na conta (apelido, confirmado pela autora). Conferência marcada para
+  2026-12-31/2027-01-01 (se ele entrou no site).
+- O botão só aparece nas listas "Nenhum" (Engajamento) e "Parado" (Situação), com "Meus alunos" marcado; a autora não achou de primeira.

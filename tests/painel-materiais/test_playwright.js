@@ -27,7 +27,7 @@ async function abrirMateriais(opts){
     await p.waitForSelector('[data-tmt="pagina"]');
     const cards = () => p.$$eval('[data-materiais-lista] .p-aula', l => l.map(e => e.innerText.replace(/\s+/g, ' ').trim()));
     const rows = () => p.evaluate(() => window.__mats.map(x => ({ id: x.id, s: x.student_id, title: x.title, link: x.link_url, file: x.file_url })));
-    const abrirPicker = async () => { if (!(await p.evaluate(() => document.querySelector('#form-material details.p-popover').open))) await p.click('#form-material details.p-popover > summary'); };
+    const abrirPicker = async () => { await p.waitForFunction(() => { const m = document.querySelector('#form-material details.p-popover')._menu; return !(m && m.saindo); }); if (!(await p.evaluate(() => document.querySelector('#form-material details.p-popover').open))) await p.click('#form-material details.p-popover > summary'); };
     const marcar = async (k) => { await abrirPicker(); await p.check(`[data-escolher-pessoa][value="${k}"]`); };
 
     // ---- lista ----

@@ -134,6 +134,9 @@ const PT_CONFIG = `({
     await page.addScriptTag({ url: '/shared/core/familias/latina-idiomas.js' });
     await page.evaluate(() => { window.speechSynthesis && (window.speechSynthesis.speak = () => {}); HTMLMediaElement.prototype.play = function(){ return Promise.resolve(); }; });
     const L = (n, c, x) => check(theme + ' pt de mentira: ' + n, c, x);
+    // A janela do 🔥 abre ao sair do resultado da 1ª atividade do dia (decisão da autora, 2026-12-26; Ditados contam desde então) e cobria o ✕ do player
+    // (o clique travava 30 s). Este teste não é sobre ela: começa com o dia já contado, como test_conjugacao_motor.js. Guarda da janela: tests/janela-sequencia/.
+    await page.evaluate(() => { STATE.lastStudyDay = todayStr(); STATE.pendingStreakCelebration = false; });
     const montou = await page.evaluate(([cfgSrc, text]) => {
       window.__ptDict = [{ id: 'pt1', moduleId: 'A1-m1', level: 'A1', text, free: true }];
       window.__ptSpoken = []; window.__ptPaywall = false;

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-curso="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Prévia: ficha do aluno e convite em balão</title>
+<!-- Prévia feita com o código REAL (shared/teacher-roster.js, teacher-students-ui.js, painel-ui.js e CSS); só o banco é de mentira. Nomes inventados. A tela do painel roda num quadro (iframe srcdoc com
+     esta mesma página), para a largura de celular valer de verdade. Arquivo único: scripts inline montados fora do repositório. -->
+<link rel="stylesheet" href="../../shared/fonts/nunito.css">
+<link rel="stylesheet" href="../../shared/painel/guia-paletas.css">
+<link rel="stylesheet" href="../../shared/painel/vendor/pico.painel.css">
+<link rel="stylesheet" href="../../shared/painel/painel-tokens.css">
+<link rel="stylesheet" href="../../shared/painel/painel-componentes.css">
+<link rel="stylesheet" href="../../shared/movimento.css">
+<link rel="stylesheet" href="../../shared/teacher-roster.css">
+<style>
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:'Nunito',sans-serif; }
+  #casca{ max-width:1200px; margin:0 auto; padding:16px; } #casca h1{ margin:0 0 4px; font-size:1.35rem; font-weight:900; } #casca p{ margin:0 0 12px; color:var(--ink-soft); }
+  .linha{ display:flex; flex-wrap:wrap; gap:8px 18px; margin-bottom:10px; } .op{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin:0; padding:0; border:0; min-width:0; } .op legend{ float:left; margin-right:6px; padding:0; font-size:13px; font-weight:800; color:var(--ink-soft); }
+  .op label{ position:relative; cursor:pointer; } .op input{ position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; } .op span{ display:block; padding:9px 12px; border:1px solid var(--paper-line); border-radius:10px; font-size:14px; font-weight:700; }
+  .op input:checked + span{ background:var(--brand-fill); border-color:var(--brand-fill); color:var(--on-brand-fill); } .op input:focus-visible + span{ outline:3px solid var(--ink-soft); outline-offset:2px; }
+  iframe{ display:block; width:100%; height:740px; margin:0 auto; border:1px solid var(--paper-line); border-radius:18px; background:var(--paper); } iframe.cel{ max-width:390px; border-radius:30px; }
+  #tela[hidden], #casca[hidden]{ display:none; } #tela .p-pagina{ padding:18px 16px 120px; max-width:1100px; margin:0 auto; }
+  .item{ display:flex; gap:12px; align-items:center; justify-content:space-between; margin:0 0 10px; padding:12px 14px; border:1px solid var(--p-linha); border-radius:14px; background:var(--p-elevado); } .item h3, .item h4{ margin:0; } .item small{ color:var(--p-tinta-suave); }
+  .item .txt{ min-width:0; } .item button{ flex:none; width:auto; margin:0; } #tela .bloco{ margin:26px 0 10px; font-size:1.2rem; }
+  @media (max-width:640px){ .so-largo{ display:none !important; } #casca{ padding:12px 8px; } iframe{ height:calc(100vh - 24px); } }
+</style></head><body>
+<div id="casca" hidden>
+  <h1>"+ Novo aluno", "Editar", "Convidar" e "Editar ficha" em balão</h1><p>Só prévia, com nomes inventados: nada é gravado. Escreva algo e toque fora (o texto fica); depois use o Cancelar (limpa). Para o "Editar ficha", clique em "Com conta" e no nome de uma aluna.</p>
+  <div class="linha" id="ops">
+    <fieldset class="op so-largo"><legend>Tela</legend><label><input type="radio" name="tela" value="pc" checked><span>Computador</span></label><label><input type="radio" name="tela" value="cel"><span>Celular</span></label></fieldset>
+    <fieldset class="op"><legend>Velocidade</legend><label><input type="radio" name="vel" value="1" checked><span>Normal</span></label><label><input type="radio" name="vel" value="5"><span>Câmera lenta</span></label></fieldset>
+    <fieldset class="op"><legend>Tema</legend><label><input type="radio" name="tema" value="light" checked><span>Claro</span></label><label><input type="radio" name="tema" value="dark"><span>Escuro</span></label></fieldset>
+    <fieldset class="op"><legend>Site</legend><label><input type="radio" name="curso" value="fr" checked><span>Francês</span></label><label><input type="radio" name="curso" value="zh"><span>Mandarim</span></label></fieldset>
+  </div>
+  <div id="quadro"></div>
+</div>
+<main id="tela" class="painel" hidden><div class="p-pagina" id="pag"></div></main>
+<script src="../../shared/i18n/pt-BR.js"></script>
+<script src="../../shared/i18n/pt-BR-painel.js"></script>
+<script src="../../languages/registry.js"></script>
+<script src="../../shared/painel/painel-ui.js"></script>
+<script>
+// Só o banco e a rede são de mentira.
+var DIC = Object.assign({}, window.I18N_CATALOG['pt-BR'], window.I18N_CATALOG_PAINEL['pt-BR']);
+function t(k, p){ var v = DIC[k]; if (v && v.other) v = p && p.n === 1 ? v.one : v.other; return String(v == null ? k : v).replace(/\{(\w+)\}/g, function(m, x){ return p && p[x] != null ? p[x] : m; }); }
+function tp(k, n, p){ return t(k, Object.assign({}, p, { n: n })); }
+function escapeHTML(x){ return String(x).replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; }); }
+function fmtDate(d){ return new Date(d).toLocaleDateString('pt-BR'); } function todayStr(){ return new Date().toISOString().slice(0, 10); } function effectiveStreakFor(){ return 5; }
+function showToast(m){ PainelUI.toast({ titulo: m, duracao: 2600 }); }
+var STUDENT_LANGUAGE_LABELS = { frances: 'Francês', mandarim: 'Chinês', portugues: 'Português' }, CURRENT_USER = { id: 'prof' };
+function studentPanelLangLabel(k){ return STUDENT_LANGUAGE_LABELS[k] || k; }
+function teacherInviteURL(c){ return 'https://app.profbrune.com.br/fr/?convite=' + c; } function tinviteLangWord(l){ return STUDENT_LANGUAGE_LABELS[l].toLowerCase(); }
+window.Compartilhar = { abrir: function(){ showToast('No site, abre a gaveta de compartilhar de sempre'); } };
+var FICHAS = [['f1', 'Aluna Um', 'portugues', ['Aluna Um', 'Um A.'], 'ativo'], ['f2', 'Aluno Dois', 'frances', ['Dois'], 'ativo'], ['f3', 'Aluna Três', 'mandarim', [], 'ativo'], ['f4', 'Aluno Quatro', 'frances', ['Quatro'], 'arquivado'], ['f5', 'Aluna Cinco', 'frances', ['Cinco'], 'ativo', 'c1'], ['f6', 'Aluno Seis', 'mandarim', [], 'ativo', 'c2']]
+  .map(function(x, i){ return { id: x[0], name: x[1], language_app_key: x[2], reference_language: x[2] === 'portugues' ? 'en' : 'pt', agenda_names: x[3], status: x[4], linked_student_id: x[5] || null, classroom_id: null, agent_managed: false, notebook_id: null, last_entry_read: null, waiting_google: i < 2 ? 3 - i : 0, waiting_notion: 0, lessons: 12 }; });
+var STUDENT_VIEW = { aba: 'semconta', filtros: { busca: '', curso: '', soAtencao: false }, linkId: null, rows: [], links: [['c1', 'Aluna Cinco', 'aluna.cinco', 'frances'], ['c2', 'Aluno Seis', 'aluno.seis', 'mandarim']].map(function(c){ return { id: c[0], student_id: c[0], display_name: c[1], username: c[2], language_app_key: c[3], created_at: '2026-11-02' }; }) };
+var supabaseClient = {
+  rpc: function(n, a){ var data = { ok: true };
+    if (n === 'teacher_roster') data = { data: JSON.parse(JSON.stringify(FICHAS)) };
+    if (n === 'teacher_card_invite_link') data = { code: (a.p_reset ? 'novo-' : 'exemplo-') + a.p_bank };
+    if (n === 'review_bank_student_footprint') data = { items: 0, recaps: 0, delivered_cards: 0, memory_items: 0, reviews: 0 };
+    if (n === 'delete_review_bank_student') FICHAS = FICHAS.filter(function(f){ return f.id !== a.p_bank_student_id; });
+    return new Promise(function(r){ setTimeout(function(){ r({ data: data, error: null }); }, 120); }); },
+  from: function(){ var v, novo, id, q = { insert: function(x){ v = x; novo = true; return q; }, update: function(x){ v = x; return q; }, eq: function(c, x){ if (c === 'id') id = x; return q; }, select: function(){ return q; },
+    maybeSingle: function(){ var f = novo ? { id: 'n' + Date.now(), status: 'ativo', linked_student_id: null, classroom_id: null, last_entry_read: null } : FICHAS.find(function(x){ return x.id === id; }); Object.assign(f, v); if (novo) FICHAS.push(f); return new Promise(function(r){ setTimeout(function(){ r({ data: f, error: null }); }, 250); }); } }; return q; } };
+function studentViewWrap(){ return document.getElementById('tela'); }
+</script>
+<script src="../../shared/teacher-students-ui.js"></script>
+<script src="../../shared/teacher-roster.js"></script>
+<script>
+(function(){
+  var $ = function(s){ return document.querySelector(s); }, d = document.documentElement;
+  if (!window.TELA){   // casca: controles e o quadro com a tela
+    var html = '<!doctype html><script>window.TELA=1<\/script>' + d.outerHTML, f = document.createElement('iframe'); f.title = 'Painel de exemplo'; f.srcdoc = html; $('#quadro').appendChild(f); $('#casca').hidden = false;
+    var v = function(n){ return $('input[name="' + n + '"]:checked').value; };
+    var aplicar = function(){ var i = f.contentDocument && f.contentDocument.documentElement; f.className = v('tela') === 'cel' ? 'cel' : ''; [d, i].forEach(function(x){ if (!x) return; x.dataset.theme = v('tema'); x.dataset.curso = v('curso'); }); if (i){ var l = +v('vel'); i.style.setProperty('--mov-balao', 440 * l + 'ms'); i.style.setProperty('--mov-janela', 300 * l + 'ms'); } };
+    $('#ops').addEventListener('change', aplicar); f.addEventListener('load', aplicar); f.addEventListener('load', function(){ f.contentDocument.addEventListener('click', function(){ if (innerWidth <= 640) f.scrollIntoView({ block: 'center' }); }); }); return;
+  }
+  var W = $('#tela'); W.className = '';
+  function lista(){
+    STUDENT_VIEW.linkId = null; STUDENT_VIEW.rows = STUDENT_VIEW.links.map(function(l){ return tsuRowData(l, null); });
+    var contas = ['Aluno Sete', 'Aluna Oito'].map(function(n){ return '<option>' + n + '</option>'; }).join('');
+    W.innerHTML = tsuGeralHTML(STUDENT_VIEW.rows, STUDENT_VIEW.filtros, true, { options: contas, languages: '<option value="frances">Francês</option><option value="mandarim">Chinês</option>' }, '', { aba: STUDENT_VIEW.aba, roster: true });
+  }
+  function ficha(l){
+    STUDENT_VIEW.linkId = l.id;
+    W.innerHTML = '<div class="painel"><div class="p-pagina" data-tsu="ficha"><header class="p-cabecalho"><div><h2>' + l.display_name + '</h2><span class="p-subtitulo">@' + l.username + '</span></div><div class="p-acoes"><button type="button" class="outline" data-editar-ficha-link="' + l.id + '" aria-haspopup="dialog" aria-expanded="false">' + t('students.roster.editCard') + '</button><button type="button" class="outline" data-volta>Voltar à lista</button></div></header><article><p class="p-subtitulo" style="margin:0">Aqui fica o resto da página do aluno.</p></article></div></div>';
+  }
+  rosterLoad().then(function(){ lista(); rosterBind(W); $('#tela').hidden = false; });
+  W.addEventListener('click', function(e){ var a = e.target.closest('[data-abrir-aluno]'); if (a) ficha(STUDENT_VIEW.links.find(function(l){ return l.id === a.dataset.abrirAluno; })); if (e.target.closest('[data-volta], [data-atualizar-alunos]')) lista(); });
+  W.addEventListener('submit', function(e){ if (e.target.id === 'admin-assign-student-form'){ e.preventDefault(); PainelUI.fecharBalao(true); showToast('No site, vincula como hoje'); } });
+})();
+</script></body></html>

@@ -3,7 +3,7 @@
 // As RPCs get_teacher_student_overview / get_teacher_student_metrics devolvem objetos no MESMO formato validado por
 // tests/painel-alunos/test_rpc.sql.
 const path = require('path'), http = require('http'), fs = require('fs');
-const { chromium } = require(require.resolve('playwright', { paths: [process.env.NODE_PATH, '/opt/node22/lib/node_modules', '/opt/node-tools/node_modules'].filter(Boolean) }));
+const motores = require(require.resolve('playwright', { paths: [process.env.NODE_PATH, '/opt/node22/lib/node_modules', '/opt/node-tools/node_modules'].filter(Boolean) }));
 const ROOT = path.resolve(__dirname, '..', '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 
@@ -41,7 +41,7 @@ const ALUNOS = [
 ];
 
 
-async function abrir({ lang = 'fr', scheme = 'light', width = 1280, height = 1000, alunos = ALUNOS, admin = true, falhar = [], aoCriarPagina } = {}){
+async function abrir({ lang = 'fr', scheme = 'light', width = 1280, height = 1000, alunos = ALUNOS, admin = true, falhar = [], motor = 'chromium', aoCriarPagina } = {}){
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
     const f = path.join(ROOT, p);
@@ -49,7 +49,7 @@ async function abrir({ lang = 'fr', scheme = 'light', width = 1280, height = 100
     res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  const browser = await motores[motor].launch({ executablePath: (motor === 'chromium' && process.env.CHROMIUM_PATH) || undefined });
   const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height }, colorScheme: scheme });
   const page = await ctx.newPage(); const errors = [];
   if (aoCriarPagina) await aoCriarPagina(page); // opcional: ganchos antes de abrir o site (ex.: tests/csp/)
@@ -77,7 +77,8 @@ async function abrir({ lang = 'fr', scheme = 'light', width = 1280, height = 100
       : { lastStudyDay: null, contentsTotal: 0, archivedNotes: 0 };
   }, [alunos, falhar]);
   await page.goto(`http://127.0.0.1:${server.address().port}/${lang}/index.html`);
-  await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && STATE.cards.length > 0 && CURRENT_USER === false, null, { timeout: 20000 });
+  // O /pt nasce sem trilha (docs/i18n/pt-sem-trilha-plano.md): lá a lista de cartões da trilha fica vazia, e está certo (2026-12-28).
+  await page.waitForFunction(() => typeof STATE !== 'undefined' && STATE.cards && (STATE.cards.length > 0 || location.pathname.startsWith('/pt/')) && CURRENT_USER === false, null, { timeout: 20000 });
   // Código do painel só chega ao abrir (shared/painel-carregador.js, Etapa 3 da abertura mais leve, 2026-12-12): baixa ANTES de
   // trocar as funções de rede abaixo (o arquivo do painel chegando depois desfaria a troca).
   await page.evaluate(() => garantirPainel());

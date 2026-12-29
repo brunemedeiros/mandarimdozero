@@ -162,13 +162,21 @@ async function openApp(browser, base, app, site, init, theme){
     for (const [app, site] of [['fr', 'pt-BR'], ['fr', 'en'], ['zh', 'pt-BR'], ['zh', 'en']]){
       const tag = `${app}-${site}-${theme}`; const E = site === 'en';
       const { ctx, page, errors } = await openApp(browser, base, app, site, null, theme);
-      // meta 1 lição; conta nova sem cartões: nada para hoje = revisão já conta
+      // meta 1 lição; conta nova sem cartões: "nada para revisar hoje". Opção A da dona (2026-12-24): sem lição, a fila vazia ainda
+      // não conta (só abrir o site não é estudo); depois de 1 lição ela conta (caso logo abaixo do de cartões).
       await page.evaluate(() => { STATE.studyGoal.dailyLessonsGoal = 1; switchTab('path'); renderDailyGoalChip(); document.getElementById('daily-goal-chip').scrollIntoView({ block: 'center' }); });
       const chip = () => page.evaluate(() => { const c = document.getElementById('daily-goal-chip'); return { vis: getComputedStyle(c).display !== 'none', done: c.classList.contains('done'), txt: c.innerText.replace(/\s+/g, ' ').trim(), aria: c.getAttribute('aria-label'),
         parts: [...c.querySelectorAll('.daily-goal-chip-part')].map(p => p.dataset.part + ':' + p.classList.contains('ok')) }; });
       let c = await chip();
-      check(`${tag}: Meta de hoje com Lição 0/1 e Revisão (sem cartões = feita)`, c.vis && c.parts.join() === 'lesson:false,review:true' && !c.done
-        && (E ? /Today's goal 📘 Lesson 0\/1 🔁 Review ✓/.test(c.txt) : /Meta de hoje 📘 Lição 0\/1 🔁 Revisão ✓/.test(c.txt)), c);
+      check(`${tag}: Meta de hoje com Lição 0/1 e Revisão "nada para revisar hoje" (sem lição ainda não conta)`, c.vis && c.parts.join() === 'lesson:false,review:false' && !c.done
+        && (E ? /Today's goal 📘 Lesson 0\/1 🔁 Review none today/.test(c.txt) && /review nothing to review today/.test(c.aria) : /Meta de hoje 📘 Lição 0\/1 🔁 Revisão nada hoje/.test(c.txt) && /revisão nada para revisar hoje/.test(c.aria)), c);
+      check(`${tag}: "nada hoje" cabe no chip sem cortar`, await page.evaluate(() => { const v = document.querySelector('#daily-goal-chip [data-part="review"] .daily-goal-chip-part-label'); return v.scrollWidth <= v.clientWidth + 1; }));
+      await page.waitForTimeout(400); await shot(page, `estudo-${tag}-nada-para-revisar`, true);
+      // com 1 lição e a fila vazia: a revisão conta e a meta de 1 lição fica completa
+      await page.evaluate(() => { ensureDailyBucket(); window.__lic0 = STATE.daily.lessonsForGoal; STATE.daily.lessonsForGoal = 1; renderDailyGoalChip(); });
+      c = await chip();
+      check(`${tag}: 1 lição + nada para revisar = meta de 1 lição completa`, c.parts.join() === 'lesson:true,review:true' && c.done, c);
+      await page.evaluate(() => { STATE.daily.lessonsForGoal = window.__lic0; renderDailyGoalChip(); });
       // com cartão novo para hoje: revisão a fazer
       await page.evaluate(() => { window.__qOrig = getStudyQueue; getStudyQueue = () => [{ id: 'x' }]; renderDailyGoalChip(); });
       c = await chip();

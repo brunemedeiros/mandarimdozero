@@ -47,6 +47,15 @@ const DEMOS = [
   { nome: 'mural', alvo: '#mov-mural-demo', dur: 900, antes: 400, depois: 1200, acao: () => document.getElementById('mov-mural-de-novo').click() },
   { nome: 'meus-cartoes', alvo: '#mov-cartoes-demo', dur: 1800, antes: 400, depois: 1000, acao: () => document.getElementById('mov-cartoes-de-novo').click() },
   { nome: 'barra-licao', alvo: '#mov-barra-demo', dur: 2100, antes: 400, depois: 1000, acao: () => document.getElementById('mov-barra-de-novo').click() },
+  // Decks, Conjugação e Ditados (2026-12-28)
+  { nome: 'decks', alvo: '#mov-decks-demo', dur: 4400, antes: 300, depois: 1000, acao: () => document.getElementById('mov-decks-de-novo').click() },
+  { nome: 'conjugacao', alvo: '#mov-conj-demo', dur: 3500, antes: 300, depois: 1000, acao: () => document.getElementById('mov-conj-de-novo').click() },
+  { nome: 'ditados-player', alvo: '#mov-ditados-demo', dur: 3700, antes: 300, depois: 1000, acao: () => document.getElementById('mov-ditados-de-novo').click() },
+  // Lição, Desafios, Conjugação e Metas (2026-12-29)
+  { nome: 'licao-palavra', alvo: '#mov-licao-demo', dur: 2000, antes: 300, depois: 1000, acao: () => document.getElementById('mov-licao-de-novo').click() },
+  { nome: 'desafios', alvo: '#mov-desafios-demo', dur: 3000, antes: 300, depois: 1000, acao: () => document.getElementById('mov-desafios-de-novo').click() },
+  { nome: 'conjugacao-busca', alvo: '#mov-conjbusca-demo', dur: 2600, antes: 300, depois: 1000, acao: () => document.getElementById('mov-conjbusca-de-novo').click() },
+  { nome: 'metas', alvo: '#mov-metas-demo', dur: 2000, antes: 300, depois: 1200, acao: () => document.getElementById('mov-metas-de-novo').click() },
 ];
 // Só alguns: SO=ranking,sino node scripts/movimento-gifs.js
 const SO = (process.env.SO || '').split(',').filter(Boolean);

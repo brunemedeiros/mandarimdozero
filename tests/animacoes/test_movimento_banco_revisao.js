@@ -16,7 +16,7 @@ const PAGINA = `<!doctype html><html><head><meta charset="utf-8">
 <details class="deck-more-menu" id="menu"><summary>⋯</summary><div class="deck-more-menu-list">item</div></details>
 <div class="user-dropdown open mov-fantasma" id="fantasma">x</div>
 <div class="rb-slide mov-giro-sai" id="sai">a</div><div class="rb-slide mov-giro-chega" id="chega">b</div>
-<script src="/shared/movimento.js"></script></body></html>`;
+<script src="/shared/movimento.js"></script><script src="/shared/menus.js"></script></body></html>`;
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p === '/t.html'){ res.writeHead(200, { 'content-type': 'text/html' }); return res.end(PAGINA); }
@@ -100,11 +100,35 @@ const EASE_OUT = 'cubic-bezier(0.32, 0.72, 0, 1)', EASE_IN = 'cubic-bezier(0.55,
 
     // Menu
     await page.evaluate(() => document.getElementById('menu').setAttribute('open', ''));
-    const m = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('#menu .deck-more-menu-list')); return { name: c.animationName, dur: c.animationDuration, fn: c.animationTimingFunction, origem: c.transformOrigin }; });
+    // Trava dupla (2026-12-28, igual à de tests/menus-suspensos/): a regra do ⋯ dos Decks usa o TOKEN (texto da regra CSS, não só o número
+    // calculado, que já vem resolvido) e o token vale 200/150 ms (conferido acima, no texto de shared/movimento.css).
+    const LER = sel => { const el = document.querySelector(sel), c = getComputedStyle(el), anim = c.animationName; let regra = null;
+      const tok = n => { const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v.endsWith('ms') ? parseFloat(v) / 1000 + 's' : v; };
+      for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; }
+        for (const r of rs) if (r.selectorText && r.style && r.style.animation && r.style.animation.includes(anim)) { try { if (el.matches(r.selectorText)) regra = r.style.animation; } catch (e) {} } }
+      return { name: anim, dur: c.animationDuration, fn: c.animationTimingFunction, origem: c.transformOrigin, regra, abre: tok('--mov-menu-abre'), fecha: tok('--mov-menu-fecha') }; };
+    const m = await page.evaluate(LER, '#menu .deck-more-menu-list');
     if (!calmo) check(`${tag}: menu abre em 200 ms, de 95%, com ease-out`, m.name === 'mov-menu-in' && m.dur === '0.2s' && m.fn === EASE_OUT, m);
+    if (!calmo) check(`${tag}: ⋯ dos Decks abre pelo token --mov-menu-abre`, m.dur === m.abre && /var\(--mov-menu-abre\)/.test(m.regra || ''), m);
     else check(`${tag}: menu sem animação longa`, m.dur === '0.001s' || m.name === 'none', m);
-    const f = await page.evaluate(() => { const c = getComputedStyle(document.getElementById('fantasma')); return { name: c.animationName, dur: c.animationDuration, fn: c.animationTimingFunction }; });
+    const f = await page.evaluate(LER, '#fantasma');
     if (!calmo) check(`${tag}: menu fecha em 150 ms com ease-in`, f.name === 'mov-menu-out' && f.dur === '0.15s' && f.fn === EASE_IN, f);
+    if (!calmo) check(`${tag}: cópia de saída do menu fecha pelo token --mov-menu-fecha`, f.dur === f.fecha && /var\(--mov-menu-fecha\)/.test(f.regra || ''), f);
+
+    // O ⋯ fecha animado, voltando ao botão (MenusSuspensos.fechar)
+    const fe = await page.evaluate(() => new Promise(ok => {
+      const m = document.getElementById('menu'); m.open = true; const lista = m.querySelector('.deck-more-menu-list');
+      MenusSuspensos.fechar(m);
+      const c0 = getComputedStyle(lista);
+      const r = { fechando: m.classList.contains('mov-fechando'), abertoLogo: m.open, name: c0.animationName, dur: c0.animationDuration, fn: c0.animationTimingFunction, origem: c0.transformOrigin };
+      setTimeout(() => { r.aos60 = m.open; }, 60);
+      setTimeout(() => { r.aoFim = m.open; r.limpou = !m.classList.contains('mov-fechando'); ok(r); }, 330);
+    }));
+    if (!calmo){
+      check(`${tag}: ⋯ continua aberto durante a saída e a animação é a de fechar`, fe.fechando && fe.abertoLogo && fe.aos60 === true && fe.name === 'mov-menu-out', fe);
+      check(`${tag}: ⋯ fecha em 150 ms com ease-in, voltando ao botão (origem no canto de cima, à direita)`, fe.dur === '0.15s' && fe.fn === EASE_IN && /^\d+(\.\d+)?px 0px$/.test(fe.origem), fe);
+      check(`${tag}: ⋯ acaba fechado e sem a marca`, fe.aoFim === false && fe.limpou === true, fe);
+    } else check(`${tag}: ⋯ fecha na hora (sem animação)`, fe.abertoLogo === false && fe.fechando === false, fe);
 
     // Giro do cartão (Modo aula): como estava
     if (!calmo){
