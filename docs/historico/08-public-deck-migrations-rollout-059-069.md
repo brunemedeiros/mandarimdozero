@@ -879,4 +879,4 @@ Número 188 porque outras conversas já gravaram `185_bank_brought_progress` (ma
 - Base conferida: regra igual (hash `9a499f0b…` no `with_check`) no Staging e na produção; depois da 189: `a3a70548…` (local = Staging).
 - Testes: `test_189` 4/4 (antes da 189: 2/4, reproduz o erro `violates row-level security policy`); `test_138` ajustado de propósito
   (o caso "aula de aluno do Banco ativo barrada" vale só até a 189); `tests/aulas-presenca/run.sh` tudo ok; painel-alunos 115/115.
-- Staging: `20261230001945`. Produção: PENDENTE (autorização da autora).
+- Staging: `20261230001945`. Produção: `20261230002137` (2026-12-30, autorizada; regra conferida igual ao Staging, 125 aulas guardadas antes e depois).
