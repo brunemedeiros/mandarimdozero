@@ -501,7 +501,7 @@ Tudo grátis; só visual, sem janela de novidades nem artigo. O conserto da tela
   `renderSpeedReview`): `movSomeGuardar`/`movSomeChegar` (`shared/movimento.js`, seção 4b). A pergunta respondida esmaece no lugar e o painel desce
   36 px; as partes da nova sobem uma depois da outra. Achado ao testar: quem chama já avançou a fila quando desenha, então a chave de antes passou a ficar
   no próprio elemento (`data-mov-some`). Cópia sem `id` nem `name` (`movCopiaSemNome`: uma opção marcada copiada desmarcava a de verdade).
-- **Revisão rápida**: pergunta seguinte 0,7 s depois do acerto e 1,2 s depois do erro (`SPEED_PAUSA_ACERTO`, `SPEED_PAUSA_ERRO`).
+- **Revisão rápida**: pergunta seguinte 0,7 s depois do acerto e 1,2 s depois do erro (`SPEED_PAUSA.acerto`, `SPEED_PAUSA.erro`).
 - **Barra de baixo e abas do topo** (`MOV_TELA_MENUS`): o destaque desliza (`MOV_DESTAQUE_SO`) e a tela inteira desliza (sai 0,2 s, entra 0,3 s, 64 px).
   Achado: recortar no `<html>` ainda deixava 48 px de rolagem de lado no celular; o recorte passou para o quadro das telas.
 - **Menus de abas, padrão de todos**: famílias novas em `MOV_ABAS_MENUS` (`.cfg-abas`, `.trail-view-toggle`, `.gcal-tabs`, `.aov-janela`, `.rb-modes`,

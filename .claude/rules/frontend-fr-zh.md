@@ -126,7 +126,7 @@ paths:
 - **Passar para a próxima pergunta = "some e sobe"** (autora, 2026-12-29; lição, Ponto de verificação, Hanzi, Revisão rápida): `movSomeGuardar(tela, chave)` no começo
   do desenho e `movSomeChegar(tela, chave, partes)` no fim (`shared/movimento.js`). Quem avança a fila antes de desenhar não precisa fazer nada: a chave do desenho de
   antes fica no elemento (`data-mov-some`). Exercício novo que passa de pergunta usa essas duas, nunca animação própria. Revisão rápida: 0,7 s depois do acerto, 1,2 s
-  depois do erro (`SPEED_PAUSA_*`).
+  depois do erro (`SPEED_PAUSA`).
 - **Troca de curso pela bandeira** (autora, 2026-12-29): tela na cor do curso de destino com frase curta no idioma do site de destino (`courses.switching`),
   `shared/troca-curso.js` + `.css`, ligados logo depois do `anti-moldura.js` em cada `index.html` (precisa estar antes do resto, para cobrir a página nova antes
   do 1º desenho). Site novo liga os dois e ganha a cor em `--troca-curso-<curso>` e no mapa `CORES` do JS.

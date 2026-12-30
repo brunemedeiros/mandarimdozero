@@ -55,7 +55,9 @@ function speedOptionText(btn){
 
 // Pausa antes da pergunta seguinte da Revisão rápida (autora, 2026-12-29): no erro a pessoa precisa de mais tempo para ver a
 // resposta certa (1,2 s); no acerto continua 0,7 s.
-const SPEED_PAUSA_ACERTO = 700, SPEED_PAUSA_ERRO = 1200;
+// Pausa até a pergunta seguinte (autora, 2026-12-29): mais tempo para ler a resposta certa depois do erro. Objeto (e não 2 const) para o
+// teste antes x depois (tests/paridade-sites/quase-iguais-harness.js) poder igualar a árvore antiga, que esperava 0,7 s nos dois casos.
+const SPEED_PAUSA = { acerto: 700, erro: 1200 };
 function answerSpeedQuestion(isCorrect, el, chosenIdx){
   if (SPEED_STATE.answered) return;
   // A3: sessão já encerrada (a aluna saiu) nunca grava nota.
@@ -114,7 +116,7 @@ function answerSpeedQuestion(isCorrect, el, chosenIdx){
     SPEED_STATE.advanceHandle = null;
     if (!SPEED_STATE.active || SPEED_STATE.session !== session) return;
     renderSpeedReview();
-  }, isCorrect ? SPEED_PAUSA_ACERTO : SPEED_PAUSA_ERRO);
+  }, isCorrect ? SPEED_PAUSA.acerto : SPEED_PAUSA.erro);
 }
 
 function onMatchTileClick(btn){

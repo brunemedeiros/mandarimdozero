@@ -102,6 +102,11 @@ const ETAPA6 = (v) => etapa7(PROGRESSO_ORDEM(FAIXA_CONVIDADO(SELOS_PERFIL(v)))).
   // virada/pilha; o palco ganha mov-pilha-palco. Só as classes saem; a cópia (fantasma) sai no harness.
   .replace(/ (?:virado|mov-vira-chega|mov-pilha-chega|mov-pilha-palco)(?=[\s\\"])/g, '')
   .replace(/\.(?:virado|mov-vira-chega|mov-pilha-chega|mov-pilha-palco)(?=[.\[#:\s])/g, '')
+  // "Some e sobe" (2026-12-29, aprovado pela autora; docs/historico/38-animacoes.md): o desenho da pergunta guarda a chave dele
+  // (data-mov-some) e ganha mov-some-chega por um instante; a cópia que esmaece sai no harness. Só a marca sai; a tela continua comparada.
+  .replace(/ data-mov-some=(\\*)"[^"\\]*\1"/g, '')
+  .replace(/ mov-some-chega(?=[\s\\"])/g, '')
+  .replace(/\.mov-some-chega(?=[.\[#:\s])/g, '')
   // Configurações > Exportar (painel arquivado, escondido) no site em inglês (2026-11-29): o seletor era montado antes de o catálogo
   // en.js e o content.en.js chegarem e ficava em português, ou não, conforme a corrida (a árvore antiga tem o defeito). Agora ele se
   // remonta quando o idioma chega (repaintExportForUiLanguage, shared/anki-export.js). Só o conteúdo do seletor sai; o resto continua comparado.

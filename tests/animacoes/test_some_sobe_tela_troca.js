@@ -311,7 +311,7 @@ function fontes(){
   const ck = fs.readFileSync(path.join(ROOT, 'shared/core/modulos-niveis.js'), 'utf8');
   check('Ponto de verificação (prova do módulo) chama o some e sobe', /movSomeGuardar\(/.test(ck) && /movSomeChegar\(contentEl, CHECKPOINT_STATE\.index\)/.test(ck));
   const qi = fs.readFileSync(path.join(ROOT, 'shared/core/quase-iguais-textos.js'), 'utf8');
-  check('Revisão rápida: pausas com nome (0,7 s no acerto, 1,2 s no erro)', /SPEED_PAUSA_ACERTO = 700, SPEED_PAUSA_ERRO = 1200/.test(qi));
+  check('Revisão rápida: pausas com nome (0,7 s no acerto, 1,2 s no erro)', /SPEED_PAUSA = \{ acerto: 700, erro: 1200 \}/.test(qi));
   check('Recado B (Lição concluída!) usa a mesma peça', /movRecado\(contentEl\.querySelector\('\.bv-b'\)\)/.test(qi));
   for (const s of ['fr', 'zh', 'pt']){
     const h = fs.readFileSync(path.join(ROOT, s, 'index.html'), 'utf8');
