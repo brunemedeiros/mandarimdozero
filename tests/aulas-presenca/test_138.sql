@@ -78,8 +78,11 @@ insert into r select (select topic from teacher_class_logs where id = pg_temp.g(
   'professora edita a aula da ex-aluna com conta (antes a RLS barrava)';
 insert into r select not exists (select 1 from mural_posts where kind = 'lesson' and ref_id in (select id from teacher_class_logs where bank_student_id = pg_temp.g('J')::uuid)),
   'aula de ex-aluno sem conta não gera aviso no Mural';
-insert into r select pg_temp.g('INS_ATIVO') <> 'ok' and pg_temp.g('INS_SEM') <> 'ok',
-  'aula sem ninguém, ou de aluno do Banco que não é ex-aluno sem conta, continua barrada';
+-- desde a 189 (P-234) a aula guardada vale em qualquer ficha sem conta, arquivada ou ativa: o aluno do Banco ativo passa a valer
+insert into r select pg_temp.g('INS_SEM') <> 'ok'
+  and (pg_temp.g('INS_ATIVO') <> 'ok'
+       or (select with_check not like '%arquivado%' from pg_policies where tablename = 'teacher_class_logs' and policyname = 'teacher_class_logs_teacher_all')),
+  'aula sem ninguém continua barrada (e a de aluno do Banco ativo sem conta, até a 189)';
 
 -- próxima leitura do Google: continua ligado; evento novo só com o nome cai na regra
 set local role service_role;

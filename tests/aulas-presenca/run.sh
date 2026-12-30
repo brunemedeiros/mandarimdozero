@@ -130,6 +130,11 @@ $P aulas94 -f "$MIG/188_juntar_aula_da_conta_reler_erro.sql" >/dev/null
 $P aulas94 -f "$MIG/188_juntar_aula_da_conta_reler_erro.sql" >/dev/null
 psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_188.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
 for t in 117 133 134 138 173 176 181 182 183 184 187; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
+# 189: aula guardada em ficha ATIVA sem conta continua editável (P-234).
+$P aulas94 -f "$MIG/189_aula_guardada_ficha_ativa.sql" >/dev/null
+$P aulas94 -f "$MIG/189_aula_guardada_ficha_ativa.sql" >/dev/null
+psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_189.sql" 2>&1 | grep -v '^\s*$' | grep -E 'ok   |FALHOU|verificações|ERROR'
+for t in 138 173 176 181 182 183 184 187 188; do psql -h /tmp/pg -p 54329 -U pguser aulas94 -q -At -f "$HERE/test_$t.sql" 2>&1 | grep -E 'verificações|FALHOU|ERRO|ERROR'; done
 # P-153: o resultado do script vale pelo texto inteiro, não pelo último comando.
 sleep 0.2
 if grep -qE 'FALHOU|ERROR|ERRO' "$LOG"; then echo "RESULTADO: há falhas acima"; exit 1; fi

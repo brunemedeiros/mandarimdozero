@@ -867,3 +867,16 @@ Número 188 porque outras conversas já gravaram `185_bank_brought_progress` (ma
   renúmero); painel-alunos (cadastro) 115/115; i18n-painel 185/185 e 21/21.
 - Aplicada pelo conector (autorizada pela autora em 2026-12-24) no Staging (`20261224195321`, gravada como `187_juntar_aula_da_conta_reler_erro`)
   e na produção (`20261224195537`); os 5 códigos conferidos nos dois, `anon` sem acesso. Aulas no estado do P-183 na produção antes de aplicar: 0.
+
+## 189_aula_guardada_ficha_ativa (revisão diária de 2026-12-29: P-234 e P-235)
+
+- P-234: a regra de acesso de `teacher_class_logs` (138) só deixava editar aula guardada (sem conta e sem turma, só com
+  `bank_student_id`) de ficha ARQUIVADA. Depois de "Juntar" uma ficha arquivada com aulas numa ficha ativa sem conta (sugestão padrão
+  da tela de repetidos), as aulas travavam. Agora vale qualquer ficha da professora sem conta, arquivada ou ativa (só sai o
+  `b.status = 'arquivado'`). Também cobre a ficha ligada a turma. Ficha com conta continua recusada (a aula é da conta, 188).
+  Na produção (2026-12-29, só leitura): as 125 aulas guardadas são de fichas arquivadas sem conta; nada travado, nenhum dado muda.
+- P-235: o aviso de releitura que falhou ao salvar a ficha agora diz "Abra a ficha de novo e clique em Salvar para tentar" (pt-BR e en).
+- Base conferida: regra igual (hash `9a499f0b…` no `with_check`) no Staging e na produção; depois da 189: `a3a70548…` (local = Staging).
+- Testes: `test_189` 4/4 (antes da 189: 2/4, reproduz o erro `violates row-level security policy`); `test_138` ajustado de propósito
+  (o caso "aula de aluno do Banco ativo barrada" vale só até a 189); `tests/aulas-presenca/run.sh` tudo ok; painel-alunos 115/115.
+- Staging: `20261230001945`. Produção: PENDENTE (autorização da autora).

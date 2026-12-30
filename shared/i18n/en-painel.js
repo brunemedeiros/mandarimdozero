@@ -781,7 +781,7 @@ window.I18N_CATALOG_PAINEL['en'] = {
   'students.roster.err.name': "Write the student's name.", // ALTA
   'students.roster.err.notebook': 'This address does not look like a Google Doc. Paste the full document link.', // ALTA
   'students.roster.err.save': 'Could not save right now. Please try again.', // ALTA
-  'students.roster.err.refreshSave': "{name}'s record was saved, but the waiting lessons from Google Calendar and Notion could not be read again right now. Click Save again to retry.", // ALTA
+  'students.roster.err.refreshSave': "{name}'s record was saved, but the waiting lessons from Google Calendar and Notion could not be read again right now. Open the record again and click Save to retry.", // ALTA
   'students.roster.err.refresh': 'The account is now linked to the record, but the saved classes could not be reread right now. Click Save on the record to try again.', // ALTA
   'students.roster.err.invite': 'Could not create the invite link right now.', // ALTA
   'students.roster.nb.title': 'Change the notebook?', // ALTA
