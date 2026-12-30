@@ -781,7 +781,7 @@ window.I18N_CATALOG_PAINEL['pt-BR'] = {
   'students.roster.err.name': 'Escreva o nome do aluno.',
   'students.roster.err.notebook': 'Esse endereço não parece um Google Doc. Cole o link inteiro do documento.',
   'students.roster.err.save': 'Não foi possível salvar agora. Tente de novo.',
-  'students.roster.err.refreshSave': 'Ficha de {name} salva, mas não deu para reler as aulas guardadas do Google Agenda e do Notion agora. Clique em Salvar de novo para tentar.',
+  'students.roster.err.refreshSave': 'Ficha de {name} salva, mas não deu para reler as aulas guardadas do Google Agenda e do Notion agora. Abra a ficha de novo e clique em Salvar para tentar.',
   'students.roster.err.refresh': 'Ligamos a conta à ficha, mas não deu para reler as aulas guardadas agora. Clique em Salvar na ficha para tentar de novo.',
   'students.roster.err.invite': 'Não foi possível criar o link de convite agora.',
   'students.roster.nb.title': 'Trocar o caderno?',
