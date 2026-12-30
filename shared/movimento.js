@@ -178,11 +178,14 @@ function movContarEm(raiz){
    some, enquanto o novo cresce no lugar (mistura das opções B e C da prévia, escolha da autora em 2026-12-12).
    A cópia não tem id nem recebe toque. Cópia com mais de 1,5 s (a tela seguinte não era outro cartão) é descartada. */
 let MOV_PILHA = null;
+// Cópia de desenho nunca leva o "name" dos campos: um rádio marcado copiado com o mesmo name desmarcaria o de verdade.
+function movCopiaSemNome(c){ [c, ...c.querySelectorAll('[name]')].forEach(n => n.removeAttribute('name')); return c; }
 function movCopiaDe(cartao){
   if (!cartao || !cartao.isConnected || movCalmo() || !cartao.getClientRects().length) return null;
   const copia = cartao.cloneNode(true);
   copia.removeAttribute('id');
   copia.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  movCopiaSemNome(copia);
   copia.classList.remove('mov-entrar', 'mov-revelar', 'mov-vira-chega', 'mov-pilha-chega');
   copia.setAttribute('aria-hidden', 'true');
   copia.setAttribute('inert', '');
@@ -219,6 +222,59 @@ function movPilhaChegar(novo, palco){
   const ok = movCopiaPorCima(p, novo, 'mov-pilha-fantasma', 'mov-pilha-chega', 340);
   if (ok && palco) palco.classList.add('mov-pilha-palco');
   return ok;
+}
+
+/* ---------- 4b. "Some e sobe": a pergunta seguinte da lição, do Ponto de verificação, do Hanzi e da Revisão rápida ----------
+   (autora, 2026-12-29; prévia 2 "animações com o fluxo de verdade": um padrão só para "passar para a próxima pergunta").
+   No Continuar, a pergunta respondida (com o painel de acerto/erro) esmaece no lugar e o painel desce um pouco; a pergunta
+   nova chega com as partes subindo uma depois da outra. A troca de verdade é na hora (teclado, leitor de tela e testes não
+   esperam): só uma cópia de desenho sai. Uso: movSomeGuardar(el, chave) no começo do desenho; movSomeChegar(novo, chave)
+   no fim. Só anima quando a chave (a posição na fila) mudou: redesenhar a mesma pergunta fica parado. Quem chama já avançou a
+   fila quando desenha, então a chave de ANTES fica gravada no próprio desenho (data-mov-some, posto por movSomeChegar). */
+let MOV_SOME = null;
+const MOV_SOME_PAINEL = '.correct-feedback, .wrong-feedback, .answer-panel, .feedback-panel, #typed-next-btn, .btn';
+function movSomeGuardar(el, chave){
+  MOV_SOME = null;
+  if (!el || !el.isConnected || movCalmo() || !el.getClientRects().length || typeof Element.prototype.animate !== 'function') return;
+  el.querySelectorAll('input, textarea').forEach(i => { i.setAttribute('value', i.value); });
+  const c = el.cloneNode(true);
+  // Sem id (nenhuma busca acha a cópia), menos os de dentro de um desenho SVG (máscaras do Hanzi): sem eles o traço some.
+  const svgs = new Set([...c.querySelectorAll('svg *')]);
+  [c, ...c.querySelectorAll('[id]')].forEach(n => { if (!svgs.has(n)) n.removeAttribute('id'); });
+  movCopiaSemNome(c);
+  c.classList.add('mov-some-copia');
+  c.setAttribute('aria-hidden', 'true'); c.setAttribute('inert', '');
+  MOV_SOME = { c, w: el.offsetWidth, h: el.offsetHeight, chave: el.dataset.movSome != null ? el.dataset.movSome : String(chave), quando: Date.now() };
+}
+// filhos (opcional): quais partes do novo sobem (padrão: todas as que estão à vista).
+function movSomeChegar(novo, chave, filhos){
+  const p = MOV_SOME;
+  MOV_SOME = null;
+  if (novo) novo.dataset.movSome = String(chave); // a chave deste desenho, para a próxima troca saber se a pergunta mudou
+  if (!p || !novo || !novo.isConnected || movCalmo() || p.chave === String(chave) || Date.now() - p.quando > 1500) return false;
+  const pai = novo.parentElement;
+  if (!pai || !novo.getClientRects().length) return false;
+  const sai = movMs('--mov-some-sai', 160), sobe = movMs('--mov-sobe', 280), espera = movMs('--mov-sobe-espera', 120), passo = movMs('--mov-sobe-passo', 60);
+  const cs = getComputedStyle(document.documentElement);
+  const curvaSai = cs.getPropertyValue('--mov-some-curva').trim() || 'cubic-bezier(.4, 0, 1, 1)';
+  const curvaSobe = cs.getPropertyValue('--mov-ease-out').trim() || 'ease-out';
+  const desce = cs.getPropertyValue('--mov-some-desce').trim() || '36px', de = cs.getPropertyValue('--mov-sobe-de').trim() || '14px';
+  const c = p.c;
+  Object.assign(c.style, { position: 'absolute', top: '0px', left: '0px', width: p.w + 'px', height: p.h + 'px', margin: '0', zIndex: '5',
+    boxSizing: 'border-box', pointerEvents: 'none', overflow: 'hidden' });
+  pai.appendChild(c);
+  const rc = c.getBoundingClientRect(), rn = novo.getBoundingClientRect();
+  c.style.top = (rn.top - rc.top) + 'px'; c.style.left = (rn.left - rc.left) + 'px';
+  const a = c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: sai, easing: curvaSai, fill: 'forwards' });
+  a.onfinish = () => c.remove();
+  setTimeout(() => c.remove(), sai + 300);
+  [...c.querySelectorAll(MOV_SOME_PAINEL)].filter(f => !f.parentElement.closest(MOV_SOME_PAINEL)).forEach(f => f.animate([{ transform: 'none' }, { transform: `translateY(${desce})` }], { duration: sai, easing: curvaSai, fill: 'forwards' }));
+  novo.classList.add('mov-some-chega');
+  const partes = (filhos ? [...novo.querySelectorAll(filhos)] : [...novo.children]).filter(k => k.getClientRects().length && k !== c);
+  partes.forEach((k, i) => k.animate([{ opacity: 0, transform: `translateY(${de})` }, { opacity: 1, transform: 'none' }],
+    { duration: sobe, delay: espera + Math.min(i, 5) * passo, easing: curvaSobe, fill: 'backwards' }));
+  setTimeout(() => novo.classList.remove('mov-some-chega'), espera + 5 * passo + sobe + 100);
+  return true;
 }
 
 /* ---------- 5. O cartão de virar gira ao mostrar a resposta (Revisão da aluna; opção 1 da prévia) ----------
@@ -317,6 +373,52 @@ function movPerfilAbrir(wrap){
     MOV_PERFIL_MS + novos.length * 300);
 }
 
+
+/* ---------- 6b. Perfil de uma colega: a mesma montagem do seu Perfil (autora, 2026-12-29, prévia 2A) ----------
+   Ao abrir o perfil de outra pessoa (Ranking, Amigos, link): a bandeira de cada idioma carimba, a barra do progresso enche,
+   "dias seguidos" e XP contam de 0 até o total e as conquistas sobem uma depois da outra, com o anel enchendo. Mesmas classes
+   e tempos do seu Perfil (movPerfilAbrir); acontece a cada abertura, porque cada abertura é uma pessoa. Sem "Nova!" (as
+   conquistas são dela). Uso: movPerfilColegaAbrir(bodyEl) no fim de renderPublicProfileInto (shared/public-profile.js). */
+function movPerfilColegaAbrir(corpo){
+  if (!corpo || movCalmo()) return;
+  const marcados = [];
+  const marca = (el, cls, vars) => {
+    el.classList.add(cls);
+    Object.entries(vars || {}).forEach(([k, v]) => el.style.setProperty(k, v));
+    marcados.push([el, cls, Object.keys(vars || {})]);
+  };
+  if (window.CSS && typeof CSS.registerProperty === 'function'){
+    // Como no seu Perfil: o número fica num texto solto depois do emoji (que vira desenho); ganha um embrulho para contar.
+    corpo.querySelectorAll('.public-profile-lang-stat .v').forEach((v, i) => {
+      const txt = [...v.childNodes].reverse().find(n => n.nodeType === 3 && n.textContent.trim());
+      if (!txt) return;
+      const sp = document.createElement('span');
+      sp.textContent = txt.textContent;
+      txt.replaceWith(sp);
+      movEmbrulharNumero(sp, i);
+    });
+  }
+  corpo.querySelectorAll('.public-profile-lang-card .profile-lang-bar > div').forEach(b => marca(b, 'mov-encher'));
+  corpo.querySelectorAll('.public-profile-lang-card .profile-lang-flag').forEach((f, i) => marca(f, 'mov-carimbo-cai', { '--mov-a': i }));
+  corpo.querySelectorAll('.public-profile-conquests > .selo').forEach((s, i) => marca(s, 'mov-selo-sobe', { '--mov-a': Math.min(i, MOV_CASCATA_MAX) }));
+  setTimeout(() => marcados.forEach(([el, cls, vars]) => { el.classList.remove(cls); vars.forEach(k => el.style.removeProperty(k)); }), MOV_PERFIL_MS);
+}
+
+/* ---------- 6c. Recado da Prof. Brune: a foto carimba e o resto sobe (autora, 2026-12-29, prévia 4A) ----------
+   No cartão antes da 1ª palavra da 1ª lição (A) e no bloco da tela "Lição concluída!" dessa lição (B): a foto carimba e
+   depois o título, o texto, cada item da lista e "Leva poucos minutos" sobem um depois do outro. Uma vez por desenho do
+   recado (o cartão A repintado na mesma visita não anima de novo: quem chama decide). Uso: movRecado(section). */
+function movRecado(caixa){
+  if (!caixa || movCalmo() || typeof Element.prototype.animate !== 'function') return;
+  const foto = caixa.querySelector('.bv-foto');
+  if (foto) foto.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.15)', offset: .65 }, { opacity: 1, transform: 'none' }],
+    { duration: movMs('--mov-recado-foto', 420), easing: 'ease-out', fill: 'backwards' });
+  const partes = [caixa.querySelector('.bv-quem > div'), caixa.querySelector('.bv-titulo, h3'), caixa.querySelector('.bv-texto'),
+    ...caixa.querySelectorAll('.bv-lista > li'), caixa.querySelector('.bv-tempo')].filter(Boolean);
+  const espera = movMs('--mov-recado-espera', 200), passo = movMs('--mov-recado-passo', 80);
+  partes.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(var(--mov-sobe-de, 14px))' }, { opacity: 1, transform: 'none' }],
+    { duration: movMs('--mov-sobe', 280), delay: espera + Math.min(i, 7) * passo, easing: movCurva(), fill: 'backwards' }));
+}
 
 /* ---------- Cinco lugares novos (autora, 2026-12-16; desenho em movimento.css) ---------- */
 // Lê um tempo do :root (ex.: '--mov-cena' -> 1200), para o JS seguir os tokens em vez de número solto.
@@ -597,19 +699,24 @@ else movVigiarBarraDaLicao();
    redesenhado), uma peça com o fundo/borda da aba escolhida desliza da aba antiga até a nova (0,3 s), a cópia do conteúdo
    antigo sai para o outro lado e esmaece (0,15 s) e o conteúdo novo entra do lado da aba escolhida (64 px, 0,3 s).
    A troca de verdade acontece na hora (teclado, testes e leitor de tela não esperam nada): só o desenho anda.
-   Fora: barra de baixo e abas do topo (trocam a tela inteira), menu lateral, "Mais" e bandeiras (decisão da autora).
+   2026-12-29 (autora: "inclua todos os menus da lista"): entram as Configurações, Trilha | Mapa, Alunos da professora, Google
+   Agenda, Notion, idioma na ficha do aluno, 7 dias | 4 semanas e os modos do Modo aula; menu de abas novo feito com .p-seg leva
+   data-abas. A barra de baixo e as abas do topo têm peça própria (movTrocaDeTela, abaixo). O menu lateral é tratado em
+   outra conversa; o "Mais" abre uma gaveta (não é aba).
    ========================================================================== */
-const MOV_ABAS_MENUS = '.deck-topbar, .leaderboard-tabs, .conj-modes, .p-abas, .rb-tabs, .side-ranking-tabs';
-// Botões de escolha que ficam lado a lado e não trocam nenhum conteúdo (velocidade do ditado, 2026-12-28): só o destaque desliza.
-const MOV_DESTAQUE_SO = '.dictation-speed-controls';
+const MOV_ABAS_MENUS = '.deck-topbar, .leaderboard-tabs, .conj-modes, .p-abas, .rb-tabs, .side-ranking-tabs, .cfg-abas, .trail-view-toggle, .gcal-tabs, .aov-janela, .rb-modes, [data-abas]';
+// Botões de escolha que ficam lado a lado e não trocam a vista (velocidade do ditado, 2026-12-28; filtros de lista e "Eu falo...",
+// 2026-12-29): só o destaque desliza. Um .p-seg que troca a vista entra em MOV_ABAS_MENUS (data-abas), que vale primeiro.
+const MOV_DESTAQUE_SO = '.dictation-speed-controls, .p-seg, .challenges-filter-chips, .rb-toolbar, .rb-seg, .gate-speak, .bottom-nav, .tabs';
 const MOV_ABA_ATIVA = '.is-active, .active, [aria-selected="true"], [aria-current="page"], [aria-pressed="true"]';
 function movAbasDoMenu(menu){ return [...menu.children].filter(el => /^(BUTTON|A)$/.test(el.tagName)); }
 function movAbaAtiva(menu){ return movAbasDoMenu(menu).find(el => el.matches(MOV_ABA_ATIVA)) || null; }
-// O conteúdo que a aba troca: os irmãos seguintes do menu que estão à vista (se o menu não tem, os do pai dele).
+// O conteúdo que a aba troca: os irmãos seguintes do menu que estão à vista (se o menu não tem, os do pai dele). Botões soltos ao
+// lado do menu (ex.: "Aprovar todas" do Notion, tela cheia do Modo aula) não são conteúdo.
 function movConteudoDaAba(menu){
   for (let el = menu, n = 0; el && el.parentElement && n < 2; el = el.parentElement, n++){
     const irmaos = [];
-    for (let s = el.nextElementSibling; s; s = s.nextElementSibling) if (s.getClientRects().length && !s.classList.contains('mov-aba-copia')) irmaos.push(s);
+    for (let s = el.nextElementSibling; s; s = s.nextElementSibling) if (s.getClientRects().length && !s.classList.contains('mov-aba-copia') && s.tagName !== 'BUTTON') irmaos.push(s);
     if (irmaos.length) return { pai: el.parentElement, itens: irmaos };
   }
   return null;
@@ -781,8 +888,8 @@ document.addEventListener('click', (e) => {
   const aba = e.target && e.target.closest ? e.target.closest('button, a') : null;
   const menu = aba && aba.parentElement;
   if (!menu || aba.matches(MOV_ABA_ATIVA)) return;
-  const soDestaque = menu.matches(MOV_DESTAQUE_SO);
-  if (!soDestaque && !menu.matches(MOV_ABAS_MENUS)) return;
+  const comConteudo = menu.matches(MOV_ABAS_MENUS), soDestaque = !comConteudo && menu.matches(MOV_DESTAQUE_SO);
+  if (!soDestaque && !comConteudo) return;
   if (menu.querySelector('[data-topbar-decks]')) return; // barra da Revisão: botões de ação (abrem janelas), não abas
   const antiga = movAbaAtiva(menu);
   if (!antiga) return;
@@ -791,6 +898,55 @@ document.addEventListener('click', (e) => {
   let quadros = 0;
   const olhar = () => { if (movAbaTrocou(f) || ++quadros > 90) return; requestAnimationFrame(olhar); };
   requestAnimationFrame(olhar);
+}, true);
+
+/* ==========================================================================
+   Barra de baixo e abas do topo: o destaque desliza (peça dos menus de abas, MOV_DESTAQUE_SO) e a tela inteira desliza junto
+   (autora, 2026-12-29, opção B da prévia 2: "destaque e tela deslizam, como nos demais menus"). A tela de antes sai para o
+   lado contrário (64 px, 0,2 s, esmaecendo) e a nova entra do lado da aba tocada (0,3 s). A troca de verdade é na hora
+   (switchTab); só uma cópia de desenho sai, sem id, sem toque e escondida do leitor de tela.
+   ========================================================================== */
+const MOV_TELA_MENUS = '.bottom-nav, .tabs';
+document.addEventListener('click', (e) => {
+  if (movCalmo() || typeof Element.prototype.animate !== 'function') return;
+  const b = e.target && e.target.closest ? e.target.closest('.tab-btn[data-tab]') : null;
+  const menu = b && b.parentElement;
+  if (!menu || !menu.matches(MOV_TELA_MENUS) || b.classList.contains('active')) return;
+  const abas = [...menu.querySelectorAll(':scope > .tab-btn[data-tab]')];
+  const de = abas.findIndex(x => x.classList.contains('active')), para = abas.indexOf(b);
+  const velha = document.querySelector('.view.active');
+  if (de < 0 || para < 0 || !velha || !velha.getClientRects().length) return;
+  const lado = para > de ? 1 : -1, r = velha.getBoundingClientRect(), alto = window.innerHeight || 800;
+  const c = velha.cloneNode(true);
+  [c, ...c.querySelectorAll('[id]')].forEach(n => n.removeAttribute('id'));
+  movCopiaSemNome(c);
+  c.classList.remove('view', 'active');
+  c.classList.add('mov-tela-copia');
+  c.setAttribute('aria-hidden', 'true'); c.setAttribute('inert', '');
+  requestAnimationFrame(() => {
+    const nova = document.querySelector('.view.active');
+    if (!nova || nova === velha || !velha.parentElement) return;
+    const sai = movMs('--mov-tela-sai', 200), entra = movMs('--mov-revelar-janela', 300), espera = movMs('--mov-tela-espera', 60);
+    const passo = getComputedStyle(document.documentElement).getPropertyValue('--mov-tela-passo').trim() || '64px';
+    const curvaSai = getComputedStyle(document.documentElement).getPropertyValue('--mov-some-curva').trim() || 'ease-in';
+    const curvaEntra = getComputedStyle(document.documentElement).getPropertyValue('--mov-ease-out').trim() || 'ease-out';
+    Object.assign(c.style, { display: 'block', position: 'fixed', left: r.left + 'px', top: Math.max(r.top, 0) + 'px', width: r.width + 'px',
+      height: Math.max(0, alto - Math.max(r.top, 0)) + 'px', overflow: 'hidden', margin: '0', zIndex: '20', pointerEvents: 'none' });
+    velha.parentElement.appendChild(c);
+    if (r.top < 0) c.scrollTop = -r.top;
+    const a = c.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${lado > 0 ? '-' : ''}${passo})`, opacity: 0 }],
+      { duration: sai, easing: curvaSai, fill: 'forwards' });
+    a.onfinish = () => c.remove();
+    setTimeout(() => c.remove(), sai + 300);
+    // A página não fica mais larga que a tela enquanto a tela nova entra de lado: recorte no quadro das telas (no <html> a
+    // rolagem de lado continuaria existindo, só escondida).
+    const raiz = nova.parentElement, antes = raiz.style.overflowX;
+    raiz.style.overflowX = 'clip';
+    nova.classList.add('mov-tela-chega');
+    nova.animate([{ transform: `translateX(${lado > 0 ? '' : '-'}${passo})`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+      { duration: entra, delay: espera, easing: curvaEntra, fill: 'backwards' });
+    setTimeout(() => { nova.classList.remove('mov-tela-chega'); raiz.style.overflowX = antes; }, espera + entra + 100);
+  });
 }, true);
 
 /* ==========================================================================

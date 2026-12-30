@@ -108,6 +108,7 @@ window.I18N_CATALOG['en'] = {
   'courses.confirm.p3': 'Your day streak and achievements stay the same.', // ALTA
   'courses.confirm.stay': 'Keep studying', // ALTA
   'courses.confirm.go': 'Go to {course}', // ALTA
+  'courses.switching': 'Switching to {lang}…', // ALTA (course switch screen, troca-curso.js)
   'courses.confirm.newTitle': 'Ready for a new journey?', // ALTA
   'courses.confirm.backTitle': 'Back to {course}?', // ALTA
   'courses.confirm.newIntro': 'You\'re about to start the course:', // ALTA

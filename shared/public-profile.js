@@ -327,6 +327,8 @@ async function renderPublicProfileInto(bodyEl, username){
   if (isPublic && typeof renderPublicDecksSection === 'function'){
     renderPublicDecksSection(bodyEl.querySelector('#public-profile-decks-box'), profile.username);
   }
+  // A montagem do perfil da colega (shared/movimento.js; prévia 2A, 2026-12-29).
+  if (typeof movPerfilColegaAbrir === 'function') movPerfilColegaAbrir(bodyEl);
 
   if (isPublic && PUBLIC_FLAT_FLASHCARDS_ENABLED){
     const toggleBtn = bodyEl.querySelector('#public-profile-cards-toggle-btn');

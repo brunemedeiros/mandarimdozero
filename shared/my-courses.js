@@ -46,8 +46,11 @@ function courseDisplayName(appKey, siteLang){
 
 // Troca de curso: salva o curso atual (na chave dele), grava o idioma do site na conta, abre a página do idioma estudado e recarrega.
 async function switchCourse(appKey, siteLang){
+  // Tela na cor do curso já no toque (shared/troca-curso.js): cobre o salvar e o carregar da página nova.
+  if (window.TrocaCurso) window.TrocaCurso.mostrar(appKey);
   try { if (typeof CURRENT_USER !== 'undefined' && CURRENT_USER && progressLoadedOk) await saveState(); } catch (e) {}
   try { if (typeof setUiLang === 'function') await setUiLang(siteLang); } catch (e) {}
+  if (window.TrocaCurso) window.TrocaCurso.frase(appKey, siteLang);
   try {
     if (typeof persistUiLanguageToAccount === 'function') persistUiLanguageToAccount(siteLang);
     if (typeof flushAccountUiLanguage === 'function') await flushAccountUiLanguage();

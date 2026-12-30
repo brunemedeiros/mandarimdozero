@@ -33,6 +33,24 @@
   --mov-balao: 440ms;
   --mov-balao-escala: .8;
   --mov-mola: var(--mov-ease-out);   /* navegador antigo, sem linear(): a mesma abertura, sem o balanço */
+  /* "Some e sobe" (pergunta seguinte da lição, Ponto de verificação, Hanzi e Revisão rápida; autora, 2026-12-29): a pergunta
+     respondida esmaece e o painel desce; as partes da nova sobem uma depois da outra. movSomeGuardar/movSomeChegar. */
+  --mov-some-sai: 160ms;
+  --mov-some-desce: 36px;
+  --mov-some-curva: cubic-bezier(.4, 0, 1, 1);
+  --mov-sobe: 280ms;
+  --mov-sobe-de: 14px;
+  --mov-sobe-espera: 120ms;
+  --mov-sobe-passo: 60ms;
+  /* Barra de baixo e abas do topo (opção B da autora, 2026-12-29): a tela de antes sai de lado e a nova entra do lado da aba
+     tocada (em --mov-revelar-janela). */
+  --mov-tela-sai: 200ms;
+  --mov-tela-passo: 64px;
+  --mov-tela-espera: 60ms;
+  /* Recado da Prof. Brune (movRecado, prévia 4A, 2026-12-29): a foto carimba, o resto sobe depois. */
+  --mov-recado-foto: 420ms;
+  --mov-recado-espera: 200ms;
+  --mov-recado-passo: 80ms;
 }
 @supports (transition-timing-function: linear(0, 1)){
   :root{ --mov-mola: linear(0, 0.066, 0.214, 0.392, 0.564, 0.713, 0.830, 0.916, 0.975, 1.010, 1.029, 1.036, 1.036, 1.031, 1.025, 1.018, 1.013, 1.008, 1.004, 1.002, 1.000, 0.999, 1); }
@@ -364,9 +382,9 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
    carimbo com a etiqueta "Nova!". O carimbo usa scale/rotate soltos porque o .pp-carimbo já tem transform (inclinado). */
 .profile-lang-bar > .mov-encher{ animation: mov-encher 900ms var(--mov-curva-entrar) 350ms both; }
 @keyframes mov-encher{ from{ width:0; } }
-.pp-carimbo.mov-carimbo-cai{ position:relative; animation: mov-carimbo-cai 560ms var(--mov-curva-entrar) both;
+.pp-carimbo.mov-carimbo-cai, .profile-lang-flag.mov-carimbo-cai{ position:relative; animation: mov-carimbo-cai 560ms var(--mov-curva-entrar) both;
   animation-delay: calc(450ms + var(--mov-a, 0) * 260ms); }
-.pp-carimbo.mov-carimbo-cai::after{ content:""; position:absolute; inset:-6px; border-radius:50%; pointer-events:none;
+.pp-carimbo.mov-carimbo-cai::after, .profile-lang-flag.mov-carimbo-cai::after{ content:""; position:absolute; inset:-6px; border-radius:50%; pointer-events:none;
   animation: mov-tinta 700ms ease-out both; animation-delay: calc(700ms + var(--mov-a, 0) * 260ms); }
 @keyframes mov-carimbo-cai{ 0%{ opacity:0; scale:1.9; rotate:-14deg; } 55%{ opacity:1; scale:.9; rotate:3deg; } 75%{ scale:1.04; } 100%{ scale:1; rotate:0deg; } }
 @keyframes mov-tinta{ from{ box-shadow:0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); } to{ box-shadow:0 0 0 16px transparent; } }
@@ -384,7 +402,7 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
 /* O selo que cai começa maior (1,7x): perto da borda da tela, sem isto a página ganharia rolagem lateral por um instante no celular. */
 #profile-content{ overflow-x:clip; }
 @media (prefers-reduced-motion: reduce){
-  .profile-lang-bar > .mov-encher, .pp-carimbo.mov-carimbo-cai, .pp-carimbo.mov-carimbo-cai::after, .selo.mov-selo-sobe, .selo.mov-selo-novo,
+  .profile-lang-bar > .mov-encher, .pp-carimbo.mov-carimbo-cai, .pp-carimbo.mov-carimbo-cai::after, .profile-lang-flag.mov-carimbo-cai, .profile-lang-flag.mov-carimbo-cai::after, .selo.mov-selo-sobe, .selo.mov-selo-novo,
   .selo .selo-borda path[pathLength], .mov-selo-tag{ animation:none !important; }
 }
 
@@ -488,7 +506,9 @@ dialog[open] > article{ animation: mov-janela-in var(--mov-janela) var(--mov-cur
 }
 
 /* 6. Revisão rápida: placar pula e o coração perdido incha e apaga (termina igual ao .heart-lost de sempre) */
-@keyframes mov-coracao-perdido{ 0%{ opacity:1; filter:none; scale:1; } 35%{ opacity:1; filter:none; scale:1.3; translate:0 -3px; } }
+/* O filtro anima de grayscale(0), nunca de none: none -> grayscale(1) derruba a página no WebKit (motor do Safari; achado em 2026-12-29,
+   tests/animacoes/test_filtro_webkit.js). Mesma aparência. */
+@keyframes mov-coracao-perdido{ 0%{ opacity:1; filter:grayscale(0); scale:1; } 35%{ opacity:1; filter:grayscale(0); scale:1.3; translate:0 -3px; } 100%{ opacity:.25; filter:grayscale(1); } }
 .speed-score.mov-placar-pulou{ display:inline-block; animation: mov-pula var(--mov-revelar) ease-out; }
 .speed-hearts .heart-lost.mov-coracao-perdido{ display:inline-block; animation: mov-coracao-perdido var(--mov-revelar-janela) ease-out; }
 
@@ -675,7 +695,7 @@ input.mov-caixa-marca{ animation: mov-carimbo-suave var(--mov-revelar-janela) va
 /* 4B. As bolinhas dos dias estudados carimbam uma de cada vez. */
 .mov-metas-abre .mj-semana .mj-dia:not(.is-futuro):not(.is-vazio) .mj-dot{ animation: mov-dia-carimba calc(var(--mov-carimbo) + var(--mov-toque)) var(--mov-curva-entrar) both;
   animation-delay: calc(var(--mov-metas-espera) + var(--mov-i, 0) * var(--mov-metas-passo)); }
-@keyframes mov-dia-carimba{ 0%{ scale:1; filter:saturate(0); opacity:.35; } 40%{ scale:1.3; filter:none; opacity:1; } 100%{ scale:1; opacity:1; } }
+@keyframes mov-dia-carimba{ 0%{ scale:1; filter:saturate(0); opacity:.35; } 40%{ scale:1.3; filter:saturate(1); opacity:1; } 100%{ scale:1; filter:saturate(1); opacity:1; } } /* saturate(1), nunca none (ver mov-coracao-perdido) */
 /* 4C. A barra de "Meta de hoje" enche e o ícone de cada etapa feita carimba. */
 .mov-metas-abre .mj-hoje .mj-barra-fill{ animation: mov-meta-encher var(--mov-metas-barra) var(--mov-curva-entrar) var(--mov-metas-espera) both; }
 .mov-metas-abre .mj-hoje .mj-etapa.ok > span:first-child{ display:inline-block; animation: mov-carimbo-suave var(--mov-carimbo) var(--mov-curva-entrar) both;
@@ -685,3 +705,8 @@ input.mov-caixa-marca{ animation: mov-carimbo-suave var(--mov-revelar-janela) va
   input.mov-caixa-marca, .mov-numero-acende, .mov-metas-abre .mj-anel, .mov-metas-abre .mj-dot,
   .mov-metas-abre .mj-barra-fill, .mov-metas-abre .mj-etapa > span{ animation:none !important; }
 }
+
+/* "Some e sobe" (movSomeChegar): a pergunta nova não usa a entrada antiga (as partes dela sobem uma a uma). */
+.mov-some-chega{ animation: none !important; }
+.mov-tela-chega{ animation: none !important; }
+.mov-tela-copia, .mov-tela-copia *{ animation: none !important; transition: none !important; }

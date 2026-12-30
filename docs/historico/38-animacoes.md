@@ -487,3 +487,38 @@ Decisão da autora: "1B, 1D, 2A, 2B, 3A, 3C, 4A, B e C". Tudo grátis; só visua
 - Guia do Design System (Movimento): quatro peças novas com demonstração ao vivo e GIF (`shared/painel/movimento-gifs/licao-palavra`, `desafios`,
   `conjugacao-busca` e `metas`, gravados por `scripts/movimento-gifs.js`). Design System da marca (artifact, `project/movimento-e-resposta.md`): seção nova
   "Exemplos no site (GIFs)" com os quatro GIFs (grupo de imagens `movimento-site`) e três linhas na tabela "Durações e curvas".
+
+## 2026-12-29: "Some e sobe", barra de baixo, todos os menus de abas, troca de curso, perfil da colega e recado
+
+Prévia 2 "animações com o fluxo de verdade" (artifact privado: lição com acerto, erro e Continuar; Ponto de verificação; Hanzi; Revisão rápida; barra
+de baixo; bandeiras). Decisões da autora: "some e sobe" na lição, Ponto de verificação e Hanzi; "aceito" na Revisão rápida (1,2 s no erro); barra de baixo
+"opção B, destaque e tela deslizam, como deve ser nos demais menus que deslizam"; troca de curso com a "tela na cor do curso" e "as frases curtas: Indo para
+o chinês… / Switching to Chinese…"; perfil da colega 2A; Configurações 3A; recado 4A; "Inclua todos os menus da lista: os que trocam conteúdo no padrão
+completo, os filtros só com o destaque. Abas do topo seguem a barra. Corrija os dois Design Systems." Menu lateral fica de fora (outra conversa decide).
+Tudo grátis; só visual, sem janela de novidades nem artigo. O conserto da tela de abertura vai num PR separado.
+
+- **"Some e sobe"** (lição `renderExerciseStep`, Ponto de verificação `renderCheckpointQuizStep`, Hanzi `renderHanziStudyStep` no zh, Revisão rápida
+  `renderSpeedReview`): `movSomeGuardar`/`movSomeChegar` (`shared/movimento.js`, seção 4b). A pergunta respondida esmaece no lugar e o painel desce
+  36 px; as partes da nova sobem uma depois da outra. Achado ao testar: quem chama já avançou a fila quando desenha, então a chave de antes passou a ficar
+  no próprio elemento (`data-mov-some`). Cópia sem `id` nem `name` (`movCopiaSemNome`: uma opção marcada copiada desmarcava a de verdade).
+- **Revisão rápida**: pergunta seguinte 0,7 s depois do acerto e 1,2 s depois do erro (`SPEED_PAUSA.acerto`, `SPEED_PAUSA.erro`).
+- **Barra de baixo e abas do topo** (`MOV_TELA_MENUS`): o destaque desliza (`MOV_DESTAQUE_SO`) e a tela inteira desliza (sai 0,2 s, entra 0,3 s, 64 px).
+  Achado: recortar no `<html>` ainda deixava 48 px de rolagem de lado no celular; o recorte passou para o quadro das telas.
+- **Menus de abas, padrão de todos**: famílias novas em `MOV_ABAS_MENUS` (`.cfg-abas`, `.trail-view-toggle`, `.gcal-tabs`, `.aov-janela`, `.rb-modes`,
+  `[data-abas]`, posto em Alunos, Notion e no `.p-seg` que troca a vista); filtros só com o destaque em `MOV_DESTAQUE_SO` (`.p-seg`,
+  `.challenges-filter-chips`, `.rb-toolbar`, `.rb-seg`, `.gate-speak`). `MOV_ABAS_MENUS` vale primeiro.
+- **Troca de curso** (`shared/troca-curso.js` + `.css`, ligados logo depois do `anti-moldura.js`; chamado em `switchCourse`, `shared/my-courses.js`):
+  tela na cor do curso de destino, bandeira, frase `courses.switching` no idioma do site de destino e barrinha; passa de uma página para a outra pelo
+  `sessionStorage` e aparece na página nova antes do 1º desenho (~145 ms, sem piscar). Frase numa linha e lugar da barra reservado: nada pula.
+- **Perfil da colega** (`movPerfilColegaAbrir`, no fim de `renderPublicProfileInto`) e **recado da Prof. Brune** (`movRecado`, cartão A e bloco B).
+- **Conserto achado no WebKit (já estava na `main` desde 2026-12-17)**: o coração perdido da Revisão rápida animava `filter: none -> grayscale(1)` e isso
+  derrubava a página inteira no WebKit (motor do Safari) logo depois de uma resposta errada. Agora anima de `grayscale(0)`; a bolinha dos dias de Metas
+  passou de `none` para `saturate(1)` pela mesma regra (lá não caía). Mesma aparência. Regra em `.claude/rules/frontend-fr-zh.md`; guarda
+  `tests/animacoes/test_filtro_webkit.js` (16/16 com WebKit; na `main` dá 8 falhas).
+- Tokens novos no `:root` de `shared/movimento.css`: `--mov-some-sai`, `--mov-some-desce`, `--mov-sobe`, `--mov-sobe-de`, `--mov-sobe-espera`, `--mov-sobe-passo`,
+  `--mov-some-curva`, `--mov-tela-sai`, `--mov-tela-passo`, `--mov-tela-espera`, `--mov-recado-foto`, `--mov-recado-espera`, `--mov-recado-passo`.
+- Testes: `tests/animacoes/test_some_sobe_tela_troca.js` (novo, 138/138 no Chromium e no WebKit; iPhone SE, 16 Pro Max e computador; fr, zh e pt;
+  "menos movimento"; sem rolagem de lado).
+- Guia do Design System (Movimento): quatro peças novas com demonstração e GIF (`some-e-sobe`, `barra-de-baixo`, `troca-de-curso`, `recado`); "Abas",
+  "Seletor em pílulas", "Menus de abas" e "Perfil" dizem o padrão novo. Design System da marca: regra 30 corrigida (o conteúdo da aba também desliza),
+  5 linhas na tabela "Durações e curvas", "Ao trocar" das Abas em "Peças das telas" e os GIFs.

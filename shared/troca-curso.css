@@ -1,0 +1,45 @@
+/* Tela na cor do curso ao trocar de curso (shared/troca-curso.js; autora, 2026-12-29, prévia 2, opção B).
+   Cor = a cor da marca do curso de DESTINO (a mesma --brand-fill de cada site), texto branco nos dois temas, como as caixas da marca.
+   Medidas fixas: a frase cabe numa caixa de altura certa e o lugar da barrinha está sempre reservado, então nada pula de linha
+   nem de lugar entre a página de origem e a de destino. */
+:root{
+  --troca-curso-frances: #2879B3;
+  --troca-curso-mandarim: #C0231F;
+  --troca-curso-portugues: #008A34;
+  --on-troca-curso: #FFFFFF;
+}
+.troca-curso{
+  position: fixed; inset: 0; z-index: 2147483000;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--brand-fill, #2879B3); color: var(--on-troca-curso);
+  animation: troca-curso-entra var(--mov-revelar, 250ms) var(--mov-ease-out, ease-out) both;
+}
+.troca-curso[data-curso="frances"]{ background: var(--troca-curso-frances); }
+.troca-curso[data-curso="mandarim"]{ background: var(--troca-curso-mandarim); }
+.troca-curso[data-curso="portugues"]{ background: var(--troca-curso-portugues); }
+.troca-curso-miolo{ display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(320px, calc(100vw - 48px)); }
+.troca-curso-bandeira{
+  width: 88px; height: 88px; border-radius: 50%; overflow: hidden; flex: none;
+  background: rgba(255, 255, 255, .18); box-shadow: 0 0 0 4px rgba(255, 255, 255, .9);
+  display: flex; align-items: center; justify-content: center;
+}
+.troca-curso-bandeira svg{ width: 100%; height: 100%; display: block; }
+.troca-curso-frase{
+  margin: 0; width: 100%; min-height: 28px; line-height: 28px;
+  font-family: 'Nunito', system-ui, sans-serif; font-weight: 800; font-size: 20px; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--on-troca-curso);
+}
+/* A barrinha corre sem parar (não diz quanto falta: só mostra que o site está trabalhando). */
+.troca-curso-barra{ display: block; width: 160px; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .3); overflow: hidden; }
+.troca-curso-barra > span{
+  display: block; width: 40%; height: 100%; border-radius: inherit; background: var(--on-troca-curso);
+  animation: troca-curso-corre 1.1s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+.troca-curso--saindo{ animation: troca-curso-sai var(--mov-revelar-janela, 300ms) var(--mov-ease-in, ease-in) both; pointer-events: none; }
+@keyframes troca-curso-entra{ from{ opacity: 0; } to{ opacity: 1; } }
+@keyframes troca-curso-sai{ to{ opacity: 0; } }
+@keyframes troca-curso-corre{ from{ transform: translateX(-100%); } to{ transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce){
+  .troca-curso, .troca-curso--saindo{ animation: none; }
+  .troca-curso-barra > span{ animation: none; width: 100%; opacity: .6; }
+}

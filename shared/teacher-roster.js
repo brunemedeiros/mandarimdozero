@@ -48,7 +48,7 @@ function rosterTabsHTML(aba, nConta){
   const g = rosterGroups();
   // Ex-alunos com 0 fica apagado (2026-12-10); "Ainda sem conta" fica sempre clicável: é onde a professora cadastra.
   const b = (k, label, n) => `<button type="button" data-alunos-aba="${k}" aria-pressed="${aba === k ? 'true' : 'false'}"${k === 'ex' && !n && aba !== k ? ' disabled' : ''}>${tsuEsc(label)} (${n})</button>`;
-  return `<div class="p-seg" role="toolbar" aria-label="${tsuEsc(t('students.roster.tabs.aria'))}">${b('conta', t('students.roster.tab.account'), nConta)}${b('semconta', t('students.roster.tab.noAccount'), g.semConta.length)}${b('ex', t('students.roster.tab.former'), g.ex.length)}</div>`;
+  return `<div class="p-seg" data-abas role="toolbar" aria-label="${tsuEsc(t('students.roster.tabs.aria'))}">${b('conta', t('students.roster.tab.account'), nConta)}${b('semconta', t('students.roster.tab.noAccount'), g.semConta.length)}${b('ex', t('students.roster.tab.former'), g.ex.length)}</div>`;
 }
 
 function rosterChipsHTML(list){
